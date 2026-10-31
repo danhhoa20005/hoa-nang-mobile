@@ -1,0 +1,25 @@
+---
+description: Quy tắc bắt buộc cho toàn bộ mã Flutter dự án Hoa Nắng Mobile; Clean Architecture chuẩn app lớn, Full Bloc (cấm Cubit), tách Page + Form, giới hạn dòng mỗi file, ghi chú Event/State rõ ràng.
+globs:
+  - "lib/**/*.dart"
+  - "test/**/*.dart"
+  - "integration_test/**/*.dart"
+alwaysApply: true
+---
+
+# Quy tắc Hoa Nắng Mobile (Clean Architecture + Full Bloc)
+
+- Đọc `AGENTS.md`, `hoa_nang_flutter_docs/01_DAC_TA_MVP_FLUTTER.md`, `hoa_nang_flutter_docs/02_RULE_CLEAN_ARCHITECTURE_FULL_BLOC.md`, `hoa_nang_flutter_docs/03_CHECKLIST_MVP.md` trước khi sửa mã.
+- **Kiến trúc chuẩn App Lớn**: `lib/app`, `lib/core`, `lib/shared`, `lib/features/<feature>/{data,domain,presentation}` theo chiều `presentation → domain ← data`.
+- **Duy nhất `Bloc<Event, State>`**: Quản lý toàn bộ trạng thái nghiệp vụ, bộ lọc và biểu mẫu. **CẤM tuyệt đối `Cubit`**, `Provider`, `Riverpod`, `GetX`, `MobX`, `ChangeNotifier` và `setState` cho dữ liệu nghiệp vụ.
+- **Ghi chú (`///`) tiếng Việt bắt buộc**: Mọi `Event` trong `*_event.dart` phải ghi chú rõ nguồn kích hoạt, tham số truyền vào và trạng thái kết quả; mọi `State` và hàm `_on<Event>` trong `Bloc` phải có chú thích tiếng Việt rõ ràng.
+- **Bắt buộc dùng cả `Page` lẫn `Form`**:
+  - `presentation/pages/*_page.dart` (≤ 90 dòng): Chỉ nhận route args, khởi tạo `BlocProvider` và trả về `Scaffold` chứa `*Form`.
+  - `presentation/forms/*_form.dart` (≤ 200 dòng): Đặt `BlocListener`/`BlocBuilder`/`BlocSelector`, quản lý bố cục/biểu mẫu và gửi `Event`.
+  - `presentation/widgets/*.dart` (≤ 130 dòng): Tách nhỏ từng thành phần giao diện con.
+- **Giới hạn số dòng nghiêm ngặt (Không để 1 file quá nhiều dòng)**:
+  - Mỗi `UseCase` 1 file riêng (≤ 80 dòng); mỗi `Entity` 1 file riêng (≤ 120 dòng); mỗi `Model` 1 file riêng (≤ 160 dòng); mỗi `Bloc` ≤ 220 dòng; `DataSource`/`RepositoryImpl` ≤ 200 dòng.
+- **Không ghost package**: MVP chỉ dùng SDK, `flutter_bloc`, `equatable`, `dio`, `flutter_secure_storage`, `bloc_test`. Cấm `go_router`, `get_it`, `injectable`, `freezed`, `build_runner`, `json_serializable`, `retrofit`.
+- **Hợp đồng API thật (`feature/teacher-student-import`)**: Phân biệt `StudentSummary` (`GET /api/students`) và `StudentDetail` (`GET /api/students/:id`); xử lý `403 PARENT_STUDENT_NOT_LINKED`, `401` xóa phiên ≠ `403` thiếu quyền; bỏ qua response cũ bằng `requestGeneration` khi đổi con/lớp.
+- Tên tệp/lớp/hàm/biến bằng tiếng Anh mô tả đầy đủ, không viết tắt; chú thích và giao diện bằng tiếng Việt.
+
