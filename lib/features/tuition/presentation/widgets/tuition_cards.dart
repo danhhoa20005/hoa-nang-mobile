@@ -85,10 +85,11 @@ class TuitionSummaryCard extends StatelessWidget {
 
 /// Nhóm chip trạng thái hóa đơn, kèm nhãn `Quá hạn` khi còn dư nợ và quá hạn đóng.
 class TuitionStatusChips extends StatelessWidget {
-  const TuitionStatusChips({super.key, required this.invoice, this.now});
+  const TuitionStatusChips({super.key, required this.invoice, this.now, this.alignment = WrapAlignment.start});
 
   final TuitionInvoice invoice;
   final DateTime? now;
+  final WrapAlignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +97,7 @@ class TuitionStatusChips extends StatelessWidget {
     return Wrap(
       spacing: AppSpacing.xxs,
       runSpacing: AppSpacing.xxs,
-      alignment: WrapAlignment.end,
+      alignment: alignment,
       children: [
         StatusPresentation.invoice(context, invoice.status).chip(dense: true),
         if (invoice.isOverdue(now))
@@ -130,16 +131,9 @@ class TuitionInvoiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: Text(l10n.tuitionPeriod(invoice.period), style: theme.textTheme.titleMedium)),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                child: TuitionStatusChips(invoice: invoice, now: now),
-              ),
-            ],
-          ),
+          Text(l10n.tuitionPeriod(invoice.period), style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xs),
+          TuitionStatusChips(invoice: invoice, now: now),
           const SizedBox(height: AppSpacing.sm),
           InfoRow(
             icon: Icons.payments_outlined,

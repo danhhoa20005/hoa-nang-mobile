@@ -1,0 +1,29 @@
+{
+  "liveUrl": "http://127.0.0.1:5055/api/v1",
+  "platform": "ios",
+  "screenshotPrefix": "ios",
+  "runPerfBench": false,
+  "parentHomeRequests": {
+    "POST /auth/login": 1,
+    "GET /students": 1,
+    "GET /notifications": 1,
+    "GET /attendance/student/6b0cf44f379b384a3aeb788e": 1,
+    "GET /class-communication/care-reports": 1,
+    "GET /nutrition/menus": 1,
+    "GET /finance/tuition/student/6b0cf44f379b384a3aeb788e": 1,
+    "GET /class-communication/announcements": 1
+  },
+  "teacherHomeRequests": {
+    "POST /auth/login": 1,
+    "GET /classrooms": 1,
+    "GET /notifications": 2,
+    "GET /reports/class/6b0cf44f379b384a3aeb7888": 1,
+    "GET /pickups/class-roster/6b0cf44f379b384a3aeb7888": 1,
+    "GET /attendance/leave-requests": 2,
+    "GET /nutrition/classrooms/6b0cf44f379b384a3aeb7888/dietary-alerts": 1,
+    "GET /reports/dashboard": 2,
+    "GET /reports/class/6b0cf44f379b384a3aeb7884": 1,
+    "GET /pickups/class-roster/6b0cf44f379b384a3aeb7884": 1,
+    "GET /nutrition/classrooms/6b0cf44f379b384a3aeb7884/dietary-alerts": 1
+  }
+}

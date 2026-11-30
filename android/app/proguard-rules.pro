@@ -9,3 +9,7 @@
 -keep class com.google.crypto.tink.** { *; }
 -dontwarn com.google.crypto.tink.**
 -dontwarn javax.annotation.**
+# Flutter embedding tham chiếu tùy chọn tới Play Core deferred components (không dùng trong app này).
+-dontwarn com.google.android.play.core.splitcompat.**
+-dontwarn com.google.android.play.core.splitinstall.**
+-dontwarn com.google.android.play.core.tasks.**

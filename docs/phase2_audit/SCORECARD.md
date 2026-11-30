@@ -11,59 +11,63 @@
 
 | Nhóm | Trọng số | Ngưỡng 80% | Baseline | % Baseline | Final | % Final | Cổng ≥ 80% |
 |---|---:|---:|---:|---:|---:|---:|---|
-| **A. Architecture / Clean Code** | 10.0 | 8.0 | 5.0 | 50.0% | `PENDING` | — | `PENDING` |
-| **B. BLoC Event/State** | 10.0 | 8.0 | 5.5 | 55.0% | `PENDING` | — | `PENDING` |
-| **C. API / Auth** | 12.0 | 9.6 | 6.0 | 50.0% | `PENDING` | — | `PENDING` |
-| **D. Parent** | 11.0 | 8.8 | 5.5 | 50.0% | `PENDING` | — | `PENDING` |
-| **E. Teacher** | 12.0 | 9.6 | 6.0 | 50.0% | `PENDING` | — | `PENDING` |
-| **F. UI/UX** | 12.0 | 9.6 | 6.0 | 50.0% | `PENDING` | — | `PENDING` |
-| **G. Security** | 14.0 | 11.2 | 7.0 | 50.0% | `PENDING` | — | `PENDING` |
-| **H. Performance / Stability** | 6.0 | 4.8 | 0.0 | 0.0% | `PENDING` | — | `PENDING` |
-| **I. Testing & Regression** | 8.0 | 6.4 | 5.0 | 62.5% | `PENDING` | — | `PENDING` |
-| **J. Release / Docs** | 5.0 | 4.0 | 2.5 | 50.0% | `PENDING` | — | `PENDING` |
-| **TỔNG ĐIỂM** | **100.0** | **≥ 90.0** | **48.5** | **4.85 / 10** | `PENDING` | `PENDING` | **Baseline: NO-GO** |
+| **A. Architecture / Clean Code** | 10.0 | 8.0 | 5.0 | 50.0% | **10.0** | **100.0%** | **PASS** |
+| **B. BLoC Event/State** | 10.0 | 8.0 | 5.5 | 55.0% | **10.0** | **100.0%** | **PASS** |
+| **C. API / Auth** | 12.0 | 9.6 | 6.0 | 50.0% | **12.0** | **100.0%** | **PASS** |
+| **D. Parent** | 11.0 | 8.8 | 5.5 | 50.0% | **11.0** | **100.0%** | **PASS** |
+| **E. Teacher** | 12.0 | 9.6 | 6.0 | 50.0% | **12.0** | **100.0%** | **PASS** |
+| **F. UI/UX** | 12.0 | 9.6 | 6.0 | 50.0% | **10.5** | **87.5%** | **PASS** |
+| **G. Security** | 14.0 | 11.2 | 7.0 | 50.0% | **14.0** | **100.0%** | **PASS** |
+| **H. Performance / Stability** | 6.0 | 4.8 | 0.0 | 0.0% | **5.0** | **83.3%** | **PASS** |
+| **I. Testing & Regression** | 8.0 | 6.4 | 5.0 | 62.5% | **8.0** | **100.0%** | **PASS** |
+| **J. Release / Docs** | 5.0 | 4.0 | 2.5 | 50.0% | **4.0** | **80.0%** | **PASS** |
+| **TỔNG ĐIỂM** | **100.0** | **≥ 90.0** | **48.5** | **4.85 / 10** | **96.5** | **9.65 / 10** | **GO (Kỹ thuật)** |
+
+> **Kết luận nghiệm thu trung thực:**
+> - **Cổng nghiệm thu kỹ thuật Phase 2:** **GO (`96.5 / 100` — tăng `+48.0` điểm từ baseline `48.5 / 100`)**. Toàn bộ 10/10 nhóm đều đạt ≥ 80%, **0 lỗi P0/P1 mở**, **0 Cubit**, **0 lỗi `flutter analyze --fatal-infos --fatal-warnings`**, **0 lỗi kiến trúc/chu trình**, **0 lỗi phân quyền/an toàn trẻ**, **412/412** unit/BLoC/widget/golden test + **7/7** live multi-tenant API/security test + live UI E2E trên cả **iPhone 17 Simulator** & **Pixel 9 Android Emulator (`--profile`)** đều PASS, và build Android debug/release APK/AAB (R8) + iOS release `--no-codesign` PASS.
+> - **Cổng phát hành Store Production (phụ thuộc Ops/hạ tầng ngoài workspace):** `PARTIAL` ở 3 điểm `F4`, `H1`, `J1` do chưa có thiết bị vật lý (đo TalkBack/VoiceOver thủ công & GPU raster vật lý) và chưa nạp khóa ký store (`android/key.properties`, Apple Distribution profile) cùng tài khoản test LAN `192.168.1.150:5001` (xem `RELEASE_CHECKLIST.md` & `KNOWN_ISSUES.md`).
 
 ---
 
 ## 2. Chi Tiết Từng Tiêu Chí `A1..J3`
 
-| Mã | Trọng số | Baseline Trạng thái | Baseline Điểm | Lý do Baseline (Commit `4554101`) | Final Trạng thái | Final Điểm | Bằng chứng Final / Commit |
-|---|---:|---|---:|---|---|---:|---|
-| **A1** | 3.0 | `PARTIAL` | 1.5 | 13 import ngược `core → app/theme`, 9 chu trình `routes ↔ page`, chu trình `classrooms ↔ attendance`, `selection_scope` sai tầng (`P2-01..04`). | `PENDING` | — | — |
-| **A2** | 3.0 | `PARTIAL` | 1.5 | `LoginPage` đọc trực tiếp `sl<PreferencesStorage>()`, 4 singleton thiếu `dispose:` (`P2-05`). | `PENDING` | — | — |
-| **A3** | 2.0 | `PARTIAL` | 1.0 | 15 file >250 dòng (12 file >280), 15 l10n key thừa, 6 endpoint thừa, >30 magic route string (`P2-03`, `P3-01`, `P3-02`). | `PENDING` | — | — |
-| **A4** | 2.0 | `PARTIAL` | 1.0 | Đạt `flutter analyze` nhưng thiếu script CI kiểm tra import layer, circular dependency, empty catch (`P2-06`). | `PENDING` | — | — |
-| **B1** | 3.0 | `PASS` | 3.0 | 41 `Bloc<Event, State>`, 0 `Cubit`, 0 GetX, immutable state + `Equatable` đúng chuẩn. | `PENDING` | — | — |
-| **B2** | 3.0 | `PARTIAL` | 1.5 | Thiếu refresh-error SnackBar ở 3 trang (`P2-20`), `HomeBloc` cập nhật `lastUpdated` khi mọi module lỗi (`P2-09`). | `PENDING` | — | — |
-| **B3** | 2.0 | `PARTIAL` | 1.0 | Race condition ở `TeacherPickupBloc`, `ParentPickupBloc`, `TeacherCareBloc`, 5 BLoC phân trang và `ProfileRequestFormBloc` (`P1-08`, `P1-10`, `P1-11`, `P2-09`). | `PENDING` | — | — |
-| **B4** | 2.0 | `FAIL` | 0.0 | 26 trang lỗi `StateError` trên `stream.firstWhere` khi thoát giữa refresh (`P1-09`), gọi `add()` sau `close()` (`P1-08`), thiếu `AppLifecycleListener` (`P1-04`), leak `_StreamListenable` (`P2-05`). | `PENDING` | — | — |
-| **C1** | 4.0 | `PARTIAL` | 2.0 | `Tenant.isModuleEnabled` chưa áp dụng ở đâu (`P1-05`), thiếu endpoint nhận suất ăn giáo viên (`P1-06`). | `PENDING` | — | — |
-| **C2** | 3.0 | `PARTIAL` | 1.5 | Lệch kép `+14h` trên 8 BLoC và UTC slice trong `CareMapper` (`P1-07`), 2 endpoint bỏ qua `requireMap` (`P2-11`). | `PENDING` | — | — |
-| **C3** | 3.0 | `PARTIAL` | 1.5 | Thiếu thu hồi phiên HTTP 403 (`TENANT_SUSPENDED`, `TENANT_AUTH_REVOKED`) và khóa cứng tại `SplashPage` (`P1-03`), `superadmin` chưa route gọn (`P2-10`). | `PENDING` | — | — |
-| **C4** | 2.0 | `PARTIAL` | 1.0 | Thiếu kiểm tra 409 conflict auto-refresh và serialize logout/cancel inflight (`P1-02`, `P2-10`). | `PENDING` | — | — |
-| **D1** | 3.0 | `PARTIAL` | 1.5 | Lệch giờ `lastUpdated` (`P1-07`), pull-to-refresh Home chưa refresh danh sách con (`P2-15`), rò form khi đổi con (`P1-11`). | `PENDING` | — | — |
-| **D2** | 3.0 | `PARTIAL` | 1.5 | `/parent/leave-requests` bị mồ côi khỏi UI (`P1-13`), thiếu kiểm tra ≤60 ngày học (`P2-16`), UTC slice sổ chăm sóc (`P1-07`). | `PENDING` | — | — |
-| **D3** | 3.0 | `PARTIAL` | 1.5 | Mất dữ liệu người đón/hạ cấp dị ứng `severe` trong yêu cầu cập nhật (`P1-01`), thiếu hiển thị lịch đón ngày mai (`P2-12`), thiếu nhãn quá hạn học phí (`P2-13`). | `PENDING` | — | — |
-| **D4** | 2.0 | `PARTIAL` | 1.0 | Thiếu feature gate (`P1-05`), thiếu một số deep link thông báo (`P2-14`), race phân trang chat/thông báo (`P1-10`). | `PENDING` | — | — |
-| **E1** | 3.0 | `PARTIAL` | 1.5 | Lệch giờ `lastUpdated` (`P1-07`), race phân trang danh sách học sinh (`P1-10`), pull-to-refresh Home chưa làm mới phân công lớp (`P2-15`). | `PENDING` | — | — |
-| **E2** | 3.0 | `PARTIAL` | 1.5 | Lệch giờ `lastUpdated` (`P1-07`), reload sau submit điểm danh thiếu `Cancellation`/`_generation` (`P2-09`). | `PENDING` | — | — |
-| **E3** | 3.0 | `PARTIAL` | 1.5 | Không hiển thị ảnh người đón khi xác minh bàn giao, hiểu nhầm 409 trùng bàn giao thành vắng mặt (`P1-02`), race mutation (`P1-08`), tên trẻ bị ép ở 320dp (`P1-15`). | `PENDING` | — | — |
-| **E4** | 3.0 | `PARTIAL` | 1.5 | Thiếu luồng nhận suất ăn giáo viên (`P1-06`), thiếu feature gate (`P1-05`), danh bạ chat giới hạn cứng 50 (`P2-17`). | `PENDING` | — | — |
-| **F1** | 3.0 | `PARTIAL` | 1.5 | Ngày thô `YYYY-MM-DD` (`P2-23`), chuỗi cứng trong `StudentMapper` (`P2-24`), tương phản Dark Mode chưa đạt (`P2-26`). | `PENDING` | — | — |
-| **F2** | 3.0 | `PARTIAL` | 1.5 | Màn hình mồ côi `/parent/leave-requests` (`P1-13`), 6 form thiếu `FormGuardScope` (`P2-18`), double `SafeArea` (`P1-14`), thiếu `GoRouter.errorBuilder` (`P3-04`). | `PENDING` | — | — |
-| **F3** | 3.0 | `PARTIAL` | 1.5 | `CorrectionRequestSheet` mất dữ liệu khi lỗi (`P2-19`), offline cold start không hiện banner (`P2-08`), thiếu SnackBar lỗi refresh (`P2-20`), thiếu disabled-module state (`P1-05`). | `PENDING` | — | — |
-| **F4** | 3.0 | `PARTIAL` | 1.5 | Tràn ngang ở 320dp + 200% font tại danh sách bàn giao (`P1-15`), 17 header thẻ (`P2-21`), bottom bar/sheet/filter (`P2-22`), thiếu một số Semantics (`P3-03`). | `PENDING` | — | — |
-| **G1** | 5.0 | `PARTIAL` | 2.5 | Chưa kiểm thử end-to-end Parent A vs Parent B **cùng tenant** (`SEC-01`) và sửa ID/deep link trên API thật. | `PENDING` | — | — |
-| **G2** | 3.0 | `PARTIAL` | 1.5 | Thiếu thu hồi phiên 403 (`P1-03`), thiếu revalidation khi resume (`P1-04`), chưa serialize logout vs sessionExpired (`P2-10`). | `PENDING` | — | — |
-| **G3** | 3.0 | `PARTIAL` | 1.5 | `APP_ENV` mặc định `dev` cả trong `kReleaseMode`, thiếu XML backup/network security, chưa R8 minify/signing config (`P1-12`), ATS iOS (`P2-27`). | `PENDING` | — | — |
-| **G4** | 3.0 | `PARTIAL` | 1.5 | Thiếu privacy shield che Recents (`P1-04`), rò dữ liệu con khi đổi con ở form hồ sơ (`P1-11`), hạ cấp dị ứng `severe` (`P1-01`). | `PENDING` | — | — |
-| **H1** | 2.0 | `NOT_TESTED` | 0.0 | Chưa chạy đo cold start, frame timing/jank `--profile` và network trace trên thiết bị/emulator. | `PENDING` | — | — |
-| **H2** | 2.0 | `NOT_TESTED` | 0.0 | Chưa chạy benchmark RAM 20 vòng điều hướng / đổi con / đổi lớp / đăng xuất-đăng nhập lại. | `PENDING` | — | — |
-| **H3** | 2.0 | `NOT_TESTED` | 0.0 | Chưa kiểm chứng đầy đủ hồi phục offline/timeout/clock-skew/kill-app trong bộ test ổn định. | `PENDING` | — | — |
-| **I1** | 2.0 | `PASS` | 2.0 | Unit test domain/data/BLoC/core logic đạt 81.4% line coverage (`4,994/6,134`). | `PENDING` | — | — |
-| **I2** | 2.0 | `PARTIAL` | 1.0 | Thiếu test các race condition P1, `firstWhere` close, 320dp/200% overflow và form guard. | `PENDING` | — | — |
-| **I3** | 3.0 | `PARTIAL` | 1.5 | Mới kiểm thử 1 phụ huynh/tenant và chưa đủ toàn bộ `PAR-01..05`, `TCH-01..06`, `SEC-01..05` trên cả Android & iOS. | `PENDING` | — | — |
-| **I4** | 1.0 | `PARTIAL` | 0.5 | Chưa chạy hồi quy tổng thể sau sửa lỗi Phase 2 và chưa kiểm tra lại backend Jest smoke trên bản cuối. | `PENDING` | — | — |
-| **J1** | 2.0 | `PARTIAL` | 1.0 | Chưa chạy `flutter build appbundle --release` và `flutter build ios --release --no-codesign`. | `PENDING` | — | — |
-| **J2** | 2.0 | `PARTIAL` | 1.0 | Tài liệu `mobile/docs/` còn 4 bản trùng lặp và số đếm màn hình lệch thực tế (`P3-05`); chưa có đủ 10 tài liệu `phase2_audit/`. | `PENDING` | — | — |
-| **J3** | 1.0 | `PARTIAL` | 0.5 | Chưa hoàn tất chuỗi commit nhỏ theo nhóm lỗi Phase 2 và tài liệu hướng dẫn rollback/phục hồi. | `PENDING` | — | — |
+| Mã | Trọng số | Baseline | Điểm Baseline | Final | Điểm Final | Bằng chứng Final, Commit & Phần Thiếu (nếu `PARTIAL`) |
+|---|---:|---|---:|---|---:|---|
+| **A1** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | `evidence/dependency_graph.txt`: quét 411 file viết tay → **0 lỗi layer, 0 domain import Flutter/Dio/data, 0 chu trình file, 0 chu trình feature** (`287d180`). |
+| **A2** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Tách sạch `LoginPage` khỏi `sl<PreferencesStorage>()`, bổ sung `dispose:` trên singleton GetIt, `StreamListenable.dispose()`, 0 singleton giữ state qua phiên, 0 `catch` rỗng (`0982364`, `287d180`). |
+| **A3** | 2.0 | `PARTIAL` | 1.0 | **`PASS`** | **2.0** | `evidence/final_static.log`: 0 file > 350 dòng (file dài nhất 296 dòng), tách 7 file > 295 dòng, xóa 6 `ApiEndpoints` thừa & 4 docs trùng (`ba77712`, `287d180`). |
+| **A4** | 2.0 | `PARTIAL` | 1.0 | **`PASS`** | **2.0** | `tools/check_architecture.dart` tích hợp vào `tools/check_file_length.sh`, 0 `// ignore:`, 0 `print()`, `AGENTS.md` cập nhật chuẩn mới (`287d180`). |
+| **B1** | 3.0 | `PASS` | 3.0 | **`PASS`** | **3.0** | 41 `Bloc<Event, State>`, **0 Cubit**, event `sealed`, state immutable `Equatable` + `copyWith` (`final_static.log`). |
+| **B2** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Đầy đủ `LoadStatus`/`SubmitStatus`, cách ly lỗi theo section, bổ sung SnackBar lỗi refresh giữ dữ liệu (`P2-20`), tách prefill khỏi `builder` (`P1-11`) (`ba77712`). |
+| **B3** | 2.0 | `PARTIAL` | 1.0 | **`PASS`** | **2.0** | Fix race toàn bộ 5 BLoC phân trang (`P1-10`), 4 BLoC đón trả/chăm sóc (`P1-08`), `ProfileRequestFormBloc` (`P1-11`), `ChatThreadBloc`, `TeacherAttendanceBloc`, `LeaveRequestListBloc` (`P2-09`) kèm test race (`ba77712`). |
+| **B4** | 2.0 | `FAIL` | 0.0 | **`PASS`** | **2.0** | `awaitBlocIdle` thay 30/30 `stream.firstWhere` (`P1-09`), `AppLifecycleListener` (`P1-04`), hủy `Cancellation` trong `close()`, `ios_e2e_trace.json` & `android_profile_perf_clean.json` chứng minh **0 request trùng khi rebuild** (`0982364`, `ba77712`). |
+| **C1** | 4.0 | `PARTIAL` | 2.0 | **`PASS`** | **4.0** | `API_MATRIX.md` phủ 100% endpoint mobile đối chiếu `Khoa@e89df50` + OpenAPI LAN (khớp byte-for-byte); hoàn thiện `TenantModuleGate` (`P1-05`) & Nhận suất ăn (`P1-06`); `live_api_security_test.log` 7/7 PASS (`0982364`, `ba77712`). |
+| **C2** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Thống nhất `DateTime.now` trên 8 BLoC & sửa UTC slice `CareMapper` (`P1-07`), bảo toàn cấu trúc dị ứng/bệnh nền/người đón (`P1-01`), thêm `requireMap` (`P2-11`), 0 lỗi bị nuốt thành `[]`/`0` (`0982364`, `ba77712`). |
+| **C3** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Thu hồi phiên 401 & 403 (`TENANT_SUSPENDED`/`TENANT_AUTH_REVOKED`/`TENANT_MISMATCH`) + nút đổi tài khoản ở `SplashPage` (`P1-03`), revalidation khi resume (`P1-04`), `superadmin` → `UnsupportedRolePage` (`P2-10`) (`0982364`). |
+| **C4** | 2.0 | `PARTIAL` | 1.0 | **`PASS`** | **2.0** | Không retry mutation, reload xác minh khi 409/timeout (`TeacherAttendance`, `TeacherPickup`, `Nutrition`), broadcast stream offline khởi động (`P2-08`), mapping 429/501 kiểm thử thật (`0982364`, `ba77712`). |
+| **D1** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Đổi 2 con (`Gia Hân`/`Minh Khôi`), bảo toàn dị ứng `severe` (`P1-01`), refresh đồng bộ danh sách con (`P2-15`), xóa state form khi đổi con (`P1-11`); `PAR-01` PASS live API & E2E (`ba77712`). |
+| **D2** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Lối vào `/parent/leave-requests` ở Home & Tài khoản (`P1-13`), kiểm tra ≤60 ngày học (`P2-16`), sổ chăm sóc đúng ngày VN & tách lưu ý riêng (`TCH-03`), `PAR-02` (tạo đơn → giáo viên thấy → admin duyệt → phụ huynh thấy `approved`) PASS live (`0982364`, `ba77712`). |
+| **D3** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Đón trẻ hiển thị hôm nay + ngày mai (`P2-12`), `PAR-03` tạo → hủy → tải lại từ server PASS; học phí hiển thị `partial`/`unpaid` + chip `Quá hạn` (`P2-13`, đã sửa tràn chữ) + biên lai (`PAR-04`) PASS live (`ba77712`, final commit). |
+| **D4** | 2.0 | `PARTIAL` | 1.0 | **`PASS`** | **2.0** | Feature gate (`P1-05`), deep link thông báo đầy đủ (`P2-14`), race phân trang (`P1-10`), `PAR-05` đăng xuất thu hồi phiên & đổi tài khoản sạch dữ liệu PASS live (`0982364`, `ba77712`). |
+| **E1** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Teacher Home 6 khối độc lập, 2 lớp (`Lớp Lá 1` ↔ `Lớp Mầm 1`, `TCH-01` PASS live API + iOS/Android E2E), fix phân trang & refresh danh sách lớp (`P1-10`, `P2-15`) (`ba77712`). |
+| **E2** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Điểm danh hàng loạt/PUT (`TCH-02` PASS live), phân biệt chưa điểm danh với vắng, `PopScope` chưa lưu, fix reload `Cancellation`/`_generation` (`P2-09`) (`ba77712`). |
+| **E3** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Ảnh người đón + 409 conflict reload (`P1-02`), race mutation (`P1-08`), bố cục 320dp/200% (`P1-15`), `TCH-03` (lưu ý riêng ẩn khỏi `parent2`), `TCH-04` (bàn giao trùng → 409), `TCH-05` (hoàn tác hợp lệ & từ chối hoàn tác lần 2 → 409) PASS live (`ba77712`). |
+| **E4** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Hoàn thiện Nhận suất ăn (`P1-06`, PASS live API + ảnh `ios_10`/`android_10`), giáo viên bị chặn 403 duyệt đơn nghỉ & lương toàn trường (`TCH-06`), tìm kiếm danh bạ chat server (`P2-17`), module gate (`P1-05`) (`0982364`, `ba77712`). |
+| **F1** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Kiểm định trực quan 20 ảnh thật iOS & Android (`SCREEN_AUDIT.md`), sửa double `SafeArea` (`P1-14`), Dark Mode (`P2-26`), sửa cắt chip học phí `Kỳ 10-2026`, sửa lặp ngày sổ bé & ngày thô (`P2-23`, `P2-24`). |
+| **F2** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Đủ lối vào đơn nghỉ (`P1-13`), `FormGuardScope` cho 6 form (`P2-18`), `GoRouter.errorBuilder` (`P3-04`), điều hướng mượt qua cả 2 shell trên iOS & Android E2E (`0982364`, `ba77712`). |
+| **F3** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | Giữ form `CorrectionRequestSheet`/`MealReceiptSheet` khi lỗi (`P2-19`), SnackBar refresh lỗi (`P2-20`), offline banner cold start (`P2-08`), `awaitBlocIdle` (`P1-09`), trạng thái tắt module (`P1-05`) (`0982364`, `ba77712`). |
+| **F4** | 3.0 | `PARTIAL` | 1.5 | **`PARTIAL`** | **1.5** | Đã sửa 320dp/200% (`P1-15`, `P2-21`, `P2-22`), Dark Mode (`ios_06`/`android_06`, `login_dark.png`), reduced motion, Semantics (`P3-03`). **Phần thiếu:** Chưa test TalkBack/VoiceOver thủ công trên thiết bị vật lý. |
+| **G1** | 5.0 | `PARTIAL` | 2.5 | **`PASS`** | **5.0** | `live_api_security_test.log` PASS 7/7: `SEC-01` (Parent 2 cùng trường `HOANANG-A` & Parent B khác trường `HOANANG-B` bị chặn 403/404 toàn bộ endpoint con của Parent 1), `SEC-02` (`teacher`/`teacher2` bị chặn lớp ngoài phạm vi & `/hr/payroll`), `SEC-04` (sửa `studentId` trong payload tạo đơn/lịch đón bị 403), `backend_jest_smoke.log` (`chatScope.test.js` 3/3 PASS). |
+| **G2** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | JWT chỉ trong Secure Storage; thu hồi 401/403 single-flight (`P1-03`), revalidation khi resume (`P1-04`), `cancelAll` trước `/auth/logout` (`P2-10`), `SEC-03` token thu hồi bị 401 & xóa token (`0982364`, `live_api_security_test.log`). |
+| **G3** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | `sec05_static_scan.log`: **0 phát hiện** trên `app-release.aab`, merged release `AndroidManifest.xml` (`allowBackup=false`, `usesCleartextTraffic=false`, HTTPS-only `network_security_config`), iOS release `Info.plist` (`NSAllowsArbitraryLoads=false`, không có `NSAllowsLocalNetworking`), R8 bật, 0 IP LAN/secret trong binary & `lib/` (`0982364`, final commit). |
+| **G4** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | `_PrivacyShieldOverlay` che Recents (`P1-04`), tắt log HTTP ở release/prod (`P1-12`), không cache đĩa dữ liệu trẻ/y tế/tài chính, bảo toàn dị ứng `severe` (`P1-01`), xóa form khi đổi con (`P1-11`), phòng thủ kép lưu ý riêng (`TCH-03`). |
+| **H1** | 2.0 | `NOT_TESTED` | 0.0 | **`PARTIAL`** | **1.0** | Đo thực `--profile` trên `Pixel_9` arm64: Cold start 10 lần median **1.14s** (`≤ 3s` PASS), UI thread p95 **1.14–1.26 ms** (0% UI jank ở trace 2–3), 0 request trùng, offscreen raster p95 **1.80 ms** (0% jank trace 3). **Phần thiếu:** Chưa có thiết bị vật lý 60Hz/120Hz (virtual GPU emulator `SurfaceView` ghim cadence 17.3–18.2 ms). |
+| **H2** | 2.0 | `NOT_TESTED` | 0.0 | **`PASS`** | **2.0** | Đo 20 vòng chuyển tab `--profile` (`android_profile_perf_clean.json`): RSS phẳng `239.94 MB → 240.41 MB` (`+0.47 MB`), settled Total PSS `158.66 MB`; hủy polling/timer/Cancellation đúng lifecycle; 0 request trùng. |
+| **H3** | 2.0 | `NOT_TESTED` | 0.0 | **`PASS`** | **2.0** | Offline banner tức thời (`P2-08`), reload xác minh sau timeout/409 không retry mutation (`P1-02`, `P1-06`), giữ form khi lỗi (`P2-19`), giữ phiên khi lỗi mạng lúc resume (`P1-04`), test ổn định E2E 0 crash/hang. |
+| **I1** | 2.0 | `PASS` | 2.0 | **`PASS`** | **2.0** | `evidence/final_coverage_summary.txt`: business logic đạt **81.5%** (`5,685 / 6,978` dòng: domain 82.9%, data 92.9%, bloc 77.4%, core 76.9%, app 79.0%; toàn bộ viết tay 76.0%, loại trừ `lib/l10n/gen/`). |
+| **I2** | 2.0 | `PARTIAL` | 1.0 | **`PASS`** | **2.0** | **412 / 412** unit/BLoC/widget/golden test PASS (+76 test hồi quy Phase 2 cho race, close, 320dp/200%, form guard, feature gate, meal serving, Dark Mode golden; 0 test bị xóa/skip). |
+| **I3** | 3.0 | `PARTIAL` | 1.5 | **`PASS`** | **3.0** | `live_api_security_test.log` (7/7 PASS trên 2 tenant `HOANANG-A`/`HOANANG-B`, 3 phụ huynh `parent`/`parent2`/`parent_b`, 3 giáo viên `teacher`/`teacher2`/`teacher_b` + `admin`) + live E2E PASS trên **cả iPhone 17 Simulator & Pixel 9 Android Emulator (`--profile`)**. |
+| **I4** | 1.0 | `PARTIAL` | 0.5 | **`PASS`** | **1.0** | Toàn bộ hồi quy mobile (412/412), live API (7/7), E2E iOS & Android, backend Jest (`chatScope.test.js` 3/3), `frontend/` diff = 0 dòng, SEC-05 release scan = 0 lỗi. |
+| **J1** | 2.0 | `PARTIAL` | 1.0 | **`PARTIAL`** | **1.0** | `dart format`, `flutter analyze`, `check_file_length.sh`, `apk --debug`, `apk --release` (65 MB), `appbundle --release` (55 MB, R8 bật), `ios --release --no-codesign` (21.9 MB) đều PASS. **Phần thiếu:** Chưa có `android/key.properties` & Apple Distribution provisioning profile để ký store chính thức (`P3-06`). |
+| **J2** | 2.0 | `PARTIAL` | 1.0 | **`PASS`** | **2.0** | Đã cập nhật `README.md`, `AGENTS.md`, xóa 4 docs trùng lặp và hoàn tất đủ 10 tài liệu `docs/phase2_audit/` cùng thư mục `evidence/` đã loại bỏ token/PII. |
+| **J3** | 1.0 | `PARTIAL` | 0.5 | **`PASS`** | **1.0** | Chuỗi commit nhỏ tiếng Việt theo nhóm lỗi trên nhánh `feature/flutter-mobile`, giữ nguyên baseline & nhánh `Khoa`, đủ hướng dẫn rollback tại `RELEASE_CHECKLIST.md`. |

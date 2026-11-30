@@ -1,0 +1,40 @@
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 99.0.0 (111.0.0 available)
+  analyzer 12.1.0 (14.7.0 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cupertino_ui 1.0.2 (1.1.7 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  intl 0.20.2 (0.20.3 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.2.0 (1.11.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  petitparser 7.0.2 (7.1.0 available)
+  record_use 0.6.0 (1.1.1 available)
+  shared_preferences_foundation 2.5.7 (2.6.2 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test 1.31.0 (1.33.0 available)
+  test_api 0.7.11 (0.7.15 available)
+  test_core 0.6.17 (0.6.21 available)
+  vector_math 2.2.0 (2.4.4 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+24 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/MAC/Developer/school-management-api/mobile/test/integration/phase2_live_api_security_test.dart
+00:00 +0: /Users/MAC/Developer/school-management-api/mobile/test/integration/live_api_contract_test.dart: (setUpAll)
+00:00 +0: /Users/MAC/Developer/school-management-api/mobile/test/integration/live_api_contract_test.dart: Luồng đầy đủ Phụ huynh (HOANANG-A) giải mã đúng toàn bộ repository
+00:00 +1: /Users/MAC/Developer/school-management-api/mobile/test/integration/live_api_contract_test.dart: Luồng đầy đủ Phụ huynh (HOANANG-A) giải mã đúng toàn bộ repository
+00:00 +2: /Users/MAC/Developer/school-management-api/mobile/test/integration/live_api_contract_test.dart: Luồng đầy đủ Phụ huynh (HOANANG-A) giải mã đúng toàn bộ repository
+00:00 +3: /Users/MAC/Developer/school-management-api/mobile/test/integration/live_api_contract_test.dart: Luồng đầy đủ Phụ huynh (HOANANG-A) giải mã đúng toàn bộ repository
+00:00 +4: /Users/MAC/Developer/school-management-api/mobile/test/integration/phase2_live_api_security_test.dart: TCH-01..05 & P1-06: 2 lớp, điểm danh, sổ chăm sóc riêng, bàn giao 409 & hoàn tác, nhận suất ăn
+00:01 +5: /Users/MAC/Developer/school-management-api/mobile/test/integration/live_api_contract_test.dart: Luồng đầy đủ Giáo viên (HOANANG-A) & cách ly chéo tenant (HOANANG-B)
+00:01 +6: /Users/MAC/Developer/school-management-api/mobile/test/integration/phase2_live_api_security_test.dart: SEC-01..04 & PAR-05: Cách ly phụ huynh cùng/khác trường, giáo viên ngoài lớp, sửa ID payload & thu hồi token
+00:01 +7: /Users/MAC/Developer/school-management-api/mobile/test/integration/phase2_live_api_security_test.dart: (tearDownAll)
+00:01 +7: All tests passed!

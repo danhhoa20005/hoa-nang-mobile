@@ -1,0 +1,14 @@
+=== SEC-05 STATIC SECURITY SCAN ===
+Release AndroidManifest exists: build/app/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+  allowBackup=false: True
+  usesCleartextTraffic=false: True
+  usesCleartextTraffic=true (MUST BE FALSE): False
+  networkSecurityConfig=@xml/network_security_config: True
+Release AAB exists: True (59.79 MB)
+  AAB total entries: 405
+  network_security_config entries: ['base/res/xml/network_security_config.xml']
+iOS Release Info.plist exists: True
+  NSAllowsArbitraryLoads present: True
+  NSAllowsLocalNetworking (MUST BE FALSE): False
+SEC-05 FINDINGS COUNT: 0
+SEC-05 PASS: 0 secrets, 0 LAN IPs, 0 cleartext/backup leaks in release artifacts & lib/!

@@ -1,0 +1,68 @@
+{
+  "device": "Android Emulator Pixel_9 (arm64, Android 17 API 37)",
+  "build": "app-profile.apk (Flutter --profile AOT)",
+  "runs": [
+    {
+      "run": 1,
+      "totalTimeMs": 1364,
+      "waitTimeMs": 1372
+    },
+    {
+      "run": 2,
+      "totalTimeMs": 1215,
+      "waitTimeMs": 1216
+    },
+    {
+      "run": 3,
+      "totalTimeMs": 1012,
+      "waitTimeMs": 1013
+    },
+    {
+      "run": 4,
+      "totalTimeMs": 1110,
+      "waitTimeMs": 1111
+    },
+    {
+      "run": 5,
+      "totalTimeMs": 1048,
+      "waitTimeMs": 1049
+    },
+    {
+      "run": 6,
+      "totalTimeMs": 968,
+      "waitTimeMs": 969
+    },
+    {
+      "run": 7,
+      "totalTimeMs": 1407,
+      "waitTimeMs": 1408
+    },
+    {
+      "run": 8,
+      "totalTimeMs": 1181,
+      "waitTimeMs": 1183
+    },
+    {
+      "run": 9,
+      "totalTimeMs": 1165,
+      "waitTimeMs": 1167
+    },
+    {
+      "run": 10,
+      "totalTimeMs": 978,
+      "waitTimeMs": 981
+    }
+  ],
+  "totalTimeMs": {
+    "min": 968,
+    "median": 1137.5,
+    "p95": 1407,
+    "max": 1407
+  },
+  "waitTimeMs": {
+    "min": 969,
+    "median": 1139.0,
+    "max": 1408
+  },
+  "settledTotalPssMb": 158.66
+}

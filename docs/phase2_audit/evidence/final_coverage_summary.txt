@@ -1,0 +1,9 @@
+=== FINAL LINE COVERAGE SUMMARY (excluding lib/l10n/gen/) ===
+  domain              :  1035 /  1249 ( 82.9%)
+  data                :  1302 /  1402 ( 92.9%)
+  bloc                :  2929 /  3786 ( 77.4%)
+  core_non_ui         :   310 /   403 ( 76.9%)
+  app_non_ui          :   109 /   138 ( 79.0%)
+  ui_widgets_pages    :  6266 /  8747 ( 71.6%)
+  BUSINESS_LOGIC_TOTAL:  5685 /  6978 ( 81.5%)
+  ALL_HANDWRITTEN     : 11951 / 15725 ( 76.0%)

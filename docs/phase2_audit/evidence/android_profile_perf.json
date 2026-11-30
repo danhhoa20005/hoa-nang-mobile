@@ -1,0 +1,76 @@
+{
+  "liveUrl": "http://127.0.0.1:5055/api/v1",
+  "platform": "android",
+  "screenshotPrefix": "android",
+  "runPerfBench": true,
+  "parentHomeRequests": {
+    "POST /auth/login": 1,
+    "GET /students": 1,
+    "GET /notifications": 1,
+    "GET /attendance/student/6b0cf44f379b384a3aeb788e": 1,
+    "GET /class-communication/care-reports": 1,
+    "GET /nutrition/menus": 1,
+    "GET /finance/tuition/student/6b0cf44f379b384a3aeb788e": 1,
+    "GET /class-communication/announcements": 1
+  },
+  "teacherHomeRequests": {
+    "POST /auth/login": 1,
+    "GET /classrooms": 1,
+    "GET /notifications": 2,
+    "GET /reports/class/6b0cf44f379b384a3aeb7888": 1,
+    "GET /pickups/class-roster/6b0cf44f379b384a3aeb7888": 1,
+    "GET /attendance/leave-requests": 2,
+    "GET /nutrition/classrooms/6b0cf44f379b384a3aeb7888/dietary-alerts": 1,
+    "GET /reports/dashboard": 2,
+    "GET /reports/class/6b0cf44f379b384a3aeb7884": 1,
+    "GET /pickups/class-roster/6b0cf44f379b384a3aeb7884": 1,
+    "GET /nutrition/classrooms/6b0cf44f379b384a3aeb7884/dietary-alerts": 1
+  },
+  "frameTraces": [
+    {
+      "trace": 1,
+      "frameCount": 111,
+      "uiP50Ms": 0.24,
+      "uiP95Ms": 1.16,
+      "rasterP50Ms": 1.43,
+      "rasterP95Ms": 24.19,
+      "uiJankFrames": 0,
+      "rasterJankFrames": 21,
+      "jankPercent": 18.92
+    },
+    {
+      "trace": 2,
+      "frameCount": 114,
+      "uiP50Ms": 0.25,
+      "uiP95Ms": 0.81,
+      "rasterP50Ms": 1.26,
+      "rasterP95Ms": 20.74,
+      "uiJankFrames": 0,
+      "rasterJankFrames": 24,
+      "jankPercent": 21.05
+    },
+    {
+      "trace": 3,
+      "frameCount": 117,
+      "uiP50Ms": 0.21,
+      "uiP95Ms": 0.86,
+      "rasterP50Ms": 0.92,
+      "rasterP95Ms": 1.8,
+      "uiJankFrames": 0,
+      "rasterJankFrames": 0,
+      "jankPercent": 0.0
+    }
+  ],
+  "memoryLoops20": {
+    "rssStartMb": 276.69,
+    "rssEndMb": 265.25,
+    "rssSamplesEvery5LoopsMb": [
+      276.6875,
+      255.3,
+      262.47,
+      257.25,
+      265.25
+    ],
+    "maxRssMb": 304.33
+  }
+}

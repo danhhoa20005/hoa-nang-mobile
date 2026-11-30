@@ -1,0 +1,69 @@
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 99.0.0 (111.0.0 available)
+  analyzer 12.1.0 (14.7.0 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  cupertino_ui 1.0.2 (1.1.7 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+  hooks 2.0.2 (2.2.0 available)
+  intl 0.20.2 (0.20.3 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  material_ui 1.2.0 (1.11.1 available)
+  meta 1.18.0 (1.19.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  package_config 2.2.0 (3.0.0 available)
+  petitparser 7.0.2 (7.1.0 available)
+  record_use 0.6.0 (1.1.1 available)
+  shared_preferences_foundation 2.5.7 (2.6.2 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test 1.31.0 (1.33.0 available)
+  test_api 0.7.11 (0.7.15 available)
+  test_core 0.6.17 (0.6.21 available)
+  vector_math 2.2.0 (2.4.4 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+24 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing mobile...                                             
+No issues found! (ran in 3.5s)
+WARN   252  lib/features/attendance/presentation/pages/teacher_attendance_page.dart
+WARN   252  lib/features/attendance/presentation/widgets/teacher_attendance_row_card.dart
+WARN   296  lib/features/staff_payroll/presentation/pages/payroll_page.dart
+WARN   295  lib/features/chat/presentation/bloc/chat_thread_bloc.dart
+WARN   257  lib/features/health/presentation/pages/student_profile_page.dart
+WARN   261  lib/features/health/presentation/widgets/growth_chart_card.dart
+WARN   285  lib/features/students/domain/entities/student.dart
+WARN   293  lib/features/classrooms/presentation/widgets/student_detail_sections.dart
+WARN   284  lib/features/profile_requests/presentation/pages/profile_request_form_page.dart
+WARN   260  lib/features/parent_home/presentation/widgets/parent_home_daily_sections.dart
+WARN   252  lib/features/leave_requests/presentation/pages/leave_request_form_page.dart
+WARN   263  lib/features/daily_care/presentation/pages/teacher_care_page.dart
+WARN   284  lib/features/pickups/presentation/pages/create_pickup_page.dart
+WARN   269  lib/features/pickups/presentation/bloc/parent_pickup_bloc.dart
+WARN   284  lib/features/pickups/presentation/bloc/teacher_pickup_bloc.dart
+Running build hooks...Running build hooks...=== FEATURE DEPENDENCY GRAPH (20 features) ===
+  announcements -> auth, classrooms
+  attendance -> students
+  auth -> (independent)
+  chat -> auth
+  classrooms -> attendance, students
+  daily_care -> classrooms, students
+  feedback -> students
+  health -> students
+  leave_requests -> classrooms, students
+  notifications -> auth
+  nutrition -> classrooms, students
+  parent_home -> auth, students
+  pickups -> classrooms, students
+  profile_requests -> students
+  settings -> auth
+  staff_payroll -> (independent)
+  staff_timekeeping -> (independent)
+  students -> (independent)
+  teacher_home -> auth, classrooms
+  tuition -> students
+Scanned 411 handwritten Dart files.
+OK: 0 architecture violations, 0 file cycles, 0 feature cycles.

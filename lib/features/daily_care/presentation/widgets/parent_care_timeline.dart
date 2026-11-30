@@ -188,7 +188,7 @@ class _CareDayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final date = SchoolTime.parseDateKey(dateKey);
-    final label = date == null ? dateKey : '${Formatters.weekdayDate(date, locale)} (${Formatters.date(date)})';
+    final label = date == null ? dateKey : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
       child: Semantics(header: true, child: Text(label, style: Theme.of(context).textTheme.titleSmall)),

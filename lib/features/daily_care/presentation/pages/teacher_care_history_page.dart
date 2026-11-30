@@ -108,7 +108,7 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
                   final date = SchoolTime.parseDateKey(report.dateKey);
                   final title = date == null
                       ? report.dateKey
-                      : '${Formatters.weekdayDate(date, locale)} · ${Formatters.date(date)}';
+                      : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
                   final snippet = [
                     report.content.activities,
                     report.content.meals,
