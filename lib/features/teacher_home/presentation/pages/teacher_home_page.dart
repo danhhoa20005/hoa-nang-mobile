@@ -3,14 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_states.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../teacher_home_routes.dart';
 import '../bloc/teacher_home_bloc.dart';
@@ -24,16 +23,15 @@ class TeacherHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final classId = context.read<ClassSelectorBloc>().state.selectedId;
+    final classId = readSelectedClassroomId(context);
     return BlocProvider(
       create: (_) {
         final bloc = sl<TeacherHomeBloc>();
         if (classId != null) bloc.add(TeacherHomeStarted(classId));
         return bloc;
       },
-      child: BlocListener<ClassSelectorBloc, ClassSelectorState>(
-        listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId != null,
-        listener: (context, s) => context.read<TeacherHomeBloc>().add(TeacherHomeStarted(s.selectedId!)),
+      child: ClassSelectionListener(
+        onSelected: (context, id) => context.read<TeacherHomeBloc>().add(TeacherHomeStarted(id)),
         child: const TeacherHomeView(),
       ),
     );
@@ -53,44 +51,10 @@ class TeacherHomeView extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           appBar: AppBar(title: Text(l10n.teacherHomeTitle)),
-          body: state.classroomId == null ? const _NoClassState() : _DashboardBody(state: state),
+          body: state.classroomId == null ? const ClassScopeFallback() : _DashboardBody(state: state),
         );
       },
     );
-  }
-}
-
-class _NoClassState extends StatelessWidget {
-  const _NoClassState();
-
-  @override
-  Widget build(BuildContext context) {
-    final classBloc = _maybeClassBloc(context);
-    if (classBloc == null) {
-      return AppEmptyState(title: context.l10n.classroomsNoClasses, icon: Icons.groups_outlined);
-    }
-    return BlocBuilder<ClassSelectorBloc, ClassSelectorState>(
-      builder: (context, s) {
-        if (s.status.isBusy) {
-          return const SingleChildScrollView(padding: AppSpacing.page, child: AppSkeleton());
-        }
-        if (s.status == LoadStatus.failure && s.failure != null) {
-          return AppErrorState(
-            failure: s.failure!,
-            onRetry: () => context.read<ClassSelectorBloc>().add(const ClassSelectorRefreshed()),
-          );
-        }
-        return AppEmptyState(title: context.l10n.classroomsNoClasses, icon: Icons.groups_outlined);
-      },
-    );
-  }
-
-  ClassSelectorBloc? _maybeClassBloc(BuildContext context) {
-    try {
-      return context.read<ClassSelectorBloc>();
-    } on ProviderNotFoundException {
-      return null;
-    }
   }
 }
 

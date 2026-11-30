@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_tokens.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
 
 enum StatusTone { success, warning, danger, info, neutral, primary }
 

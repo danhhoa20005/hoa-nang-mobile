@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_tokens.dart';
 import '../errors/failure.dart';
 import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
 import 'app_button.dart';
 
 /// Trạng thái rỗng có thông điệp và hành động tùy chọn.

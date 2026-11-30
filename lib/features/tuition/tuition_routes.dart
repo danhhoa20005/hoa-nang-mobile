@@ -1,15 +1,11 @@
 import 'package:go_router/go_router.dart';
 
+import '../../app/router/app_paths.dart';
 import 'domain/entities/tuition_entities.dart';
 import 'presentation/pages/tuition_detail_page.dart';
 import 'presentation/pages/tuition_list_page.dart';
 
-/// Đường dẫn của feature học phí (dùng cho `context.push`).
-abstract final class TuitionPaths {
-  static const parentList = '/parent/tuition';
-  static const parentDetailPattern = '/parent/tuition/:invoiceId';
-  static String parentDetail(String invoiceId) => '/parent/tuition/$invoiceId';
-}
+export '../../app/router/app_paths.dart' show TuitionPaths;
 
 /// Route toàn màn hình của feature `tuition`.
 List<RouteBase> tuitionRoutes() => [

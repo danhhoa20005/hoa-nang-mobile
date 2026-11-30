@@ -1,0 +1,23 @@
+=== FEATURE DEPENDENCY GRAPH (20 features) ===
+  announcements -> auth, classrooms
+  attendance -> students
+  auth -> (independent)
+  chat -> auth
+  classrooms -> attendance, students
+  daily_care -> classrooms, students
+  feedback -> students
+  health -> students
+  leave_requests -> classrooms, students
+  notifications -> auth
+  nutrition -> classrooms, students
+  parent_home -> auth, students
+  pickups -> classrooms, students
+  profile_requests -> students
+  settings -> auth
+  staff_payroll -> (independent)
+  staff_timekeeping -> (independent)
+  students -> (independent)
+  teacher_home -> auth, classrooms
+  tuition -> students
+Scanned 411 handwritten Dart files.
+OK: 0 architecture violations, 0 file cycles, 0 feature cycles.

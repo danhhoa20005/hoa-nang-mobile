@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_tokens.dart';
 import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
 import 'app_status_chip.dart';
 
 /// Ánh xạ mã trạng thái từ API sang nhãn + tông màu + icon hiển thị.

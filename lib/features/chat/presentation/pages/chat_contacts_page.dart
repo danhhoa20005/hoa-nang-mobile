@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
@@ -12,7 +13,6 @@ import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../chat_routes.dart';
 import '../../domain/entities/chat_entities.dart';
 import '../bloc/chat_contacts_bloc.dart';
 

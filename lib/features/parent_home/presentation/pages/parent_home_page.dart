@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -17,7 +18,6 @@ import '../bloc/parent_home_bloc.dart';
 import '../widgets/parent_home_daily_sections.dart';
 import '../widgets/parent_home_hero.dart';
 import '../widgets/parent_home_info_sections.dart';
-import '../widgets/selection_scope.dart';
 
 /// Tab `/parent/home` — tổng quan hằng ngày cho phụ huynh với các section tải độc lập.
 class ParentHomePage extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_tokens.dart';
 import '../formatting/formatters.dart';
+import '../theme/app_tokens.dart';
 import 'app_card.dart';
 
 /// Thẻ học sinh dùng chung (danh sách lớp, chọn con, roster đón trả).

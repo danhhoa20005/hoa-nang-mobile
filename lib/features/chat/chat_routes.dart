@@ -1,25 +1,10 @@
 import 'package:go_router/go_router.dart';
 
-import '../auth/domain/entities/auth_entities.dart';
+import '../../app/router/app_paths.dart';
 import 'presentation/pages/chat_contacts_page.dart';
 import 'presentation/pages/chat_thread_page.dart';
 
-/// Đường dẫn của feature trò chuyện (dùng cho `context.push`).
-abstract final class ChatPaths {
-  static const parentContacts = '/parent/contacts';
-  static const teacherContacts = '/teacher/contacts';
-  static const parentThreadPattern = '/parent/messages/:conversationId';
-  static const teacherThreadPattern = '/teacher/messages/:conversationId';
-
-  static String contactsFor(UserRole role) => role == UserRole.teacher ? teacherContacts : parentContacts;
-
-  static String parentThread(String conversationId) => '/parent/messages/$conversationId';
-
-  static String teacherThread(String conversationId) => '/teacher/messages/$conversationId';
-
-  static String threadFor(UserRole role, String conversationId) =>
-      role == UserRole.teacher ? teacherThread(conversationId) : parentThread(conversationId);
-}
+export '../../app/router/app_paths.dart' show ChatPaths;
 
 /// Route toàn màn hình của feature `chat` (đường dẫn tuyệt đối /parent/... hoặc /teacher/...).
 List<RouteBase> chatRoutes() => [

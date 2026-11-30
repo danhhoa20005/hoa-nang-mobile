@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../students/domain/entities/student.dart';
 
-export 'profile_change_diff.dart';
+part 'profile_change_diff.dart';
 
 /// Danh sách whitelist trường phụ huynh được phép đề nghị thay đổi, đối chiếu
 /// trực tiếp với `studentProfileChangeRequestController.js`.

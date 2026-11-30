@@ -1,14 +1,9 @@
 import 'package:go_router/go_router.dart';
 
+import '../../app/router/app_paths.dart';
 import 'presentation/pages/student_detail_page.dart';
 
-/// Đường dẫn của feature `classrooms`.
-abstract final class ClassroomsPaths {
-  static const studentDetailPattern = '/teacher/students/:studentId';
-  static String studentDetail(String studentId) => '/teacher/students/$studentId';
-  static const teacherContacts = '/teacher/contacts';
-  static const teacherAttendance = '/teacher/attendance';
-}
+export '../../app/router/app_paths.dart' show ClassroomsPaths;
 
 /// Route toàn màn hình của feature `classrooms` (`/teacher/students/:studentId`).
 List<RouteBase> classroomsRoutes() => [

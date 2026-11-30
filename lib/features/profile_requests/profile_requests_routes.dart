@@ -1,13 +1,10 @@
 import 'package:go_router/go_router.dart';
 
+import '../../app/router/app_paths.dart';
 import 'presentation/pages/profile_request_form_page.dart';
 import 'presentation/pages/profile_requests_page.dart';
 
-/// Đường dẫn tuyệt đối của feature `profile_requests`.
-abstract final class ProfileRequestsPaths {
-  static const list = '/parent/profile-requests';
-  static const create = '/parent/profile-requests/new';
-}
+export '../../app/router/app_paths.dart' show ProfileRequestsPaths;
 
 /// Route toàn màn hình của feature `profile_requests`.
 List<RouteBase> profileRequestsRoutes() => [

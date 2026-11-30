@@ -1,5 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../students/domain/entities/student.dart' show StudentAllergyItem;
+
+export '../../../students/domain/entities/student.dart' show StudentAllergyItem;
+
 /// Một bữa ăn đơn (bữa sáng, phụ sáng, xế chiều).
 class MealEntry extends Equatable {
   const MealEntry({this.dishes = const [], this.calories = 0, this.notes = ''});
@@ -120,25 +124,6 @@ class WeeklyMenu extends Equatable {
     allergensExcluded,
     days,
   ];
-}
-
-/// Một dị ứng cụ thể của học sinh trong cảnh báo dinh dưỡng lớp.
-class StudentAllergyItem extends Equatable {
-  const StudentAllergyItem({required this.allergen, this.severity = 'moderate', this.note = ''});
-
-  /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe`).
-  static String normalizeSeverity(String? raw) => switch (raw?.trim().toLowerCase()) {
-    'mild' => 'mild',
-    'severe' => 'severe',
-    _ => 'moderate',
-  };
-
-  final String allergen;
-  final String severity;
-  final String note;
-
-  @override
-  List<Object?> get props => [allergen, severity, note];
 }
 
 /// Học sinh cần lưu ý dị ứng/chế độ ăn đặc biệt trong lớp.

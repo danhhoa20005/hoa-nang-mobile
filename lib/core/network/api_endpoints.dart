@@ -12,10 +12,7 @@ abstract final class ApiEndpoints {
   static const students = '/students';
   static String student(String id) => '/students/$id';
   static String studentDailyReports(String id) => '/students/$id/daily-reports';
-  static String studentGrowthRecords(String id) => '/students/$id/growth-records';
-  static String studentVaccinations(String id) => '/students/$id/vaccinations';
   static const classrooms = '/classrooms';
-  static String classroom(String id) => '/classrooms/$id';
 
   // Attendance & leave
   static String attendanceByStudent(String id) => '/attendance/student/$id';
@@ -30,7 +27,6 @@ abstract final class ApiEndpoints {
 
   // Pickups
   static const pickups = '/pickups';
-  static const pickupClassrooms = '/pickups/classrooms';
   static String pickupRoster(String classroomId) => '/pickups/class-roster/$classroomId';
   static const directHandover = '/pickups/direct-handover';
   static String pickupConfirm(String id) => '/pickups/$id/confirm';
@@ -39,7 +35,6 @@ abstract final class ApiEndpoints {
 
   // Nutrition
   static const menus = '/nutrition/menus';
-  static String menu(String id) => '/nutrition/menus/$id';
   static String dietaryAlerts(String classroomId) => '/nutrition/classrooms/$classroomId/dietary-alerts';
   static const mealServingsOperations = '/nutrition/servings/operations';
   static String mealServingReceived(String classroomId) => '/nutrition/servings/operations/$classroomId/received';
@@ -52,7 +47,6 @@ abstract final class ApiEndpoints {
 
   // Chat
   static const chatContacts = '/chat/contacts';
-  static const chatUnread = '/chat/unread';
   static const conversations = '/chat/conversations';
   static String conversation(String id) => '/chat/conversations/$id';
   static String conversationMessages(String id) => '/chat/conversations/$id/messages';

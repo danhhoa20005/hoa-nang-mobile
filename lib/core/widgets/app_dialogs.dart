@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_tokens.dart';
 import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
 
 /// Hộp thoại xác nhận chuẩn. Trả true khi người dùng xác nhận.
 Future<bool> showAppConfirmDialog(

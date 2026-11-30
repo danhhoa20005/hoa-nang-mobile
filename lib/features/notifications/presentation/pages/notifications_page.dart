@@ -132,21 +132,25 @@ class NotificationsView extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-                  child: Row(
-                    children: [
-                      AppFilterChip(
-                        label: l10n.notificationsFilterAll,
-                        selected: !state.unreadOnly,
-                        onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: false)),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      AppFilterChip(
-                        label: l10n.notificationsFilterUnread,
-                        count: state.unreadCount,
-                        selected: state.unreadOnly,
-                        onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: true)),
-                      ),
-                    ],
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        AppFilterChip(
+                          label: l10n.notificationsFilterAll,
+                          selected: !state.unreadOnly,
+                          onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: false)),
+                        ),
+                        AppFilterChip(
+                          label: l10n.notificationsFilterUnread,
+                          count: state.unreadCount,
+                          selected: state.unreadOnly,
+                          onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: true)),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Expanded(

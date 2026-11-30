@@ -1,5 +1,4 @@
-import '../../../students/domain/entities/student.dart';
-import 'profile_change_request.dart';
+part of 'profile_change_request.dart';
 
 /// Giá trị hiển thị ban đầu trong ô nhập bệnh nền để khớp chính xác với [buildProfileChangesDiff].
 String baselineDiseaseFieldValue(StudentDetail detail) {

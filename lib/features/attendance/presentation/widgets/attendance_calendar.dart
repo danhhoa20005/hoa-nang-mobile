@@ -28,9 +28,12 @@ class AttendanceCalendar extends StatelessWidget {
       for (var i = 0; i < 7; i++)
         ExcludeSemantics(
           child: Center(
-            child: Text(
-              DateFormat.E(locale).format(DateTime(2024, 1, 1 + i)),
-              style: Theme.of(context).textTheme.labelSmall,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                DateFormat.E(locale).format(DateTime(2024, 1, 1 + i)),
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
             ),
           ),
         ),

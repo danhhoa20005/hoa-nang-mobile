@@ -51,7 +51,7 @@ Quy tắc BẮT BUỘC cho mọi Developer/Agent làm việc trong `mobile/`. Đ
 
 - Unit test mapper (dữ liệu giả, đủ dạng null/populate/sai kiểu), usecase, repository (mock `ApiClient` bằng mocktail), `bloc_test` cho mọi BLoC (loading/success/empty/failure, double submit, stale response), widget test cho trang chính.
 - Test mirror `lib/` trong `test/`. Không dùng dữ liệu thật. Không xóa/skip test để pass.
-- Lệnh: `flutter analyze`, `flutter test`, `flutter test integration_test` (cần thiết bị).
+- Lệnh: `dart format --output=none --set-exit-if-changed lib test integration_test tools`, `flutter analyze --fatal-infos --fatal-warnings`, `bash tools/check_file_length.sh` (bao gồm `dart run tools/check_architecture.dart`), `flutter test`, `flutter test integration_test` (cần thiết bị).
 
 ## 7. Git
 

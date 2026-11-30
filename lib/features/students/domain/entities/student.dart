@@ -1,8 +1,24 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../nutrition/domain/entities/nutrition_entities.dart';
+/// Một dị ứng cụ thể của học sinh (dùng chung cho hồ sơ học sinh, sức khỏe,
+/// yêu cầu cập nhật hồ sơ và cảnh báo dinh dưỡng lớp).
+class StudentAllergyItem extends Equatable {
+  const StudentAllergyItem({required this.allergen, this.severity = 'moderate', this.note = ''});
 
-export '../../../nutrition/domain/entities/nutrition_entities.dart' show StudentAllergyItem;
+  /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe`).
+  static String normalizeSeverity(String? raw) => switch (raw?.trim().toLowerCase()) {
+    'mild' => 'mild',
+    'severe' => 'severe',
+    _ => 'moderate',
+  };
+
+  final String allergen;
+  final String severity;
+  final String note;
+
+  @override
+  List<Object?> get props => [allergen, severity, note];
+}
 
 /// Thông tin tóm tắt học sinh (danh sách con / danh sách lớp).
 class StudentSummary extends Equatable {

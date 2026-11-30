@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_tokens.dart';
 import '../formatting/formatters.dart';
+import '../theme/app_tokens.dart';
 
 /// Thẻ nội dung chuẩn (bo góc 20, viền mảnh, không đổ bóng nặng).
 class AppCard extends StatelessWidget {

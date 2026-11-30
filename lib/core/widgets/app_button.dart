@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_tokens.dart';
+import '../theme/app_tokens.dart';
 
 enum AppButtonVariant { primary, tonal, outlined, text, danger }
 

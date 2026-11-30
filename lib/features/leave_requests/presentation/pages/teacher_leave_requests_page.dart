@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
-import '../../../classrooms/presentation/widgets/class_switcher.dart';
-import '../../../parent_home/presentation/widgets/selection_scope.dart';
 import '../bloc/leave_request_list_bloc.dart';
 import '../widgets/leave_request_card.dart';
 

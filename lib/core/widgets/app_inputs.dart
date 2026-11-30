@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_tokens.dart';
 import '../formatting/formatters.dart';
 import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
 
 /// Thanh tìm kiếm chuẩn.
 class AppSearchBar extends StatelessWidget {

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_tokens.dart';
 import '../bloc/load_status.dart';
 import '../errors/failure.dart';
 import '../formatting/formatters.dart';
 import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
 import 'app_skeleton.dart';
 import 'app_states.dart';
 

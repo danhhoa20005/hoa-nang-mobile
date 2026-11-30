@@ -80,6 +80,7 @@ flutter build ios --simulator --debug --dart-define=APP_ENV=dev --dart-define=AP
 ## Tài liệu chi tiết
 
 Xem đầy đủ trong thư mục [`docs/`](docs/):
-- Phân tích & hợp đồng: `PROJECT_ANALYSIS.md` (`01_PROJECT_ANALYSIS.md`), `API_CONTRACT.md` (`02_API_CONTRACT.md`), `ROLE_PERMISSION_MATRIX.md` (`03_ROLE_PERMISSION_MATRIX.md`), `SYSTEM_ARCHITECTURE.md`
+- Phân tích & hợp đồng: `01_PROJECT_ANALYSIS.md`, `02_API_CONTRACT.md`, `03_ROLE_PERMISSION_MATRIX.md`, `04_IMPLEMENTATION_PLAN.md`, `05_TASK_CHECKLIST.md`, `SYSTEM_ARCHITECTURE.md`
 - Thiết kế & quy chuẩn: `DESIGN_SYSTEM.md`, `UI_UX_GUIDELINE.md`, `SCREEN_INVENTORY.md`, `BLOC_GUIDELINE.md`, `CODING_STANDARD.md`
-- Kiểm thử, bảo mật, hiệu năng & phát hành: `SECURITY_REPORT.md`, `TEST_PLAN.md`, `TEST_REPORT.md`, `PERFORMANCE_REPORT.md`, `KNOWN_ISSUES.md`, `RELEASE_GUIDE.md`, `IMPLEMENTATION_CHECKLIST.md`, `RESEARCH_REFERENCES.md`
+- Kiểm thử, bảo mật, hiệu năng & phát hành: `SECURITY_REPORT.md`, `TEST_PLAN.md`, `TEST_REPORT.md`, `PERFORMANCE_REPORT.md`, `KNOWN_ISSUES.md`, `RELEASE_GUIDE.md`, `RESEARCH_REFERENCES.md`
+- Hồ sơ kiểm định Phase 2: `docs/phase2_audit/` (`BASELINE.md`, `ISSUE_REGISTRY.md`, `API_MATRIX.md`, `SCREEN_AUDIT.md`, `SECURITY.md`, `PERFORMANCE.md`, `TEST_REPORT.md`, `SCORECARD.md`, `RELEASE_CHECKLIST.md`, `KNOWN_ISSUES.md`)

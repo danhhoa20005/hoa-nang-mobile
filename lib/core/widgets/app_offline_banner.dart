@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_colors.dart';
-import '../../app/theme/app_tokens.dart';
 import '../localization/l10n.dart';
 import '../network/network_info.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
 
 /// Banner mất kết nối hiển thị trên đầu shell.
 ///

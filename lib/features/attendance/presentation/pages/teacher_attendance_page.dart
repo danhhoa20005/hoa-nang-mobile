@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -9,11 +10,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
-import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/teacher_attendance_bloc.dart';
 import '../widgets/teacher_attendance_note_sheet.dart';
@@ -26,7 +23,7 @@ class TeacherAttendancePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final classId = context.read<ClassSelectorBloc>().state.selectedId;
+    final classId = readSelectedClassroomId(context);
     final todayKey = SchoolTime.todayKey();
     return BlocProvider(
       create: (_) {
@@ -36,11 +33,7 @@ class TeacherAttendancePage extends StatelessWidget {
         }
         return bloc;
       },
-      child: BlocListener<ClassSelectorBloc, ClassSelectorState>(
-        listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId != null,
-        listener: (context, classState) => _onClassChanged(context, classState.selectedId!),
-        child: const TeacherAttendanceView(),
-      ),
+      child: ClassSelectionListener(onSelected: _onClassChanged, child: const TeacherAttendanceView()),
     );
   }
 
@@ -50,14 +43,14 @@ class TeacherAttendancePage extends StatelessWidget {
     // NOTE: bỏ qua khi ClassSelectorBloc vừa được hoàn tác về đúng lớp hiện hành.
     if (nextClassId == currentClassId) return;
     if (teacherBloc.state.isSubmitting) {
-      if (currentClassId != null) context.read<ClassSelectorBloc>().add(ClassSelected(currentClassId));
+      if (currentClassId != null) selectClassroom(context, currentClassId);
       return;
     }
     if (teacherBloc.state.isDirty) {
       final discard = await _confirmDiscard(context);
       if (!context.mounted) return;
       if (!discard) {
-        if (currentClassId != null) context.read<ClassSelectorBloc>().add(ClassSelected(currentClassId));
+        if (currentClassId != null) selectClassroom(context, currentClassId);
         return;
       }
     }
@@ -125,7 +118,7 @@ class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.classroomId == null) return const _NoClassFallback();
+    if (state.classroomId == null) return const ClassScopeFallback();
     final bloc = context.read<TeacherAttendanceBloc>();
     final now = SchoolTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -184,40 +177,6 @@ class _Body extends StatelessWidget {
     }
     final bloc = context.read<TeacherAttendanceBloc>()..add(const TeacherAttendanceRefreshed());
     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
-  }
-}
-
-class _NoClassFallback extends StatelessWidget {
-  const _NoClassFallback();
-
-  @override
-  Widget build(BuildContext context) {
-    final classBloc = _maybeClassSelector(context);
-    if (classBloc == null) {
-      return AppEmptyState(title: context.l10n.classroomsNoClasses, icon: Icons.groups_outlined);
-    }
-    return BlocBuilder<ClassSelectorBloc, ClassSelectorState>(
-      builder: (context, classState) {
-        if (classState.status.isBusy) {
-          return const SingleChildScrollView(padding: AppSpacing.page, child: AppSkeleton());
-        }
-        if (classState.status == LoadStatus.failure && classState.failure != null) {
-          return AppErrorState(
-            failure: classState.failure!,
-            onRetry: () => context.read<ClassSelectorBloc>().add(const ClassSelectorRefreshed()),
-          );
-        }
-        return AppEmptyState(title: context.l10n.classroomsNoClasses, icon: Icons.groups_outlined);
-      },
-    );
-  }
-
-  ClassSelectorBloc? _maybeClassSelector(BuildContext context) {
-    try {
-      return context.read<ClassSelectorBloc>();
-    } on ProviderNotFoundException {
-      return null;
-    }
   }
 }
 

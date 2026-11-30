@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -14,7 +15,6 @@ import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../../domain/entities/profile_change_request.dart';
-import '../../profile_requests_routes.dart';
 import '../bloc/profile_requests_bloc.dart';
 
 /// Màn hình lịch sử yêu cầu cập nhật hồ sơ (`/parent/profile-requests`).
