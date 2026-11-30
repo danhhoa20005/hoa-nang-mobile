@@ -1,0 +1,126 @@
+part of 'chat_thread_bloc.dart';
+
+/// Trạng thái gửi của một dòng tin nhắn trên màn hình.
+enum DeliveryState { sent, sending, failed }
+
+/// Một dòng trong luồng tin nhắn: tin đã lưu trên server hoặc tin cục bộ đang gửi/gửi lỗi.
+final class ThreadItem extends Equatable {
+  const ThreadItem({required this.key, required this.message, this.delivery = DeliveryState.sent, this.failure});
+
+  /// ID server với tin đã gửi; `local-N` với tin cục bộ.
+  final String key;
+  final ChatMessage message;
+  final DeliveryState delivery;
+  final Failure? failure;
+
+  bool get isLocal => delivery != DeliveryState.sent;
+
+  ThreadItem copyWith({DeliveryState? delivery, Failure? failure, bool clearFailure = false}) => ThreadItem(
+    key: key,
+    message: message,
+    delivery: delivery ?? this.delivery,
+    failure: clearFailure ? null : (failure ?? this.failure),
+  );
+
+  @override
+  List<Object?> get props => [key, message, delivery, failure];
+}
+
+final class ChatThreadState extends Equatable {
+  const ChatThreadState({
+    this.conversationId = '',
+    this.myUserId = '',
+    this.status = LoadStatus.initial,
+    this.conversation,
+    this.items = const [],
+    this.hasMore = false,
+    this.loadingOlder = false,
+    this.failure,
+    this.actionStatus = SubmitStatus.idle,
+    this.actionFailure,
+    this.lastUpdated,
+  });
+
+  final String conversationId;
+  final String myUserId;
+  final LoadStatus status;
+  final Conversation? conversation;
+
+  /// Thứ tự cũ → mới; tin cục bộ (đang gửi/lỗi) luôn ở cuối.
+  final List<ThreadItem> items;
+  final bool hasMore;
+  final bool loadingOlder;
+
+  /// Lỗi tải (màn lỗi khi chưa có dữ liệu, SnackBar khi đã có).
+  final Failure? failure;
+
+  /// Trạng thái sửa/xóa tin.
+  final SubmitStatus actionStatus;
+  final Failure? actionFailure;
+  final DateTime? lastUpdated;
+
+  bool get isSending => items.any((i) => i.delivery == DeliveryState.sending);
+
+  bool isMine(ChatMessage message) => message.senderId == myUserId;
+
+  /// ID tin đã lưu cũ nhất (cursor `before`).
+  String? get oldestServerId {
+    for (final item in items) {
+      if (!item.isLocal && item.message.id.isNotEmpty) return item.message.id;
+    }
+    return null;
+  }
+
+  /// ID tin đã lưu mới nhất (mốc `upTo` khi đánh dấu đã đọc).
+  String? get newestServerId {
+    for (final item in items.reversed) {
+      if (!item.isLocal && item.message.id.isNotEmpty) return item.message.id;
+    }
+    return null;
+  }
+
+  ChatThreadState copyWith({
+    String? conversationId,
+    String? myUserId,
+    LoadStatus? status,
+    Conversation? conversation,
+    List<ThreadItem>? items,
+    bool? hasMore,
+    bool? loadingOlder,
+    Failure? failure,
+    bool clearFailure = false,
+    SubmitStatus? actionStatus,
+    Failure? actionFailure,
+    bool clearActionFailure = false,
+    DateTime? lastUpdated,
+  }) {
+    return ChatThreadState(
+      conversationId: conversationId ?? this.conversationId,
+      myUserId: myUserId ?? this.myUserId,
+      status: status ?? this.status,
+      conversation: conversation ?? this.conversation,
+      items: items ?? this.items,
+      hasMore: hasMore ?? this.hasMore,
+      loadingOlder: loadingOlder ?? this.loadingOlder,
+      failure: clearFailure ? null : (failure ?? this.failure),
+      actionStatus: actionStatus ?? this.actionStatus,
+      actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
+      lastUpdated: lastUpdated ?? this.lastUpdated,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    conversationId,
+    myUserId,
+    status,
+    conversation,
+    items,
+    hasMore,
+    loadingOlder,
+    failure,
+    actionStatus,
+    actionFailure,
+    lastUpdated,
+  ];
+}

@@ -1,0 +1,11 @@
+{
+  "notificationsTitle": "Notifications",
+  "notificationsFilterAll": "All",
+  "notificationsFilterUnread": "Unread",
+  "notificationsMarkAllRead": "Read all",
+  "notificationsAllMarkedRead": "All notifications marked as read.",
+  "notificationsEmptyTitle": "No notifications yet",
+  "notificationsEmptyUnreadTitle": "No unread notifications",
+  "notificationsEmptyMessage": "New updates from the school and classroom will appear here.",
+  "notificationsDetailTitle": "Notification details"
+}

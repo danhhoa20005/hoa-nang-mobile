@@ -1,0 +1,33 @@
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../entities/chat_entities.dart';
+
+/// Truy cập `/chat/*`. Backend kiểm tra lại quan hệ phụ huynh–giáo viên–học sinh
+/// ở mọi request; hội thoại không còn liên quan sẽ trả 404.
+abstract interface class ChatRepository {
+  Future<Result<ConversationPage>> getConversations({int page = 1, int limit = 20, Cancellation? cancellation});
+
+  Future<Result<Conversation>> getConversation(String id, {Cancellation? cancellation});
+
+  Future<Result<List<ChatContact>>> getContacts({Cancellation? cancellation});
+
+  /// Mở hoặc tạo hội thoại; trả về ID hội thoại.
+  Future<Result<String>> openConversation({required String userId, required String studentId});
+
+  /// Tin nhắn theo cursor `before` (ID tin cũ nhất đang có); null = mới nhất.
+  Future<Result<MessageBatch>> getMessages(
+    String conversationId, {
+    String? before,
+    int limit = 30,
+    Cancellation? cancellation,
+  });
+
+  Future<Result<ChatMessage>> sendMessage(String conversationId, String body);
+
+  Future<Result<ChatMessage>> editMessage(String conversationId, String messageId, String body);
+
+  Future<Result<ChatMessage>> deleteMessage(String conversationId, String messageId);
+
+  /// Đánh dấu đã đọc tới tin [upTo]; trả số tin chưa đọc còn lại.
+  Future<Result<int>> markRead(String conversationId, {String? upTo});
+}

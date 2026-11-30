@@ -1,0 +1,243 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/domain_cards.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../domain/entities/notification_item.dart';
+import '../../domain/usecases/notifications_usecases.dart';
+import '../bloc/notifications_bloc.dart';
+
+/// Màn hình thông báo dùng chung cho Phụ huynh và Giáo viên (`/parent/notifications`, `/teacher/notifications`).
+class NotificationsPage extends StatelessWidget {
+  const NotificationsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<NotificationsBloc>()..add(const NotificationsStarted()),
+      child: const NotificationsView(),
+    );
+  }
+}
+
+/// Nội dung màn hình thông báo (tách riêng cho kiểm thử widget).
+class NotificationsView extends StatelessWidget {
+  const NotificationsView({super.key});
+
+  Future<void> _refresh(BuildContext context) async {
+    final bloc = context.read<NotificationsBloc>()..add(const NotificationsRefreshed());
+    await bloc.stream.firstWhere((s) => !s.status.isBusy).catchError((_) => bloc.state);
+  }
+
+  void _handleOpen(BuildContext context, AppNotification item, UserRole role) {
+    final target = resolveNotificationLink(item, role);
+    if (target != null) {
+      if (target.action == NotificationNavAction.go) {
+        context.go(target.path);
+      } else {
+        context.push(target.path);
+      }
+      return;
+    }
+    _showDetailSheet(context, item);
+  }
+
+  void _showDetailSheet(BuildContext context, AppNotification item) {
+    final theme = Theme.of(context);
+    showAppBottomSheet<void>(
+      context,
+      builder: (sheetCtx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.title, style: theme.textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                Formatters.dateTime(item.createdAt),
+                style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(item.message, style: theme.textTheme.bodyMedium),
+              const SizedBox(height: AppSpacing.md),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(onPressed: () => Navigator.of(sheetCtx).pop(), child: Text(context.l10n.commonClose)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.parent);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<NotificationsBloc, NotificationsState>(
+          listenWhen: (a, b) => a.openSeq != b.openSeq && b.openedNotification != null,
+          listener: (context, state) => _handleOpen(context, state.openedNotification!, role),
+        ),
+        BlocListener<NotificationsBloc, NotificationsState>(
+          listenWhen: (a, b) => a.markAllStatus != b.markAllStatus && b.markAllStatus == SubmitStatus.success,
+          listener: (context, _) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.notificationsAllMarkedRead)));
+          },
+        ),
+        BlocListener<NotificationsBloc, NotificationsState>(
+          listenWhen: (a, b) =>
+              (b.actionFailure != null && b.actionFailure != a.actionFailure) ||
+              (b.failure != null && b.failure != a.failure && b.status.hasContent),
+          listener: (context, state) {
+            final err = state.actionFailure ?? state.failure;
+            if (err == null) return;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, err))));
+          },
+        ),
+      ],
+      child: BlocBuilder<NotificationsBloc, NotificationsState>(
+        builder: (context, state) {
+          final bloc = context.read<NotificationsBloc>();
+          final canMarkAll = state.unreadCount > 0 && state.markAllStatus != SubmitStatus.submitting;
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(l10n.notificationsTitle),
+              actions: [
+                TextButton(
+                  onPressed: canMarkAll ? () => bloc.add(const NotificationsAllMarkedRead()) : null,
+                  child: Text(l10n.notificationsMarkAllRead),
+                ),
+              ],
+            ),
+            body: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      AppFilterChip(
+                        label: l10n.notificationsFilterAll,
+                        selected: !state.unreadOnly,
+                        onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: false)),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      AppFilterChip(
+                        label: l10n.notificationsFilterUnread,
+                        count: state.unreadCount,
+                        selected: state.unreadOnly,
+                        onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: true)),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: AsyncContent(
+                    status: state.status,
+                    failure: state.failure,
+                    emptyTitle: state.unreadOnly ? l10n.notificationsEmptyUnreadTitle : l10n.notificationsEmptyTitle,
+                    emptyMessage: l10n.notificationsEmptyMessage,
+                    emptyIcon: Icons.notifications_none_rounded,
+                    onRetry: () => bloc.add(const NotificationsStarted()),
+                    onRefresh: () => _refresh(context),
+                    builder: (_) => _NotificationsList(
+                      state: state,
+                      onTapItem: (item) {
+                        if (item.isRead) {
+                          _handleOpen(context, item, role);
+                        } else {
+                          bloc.add(NotificationMarkedRead(item));
+                        }
+                      },
+                      onLoadMore: () => bloc.add(const NotificationsMoreRequested()),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NotificationsList extends StatelessWidget {
+  const _NotificationsList({required this.state, required this.onTapItem, required this.onLoadMore});
+
+  final NotificationsState state;
+  final ValueChanged<AppNotification> onTapItem;
+  final VoidCallback onLoadMore;
+
+  static IconData _iconFor(String type) => switch (type) {
+    'attendance' => Icons.fact_check_outlined,
+    'leave_request' => Icons.event_busy_outlined,
+    'warning' => Icons.warning_amber_rounded,
+    'system' => Icons.settings_outlined,
+    _ => Icons.notifications_none_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 && state.hasMore && !state.loadingMore) {
+          onLoadMore();
+        }
+        return false;
+      },
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: AppSpacing.page,
+        itemCount: state.items.length + 1 + (state.loadingMore ? 1 : 0),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Align(
+              alignment: Alignment.centerLeft,
+              child: LastUpdatedLabel(time: state.lastUpdated),
+            );
+          }
+          final itemIndex = index - 1;
+          if (itemIndex >= state.items.length) {
+            return const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          final item = state.items[itemIndex];
+          final marking = state.markingIds.contains(item.id);
+          return Opacity(
+            opacity: marking ? 0.65 : 1,
+            child: NotificationTile(
+              title: item.title,
+              message: item.message,
+              time: item.createdAt,
+              isRead: item.isRead,
+              icon: _iconFor(item.type),
+              onTap: marking ? null : () => onTapItem(item),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
+import '../../../classrooms/presentation/widgets/class_switcher.dart';
+import '../../announcements_routes.dart';
+import '../../domain/entities/announcement.dart';
+import '../bloc/announcements_bloc.dart';
+
+/// Màn hình danh sách thông báo lớp (`/parent/announcements`, `/teacher/announcements`).
+class AnnouncementsPage extends StatelessWidget {
+  const AnnouncementsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final role = context.read<AuthBloc>().state.role ?? UserRole.parent;
+    final initialClassroomId = role == UserRole.teacher ? context.read<ClassSelectorBloc>().state.selectedId : null;
+    return BlocProvider(
+      create: (_) => sl<AnnouncementsBloc>()..add(AnnouncementsStarted(classroomId: initialClassroomId)),
+      child: role == UserRole.teacher
+          ? BlocListener<ClassSelectorBloc, ClassSelectorState>(
+              listenWhen: (a, b) => a.selectedId != b.selectedId,
+              listener: (context, classState) =>
+                  context.read<AnnouncementsBloc>().add(AnnouncementsClassroomChanged(classState.selectedId)),
+              child: const AnnouncementsView(isTeacher: true),
+            )
+          : const AnnouncementsView(isTeacher: false),
+    );
+  }
+}
+
+/// Nội dung danh sách thông báo lớp (tách riêng cho kiểm thử widget).
+class AnnouncementsView extends StatelessWidget {
+  const AnnouncementsView({super.key, required this.isTeacher});
+
+  final bool isTeacher;
+
+  Future<void> _refresh(BuildContext context) async {
+    final bloc = context.read<AnnouncementsBloc>()..add(const AnnouncementsRefreshed());
+    await bloc.stream.firstWhere((s) => !s.status.isBusy).catchError((_) => bloc.state);
+  }
+
+  Future<void> _openCreate(BuildContext context) async {
+    final created = await context.push<bool>(AnnouncementsPaths.teacherNew);
+    if (created == true && context.mounted) {
+      context.read<AnnouncementsBloc>().add(const AnnouncementsRefreshed());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.announcementsTitle),
+        actions: [
+          if (isTeacher)
+            const Padding(
+              padding: EdgeInsets.only(right: AppSpacing.sm),
+              child: Center(child: ClassSwitcher()),
+            ),
+        ],
+      ),
+      floatingActionButton: isTeacher
+          ? FloatingActionButton.extended(
+              onPressed: () => _openCreate(context),
+              icon: const Icon(Icons.campaign_outlined),
+              label: Text(l10n.announcementsNewAction),
+            )
+          : null,
+      body: BlocConsumer<AnnouncementsBloc, AnnouncementsState>(
+        listenWhen: (a, b) => b.failure != null && b.failure != a.failure && b.status.hasContent,
+        listener: (context, state) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+        },
+        builder: (context, state) {
+          final bloc = context.read<AnnouncementsBloc>();
+          return AsyncContent(
+            status: state.status,
+            failure: state.failure,
+            emptyTitle: l10n.announcementsEmptyTitle,
+            emptyMessage: l10n.announcementsEmptyMessage,
+            emptyIcon: Icons.campaign_outlined,
+            onRetry: () => bloc.add(AnnouncementsStarted(classroomId: state.classroomId)),
+            onRefresh: () => _refresh(context),
+            builder: (_) => ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, isTeacher ? 88 : AppSpacing.xl),
+              itemCount: state.items.length + 1,
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return Align(
+                    alignment: Alignment.centerLeft,
+                    child: LastUpdatedLabel(time: state.lastUpdated),
+                  );
+                }
+                return _AnnouncementCard(item: state.items[index - 1]);
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _AnnouncementCard extends StatelessWidget {
+  const _AnnouncementCard({required this.item});
+
+  final Announcement item;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final formattedTime = Formatters.dateTime(item.publishedAt);
+    final meta = item.createdByName.isNotEmpty
+        ? l10n.announcementsByAuthor(item.createdByName, formattedTime)
+        : formattedTime;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (item.className.isNotEmpty) ...[
+            AppStatusChip(label: item.className, tone: StatusTone.primary, icon: Icons.groups_outlined, dense: true),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          Text(item.title, style: theme.textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(meta, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: AppSpacing.sm),
+          Text(item.content, style: theme.textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+}

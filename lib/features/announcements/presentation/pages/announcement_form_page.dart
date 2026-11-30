@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
+import '../../../classrooms/presentation/widgets/class_switcher.dart';
+import '../../domain/usecases/announcements_usecases.dart';
+import '../bloc/announcement_form_bloc.dart';
+
+/// Màn hình soạn và gửi thông báo lớp mới (`/teacher/announcements/new`).
+class AnnouncementFormPage extends StatelessWidget {
+  const AnnouncementFormPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(create: (_) => sl<AnnouncementFormBloc>(), child: const AnnouncementFormView());
+  }
+}
+
+/// Nội dung biểu mẫu gửi thông báo lớp (tách riêng cho kiểm thử widget).
+class AnnouncementFormView extends StatefulWidget {
+  const AnnouncementFormView({super.key});
+
+  @override
+  State<AnnouncementFormView> createState() => _AnnouncementFormViewState();
+}
+
+class _AnnouncementFormViewState extends State<AnnouncementFormView> {
+  final _titleController = TextEditingController();
+  final _contentController = TextEditingController();
+  String? _titleError;
+  String? _contentError;
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _contentController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onSubmit(BuildContext context, {required String classroomId, required String className}) async {
+    final l10n = context.l10n;
+    final title = _titleController.text;
+    final content = _contentController.text;
+    final titleOk = AnnouncementRules.isValidTitle(title);
+    final contentOk = AnnouncementRules.isValidContent(content);
+    setState(() {
+      _titleError = titleOk ? null : l10n.announcementsTitleError;
+      _contentError = contentOk ? null : l10n.announcementsContentError;
+    });
+    if (!titleOk || !contentOk || classroomId.isEmpty) return;
+
+    // SECURITY/UX: Xác nhận trước khi gửi vì thông báo sẽ phát tới toàn bộ phụ huynh lớp.
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.announcementsConfirmTitle,
+      message: l10n.announcementsConfirmMessage(className),
+      confirmLabel: l10n.commonSend,
+    );
+    if (!confirmed || !context.mounted) return;
+    context.read<AnnouncementFormBloc>().add(
+      AnnouncementSubmitted(classroomId: classroomId, title: title, content: content),
+    );
+  }
+
+  String _errorMessage(BuildContext context, Failure failure) {
+    final l10n = context.l10n;
+    return switch (failure) {
+      ValidationFailure(code: 'CLASSROOM_REQUIRED') => l10n.classroomsNoClasses,
+      ValidationFailure(code: 'TITLE_INVALID') => l10n.announcementsTitleError,
+      ValidationFailure(code: 'CONTENT_INVALID') => l10n.announcementsContentError,
+      _ => failureMessage(l10n, failure),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final selectedClass = context.select<ClassSelectorBloc, ({String? id, String? name})>(
+      (b) => (id: b.state.selected?.id, name: b.state.selected?.name),
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.announcementsNewTitle)),
+      body: BlocConsumer<AnnouncementFormBloc, AnnouncementFormState>(
+        listenWhen: (a, b) => a.status != b.status,
+        listener: (context, state) {
+          if (state.status == SubmitStatus.success) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.announcementsCreatedSuccess)));
+            context.pop(true);
+            return;
+          }
+          if (state.status == SubmitStatus.failure && state.failure != null) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(_errorMessage(context, state.failure!))));
+          }
+        },
+        builder: (context, state) {
+          final submitting = state.status == SubmitStatus.submitting;
+          final hasClass = selectedClass.id != null && selectedClass.id!.isNotEmpty;
+          return SafeArea(
+            child: ListView(
+              padding: AppSpacing.page,
+              children: [
+                AppCard(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.announcementsTargetClass,
+                              style: Theme.of(
+                                context,
+                              ).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            ),
+                            const SizedBox(height: 2),
+                            if (hasClass)
+                              const Align(alignment: Alignment.centerLeft, child: ClassSwitcher())
+                            else
+                              Text(
+                                l10n.classroomsNoClasses,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  label: l10n.announcementsTitleLabel,
+                  hint: l10n.announcementsTitleHint,
+                  controller: _titleController,
+                  errorText: _titleError,
+                  maxLength: AnnouncementRules.maxTitle,
+                  enabled: !submitting,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) {
+                    if (_titleError != null) setState(() => _titleError = null);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.announcementsContentLabel,
+                  hint: l10n.announcementsContentHint,
+                  controller: _contentController,
+                  errorText: _contentError,
+                  maxLines: 6,
+                  maxLength: AnnouncementRules.maxContent,
+                  enabled: !submitting,
+                  textCapitalization: TextCapitalization.sentences,
+                  onChanged: (_) {
+                    if (_contentError != null) setState(() => _contentError = null);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppButton(
+                  label: l10n.announcementsSubmit,
+                  icon: Icons.send_rounded,
+                  loading: submitting,
+                  onPressed: hasClass
+                      ? () => _onSubmit(context, classroomId: selectedClass.id!, className: selectedClass.name ?? '')
+                      : null,
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
