@@ -1,0 +1,33 @@
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
+
+/// Nguồn dữ liệu xác thực từ API `/auth/*`.
+class AuthRemoteDataSource {
+  const AuthRemoteDataSource(this._client);
+
+  final ApiClient _client;
+
+  /// SECURITY: request login không gắn token cũ (skipAuth) để tránh nhầm phiên.
+  Future<JsonMap> login({required String username, required String password, String? schoolCode}) async {
+    final body = await _client.post(
+      ApiEndpoints.login,
+      skipAuth: true,
+      body: {'username': username, 'password': password, 'schoolCode': ?schoolCode},
+    );
+    return requireMap(body);
+  }
+
+  Future<JsonMap> me() async => requireMap(await _client.get(ApiEndpoints.me));
+
+  Future<void> changePassword({required String currentPassword, required String newPassword}) async {
+    await _client.post(
+      ApiEndpoints.changePassword,
+      body: {'currentPassword': currentPassword, 'newPassword': newPassword},
+    );
+  }
+
+  Future<void> logout() async {
+    await _client.post(ApiEndpoints.logout);
+  }
+}

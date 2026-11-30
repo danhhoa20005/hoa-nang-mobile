@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- INTERNET cho Flutter tool (hot reload) và API. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- SECURITY: Chỉ bản DEBUG cho phép HTTP để kết nối backend LAN nội bộ.
+         Bản release giữ usesCleartextTraffic=false (HTTPS bắt buộc). -->
+    <application
+        android:usesCleartextTraffic="true"
+        tools:replace="android:usesCleartextTraffic" />
+</manifest>

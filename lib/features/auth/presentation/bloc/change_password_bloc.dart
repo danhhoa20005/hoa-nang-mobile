@@ -1,0 +1,38 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../domain/usecases/auth_usecases.dart';
+
+part 'change_password_event.dart';
+part 'change_password_state.dart';
+
+/// Form đổi mật khẩu. Thành công → trang phát `AuthPasswordChanged` để buộc
+/// đăng nhập lại (backend tăng authVersion, token cũ mất hiệu lực).
+class ChangePasswordBloc extends Bloc<ChangePasswordEvent, ChangePasswordState> {
+  ChangePasswordBloc(this._changePassword) : super(const ChangePasswordState()) {
+    on<ChangePasswordSubmitted>(_onSubmitted, transformer: droppable());
+  }
+
+  final ChangePasswordUseCase _changePassword;
+
+  Future<void> _onSubmitted(ChangePasswordSubmitted event, Emitter<ChangePasswordState> emit) async {
+    if (event.newPassword != event.confirmPassword) {
+      emit(
+        const ChangePasswordState(
+          status: SubmitStatus.failure,
+          failure: ValidationFailure(code: 'PASSWORD_MISMATCH'),
+        ),
+      );
+      return;
+    }
+    emit(const ChangePasswordState(status: SubmitStatus.submitting));
+    final result = await _changePassword(currentPassword: event.currentPassword, newPassword: event.newPassword);
+    result.fold(
+      (failure) => emit(ChangePasswordState(status: SubmitStatus.failure, failure: failure)),
+      (_) => emit(const ChangePasswordState(status: SubmitStatus.success)),
+    );
+  }
+}
