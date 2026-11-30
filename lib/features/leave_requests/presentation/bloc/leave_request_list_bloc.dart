@@ -23,6 +23,7 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
   final GetLeaveRequests _getLeaveRequests;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
+  int _generation = 0;
 
   Future<void> _onLoad(LeaveRequestLoadEvent event, Emitter<LeaveRequestListState> emit) async {
     final (studentId, classroomId, isRefresh) = switch (event) {
@@ -33,9 +34,10 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
 
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
+    final generation = ++_generation;
     final sameScope = studentId == state.studentId && classroomId == state.classroomId;
     final keepContent = isRefresh && sameScope && state.status.hasContent;
-    final activeFilter = sameScope ? state.statusFilter : null;
+    final initialFilter = sameScope ? state.statusFilter : null;
 
     emit(
       keepContent
@@ -44,27 +46,35 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
               status: LoadStatus.loading,
               studentId: studentId,
               classroomId: classroomId,
-              statusFilter: activeFilter,
+              statusFilter: initialFilter,
             ),
     );
 
     final result = await _getLeaveRequests(studentId: studentId, classroomId: classroomId, cancellation: cancellation);
-    if (emit.isDone || cancellation.isCancelled) return;
+    if (emit.isDone || cancellation.isCancelled || generation != _generation) return;
+
+    // NOTE: Đọc `state.statusFilter` SAU `await` để không ghi đè lựa chọn lọc mà người dùng vừa chạm trong lúc tải.
+    final currentFilter = state.statusFilter;
 
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
-        emit(state.copyWith(status: keepContent ? LoadStatus.success : LoadStatus.failure, failure: failure));
+        final fallbackStatus = keepContent
+            ? (state.visibleItems.isEmpty ? LoadStatus.empty : LoadStatus.success)
+            : LoadStatus.failure;
+        emit(state.copyWith(status: fallbackStatus, failure: failure));
       },
       (items) {
-        final visible = activeFilter == null ? items : items.where((item) => item.status == activeFilter).toList();
+        final visible = currentFilter == null
+            ? items
+            : items.where((item) => item.status == currentFilter).toList(growable: false);
         emit(
           LeaveRequestListState(
             status: visible.isEmpty ? LoadStatus.empty : LoadStatus.success,
             studentId: studentId,
             classroomId: classroomId,
             allItems: items,
-            statusFilter: activeFilter,
+            statusFilter: currentFilter,
             lastUpdated: _clock(),
           ),
         );

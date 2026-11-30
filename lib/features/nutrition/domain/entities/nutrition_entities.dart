@@ -126,6 +126,13 @@ class WeeklyMenu extends Equatable {
 class StudentAllergyItem extends Equatable {
   const StudentAllergyItem({required this.allergen, this.severity = 'moderate', this.note = ''});
 
+  /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe`).
+  static String normalizeSeverity(String? raw) => switch (raw?.trim().toLowerCase()) {
+    'mild' => 'mild',
+    'severe' => 'severe',
+    _ => 'moderate',
+  };
+
   final String allergen;
   final String severity;
   final String note;
@@ -170,4 +177,53 @@ class ClassroomDietaryAlerts extends Equatable {
 
   @override
   List<Object?> get props => [classroomName, count, blockedAllergens, alerts];
+}
+
+/// Bản ghi vận hành suất ăn trong ngày của một lớp (`GET /nutrition/servings/operations`).
+///
+/// NOTE: Giáo viên chỉ được xác nhận nhận suất khi bếp đã giao (`deliveredAt != null`),
+/// lớp chưa xác nhận (`receivedAt == null`) và `dateKey` là ngày hiện tại theo giờ trường.
+class MealServingRecord extends Equatable {
+  const MealServingRecord({
+    required this.id,
+    required this.dateKey,
+    required this.classroomId,
+    required this.plannedAtCook,
+    required this.cookedCount,
+    this.deliveredCount,
+    this.deliveredAt,
+    this.receivedCount,
+    this.receivedAt,
+  });
+
+  static const int noteMaxLength = 500;
+
+  final String id;
+  final String dateKey;
+  final String classroomId;
+  final int plannedAtCook;
+  final int cookedCount;
+  final int? deliveredCount;
+  final DateTime? deliveredAt;
+  final int? receivedCount;
+  final DateTime? receivedAt;
+
+  bool get isDelivered => deliveredAt != null;
+
+  bool get isReceived => receivedAt != null;
+
+  bool get canConfirmReceived => deliveredAt != null && receivedAt == null;
+
+  @override
+  List<Object?> get props => [
+    id,
+    dateKey,
+    classroomId,
+    plannedAtCook,
+    cookedCount,
+    deliveredCount,
+    deliveredAt,
+    receivedCount,
+    receivedAt,
+  ];
 }

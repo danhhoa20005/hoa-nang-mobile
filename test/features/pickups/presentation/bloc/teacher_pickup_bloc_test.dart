@@ -283,5 +283,102 @@ void main() {
         expect(b.state.roster, isEmpty);
       },
     );
+
+    blocTest<TeacherPickupBloc, TeacherPickupState>(
+      'P1-02: 409 không phải ngoại lệ vắng trên học sinh đang vắng KHÔNG mở modal vắng và tự tải lại roster',
+      setUp: () {
+        when(() => repo.directHandover(any())).thenAnswer(
+          (_) async => const Result.failure(
+            ConflictFailure(message: 'Học sinh đã được xác nhận đón về trước đó trong ngày hôm nay'),
+          ),
+        );
+        when(
+          () => repo.getClassRoster(
+            classroomId: 'c1',
+            pickupDate: _today,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success(_roster));
+      },
+      build: build,
+      seed: () => const TeacherPickupState(classroomId: 'c1', status: LoadStatus.success, classRoster: _roster),
+      act: (b) => b.add(
+        const TeacherPickupHandoverSubmitted(
+          TeacherHandoverRequest(
+            studentId: 's2',
+            studentName: 'Bé Minh Khang',
+            identityVerified: true,
+            pickerId: 'pk2',
+            pickerKey: 'pk2',
+          ),
+        ),
+      ),
+      wait: const Duration(milliseconds: 50),
+      verify: (b) {
+        expect(b.state.pendingAbsentRequest, isNull);
+        expect(b.state.actionStatus, SubmitStatus.failure);
+        expect(b.state.conflictReloaded, isTrue);
+        expect(b.state.actionFailure, isA<ConflictFailure>());
+        verify(
+          () => repo.getClassRoster(
+            classroomId: 'c1',
+            pickupDate: _today,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).called(1);
+      },
+    );
+
+    test('P1-08: đóng TeacherPickupBloc giữa lúc bàn giao/hoàn tác không ném StateError', () async {
+      final handoverCompleter = Completer<Result<String?>>();
+      when(() => repo.directHandover(any())).thenAnswer((_) => handoverCompleter.future);
+      when(
+        () => repo.getClassRoster(
+          classroomId: 'c1',
+          pickupDate: _today,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(_roster));
+
+      final bloc = build();
+      bloc.add(const TeacherPickupClassChanged('c1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc.add(
+        const TeacherPickupHandoverSubmitted(
+          TeacherHandoverRequest(
+            studentId: 's1',
+            studentName: 'Bé Gia Hân',
+            identityVerified: true,
+            pickerId: 'pk1',
+            pickerKey: 'pk1',
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final closeFuture = bloc.close();
+      handoverCompleter.complete(const Result.success('Đã xác nhận'));
+      await expectLater(closeFuture, completes);
+    });
+
+    test('P1-08: đóng TeacherPickupBloc giữa lúc hoàn tác không ném StateError', () async {
+      final undoCompleter = Completer<Result<String?>>();
+      when(() => repo.undoHandover(pickupId: 'cp3', reason: 'Nhầm bé')).thenAnswer((_) => undoCompleter.future);
+      when(
+        () => repo.getClassRoster(
+          classroomId: 'c1',
+          pickupDate: _today,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(_roster));
+
+      final bloc = build();
+      bloc.add(const TeacherPickupClassChanged('c1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc.add(const TeacherPickupUndoRequested(pickupId: 'cp3', reason: 'Nhầm bé'));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final closeFuture = bloc.close();
+      undoCompleter.complete(const Result.success('Đã hoàn tác'));
+      await expectLater(closeFuture, completes);
+    });
   });
 }

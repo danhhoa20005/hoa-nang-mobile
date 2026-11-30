@@ -58,6 +58,32 @@ void main() {
       expect(LeaveRequestDraft.hasSchoolWeekday(DateTime(2026, 12, 5), DateTime(2026, 12, 7)), isTrue);
       expect(LeaveRequestDraft.defaultSchoolDay(DateTime(2026, 12, 5)), DateTime(2026, 12, 7));
     });
+
+    test('countSchoolWeekdays và isValidFor chặn đơn vượt quá 60 ngày học (Thứ Hai – Thứ Sáu)', () {
+      // 2026-12-07 là Thứ Hai; 12 tuần tròn (đến 2027-02-28) có đúng 60 ngày học.
+      final start = DateTime(2026, 12, 7);
+      final day60 = DateTime(2027, 2, 28);
+      final day61 = DateTime(2027, 3, 1); // Thứ Hai tuần thứ 13 → 61 ngày học.
+      expect(LeaveRequestDraft.countSchoolWeekdays(start, day60), 60);
+      expect(LeaveRequestDraft.countSchoolWeekdays(start, day61), 61);
+      expect(LeaveRequestDraft.isWithinMaxSchoolDays(start, day60), isTrue);
+      expect(LeaveRequestDraft.isWithinMaxSchoolDays(start, day61), isFalse);
+
+      final valid60 = LeaveRequestDraft(
+        studentId: 'stu-1',
+        startDate: start,
+        endDate: day60,
+        reason: 'Gia đình đi công tác dài ngày',
+      );
+      final invalid61 = LeaveRequestDraft(
+        studentId: 'stu-1',
+        startDate: start,
+        endDate: day61,
+        reason: 'Gia đình đi công tác dài ngày',
+      );
+      expect(valid60.isValidFor(start), isTrue);
+      expect(invalid61.isValidFor(start), isFalse);
+    });
   });
 
   group('LeaveRequestRepositoryImpl & UseCases', () {
@@ -123,6 +149,16 @@ void main() {
         ),
       );
       expect(pastRes.failureOrNull, isA<ValidationFailure>());
+
+      final over60Res = await usecase(
+        LeaveRequestDraft(
+          studentId: 'stu-1',
+          startDate: DateTime(2026, 12, 7),
+          endDate: DateTime(2027, 3, 1),
+          reason: 'Xin nghỉ dài hơn 60 ngày học',
+        ),
+      );
+      expect(over60Res.failureOrNull, isA<ValidationFailure>());
       verifyNever(() => client.post(any(), body: any(named: 'body')));
 
       when(() => client.post(ApiEndpoints.leaveRequests, body: any(named: 'body'))).thenThrow(

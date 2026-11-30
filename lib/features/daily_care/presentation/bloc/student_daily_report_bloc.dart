@@ -24,13 +24,16 @@ class StudentDailyReportBloc extends Bloc<StudentDailyReportEvent, StudentDailyR
   final GetStudentDailyReports _getReports;
   final SaveStudentDailyReport _saveReport;
   Cancellation? _cancellation;
+  int _generation = 0;
 
   Future<void> _onStarted(StudentDailyReportStarted event, Emitter<StudentDailyReportState> emit) async {
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
+    final gen = ++_generation;
     emit(StudentDailyReportState(studentId: event.studentId, dateKey: event.dateKey, status: LoadStatus.loading));
     final result = await _getReports(event.studentId, cancellation: cancellation);
-    if (cancellation.isCancelled) return;
+    final scopeChanged = state.studentId != event.studentId || state.dateKey != event.dateKey || _generation != gen;
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
@@ -50,8 +53,11 @@ class StudentDailyReportBloc extends Bloc<StudentDailyReportEvent, StudentDailyR
     final studentId = state.studentId;
     final dateKey = state.dateKey;
     if (studentId == null || dateKey == null || state.submitStatus == SubmitStatus.submitting) return;
+    final gen = _generation;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, submitFailure: () => null));
     final result = await _saveReport(studentId: studentId, dateKey: dateKey, content: event.content);
+    final scopeChanged = state.studentId != studentId || state.dateKey != dateKey || _generation != gen;
+    if (emit.isDone || isClosed || scopeChanged) return;
     result.fold(
       (failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: () => failure)),
       (message) => emit(state.copyWith(submitStatus: SubmitStatus.success, submitMessage: () => message)),
@@ -60,6 +66,7 @@ class StudentDailyReportBloc extends Bloc<StudentDailyReportEvent, StudentDailyR
 
   @override
   Future<void> close() {
+    _generation++;
     _cancellation?.cancel();
     return super.close();
   }

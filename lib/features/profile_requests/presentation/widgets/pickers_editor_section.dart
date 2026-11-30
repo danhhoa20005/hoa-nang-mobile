@@ -26,7 +26,9 @@ class PickersEditorSection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: _PickerEditorCard(
-              key: ValueKey('picker-$i-${pickers.length}'),
+              key: pickers[i].id.isNotEmpty
+                  ? ValueKey('picker-id-${pickers[i].id}')
+                  : ValueKey('picker-$i-${pickers.length}'),
               index: i,
               picker: pickers[i],
               enabled: enabled,
@@ -85,6 +87,8 @@ class _PickerEditorCardState extends State<_PickerEditorCard> {
   late final TextEditingController _name = TextEditingController(text: widget.picker.fullName);
   late final TextEditingController _phone = TextEditingController(text: widget.picker.phone);
   late final TextEditingController _relation = TextEditingController(text: widget.picker.relationship);
+  late final TextEditingController _vehicleType = TextEditingController(text: widget.picker.vehicleType);
+  late final TextEditingController _vehiclePlate = TextEditingController(text: widget.picker.vehiclePlate);
 
   @override
   void didUpdateWidget(covariant _PickerEditorCard oldWidget) {
@@ -98,6 +102,13 @@ class _PickerEditorCardState extends State<_PickerEditorCard> {
     if (oldWidget.picker.relationship != widget.picker.relationship && _relation.text != widget.picker.relationship) {
       _relation.text = widget.picker.relationship;
     }
+    if (oldWidget.picker.vehicleType != widget.picker.vehicleType && _vehicleType.text != widget.picker.vehicleType) {
+      _vehicleType.text = widget.picker.vehicleType;
+    }
+    if (oldWidget.picker.vehiclePlate != widget.picker.vehiclePlate &&
+        _vehiclePlate.text != widget.picker.vehiclePlate) {
+      _vehiclePlate.text = widget.picker.vehiclePlate;
+    }
   }
 
   @override
@@ -105,11 +116,25 @@ class _PickerEditorCardState extends State<_PickerEditorCard> {
     _name.dispose();
     _phone.dispose();
     _relation.dispose();
+    _vehicleType.dispose();
+    _vehiclePlate.dispose();
     super.dispose();
   }
 
   void _emit() {
-    widget.onUpdated(EditablePickerInput(fullName: _name.text, phone: _phone.text, relationship: _relation.text));
+    // SECURITY: Giữ nguyên id (_id) và photoUrl của người đón gốc để backend
+    // đối chiếu lại CCCD/ảnh gốc khi duyệt yêu cầu cập nhật.
+    widget.onUpdated(
+      EditablePickerInput(
+        id: widget.picker.id,
+        fullName: _name.text,
+        phone: _phone.text,
+        relationship: _relation.text,
+        photoUrl: widget.picker.photoUrl,
+        vehicleType: _vehicleType.text,
+        vehiclePlate: _vehiclePlate.text,
+      ),
+    );
   }
 
   @override
@@ -149,6 +174,23 @@ class _PickerEditorCardState extends State<_PickerEditorCard> {
             label: l10n.profileReqPickerRelation,
             controller: _relation,
             enabled: widget.enabled,
+            onChanged: (_) => _emit(),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppTextField(
+            label: l10n.profileReqPickerVehicleType,
+            controller: _vehicleType,
+            enabled: widget.enabled,
+            maxLength: ProfileChangeWhitelist.maxVehicleTypeLength,
+            onChanged: (_) => _emit(),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppTextField(
+            label: l10n.profileReqPickerVehiclePlate,
+            controller: _vehiclePlate,
+            enabled: widget.enabled,
+            maxLength: ProfileChangeWhitelist.maxVehiclePlateLength,
+            textCapitalization: TextCapitalization.characters,
             onChanged: (_) => _emit(),
           ),
         ],

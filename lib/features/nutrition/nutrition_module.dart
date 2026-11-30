@@ -12,5 +12,10 @@ void registerNutritionModule(GetIt sl) {
     ..registerLazySingleton<NutritionRepository>(() => NutritionRepositoryImpl(sl<ApiClient>()))
     ..registerLazySingleton(() => GetWeeklyMenus(sl()))
     ..registerLazySingleton(() => GetClassroomDietaryAlerts(sl()))
-    ..registerFactory(() => NutritionBloc(getWeeklyMenus: sl(), getDietaryAlerts: sl()));
+    ..registerLazySingleton(() => GetMealServings(sl()))
+    ..registerLazySingleton(() => ConfirmMealReceived(sl()))
+    ..registerFactory(
+      () =>
+          NutritionBloc(getWeeklyMenus: sl(), getDietaryAlerts: sl(), getMealServings: sl(), confirmMealReceived: sl()),
+    );
 }

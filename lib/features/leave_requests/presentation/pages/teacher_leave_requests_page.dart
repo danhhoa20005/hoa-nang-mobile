@@ -37,9 +37,9 @@ class TeacherLeaveRequestsPage extends StatelessWidget {
 class _TeacherLeaveRequestsView extends StatelessWidget {
   const _TeacherLeaveRequestsView();
 
-  Future<void> _refresh(BuildContext context) {
+  Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<LeaveRequestListBloc>()..add(const LeaveRequestListRefreshed());
-    return bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   @override

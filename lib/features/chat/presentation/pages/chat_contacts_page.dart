@@ -48,7 +48,7 @@ class _ChatContactsViewState extends State<ChatContactsView> {
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<ChatContactsBloc>()..add(const ChatContactsStarted());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy).catchError((_) => bloc.state);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   @override

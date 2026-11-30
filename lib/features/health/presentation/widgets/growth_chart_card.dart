@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
@@ -82,7 +83,7 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
                 height: 180,
                 width: double.infinity,
                 child: CustomPaint(
-                  painter: _GrowthChartPainter(
+                  painter: GrowthChartPainter(
                     points: points,
                     lineColor: theme.colorScheme.primary,
                     gridColor: theme.colorScheme.outlineVariant,
@@ -117,30 +118,44 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
     );
   }
 
-  List<_ChartPoint> _extractPoints() {
+  List<GrowthChartPoint> _extractPoints() {
     final locale = Localizations.localeOf(context).languageCode;
-    final result = <_ChartPoint>[];
+    final result = <GrowthChartPoint>[];
     for (final r in widget.records) {
       final value = _metric == _GrowthMetric.height ? r.heightCm : r.weightKg;
       if (value == null) continue;
       final label = r.date == null ? '—' : Formatters.date(r.date, locale);
       final shortLabel = r.date == null ? '—' : '${r.date!.month}/${r.date!.year % 100}';
-      result.add(_ChartPoint(dateLabel: label, shortLabel: shortLabel, value: value));
+      result.add(GrowthChartPoint(dateLabel: label, shortLabel: shortLabel, value: value));
     }
     return result;
   }
 }
 
-class _ChartPoint {
-  const _ChartPoint({required this.dateLabel, required this.shortLabel, required this.value});
+/// Điểm dữ liệu bất biến cho [GrowthChartPainter] hỗ trợ so sánh giá trị trong `shouldRepaint`.
+@immutable
+class GrowthChartPoint {
+  const GrowthChartPoint({required this.dateLabel, required this.shortLabel, required this.value});
 
   final String dateLabel;
   final String shortLabel;
   final double value;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GrowthChartPoint &&
+          other.dateLabel == dateLabel &&
+          other.shortLabel == shortLabel &&
+          other.value == value;
+
+  @override
+  int get hashCode => Object.hash(dateLabel, shortLabel, value);
 }
 
-class _GrowthChartPainter extends CustomPainter {
-  const _GrowthChartPainter({
+/// Painter vẽ đường biểu đồ tăng trưởng (tách tên công khai phục vụ unit test `shouldRepaint`).
+class GrowthChartPainter extends CustomPainter {
+  const GrowthChartPainter({
     required this.points,
     required this.lineColor,
     required this.gridColor,
@@ -148,7 +163,7 @@ class _GrowthChartPainter extends CustomPainter {
     required this.surfaceColor,
   });
 
-  final List<_ChartPoint> points;
+  final List<GrowthChartPoint> points;
   final Color lineColor;
   final Color gridColor;
   final Color labelColor;
@@ -234,10 +249,13 @@ class _GrowthChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GrowthChartPainter oldDelegate) {
-    return oldDelegate.points != points ||
+  bool shouldRepaint(covariant GrowthChartPainter oldDelegate) {
+    // PERFORMANCE: So sánh sâu theo giá trị từng điểm thay vì reference list để
+    // tránh vẽ lại thừa mỗi lần build; đồng thời kiểm tra đủ cả surfaceColor.
+    return !listEquals(oldDelegate.points, points) ||
         oldDelegate.lineColor != lineColor ||
         oldDelegate.gridColor != gridColor ||
-        oldDelegate.labelColor != labelColor;
+        oldDelegate.labelColor != labelColor ||
+        oldDelegate.surfaceColor != surfaceColor;
   }
 }

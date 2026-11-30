@@ -7,11 +7,16 @@ sealed class ConversationsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class ConversationsStarted extends ConversationsEvent {
+/// Nhóm sự kiện tải/làm mới danh sách hội thoại trong cùng bucket `restartable()`.
+sealed class ConversationsLoadEvent extends ConversationsEvent {
+  const ConversationsLoadEvent();
+}
+
+final class ConversationsStarted extends ConversationsLoadEvent {
   const ConversationsStarted();
 }
 
-final class ConversationsRefreshed extends ConversationsEvent {
+final class ConversationsRefreshed extends ConversationsLoadEvent {
   const ConversationsRefreshed();
 }
 

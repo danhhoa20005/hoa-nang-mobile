@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/network/network_info.dart';
+import '../../core/utils/app_haptics.dart';
 import '../../core/widgets/app_offline_banner.dart';
 import '../di/injector.dart';
 
@@ -23,7 +24,10 @@ class RoleShellScaffold extends StatelessWidget {
   final StatefulNavigationShell shell;
   final List<ShellDestination> destinations;
 
-  void _onSelect(int index) => shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  void _onSelect(int index) {
+    AppHaptics.selection();
+    shell.goBranch(index, initialLocation: index == shell.currentIndex);
+  }
 
   @override
   Widget build(BuildContext context) {

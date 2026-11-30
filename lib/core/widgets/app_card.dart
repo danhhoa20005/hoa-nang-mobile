@@ -43,7 +43,7 @@ class AppAvatar extends StatelessWidget {
   final String name;
   final double size;
 
-  static const _tones = [
+  static const _lightTones = [
     (Color(0xFFF6DDBD), Color(0xFF80532E)),
     (Color(0xFFD9E3FC), Color(0xFF345BC5)),
     (Color(0xFFF6DFE5), Color(0xFF93435E)),
@@ -51,9 +51,19 @@ class AppAvatar extends StatelessWidget {
     (Color(0xFFEEE9FF), Color(0xFF7451A7)),
   ];
 
+  static const _darkTones = [
+    (Color(0xFF473522), Color(0xFFF6D4A8)),
+    (Color(0xFF233252), Color(0xFFBCD0FF)),
+    (Color(0xFF4B2734), Color(0xFFF7C3D3)),
+    (Color(0xFF1E3E33), Color(0xFFA7E7CA)),
+    (Color(0xFF342950), Color(0xFFD7C8FF)),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final tone = _tones[name.hashCode.abs() % _tones.length];
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = isDark ? _darkTones : _lightTones;
+    final tone = palette[name.hashCode.abs() % palette.length];
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -70,7 +80,7 @@ class AppAvatar extends StatelessWidget {
   }
 }
 
-/// Tiêu đề mục kèm hành động tùy chọn.
+/// Tiêu đề mục kèm hành động tùy chọn (tự xuống dòng khi chữ lớn/màn hình hẹp).
 class AppSectionHeader extends StatelessWidget {
   const AppSectionHeader({super.key, required this.title, this.actionLabel, this.onAction});
 
@@ -80,16 +90,70 @@ class AppSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasAction = actionLabel != null && onAction != null;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final titleWidget = Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleMedium));
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xs),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-          ),
-          if (actionLabel != null && onAction != null) TextButton(onPressed: onAction, child: Text(actionLabel!)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (hasAction && (constraints.maxWidth < 320 || textScale >= 1.45)) {
+            return Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              children: [
+                titleWidget,
+                TextButton(onPressed: onAction, child: Text(actionLabel!)),
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: titleWidget),
+              if (hasAction) TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            ],
+          );
+        },
       ),
+    );
+  }
+}
+
+/// Tiêu đề thẻ kèm nhãn trạng thái/badge đáp ứng (tự xếp dọc ở 320dp hoặc 200% font).
+class AppCardHeader extends StatelessWidget {
+  const AppCardHeader({super.key, required this.title, this.subtitle, this.trailing});
+
+  final Widget title;
+  final Widget? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final titleBlock = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [title, ?subtitle]);
+    if (trailing == null) return titleBlock;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 310 || textScale >= 1.35) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              titleBlock,
+              const SizedBox(height: AppSpacing.xs),
+              trailing!,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: titleBlock),
+            const SizedBox(width: AppSpacing.xs),
+            trailing!,
+          ],
+        );
+      },
     );
   }
 }

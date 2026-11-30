@@ -203,5 +203,23 @@ void main() {
         expect(b.state.isDirty, isTrue);
       },
     );
+
+    test('P1-08: đóng TeacherCareBloc giữa lúc gửi sổ không ném StateError', () async {
+      final saveCompleter = Completer<Result<String?>>();
+      stubLoadClass('c1');
+      when(() => careRepo.saveClassCareReport(any())).thenAnswer((_) => saveCompleter.future);
+
+      final bloc = build();
+      bloc.add(const TeacherCareClassChanged('c1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc
+        ..add(const TeacherCareFieldChanged(CareField.activities, 'Vẽ tranh'))
+        ..add(const TeacherCareSubmitted());
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      final closeFuture = bloc.close();
+      saveCompleter.complete(const Result.success('Đã gửi'));
+      await expectLater(closeFuture, completes);
+    });
   });
 }

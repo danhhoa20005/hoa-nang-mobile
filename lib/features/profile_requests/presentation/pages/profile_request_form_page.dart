@@ -7,17 +7,14 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_states.dart';
-import '../../../../core/widgets/app_text_field.dart';
+import '../../../parent_home/presentation/widgets/selection_scope.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
-import '../../../students/presentation/widgets/child_switcher.dart';
 import '../../domain/entities/profile_change_request.dart';
 import '../bloc/profile_request_form_bloc.dart';
-import '../widgets/pickers_editor_section.dart';
+import '../widgets/profile_request_form_fields.dart';
 
 /// Màn hình gửi yêu cầu cập nhật hồ sơ (`/parent/profile-requests/new`).
 class ProfileRequestFormPage extends StatelessWidget {
@@ -25,15 +22,7 @@ class ProfileRequestFormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final studentId = context.read<ChildSelectorBloc>().state.selectedId;
-    return BlocProvider(
-      create: (_) {
-        final bloc = sl<ProfileRequestFormBloc>();
-        if (studentId != null) bloc.add(ProfileRequestFormStarted(studentId));
-        return bloc;
-      },
-      child: const ProfileRequestFormView(),
-    );
+    return BlocProvider(create: (_) => sl<ProfileRequestFormBloc>(), child: const ProfileRequestFormView());
   }
 }
 
@@ -52,34 +41,148 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
   final _emergencyName = TextEditingController();
   final _emergencyPhone = TextEditingController();
   String _bloodType = '';
+  List<StudentAllergyItem> _allergyItems = const [];
   List<EditablePickerInput> _pickers = const [];
-  String? _hydratedForStudentId;
+  String? _prefilledStudentId;
+  bool _dirty = false;
+  bool _isHydrating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_address, _allergies, _disease, _emergencyName, _emergencyPhone]) {
+      c.addListener(_onFieldChanged);
+    }
+    // NOTE: Kích hoạt prefill một lần trong initState thay vì bên trong BlocBuilder.builder.
+    final formBloc = context.read<ProfileRequestFormBloc>();
+    final selectedId = context.read<ChildSelectorBloc>().state.selectedId;
+    final baseline = formBloc.state.baseline;
+    if (baseline != null && (selectedId == null || baseline.summary.id == selectedId)) {
+      _applyBaseline(baseline, notifyState: false);
+    } else if (formBloc.state.prefillStatus == LoadStatus.initial && selectedId != null) {
+      formBloc.add(ProfileRequestFormStarted(selectedId));
+    }
+  }
 
   @override
   void dispose() {
-    _address.dispose();
-    _allergies.dispose();
-    _disease.dispose();
-    _emergencyName.dispose();
-    _emergencyPhone.dispose();
+    for (final c in [_address, _allergies, _disease, _emergencyName, _emergencyPhone]) {
+      c
+        ..removeListener(_onFieldChanged)
+        ..dispose();
+    }
     super.dispose();
   }
 
-  void _applyBaseline(StudentDetail detail) {
-    if (_hydratedForStudentId == detail.summary.id) return;
-    _hydratedForStudentId = detail.summary.id;
+  /// SECURITY/SAFETY: Xóa sạch toàn bộ dữ liệu cũ ngay lập tức khi đổi trẻ để nếu
+  /// tải hồ sơ trẻ mới thất bại thì dữ liệu của trẻ trước không bao giờ rò rỉ
+  /// hay bị gửi nhầm dưới tên trẻ mới.
+  void _resetForChild(String studentId) {
+    _clearFormFields();
+    context.read<ProfileRequestFormBloc>().add(ProfileRequestFormStarted(studentId));
+  }
+
+  void _clearFormFields() {
+    _isHydrating = true;
+    _prefilledStudentId = null;
+    _address.clear();
+    _allergies.clear();
+    _disease.clear();
+    _emergencyName.clear();
+    _emergencyPhone.clear();
+    _isHydrating = false;
+    if (mounted) {
+      setState(() {
+        _bloodType = '';
+        _allergyItems = const [];
+        _pickers = const [];
+        _dirty = false;
+      });
+    } else {
+      _bloodType = '';
+      _allergyItems = const [];
+      _pickers = const [];
+      _dirty = false;
+    }
+  }
+
+  void _applyBaseline(StudentDetail detail, {bool notifyState = true}) {
+    if (_prefilledStudentId == detail.summary.id) return;
+    _prefilledStudentId = detail.summary.id;
+    _isHydrating = true;
     _address.text = detail.address;
-    _allergies.text = detail.allergies.join(', ');
-    _disease.text = detail.diseaseNote;
+    _allergies.clear();
+    _disease.text = baselineDiseaseFieldValue(detail);
     _emergencyName.text = detail.emergencyContactName;
     _emergencyPhone.text = detail.emergencyContactPhone;
+    _isHydrating = false;
+
     final blood = detail.bloodType.trim().toUpperCase();
-    setState(() {
-      _bloodType = ProfileChangeWhitelist.validBloodTypes.contains(blood) ? blood : '';
-      _pickers = detail.authorizedPickers
-          .map((p) => EditablePickerInput(fullName: p.fullName, phone: p.phone, relationship: p.relationship))
-          .toList(growable: false);
-    });
+    final nextBlood = ProfileChangeWhitelist.validBloodTypes.contains(blood) ? blood : '';
+    final nextAllergies = detail.resolvedAllergyItems;
+    final nextPickers = detail.authorizedPickers.map(EditablePickerInput.fromEntity).toList(growable: false);
+    if (notifyState && mounted) {
+      setState(() {
+        _bloodType = nextBlood;
+        _allergyItems = nextAllergies;
+        _pickers = nextPickers;
+        _dirty = false;
+      });
+    } else {
+      _bloodType = nextBlood;
+      _allergyItems = nextAllergies;
+      _pickers = nextPickers;
+      _dirty = false;
+    }
+  }
+
+  ProfileChangeFormInput _buildFormInput() => ProfileChangeFormInput(
+    address: _address.text,
+    bloodType: _bloodType,
+    allergiesRaw: _allergies.text,
+    allergyItems: _allergyItems,
+    diseaseNote: _disease.text,
+    emergencyName: _emergencyName.text,
+    emergencyPhone: _emergencyPhone.text,
+    authorizedPickers: _pickers,
+  );
+
+  bool _hasUnsavedChanges(StudentDetail? baseline) {
+    if (_allergies.text.trim().isNotEmpty) return true;
+    return buildProfileChangesDiff(input: _buildFormInput(), baseline: baseline).isNotEmpty;
+  }
+
+  void _onFieldChanged() {
+    if (_isHydrating || !mounted) return;
+    final dirty = _hasUnsavedChanges(context.read<ProfileRequestFormBloc>().state.baseline);
+    if (dirty != _dirty) setState(() => _dirty = dirty);
+  }
+
+  void _syncDirty() {
+    _dirty = _hasUnsavedChanges(context.read<ProfileRequestFormBloc>().state.baseline);
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = context.l10n;
+    final discard = await showAppConfirmDialog(
+      context,
+      title: l10n.commonDiscardTitle,
+      message: l10n.commonDiscardMessage,
+      confirmLabel: l10n.commonDiscard,
+      destructive: true,
+    );
+    if (!discard || !mounted) return;
+    setState(() => _dirty = false);
+    _popRoute(false);
+  }
+
+  void _popRoute(bool result) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.pop(result);
+    } else {
+      Navigator.of(context).pop(result);
+    }
   }
 
   String _submitError(BuildContext context, Failure failure) {
@@ -94,148 +197,85 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<ChildSelectorBloc, ChildSelectorState>(
-          listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId != null,
-          listener: (context, state) {
-            final id = state.selectedId;
-            if (id != null) {
-              _hydratedForStudentId = null;
-              context.read<ProfileRequestFormBloc>().add(ProfileRequestFormStarted(id));
-            }
-          },
-        ),
-        BlocListener<ProfileRequestFormBloc, ProfileRequestFormState>(
-          listenWhen: (a, b) => b.baseline != null && a.baseline != b.baseline,
-          listener: (_, state) => _applyBaseline(state.baseline!),
-        ),
-        BlocListener<ProfileRequestFormBloc, ProfileRequestFormState>(
-          listenWhen: (a, b) => a.submitStatus != b.submitStatus,
-          listener: (context, state) {
-            if (state.submitStatus == SubmitStatus.success) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.profileReqSubmitSuccess)));
-              context.pop(true);
-            } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(_submitError(context, state.submitFailure!))));
-            }
-          },
-        ),
-      ],
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.profileReqCreateTitle)),
-        body: SafeArea(
-          child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-            buildWhen: (a, b) => a.selectedId != b.selectedId,
-            builder: (context, childState) {
-              final studentId = childState.selectedId;
-              if (studentId == null) {
-                return AppEmptyState(title: l10n.healthNoChildSelected, icon: Icons.edit_note_outlined);
-              }
-              return BlocBuilder<ProfileRequestFormBloc, ProfileRequestFormState>(
-                builder: (context, state) {
-                  if (state.baseline != null && _hydratedForStudentId != state.baseline!.summary.id) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted && state.baseline != null) _applyBaseline(state.baseline!);
-                    });
-                  }
-                  if (state.prefillStatus == LoadStatus.loading && state.baseline == null) {
-                    return const Padding(padding: AppSpacing.page, child: AppSkeleton());
-                  }
-                  final busy = state.submitStatus == SubmitStatus.submitting;
-                  return ListView(
-                    padding: AppSpacing.page,
-                    children: [
-                      const ChildSwitcher(),
-                      const SizedBox(height: AppSpacing.sm),
-                      if (state.prefillStatus == LoadStatus.failure)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                          child: AppCard(
-                            color: theme.colorScheme.secondaryContainer,
-                            child: Text(l10n.profileReqPrefillWarning, style: theme.textTheme.bodySmall),
-                          ),
-                        ),
-                      Text(
-                        l10n.profileReqFormIntro,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+    return BlocSelector<ProfileRequestFormBloc, ProfileRequestFormState, SubmitStatus>(
+      selector: (state) => state.submitStatus,
+      builder: (context, submitStatus) => PopScope(
+        canPop: !_dirty || submitStatus == SubmitStatus.success,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && submitStatus != SubmitStatus.submitting) _confirmDiscard();
+        },
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<ChildSelectorBloc, ChildSelectorState>(
+              listenWhen: (a, b) => a.selectedId != null && b.selectedId == null,
+              listener: (_, _) => _clearFormFields(),
+            ),
+            BlocListener<ProfileRequestFormBloc, ProfileRequestFormState>(
+              listenWhen: (a, b) => b.baseline != null && a.baseline != b.baseline,
+              listener: (context, state) {
+                final activeId = context.read<ChildSelectorBloc>().state.selectedId;
+                final detail = state.baseline;
+                if (detail == null || (activeId != null && detail.summary.id != activeId)) return;
+                _applyBaseline(detail);
+              },
+            ),
+            BlocListener<ProfileRequestFormBloc, ProfileRequestFormState>(
+              listenWhen: (a, b) => a.submitStatus != b.submitStatus,
+              listener: (context, state) {
+                if (state.submitStatus == SubmitStatus.success) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.profileReqSubmitSuccess)));
+                  _popRoute(true);
+                } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(_submitError(context, state.submitFailure!))));
+                }
+              },
+            ),
+          ],
+          child: Scaffold(
+            appBar: AppBar(title: Text(l10n.profileReqCreateTitle)),
+            body: SafeArea(
+              child: ChildScope(
+                onChanged: (child) => _resetForChild(child.id),
+                builder: (context, child) => BlocBuilder<ProfileRequestFormBloc, ProfileRequestFormState>(
+                  builder: (context, state) {
+                    if (state.prefillStatus == LoadStatus.loading && state.baseline == null) {
+                      return const Padding(padding: AppSpacing.page, child: AppSkeleton());
+                    }
+                    return ProfileRequestFormFields(
+                      studentId: child.id,
+                      prefillStatus: state.prefillStatus,
+                      baseline: state.baseline,
+                      busy: state.submitStatus == SubmitStatus.submitting,
+                      addressController: _address,
+                      allergiesController: _allergies,
+                      diseaseController: _disease,
+                      emergencyNameController: _emergencyName,
+                      emergencyPhoneController: _emergencyPhone,
+                      bloodType: _bloodType,
+                      allergyItems: _allergyItems,
+                      pickers: _pickers,
+                      onBloodTypeChanged: (v) => setState(() {
+                        _bloodType = v;
+                        _syncDirty();
+                      }),
+                      onAllergiesChanged: (updated) => setState(() {
+                        _allergyItems = updated;
+                        _syncDirty();
+                      }),
+                      onPickersChanged: (updated) => setState(() {
+                        _pickers = updated;
+                        _syncDirty();
+                      }),
+                      onSubmit: () => context.read<ProfileRequestFormBloc>().add(
+                        ProfileRequestFormSubmitted(studentId: child.id, input: _buildFormInput()),
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      AppTextField(label: l10n.profileReqAddress, controller: _address, enabled: !busy, maxLines: 2),
-                      const SizedBox(height: AppSpacing.sm),
-                      DropdownButtonFormField<String>(
-                        initialValue: _bloodType,
-                        decoration: InputDecoration(labelText: l10n.profileReqBloodType),
-                        items: [
-                          for (final bt in ProfileChangeWhitelist.validBloodTypes)
-                            DropdownMenuItem(value: bt, child: Text(bt.isEmpty ? l10n.profileReqBloodTypeUnset : bt)),
-                        ],
-                        onChanged: busy ? null : (v) => setState(() => _bloodType = v ?? ''),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppTextField(
-                        label: l10n.profileReqAllergies,
-                        hint: l10n.profileReqAllergiesHint,
-                        controller: _allergies,
-                        enabled: !busy,
-                        maxLines: 2,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppTextField(
-                        label: l10n.profileReqDisease,
-                        hint: l10n.profileReqDiseaseHint,
-                        controller: _disease,
-                        enabled: !busy,
-                        maxLines: 2,
-                      ),
-                      AppSectionHeader(title: l10n.profileReqEmergencySection),
-                      AppTextField(
-                        label: l10n.profileReqEmergencyName,
-                        controller: _emergencyName,
-                        enabled: !busy,
-                        textCapitalization: TextCapitalization.words,
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppTextField(
-                        label: l10n.profileReqEmergencyPhone,
-                        controller: _emergencyPhone,
-                        enabled: !busy,
-                        keyboardType: TextInputType.phone,
-                      ),
-                      AppSectionHeader(title: l10n.profileReqPickersSection),
-                      PickersEditorSection(
-                        pickers: _pickers,
-                        enabled: !busy,
-                        onChanged: (updated) => setState(() => _pickers = updated),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      AppButton(
-                        label: l10n.profileReqSubmit,
-                        icon: Icons.send_outlined,
-                        loading: busy,
-                        onPressed: () => context.read<ProfileRequestFormBloc>().add(
-                          ProfileRequestFormSubmitted(
-                            studentId: studentId,
-                            input: ProfileChangeFormInput(
-                              address: _address.text,
-                              bloodType: _bloodType,
-                              allergiesRaw: _allergies.text,
-                              diseaseNote: _disease.text,
-                              emergencyName: _emergencyName.text,
-                              emergencyPhone: _emergencyPhone.text,
-                              authorizedPickers: _pickers,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
+                    );
+                  },
+                ),
+              ),
+            ),
           ),
         ),
       ),

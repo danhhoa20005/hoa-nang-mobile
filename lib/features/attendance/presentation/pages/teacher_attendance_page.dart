@@ -183,7 +183,7 @@ class _Body extends StatelessWidget {
       if (!discard || !context.mounted) return;
     }
     final bloc = context.read<TeacherAttendanceBloc>()..add(const TeacherAttendanceRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 }
 

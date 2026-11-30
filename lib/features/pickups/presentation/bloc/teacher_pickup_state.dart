@@ -15,6 +15,7 @@ final class TeacherPickupState extends Equatable {
     this.pendingAbsentRequest,
     this.absentConflictMessage,
     this.needsVerificationReload = false,
+    this.conflictReloaded = false,
   });
 
   final String? classroomId;
@@ -34,6 +35,9 @@ final class TeacherPickupState extends Equatable {
 
   /// `true` khi lỗi mạng/timeout trên thao tác bàn giao/hoàn tác — cần tải lại để kiểm tra.
   final bool needsVerificationReload;
+
+  /// `true` khi 409 không phải ngoại lệ vắng (vd: đã bàn giao trên thiết bị khác) và roster tự tải lại.
+  final bool conflictReloaded;
 
   List<PickupRosterItem> get roster => classRoster?.roster ?? const [];
   PickupRosterSummary get summary => classRoster?.summary ?? const PickupRosterSummary();
@@ -77,6 +81,7 @@ final class TeacherPickupState extends Equatable {
     TeacherHandoverRequest? Function()? pendingAbsentRequest,
     String? Function()? absentConflictMessage,
     bool? needsVerificationReload,
+    bool? conflictReloaded,
   }) {
     return TeacherPickupState(
       classroomId: classroomId,
@@ -92,6 +97,7 @@ final class TeacherPickupState extends Equatable {
       pendingAbsentRequest: pendingAbsentRequest == null ? this.pendingAbsentRequest : pendingAbsentRequest(),
       absentConflictMessage: absentConflictMessage == null ? this.absentConflictMessage : absentConflictMessage(),
       needsVerificationReload: needsVerificationReload ?? this.needsVerificationReload,
+      conflictReloaded: conflictReloaded ?? this.conflictReloaded,
     );
   }
 
@@ -110,5 +116,6 @@ final class TeacherPickupState extends Equatable {
     pendingAbsentRequest,
     absentConflictMessage,
     needsVerificationReload,
+    conflictReloaded,
   ];
 }

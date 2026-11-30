@@ -1,9 +1,12 @@
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/care_entities.dart';
 
 /// Mapper DTO sổ chăm sóc — đối chiếu response đã kiểm chứng runtime
 /// (`/class-communication/care-reports`, `/students/:id/daily-reports`).
 abstract final class CareMapper {
+  static final RegExp _plainDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
   static CareContent content(JsonMap json) => CareContent(
     activities: json.strOr('activities'),
     meals: json.strOr('meals'),
@@ -11,15 +14,28 @@ abstract final class CareMapper {
     health: json.strOr('health'),
   );
 
-  /// NOTE: backend lưu `reportDate` là nửa đêm UTC của ngày client gửi
-  /// (`YYYY-MM-DD`), nên 10 ký tự đầu chính là ngày nghiệp vụ. Không đổi sang
-  /// giờ địa phương (sẽ lệch ngày).
+  /// Quy đổi chuỗi ngày (`YYYY-MM-DD` hoặc ISO UTC) về ngày nghiệp vụ giờ trường (`yyyy-MM-dd`).
+  ///
+  /// NOTE: Chuỗi ISO UTC (ví dụ `2026-11-29T18:30:00.000Z` = `01:30` ngày 30/11
+  /// giờ VN) được chuyển qua [SchoolTime.dateKey] thay vì cắt 10 ký tự đầu.
+  static String parseDateKey(String? raw) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return '';
+    if (_plainDatePattern.hasMatch(trimmed)) {
+      final parsed = SchoolTime.parseDateKey(trimmed);
+      return parsed == null ? '' : SchoolTime.dateKey(parsed);
+    }
+    final parsed = DateTime.tryParse(trimmed);
+    if (parsed != null) return SchoolTime.dateKey(parsed);
+    final fallback = SchoolTime.parseDateKey(trimmed);
+    return fallback == null ? '' : SchoolTime.dateKey(fallback);
+  }
+
+  /// Lấy ngày nghiệp vụ `yyyy-MM-dd` từ bản ghi JSON (`dateKey` ưu tiên trước `reportDate`).
   static String dateKeyOf(JsonMap json) {
-    final key = json.str('dateKey');
-    if (key != null && key.length >= 10) return key.substring(0, 10);
-    final raw = json.str('reportDate');
-    if (raw != null && raw.length >= 10) return raw.substring(0, 10);
-    return '';
+    final fromKey = parseDateKey(json.str('dateKey'));
+    if (fromKey.isNotEmpty) return fromKey;
+    return parseDateKey(json.str('reportDate'));
   }
 
   static ClassCareReport classReport(JsonMap json) => ClassCareReport(

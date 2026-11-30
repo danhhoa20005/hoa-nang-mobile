@@ -36,15 +36,25 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
   final CreatePickup _createPickup;
   final String Function() _today;
   Cancellation? _cancellation;
+  int _generation = 0;
 
   Future<void> _onStarted(CreatePickupStarted event, Emitter<CreatePickupState> emit) async {
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
+    final gen = ++_generation;
     final today = _today();
     final date = (event.initialDate != null && event.initialDate!.compareTo(today) >= 0) ? event.initialDate! : today;
-    emit(CreatePickupState(studentId: event.studentId, pickupDate: date, loadStatus: LoadStatus.loading));
+    emit(
+      CreatePickupState(
+        studentId: event.studentId,
+        pickupDate: date,
+        initialDate: date,
+        loadStatus: LoadStatus.loading,
+      ),
+    );
     final result = await _getStudentDetail(event.studentId, cancellation: cancellation);
-    if (cancellation.isCancelled || state.studentId != event.studentId) return;
+    final scopeChanged = state.studentId != event.studentId || _generation != gen;
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
@@ -52,11 +62,13 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
       },
       (detail) {
         final active = detail.authorizedPickers.where((p) => p.isActive).toList(growable: false);
+        final defaultPicker = active.length == 1 ? active.first.id : null;
         emit(
           state.copyWith(
             loadStatus: active.isEmpty ? LoadStatus.empty : LoadStatus.success,
             pickers: active,
-            selectedPickerId: () => active.length == 1 ? active.first.id : null,
+            selectedPickerId: () => defaultPicker,
+            initialPickerId: () => defaultPicker,
             loadFailure: () => null,
           ),
         );
@@ -82,17 +94,24 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
   }
 
   Future<void> _onSubmitted(CreatePickupSubmitted event, Emitter<CreatePickupState> emit) async {
-    if (state.submitStatus == SubmitStatus.submitting || state.studentId == null) return;
+    final studentId = state.studentId;
+    if (state.submitStatus == SubmitStatus.submitting || studentId == null) return;
+    final pickupDate = state.pickupDate;
+    final gen = _generation;
+
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, submitFailure: () => null));
     final result = await _createPickup(
       CreatePickupParams(
-        studentId: state.studentId!,
+        studentId: studentId,
         pickerId: state.selectedPickerId ?? '',
-        pickupDate: state.pickupDate,
+        pickupDate: pickupDate,
         expectedPickupTime: state.expectedPickupTime ?? '',
         note: state.note,
       ),
     );
+    final scopeChanged = state.studentId != studentId || state.pickupDate != pickupDate || _generation != gen;
+    if (emit.isDone || isClosed || scopeChanged) return;
+
     result.fold(
       (failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: () => failure)),
       (record) => emit(state.copyWith(submitStatus: SubmitStatus.success, createdRecord: () => record)),
@@ -101,6 +120,7 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
 
   @override
   Future<void> close() {
+    _generation++;
     _cancellation?.cancel();
     return super.close();
   }

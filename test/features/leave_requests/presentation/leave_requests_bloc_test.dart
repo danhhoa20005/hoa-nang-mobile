@@ -135,6 +135,32 @@ void main() {
         ),
       ],
     );
+
+    blocTest<LeaveRequestListBloc, LeaveRequestListState>(
+      'đổi chip lọc trong lúc đang tải không bị ghi đè khi response về',
+      build: build,
+      act: (b) async {
+        final completer = Completer<Result<List<LeaveRequest>>>();
+        when(
+          () => repo.getLeaveRequests(
+            status: any(named: 'status'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => completer.future);
+
+        b.add(const LeaveRequestListStarted(classroomId: 'cls-1'));
+        await Future<void>.delayed(Duration.zero);
+        b.add(const LeaveRequestStatusFilterChanged('pending'));
+        await Future<void>.delayed(Duration.zero);
+        completer.complete(const Result.success([_lrPending, _lrApproved]));
+      },
+      wait: const Duration(milliseconds: 20),
+      verify: (b) {
+        expect(b.state.status, LoadStatus.success);
+        expect(b.state.statusFilter, 'pending');
+        expect(b.state.visibleItems, const [_lrPending]);
+      },
+    );
   });
 
   group('LeaveRequestFormBloc', () {

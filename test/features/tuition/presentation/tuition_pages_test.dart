@@ -14,6 +14,7 @@ import 'package:school_mobile/features/tuition/presentation/bloc/tuition_list_bl
 import 'package:school_mobile/features/tuition/presentation/bloc/tuition_receipt_bloc.dart';
 import 'package:school_mobile/features/tuition/presentation/pages/tuition_detail_page.dart';
 import 'package:school_mobile/features/tuition/presentation/pages/tuition_list_page.dart';
+import 'package:school_mobile/features/tuition/presentation/widgets/tuition_cards.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockChildSelectorBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
@@ -123,9 +124,39 @@ void main() {
     expect(find.text('Tổng số tiền còn phải đóng'), findsOneWidget);
     expect(find.text('Kỳ 11-2026'), findsOneWidget);
     expect(find.text('Thanh toán một phần'), findsOneWidget);
+    expect(find.text('Quá hạn'), findsOneWidget);
     // SECURITY: chỉ đọc — không có nút thanh toán.
     expect(find.byType(FilledButton), findsNothing);
     expect(find.text('Thanh toán ngay'), findsNothing);
+  });
+
+  testWidgets('TuitionInvoiceCard chỉ hiển thị chip Quá hạn khi hóa đơn còn nợ và quá hạn', (tester) async {
+    final paidOverdueDate = TuitionInvoice(
+      id: 'inv-paid',
+      studentId: 'stu-1',
+      period: '10-2026',
+      totalAmount: 4000000,
+      paidAmount: 4000000,
+      status: 'paid',
+      dueDate: DateTime.utc(2026, 10, 20),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: Column(
+            children: [
+              TuitionInvoiceCard(invoice: _invoice, onTap: () {}, now: DateTime.utc(2026, 11, 30, 4)),
+              TuitionInvoiceCard(invoice: paidOverdueDate, onTap: () {}, now: DateTime.utc(2026, 11, 30, 4)),
+            ],
+          ),
+        ),
+        childBloc: childBloc,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quá hạn'), findsOneWidget);
+    expect(find.text('Đã thanh toán'), findsOneWidget);
   });
 
   testWidgets('TuitionDetailPage hiển thị chi tiết khoản và chạm payment mở bottom sheet biên lai', (tester) async {
@@ -155,6 +186,7 @@ void main() {
 
     expect(find.text('Học phí cơ bản'), findsOneWidget);
     expect(find.text('Ngoại khóa'), findsOneWidget);
+    expect(find.text('Quá hạn'), findsOneWidget);
 
     final receiptLink = find.text('Chạm để xem biên lai');
     await tester.scrollUntilVisible(receiptLink, 300);

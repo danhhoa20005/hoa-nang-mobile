@@ -61,9 +61,8 @@ class ScheduleView extends StatelessWidget {
                       emptyIcon: Icons.calendar_month_outlined,
                       onRetry: () => context.read<MyStaffingBloc>().add(MyStaffingLoaded(state.selectedDate)),
                       onRefresh: () async {
-                        final bloc = context.read<MyStaffingBloc>();
-                        bloc.add(const MyStaffingRefreshed());
-                        await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                        final bloc = context.read<MyStaffingBloc>()..add(const MyStaffingRefreshed());
+                        await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                       },
                       builder: (context) => _ScheduleBody(data: state.data!, lastUpdated: state.lastUpdated),
                     ),
@@ -119,7 +118,7 @@ class _ScheduleBody extends StatelessWidget {
                           Text('${shift.startTime} – ${shift.endTime}', style: theme.textTheme.bodyMedium),
                           if (shift.validFrom.isNotEmpty && shift.validUntil.isNotEmpty)
                             Text(
-                              '${shift.validFrom} → ${shift.validUntil}',
+                              '${Formatters.dateKeyDisplay(shift.validFrom)} → ${Formatters.dateKeyDisplay(shift.validUntil)}',
                               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                             ),
                         ],
@@ -143,7 +142,7 @@ class _ScheduleBody extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            rep.targetName.isEmpty ? rep.date : rep.targetName,
+                            rep.targetName.isEmpty ? Formatters.dateKeyDisplay(rep.date) : rep.targetName,
                             style: theme.textTheme.titleSmall,
                           ),
                         ),

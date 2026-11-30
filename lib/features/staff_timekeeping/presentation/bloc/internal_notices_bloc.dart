@@ -24,6 +24,8 @@ class InternalNoticesBloc extends Bloc<InternalNoticesEvent, InternalNoticesStat
   final GetMyInternalNotices _getNotices;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
+  Cancellation? _loadMoreCancellation;
+  int _generation = 0;
 
   Future<void> _onLoad(InternalNoticesLoaded event, Emitter<InternalNoticesState> emit) {
     return _fetchFirstPage(isRefresh: false, emit: emit);
@@ -35,16 +37,21 @@ class InternalNoticesBloc extends Bloc<InternalNoticesEvent, InternalNoticesStat
 
   Future<void> _fetchFirstPage({required bool isRefresh, required Emitter<InternalNoticesState> emit}) async {
     _activeCancellation?.cancel();
-    final cancellation = Cancellation();
-    _activeCancellation = cancellation;
+    _loadMoreCancellation?.cancel();
+    final cancellation = _activeCancellation = Cancellation();
+    final generation = ++_generation;
 
     final hasContent = state.items.isNotEmpty;
     emit(
-      state.copyWith(status: isRefresh && hasContent ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true),
+      state.copyWith(
+        status: isRefresh && hasContent ? LoadStatus.refreshing : LoadStatus.loading,
+        loadingMore: false,
+        clearFailure: true,
+      ),
     );
 
     final result = await _getNotices(page: 1, cancellation: cancellation);
-    if (cancellation.isCancelled) return;
+    if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
 
     result.fold(
       (failure) {
@@ -72,18 +79,23 @@ class InternalNoticesBloc extends Bloc<InternalNoticesEvent, InternalNoticesStat
   }
 
   Future<void> _onLoadMore(InternalNoticesLoadMore event, Emitter<InternalNoticesState> emit) async {
-    if (!state.hasMore || state.loadingMore) return;
+    if (!state.hasMore || state.loadingMore || state.status != LoadStatus.success) return;
+    final generation = _generation;
+    _loadMoreCancellation?.cancel();
+    final cancellation = _loadMoreCancellation = Cancellation();
     emit(state.copyWith(loadingMore: true, clearFailure: true));
-    final result = await _getNotices(page: state.page + 1);
+    final result = await _getNotices(page: state.page + 1, cancellation: cancellation);
+    if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
         emit(state.copyWith(loadingMore: false, failure: failure));
       },
       (pageData) {
+        final seen = {for (final item in state.items) item.id};
         emit(
           state.copyWith(
-            items: [...state.items, ...pageData.items],
+            items: [...state.items, ...pageData.items.where((item) => seen.add(item.id))],
             page: pageData.page,
             hasMore: pageData.hasMore,
             loadingMore: false,
@@ -97,6 +109,7 @@ class InternalNoticesBloc extends Bloc<InternalNoticesEvent, InternalNoticesStat
   @override
   Future<void> close() {
     _activeCancellation?.cancel();
+    _loadMoreCancellation?.cancel();
     return super.close();
   }
 }

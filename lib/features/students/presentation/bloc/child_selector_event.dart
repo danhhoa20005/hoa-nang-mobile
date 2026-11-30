@@ -7,12 +7,18 @@ sealed class ChildSelectorEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Nhóm sự kiện tải/làm mới gom chung một bucket `restartable()` để request mới
+/// luôn hủy request đang chạy trước đó thay vì chạy song song gây ghi đè.
+sealed class ChildSelectorLoadEvent extends ChildSelectorEvent {
+  const ChildSelectorLoadEvent();
+}
+
 /// Tải danh sách con khi vào Parent Shell.
-final class ChildSelectorStarted extends ChildSelectorEvent {
+final class ChildSelectorStarted extends ChildSelectorLoadEvent {
   const ChildSelectorStarted();
 }
 
-final class ChildSelectorRefreshed extends ChildSelectorEvent {
+final class ChildSelectorRefreshed extends ChildSelectorLoadEvent {
   const ChildSelectorRefreshed();
 }
 

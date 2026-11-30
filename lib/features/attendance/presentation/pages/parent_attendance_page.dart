@@ -76,7 +76,7 @@ class ParentAttendanceView extends StatelessWidget {
                   onRetry: () => bloc.add(const ParentAttendanceRefreshed()),
                   onRefresh: () async {
                     bloc.add(const ParentAttendanceRefreshed());
-                    await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                   },
                   builder: (context) => _Body(state: state, month: month),
                 ),

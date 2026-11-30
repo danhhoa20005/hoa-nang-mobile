@@ -43,9 +43,9 @@ class _ParentLeaveRequestsView extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.leaveRequestsSubmitted)));
   }
 
-  Future<void> _refresh(BuildContext context) {
+  Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<LeaveRequestListBloc>()..add(const LeaveRequestListRefreshed());
-    return bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   @override

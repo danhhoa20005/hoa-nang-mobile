@@ -45,7 +45,8 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   @override
   Future<Result<void>> markAllRead() {
     return guardResult(() async {
-      await _client.patch(ApiEndpoints.notificationsReadAll);
+      final body = await _client.patch(ApiEndpoints.notificationsReadAll);
+      requireMap(body);
     });
   }
 }

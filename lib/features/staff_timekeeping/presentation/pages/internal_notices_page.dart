@@ -52,9 +52,8 @@ class InternalNoticesView extends StatelessWidget {
                 emptyIcon: Icons.campaign_outlined,
                 onRetry: () => context.read<InternalNoticesBloc>().add(const InternalNoticesLoaded()),
                 onRefresh: () async {
-                  final bloc = context.read<InternalNoticesBloc>();
-                  bloc.add(const InternalNoticesRefreshed());
-                  await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                  final bloc = context.read<InternalNoticesBloc>()..add(const InternalNoticesRefreshed());
+                  await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                 },
                 builder: (context) => ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),

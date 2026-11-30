@@ -58,9 +58,8 @@ class StaffLeaveListView extends StatelessWidget {
                 emptyIcon: Icons.event_busy_outlined,
                 onRetry: () => context.read<StaffLeaveListBloc>().add(const StaffLeaveListLoaded()),
                 onRefresh: () async {
-                  final bloc = context.read<StaffLeaveListBloc>();
-                  bloc.add(const StaffLeaveListRefreshed());
-                  await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                  final bloc = context.read<StaffLeaveListBloc>()..add(const StaffLeaveListRefreshed());
+                  await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                 },
                 builder: (context) => _StaffLeaveListBody(requests: state.requests, lastUpdated: state.lastUpdated),
               );

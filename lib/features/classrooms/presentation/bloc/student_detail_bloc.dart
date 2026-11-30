@@ -26,7 +26,7 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
     DateTime Function()? clock,
   }) : _getDetail = getStudentDetail,
        _getAttendance = getStudentAttendance,
-       _clock = clock ?? SchoolTime.now,
+       _clock = clock ?? DateTime.now,
        super(const StudentDetailState()) {
     on<StudentDetailLoadEvent>(_onLoad, transformer: restartable());
     on<StudentDetailAttendanceRetried>(_onRetryAttendance, transformer: restartable());
@@ -127,7 +127,7 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   }
 
   (String, String) _last30Days() {
-    final now = _clock();
+    final now = SchoolTime.now(_clock());
     final today = DateTime(now.year, now.month, now.day);
     final start = today.subtract(const Duration(days: 29));
     return (SchoolTime.dateKey(start), SchoolTime.dateKey(today));

@@ -6,6 +6,7 @@ import 'package:school_mobile/core/network/api_client.dart';
 import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/features/students/data/mappers/student_mapper.dart';
 import 'package:school_mobile/features/students/data/repositories/student_repository_impl.dart';
+import 'package:school_mobile/features/students/domain/entities/student.dart';
 
 class _MockApiClient extends Mock implements ApiClient {}
 
@@ -26,9 +27,15 @@ void main() {
         'allergies': [
           'Đậu phộng',
           {'allergen': 'Tôm', 'severity': 'severe', 'note': 'Nổi mẩn'},
+          {'allergen': 'Sữa bò', 'severity': 'mild', 'note': ''},
           123,
         ],
-        'disease': {'name': 'Hen nhẹ', 'medication': 'Ventolin', 'note': ''},
+        'disease': {
+          'name': 'Hen nhẹ',
+          'description': 'Khó thở khi vận động mạnh',
+          'medication': 'Ventolin',
+          'note': 'Tránh gió lạnh',
+        },
         'emergencyContact': {'name': 'Ông Nội', 'phone': '0909111222'},
         'growthRecords': [
           {'_id': 'g2', 'month': '2026-11', 'heightCm': 98.5, 'weightKg': 15.2, 'note': 'Tốt'},
@@ -39,28 +46,86 @@ void main() {
           {'_id': 'v2', 'name': 'Sởi', 'note': 'Đã tiêm'},
         ],
         'authorizedPickers': [
-          {'_id': 'p1', 'fullName': 'Mẹ', 'phone': '0909888777', 'relationship': 'Mẹ', 'isActive': true},
+          {
+            '_id': 'p1',
+            'fullName': 'Mẹ',
+            'phone': '0909888777',
+            'relationship': 'Mẹ',
+            'hasIdentityCard': true,
+            'photoURL': 'https://cdn.example.com/me.jpg',
+            'vehicleType': 'Xe máy',
+            'vehiclePlate': '29A1-12345',
+            'isActive': true,
+          },
           {'_id': 'p2', 'fullName': 'Đã gỡ', 'isActive': false},
         ],
       });
 
       expect(detail.summary.id, 's1');
       expect(detail.summary.classroomId, 'c1');
-      expect(detail.allergies, ['Đậu phộng', 'Tôm — Nổi mẩn']);
-      expect(detail.diseaseNote, 'Hen nhẹ · Ventolin');
+      expect(detail.allergies, ['Đậu phộng', 'Tôm — Nổi mẩn', 'Sữa bò']);
+      expect(detail.allergyItems, const [
+        StudentAllergyItem(allergen: 'Đậu phộng', severity: 'moderate', note: ''),
+        StudentAllergyItem(allergen: 'Tôm', severity: 'severe', note: 'Nổi mẩn'),
+        StudentAllergyItem(allergen: 'Sữa bò', severity: 'mild', note: ''),
+      ]);
+      expect(
+        detail.diseaseInfo,
+        const StudentDiseaseInfo(
+          name: 'Hen nhẹ',
+          description: 'Khó thở khi vận động mạnh',
+          medication: 'Ventolin',
+          note: 'Tránh gió lạnh',
+        ),
+      );
+      expect(detail.diseaseNote, 'Hen nhẹ · Khó thở khi vận động mạnh · Ventolin · Tránh gió lạnh');
+      expect(detail.conditions, ['Hen nhẹ', 'Khó thở khi vận động mạnh', 'Ventolin', 'Tránh gió lạnh']);
       expect(detail.hasHealthAlert, isTrue);
       expect(detail.emergencyContactName, 'Ông Nội');
       expect(detail.growthRecords.map((g) => g.id), ['g1', 'g2']);
       expect(detail.growthRecords.last.heightCm, 98.5);
-      expect(detail.vaccinations.first.name, 'Cúm mùa (mũi 2)');
+      // P2-24: Không ghép chuỗi `(mũi 2)` cứng trong mapper; lưu tách doseNumber để UI dịch theo locale.
+      expect(detail.vaccinations.first.name, 'Cúm mùa');
+      expect(detail.vaccinations.first.doseNumber, 2);
       expect(detail.vaccinations.last.name, 'Sởi');
+      expect(detail.vaccinations.last.doseNumber, isNull);
       expect(detail.authorizedPickers, hasLength(1));
-      expect(detail.authorizedPickers.single.id, 'p1');
+      final picker = detail.authorizedPickers.single;
+      expect(picker.id, 'p1');
+      expect(picker.hasIdentityCard, isTrue);
+      expect(picker.photoUrl, 'https://cdn.example.com/me.jpg');
+      expect(picker.vehicleType, 'Xe máy');
+      expect(picker.vehiclePlate, '29A1-12345');
+    });
+
+    test('hỗ trợ disease dạng string/list cũ và chuẩn hóa giới tính', () {
+      final fromString = StudentMapper.detail({
+        '_id': 's3',
+        'fullName': 'Bé C',
+        'gender': 'Nam',
+        'disease': 'Viêm mũi dị ứng',
+      });
+      expect(fromString.summary.gender, 'male');
+      expect(fromString.diseaseInfo, const StudentDiseaseInfo(name: 'Viêm mũi dị ứng'));
+      expect(fromString.conditions, ['Viêm mũi dị ứng']);
+
+      final fromList = StudentMapper.detail({
+        '_id': 's4',
+        'fullName': 'Bé D',
+        'gender': 'Khác',
+        'disease': ['Hen nhẹ', 'Cận thị'],
+      });
+      expect(fromList.summary.gender, 'other');
+      expect(fromList.diseaseInfo, const StudentDiseaseInfo(name: 'Hen nhẹ, Cận thị'));
+      expect(fromList.conditions, ['Hen nhẹ', 'Cận thị']);
     });
 
     test('xử lý dữ liệu thiếu / null an toàn', () {
       final detail = StudentMapper.detail({'_id': 's2', 'fullName': 'Bé B'});
       expect(detail.allergies, isEmpty);
+      expect(detail.allergyItems, isEmpty);
+      expect(detail.diseaseInfo, isNull);
+      expect(detail.conditions, isEmpty);
       expect(detail.hasHealthAlert, isFalse);
       expect(detail.growthRecords, isEmpty);
       expect(detail.authorizedPickers, isEmpty);

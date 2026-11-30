@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,5 +66,54 @@ void main() {
     expect(find.text('Tôm'), findsOneWidget);
     expect(find.text('Chờ duyệt'), findsOneWidget);
     expect(find.text('Đang kiểm tra hồ sơ'), findsOneWidget);
+  });
+
+  testWidgets('P1-09: kéo làm mới an toàn qua awaitBlocIdle khi BLoC đóng giữa chừng', (tester) async {
+    final childBloc = _MockChildSelectorBloc();
+    final reqBloc = _MockProfileRequestsBloc();
+    final controller = StreamController<ProfileRequestsState>.broadcast();
+    when(() => childBloc.state).thenReturn(
+      const ChildSelectorState(
+        status: LoadStatus.success,
+        children: [StudentSummary(id: 's1', fullName: 'Bé Mẫu', className: 'Mầm 1')],
+        selectedId: 's1',
+      ),
+    );
+    const loadedState = ProfileRequestsState(
+      status: LoadStatus.success,
+      studentId: 's1',
+      requests: [
+        ProfileChangeRequest(
+          id: 'r1',
+          studentId: 's1',
+          studentName: 'Bé Mẫu',
+          changes: [ProfileChangeEntry(field: 'address', displayValue: 'Mới')],
+          status: 'pending',
+        ),
+      ],
+    );
+    whenListen(reqBloc, controller.stream, initialState: loadedState);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            BlocProvider<ProfileRequestsBloc>.value(value: reqBloc),
+          ],
+          child: const ProfileRequestsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final refreshIndicator = tester.widget<RefreshIndicator>(find.byType(RefreshIndicator));
+    final future = refreshIndicator.onRefresh();
+    // Đóng stream ngay lập tức mô phỏng BLoC bị đóng khi rời màn hình -> không được ném StateError.
+    await controller.close();
+    await expectLater(future, completes);
   });
 }

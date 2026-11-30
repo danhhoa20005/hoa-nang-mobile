@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -120,5 +122,28 @@ void main() {
       wait: const Duration(milliseconds: 60),
       verify: (_) => verify(() => pickupRepo.createPickup(any())).called(1),
     );
+
+    test('P1-08 & P2-18: isDirty đổi chính xác và đóng CreatePickupBloc giữa lúc gửi không ném StateError', () async {
+      final submitCompleter = Completer<Result<PickupRecord>>();
+      when(
+        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success(_detail));
+      when(() => pickupRepo.createPickup(any())).thenAnswer((_) => submitCompleter.future);
+
+      final bloc = build();
+      bloc.add(const CreatePickupStarted(studentId: 's1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.isDirty, isFalse);
+
+      bloc.add(const CreatePickupNoteChanged('Đón sớm 15 phút'));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(bloc.state.isDirty, isTrue);
+
+      bloc.add(const CreatePickupSubmitted());
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final closeFuture = bloc.close();
+      submitCompleter.complete(const Result.success(_created));
+      await expectLater(closeFuture, completes);
+    });
   });
 }

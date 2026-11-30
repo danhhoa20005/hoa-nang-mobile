@@ -113,5 +113,46 @@ void main() {
       expect(alerts.alerts.single.allergies.single.severity, 'severe');
       expect(alerts.alerts.single.medicalReviewRequired, isTrue);
     });
+
+    test('map danh sách và bản ghi nhận suất ăn trong ngày (MealServingRecord)', () {
+      final records = NutritionMapper.mealServings({
+        'success': true,
+        'data': [
+          {
+            '_id': 'ms-1',
+            'dateKey': '2026-11-30',
+            'classroomId': {'_id': 'c1', 'name': 'Mầm 1'},
+            'plannedAtCook': 25,
+            'cookedCount': 25,
+            'deliveredCount': 24,
+            'deliveredAt': '2026-11-30T04:00:00.000Z',
+            'receivedCount': null,
+            'receivedAt': null,
+          },
+          {
+            '_id': 'ms-2',
+            'dateKey': '2026-11-30',
+            'classroomId': 'c2',
+            'plannedAtCook': 20,
+            'cookedCount': 20,
+            'deliveredCount': 20,
+            'deliveredAt': '2026-11-30T04:00:00.000Z',
+            'receivedCount': 20,
+            'receivedAt': '2026-11-30T04:15:00.000Z',
+          },
+        ],
+      });
+
+      expect(records, hasLength(2));
+      expect(records.first.classroomId, 'c1');
+      expect(records.first.isDelivered, isTrue);
+      expect(records.first.isReceived, isFalse);
+      expect(records.first.canConfirmReceived, isTrue);
+      expect(records.last.classroomId, 'c2');
+      expect(records.last.isDelivered, isTrue);
+      expect(records.last.isReceived, isTrue);
+      expect(records.last.canConfirmReceived, isFalse);
+      expect(records.last.receivedCount, 20);
+    });
   });
 }

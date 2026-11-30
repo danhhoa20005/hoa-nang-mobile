@@ -34,7 +34,8 @@ class GetChatContacts {
   const GetChatContacts(this._repo);
   final ChatRepository _repo;
 
-  Future<Result<List<ChatContact>>> call({Cancellation? cancellation}) => _repo.getContacts(cancellation: cancellation);
+  Future<Result<List<ChatContact>>> call({String? search, Cancellation? cancellation}) =>
+      _repo.getContacts(search: search, cancellation: cancellation);
 }
 
 class OpenConversation {

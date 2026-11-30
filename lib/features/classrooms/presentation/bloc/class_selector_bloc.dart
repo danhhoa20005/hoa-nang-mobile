@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../domain/entities/classroom.dart';
 import '../../domain/repositories/classroom_repository.dart';
 
@@ -16,20 +17,28 @@ part 'class_selector_state.dart';
 /// feature (restartable) để response của lớp cũ không ghi đè lớp mới.
 class ClassSelectorBloc extends Bloc<ClassSelectorEvent, ClassSelectorState> {
   ClassSelectorBloc(this._getClassrooms) : super(const ClassSelectorState()) {
-    on<ClassSelectorStarted>(_load, transformer: restartable());
-    on<ClassSelectorRefreshed>(_load, transformer: restartable());
+    on<ClassSelectorLoadEvent>(_load, transformer: restartable());
     on<ClassSelected>(_onSelected);
   }
 
   final GetMyClassrooms _getClassrooms;
+  Cancellation? _cancellation;
+  int _generation = 0;
 
-  Future<void> _load(ClassSelectorEvent event, Emitter<ClassSelectorState> emit) async {
+  Future<void> _load(ClassSelectorLoadEvent event, Emitter<ClassSelectorState> emit) async {
+    _cancellation?.cancel();
+    final cancellation = _cancellation = Cancellation();
+    final generation = ++_generation;
     emit(state.copyWith(status: state.classrooms.isEmpty ? LoadStatus.loading : LoadStatus.refreshing));
-    final result = await _getClassrooms();
+    final result = await _getClassrooms(cancellation: cancellation);
+    if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
     result.fold(
-      (failure) => emit(
-        state.copyWith(status: state.classrooms.isEmpty ? LoadStatus.failure : LoadStatus.success, failure: failure),
-      ),
+      (failure) {
+        if (failure is CancelledFailure) return;
+        emit(
+          state.copyWith(status: state.classrooms.isEmpty ? LoadStatus.failure : LoadStatus.success, failure: failure),
+        );
+      },
       (classrooms) {
         if (classrooms.isEmpty) {
           emit(const ClassSelectorState(status: LoadStatus.empty));
@@ -44,5 +53,11 @@ class ClassSelectorBloc extends Bloc<ClassSelectorEvent, ClassSelectorState> {
   void _onSelected(ClassSelected event, Emitter<ClassSelectorState> emit) {
     if (!state.classrooms.any((c) => c.id == event.classroomId)) return;
     emit(state.copyWith(selectedId: event.classroomId));
+  }
+
+  @override
+  Future<void> close() {
+    _cancellation?.cancel();
+    return super.close();
   }
 }

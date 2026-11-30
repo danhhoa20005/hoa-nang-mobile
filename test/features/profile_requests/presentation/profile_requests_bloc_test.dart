@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -31,6 +33,12 @@ const _baseline = StudentDetail(
   summary: StudentSummary(id: 's1', fullName: 'Bé A'),
   address: 'Cũ',
   bloodType: 'O+',
+);
+
+const _baselineB = StudentDetail(
+  summary: StudentSummary(id: 's2', fullName: 'Bé B'),
+  address: 'Nhà Bé B',
+  bloodType: 'A+',
 );
 
 void main() {
@@ -168,6 +176,94 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).called(1),
+    );
+
+    test('P1-11 SECURITY: đổi sang trẻ B khi submit trẻ A đang bay → không phát success lên trẻ B', () async {
+      final submitCompleter = Completer<Result<ProfileChangeRequest>>();
+      when(
+        () => profileRepo.createRequest(
+          studentId: 's1',
+          changes: {'address': 'Địa chỉ mới A'},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) => submitCompleter.future);
+      when(
+        () => studentRepo.getStudentDetail('s2', cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success(_baselineB));
+      when(
+        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success(_baseline));
+
+      final bloc = build();
+      bloc.add(const ProfileRequestFormStarted('s1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.studentId, 's1');
+
+      bloc.add(
+        const ProfileRequestFormSubmitted(
+          studentId: 's1',
+          input: ProfileChangeFormInput(
+            address: 'Địa chỉ mới A',
+            bloodType: 'O+',
+            allergiesRaw: '',
+            diseaseNote: '',
+            emergencyName: '',
+            emergencyPhone: '',
+            authorizedPickers: [],
+          ),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      // Chuyển sang trẻ B trước khi API submit trẻ A trả về.
+      bloc.add(const ProfileRequestFormStarted('s2'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.studentId, 's2');
+      expect(bloc.state.submitStatus, SubmitStatus.idle);
+
+      // API submit trẻ A trả về muộn -> tuyệt đối không chuyển submitStatus của trẻ B thành success.
+      submitCompleter.complete(const Result.success(_req));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.studentId, 's2');
+      expect(bloc.state.baseline, _baselineB);
+      expect(bloc.state.submitStatus, SubmitStatus.idle);
+      await bloc.close();
+    });
+
+    blocTest<ProfileRequestFormBloc, ProfileRequestFormState>(
+      'P1-01: từ chối biển số vượt quá 20 ký tự với INVALID_PICKERS',
+      build: build,
+      seed: () =>
+          const ProfileRequestFormState(prefillStatus: LoadStatus.success, studentId: 's1', baseline: _baseline),
+      act: (b) => b.add(
+        const ProfileRequestFormSubmitted(
+          studentId: 's1',
+          input: ProfileChangeFormInput(
+            address: 'Cũ',
+            bloodType: 'O+',
+            allergiesRaw: '',
+            diseaseNote: '',
+            emergencyName: '',
+            emergencyPhone: '',
+            authorizedPickers: [EditablePickerInput(fullName: 'Ông Nội', vehiclePlate: '123456789012345678901')],
+          ),
+        ),
+      ),
+      expect: () => [
+        const ProfileRequestFormState(
+          prefillStatus: LoadStatus.success,
+          studentId: 's1',
+          baseline: _baseline,
+          submitStatus: SubmitStatus.submitting,
+        ),
+        const ProfileRequestFormState(
+          prefillStatus: LoadStatus.success,
+          studentId: 's1',
+          baseline: _baseline,
+          submitStatus: SubmitStatus.failure,
+          submitFailure: ValidationFailure(code: 'INVALID_PICKERS'),
+        ),
+      ],
     );
   });
 }

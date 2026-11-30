@@ -83,12 +83,41 @@ class TuitionSummaryCard extends StatelessWidget {
   }
 }
 
+/// Nhóm chip trạng thái hóa đơn, kèm nhãn `Quá hạn` khi còn dư nợ và quá hạn đóng.
+class TuitionStatusChips extends StatelessWidget {
+  const TuitionStatusChips({super.key, required this.invoice, this.now});
+
+  final TuitionInvoice invoice;
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Wrap(
+      spacing: AppSpacing.xxs,
+      runSpacing: AppSpacing.xxs,
+      alignment: WrapAlignment.end,
+      children: [
+        StatusPresentation.invoice(context, invoice.status).chip(dense: true),
+        if (invoice.isOverdue(now))
+          AppStatusChip(
+            label: l10n.tuitionStatusOverdue,
+            tone: StatusTone.danger,
+            icon: Icons.warning_amber_rounded,
+            dense: true,
+          ),
+      ],
+    );
+  }
+}
+
 /// Thẻ một hóa đơn học phí trong danh sách (`/parent/tuition`).
 class TuitionInvoiceCard extends StatelessWidget {
-  const TuitionInvoiceCard({super.key, required this.invoice, required this.onTap});
+  const TuitionInvoiceCard({super.key, required this.invoice, required this.onTap, this.now});
 
   final TuitionInvoice invoice;
   final VoidCallback onTap;
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -102,9 +131,13 @@ class TuitionInvoiceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: Text(l10n.tuitionPeriod(invoice.period), style: theme.textTheme.titleMedium)),
-              StatusPresentation.invoice(context, invoice.status).chip(dense: true),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: TuitionStatusChips(invoice: invoice, now: now),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),

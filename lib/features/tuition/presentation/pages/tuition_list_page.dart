@@ -36,9 +36,9 @@ class TuitionListPage extends StatelessWidget {
 class _TuitionListView extends StatelessWidget {
   const _TuitionListView();
 
-  Future<void> _refresh(BuildContext context) {
+  Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<TuitionListBloc>()..add(const TuitionListRefreshed());
-    return bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   @override

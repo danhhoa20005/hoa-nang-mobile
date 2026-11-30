@@ -93,7 +93,7 @@ class ProfileRequestsView extends StatelessWidget {
                           onRefresh: () async {
                             final bloc = context.read<ProfileRequestsBloc>();
                             bloc.add(ProfileRequestsRefreshed(studentId));
-                            await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                            await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
                           builder: (context) => _RequestList(requests: state.requests, lastUpdated: state.lastUpdated),
                         );

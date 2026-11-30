@@ -1,33 +1,33 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/teacher_pickup_bloc.dart';
+import 'handover_verification_widgets.dart';
 
 /// Mở bottom sheet xác minh danh tính trước khi bàn giao trẻ cho người đón.
 ///
 /// SECURITY: nút xác nhận bị vô hiệu hóa cho tới khi giáo viên tích BẮT BUỘC
 /// "Đã đối chiếu danh tính người đón" và thỏa các đối chiếu bắt buộc của lịch.
 Future<TeacherHandoverRequest?> showHandoverVerificationSheet(BuildContext context, {required PickupRosterItem item}) {
-  return showAppBottomSheet<TeacherHandoverRequest>(context, builder: (ctx) => _HandoverVerificationSheet(item: item));
+  return showAppBottomSheet<TeacherHandoverRequest>(context, builder: (ctx) => HandoverVerificationSheet(item: item));
 }
 
-class _HandoverVerificationSheet extends StatefulWidget {
-  const _HandoverVerificationSheet({required this.item});
+/// Nội dung bottom sheet xác minh bàn giao trẻ (public để kiểm thử độc lập).
+class HandoverVerificationSheet extends StatefulWidget {
+  const HandoverVerificationSheet({super.key, required this.item});
 
   final PickupRosterItem item;
 
   @override
-  State<_HandoverVerificationSheet> createState() => _HandoverVerificationSheetState();
+  State<HandoverVerificationSheet> createState() => _HandoverVerificationSheetState();
 }
 
-class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> {
+class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
   static const _scheduledSelection = '__scheduled__';
 
   late String? _selectedValue;
@@ -64,7 +64,12 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
     return null;
   }
 
-  bool get _photoRequired => _usingScheduled && (widget.item.scheduledPickup?.picker.hasPhoto ?? false);
+  String? get _activePhotoUrl => _usingScheduled ? widget.item.scheduledPickup?.picker.photoUrl : null;
+
+  bool get _activeHasPhoto => _usingScheduled && (widget.item.scheduledPickup?.picker.hasPhoto ?? false);
+
+  bool get _photoRequired => _activeHasPhoto;
+
   bool get _vehicleRequired =>
       _usingScheduled && (widget.item.scheduledPickup?.picker.vehiclePlate.trim().isNotEmpty ?? false);
 
@@ -75,6 +80,13 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
     if (_vehicleRequired && !_vehicleCompared) return false;
     if (_noteController.text.trim().length > kPickupNoteMaxLength) return false;
     return true;
+  }
+
+  void _onSelectionChanged(String? value) {
+    setState(() {
+      _selectedValue = value;
+      if (!_activeHasPhoto) _photoCompared = false;
+    });
   }
 
   void _submit() {
@@ -89,7 +101,7 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
             scheduledPickupId: scheduled.id,
             pickerId: scheduled.picker.pickerId,
             confirmationNote: _noteController.text.trim(),
-            photoCompared: _photoCompared,
+            photoCompared: _activeHasPhoto && _photoCompared,
             vehicleCompared: _vehicleCompared,
           )
         : TeacherHandoverRequest(
@@ -99,7 +111,7 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
             pickerId: option?.pickerId ?? '',
             pickerKey: option?.key ?? '',
             confirmationNote: _noteController.text.trim(),
-            photoCompared: _photoCompared,
+            photoCompared: false,
             vehicleCompared: _vehicleCompared,
           );
     Navigator.of(context).pop(request);
@@ -109,9 +121,7 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final semantic = context.semantic;
     final scheduled = widget.item.scheduledPickup;
-    final attendance = StatusPresentation.attendance(context, widget.item.attendanceStatus);
 
     return DraggableScrollableSheet(
       expand: false,
@@ -121,70 +131,24 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
       builder: (context, scrollController) => SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.pickupsHandoverSheetTitle, style: theme.textTheme.titleMedium),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Wrap(
-                          spacing: AppSpacing.xs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(widget.item.fullName, style: theme.textTheme.titleSmall),
-                            attendance.chip(dense: true),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.commonClose,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-            ),
+            HandoverSheetHeader(item: widget.item),
             const Divider(height: 1),
             Expanded(
               child: ListView(
                 controller: scrollController,
                 padding: AppSpacing.page,
                 children: [
-                  if (widget.item.isAbsent) ...[
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.sm),
-                      decoration: BoxDecoration(color: semantic.warningContainer, borderRadius: AppRadius.input),
-                      child: Row(
-                        children: [
-                          Icon(Icons.warning_amber_rounded, color: semantic.warning),
-                          const SizedBox(width: AppSpacing.xs),
-                          Expanded(
-                            child: Text(
-                              l10n.pickupsAbsentWarningBanner,
-                              style: theme.textTheme.bodySmall?.copyWith(color: semantic.warning),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                  ],
+                  if (widget.item.isAbsent) ...[const HandoverAbsentBanner(), const SizedBox(height: AppSpacing.sm)],
                   RadioGroup<String>(
                     groupValue: _selectedValue,
-                    onChanged: (value) => setState(() => _selectedValue = value),
+                    onChanged: _onSelectionChanged,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (widget.item.hasActiveSchedule && scheduled != null) ...[
                           Text(l10n.pickupsScheduledOptionLabel, style: theme.textTheme.labelLarge),
                           const SizedBox(height: AppSpacing.xs),
-                          _PickerOptionCard(
+                          HandoverPickerOptionCard(
                             value: _scheduledSelection,
                             selected: _usingScheduled,
                             title: scheduled.picker.fullName,
@@ -215,7 +179,7 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
                           for (final opt in widget.item.pickerOptions)
                             Padding(
                               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                              child: _PickerOptionCard(
+                              child: HandoverPickerOptionCard(
                                 value: opt.key,
                                 selected: _selectedValue == opt.key,
                                 title: opt.fullName,
@@ -228,6 +192,10 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
                       ],
                     ),
                   ),
+                  if (_selectedValue != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    HandoverPickerPhotoCard(photoUrl: _activePhotoUrl),
+                  ],
                   const SizedBox(height: AppSpacing.sm),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -237,14 +205,15 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
                     title: Text(l10n.pickupsVerifyIdentityLabel, style: theme.textTheme.titleSmall),
                     subtitle: Text(l10n.pickupsVerifyIdentityHelp),
                   ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _photoCompared,
-                    onChanged: (v) => setState(() => _photoCompared = v ?? false),
-                    title: Text(l10n.pickupsPhotoComparedLabel),
-                    subtitle: _photoRequired ? Text(l10n.pickupsRequiredByProfile) : null,
-                  ),
+                  if (_activeHasPhoto)
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _photoCompared,
+                      onChanged: (v) => setState(() => _photoCompared = v ?? false),
+                      title: Text(l10n.pickupsPhotoComparedLabel),
+                      subtitle: _photoRequired ? Text(l10n.pickupsRequiredByProfile) : null,
+                    ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
@@ -274,43 +243,6 @@ class _HandoverVerificationSheetState extends State<_HandoverVerificationSheet> 
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PickerOptionCard extends StatelessWidget {
-  const _PickerOptionCard({
-    required this.value,
-    required this.selected,
-    required this.title,
-    required this.subtitle,
-    this.extra,
-  });
-
-  final String value;
-  final bool selected;
-  final String title;
-  final String subtitle;
-  final String? extra;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected ? scheme.primaryContainer.withValues(alpha: 0.4) : scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.input,
-        side: BorderSide(color: selected ? scheme.primary : scheme.outlineVariant),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: RadioListTile<String>(
-        value: value,
-        title: Text(title),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [if (subtitle.isNotEmpty) Text(subtitle), if (extra != null) Text(extra!)],
         ),
       ),
     );

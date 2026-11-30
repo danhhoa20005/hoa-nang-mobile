@@ -38,11 +38,12 @@ class ParentPickupSections extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final now = SchoolTime.now();
-    final tomorrowKey = SchoolTime.dateKey(DateTime(now.year, now.month, now.day + 1));
+    final todayKey = state.todayKey.isNotEmpty ? state.todayKey : SchoolTime.todayKey();
+    final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now();
+    final tomorrowKey = SchoolTime.dateKey(DateTime(todayDate.year, todayDate.month, todayDate.day + 1));
     final upcoming = state.upcomingRecords;
     final history = state.historyRecords;
-    final customDate = state.selectedDate != null && state.selectedDate != tomorrowKey
+    final customDate = state.selectedDate != null && state.selectedDate != todayKey && state.selectedDate != tomorrowKey
         ? SchoolTime.parseDateKey(state.selectedDate)
         : null;
 
@@ -68,9 +69,15 @@ class ParentPickupSections extends StatelessWidget {
           child: Row(
             children: [
               AppFilterChip(
-                label: l10n.commonToday,
+                label: l10n.pickupsSectionUpcoming,
                 selected: state.selectedDate == null,
                 onSelected: (_) => onDateChanged(null),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              AppFilterChip(
+                label: l10n.commonToday,
+                selected: state.selectedDate == todayKey,
+                onSelected: (_) => onDateChanged(todayKey),
               ),
               const SizedBox(width: AppSpacing.xs),
               AppFilterChip(
@@ -102,7 +109,7 @@ class ParentPickupSections extends StatelessWidget {
             ),
           ),
         ],
-        AppSectionHeader(title: l10n.pickupsSectionUpcoming),
+        AppSectionHeader(title: state.selectedDate == null ? l10n.pickupsUpcomingSection : l10n.pickupsSectionUpcoming),
         if (upcoming.isEmpty)
           AppCard(
             child: Text(

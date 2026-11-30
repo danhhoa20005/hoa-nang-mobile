@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+export 'pickup_params.dart';
+
 /// Giới hạn độ dài ghi chú / lý do trong phân hệ đón trả trẻ (khớp backend).
 const int kPickupNoteMaxLength = 500;
 
@@ -14,6 +16,7 @@ class PickerInfo extends Equatable {
     this.phone = '',
     this.relationship = '',
     this.hasPhoto = false,
+    this.photoUrl,
     this.vehicleType = '',
     this.vehiclePlate = '',
   });
@@ -25,6 +28,9 @@ class PickerInfo extends Equatable {
 
   /// Có ảnh người đón trên hồ sơ — backend yêu cầu tích `photoCompared` khi true.
   final bool hasPhoto;
+
+  /// URL ảnh người đón hợp lệ (`http://` hoặc `https://`) để giáo viên đối chiếu trực tiếp.
+  final String? photoUrl;
   final String vehicleType;
 
   /// Có biển số trên hồ sơ — backend yêu cầu tích `vehicleCompared` khi khác rỗng.
@@ -33,7 +39,7 @@ class PickerInfo extends Equatable {
   bool get hasVehicle => vehiclePlate.trim().isNotEmpty || vehicleType.trim().isNotEmpty;
 
   @override
-  List<Object?> get props => [pickerId, fullName, phone, relationship, hasPhoto, vehicleType, vehiclePlate];
+  List<Object?> get props => [pickerId, fullName, phone, relationship, hasPhoto, photoUrl, vehicleType, vehiclePlate];
 }
 
 /// Một bản ghi lịch đón / bàn giao trẻ (`PickupRecord`).
@@ -227,68 +233,3 @@ class PickupClassRoster extends Equatable {
   @override
   List<Object?> get props => [classroomId, classroomName, pickupDate, summary, roster];
 }
-
-/// Tham số phụ huynh đăng ký lịch đón mới (`POST /pickups`).
-class CreatePickupParams extends Equatable {
-  const CreatePickupParams({
-    required this.studentId,
-    required this.pickerId,
-    required this.pickupDate,
-    this.expectedPickupTime = '',
-    this.note = '',
-  });
-
-  final String studentId;
-  final String pickerId;
-  final String pickupDate;
-  final String expectedPickupTime;
-  final String note;
-
-  @override
-  List<Object?> get props => [studentId, pickerId, pickupDate, expectedPickupTime, note];
-}
-
-/// Tham số giáo viên xác nhận lịch đón đã đăng ký (`PATCH /pickups/:id/confirm`).
-class ConfirmPickupParams extends Equatable {
-  const ConfirmPickupParams({
-    required this.pickupId,
-    this.confirmationNote = '',
-    this.photoCompared = false,
-    this.vehicleCompared = false,
-    this.forceAbsentHandover = false,
-  });
-
-  final String pickupId;
-  final String confirmationNote;
-  final bool photoCompared;
-  final bool vehicleCompared;
-  final bool forceAbsentHandover;
-
-  @override
-  List<Object?> get props => [pickupId, confirmationNote, photoCompared, vehicleCompared, forceAbsentHandover];
-}
-
-/// Tham số giáo viên bàn giao trực tiếp tại lớp (`POST /pickups/direct-handover`).
-class DirectHandoverParams extends Equatable {
-  const DirectHandoverParams({
-    required this.studentId,
-    required this.pickupDate,
-    this.pickerId = '',
-    this.pickerKey = '',
-    this.note = '',
-    this.forceAbsentHandover = false,
-  });
-
-  final String studentId;
-  final String pickupDate;
-  final String pickerId;
-  final String pickerKey;
-  final String note;
-  final bool forceAbsentHandover;
-
-  @override
-  List<Object?> get props => [studentId, pickupDate, pickerId, pickerKey, note, forceAbsentHandover];
-}
-
-/// Bộ lọc danh sách trả trẻ của giáo viên.
-enum PickupRosterFilter { waiting, departed, absent }

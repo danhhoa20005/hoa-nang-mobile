@@ -52,7 +52,7 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
   Future<void> _refresh() async {
     final bloc = context.read<ParentCareBloc>();
     bloc.add(const ParentCareRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   Future<void> _pickFilterDate(String? currentKey) async {

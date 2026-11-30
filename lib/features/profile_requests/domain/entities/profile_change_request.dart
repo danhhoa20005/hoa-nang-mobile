@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 
 import '../../../students/domain/entities/student.dart';
 
+export 'profile_change_diff.dart';
+
 /// Danh sách whitelist trường phụ huynh được phép đề nghị thay đổi, đối chiếu
 /// trực tiếp với `studentProfileChangeRequestController.js`.
 abstract final class ProfileChangeWhitelist {
@@ -24,6 +26,8 @@ abstract final class ProfileChangeWhitelist {
   static const validBloodTypes = <String>['', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
   static const maxPickers = 10;
+  static const maxVehicleTypeLength = 80;
+  static const maxVehiclePlateLength = 20;
 }
 
 /// Một trường thay đổi đã được định dạng để hiển thị trong lịch sử yêu cầu.
@@ -79,25 +83,61 @@ class ProfileChangeRequest extends Equatable {
 }
 
 /// Dữ liệu một người được phép đón trong form chỉnh sửa.
+///
+/// SECURITY/SAFETY: Giữ nguyên [id] (`_id`) và [photoUrl] từ hồ sơ gốc để khi
+/// duyệt yêu cầu, backend đối chiếu lại người đón cũ và bảo toàn CCCD/ảnh gốc.
 class EditablePickerInput extends Equatable {
-  const EditablePickerInput({required this.fullName, this.phone = '', this.relationship = ''});
+  const EditablePickerInput({
+    this.id = '',
+    required this.fullName,
+    this.phone = '',
+    this.relationship = '',
+    this.photoUrl = '',
+    this.vehicleType = '',
+    this.vehiclePlate = '',
+  });
 
+  factory EditablePickerInput.fromEntity(AuthorizedPicker picker) => EditablePickerInput(
+    id: picker.id.trim(),
+    fullName: picker.fullName.trim(),
+    phone: picker.phone.trim(),
+    relationship: picker.relationship.trim(),
+    photoUrl: picker.photoUrl.trim(),
+    vehicleType: picker.vehicleType.trim(),
+    vehiclePlate: picker.vehiclePlate.trim().toUpperCase(),
+  );
+
+  final String id;
   final String fullName;
   final String phone;
   final String relationship;
+  final String photoUrl;
+  final String vehicleType;
+  final String vehiclePlate;
 
-  EditablePickerInput normalized() =>
-      EditablePickerInput(fullName: fullName.trim(), phone: phone.trim(), relationship: relationship.trim());
+  EditablePickerInput normalized() => EditablePickerInput(
+    id: id.trim(),
+    fullName: fullName.trim(),
+    phone: phone.trim(),
+    relationship: relationship.trim(),
+    photoUrl: photoUrl.trim(),
+    vehicleType: vehicleType.trim(),
+    vehiclePlate: vehiclePlate.trim().toUpperCase(),
+  );
 
   Map<String, Object?> toJson() => {
+    if (id.trim().isNotEmpty) '_id': id.trim(),
     'fullName': fullName.trim(),
     'phone': phone.trim(),
     'relationship': relationship.trim(),
+    if (photoUrl.trim().isNotEmpty) 'photoURL': photoUrl.trim(),
+    'vehicleType': vehicleType.trim(),
+    'vehiclePlate': vehiclePlate.trim().toUpperCase(),
     'isActive': true,
   };
 
   @override
-  List<Object?> get props => [fullName, phone, relationship];
+  List<Object?> get props => [id, fullName, phone, relationship, photoUrl, vehicleType, vehiclePlate];
 }
 
 /// Bản nháp thông tin người dùng chỉnh sửa trên form cập nhật hồ sơ.
@@ -110,6 +150,8 @@ class ProfileChangeFormInput extends Equatable {
     required this.emergencyName,
     required this.emergencyPhone,
     required this.authorizedPickers,
+    this.allergyItems,
+    this.diseaseInfo,
   });
 
   final String address;
@@ -120,6 +162,12 @@ class ProfileChangeFormInput extends Equatable {
   final String emergencyPhone;
   final List<EditablePickerInput> authorizedPickers;
 
+  /// Danh sách dị ứng có cấu trúc từ trình sửa dị ứng (giữ nguyên `severity` và `note`).
+  final List<StudentAllergyItem>? allergyItems;
+
+  /// Thông tin bệnh nền có cấu trúc nếu caller truyền đầy đủ cả 4 trường.
+  final StudentDiseaseInfo? diseaseInfo;
+
   @override
   List<Object?> get props => [
     address,
@@ -129,84 +177,7 @@ class ProfileChangeFormInput extends Equatable {
     emergencyName,
     emergencyPhone,
     authorizedPickers,
+    allergyItems,
+    diseaseInfo,
   ];
-}
-
-/// Tính map `changes` chỉ chứa đúng những trường người dùng thực sự thay đổi so với [baseline].
-///
-/// NOTE: Backend áp dụng `student.set(changes)` khi duyệt, nên gửi thừa trường
-/// chưa đổi có thể ghi đè không cần thiết hoặc gây xung đột duyệt.
-Map<String, Object?> buildProfileChangesDiff({required ProfileChangeFormInput input, StudentDetail? baseline}) {
-  final changes = <String, Object?>{};
-
-  final address = input.address.trim();
-  final baseAddress = baseline?.address.trim() ?? '';
-  if (baseline != null ? address != baseAddress : address.isNotEmpty) {
-    changes['address'] = address;
-  }
-
-  final bloodType = input.bloodType.trim().toUpperCase();
-  final baseBloodType = baseline?.bloodType.trim().toUpperCase() ?? '';
-  if (baseline != null ? bloodType != baseBloodType : bloodType.isNotEmpty) {
-    changes['bloodType'] = bloodType;
-  }
-
-  final allergies = _parseAllergies(input.allergiesRaw);
-  final baseAllergies = baseline?.allergies.map((e) => e.trim()).where((e) => e.isNotEmpty).toList() ?? const [];
-  if (baseline != null ? !_listEquals(allergies, baseAllergies) : allergies.isNotEmpty) {
-    changes['allergies'] = allergies
-        .map((a) => <String, Object?>{'allergen': a, 'severity': 'moderate', 'note': ''})
-        .toList(growable: false);
-  }
-
-  final disease = input.diseaseNote.trim();
-  final baseDisease = baseline?.diseaseNote.trim() ?? '';
-  if (baseline != null ? disease != baseDisease : disease.isNotEmpty) {
-    changes['disease'] = disease.isEmpty
-        ? const <String, Object?>{'name': '', 'note': ''}
-        : <String, Object?>{'name': disease, 'note': ''};
-  }
-
-  final emergencyName = input.emergencyName.trim();
-  final emergencyPhone = input.emergencyPhone.trim();
-  final baseEmergencyName = baseline?.emergencyContactName.trim() ?? '';
-  final baseEmergencyPhone = baseline?.emergencyContactPhone.trim() ?? '';
-  final emergencyChanged = baseline != null
-      ? (emergencyName != baseEmergencyName || emergencyPhone != baseEmergencyPhone)
-      : (emergencyName.isNotEmpty || emergencyPhone.isNotEmpty);
-  if (emergencyChanged) {
-    changes['emergencyContact'] = <String, Object?>{'name': emergencyName, 'phone': emergencyPhone};
-  }
-
-  final pickers = input.authorizedPickers.map((p) => p.normalized()).toList(growable: false);
-  final basePickers =
-      baseline?.authorizedPickers
-          .map(
-            (p) => EditablePickerInput(
-              fullName: p.fullName.trim(),
-              phone: p.phone.trim(),
-              relationship: p.relationship.trim(),
-            ),
-          )
-          .toList(growable: false) ??
-      const <EditablePickerInput>[];
-  if (baseline != null ? !_listEquals(pickers, basePickers) : pickers.isNotEmpty) {
-    changes['authorizedPickers'] = pickers.map((p) => p.toJson()).toList(growable: false);
-  }
-
-  return Map<String, Object?>.unmodifiable(
-    Map.fromEntries(changes.entries.where((e) => ProfileChangeWhitelist.allowedFields.contains(e.key))),
-  );
-}
-
-List<String> _parseAllergies(String raw) {
-  return raw.split(RegExp(r'[,\n;]+')).map((e) => e.trim()).where((e) => e.isNotEmpty).toSet().toList(growable: false);
-}
-
-bool _listEquals<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
 }

@@ -11,10 +11,10 @@ import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/domain_cards.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/teacher_pickup_bloc.dart';
+import 'teacher_roster_tile.dart';
 
 /// Nội dung thống kê + bộ lọc + danh sách bàn giao trả trẻ của lớp.
 class TeacherRosterList extends StatelessWidget {
@@ -152,7 +152,7 @@ class TeacherRosterList extends StatelessWidget {
           AppEmptyState(title: l10n.pickupsRosterEmpty, icon: Icons.person_search_outlined)
         else
           for (final item in items) ...[
-            _RosterStudentTile(
+            TeacherRosterTile(
               item: item,
               busy: busy,
               allowUndo: isToday && item.canUndo,
@@ -162,73 +162,6 @@ class TeacherRosterList extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
           ],
       ],
-    );
-  }
-}
-
-class _RosterStudentTile extends StatelessWidget {
-  const _RosterStudentTile({
-    required this.item,
-    required this.busy,
-    required this.allowUndo,
-    required this.onHandover,
-    required this.onUndo,
-  });
-
-  final PickupRosterItem item;
-  final bool busy;
-  final bool allowUndo;
-  final VoidCallback onHandover;
-  final VoidCallback onUndo;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final attendance = StatusPresentation.attendance(context, item.attendanceStatus);
-    final scheduled = item.scheduledPickup;
-    final subtitleParts = <String>[
-      if (item.studentCode.isNotEmpty) item.studentCode,
-      if (item.departed && item.departedPickerName.isNotEmpty)
-        l10n.pickupsDepartedBy(
-          [
-            item.departedPickerName,
-            if (item.departedRelationship.isNotEmpty) '(${item.departedRelationship})',
-          ].join(' '),
-        ),
-      if (item.departed && item.departedAt != null) Formatters.time(item.departedAt),
-      if (item.departed && item.departedConfirmedBy.isNotEmpty) item.departedConfirmedBy,
-    ];
-    return StudentCard(
-      name: item.fullName,
-      subtitle: subtitleParts.isEmpty ? null : subtitleParts.join(' · '),
-      badges: [
-        attendance.chip(dense: true),
-        if (item.departed)
-          StatusPresentation.request(context, 'confirmed').chip(dense: true)
-        else if (item.hasActiveSchedule && scheduled != null)
-          AppStatusChip(
-            label: l10n.pickupsScheduledBadge(scheduled.picker.fullName),
-            tone: StatusTone.info,
-            icon: Icons.event_available_outlined,
-            dense: true,
-          ),
-      ],
-      trailing: item.departed
-          ? (allowUndo
-                ? AppButton(
-                    label: l10n.pickupsUndoAction,
-                    variant: AppButtonVariant.outlined,
-                    expand: false,
-                    onPressed: busy ? null : onUndo,
-                  )
-                : null)
-          : AppButton(
-              label: l10n.pickupsHandoverAction,
-              variant: AppButtonVariant.tonal,
-              expand: false,
-              onPressed: busy ? null : onHandover,
-            ),
-      onTap: (!item.departed && !busy) ? onHandover : null,
     );
   }
 }

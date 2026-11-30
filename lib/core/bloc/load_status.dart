@@ -17,10 +17,10 @@ extension LoadStatusX on LoadStatus {
 
 /// Chờ BLoC kết thúc trạng thái bận (dùng cho `RefreshIndicator.onRefresh`).
 ///
-/// NOTE: Trả về state hiện tại nếu BLoC đã hoặc bị đóng giữa chừng (thoát trang,
-/// đăng xuất) thay vì ném `StateError: Bad state: No element`.
+/// NOTE: Trả về state hiện tại nếu BLoC đóng giữa chừng (thoát trang, đăng xuất)
+/// thay vì ném `StateError: Bad state: No element`. Không đọc `bloc.isClosed`
+/// trực tiếp để tương thích cả `MockBloc` trong widget test.
 Future<S> awaitBlocIdle<S>(BlocBase<S> bloc, bool Function(S state) isBusy) {
-  if (bloc.isClosed) return Future<S>.value(bloc.state);
   return bloc.stream.firstWhere((state) => !isBusy(state), orElse: () => bloc.state);
 }
 

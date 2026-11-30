@@ -20,7 +20,12 @@ Future<bool> showAppConfirmDialog(
       actions: [
         TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.commonCancel)),
         FilledButton(
-          style: destructive ? FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error) : null,
+          style: destructive
+              ? FilledButton.styleFrom(
+                  backgroundColor: Theme.of(ctx).colorScheme.error,
+                  foregroundColor: Theme.of(ctx).colorScheme.onError,
+                )
+              : null,
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(confirmLabel ?? l10n.commonConfirm),
         ),
@@ -88,21 +93,23 @@ class _ReasonDialogState extends State<_ReasonDialog> {
     final l10n = context.l10n;
     return AlertDialog(
       title: Text(widget.title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (widget.message != null) ...[Text(widget.message!), const SizedBox(height: AppSpacing.sm)],
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            maxLength: widget.maxLength,
-            maxLines: 3,
-            minLines: 1,
-            decoration: InputDecoration(labelText: widget.label),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.message != null) ...[Text(widget.message!), const SizedBox(height: AppSpacing.sm)],
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              maxLength: widget.maxLength,
+              maxLines: 3,
+              minLines: 1,
+              decoration: InputDecoration(labelText: widget.label),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
@@ -117,7 +124,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   }
 }
 
-/// Bottom sheet chuẩn (bo góc trên 24, có drag handle, an toàn bàn phím).
+/// Bottom sheet chuẩn (bo góc trên 24, có drag handle, an toàn bàn phím & 200% font).
 Future<T?> showAppBottomSheet<T>(BuildContext context, {required WidgetBuilder builder, bool scrollControlled = true}) {
   return showModalBottomSheet<T>(
     context: context,
@@ -125,7 +132,42 @@ Future<T?> showAppBottomSheet<T>(BuildContext context, {required WidgetBuilder b
     useSafeArea: true,
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-      child: builder(ctx),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.9),
+        child: builder(ctx),
+      ),
     ),
   );
+}
+
+/// Bảo vệ biểu mẫu khi người dùng quay lại lúc có thay đổi chưa lưu.
+class FormGuardScope extends StatelessWidget {
+  const FormGuardScope({super.key, required this.isDirty, required this.child, this.title, this.message});
+
+  final bool isDirty;
+  final Widget child;
+  final String? title;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !isDirty,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || !isDirty) return;
+        final l10n = context.l10n;
+        final discard = await showAppConfirmDialog(
+          context,
+          title: title ?? l10n.commonDiscardTitle,
+          message: message ?? l10n.commonDiscardMessage,
+          confirmLabel: l10n.commonDiscard,
+          destructive: true,
+        );
+        if (discard && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: child,
+    );
+  }
 }

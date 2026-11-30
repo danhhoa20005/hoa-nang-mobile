@@ -53,6 +53,8 @@ abstract final class ProfileRequestMapper {
       map.str('name'),
       map.str('relationship'),
       map.str('phone'),
+      map.str('vehicleType'),
+      map.str('vehiclePlate'),
       map.str('description'),
       map.str('medication'),
       map.str('note'),

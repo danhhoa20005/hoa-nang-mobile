@@ -7,7 +7,9 @@ final class CreatePickupState extends Equatable {
     this.pickers = const [],
     this.loadFailure,
     this.selectedPickerId,
+    this.initialPickerId,
     this.pickupDate = '',
+    this.initialDate = '',
     this.expectedPickupTime,
     this.note = '',
     this.submitStatus = SubmitStatus.idle,
@@ -20,12 +22,23 @@ final class CreatePickupState extends Equatable {
   final List<AuthorizedPicker> pickers;
   final Failure? loadFailure;
   final String? selectedPickerId;
+  final String? initialPickerId;
   final String pickupDate;
+  final String initialDate;
   final String? expectedPickupTime;
   final String note;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
   final PickupRecord? createdRecord;
+
+  /// Có dữ liệu người dùng đã chỉnh sửa chưa gửi (dùng cho PopScope cảnh báo bỏ nháp).
+  bool get isDirty =>
+      loadStatus == LoadStatus.success &&
+      submitStatus != SubmitStatus.success &&
+      (note.trim().isNotEmpty ||
+          expectedPickupTime != null ||
+          (initialDate.isNotEmpty && pickupDate != initialDate) ||
+          (selectedPickerId != null && selectedPickerId != initialPickerId));
 
   bool get canSubmit =>
       loadStatus == LoadStatus.success &&
@@ -39,7 +52,9 @@ final class CreatePickupState extends Equatable {
     List<AuthorizedPicker>? pickers,
     Failure? Function()? loadFailure,
     String? Function()? selectedPickerId,
+    String? Function()? initialPickerId,
     String? pickupDate,
+    String? initialDate,
     String? Function()? expectedPickupTime,
     String? note,
     SubmitStatus? submitStatus,
@@ -52,7 +67,9 @@ final class CreatePickupState extends Equatable {
       pickers: pickers ?? this.pickers,
       loadFailure: loadFailure == null ? this.loadFailure : loadFailure(),
       selectedPickerId: selectedPickerId == null ? this.selectedPickerId : selectedPickerId(),
+      initialPickerId: initialPickerId == null ? this.initialPickerId : initialPickerId(),
       pickupDate: pickupDate ?? this.pickupDate,
+      initialDate: initialDate ?? this.initialDate,
       expectedPickupTime: expectedPickupTime == null ? this.expectedPickupTime : expectedPickupTime(),
       note: note ?? this.note,
       submitStatus: submitStatus ?? this.submitStatus,
@@ -68,7 +85,9 @@ final class CreatePickupState extends Equatable {
     pickers,
     loadFailure,
     selectedPickerId,
+    initialPickerId,
     pickupDate,
+    initialDate,
     expectedPickupTime,
     note,
     submitStatus,

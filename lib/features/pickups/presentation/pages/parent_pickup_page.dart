@@ -56,14 +56,17 @@ class _ParentPickupViewState extends State<ParentPickupView> {
   Future<void> _refresh() async {
     final bloc = context.read<ParentPickupBloc>();
     bloc.add(const ParentPickupRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   Future<void> _openCreatePickup() async {
     final createdDate = await context.push<String>(PickupsPaths.parentNew);
     if (createdDate == null || !mounted) return;
-    final today = SchoolTime.todayKey();
-    context.read<ParentPickupBloc>().add(ParentPickupDateChanged(createdDate == today ? null : createdDate));
+    final now = SchoolTime.now();
+    final today = SchoolTime.dateKey(now);
+    final tomorrow = SchoolTime.dateKey(DateTime(now.year, now.month, now.day + 1));
+    final targetDate = (createdDate == today || createdDate == tomorrow) ? null : createdDate;
+    context.read<ParentPickupBloc>().add(ParentPickupDateChanged(targetDate));
   }
 
   Future<void> _cancelPickup(String pickupId) async {
@@ -91,8 +94,7 @@ class _ParentPickupViewState extends State<ParentPickupView> {
       last: today.add(const Duration(days: 90)),
     );
     if (picked != null && mounted) {
-      final key = SchoolTime.dateKey(picked);
-      context.read<ParentPickupBloc>().add(ParentPickupDateChanged(key == SchoolTime.todayKey() ? null : key));
+      context.read<ParentPickupBloc>().add(ParentPickupDateChanged(SchoolTime.dateKey(picked)));
     }
   }
 

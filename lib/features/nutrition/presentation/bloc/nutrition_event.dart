@@ -36,3 +36,24 @@ final class NutritionMenuSelected extends NutritionEvent {
   @override
   List<Object?> get props => [menuId];
 }
+
+/// Tải lại riêng trạng thái nhận suất ăn hôm nay của lớp (giáo viên).
+final class NutritionMealServingRefreshed extends NutritionEvent {
+  const NutritionMealServingRefreshed();
+}
+
+/// Giáo viên xác nhận nhận suất ăn hôm nay của lớp (server-confirmed, `droppable()`).
+final class NutritionMealReceiptSubmitted extends NutritionEvent {
+  const NutritionMealReceiptSubmitted({required this.count, this.note = ''});
+
+  final int count;
+  final String note;
+
+  @override
+  List<Object?> get props => [count, note];
+}
+
+/// Đặt lại trạng thái gửi xác nhận suất ăn khi mở mới hoặc đóng sheet.
+final class NutritionMealReceiptStatusCleared extends NutritionEvent {
+  const NutritionMealReceiptStatusCleared();
+}

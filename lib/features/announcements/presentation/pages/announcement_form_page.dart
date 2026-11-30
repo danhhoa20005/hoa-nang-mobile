@@ -40,10 +40,27 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
   String? _titleError;
   String? _contentError;
 
+  bool get _isDirty => _titleController.text.trim().isNotEmpty || _contentController.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController.addListener(_onFieldChanged);
+    _contentController.addListener(_onFieldChanged);
+  }
+
+  void _onFieldChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
-    _titleController.dispose();
-    _contentController.dispose();
+    _titleController
+      ..removeListener(_onFieldChanged)
+      ..dispose();
+    _contentController
+      ..removeListener(_onFieldChanged)
+      ..dispose();
     super.dispose();
   }
 
@@ -88,102 +105,105 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
     final selectedClass = context.select<ClassSelectorBloc, ({String? id, String? name})>(
       (b) => (id: b.state.selected?.id, name: b.state.selected?.name),
     );
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.announcementsNewTitle)),
-      body: BlocConsumer<AnnouncementFormBloc, AnnouncementFormState>(
-        listenWhen: (a, b) => a.status != b.status,
-        listener: (context, state) {
-          if (state.status == SubmitStatus.success) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(l10n.announcementsCreatedSuccess)));
-            context.pop(true);
-            return;
-          }
-          if (state.status == SubmitStatus.failure && state.failure != null) {
-            ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(_errorMessage(context, state.failure!))));
-          }
-        },
-        builder: (context, state) {
-          final submitting = state.status == SubmitStatus.submitting;
-          final hasClass = selectedClass.id != null && selectedClass.id!.isNotEmpty;
-          return SafeArea(
-            child: ListView(
-              padding: AppSpacing.page,
-              children: [
-                AppCard(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.announcementsTargetClass,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                            ),
-                            const SizedBox(height: 2),
-                            if (hasClass)
-                              const Align(alignment: Alignment.centerLeft, child: ClassSwitcher())
-                            else
+    return FormGuardScope(
+      isDirty: _isDirty,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.announcementsNewTitle)),
+        body: BlocConsumer<AnnouncementFormBloc, AnnouncementFormState>(
+          listenWhen: (a, b) => a.status != b.status,
+          listener: (context, state) {
+            if (state.status == SubmitStatus.success) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l10n.announcementsCreatedSuccess)));
+              context.pop(true);
+              return;
+            }
+            if (state.status == SubmitStatus.failure && state.failure != null) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(_errorMessage(context, state.failure!))));
+            }
+          },
+          builder: (context, state) {
+            final submitting = state.status == SubmitStatus.submitting;
+            final hasClass = selectedClass.id != null && selectedClass.id!.isNotEmpty;
+            return SafeArea(
+              child: ListView(
+                padding: AppSpacing.page,
+                children: [
+                  AppCard(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                l10n.classroomsNoClasses,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error),
+                                l10n.announcementsTargetClass,
+                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
                               ),
-                          ],
+                              const SizedBox(height: 2),
+                              if (hasClass)
+                                const Align(alignment: Alignment.centerLeft, child: ClassSwitcher())
+                              else
+                                Text(
+                                  l10n.classroomsNoClasses,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                AppTextField(
-                  label: l10n.announcementsTitleLabel,
-                  hint: l10n.announcementsTitleHint,
-                  controller: _titleController,
-                  errorText: _titleError,
-                  maxLength: AnnouncementRules.maxTitle,
-                  enabled: !submitting,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) {
-                    if (_titleError != null) setState(() => _titleError = null);
-                  },
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(
-                  label: l10n.announcementsContentLabel,
-                  hint: l10n.announcementsContentHint,
-                  controller: _contentController,
-                  errorText: _contentError,
-                  maxLines: 6,
-                  maxLength: AnnouncementRules.maxContent,
-                  enabled: !submitting,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) {
-                    if (_contentError != null) setState(() => _contentError = null);
-                  },
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                AppButton(
-                  label: l10n.announcementsSubmit,
-                  icon: Icons.send_rounded,
-                  loading: submitting,
-                  onPressed: hasClass
-                      ? () => _onSubmit(context, classroomId: selectedClass.id!, className: selectedClass.name ?? '')
-                      : null,
-                ),
-              ],
-            ),
-          );
-        },
+                  const SizedBox(height: AppSpacing.md),
+                  AppTextField(
+                    label: l10n.announcementsTitleLabel,
+                    hint: l10n.announcementsTitleHint,
+                    controller: _titleController,
+                    errorText: _titleError,
+                    maxLength: AnnouncementRules.maxTitle,
+                    enabled: !submitting,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
+                    onChanged: (_) {
+                      if (_titleError != null) setState(() => _titleError = null);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppTextField(
+                    label: l10n.announcementsContentLabel,
+                    hint: l10n.announcementsContentHint,
+                    controller: _contentController,
+                    errorText: _contentError,
+                    maxLines: 6,
+                    maxLength: AnnouncementRules.maxContent,
+                    enabled: !submitting,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) {
+                      if (_contentError != null) setState(() => _contentError = null);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppButton(
+                    label: l10n.announcementsSubmit,
+                    icon: Icons.send_rounded,
+                    loading: submitting,
+                    onPressed: hasClass
+                        ? () => _onSubmit(context, classroomId: selectedClass.id!, className: selectedClass.name ?? '')
+                        : null,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

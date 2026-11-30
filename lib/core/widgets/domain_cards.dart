@@ -17,32 +17,49 @@ class StudentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Row(
-        children: [
-          AppAvatar(name: name),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: theme.textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
-                if (subtitle != null)
-                  Text(
-                    subtitle!,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
-                if (badges.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xxs),
-                  Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: badges),
-                ],
-              ],
-            ),
-          ),
-          if (trailing != null) ...[const SizedBox(width: AppSpacing.xs), trailing!],
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // NOTE (P1-15): Ở màn hình hẹp (< 360dp) hoặc chữ lớn (>= 1.35x), xếp
+          // hành động xuống hàng dưới để tên học sinh không bị ép cụt (an toàn trẻ).
+          final stackTrailing = trailing != null && (constraints.maxWidth < 340 || textScale >= 1.35);
+          final infoRow = Row(
+            children: [
+              AppAvatar(name: name),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: theme.textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    if (badges.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: badges),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null && !stackTrailing) ...[const SizedBox(width: AppSpacing.xs), trailing!],
+            ],
+          );
+          if (!stackTrailing) return infoRow;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              infoRow,
+              const SizedBox(height: AppSpacing.xs),
+              Align(alignment: Alignment.centerRight, child: trailing!),
+            ],
+          );
+        },
       ),
     );
   }
@@ -97,11 +114,14 @@ class NotificationTile extends StatelessWidget {
             ),
           ),
           if (!isRead)
-            Container(
-              width: 10,
-              height: 10,
-              margin: const EdgeInsets.only(top: 6, left: AppSpacing.xs),
-              decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
+            Semantics(
+              label: 'Chưa đọc',
+              child: Container(
+                width: 10,
+                height: 10,
+                margin: const EdgeInsets.only(top: 6, left: AppSpacing.xs),
+                decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
+              ),
             ),
         ],
       ),
@@ -145,39 +165,42 @@ class MessageBubble extends StatelessWidget {
       alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-        child: GestureDetector(
-          onLongPress: onLongPress,
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 3),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-            decoration: BoxDecoration(
-              color: failed ? scheme.errorContainer : bg,
-              border: isMine ? null : Border.all(color: scheme.outlineVariant),
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(AppRadius.md),
-                topRight: const Radius.circular(AppRadius.md),
-                bottomLeft: Radius.circular(isMine ? AppRadius.md : 4),
-                bottomRight: Radius.circular(isMine ? 4 : AppRadius.md),
+        child: Semantics(
+          onLongPressHint: onLongPress != null ? 'Tùy chọn tin nhắn' : null,
+          child: GestureDetector(
+            onLongPress: onLongPress,
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+              decoration: BoxDecoration(
+                color: failed ? scheme.errorContainer : bg,
+                border: isMine ? null : Border.all(color: scheme.outlineVariant),
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(AppRadius.md),
+                  topRight: const Radius.circular(AppRadius.md),
+                  bottomLeft: Radius.circular(isMine ? AppRadius.md : 4),
+                  bottomRight: Radius.circular(isMine ? 4 : AppRadius.md),
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  deleted ? (deletedLabel ?? '') : text,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: failed ? scheme.onErrorContainer : fg,
-                    fontStyle: deleted ? FontStyle.italic : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    deleted ? (deletedLabel ?? '') : text,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: failed ? scheme.onErrorContainer : fg,
+                      fontStyle: deleted ? FontStyle.italic : null,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  meta,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: (failed ? scheme.onErrorContainer : fg).withValues(alpha: 0.75),
+                  const SizedBox(height: 2),
+                  Text(
+                    meta,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: (failed ? scheme.onErrorContainer : fg).withValues(alpha: 0.75),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -5,11 +5,14 @@ import '../../domain/entities/notification_item.dart';
 abstract final class NotificationsMapper {
   static const _safeMetaKeys = [
     'announcementId',
+    'attendanceId',
     'careReportId',
+    'dailyReportId',
     'feedbackId',
     'profileChangeRequestId',
     'leaveRequestId',
     'pickupRecordId',
+    'timesheetId',
     'studentId',
     'classroomId',
   ];

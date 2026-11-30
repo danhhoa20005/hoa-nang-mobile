@@ -51,11 +51,17 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   final String Function() _today;
   final DateTime Function() _now;
   Cancellation? _cancellation;
+  int _classGeneration = 0;
+  int _scopeGeneration = 0;
+  int _loadGeneration = 0;
 
   static const _maxStudentPages = 10;
 
   Future<void> _onClassChanged(TeacherCareClassChanged event, Emitter<TeacherCareState> emit) async {
     if (event.classroomId == state.classroomId && state.status.hasContent) return;
+    _classGeneration++;
+    _scopeGeneration++;
+    _cancellation?.cancel();
     final stash = state.stashWithCurrent();
     final dateKey = state.dateKey ?? _today();
     emit(
@@ -78,13 +84,17 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   Future<void> _load(Emitter<TeacherCareState> emit) async {
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
-    final classroomId = state.classroomId!;
+    final classroomId = state.classroomId;
+    if (classroomId == null) return;
+    final classGen = _classGeneration;
+    final loadGen = ++_loadGeneration;
     final reportsFuture = _getReports(classroomId, cancellation: cancellation);
     final studentsFuture = _loadStudents(classroomId, cancellation);
     final reports = await reportsFuture;
     final students = await studentsFuture;
-    // NOTE: bỏ response của lớp cũ khi giáo viên đã đổi lớp.
-    if (cancellation.isCancelled || state.classroomId != classroomId) return;
+    // NOTE: bỏ response cũ khi giáo viên đã đổi lớp, có lần tải mới hơn hoặc BLoC đã đóng.
+    final scopeChanged = state.classroomId != classroomId || _classGeneration != classGen || _loadGeneration != loadGen;
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
     if (reports.failureOrNull is CancelledFailure) return;
 
     final studentsState = students.fold(
@@ -117,6 +127,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   Future<Result<List<StudentSummary>>> _loadStudents(String classroomId, Cancellation cancellation) async {
     final all = <StudentSummary>[];
     for (var page = 1; page <= _maxStudentPages; page++) {
+      if (cancellation.isCancelled || isClosed) return const Result.failure(CancelledFailure());
       final result = await _getStudents(classroomId: classroomId, page: page, cancellation: cancellation);
       final failure = result.failureOrNull;
       if (failure != null) return Result.failure(failure);
@@ -131,6 +142,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
     if (state.classroomId == null || event.dateKey == state.dateKey) return;
     // NOTE: không cho chọn ngày tương lai (backend trả 422).
     if (event.dateKey.compareTo(_today()) > 0) return;
+    _scopeGeneration++;
     final stashed = state.copyWith(stashedDrafts: state.stashWithCurrent(), dateKey: event.dateKey);
     emit(stashed.withDraftFor(event.dateKey, keepDirty: false).copyWith(submitStatus: SubmitStatus.idle));
   }
@@ -172,6 +184,10 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   Future<void> _onSubmitted(TeacherCareSubmitted event, Emitter<TeacherCareState> emit) async {
     final current = state.draft;
     if (current == null || state.submitStatus == SubmitStatus.submitting) return;
+    final classroomId = current.classroomId;
+    final dateKey = current.dateKey;
+    final scopeGen = _scopeGeneration;
+
     // NOTE: chỉ gửi lưu ý của trẻ đang thuộc lớp (server 422 nếu khác lớp).
     final known = {for (final s in state.students) s.id};
     final draft = known.isEmpty
@@ -184,7 +200,9 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
           );
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, submitFailure: () => null, submitMessage: () => null));
     final result = await _saveReport(draft);
-    final sameScope = state.classroomId == draft.classroomId && state.dateKey == draft.dateKey;
+    final scopeChanged = state.classroomId != classroomId || state.dateKey != dateKey || _scopeGeneration != scopeGen;
+    if (emit.isDone || isClosed || scopeChanged) return;
+
     result.fold((failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: () => failure)), (
       message,
     ) {
@@ -194,16 +212,18 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
           submitStatus: SubmitStatus.success,
           submitMessage: () => message,
           stashedDrafts: Map.unmodifiable(stash),
-          // NOTE: chỉ coi nháp là "đã lưu" khi vẫn đang ở đúng lớp/ngày đã gửi.
-          baseline: sameScope ? () => current : null,
+          baseline: () => current,
         ),
       );
     });
-    if (result.isSuccess && sameScope) add(const TeacherCareRefreshed());
+    if (result.isSuccess && !isClosed) add(const TeacherCareRefreshed());
   }
 
   @override
   Future<void> close() {
+    _classGeneration++;
+    _scopeGeneration++;
+    _loadGeneration++;
     _cancellation?.cancel();
     return super.close();
   }

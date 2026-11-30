@@ -36,6 +36,7 @@ class ParentCareBloc extends Bloc<ParentCareEvent, ParentCareState> {
   final GetStudentDailyReports _getDailyReports;
   final DateTime Function() _now;
   Cancellation? _cancellation;
+  int _generation = 0;
 
   Future<void> _onStudentChanged(ParentCareStudentChanged event, Emitter<ParentCareState> emit) async {
     if (event.studentId == state.studentId &&
@@ -44,6 +45,8 @@ class ParentCareBloc extends Bloc<ParentCareEvent, ParentCareState> {
         !event.force) {
       return;
     }
+    _generation++;
+    _cancellation?.cancel();
     emit(ParentCareState(studentId: event.studentId, classroomId: event.classroomId, status: LoadStatus.loading));
     await _load(emit);
   }
@@ -61,16 +64,19 @@ class ParentCareBloc extends Bloc<ParentCareEvent, ParentCareState> {
   Future<void> _load(Emitter<ParentCareState> emit) async {
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
-    final studentId = state.studentId!;
+    final studentId = state.studentId;
+    if (studentId == null) return;
     final classroomId = state.classroomId;
+    final gen = ++_generation;
     final classFuture = classroomId == null || classroomId.isEmpty
         ? null
         : _getClassReports(classroomId, cancellation: cancellation);
     final dailyFuture = _getDailyReports(studentId, cancellation: cancellation);
     final classResult = classFuture == null ? null : await classFuture;
     final dailyResult = await dailyFuture;
-    // NOTE: response của trẻ cũ (đã đổi con) hoặc bị hủy thì bỏ qua.
-    if (cancellation.isCancelled || state.studentId != studentId) return;
+    // NOTE: response của trẻ cũ (đã đổi con), request cũ hoặc khi BLoC đóng thì bỏ qua.
+    final scopeChanged = state.studentId != studentId || state.classroomId != classroomId || _generation != gen;
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
 
     final classFailure = classResult?.failureOrNull;
     final dailyFailure = dailyResult.failureOrNull;
@@ -99,6 +105,7 @@ class ParentCareBloc extends Bloc<ParentCareEvent, ParentCareState> {
 
   @override
   Future<void> close() {
+    _generation++;
     _cancellation?.cancel();
     return super.close();
   }

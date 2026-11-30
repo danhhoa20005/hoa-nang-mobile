@@ -6,6 +6,7 @@ import 'package:school_mobile/core/network/api_client.dart';
 import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/features/tuition/data/mappers/tuition_mapper.dart';
 import 'package:school_mobile/features/tuition/data/repositories/tuition_repository_impl.dart';
+import 'package:school_mobile/features/tuition/domain/entities/tuition_entities.dart';
 
 class _MockApiClient extends Mock implements ApiClient {}
 
@@ -50,6 +51,46 @@ void main() {
       });
       expect(cancelled.remainingAmount, 0);
       expect(cancelled.isOutstanding, isFalse);
+    });
+
+    test('TuitionInvoice.isOverdue kiểm tra đúng dư nợ và ngày đến hạn theo giờ trường', () {
+      // 2026-11-25 10:00 UTC → 2026-11-25 17:00 VN (cùng ngày hạn đóng)
+      final onDueDay = DateTime.utc(2026, 11, 25, 10);
+      // 2026-11-25 18:00 UTC → 2026-11-26 01:00 VN (đã qua ngày hạn đóng)
+      final afterDueDay = DateTime.utc(2026, 11, 25, 18);
+
+      final partial = TuitionInvoice(
+        id: 'inv-1',
+        studentId: 'stu-1',
+        period: '11-2026',
+        totalAmount: 4000000,
+        paidAmount: 1000000,
+        status: 'partial',
+        dueDate: DateTime.utc(2026, 11, 25),
+      );
+      expect(partial.isOverdue(onDueDay), isFalse);
+      expect(partial.isOverdue(afterDueDay), isTrue);
+
+      final paid = TuitionInvoice(
+        id: 'inv-2',
+        studentId: 'stu-1',
+        period: '11-2026',
+        totalAmount: 4000000,
+        paidAmount: 4000000,
+        status: 'paid',
+        dueDate: DateTime.utc(2026, 11, 25),
+      );
+      expect(paid.isOverdue(afterDueDay), isFalse);
+
+      const noDueDate = TuitionInvoice(
+        id: 'inv-3',
+        studentId: 'stu-1',
+        period: '11-2026',
+        totalAmount: 4000000,
+        paidAmount: 0,
+        status: 'unpaid',
+      );
+      expect(noDueDate.isOverdue(afterDueDay), isFalse);
     });
 
     test('paymentFromJson, adjustmentFromJson và receiptFromJson xử lý null an toàn', () {

@@ -48,7 +48,7 @@ class AnnouncementsView extends StatelessWidget {
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<AnnouncementsBloc>()..add(const AnnouncementsRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy).catchError((_) => bloc.state);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   Future<void> _openCreate(BuildContext context) async {

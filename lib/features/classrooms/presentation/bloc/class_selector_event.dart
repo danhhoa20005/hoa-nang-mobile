@@ -7,12 +7,17 @@ sealed class ClassSelectorEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Nhóm sự kiện tải/làm mới danh sách lớp trong cùng bucket `restartable()`.
+sealed class ClassSelectorLoadEvent extends ClassSelectorEvent {
+  const ClassSelectorLoadEvent();
+}
+
 /// Tải lớp được giao khi vào Teacher Shell.
-final class ClassSelectorStarted extends ClassSelectorEvent {
+final class ClassSelectorStarted extends ClassSelectorLoadEvent {
   const ClassSelectorStarted();
 }
 
-final class ClassSelectorRefreshed extends ClassSelectorEvent {
+final class ClassSelectorRefreshed extends ClassSelectorLoadEvent {
   const ClassSelectorRefreshed();
 }
 

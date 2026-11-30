@@ -52,7 +52,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   Future<void> _refresh() async {
     final bloc = context.read<TeacherPickupBloc>();
     bloc.add(const TeacherPickupRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   Future<void> _startHandover(PickupRosterItem item) async {
@@ -117,6 +117,18 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
           listener: (_, state) => _confirmAbsentException(state.pendingAbsentRequest!, state.absentConflictMessage),
         ),
         BlocListener<TeacherPickupBloc, TeacherPickupState>(
+          listenWhen: (a, b) =>
+              a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
+          listener: (ctx, state) {
+            ScaffoldMessenger.of(ctx).showSnackBar(
+              SnackBar(
+                content: Text(pickupFailureMessage(ctx.l10n, state.failure!)),
+                backgroundColor: Theme.of(ctx).colorScheme.error,
+              ),
+            );
+          },
+        ),
+        BlocListener<TeacherPickupBloc, TeacherPickupState>(
           listenWhen: (a, b) => a.actionStatus != b.actionStatus,
           listener: (ctx, state) {
             if (state.actionStatus == SubmitStatus.success) {
@@ -124,8 +136,13 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                 ctx,
               ).showSnackBar(SnackBar(content: Text(state.actionMessage ?? ctx.l10n.pickupsHandoverSuccess)));
             } else if (state.actionStatus == SubmitStatus.failure && state.actionFailure != null) {
+              final serverMsg = state.actionFailure!.message?.trim() ?? '';
               final msg = state.needsVerificationReload
                   ? ctx.l10n.pickupsUnknownOutcomeMessage
+                  : state.conflictReloaded
+                  ? (serverMsg.isNotEmpty
+                        ? '$serverMsg\n${ctx.l10n.pickupsConflictReloaded}'
+                        : ctx.l10n.pickupsConflictReloaded)
                   : pickupFailureMessage(ctx.l10n, state.actionFailure!);
               ScaffoldMessenger.of(ctx).showSnackBar(
                 SnackBar(

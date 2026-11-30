@@ -93,7 +93,7 @@ void main() {
     await tester.pumpWidget(_app(BlocProvider<MyTimesheetsBloc>.value(value: bloc, child: const TimesheetsView())));
     await tester.pumpAndSettle();
 
-    expect(find.text('Kỳ công 2026-10'), findsOneWidget);
+    expect(find.text('Kỳ công 10/2026'), findsOneWidget);
     expect(find.text('Xác nhận đúng'), findsOneWidget);
     expect(find.text('Phản hồi sai lệch'), findsOneWidget);
   });

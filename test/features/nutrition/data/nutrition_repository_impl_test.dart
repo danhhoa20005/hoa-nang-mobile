@@ -63,5 +63,78 @@ void main() {
       final err = await repo.getClassroomDietaryAlerts('c2');
       expect(err.failureOrNull, const ForbiddenFailure());
     });
+
+    test('getMealServings gửi query date và chặn response không phải JSON map', () async {
+      when(
+        () => client.get(
+          ApiEndpoints.mealServingsOperations,
+          query: {'date': '2026-11-30'},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'success': true,
+          'data': [
+            {
+              '_id': 'ms-1',
+              'dateKey': '2026-11-30',
+              'classroomId': 'c1',
+              'plannedAtCook': 20,
+              'cookedCount': 20,
+              'deliveredCount': 20,
+              'deliveredAt': '2026-11-30T04:00:00.000Z',
+            },
+          ],
+        },
+      );
+
+      final ok = await repo.getMealServings(dateKey: '2026-11-30');
+      expect(ok.isSuccess, isTrue);
+      expect(ok.valueOrNull!.single.canConfirmReceived, isTrue);
+
+      when(
+        () => client.get(
+          ApiEndpoints.mealServingsOperations,
+          query: {'date': '2026-11-29'},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => '<html>200</html>');
+      final bad = await repo.getMealServings(dateKey: '2026-11-29');
+      expect(bad.failureOrNull, isA<MalformedResponseFailure>());
+    });
+
+    test('confirmMealReceived gửi PUT đúng endpoint, trim note và đọc data map', () async {
+      when(
+        () => client.put(
+          ApiEndpoints.mealServingReceived('c1'),
+          body: {'date': '2026-11-30', 'count': 19, 'note': 'Thiếu 1 suất'},
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'success': true,
+          'data': {
+            '_id': 'ms-1',
+            'dateKey': '2026-11-30',
+            'classroomId': 'c1',
+            'plannedAtCook': 20,
+            'cookedCount': 20,
+            'deliveredCount': 20,
+            'deliveredAt': '2026-11-30T04:00:00.000Z',
+            'receivedCount': 19,
+            'receivedAt': '2026-11-30T04:10:00.000Z',
+          },
+        },
+      );
+
+      final ok = await repo.confirmMealReceived(
+        classroomId: 'c1',
+        dateKey: '2026-11-30',
+        count: 19,
+        note: '  Thiếu 1 suất  ',
+      );
+      expect(ok.isSuccess, isTrue);
+      expect(ok.valueOrNull!.isReceived, isTrue);
+      expect(ok.valueOrNull!.receivedCount, 19);
+    });
   });
 }

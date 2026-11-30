@@ -12,11 +12,13 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? Theme.of(context).colorScheme.primaryContainer : AppPalette.textPrimary;
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: AppPalette.textPrimary, borderRadius: BorderRadius.circular(size * 0.32)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(size * 0.32)),
         child: Icon(Icons.wb_sunny_rounded, color: const Color(0xFFF4B755), size: size * 0.55),
       ),
     );

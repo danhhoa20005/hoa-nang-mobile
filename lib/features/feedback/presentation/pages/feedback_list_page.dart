@@ -45,9 +45,9 @@ class _FeedbackListView extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.feedbackSubmitted)));
   }
 
-  Future<void> _refresh(BuildContext context) {
+  Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<FeedbackListBloc>()..add(const FeedbackListRefreshed());
-    return bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   @override

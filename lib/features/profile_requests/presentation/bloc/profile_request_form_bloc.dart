@@ -38,7 +38,7 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
     emit(ProfileRequestFormState(prefillStatus: LoadStatus.loading, studentId: event.studentId));
 
     final result = await _getStudentDetail(event.studentId, cancellation: cancellation);
-    if (cancellation.isCancelled || state.studentId != event.studentId) return;
+    if (emit.isDone || cancellation.isCancelled || state.studentId != event.studentId) return;
 
     result.fold(
       (failure) {
@@ -59,6 +59,10 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
   }
 
   Future<void> _onSubmitted(ProfileRequestFormSubmitted event, Emitter<ProfileRequestFormState> emit) async {
+    final submittedStudentId = state.studentId;
+    // SECURITY: Chặn event submit cũ của trẻ trước sau khi đã chuyển sang trẻ khác.
+    if (submittedStudentId != null && submittedStudentId != event.studentId) return;
+
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
 
     final bloodType = event.input.bloodType.trim().toUpperCase();
@@ -73,7 +77,12 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
     }
 
     if (event.input.authorizedPickers.length > ProfileChangeWhitelist.maxPickers ||
-        event.input.authorizedPickers.any((p) => p.fullName.trim().isEmpty)) {
+        event.input.authorizedPickers.any(
+          (p) =>
+              p.fullName.trim().isEmpty ||
+              p.vehicleType.trim().length > ProfileChangeWhitelist.maxVehicleTypeLength ||
+              p.vehiclePlate.trim().length > ProfileChangeWhitelist.maxVehiclePlateLength,
+        )) {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
@@ -98,6 +107,9 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
     }
 
     final result = await _createRequest(studentId: event.studentId, changes: changes);
+    // SECURITY: Không phát kết quả submit của trẻ cũ nếu phụ huynh đã chuyển trẻ hoặc BLoC đã đóng.
+    if (emit.isDone || state.studentId != submittedStudentId) return;
+
     result.fold(
       (failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure)),
       (_) => emit(state.copyWith(submitStatus: SubmitStatus.success, clearSubmitFailure: true)),

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/formatting/formatters.dart';
+
 /// Khoản thu linh hoạt đính kèm hóa đơn (ngoại khóa, hội phí, bảo hiểm...).
 class AdditionalFeeItem extends Equatable {
   const AdditionalFeeItem({required this.name, required this.amount});
@@ -65,6 +67,12 @@ class TuitionInvoice extends Equatable {
   }
 
   bool get isOutstanding => status != 'paid' && status != 'cancelled' && remainingAmount > 0;
+
+  /// Hóa đơn quá hạn khi còn số tiền phải đóng và hạn đóng nhỏ hơn hôm nay theo giờ trường.
+  bool isOverdue([DateTime? now]) {
+    if (remainingAmount <= 0 || dueDate == null) return false;
+    return SchoolTime.dateKey(dueDate!).compareTo(SchoolTime.todayKey(now)) < 0;
+  }
 
   @override
   List<Object?> get props => [

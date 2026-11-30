@@ -28,7 +28,7 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     Duration debounceDuration = const Duration(milliseconds: 300),
   }) : _getStudents = getClassStudents,
        _getAttendance = getClassAttendance,
-       _clock = clock ?? SchoolTime.now,
+       _clock = clock ?? DateTime.now,
        _debounceDuration = debounceDuration,
        super(const ClassStudentsState()) {
     on<ClassStudentsFetchEvent>(_onFetch, transformer: restartable());
@@ -41,6 +41,8 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
   final DateTime Function() _clock;
   final Duration _debounceDuration;
   Cancellation? _cancellation;
+  Cancellation? _loadMoreCancellation;
+  int _generation = 0;
 
   Future<void> _onFetch(ClassStudentsFetchEvent event, Emitter<ClassStudentsState> emit) async {
     if (event is ClassStudentsSearchChanged) {
@@ -73,15 +75,19 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     );
 
     _cancellation?.cancel();
+    _loadMoreCancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
-    final todayKey = SchoolTime.dateKey(_clock());
+    final generation = ++_generation;
+    final todayKey = SchoolTime.todayKey(_clock());
     final studentsFuture = _getStudents(classroomId: classroomId, search: search, page: 1, cancellation: cancellation);
     final attendanceFuture = fetchAttendance
         ? _getAttendance(classroomId, dateKey: todayKey, cancellation: cancellation)
         : Future<Result<List<AttendanceRecord>>?>.value(null);
 
     final results = await Future.wait([studentsFuture, attendanceFuture]);
-    if (cancellation.isCancelled || emit.isDone || state.classroomId != classroomId) return;
+    if (cancellation.isCancelled || generation != _generation || emit.isDone || state.classroomId != classroomId) {
+      return;
+    }
 
     final studentsResult = results[0]! as Result<StudentPage>;
     final attendanceResult = results[1] as Result<List<AttendanceRecord>>?;
@@ -131,10 +137,12 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
 
   Future<void> _onLoadMore(ClassStudentsNextPageRequested event, Emitter<ClassStudentsState> emit) async {
     final classroomId = state.classroomId;
-    if (classroomId == null || !state.hasMore || state.isLoadingMore || !state.status.hasContent) return;
+    if (classroomId == null || !state.hasMore || state.isLoadingMore || state.status != LoadStatus.success) return;
     final search = state.search;
     final nextPage = state.page + 1;
-    final cancellation = _cancellation;
+    final generation = _generation;
+    _loadMoreCancellation?.cancel();
+    final cancellation = _loadMoreCancellation = Cancellation();
     emit(state.copyWith(isLoadingMore: true, clearLoadMoreFailure: true));
     final result = await _getStudents(
       classroomId: classroomId,
@@ -142,7 +150,7 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
       page: nextPage,
       cancellation: cancellation,
     );
-    if ((cancellation?.isCancelled ?? false) || emit.isDone) return;
+    if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
     if (state.classroomId != classroomId || state.search != search) return;
     result.fold(
       (failure) {
@@ -169,6 +177,7 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
   @override
   Future<void> close() {
     _cancellation?.cancel();
+    _loadMoreCancellation?.cancel();
     return super.close();
   }
 }

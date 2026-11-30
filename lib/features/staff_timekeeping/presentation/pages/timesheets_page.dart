@@ -63,9 +63,8 @@ class TimesheetsView extends StatelessWidget {
                 emptyIcon: Icons.fact_check_outlined,
                 onRetry: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsLoaded()),
                 onRefresh: () async {
-                  final bloc = context.read<MyTimesheetsBloc>();
-                  bloc.add(const MyTimesheetsRefreshed());
-                  await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                  final bloc = context.read<MyTimesheetsBloc>()..add(const MyTimesheetsRefreshed());
+                  await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                 },
                 builder: (context) => ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -139,7 +138,10 @@ class _TimesheetCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.timekeepingTimesheetPeriod(sheet.period), style: theme.textTheme.titleMedium),
+                    Text(
+                      l10n.timekeepingTimesheetPeriod(Formatters.period(sheet.period)),
+                      style: theme.textTheme.titleMedium,
+                    ),
                     Text(
                       '${l10n.timekeepingTimesheetTotalDays(totalText)} · ${l10n.timekeepingTimesheetRevision(sheet.revision)}',
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -164,7 +166,9 @@ class _TimesheetCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
-                        Expanded(child: Text(day.workDate, style: theme.textTheme.bodySmall)),
+                        Expanded(
+                          child: Text(Formatters.dateKeyDisplay(day.workDate), style: theme.textTheme.bodySmall),
+                        ),
                         Text(
                           '${Formatters.time(day.checkInTime)} – ${Formatters.time(day.checkOutTime)}',
                           style: theme.textTheme.bodySmall,

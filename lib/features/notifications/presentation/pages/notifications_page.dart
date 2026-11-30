@@ -36,7 +36,7 @@ class NotificationsView extends StatelessWidget {
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<NotificationsBloc>()..add(const NotificationsRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy).catchError((_) => bloc.state);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   void _handleOpen(BuildContext context, AppNotification item, UserRole role) {
@@ -199,7 +199,10 @@ class _NotificationsList extends StatelessWidget {
   Widget build(BuildContext context) {
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 && state.hasMore && !state.loadingMore) {
+        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 &&
+            state.status == LoadStatus.success &&
+            state.hasMore &&
+            !state.loadingMore) {
           onLoadMore();
         }
         return false;

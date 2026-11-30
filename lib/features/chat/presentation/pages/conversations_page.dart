@@ -48,7 +48,7 @@ class _ConversationsViewState extends State<ConversationsView> {
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<ConversationsBloc>()..add(const ConversationsRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy).catchError((_) => bloc.state);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   Future<void> _openRoute(BuildContext context, String path) async {

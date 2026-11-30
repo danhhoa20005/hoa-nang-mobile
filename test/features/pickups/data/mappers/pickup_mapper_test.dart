@@ -32,6 +32,7 @@ void main() {
       expect(rec.className, 'Lớp Mầm 1');
       expect(rec.expectedPickupTime, '16:45');
       expect(rec.picker.hasPhoto, isTrue);
+      expect(rec.picker.photoUrl, 'https://example.com/a.jpg');
       expect(rec.picker.vehiclePlate, '59A-123.45');
       expect(rec.toString().contains('SECRET123'), isFalse);
       expect(rec.toString().contains('PICKUP:'), isFalse);
@@ -97,6 +98,24 @@ void main() {
       expect(forced['forceAbsentHandover'], isTrue);
       expect(forced['pickerKey'], 'parent-0');
       expect(forced.containsKey('pickerId'), isFalse);
+    });
+
+    test('pickerInfo chỉ chấp nhận photoURL dạng http/https hợp lệ và bảo toàn rawHasPhoto', () {
+      final validHttp = PickupMapper.pickerInfo({'photoURL': '  http://cdn.school.vn/p1.png  '});
+      expect(validHttp.photoUrl, 'http://cdn.school.vn/p1.png');
+      expect(validHttp.hasPhoto, isTrue);
+
+      final invalidScheme = PickupMapper.pickerInfo({'photoURL': 'javascript:alert(1)'});
+      expect(invalidScheme.photoUrl, isNull);
+      expect(invalidScheme.hasPhoto, isFalse);
+
+      final relativePath = PickupMapper.pickerInfo({'photoURL': '/uploads/picker.jpg'});
+      expect(relativePath.photoUrl, isNull);
+      expect(relativePath.hasPhoto, isFalse);
+
+      final rawFlagOnly = PickupMapper.pickerInfo({'photoURL': 'file:///tmp/x.png', 'hasPhoto': true});
+      expect(rawFlagOnly.photoUrl, isNull);
+      expect(rawFlagOnly.hasPhoto, isTrue);
     });
   });
 }

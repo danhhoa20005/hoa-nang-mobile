@@ -9,6 +9,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -45,8 +46,20 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
   final _reason = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _reason.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
-    _reason.dispose();
+    _reason
+      ..removeListener(_onChanged)
+      ..dispose();
     super.dispose();
   }
 
@@ -101,95 +114,98 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
           ).showSnackBar(SnackBar(content: Text(_errorMessage(context, state.submitFailure!))));
         }
       },
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.staffLeaveCreateTitle)),
-        body: SafeArea(
-          child: BlocBuilder<StaffLeaveFormBloc, StaffLeaveFormState>(
-            builder: (context, state) {
-              if (state.employeeStatus == LoadStatus.initial || state.employeeStatus == LoadStatus.loading) {
-                return const Padding(padding: AppSpacing.page, child: AppSkeleton());
-              }
-              if (state.employeeStatus == LoadStatus.failure && state.employeeFailure != null) {
-                return AppErrorState(
-                  failure: state.employeeFailure!,
-                  onRetry: () => context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormStarted()),
-                );
-              }
-              final busy = state.submitStatus == SubmitStatus.submitting;
-              final reasonError =
-                  state.submitStatus == SubmitStatus.failure &&
-                      state.submitFailure is ValidationFailure &&
-                      state.submitFailure?.code == 'INVALID_REASON_LENGTH'
-                  ? l10n.staffLeaveReasonLengthError
-                  : null;
+      child: FormGuardScope(
+        isDirty: _reason.text.trim().isNotEmpty,
+        child: Scaffold(
+          appBar: AppBar(title: Text(l10n.staffLeaveCreateTitle)),
+          body: SafeArea(
+            child: BlocBuilder<StaffLeaveFormBloc, StaffLeaveFormState>(
+              builder: (context, state) {
+                if (state.employeeStatus == LoadStatus.initial || state.employeeStatus == LoadStatus.loading) {
+                  return const SingleChildScrollView(padding: AppSpacing.page, child: AppSkeleton());
+                }
+                if (state.employeeStatus == LoadStatus.failure && state.employeeFailure != null) {
+                  return AppErrorState(
+                    failure: state.employeeFailure!,
+                    onRetry: () => context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormStarted()),
+                  );
+                }
+                final busy = state.submitStatus == SubmitStatus.submitting;
+                final reasonError =
+                    state.submitStatus == SubmitStatus.failure &&
+                        state.submitFailure is ValidationFailure &&
+                        state.submitFailure?.code == 'INVALID_REASON_LENGTH'
+                    ? l10n.staffLeaveReasonLengthError
+                    : null;
 
-              return ListView(
-                padding: AppSpacing.page,
-                children: [
-                  DropdownButtonFormField<StaffLeaveType>(
-                    initialValue: _leaveType,
-                    decoration: InputDecoration(labelText: l10n.staffLeaveTypeLabel),
-                    items: [
-                      for (final type in StaffLeaveType.values)
-                        DropdownMenuItem(value: type, child: Text(staffLeaveTypeLabel(context, type))),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (v) {
-                            if (v != null) setState(() => _leaveType = v);
-                          },
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: busy ? null : _pickStart,
-                          icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
-                          label: Text('${l10n.staffLeaveStartDate}: ${Formatters.date(_startDate, locale)}'),
+                return ListView(
+                  padding: AppSpacing.page,
+                  children: [
+                    DropdownButtonFormField<StaffLeaveType>(
+                      initialValue: _leaveType,
+                      decoration: InputDecoration(labelText: l10n.staffLeaveTypeLabel),
+                      items: [
+                        for (final type in StaffLeaveType.values)
+                          DropdownMenuItem(value: type, child: Text(staffLeaveTypeLabel(context, type))),
+                      ],
+                      onChanged: busy
+                          ? null
+                          : (v) {
+                              if (v != null) setState(() => _leaveType = v);
+                            },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: busy ? null : _pickStart,
+                            icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
+                            label: Text('${l10n.staffLeaveStartDate}: ${Formatters.date(_startDate, locale)}'),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: busy ? null : _pickEnd,
-                          icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
-                          label: Text('${l10n.staffLeaveEndDate}: ${Formatters.date(_endDate, locale)}'),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: busy ? null : _pickEnd,
+                            icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
+                            label: Text('${l10n.staffLeaveEndDate}: ${Formatters.date(_endDate, locale)}'),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    label: l10n.staffLeaveReason,
-                    hint: l10n.staffLeaveReasonHint,
-                    controller: _reason,
-                    enabled: !busy,
-                    maxLines: 4,
-                    maxLength: 500,
-                    errorText: reasonError,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  AppButton(
-                    label: l10n.staffLeaveSubmit,
-                    icon: Icons.send_outlined,
-                    loading: busy,
-                    onPressed: () => context.read<StaffLeaveFormBloc>().add(
-                      StaffLeaveFormSubmitted(
-                        leaveType: _leaveType,
-                        startDate: _startDate,
-                        endDate: _endDate,
-                        reason: _reason.text,
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.staffLeaveReason,
+                      hint: l10n.staffLeaveReasonHint,
+                      controller: _reason,
+                      enabled: !busy,
+                      maxLines: 4,
+                      maxLength: 500,
+                      errorText: reasonError,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    AppButton(
+                      label: l10n.staffLeaveSubmit,
+                      icon: Icons.send_outlined,
+                      loading: busy,
+                      onPressed: () => context.read<StaffLeaveFormBloc>().add(
+                        StaffLeaveFormSubmitted(
+                          leaveType: _leaveType,
+                          startDate: _startDate,
+                          endDate: _endDate,
+                          reason: _reason.text,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),

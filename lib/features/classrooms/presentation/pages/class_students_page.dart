@@ -195,7 +195,7 @@ class _Content extends StatelessWidget {
             onRetry: () => bloc.add(const ClassStudentsRefreshed()),
             onRefresh: () async {
               bloc.add(const ClassStudentsRefreshed());
-              await bloc.stream.firstWhere((s) => !s.status.isBusy);
+              await awaitBlocIdle(bloc, (s) => s.status.isBusy);
             },
             builder: (context) => _StudentList(state: state, controller: scrollController),
           ),

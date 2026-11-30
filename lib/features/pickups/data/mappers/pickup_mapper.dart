@@ -1,3 +1,4 @@
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/pickup_entities.dart';
 
@@ -6,18 +7,33 @@ import '../../domain/entities/pickup_entities.dart';
 /// SECURITY: cố ý bỏ qua `pickupQrPayload` và `pickupCode` để không bao giờ rò
 /// rỉ hoặc hiển thị mã QR/OTP trên giao diện phụ huynh/giáo viên.
 abstract final class PickupMapper {
+  static final RegExp _plainDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
   static PickerInfo pickerInfo(JsonMap? json) {
     if (json == null) return const PickerInfo();
-    final photoUrl = json.strOr('photoURL').trim();
+    final photoUrl = _sanitizePhotoUrl(json.strOr('photoURL'));
+    final rawHasPhoto = json.boolOr('hasPhoto');
     return PickerInfo(
       pickerId: json.id('pickerId') ?? json.id('_id') ?? '',
       fullName: json.strOr('fullName'),
       phone: json.strOr('phone'),
       relationship: json.strOr('relationship'),
-      hasPhoto: photoUrl.isNotEmpty,
+      hasPhoto: photoUrl != null || rawHasPhoto,
+      photoUrl: photoUrl,
       vehicleType: json.strOr('vehicleType'),
       vehiclePlate: json.strOr('vehiclePlate'),
     );
+  }
+
+  /// SECURITY: chỉ chấp nhận URL ảnh `http://` hoặc `https://` hợp lệ.
+  static String? _sanitizePhotoUrl(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https') || uri.host.isEmpty) {
+      return null;
+    }
+    return trimmed;
   }
 
   static PickupRecord record(JsonMap json, {String fallbackDate = ''}) => PickupRecord(
@@ -119,7 +135,15 @@ abstract final class PickupMapper {
   };
 
   static String? _dateKey(String? raw) {
-    if (raw == null || raw.length < 10) return null;
-    return raw.substring(0, 10);
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    if (_plainDatePattern.hasMatch(trimmed)) {
+      final parsed = SchoolTime.parseDateKey(trimmed);
+      return parsed == null ? null : SchoolTime.dateKey(parsed);
+    }
+    final parsed = DateTime.tryParse(trimmed);
+    if (parsed != null) return SchoolTime.dateKey(parsed);
+    final fallback = SchoolTime.parseDateKey(trimmed);
+    return fallback == null ? null : SchoolTime.dateKey(fallback);
   }
 }

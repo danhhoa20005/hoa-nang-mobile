@@ -22,7 +22,13 @@ void main() {
           ],
           'emergencyContact': {'name': 'Bố bé', 'phone': '0909111222'},
           'authorizedPickers': [
-            {'fullName': 'Ông Nội', 'relationship': 'Ông', 'phone': '0912345678'},
+            {
+              'fullName': 'Ông Nội',
+              'relationship': 'Ông',
+              'phone': '0912345678',
+              'vehicleType': 'Xe máy',
+              'vehiclePlate': '29A1-12345',
+            },
           ],
         },
       });
@@ -35,7 +41,10 @@ void main() {
       expect(req.changes.firstWhere((e) => e.field == 'address').displayValue, 'Số 2 Cầu Giấy');
       expect(req.changes.firstWhere((e) => e.field == 'allergies').displayValue, contains('Tôm'));
       expect(req.changes.firstWhere((e) => e.field == 'emergencyContact').displayValue, 'Bố bé · 0909111222');
-      expect(req.changes.firstWhere((e) => e.field == 'authorizedPickers').displayValue, 'Ông Nội · Ông · 0912345678');
+      expect(
+        req.changes.firstWhere((e) => e.field == 'authorizedPickers').displayValue,
+        'Ông Nội · Ông · 0912345678 · Xe máy · 29A1-12345',
+      );
     });
 
     test('map an toàn khi changes null', () {
@@ -50,11 +59,39 @@ void main() {
       summary: StudentSummary(id: 's1', fullName: 'Bé A'),
       address: 'Địa chỉ cũ',
       bloodType: 'O+',
-      allergies: ['Tôm'],
-      diseaseNote: '',
+      allergies: ['Tôm — Sốc phản vệ'],
+      allergyItems: [StudentAllergyItem(allergen: 'Tôm', severity: 'severe', note: 'Sốc phản vệ')],
+      diseaseNote: 'Hen nhẹ · Khó thở khi lạnh · Ventolin · Gọi mẹ',
+      diseaseInfo: StudentDiseaseInfo(
+        name: 'Hen nhẹ',
+        description: 'Khó thở khi lạnh',
+        medication: 'Ventolin',
+        note: 'Gọi mẹ',
+      ),
       emergencyContactName: 'Mẹ',
       emergencyContactPhone: '0900000001',
-      authorizedPickers: [AuthorizedPicker(id: 'p1', fullName: 'Mẹ', phone: '0900000001', relationship: 'Mẹ')],
+      authorizedPickers: [
+        AuthorizedPicker(
+          id: 'p1',
+          fullName: 'Mẹ',
+          phone: '0900000001',
+          relationship: 'Mẹ',
+          hasIdentityCard: true,
+          photoUrl: 'https://cdn.example.com/me.jpg',
+          vehicleType: 'Xe máy',
+          vehiclePlate: '29A1-12345',
+        ),
+      ],
+    );
+
+    const unchangedPicker = EditablePickerInput(
+      id: 'p1',
+      fullName: 'Mẹ',
+      phone: '0900000001',
+      relationship: 'Mẹ',
+      photoUrl: 'https://cdn.example.com/me.jpg',
+      vehicleType: 'Xe máy',
+      vehiclePlate: '29A1-12345',
     );
 
     test('chỉ trả các trường thực sự thay đổi so với baseline', () {
@@ -64,10 +101,10 @@ void main() {
           address: 'Địa chỉ mới',
           bloodType: 'o+',
           allergiesRaw: 'Tôm',
-          diseaseNote: '',
+          diseaseNote: 'Hen nhẹ',
           emergencyName: 'Mẹ',
           emergencyPhone: '0900000001',
-          authorizedPickers: [EditablePickerInput(fullName: 'Mẹ', phone: '0900000001', relationship: 'Mẹ')],
+          authorizedPickers: [unchangedPicker],
         ),
       );
       expect(changes.keys, ['address']);
@@ -80,14 +117,106 @@ void main() {
         input: const ProfileChangeFormInput(
           address: 'Địa chỉ cũ',
           bloodType: 'O+',
-          allergiesRaw: 'Tôm',
-          diseaseNote: '',
+          allergiesRaw: '',
+          allergyItems: [StudentAllergyItem(allergen: 'Tôm', severity: 'severe', note: 'Sốc phản vệ')],
+          diseaseNote: 'Hen nhẹ',
           emergencyName: 'Mẹ',
           emergencyPhone: '0900000001',
-          authorizedPickers: [EditablePickerInput(fullName: 'Mẹ', phone: '0900000001', relationship: 'Mẹ')],
+          authorizedPickers: [unchangedPicker],
         ),
       );
       expect(changes, isEmpty);
+    });
+
+    test('P1-01 SAFETY: thêm dị nguyên qua text KHÔNG hạ severity severe của dị ứng cũ về moderate', () {
+      final changes = buildProfileChangesDiff(
+        baseline: baseline,
+        input: const ProfileChangeFormInput(
+          address: 'Địa chỉ cũ',
+          bloodType: 'O+',
+          allergiesRaw: 'tôm, Sữa bò',
+          diseaseNote: 'Hen nhẹ',
+          emergencyName: 'Mẹ',
+          emergencyPhone: '0900000001',
+          authorizedPickers: [unchangedPicker],
+        ),
+      );
+      expect(changes.keys, ['allergies']);
+      expect(changes['allergies'], [
+        {'allergen': 'Tôm', 'severity': 'severe', 'note': 'Sốc phản vệ'},
+        {'allergen': 'Sữa bò', 'severity': 'moderate', 'note': ''},
+      ]);
+    });
+
+    test('P1-01 SAFETY: sửa bệnh nền giữ nguyên description, medication và note từ baseline.diseaseInfo', () {
+      final changes = buildProfileChangesDiff(
+        baseline: baseline,
+        input: const ProfileChangeFormInput(
+          address: 'Địa chỉ cũ',
+          bloodType: 'O+',
+          allergiesRaw: '',
+          allergyItems: [StudentAllergyItem(allergen: 'Tôm', severity: 'severe', note: 'Sốc phản vệ')],
+          diseaseNote: 'Hen phế quản',
+          emergencyName: 'Mẹ',
+          emergencyPhone: '0900000001',
+          authorizedPickers: [unchangedPicker],
+        ),
+      );
+      expect(changes.keys, ['disease']);
+      expect(changes['disease'], {
+        'name': 'Hen phế quản',
+        'description': 'Khó thở khi lạnh',
+        'medication': 'Ventolin',
+        'note': 'Gọi mẹ',
+      });
+    });
+
+    test('P1-01 SAFETY: cập nhật biển số/phương tiện người đón giữ nguyên _id và photoURL để bảo toàn CCCD', () {
+      final changes = buildProfileChangesDiff(
+        baseline: baseline,
+        input: const ProfileChangeFormInput(
+          address: 'Địa chỉ cũ',
+          bloodType: 'O+',
+          allergiesRaw: '',
+          allergyItems: [StudentAllergyItem(allergen: 'Tôm', severity: 'severe', note: 'Sốc phản vệ')],
+          diseaseNote: 'Hen nhẹ',
+          emergencyName: 'Mẹ',
+          emergencyPhone: '0900000001',
+          authorizedPickers: [
+            EditablePickerInput(
+              id: 'p1',
+              fullName: 'Mẹ',
+              phone: '0900000001',
+              relationship: 'Mẹ',
+              photoUrl: 'https://cdn.example.com/me.jpg',
+              vehicleType: 'Ô tô',
+              vehiclePlate: '30g-99999',
+            ),
+            EditablePickerInput(fullName: 'Ông Nội', phone: '0912345678', relationship: 'Ông'),
+          ],
+        ),
+      );
+      expect(changes.keys, ['authorizedPickers']);
+      expect(changes['authorizedPickers'], [
+        {
+          '_id': 'p1',
+          'fullName': 'Mẹ',
+          'phone': '0900000001',
+          'relationship': 'Mẹ',
+          'photoURL': 'https://cdn.example.com/me.jpg',
+          'vehicleType': 'Ô tô',
+          'vehiclePlate': '30G-99999',
+          'isActive': true,
+        },
+        {
+          'fullName': 'Ông Nội',
+          'phone': '0912345678',
+          'relationship': 'Ông',
+          'vehicleType': '',
+          'vehiclePlate': '',
+          'isActive': true,
+        },
+      ]);
     });
   });
 }

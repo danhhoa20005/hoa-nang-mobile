@@ -45,6 +45,8 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
   final String Function() _today;
   final DateTime Function() _now;
   Cancellation? _cancellation;
+  int _generation = 0;
+  int _loadGeneration = 0;
 
   Future<void> _onStudentChanged(ParentPickupStudentChanged event, Emitter<ParentPickupState> emit) async {
     if (event.studentId == state.studentId &&
@@ -53,6 +55,8 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
         !event.force) {
       return;
     }
+    _generation++;
+    _cancellation?.cancel();
     emit(
       ParentPickupState(
         studentId: event.studentId,
@@ -66,6 +70,8 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
 
   Future<void> _onDateChanged(ParentPickupDateChanged event, Emitter<ParentPickupState> emit) async {
     if (state.studentId == null) return;
+    _generation++;
+    _cancellation?.cancel();
     emit(
       state.copyWith(
         selectedDate: () => event.pickupDate,
@@ -86,21 +92,37 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
   Future<void> _loadAll(Emitter<ParentPickupState> emit) async {
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
-    final studentId = state.studentId!;
+    final studentId = state.studentId;
+    if (studentId == null) return;
     final selectedDate = state.selectedDate;
+    final todayKey = state.todayKey.isNotEmpty ? state.todayKey : _today();
+    final scopeGen = _generation;
+    final loadGen = ++_loadGeneration;
+
     final detailFuture = _getStudentDetail(studentId, cancellation: cancellation);
-    final pickupsFuture = _getPickups(studentId: studentId, pickupDate: selectedDate, cancellation: cancellation);
+    final pickupsFuture = _fetchRecords(
+      studentId: studentId,
+      selectedDate: selectedDate,
+      todayKey: todayKey,
+      cancellation: cancellation,
+    );
     final detailResult = await detailFuture;
-    final pickupsResult = await pickupsFuture;
-    // NOTE: bỏ qua response của con cũ / ngày cũ khi phụ huynh đã đổi lựa chọn.
-    if (cancellation.isCancelled || state.studentId != studentId || state.selectedDate != selectedDate) return;
+    final pickupsOutcome = await pickupsFuture;
+
+    // NOTE: bỏ qua response của con cũ / ngày cũ / request cũ hoặc khi BLoC đã đóng.
+    final scopeChanged =
+        state.studentId != studentId ||
+        state.selectedDate != selectedDate ||
+        _generation != scopeGen ||
+        _loadGeneration != loadGen;
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
 
     final pickersFailure = detailResult.failureOrNull;
-    final recordsFailure = pickupsResult.failureOrNull;
-    if (pickersFailure is CancelledFailure || recordsFailure is CancelledFailure) return;
+    final recordsFailure = pickupsOutcome.failure;
+    if (pickersFailure is CancelledFailure || pickupsOutcome.cancelled) return;
 
     final pickers = detailResult.valueOrNull?.authorizedPickers ?? state.authorizedPickers;
-    final records = pickupsResult.valueOrNull ?? state.records;
+    final records = pickupsOutcome.records ?? state.records;
     final bothFailed = pickersFailure != null && recordsFailure != null;
     final next = state.copyWith(
       todayKey: _today(),
@@ -120,26 +142,97 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
   Future<void> _loadPickupsOnly(Emitter<ParentPickupState> emit) async {
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
-    final studentId = state.studentId!;
+    final studentId = state.studentId;
+    if (studentId == null) return;
     final selectedDate = state.selectedDate;
-    final result = await _getPickups(studentId: studentId, pickupDate: selectedDate, cancellation: cancellation);
-    if (cancellation.isCancelled || state.studentId != studentId || state.selectedDate != selectedDate) return;
-    final failure = result.failureOrNull;
-    if (failure is CancelledFailure) return;
+    final todayKey = state.todayKey.isNotEmpty ? state.todayKey : _today();
+    final scopeGen = _generation;
+    final loadGen = ++_loadGeneration;
+
+    final outcome = await _fetchRecords(
+      studentId: studentId,
+      selectedDate: selectedDate,
+      todayKey: todayKey,
+      cancellation: cancellation,
+    );
+    final scopeChanged =
+        state.studentId != studentId ||
+        state.selectedDate != selectedDate ||
+        _generation != scopeGen ||
+        _loadGeneration != loadGen;
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
+    if (outcome.cancelled) return;
 
     emit(
       state.copyWith(
         status: LoadStatus.success,
-        records: result.valueOrNull ?? state.records,
-        recordsFailure: () => failure,
-        lastUpdated: failure == null ? _now() : state.lastUpdated,
+        records: outcome.records ?? state.records,
+        recordsFailure: () => outcome.failure,
+        lastUpdated: outcome.failure == null ? _now() : state.lastUpdated,
         hasLoadedOnce: true,
       ),
     );
   }
 
+  /// Khi chưa lọc theo một ngày cụ thể (`selectedDate == null`), tải song song
+  /// lịch đón của hôm nay và ngày mai để phụ huynh luôn thấy lịch vừa đăng ký
+  /// cho ngày mai sau khi mở lại ứng dụng.
+  Future<({List<PickupRecord>? records, Failure? failure, bool cancelled})> _fetchRecords({
+    required String studentId,
+    required String? selectedDate,
+    required String todayKey,
+    required Cancellation cancellation,
+  }) async {
+    if (selectedDate != null && selectedDate.isNotEmpty) {
+      final result = await _getPickups(studentId: studentId, pickupDate: selectedDate, cancellation: cancellation);
+      final failure = result.failureOrNull;
+      if (failure is CancelledFailure) return (records: null, failure: null, cancelled: true);
+      return (records: result.valueOrNull, failure: failure, cancelled: false);
+    }
+
+    final tomorrowKey = _tomorrowKey(todayKey);
+    final todayFuture = _getPickups(studentId: studentId, pickupDate: todayKey, cancellation: cancellation);
+    final tomorrowFuture = _getPickups(studentId: studentId, pickupDate: tomorrowKey, cancellation: cancellation);
+    final todayResult = await todayFuture;
+    final tomorrowResult = await tomorrowFuture;
+
+    final todayFailure = todayResult.failureOrNull;
+    final tomorrowFailure = tomorrowResult.failureOrNull;
+    if (todayFailure is CancelledFailure || tomorrowFailure is CancelledFailure) {
+      return (records: null, failure: null, cancelled: true);
+    }
+    if (todayFailure != null && tomorrowFailure != null) {
+      return (records: null, failure: todayFailure, cancelled: false);
+    }
+
+    final byId = <String, PickupRecord>{};
+    for (final rec in [...?todayResult.valueOrNull, ...?tomorrowResult.valueOrNull]) {
+      byId[rec.id] = rec;
+    }
+    final merged = byId.values.toList(growable: false)
+      ..sort((a, b) {
+        final dateCmp = a.pickupDate.compareTo(b.pickupDate);
+        if (dateCmp != 0) return dateCmp;
+        return a.expectedPickupTime.compareTo(b.expectedPickupTime);
+      });
+    return (records: merged, failure: todayFailure ?? tomorrowFailure, cancelled: false);
+  }
+
+  String _tomorrowKey(String todayKey) {
+    final parsed = SchoolTime.parseDateKey(todayKey);
+    if (parsed == null) {
+      final now = SchoolTime.now();
+      return SchoolTime.dateKey(DateTime(now.year, now.month, now.day + 1));
+    }
+    return SchoolTime.dateKey(DateTime(parsed.year, parsed.month, parsed.day + 1));
+  }
+
   Future<void> _onCancelRequested(ParentPickupCancelRequested event, Emitter<ParentPickupState> emit) async {
     if (state.cancelStatus == SubmitStatus.submitting) return;
+    final studentId = state.studentId;
+    final selectedDate = state.selectedDate;
+    final scopeGen = _generation;
+
     emit(
       state.copyWith(
         cancelStatus: SubmitStatus.submitting,
@@ -149,6 +242,9 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
       ),
     );
     final result = await _cancelPickup(pickupId: event.pickupId, reason: event.reason);
+    final scopeChanged = state.studentId != studentId || state.selectedDate != selectedDate || _generation != scopeGen;
+    if (emit.isDone || isClosed || scopeChanged) return;
+
     result.fold(
       (failure) => emit(
         state.copyWith(cancelStatus: SubmitStatus.failure, cancellingId: () => null, cancelFailure: () => failure),
@@ -158,13 +254,15 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
           state.copyWith(cancelStatus: SubmitStatus.success, cancellingId: () => null, cancelMessage: () => message),
         );
         // NOTE: chỉ đồng bộ trạng thái hủy bằng dữ liệu thật tải lại từ server.
-        add(const ParentPickupRefreshed());
+        if (!isClosed) add(const ParentPickupRefreshed());
       },
     );
   }
 
   @override
   Future<void> close() {
+    _generation++;
+    _loadGeneration++;
     _cancellation?.cancel();
     return super.close();
   }

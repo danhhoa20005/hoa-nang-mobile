@@ -187,5 +187,80 @@ void main() {
         expect(b.state.authorizedPickers, isEmpty);
       },
     );
+
+    blocTest<ParentPickupBloc, ParentPickupState>(
+      'P2-12: tải mặc định truy vấn cả hôm nay và ngày mai nên lịch đón ngày mai luôn hiển thị',
+      setUp: () {
+        const tomorrowScheduled = PickupRecord(
+          id: 'p_tomorrow',
+          studentId: 's1',
+          pickupDate: '2026-12-01',
+          expectedPickupTime: '17:00',
+          picker: PickerInfo(pickerId: 'pk1', fullName: 'Chị Ngọc', relationship: 'Mẹ'),
+          status: 'scheduled',
+        );
+        when(
+          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success(_detail));
+        when(
+          () => pickupRepo.getPickups(
+            studentId: 's1',
+            pickupDate: '2026-11-30',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([_scheduled]));
+        when(
+          () => pickupRepo.getPickups(
+            studentId: 's1',
+            pickupDate: '2026-12-01',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([tomorrowScheduled]));
+      },
+      build: build,
+      act: (b) => b.add(const ParentPickupStudentChanged(studentId: 's1')),
+      verify: (b) {
+        expect(b.state.status, LoadStatus.success);
+        expect(b.state.upcomingRecords.map((r) => r.id), ['p1', 'p_tomorrow']);
+        verify(
+          () => pickupRepo.getPickups(
+            studentId: 's1',
+            pickupDate: '2026-11-30',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).called(1);
+        verify(
+          () => pickupRepo.getPickups(
+            studentId: 's1',
+            pickupDate: '2026-12-01',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).called(1);
+      },
+    );
+
+    test('P1-08: đóng ParentPickupBloc giữa lúc hủy lịch không ném StateError', () async {
+      final cancelCompleter = Completer<Result<String?>>();
+      when(() => pickupRepo.cancelPickup(pickupId: 'p1', reason: 'Bận')).thenAnswer((_) => cancelCompleter.future);
+      when(
+        () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success(_detail));
+      when(
+        () => pickupRepo.getPickups(
+          studentId: 's1',
+          pickupDate: any(named: 'pickupDate'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([_scheduled]));
+
+      final bloc = build();
+      bloc.add(const ParentPickupStudentChanged(studentId: 's1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc.add(const ParentPickupCancelRequested(pickupId: 'p1', reason: 'Bận'));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      final closeFuture = bloc.close();
+      cancelCompleter.complete(const Result.success('Đã hủy'));
+      await expectLater(closeFuture, completes);
+    });
   });
 }

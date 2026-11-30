@@ -72,6 +72,7 @@ class LeaveRequestDraft extends Equatable {
 
   static const reasonMin = 5;
   static const reasonMax = 500;
+  static const maxSchoolDays = 60;
 
   final String studentId;
   final DateTime startDate;
@@ -90,18 +91,27 @@ class LeaveRequestDraft extends Equatable {
 
   static bool isValidDateOrder(DateTime start, DateTime end) => !dateOnly(end).isBefore(dateOnly(start));
 
-  /// Backend yêu cầu khoảng nghỉ có ít nhất 1 ngày học Thứ Hai – Thứ Sáu.
-  static bool hasSchoolWeekday(DateTime start, DateTime end) {
-    final s = dateOnly(start);
-    final e = dateOnly(end);
-    if (e.isBefore(s)) return false;
-    var cursor = s;
-    for (var i = 0; i < 7 && !cursor.isAfter(e); i++) {
-      if (cursor.weekday >= DateTime.monday && cursor.weekday <= DateTime.friday) return true;
-      cursor = cursor.add(const Duration(days: 1));
+  /// Đếm số ngày học (Thứ Hai – Thứ Sáu) trong khoảng `[start, end]`, khớp backend `getWeekdayDateKeys`.
+  static int countSchoolWeekdays(DateTime start, DateTime end) {
+    final s = DateTime.utc(start.year, start.month, start.day);
+    final e = DateTime.utc(end.year, end.month, end.day);
+    if (e.isBefore(s)) return 0;
+    final totalDays = e.difference(s).inDays + 1;
+    final fullWeeks = totalDays ~/ 7;
+    var count = fullWeeks * 5;
+    final remainder = totalDays % 7;
+    for (var i = 0; i < remainder; i++) {
+      final weekday = s.add(Duration(days: fullWeeks * 7 + i)).weekday;
+      if (weekday >= DateTime.monday && weekday <= DateTime.friday) count++;
     }
-    return false;
+    return count;
   }
+
+  /// Backend yêu cầu khoảng nghỉ có ít nhất 1 ngày học Thứ Hai – Thứ Sáu.
+  static bool hasSchoolWeekday(DateTime start, DateTime end) => countSchoolWeekdays(start, end) > 0;
+
+  /// Backend giới hạn tối đa 60 ngày học (Thứ Hai – Thứ Sáu) cho một đơn.
+  static bool isWithinMaxSchoolDays(DateTime start, DateTime end) => countSchoolWeekdays(start, end) <= maxSchoolDays;
 
   static bool isValidReason(String value) {
     final length = value.trim().length;
@@ -111,10 +121,12 @@ class LeaveRequestDraft extends Equatable {
   bool isValidFor(DateTime today) {
     final todayOnly = dateOnly(today);
     final startOnly = dateOnly(startDate);
+    final schoolDays = countSchoolWeekdays(startDate, endDate);
     return studentId.isNotEmpty &&
         !startOnly.isBefore(todayOnly) &&
         isValidDateOrder(startDate, endDate) &&
-        hasSchoolWeekday(startDate, endDate) &&
+        schoolDays > 0 &&
+        schoolDays <= maxSchoolDays &&
         isValidReason(reason);
   }
 

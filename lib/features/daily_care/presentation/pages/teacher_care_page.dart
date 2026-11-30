@@ -3,17 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
-import '../../../../core/widgets/app_inputs.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_states.dart';
-import '../../../../core/widgets/async_content.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../../students/domain/entities/student.dart';
@@ -170,7 +163,22 @@ class _TeacherCareViewState extends State<TeacherCareView> {
   Future<void> _refresh() async {
     final bloc = context.read<TeacherCareBloc>();
     bloc.add(const TeacherCareRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+  }
+
+  Future<void> _confirmDiscardOnLeave() async {
+    final l10n = context.l10n;
+    final discard = await showAppConfirmDialog(
+      context,
+      title: l10n.commonDiscardTitle,
+      message: l10n.commonDiscardMessage,
+      confirmLabel: l10n.commonDiscard,
+      destructive: true,
+    );
+    if (discard && mounted) {
+      context.read<TeacherCareBloc>().add(const TeacherCareDraftDiscarded());
+      if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -191,6 +199,18 @@ class _TeacherCareViewState extends State<TeacherCareView> {
           listener: (_, state) => _syncControllers(state.draft),
         ),
         BlocListener<TeacherCareBloc, TeacherCareState>(
+          listenWhen: (a, b) =>
+              a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
+          listener: (ctx, state) {
+            ScaffoldMessenger.of(ctx).showSnackBar(
+              SnackBar(
+                content: Text(careFailureMessage(ctx.l10n, state.failure!)),
+                backgroundColor: Theme.of(ctx).colorScheme.error,
+              ),
+            );
+          },
+        ),
+        BlocListener<TeacherCareBloc, TeacherCareState>(
           listenWhen: (a, b) => a.submitStatus != b.submitStatus,
           listener: (ctx, state) {
             if (state.submitStatus == SubmitStatus.success) {
@@ -208,93 +228,34 @@ class _TeacherCareViewState extends State<TeacherCareView> {
           },
         ),
       ],
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.dailyCareTeacherTitle),
-          actions: [
-            const ClassSwitcher(),
-            IconButton(
-              tooltip: l10n.dailyCareHistoryTitle,
-              onPressed: _openHistory,
-              icon: const Icon(Icons.history_rounded),
-            ),
-          ],
-        ),
-        body: BlocBuilder<ClassSelectorBloc, ClassSelectorState>(
-          builder: (context, classState) {
-            final classroom = classState.selected;
-            if (classState.status == LoadStatus.loading && classroom == null) {
-              return const Padding(padding: AppSpacing.page, child: AppSkeleton());
-            }
-            if (classState.status == LoadStatus.failure && classroom == null && classState.failure != null) {
-              return AppErrorState(
-                failure: classState.failure!,
-                onRetry: () => context.read<ClassSelectorBloc>().add(const ClassSelectorRefreshed()),
-              );
-            }
-            if (classroom == null) {
-              return AppEmptyState(title: l10n.dailyCareNoClassAssigned, icon: Icons.groups_outlined);
-            }
-            return BlocBuilder<TeacherCareBloc, TeacherCareState>(
-              builder: (context, state) {
-                final now = SchoolTime.now();
-                final today = DateTime(now.year, now.month, now.day);
-                final activeDate = SchoolTime.parseDateKey(state.dateKey) ?? today;
-                final submitting = state.submitStatus == SubmitStatus.submitting;
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                      child: AppDateSelector(
-                        date: activeDate,
-                        first: DateTime(today.year - 1),
-                        last: today,
-                        onChanged: _handleDatePicked,
-                      ),
-                    ),
-                    const Divider(height: 1),
-                    Expanded(
-                      child: AsyncContent(
-                        status: state.status,
-                        failure: state.failure,
-                        onRetry: () => context.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
-                        onRefresh: _refresh,
-                        builder: (_) => TeacherCareFormBody(
-                          state: state,
-                          submitting: submitting,
-                          controllerOf: _controllerOf,
-                          onEditNote: _editStudentNote,
-                          onOpenPersonalReport: _openPersonalReport,
-                        ),
-                      ),
-                    ),
-                    if (state.status.hasContent)
-                      SafeArea(
-                        top: false,
-                        child: Container(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.md,
-                            AppSpacing.xs,
-                            AppSpacing.md,
-                            AppSpacing.sm,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surface,
-                            border: Border(top: BorderSide(color: context.semantic.border)),
-                          ),
-                          child: AppButton(
-                            label: l10n.dailyCarePreview,
-                            icon: Icons.visibility_outlined,
-                            loading: submitting,
-                            onPressed: () => _previewAndSubmit(classroom.name, state),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            );
+      child: BlocSelector<TeacherCareBloc, TeacherCareState, ({bool dirty, bool submitting})>(
+        selector: (s) => (dirty: s.isDirty, submitting: s.submitStatus == SubmitStatus.submitting),
+        builder: (context, guard) => PopScope(
+          canPop: !guard.dirty,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !guard.submitting) _confirmDiscardOnLeave();
           },
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(l10n.dailyCareTeacherTitle),
+              actions: [
+                const ClassSwitcher(),
+                IconButton(
+                  tooltip: l10n.dailyCareHistoryTitle,
+                  onPressed: _openHistory,
+                  icon: const Icon(Icons.history_rounded),
+                ),
+              ],
+            ),
+            body: TeacherCareScaffoldBody(
+              controllerOf: _controllerOf,
+              onDatePicked: _handleDatePicked,
+              onRefresh: _refresh,
+              onEditNote: _editStudentNote,
+              onOpenPersonalReport: _openPersonalReport,
+              onPreviewAndSubmit: _previewAndSubmit,
+            ),
+          ),
         ),
       ),
     );

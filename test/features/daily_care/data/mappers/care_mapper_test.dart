@@ -75,5 +75,15 @@ void main() {
         {'studentId': 'st1', 'note': 'Cần uống nhiều nước'},
       ]);
     });
+
+    test('P1-07: dateKeyOf quy đổi ISO UTC sang ngày giờ trường VN thay vì cắt substring(0, 10)', () {
+      expect(CareMapper.parseDateKey('2026-11-29T18:30:00.000Z'), '2026-11-30');
+      expect(CareMapper.dateKeyOf({'reportDate': '2026-11-29T18:30:00.000Z'}), '2026-11-30');
+      expect(CareMapper.dateKeyOf({'dateKey': '2026-11-29T18:30:00.000Z'}), '2026-11-30');
+      expect(CareMapper.dateKeyOf({'dateKey': '2026-11-30'}), '2026-11-30');
+
+      final report = CareMapper.dailyReport({'_id': 'dr2', 'reportDate': '2026-11-29T18:30:00.000Z'});
+      expect(report.dateKey, '2026-11-30');
+    });
   });
 }

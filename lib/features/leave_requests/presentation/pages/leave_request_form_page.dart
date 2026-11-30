@@ -82,8 +82,12 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     if (!LeaveRequestDraft.isValidDateOrder(_startDate, _endDate)) {
       return context.l10n.leaveRequestsDateOrderError;
     }
-    if (!LeaveRequestDraft.hasSchoolWeekday(_startDate, _endDate)) {
+    final schoolDays = LeaveRequestDraft.countSchoolWeekdays(_startDate, _endDate);
+    if (schoolDays == 0) {
       return context.l10n.leaveRequestsNoSchoolDayError;
+    }
+    if (schoolDays > LeaveRequestDraft.maxSchoolDays) {
+      return context.l10n.leaveRequestsMaxDaysError;
     }
     return null;
   }
@@ -128,7 +132,7 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final dateError = _showErrors ? _dateValidationError(context) : null;
+    final dateError = _dateValidationError(context);
 
     return BlocConsumer<LeaveRequestFormBloc, LeaveRequestFormState>(
       listenWhen: (a, b) => a.status != b.status || a.failure != b.failure,

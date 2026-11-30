@@ -52,9 +52,13 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   final String Function() _today;
   final DateTime Function() _now;
   Cancellation? _cancellation;
+  int _generation = 0;
+  int _loadGeneration = 0;
 
   Future<void> _onClassChanged(TeacherPickupClassChanged event, Emitter<TeacherPickupState> emit) async {
     if (event.classroomId == state.classroomId && state.status.hasContent) return;
+    _generation++;
+    _cancellation?.cancel();
     emit(TeacherPickupState(classroomId: event.classroomId, status: LoadStatus.loading, filter: state.filter));
     await _load(emit);
   }
@@ -68,10 +72,14 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   Future<void> _load(Emitter<TeacherPickupState> emit) async {
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
-    final classroomId = state.classroomId!;
+    final classroomId = state.classroomId;
+    if (classroomId == null) return;
+    final scopeGen = _generation;
+    final loadGen = ++_loadGeneration;
     final result = await _getRoster(classroomId: classroomId, pickupDate: _today(), cancellation: cancellation);
-    // NOTE: bỏ response của lớp cũ khi giáo viên đã đổi lớp.
-    if (cancellation.isCancelled || state.classroomId != classroomId) return;
+    // NOTE: bỏ response cũ khi giáo viên đã đổi lớp, có request mới hơn hoặc BLoC đã đóng.
+    final scopeChanged = state.classroomId != classroomId || _generation != scopeGen || _loadGeneration != loadGen;
+    if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
     if (result.failureOrNull is CancelledFailure) return;
 
     result.fold(
@@ -118,10 +126,15 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
           actionStatus: SubmitStatus.failure,
           actionFailure: () => const ValidationFailure(code: 'PICKUP_IDENTITY_REQUIRED'),
           needsVerificationReload: false,
+          conflictReloaded: false,
         ),
       );
       return;
     }
+
+    final classroomId = state.classroomId;
+    final scopeGen = _generation;
+    final pickupDate = state.classRoster?.pickupDate.isNotEmpty == true ? state.classRoster!.pickupDate : _today();
 
     emit(
       state.copyWith(
@@ -131,6 +144,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         pendingAbsentRequest: () => null,
         absentConflictMessage: () => null,
         needsVerificationReload: false,
+        conflictReloaded: false,
       ),
     );
 
@@ -149,7 +163,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
       result = await _directHandover(
         DirectHandoverParams(
           studentId: req.studentId,
-          pickupDate: state.classRoster?.pickupDate.isNotEmpty == true ? state.classRoster!.pickupDate : _today(),
+          pickupDate: pickupDate,
           pickerId: req.pickerId,
           pickerKey: req.pickerKey,
           note: req.confirmationNote,
@@ -157,6 +171,9 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
         ),
       );
     }
+
+    final scopeChanged = state.classroomId != classroomId || _generation != scopeGen;
+    if (emit.isDone || isClosed || scopeChanged) return;
 
     result.fold(
       (failure) {
@@ -167,18 +184,23 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
               pendingAbsentRequest: () => req,
               absentConflictMessage: () => failure.message,
               actionFailure: () => null,
+              conflictReloaded: false,
             ),
           );
           return;
         }
+        final isConflict = failure is ConflictFailure;
         final unknownOutcome = failure is NetworkFailure || failure is TimeoutFailure;
         emit(
           state.copyWith(
             actionStatus: SubmitStatus.failure,
             actionFailure: () => failure,
             needsVerificationReload: unknownOutcome,
+            conflictReloaded: isConflict,
           ),
         );
+        // SAFETY: xung đột trạng thái (vd: đã bàn giao trên thiết bị khác) → tự tải lại roster chuẩn từ server.
+        if (isConflict && !isClosed) add(const TeacherPickupRefreshed());
       },
       (message) {
         emit(
@@ -186,43 +208,57 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
             actionStatus: SubmitStatus.success,
             actionMessage: () => message,
             needsVerificationReload: false,
+            conflictReloaded: false,
           ),
         );
         // NOTE: chỉ đổi trạng thái trẻ bằng cách tải lại roster sau khi server OK.
-        add(const TeacherPickupRefreshed());
+        if (!isClosed) add(const TeacherPickupRefreshed());
       },
     );
   }
 
+  /// Chỉ phân loại 409 là ngoại lệ trẻ vắng khi mã/thông điệp từ server thực sự
+  /// đề cập tới trạng thái điểm danh vắng (không dựa vào trạng thái local để
+  /// tránh che giấu xung đột đã bàn giao trên thiết bị khác).
   bool _requiresAbsentException(TeacherHandoverRequest req, Failure failure) {
     if (failure is! ConflictFailure || req.forceAbsentHandover) return false;
-    final target = state.findStudent(req.studentId);
-    if (target != null && target.isAbsent) return true;
+    final code = (failure.code ?? '').toUpperCase();
+    if (code == 'ABSENT_HANDOVER' || code.contains('ABSENT')) return true;
     final msg = (failure.message ?? '').toLowerCase();
-    return msg.contains('vắng') || msg.contains('nghỉ có phép') || failure.code == 'ABSENT_HANDOVER';
+    return msg.contains('vắng') || msg.contains('nghỉ có phép') || msg.contains('absent') || msg.contains('điểm danh');
   }
 
   Future<void> _onUndoRequested(TeacherPickupUndoRequested event, Emitter<TeacherPickupState> emit) async {
     if (state.actionStatus == SubmitStatus.submitting) return;
+    final classroomId = state.classroomId;
+    final scopeGen = _generation;
+
     emit(
       state.copyWith(
         actionStatus: SubmitStatus.submitting,
         actionFailure: () => null,
         actionMessage: () => null,
         needsVerificationReload: false,
+        conflictReloaded: false,
       ),
     );
     final result = await _undoHandover(pickupId: event.pickupId, reason: event.reason);
+    final scopeChanged = state.classroomId != classroomId || _generation != scopeGen;
+    if (emit.isDone || isClosed || scopeChanged) return;
+
     result.fold(
       (failure) {
+        final isConflict = failure is ConflictFailure;
         final unknownOutcome = failure is NetworkFailure || failure is TimeoutFailure;
         emit(
           state.copyWith(
             actionStatus: SubmitStatus.failure,
             actionFailure: () => failure,
             needsVerificationReload: unknownOutcome,
+            conflictReloaded: isConflict,
           ),
         );
+        if (isConflict && !isClosed) add(const TeacherPickupRefreshed());
       },
       (message) {
         emit(
@@ -230,15 +266,18 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
             actionStatus: SubmitStatus.success,
             actionMessage: () => message,
             needsVerificationReload: false,
+            conflictReloaded: false,
           ),
         );
-        add(const TeacherPickupRefreshed());
+        if (!isClosed) add(const TeacherPickupRefreshed());
       },
     );
   }
 
   @override
   Future<void> close() {
+    _generation++;
+    _loadGeneration++;
     _cancellation?.cancel();
     return super.close();
   }

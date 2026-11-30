@@ -65,9 +65,8 @@ class PayrollView extends StatelessWidget {
                       onRetry: () =>
                           context.read<MyPayrollBloc>().add(MyPayrollRequested(month: state.month, year: state.year)),
                       onRefresh: () async {
-                        final bloc = context.read<MyPayrollBloc>();
-                        bloc.add(const MyPayrollRefreshed());
-                        await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                        final bloc = context.read<MyPayrollBloc>()..add(const MyPayrollRefreshed());
+                        await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                       },
                       builder: (context) =>
                           _PayrollBody(slip: state.payroll!, employee: state.employee, lastUpdated: state.lastUpdated),

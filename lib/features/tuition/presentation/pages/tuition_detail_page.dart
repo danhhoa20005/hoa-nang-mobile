@@ -48,9 +48,9 @@ class _TuitionDetailView extends StatelessWidget {
   final String invoiceId;
   final TuitionInvoice? initialInvoice;
 
-  Future<void> _refresh(BuildContext context) {
+  Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<TuitionDetailBloc>()..add(const TuitionDetailRefreshed());
-    return bloc.stream.firstWhere((s) => !s.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.isBusy);
   }
 
   @override
@@ -125,9 +125,11 @@ class _BreakdownCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: Text(l10n.tuitionPeriod(invoice.period), style: theme.textTheme.titleLarge)),
-              StatusPresentation.invoice(context, invoice.status).chip(dense: true),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(child: TuitionStatusChips(invoice: invoice)),
             ],
           ),
           if (invoice.studentName.isNotEmpty || invoice.className.isNotEmpty) ...[

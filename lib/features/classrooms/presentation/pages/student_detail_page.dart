@@ -49,7 +49,7 @@ class StudentDetailView extends StatelessWidget {
             onRetry: () => bloc.add(const StudentDetailRefreshed()),
             onRefresh: () async {
               bloc.add(const StudentDetailRefreshed());
-              await bloc.stream.firstWhere((s) => !s.status.isBusy);
+              await awaitBlocIdle(bloc, (s) => s.status.isBusy);
             },
             builder: (context) => _DetailBody(state: state),
           ),

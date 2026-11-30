@@ -86,7 +86,7 @@ class StudentProfileView extends StatelessWidget {
                           onRefresh: () async {
                             final bloc = context.read<StudentHealthBloc>();
                             bloc.add(StudentHealthRefreshed(studentId));
-                            await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                            await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
                           builder: (context) => _ProfileBody(detail: state.detail!, lastUpdated: state.lastUpdated),
                         );
@@ -115,11 +115,7 @@ class _ProfileBody extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final summary = detail.summary;
-    final genderText = switch (summary.gender) {
-      'male' => l10n.healthGenderMale,
-      'female' => l10n.healthGenderFemale,
-      _ => l10n.commonNotAvailable,
-    };
+    final genderText = _genderLabel(context, summary.gender);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -210,6 +206,17 @@ class _ProfileBody extends StatelessWidget {
       ],
     );
   }
+
+  String _genderLabel(BuildContext context, String raw) {
+    final l10n = context.l10n;
+    return switch (raw.trim().toLowerCase()) {
+      '' => l10n.commonNotAvailable,
+      'male' || 'm' || 'nam' => l10n.healthGenderMale,
+      'female' || 'f' || 'nữ' || 'nu' => l10n.healthGenderFemale,
+      'other' || 'khác' || 'khac' => l10n.healthGenderOther,
+      _ => l10n.healthGenderOther,
+    };
+  }
 }
 
 class _PickerRow extends StatelessWidget {
@@ -224,6 +231,10 @@ class _PickerRow extends StatelessWidget {
       if (picker.relationship.isNotEmpty) picker.relationship,
       if (picker.phone.isNotEmpty) picker.phone,
     ].join(' · ');
+    final vehicle = [
+      if (picker.vehicleType.isNotEmpty) picker.vehicleType,
+      if (picker.vehiclePlate.isNotEmpty) picker.vehiclePlate,
+    ].join(' · ');
     return Row(
       children: [
         AppAvatar(name: picker.fullName, size: AppSizes.avatarSm),
@@ -235,6 +246,8 @@ class _PickerRow extends StatelessWidget {
               Text(picker.fullName, style: theme.textTheme.titleSmall),
               if (details.isNotEmpty)
                 Text(details, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (vehicle.isNotEmpty)
+                Text(vehicle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
           ),
         ),

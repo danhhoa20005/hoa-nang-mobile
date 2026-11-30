@@ -46,6 +46,26 @@ abstract final class NutritionMapper {
     );
   }
 
+  /// Đọc danh sách vận hành suất ăn từ envelope `{ success: true, data: [...] }`.
+  static List<MealServingRecord> mealServings(Object? body) {
+    return requireDataList(body).map(mealServing).toList(growable: false);
+  }
+
+  /// Đọc một bản ghi vận hành suất ăn của lớp.
+  static MealServingRecord mealServing(JsonMap json) {
+    return MealServingRecord(
+      id: json.id('_id') ?? '',
+      dateKey: json.strOr('dateKey'),
+      classroomId: json.id('classroomId') ?? '',
+      plannedAtCook: json.intOr('plannedAtCook'),
+      cookedCount: json.intOr('cookedCount'),
+      deliveredCount: json.integer('deliveredCount'),
+      deliveredAt: json.dateTime('deliveredAt'),
+      receivedCount: json.integer('receivedCount'),
+      receivedAt: json.dateTime('receivedAt'),
+    );
+  }
+
   static DayMenu _dayMenu(JsonMap json) {
     return DayMenu(
       dayOfWeek: json.strOr('dayOfWeek').toLowerCase(),

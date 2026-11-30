@@ -9,7 +9,7 @@ abstract interface class ChatRepository {
 
   Future<Result<Conversation>> getConversation(String id, {Cancellation? cancellation});
 
-  Future<Result<List<ChatContact>>> getContacts({Cancellation? cancellation});
+  Future<Result<List<ChatContact>>> getContacts({String? search, Cancellation? cancellation});
 
   /// Mở hoặc tạo hội thoại; trả về ID hội thoại.
   Future<Result<String>> openConversation({required String userId, required String studentId});

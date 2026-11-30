@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -19,6 +18,7 @@ import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../bloc/student_health_bloc.dart';
 import '../widgets/growth_chart_card.dart';
+import '../widgets/health_record_rows.dart';
 
 /// Màn hình sức khỏe của bé (`/parent/health`).
 ///
@@ -90,7 +90,7 @@ class StudentHealthView extends StatelessWidget {
                           onRefresh: () async {
                             final bloc = context.read<StudentHealthBloc>();
                             bloc.add(StudentHealthRefreshed(studentId));
-                            await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                            await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
                           builder: (context) => _HealthBody(detail: state.detail!, lastUpdated: state.lastUpdated),
                         );
@@ -156,17 +156,17 @@ class _HealthBody extends StatelessWidget {
         GrowthChartCard(records: detail.growthRecords),
         AppSectionHeader(title: l10n.healthAllergiesSection),
         AppCard(
-          child: detail.allergies.isEmpty
+          child: detail.resolvedAllergyItems.isEmpty
               ? Text(
                   l10n.healthAllergiesEmpty,
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 )
-              : Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
+              : Column(
                   children: [
-                    for (final item in detail.allergies)
-                      AppStatusChip(label: item, tone: StatusTone.warning, icon: Icons.warning_amber_rounded),
+                    for (var i = 0; i < detail.resolvedAllergyItems.length; i++) ...[
+                      if (i > 0) const Divider(height: AppSpacing.md),
+                      AllergySeverityRow(item: detail.resolvedAllergyItems[i]),
+                    ],
                   ],
                 ),
         ),
@@ -201,7 +201,7 @@ class _HealthBody extends StatelessWidget {
                   children: [
                     for (var i = 0; i < detail.vaccinations.length; i++) ...[
                       if (i > 0) const Divider(height: AppSpacing.md),
-                      _VaccinationRow(record: detail.vaccinations[i], locale: locale),
+                      VaccinationRecordRow(record: detail.vaccinations[i], locale: locale),
                     ],
                   ],
                 ),
@@ -240,39 +240,6 @@ class _HealthBody extends StatelessWidget {
           label: l10n.healthRequestUpdateButton,
           icon: Icons.edit_note_rounded,
           onPressed: () => context.push(ProfileRequestsPaths.create),
-        ),
-      ],
-    );
-  }
-}
-
-class _VaccinationRow extends StatelessWidget {
-  const _VaccinationRow({required this.record, required this.locale});
-
-  final VaccinationRecord record;
-  final String locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.vaccines_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(record.name, style: theme.textTheme.titleSmall),
-              if (record.date != null)
-                Text(
-                  Formatters.date(record.date, locale),
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              if (record.note.isNotEmpty) Text(record.note, style: theme.textTheme.bodySmall),
-            ],
-          ),
         ),
       ],
     );

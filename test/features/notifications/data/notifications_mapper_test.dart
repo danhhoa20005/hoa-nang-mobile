@@ -15,6 +15,9 @@ void main() {
         'metadata': {
           'pickupRecordId': 'p1',
           'studentId': {'_id': 's1'},
+          'attendanceId': 'att-1',
+          'dailyReportId': 'dr-1',
+          'timesheetId': 'ts-1',
           'unknownSecret': 'ignored',
         },
       });
@@ -26,7 +29,13 @@ void main() {
       expect(item.link, '/pickups');
       expect(item.isRead, isFalse);
       expect(item.createdAt, DateTime.parse('2026-11-30T04:01:32.263Z'));
-      expect(item.metadata, {'pickupRecordId': 'p1', 'studentId': 's1'});
+      expect(item.metadata, {
+        'pickupRecordId': 'p1',
+        'studentId': 's1',
+        'attendanceId': 'att-1',
+        'dailyReportId': 'dr-1',
+        'timesheetId': 'ts-1',
+      });
     });
 
     test('chịu được trường null và kiểu sai nhẹ', () {

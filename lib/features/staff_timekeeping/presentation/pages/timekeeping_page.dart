@@ -99,9 +99,8 @@ class _TimekeepingViewState extends State<TimekeepingView> {
                       emptyIcon: Icons.access_time_outlined,
                       onRetry: () => context.read<MyTimekeepingBloc>().add(const MyTimekeepingLoaded()),
                       onRefresh: () async {
-                        final bloc = context.read<MyTimekeepingBloc>();
-                        bloc.add(const MyTimekeepingRefreshed());
-                        await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                        final bloc = context.read<MyTimekeepingBloc>()..add(const MyTimekeepingRefreshed());
+                        await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                       },
                       builder: (context) => _tab == 0
                           ? _RecordsList(records: state.data.records, lastUpdated: state.lastUpdated)
@@ -119,10 +118,7 @@ class _TimekeepingViewState extends State<TimekeepingView> {
 
   Future<void> _openSheet(BuildContext context) async {
     final bloc = context.read<MyTimekeepingBloc>();
-    final input = await showCorrectionRequestSheet(context);
-    if (input != null && context.mounted) {
-      bloc.add(TimekeepingCorrectionSubmitted(input));
-    }
+    await showCorrectionRequestSheet(context, bloc: bloc);
   }
 }
 

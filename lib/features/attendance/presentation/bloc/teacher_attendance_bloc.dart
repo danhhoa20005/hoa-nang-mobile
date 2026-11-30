@@ -30,7 +30,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
   }) : _getStudents = getClassStudents,
        _getAttendance = getClassAttendance,
        _save = saveClassAttendance,
-       _clock = clock ?? SchoolTime.now,
+       _clock = clock ?? DateTime.now,
        super(const TeacherAttendanceState()) {
     on<TeacherAttendanceLoadEvent>(_onLoad, transformer: restartable());
     on<TeacherAttendanceStatusChanged>(_onStatus);
@@ -46,9 +46,10 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
   final SaveClassAttendance _save;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
+  int _generation = 0;
 
   Future<void> _onLoad(TeacherAttendanceLoadEvent event, Emitter<TeacherAttendanceState> emit) async {
-    final todayKey = SchoolTime.dateKey(_clock());
+    final todayKey = SchoolTime.todayKey(_clock());
     final (classroomId, dateKey) = switch (event) {
       TeacherAttendanceScopeChanged(:final classroomId, :final dateKey) => (classroomId, dateKey),
       TeacherAttendanceRefreshed() => (state.classroomId, state.dateKey),
@@ -64,8 +65,11 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     );
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
+    final generation = ++_generation;
     final result = await _fetchRows(classroomId, safeKey, cancellation);
-    if (cancellation.isCancelled || emit.isDone || !state.isScope(classroomId, safeKey)) return;
+    if (cancellation.isCancelled || generation != _generation || emit.isDone || !state.isScope(classroomId, safeKey)) {
+      return;
+    }
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
@@ -106,8 +110,16 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     // NOTE: giáo viên đã đổi lớp/ngày trong lúc lưu ⇒ kết quả thuộc phạm vi cũ, bỏ qua.
     if (emit.isDone || !state.isScope(classroomId, dateKey)) return;
     final drafts = {for (final r in state.rows) r.studentId: r};
-    final reload = await _fetchRows(classroomId, dateKey, null);
-    if (emit.isDone || !state.isScope(classroomId, dateKey)) return;
+    _cancellation?.cancel();
+    final reloadCancellation = _cancellation = Cancellation();
+    final reloadGen = ++_generation;
+    final reload = await _fetchRows(classroomId, dateKey, reloadCancellation);
+    if (reloadCancellation.isCancelled ||
+        reloadGen != _generation ||
+        emit.isDone ||
+        !state.isScope(classroomId, dateKey)) {
+      return;
+    }
     final failedIds = {for (final r in outcome.rows.where((r) => r.status == RowSaveStatus.failed)) r.studentId};
     final next = state.copyWith(
       submitStatus: outcome.allSucceeded ? SubmitStatus.success : SubmitStatus.failure,

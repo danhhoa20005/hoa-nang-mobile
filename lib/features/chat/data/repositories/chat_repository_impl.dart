@@ -41,10 +41,16 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<Result<List<ChatContact>>> getContacts({Cancellation? cancellation}) {
+  Future<Result<List<ChatContact>>> getContacts({String? search, Cancellation? cancellation}) {
     return guardResult(() async {
-      // NOTE: limit tối đa 50 theo backend; danh bạ của một lớp/phụ huynh nhỏ hơn nhiều.
-      final body = await _client.get(ApiEndpoints.chatContacts, query: {'limit': 50}, cancellation: cancellation);
+      // NOTE: limit tối đa 50 theo backend; hỗ trợ tham số `search` phía server
+      // để giáo viên trường đông phụ huynh vẫn tìm được mọi liên hệ.
+      final trimmed = search?.trim();
+      final body = await _client.get(
+        ApiEndpoints.chatContacts,
+        query: {'limit': 50, if (trimmed != null && trimmed.isNotEmpty) 'search': trimmed},
+        cancellation: cancellation,
+      );
       return requireDataList(body).map(ChatMapper.contact).toList(growable: false);
     });
   }

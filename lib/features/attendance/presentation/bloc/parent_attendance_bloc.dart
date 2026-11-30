@@ -18,7 +18,7 @@ part 'parent_attendance_state.dart';
 /// hủy request cũ (Cancellation) và bỏ response thuộc phạm vi cũ.
 class ParentAttendanceBloc extends Bloc<ParentAttendanceEvent, ParentAttendanceState> {
   ParentAttendanceBloc(this._getStudentAttendance, {DateTime Function()? clock})
-    : _clock = clock ?? SchoolTime.now,
+    : _clock = clock ?? DateTime.now,
       super(const ParentAttendanceState()) {
     on<ParentAttendanceEvent>(_onLoad, transformer: restartable());
   }
@@ -28,7 +28,7 @@ class ParentAttendanceBloc extends Bloc<ParentAttendanceEvent, ParentAttendanceS
   Cancellation? _cancellation;
 
   Future<void> _onLoad(ParentAttendanceEvent event, Emitter<ParentAttendanceState> emit) async {
-    final now = _clock();
+    final now = SchoolTime.now(_clock());
     final (studentId, month) = switch (event) {
       ParentAttendanceStarted(:final studentId) => (studentId, state.month ?? DateTime(now.year, now.month)),
       ParentAttendanceMonthChanged(:final month) => (state.studentId, DateTime(month.year, month.month)),

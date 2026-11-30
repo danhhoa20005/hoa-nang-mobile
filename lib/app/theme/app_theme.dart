@@ -104,7 +104,7 @@ abstract final class AppTheme {
         backgroundColor: scheme.surface,
         indicatorColor: isDark ? scheme.primaryContainer : container,
         surfaceTintColor: Colors.transparent,
-        height: 68,
+        // NOTE: không khóa cứng height để font scaling 200% không cắt nhãn tab.
         labelTextStyle: WidgetStatePropertyAll(text.labelSmall),
       ),
       chipTheme: ChipThemeData(

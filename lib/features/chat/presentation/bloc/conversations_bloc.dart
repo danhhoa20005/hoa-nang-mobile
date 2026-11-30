@@ -14,26 +14,33 @@ part 'conversations_state.dart';
 /// Danh sách hội thoại (phân trang) + tìm kiếm phía client.
 class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
   ConversationsBloc(this._getConversations) : super(const ConversationsState()) {
-    on<ConversationsStarted>(_load, transformer: restartable());
-    on<ConversationsRefreshed>(_load, transformer: restartable());
+    on<ConversationsLoadEvent>(_load, transformer: restartable());
     on<ConversationsMoreRequested>(_loadMore, transformer: droppable());
     on<ConversationsSearchChanged>(_onSearch);
   }
 
   final GetConversations _getConversations;
   Cancellation? _cancellation;
+  Cancellation? _loadMoreCancellation;
 
   /// Tăng mỗi lần tải lại để bỏ kết quả "tải thêm" thuộc danh sách cũ.
   int _generation = 0;
 
-  Future<void> _load(ConversationsEvent event, Emitter<ConversationsState> emit) async {
+  Future<void> _load(ConversationsLoadEvent event, Emitter<ConversationsState> emit) async {
     _cancellation?.cancel();
+    _loadMoreCancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
     final generation = ++_generation;
     final hasData = state.items.isNotEmpty;
-    emit(state.copyWith(status: hasData ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true));
+    emit(
+      state.copyWith(
+        status: hasData ? LoadStatus.refreshing : LoadStatus.loading,
+        loadingMore: false,
+        clearFailure: true,
+      ),
+    );
     final result = await _getConversations(cancellation: cancellation);
-    if (cancellation.isCancelled || generation != _generation) return;
+    if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
@@ -54,11 +61,13 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
   }
 
   Future<void> _loadMore(ConversationsMoreRequested event, Emitter<ConversationsState> emit) async {
-    if (!state.hasMore || state.loadingMore || !state.status.hasContent) return;
+    if (!state.hasMore || state.loadingMore || state.status != LoadStatus.success) return;
     final generation = _generation;
+    _loadMoreCancellation?.cancel();
+    final cancellation = _loadMoreCancellation = Cancellation();
     emit(state.copyWith(loadingMore: true, clearFailure: true));
-    final result = await _getConversations(page: state.page + 1, cancellation: _cancellation);
-    if (generation != _generation) return;
+    final result = await _getConversations(page: state.page + 1, cancellation: cancellation);
+    if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(loadingMore: false, failure: failure is CancelledFailure ? null : failure)),
       (page) {
@@ -83,6 +92,7 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
   @override
   Future<void> close() {
     _cancellation?.cancel();
+    _loadMoreCancellation?.cancel();
     return super.close();
   }
 }

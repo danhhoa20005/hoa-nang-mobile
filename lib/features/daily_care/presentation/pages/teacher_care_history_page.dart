@@ -49,7 +49,7 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
   Future<void> _refresh() async {
     final bloc = context.read<TeacherCareBloc>();
     bloc.add(const TeacherCareRefreshed());
-    await bloc.stream.firstWhere((s) => !s.status.isBusy);
+    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   Future<void> _openReportDetail(ClassCareReport report) async {
@@ -61,11 +61,27 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    return BlocListener<ClassSelectorBloc, ClassSelectorState>(
-      listenWhen: (a, b) => a.selectedId != b.selectedId,
-      listener: (ctx, state) {
-        if (state.selectedId != null) ctx.read<TeacherCareBloc>().add(TeacherCareClassChanged(state.selectedId!));
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ClassSelectorBloc, ClassSelectorState>(
+          listenWhen: (a, b) => a.selectedId != b.selectedId,
+          listener: (ctx, state) {
+            if (state.selectedId != null) ctx.read<TeacherCareBloc>().add(TeacherCareClassChanged(state.selectedId!));
+          },
+        ),
+        BlocListener<TeacherCareBloc, TeacherCareState>(
+          listenWhen: (a, b) =>
+              a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
+          listener: (ctx, state) {
+            ScaffoldMessenger.of(ctx).showSnackBar(
+              SnackBar(
+                content: Text(careFailureMessage(ctx.l10n, state.failure!)),
+                backgroundColor: Theme.of(ctx).colorScheme.error,
+              ),
+            );
+          },
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.dailyCareHistoryTitle), actions: const [ClassSwitcher()]),
         body: BlocBuilder<TeacherCareBloc, TeacherCareState>(

@@ -55,10 +55,14 @@ NotificationNavTarget? resolveNotificationLink(AppNotification notification, Use
     return null;
   }
 
-  final normalized = raw.split(RegExp(r'[?#]')).first.toLowerCase();
+  final uri = Uri.tryParse(raw);
+  if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
+
+  final normalized = uri.path.toLowerCase();
   final clean = normalized.length > 1 && normalized.endsWith('/')
       ? normalized.substring(0, normalized.length - 1)
       : normalized;
+  final tab = uri.queryParameters['tab']?.toLowerCase();
 
   if (clean == '/pickups' || clean.startsWith('/pickups/')) {
     return role == UserRole.parent
@@ -96,25 +100,36 @@ NotificationNavTarget? resolveNotificationLink(AppNotification notification, Use
     return const NotificationNavTarget(path: '/parent/profile-requests', action: NotificationNavAction.push);
   }
   if (clean == '/internal-notices' && role == UserRole.teacher) {
+    if (tab == 'timesheets' || (notification.metadata['timesheetId']?.isNotEmpty ?? false)) {
+      return const NotificationNavTarget(path: '/teacher/timesheets', action: NotificationNavAction.push);
+    }
     return const NotificationNavTarget(path: '/teacher/internal-notices', action: NotificationNavAction.push);
   }
+  if (clean == '/my-staffing' && role == UserRole.teacher) {
+    return const NotificationNavTarget(path: '/teacher/schedule', action: NotificationNavAction.push);
+  }
   if (clean == '/parent-portal' && role == UserRole.parent) {
-    return _resolveParentPortal(notification.metadata);
+    return _resolveParentPortal(notification.metadata, uri.queryParameters);
   }
   return null;
 }
 
-NotificationNavTarget? _resolveParentPortal(Map<String, String> meta) {
-  if (meta['announcementId']?.isNotEmpty ?? false) {
+NotificationNavTarget? _resolveParentPortal(Map<String, String> meta, Map<String, String> query) {
+  bool hasKey(String key) => (meta[key]?.isNotEmpty ?? false) || (query[key]?.isNotEmpty ?? false);
+
+  if (hasKey('announcementId')) {
     return const NotificationNavTarget(path: '/parent/announcements', action: NotificationNavAction.push);
   }
-  if (meta['careReportId']?.isNotEmpty ?? false) {
+  if (hasKey('careReportId') || hasKey('dailyReportId')) {
     return const NotificationNavTarget(path: '/parent/care', action: NotificationNavAction.go);
   }
-  if (meta['feedbackId']?.isNotEmpty ?? false) {
+  if (hasKey('attendanceId')) {
+    return const NotificationNavTarget(path: '/parent/attendance', action: NotificationNavAction.push);
+  }
+  if (hasKey('feedbackId')) {
     return const NotificationNavTarget(path: '/parent/feedback', action: NotificationNavAction.push);
   }
-  if (meta['profileChangeRequestId']?.isNotEmpty ?? false) {
+  if (hasKey('profileChangeRequestId')) {
     return const NotificationNavTarget(path: '/parent/profile-requests', action: NotificationNavAction.push);
   }
   return null;

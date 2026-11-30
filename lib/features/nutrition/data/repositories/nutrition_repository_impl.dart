@@ -29,4 +29,32 @@ class NutritionRepositoryImpl implements NutritionRepository {
       return NutritionMapper.dietaryAlerts(requireMap(body));
     });
   }
+
+  @override
+  Future<Result<List<MealServingRecord>>> getMealServings({required String dateKey, Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.mealServingsOperations,
+        query: {'date': dateKey},
+        cancellation: cancellation,
+      );
+      return NutritionMapper.mealServings(body);
+    });
+  }
+
+  @override
+  Future<Result<MealServingRecord>> confirmMealReceived({
+    required String classroomId,
+    required String dateKey,
+    required int count,
+    String note = '',
+  }) {
+    return guardResult(() async {
+      final body = await _client.put(
+        ApiEndpoints.mealServingReceived(classroomId),
+        body: {'date': dateKey, 'count': count, 'note': note.trim()},
+      );
+      return NutritionMapper.mealServing(requireDataMap(body));
+    });
+  }
 }
