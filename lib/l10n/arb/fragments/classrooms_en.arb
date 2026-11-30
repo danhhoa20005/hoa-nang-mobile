@@ -1,0 +1,6 @@
+{
+  "classroomsSwitchClass": "Choose class",
+  "classroomsStudentCount": "{count, plural, =1{1 student} other{{count} students}}",
+  "@classroomsStudentCount": {"placeholders": {"count": {"type": "int"}}},
+  "classroomsNoClasses": "You have not been assigned to any class."
+}

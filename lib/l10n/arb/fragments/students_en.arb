@@ -1,0 +1,5 @@
+{
+  "studentsSwitchChild": "Choose child",
+  "studentsNoChildren": "This account is not linked to any student. Please contact the school.",
+  "studentsLoadChildrenError": "Could not load your children"
+}

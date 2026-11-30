@@ -9,6 +9,17 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get classroomsSwitchClass => 'Chọn lớp';
+
+  @override
+  String classroomsStudentCount(int count) {
+    return '$count học sinh';
+  }
+
+  @override
+  String get classroomsNoClasses => 'Bạn chưa được phân công lớp nào.';
+
+  @override
   String get appName => 'Hoa Nắng School';
 
   @override
@@ -327,4 +338,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get statusUnknown => 'Không xác định';
+
+  @override
+  String get studentsSwitchChild => 'Chọn bé';
+
+  @override
+  String get studentsNoChildren => 'Tài khoản chưa được liên kết với học sinh nào. Vui lòng liên hệ nhà trường.';
+
+  @override
+  String get studentsLoadChildrenError => 'Không tải được danh sách con';
 }

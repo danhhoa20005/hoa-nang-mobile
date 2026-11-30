@@ -1,0 +1,6 @@
+{
+  "classroomsSwitchClass": "Chọn lớp",
+  "classroomsStudentCount": "{count} học sinh",
+  "@classroomsStudentCount": {"placeholders": {"count": {"type": "int"}}},
+  "classroomsNoClasses": "Bạn chưa được phân công lớp nào."
+}

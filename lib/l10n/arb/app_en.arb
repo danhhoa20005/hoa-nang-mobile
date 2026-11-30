@@ -1,5 +1,15 @@
 {
   "@@locale": "en",
+  "classroomsSwitchClass": "Choose class",
+  "classroomsStudentCount": "{count, plural, =1{1 student} other{{count} students}}",
+  "@classroomsStudentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomsNoClasses": "You have not been assigned to any class.",
   "appName": "Hoa Nang School",
   "commonRetry": "Retry",
   "commonCancel": "Cancel",
@@ -118,5 +128,8 @@
   "statusPaid": "Paid",
   "statusPartial": "Partially paid",
   "statusUnpaid": "Unpaid",
-  "statusUnknown": "Unknown"
+  "statusUnknown": "Unknown",
+  "studentsSwitchChild": "Choose child",
+  "studentsNoChildren": "This account is not linked to any student. Please contact the school.",
+  "studentsLoadChildrenError": "Could not load your children"
 }

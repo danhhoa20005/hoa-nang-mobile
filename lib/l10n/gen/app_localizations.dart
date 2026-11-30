@@ -92,6 +92,24 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('vi')];
 
+  /// No description provided for @classroomsSwitchClass.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn lớp'**
+  String get classroomsSwitchClass;
+
+  /// No description provided for @classroomsStudentCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} học sinh'**
+  String classroomsStudentCount(int count);
+
+  /// No description provided for @classroomsNoClasses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn chưa được phân công lớp nào.'**
+  String get classroomsNoClasses;
+
   /// No description provided for @appName.
   ///
   /// In vi, this message translates to:
@@ -721,6 +739,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không xác định'**
   String get statusUnknown;
+
+  /// No description provided for @studentsSwitchChild.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn bé'**
+  String get studentsSwitchChild;
+
+  /// No description provided for @studentsNoChildren.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản chưa được liên kết với học sinh nào. Vui lòng liên hệ nhà trường.'**
+  String get studentsNoChildren;
+
+  /// No description provided for @studentsLoadChildrenError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được danh sách con'**
+  String get studentsLoadChildrenError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

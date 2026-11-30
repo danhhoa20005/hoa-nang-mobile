@@ -9,6 +9,18 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get classroomsSwitchClass => 'Choose class';
+
+  @override
+  String classroomsStudentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count students', one: '1 student');
+    return '$_temp0';
+  }
+
+  @override
+  String get classroomsNoClasses => 'You have not been assigned to any class.';
+
+  @override
   String get appName => 'Hoa Nang School';
 
   @override
@@ -327,4 +339,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusUnknown => 'Unknown';
+
+  @override
+  String get studentsSwitchChild => 'Choose child';
+
+  @override
+  String get studentsNoChildren => 'This account is not linked to any student. Please contact the school.';
+
+  @override
+  String get studentsLoadChildrenError => 'Could not load your children';
 }

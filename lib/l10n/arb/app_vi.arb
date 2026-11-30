@@ -1,5 +1,15 @@
 {
   "@@locale": "vi",
+  "classroomsSwitchClass": "Chọn lớp",
+  "classroomsStudentCount": "{count} học sinh",
+  "@classroomsStudentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomsNoClasses": "Bạn chưa được phân công lớp nào.",
   "appName": "Hoa Nắng School",
   "commonRetry": "Thử lại",
   "commonCancel": "Hủy",
@@ -118,5 +128,8 @@
   "statusPaid": "Đã thanh toán",
   "statusPartial": "Thanh toán một phần",
   "statusUnpaid": "Chưa thanh toán",
-  "statusUnknown": "Không xác định"
+  "statusUnknown": "Không xác định",
+  "studentsSwitchChild": "Chọn bé",
+  "studentsNoChildren": "Tài khoản chưa được liên kết với học sinh nào. Vui lòng liên hệ nhà trường.",
+  "studentsLoadChildrenError": "Không tải được danh sách con"
 }
