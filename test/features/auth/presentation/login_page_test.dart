@@ -1,0 +1,85 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/di/injector.dart';
+import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/storage/preferences_storage.dart';
+import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:school_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:school_mobile/l10n/gen/app_localizations.dart';
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+class _MockPrefs extends Mock implements PreferencesStorage {}
+
+Widget _wrap(AuthBloc bloc, {ThemeMode mode = ThemeMode.light, double textScale = 1.0}) {
+  return MaterialApp(
+    theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+    darkTheme: AppTheme.build(RoleTheme.parent, Brightness.dark),
+    themeMode: mode,
+    locale: const Locale('vi'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
+    ),
+    home: BlocProvider<AuthBloc>.value(value: bloc, child: const LoginPage()),
+  );
+}
+
+void main() {
+  late _MockAuthBloc authBloc;
+  late _MockPrefs prefs;
+
+  setUp(() async {
+    await sl.reset();
+    authBloc = _MockAuthBloc();
+    prefs = _MockPrefs();
+    when(() => prefs.lastSchoolCode).thenReturn(null);
+    sl.registerSingleton<PreferencesStorage>(prefs);
+  });
+
+  tearDown(sl.reset);
+
+  testWidgets('hiển thị đầy đủ form đăng nhập và thông báo không tự đăng ký', (tester) async {
+    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.unauthenticated));
+    await tester.pumpWidget(_wrap(authBloc));
+    expect(find.text('Tên đăng nhập'), findsOneWidget);
+    expect(find.text('Mật khẩu'), findsOneWidget);
+    expect(find.textContaining('không hỗ trợ tự đăng ký'), findsOneWidget);
+  });
+
+  testWidgets('hiển thị ô mã trường khi SCHOOL_CODE_REQUIRED', (tester) async {
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.unauthenticated,
+        loginStatus: SubmitStatus.failure,
+        loginFailure: UnauthorizedFailure(code: 'SCHOOL_CODE_REQUIRED'),
+        requiresSchoolCode: true,
+      ),
+    );
+    await tester.pumpWidget(_wrap(authBloc));
+    expect(find.text('Mã trường'), findsOneWidget);
+    expect(find.textContaining('nhiều trường'), findsWidgets);
+  });
+
+  testWidgets('hiển thị banner hết phiên và hỗ trợ dark mode + màn nhỏ 320dp + font 200%', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    when(
+      () => authBloc.state,
+    ).thenReturn(const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired));
+    await tester.pumpWidget(_wrap(authBloc, mode: ThemeMode.dark, textScale: 2.0));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Phiên đăng nhập đã hết hạn'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

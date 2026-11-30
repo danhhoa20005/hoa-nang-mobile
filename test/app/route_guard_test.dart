@@ -8,12 +8,12 @@ import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 const _tenant = Tenant(id: 't', code: 'A', name: 'A', status: 'active');
 
 AuthState _auth(UserRole role, [String raw = '']) => AuthState(
-      status: AuthStatus.authenticated,
-      session: AuthSession(
-        user: AuthUser(id: 'u', username: 'u', role: role, rawRole: raw.isEmpty ? role.name : raw, fullName: 'X'),
-        tenant: _tenant,
-      ),
-    );
+  status: AuthStatus.authenticated,
+  session: AuthSession(
+    user: AuthUser(id: 'u', username: 'u', role: role, rawRole: raw.isEmpty ? role.name : raw, fullName: 'X'),
+    tenant: _tenant,
+  ),
+);
 
 void main() {
   group('resolveRedirect', () {

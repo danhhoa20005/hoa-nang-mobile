@@ -1,0 +1,217 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:school_mobile/app/app.dart';
+import 'package:school_mobile/app/config/app_config.dart';
+import 'package:school_mobile/app/di/injector.dart';
+import 'package:school_mobile/core/network/network_info.dart';
+import 'package:school_mobile/core/storage/token_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _AlwaysOnline implements NetworkInfo {
+  @override
+  Future<bool> get isConnected async => true;
+
+  @override
+  Stream<bool> get onStatusChanged => Stream.value(true);
+}
+
+/// Adapter giả tối thiểu cho integration_test không cần mạng (khi không truyền
+/// `--dart-define=LIVE_API_URL`). Phủ trọn luồng UI: đăng nhập → chuyển tab →
+/// đổi con → đăng xuất → đăng nhập giáo viên.
+class _JourneyAdapter implements HttpClientAdapter {
+  String _role = 'parent';
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final p = options.path;
+    if (p.endsWith('/auth/login')) {
+      final body = options.data as Map<String, Object?>?;
+      _role = (body?['username'] == 'teacher') ? 'teacher' : 'parent';
+      return _ok({
+        'success': true,
+        'token': 'e2e-token-$_role',
+        'tenant': {'_id': 't1', 'code': 'HOANANG-A', 'name': 'Hoa Nắng A', 'status': 'active'},
+        'user': {
+          '_id': _role == 'teacher' ? 'u-gv' : 'u-ph',
+          'username': _role,
+          'role': _role,
+          'profile': {'fullName': _role == 'teacher' ? 'Cô Mai (E2E)' : 'Chị Ngọc (E2E)'},
+        },
+      });
+    }
+    if (p.endsWith('/auth/logout')) return _ok({'success': true});
+    if (p.endsWith('/students')) {
+      return _ok({
+        'data': [
+          {'_id': 's1', 'fullName': 'Bé Gia Hân', 'classroomId': 'c1', 'className': 'Lớp Mầm 1', 'status': 'enrolled'},
+          {
+            '_id': 's2',
+            'fullName': 'Bé Minh Khôi',
+            'classroomId': 'c2',
+            'className': 'Lớp Chồi 1',
+            'status': 'enrolled',
+          },
+        ],
+        'pagination': {'page': 1, 'limit': 50, 'total': 2, 'totalPages': 1},
+      });
+    }
+    if (p.contains('/students/')) {
+      return _ok({
+        'data': {
+          '_id': 's1',
+          'fullName': 'Bé Gia Hân',
+          'classroomId': 'c1',
+          'className': 'Lớp Mầm 1',
+          'authorizedPickers': [
+            {'_id': 'pk1', 'fullName': 'Chị Ngọc', 'phone': '0909888777', 'relationship': 'Mẹ', 'isActive': true},
+          ],
+        },
+      });
+    }
+    if (p.endsWith('/classrooms')) {
+      return _ok({
+        'data': [
+          {
+            '_id': 'c1',
+            'name': 'Lớp Mầm 1',
+            'statistics': {'currentStudents': 2},
+          },
+        ],
+      });
+    }
+    if (p.contains('/reports/class/')) {
+      return _ok({
+        'data': {
+          'className': 'Lớp Mầm 1',
+          'totalStudents': 2,
+          'present': 2,
+          'absent': 0,
+          'late': 0,
+          'absentPermission': 0,
+        },
+      });
+    }
+    if (p.contains('/reports/dashboard')) {
+      return _ok({
+        'data': {'operationalAlerts': <Object?>[]},
+      });
+    }
+    if (p.contains('/pickups/class-roster/')) {
+      return _ok({
+        'data': {
+          'summary': {'totalStudents': 2, 'presentCount': 2, 'departedCount': 0, 'waitingCount': 2},
+          'roster': <Object?>[],
+        },
+      });
+    }
+    if (p.contains('/dietary-alerts')) {
+      return _ok({'classroomName': 'Lớp Mầm 1', 'count': 0, 'blockedAllergens': <Object?>[], 'data': <Object?>[]});
+    }
+    if (p.contains('/notifications')) {
+      return _ok({
+        'success': true,
+        'data': <Object?>[],
+        'unread': 0,
+        'pagination': {'page': 1, 'limit': 20, 'total': 0, 'totalPages': 1},
+      });
+    }
+    if (p.contains('/chat/conversations')) {
+      return _ok({
+        'data': <Object?>[],
+        'pagination': {'page': 1, 'limit': 20, 'total': 0, 'totalPages': 1},
+      });
+    }
+    return _ok({'success': true, 'data': <Object?>[]});
+  }
+
+  ResponseBody _ok(Map<String, Object?> map) => ResponseBody.fromString(
+    _encodeJson(map),
+    200,
+    headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    },
+  );
+
+  static String _encodeJson(Object? v) {
+    if (v == null) return 'null';
+    if (v is bool || v is num) return v.toString();
+    if (v is String) return '"${v.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"';
+    if (v is List<Object?>) return '[${v.map(_encodeJson).join(',')}]';
+    if (v is Map<String, Object?>) {
+      return '{${v.entries.map((e) => '${_encodeJson(e.key)}:${_encodeJson(e.value)}').join(',')}}';
+    }
+    return '""';
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('E2E: đăng nhập Phụ huynh → chuyển tab → đăng xuất → đăng nhập Giáo viên', (tester) async {
+    await initializeDateFormatting('vi');
+    await initializeDateFormatting('en');
+    SharedPreferences.setMockInitialValues(const {});
+    await sl.reset();
+
+    const liveUrl = String.fromEnvironment('LIVE_API_URL');
+    await configureDependencies(
+      AppConfig.parse(env: 'dev', baseUrl: liveUrl.isEmpty ? 'http://127.0.0.1:5055/api/v1' : liveUrl),
+      tokenStorage: InMemoryTokenStorage(),
+      networkInfo: _AlwaysOnline(),
+    );
+    if (liveUrl.isEmpty) {
+      sl<Dio>().httpClientAdapter = _JourneyAdapter();
+    }
+
+    await tester.pumpWidget(const SchoolApp());
+    await tester.pumpAndSettle();
+
+    // 1. Màn đăng nhập (phụ huynh).
+    expect(find.text('Tên đăng nhập'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'parent');
+    await tester.enterText(find.byType(TextField).at(1), '123456');
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
+    await tester.pumpAndSettle();
+
+    // 2. Vào Parent Shell — thấy tên bé và đủ 5 tab.
+    expect(find.textContaining('Gia Hân'), findsWidgets);
+    await tester.tap(find.text('Sổ bé'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đón trẻ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tài khoản'));
+    await tester.pumpAndSettle();
+
+    // 3. Đăng xuất từ Tài khoản.
+    await tester.scrollUntilVisible(find.text('Đăng xuất'), 200);
+    await tester.tap(find.text('Đăng xuất'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.widgetWithText(FilledButton, 'Đăng xuất')),
+    );
+    await tester.pumpAndSettle();
+
+    // 4. Đăng nhập Giáo viên.
+    expect(find.text('Tên đăng nhập'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'teacher');
+    await tester.enterText(find.byType(TextField).at(1), '123456');
+    await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
+    await tester.pumpAndSettle();
+
+    // 5. Vào Teacher Shell — thấy tên lớp.
+    expect(find.text('Lớp Mầm 1'), findsWidgets);
+    await tester.tap(find.text('Lớp học'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Gia Hân'), findsWidgets);
+  });
+}

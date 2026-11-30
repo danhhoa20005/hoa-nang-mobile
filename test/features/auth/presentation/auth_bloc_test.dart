@@ -32,12 +32,12 @@ void main() {
   });
 
   AuthBloc build() => AuthBloc(
-        login: LoginUseCase(repo),
-        restoreSession: RestoreSessionUseCase(repo),
-        logout: LogoutUseCase(repo),
-        repository: repo,
-        sessionEvents: events,
-      );
+    login: LoginUseCase(repo),
+    restoreSession: RestoreSessionUseCase(repo),
+    logout: LogoutUseCase(repo),
+    repository: repo,
+    sessionEvents: events,
+  );
 
   group('AuthStarted', () {
     blocTest<AuthBloc, AuthState>(
@@ -66,19 +66,23 @@ void main() {
 
     blocTest<AuthBloc, AuthState>(
       'token bị thu hồi (401) → sessionExpired',
-      setUp: () => when(() => repo.restoreSession())
-          .thenAnswer((_) async => const Result.failure(UnauthorizedFailure(code: 'SESSION_REVOKED'))),
+      setUp: () => when(
+        () => repo.restoreSession(),
+      ).thenAnswer((_) async => const Result.failure(UnauthorizedFailure(code: 'SESSION_REVOKED'))),
       build: build,
       act: (b) => b.add(const AuthStarted()),
-      expect: () => [const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired)],
+      expect: () => [
+        const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired),
+      ],
     );
   });
 
   group('AuthLoginRequested', () {
     blocTest<AuthBloc, AuthState>(
       'SCHOOL_CODE_REQUIRED → bật ô mã trường, không coi là hết phiên',
-      setUp: () => when(() => repo.login(any()))
-          .thenAnswer((_) async => const Result.failure(UnauthorizedFailure(code: 'SCHOOL_CODE_REQUIRED'))),
+      setUp: () => when(
+        () => repo.login(any()),
+      ).thenAnswer((_) async => const Result.failure(UnauthorizedFailure(code: 'SCHOOL_CODE_REQUIRED'))),
       build: build,
       seed: () => const AuthState(status: AuthStatus.unauthenticated),
       act: (b) => b.add(const AuthLoginRequested(username: 'teacher', password: 'secret12')),
@@ -144,7 +148,9 @@ void main() {
       build: build,
       seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
       act: (_) => events.notifyExpired(const UnauthorizedFailure(code: 'TOKEN_INVALID')),
-      expect: () => [const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired)],
+      expect: () => [
+        const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired),
+      ],
       verify: (_) => verify(() => repo.clearLocalSession()).called(1),
     );
 
@@ -173,7 +179,9 @@ void main() {
       build: build,
       seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
       act: (b) => b.add(const AuthPasswordChanged()),
-      expect: () => [const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.passwordChanged)],
+      expect: () => [
+        const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.passwordChanged),
+      ],
     );
   });
 }
