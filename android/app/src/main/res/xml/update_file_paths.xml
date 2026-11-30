@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SECURITY: Chỉ chia sẻ thư mục cache/updates nội bộ cho trình cài đặt APK hệ thống. -->
+<paths>
+    <cache-path name="app_updates" path="updates/" />
+</paths>

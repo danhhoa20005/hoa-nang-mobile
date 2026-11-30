@@ -64,6 +64,75 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get updateCheckTitle => 'Check for updates';
+
+  @override
+  String updateCheckSubtitleUpToDate(String version) {
+    return 'You are on the latest version ($version)';
+  }
+
+  @override
+  String updateCheckSubtitleAvailable(String version) {
+    return 'New version $version available';
+  }
+
+  @override
+  String get updateChecking => 'Checking for updates...';
+
+  @override
+  String get updateDialogTitle => 'Update available';
+
+  @override
+  String updateVersionCompare(String current, String latest) {
+    return 'Current: $current → New: $latest';
+  }
+
+  @override
+  String get updateReleaseNotesTitle => 'What\'s new';
+
+  @override
+  String get updateReleaseNotesEmpty => 'Performance improvements, security hardening, and stability fixes.';
+
+  @override
+  String get updateDownloadAndInstall => 'Download & install';
+
+  @override
+  String get updateOpenGitHub => 'Open GitHub Releases';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateSkipVersion => 'Skip this version';
+
+  @override
+  String get updateCancelDownload => 'Cancel download';
+
+  @override
+  String updateDownloadingProgress(int percent) {
+    return 'Downloading update ($percent%)';
+  }
+
+  @override
+  String get updateInstalling => 'Opening system installer...';
+
+  @override
+  String updateUpToDateSnack(String version) {
+    return 'You are already on the latest version ($version).';
+  }
+
+  @override
+  String updateFileSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String get updateSha256Verified => 'SHA-256 integrity verification enabled';
+
+  @override
+  String get updateIosHint => 'On iOS, please open GitHub Releases or TestFlight/App Store to update.';
+
+  @override
   String get attendanceParentTitle => 'Attendance';
 
   @override

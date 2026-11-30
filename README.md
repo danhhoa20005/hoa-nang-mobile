@@ -77,6 +77,14 @@ flutter build apk --release --dart-define=APP_ENV=prod --dart-define=API_BASE_UR
 flutter build ios --simulator --debug --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:5001/api/v1
 ```
 
+## Tự động kiểm tra & cập nhật bản mới (GitHub Releases)
+
+- Ứng dụng tích hợp feature `lib/features/app_update/` (Clean Architecture + `AppUpdateBloc`, không gắn JWT trường học ra ngoài) đọc `https://api.github.com/repos/<owner>/<repo>/releases/latest`.
+- Mặc định trỏ tới `danhhoa20005/hoa-nang-mobile` (có thể ghi đè lúc build bằng `--dart-define=UPDATE_GITHUB_REPO=owner/repo`, hoặc truyền rỗng để tắt).
+- **Android:** tự động kiểm tra nền tối đa 6 giờ/lần (tôn trọng "Bỏ qua bản này"), người dùng có thể bấm **Tài khoản → Kiểm tra cập nhật** bất cứ lúc nào để tải APK trực tiếp, kiểm tra toàn vẹn **SHA-256** (nếu bản phát hành có `SHA-256: <hex>`) và mở trình cài đặt hệ thống qua `FileProvider`.
+- **iOS:** thông báo bản mới và mở liên kết HTTPS GitHub Releases tin cậy.
+- **CI/CD phát hành tự động:** sao chép [`docs/ci/release-mobile.yml`](docs/ci/release-mobile.yml) vào `.github/workflows/release-mobile.yml`; mỗi khi đẩy tag `v*.*.*` (ví dụ `git tag v0.2.0 && git push origin v0.2.0`), GitHub Actions tự chạy test, build APK release, tính `SHA-256` và tạo GitHub Release mới.
+
 ## Tài liệu chi tiết
 
 Xem đầy đủ trong thư mục [`docs/`](docs/):

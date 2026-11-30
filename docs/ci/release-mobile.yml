@@ -1,0 +1,102 @@
+name: Build & Publish Mobile Release (Auto-Update)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag phiên bản phát hành (ví dụ: v0.1.1)'
+        required: true
+        type: string
+      api_base_url:
+        description: 'HTTPS API Base URL cho bản production'
+        required: false
+        default: 'https://chaosin3d.io.vn/api/v1'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-release:
+    name: Verify, Build APK & Publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cài đặt Flutter Stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Cài đặt phụ thuộc & sinh l10n
+        run: |
+          flutter pub get
+          dart run tools/merge_arb.dart
+          flutter gen-l10n
+
+      - name: Cổng chất lượng (Format, Analyze, Architecture, Tests)
+        run: |
+          dart format --output=none --set-exit-if-changed lib test integration_test test_driver tools
+          flutter analyze --fatal-infos --fatal-warnings
+          bash tools/check_file_length.sh
+          flutter test -r compact
+
+      - name: Giải mã khóa ký Android Release (nếu đã cấu hình Secrets)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storeFile=upload-keystore.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Build Android Release APK (HTTPS bắt buộc + R8)
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url || vars.API_BASE_URL || 'https://chaosin3d.io.vn/api/v1' }}
+        run: |
+          TAG="${{ inputs.release_tag || github.ref_name }}"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          flutter build apk --release \
+            --dart-define=APP_ENV=prod \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --dart-define=UPDATE_GITHUB_REPO="${{ github.repository }}"
+          APK_NAME="hoa-nang-school-${TAG}-release.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$APK_NAME"
+          SHA256=$(sha256sum "$APK_NAME" | awk '{print $1}')
+          echo "$SHA256  $APK_NAME" > SHA256SUMS.txt
+          echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
+          echo "APK_SHA256=$SHA256" >> "$GITHUB_ENV"
+
+      - name: Xuất bản lên GitHub Releases (kèm SHA-256 cho app tự xác minh)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "Hoa Nắng School Mobile ${{ env.RELEASE_TAG }}"
+          generate_release_notes: true
+          body: |
+            Bản phát hành chính thức ứng dụng **Hoa Nắng School Mobile** `${{ env.RELEASE_TAG }}`.
+
+            - Ứng dụng Android tự động phát hiện bản này khi mở app hoặc khi chọn **Tài khoản → Kiểm tra cập nhật**.
+            - Xác minh toàn vẹn tự động trước khi cài đặt:
+              `SHA-256: ${{ env.APK_SHA256 }}`
+          files: |
+            ${{ env.APK_NAME }}
+            SHA256SUMS.txt

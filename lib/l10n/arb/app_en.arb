@@ -34,6 +34,70 @@
       }
     }
   },
+  "updateCheckTitle": "Check for updates",
+  "updateCheckSubtitleUpToDate": "You are on the latest version ({version})",
+  "@updateCheckSubtitleUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckSubtitleAvailable": "New version {version} available",
+  "@updateCheckSubtitleAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateChecking": "Checking for updates...",
+  "updateDialogTitle": "Update available",
+  "updateVersionCompare": "Current: {current} → New: {latest}",
+  "@updateVersionCompare": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "updateReleaseNotesTitle": "What's new",
+  "updateReleaseNotesEmpty": "Performance improvements, security hardening, and stability fixes.",
+  "updateDownloadAndInstall": "Download & install",
+  "updateOpenGitHub": "Open GitHub Releases",
+  "updateLater": "Later",
+  "updateSkipVersion": "Skip this version",
+  "updateCancelDownload": "Cancel download",
+  "updateDownloadingProgress": "Downloading update ({percent}%)",
+  "@updateDownloadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateInstalling": "Opening system installer...",
+  "updateUpToDateSnack": "You are already on the latest version ({version}).",
+  "@updateUpToDateSnack": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateFileSize": "Size: {size}",
+  "@updateFileSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSha256Verified": "SHA-256 integrity verification enabled",
+  "updateIosHint": "On iOS, please open GitHub Releases or TestFlight/App Store to update.",
   "attendanceParentTitle": "Attendance",
   "attendanceTeacherTitle": "Class attendance",
   "attendanceNoChild": "No child is linked to this account yet.",

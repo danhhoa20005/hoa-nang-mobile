@@ -9,10 +9,14 @@ abstract interface class PreferencesStorage {
   String? get localeCode;
   bool get hapticsEnabled;
   String? get lastSchoolCode;
+  String? get skippedUpdateVersion;
+  int? get lastUpdateCheckEpochMs;
   Future<void> setThemeMode(String value);
   Future<void> setLocaleCode(String value);
   Future<void> setHapticsEnabled(bool value);
   Future<void> setLastSchoolCode(String? value);
+  Future<void> setSkippedUpdateVersion(String? value);
+  Future<void> setLastUpdateCheckEpochMs(int epochMs);
 }
 
 class SharedPreferencesStorage implements PreferencesStorage {
@@ -24,6 +28,8 @@ class SharedPreferencesStorage implements PreferencesStorage {
   static const _locale = 'settings.locale';
   static const _haptics = 'settings.haptics';
   static const _schoolCode = 'auth.lastSchoolCode';
+  static const _skippedUpdate = 'app_update.skippedVersion';
+  static const _lastUpdateCheck = 'app_update.lastCheckEpochMs';
 
   @override
   String? get themeMode => _prefs.getString(_theme);
@@ -33,6 +39,10 @@ class SharedPreferencesStorage implements PreferencesStorage {
   bool get hapticsEnabled => _prefs.getBool(_haptics) ?? true;
   @override
   String? get lastSchoolCode => _prefs.getString(_schoolCode);
+  @override
+  String? get skippedUpdateVersion => _prefs.getString(_skippedUpdate);
+  @override
+  int? get lastUpdateCheckEpochMs => _prefs.getInt(_lastUpdateCheck);
 
   @override
   Future<void> setThemeMode(String value) => _prefs.setString(_theme, value);
@@ -48,4 +58,16 @@ class SharedPreferencesStorage implements PreferencesStorage {
       await _prefs.setString(_schoolCode, value);
     }
   }
+
+  @override
+  Future<void> setSkippedUpdateVersion(String? value) async {
+    if (value == null || value.isEmpty) {
+      await _prefs.remove(_skippedUpdate);
+    } else {
+      await _prefs.setString(_skippedUpdate, value);
+    }
+  }
+
+  @override
+  Future<void> setLastUpdateCheckEpochMs(int epochMs) => _prefs.setInt(_lastUpdateCheck, epochMs);
 }

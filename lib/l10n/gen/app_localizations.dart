@@ -194,6 +194,120 @@ abstract class AppLocalizations {
   /// **'{author} · {time}'**
   String announcementsByAuthor(String author, String time);
 
+  /// No description provided for @updateCheckTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra cập nhật'**
+  String get updateCheckTitle;
+
+  /// No description provided for @updateCheckSubtitleUpToDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang dùng phiên bản mới nhất ({version})'**
+  String updateCheckSubtitleUpToDate(String version);
+
+  /// No description provided for @updateCheckSubtitleAvailable.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có bản mới {version}'**
+  String updateCheckSubtitleAvailable(String version);
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang kiểm tra bản mới...'**
+  String get updateChecking;
+
+  /// No description provided for @updateDialogTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có phiên bản mới'**
+  String get updateDialogTitle;
+
+  /// No description provided for @updateVersionCompare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện tại: {current} → Mới: {latest}'**
+  String updateVersionCompare(String current, String latest);
+
+  /// No description provided for @updateReleaseNotesTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm mới trong bản này'**
+  String get updateReleaseNotesTitle;
+
+  /// No description provided for @updateReleaseNotesEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cải thiện hiệu năng, bảo mật và sửa lỗi ổn định hệ thống.'**
+  String get updateReleaseNotesEmpty;
+
+  /// No description provided for @updateDownloadAndInstall.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải & cài đặt'**
+  String get updateDownloadAndInstall;
+
+  /// No description provided for @updateOpenGitHub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở trang tải GitHub'**
+  String get updateOpenGitHub;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get updateLater;
+
+  /// No description provided for @updateSkipVersion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua bản này'**
+  String get updateSkipVersion;
+
+  /// No description provided for @updateCancelDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy tải'**
+  String get updateCancelDownload;
+
+  /// No description provided for @updateDownloadingProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải bản cập nhật ({percent}%)'**
+  String updateDownloadingProgress(int percent);
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang mở trình cài đặt hệ thống...'**
+  String get updateInstalling;
+
+  /// No description provided for @updateUpToDateSnack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang dùng phiên bản mới nhất ({version}).'**
+  String updateUpToDateSnack(String version);
+
+  /// No description provided for @updateFileSize.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dung lượng: {size}'**
+  String updateFileSize(String size);
+
+  /// No description provided for @updateSha256Verified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có xác minh toàn vẹn SHA-256'**
+  String get updateSha256Verified;
+
+  /// No description provided for @updateIosHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trên iOS, vui lòng mở trang GitHub Releases hoặc TestFlight/App Store để cập nhật.'**
+  String get updateIosHint;
+
   /// No description provided for @attendanceParentTitle.
   ///
   /// In vi, this message translates to:

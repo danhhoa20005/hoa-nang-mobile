@@ -10,6 +10,9 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../app_update/presentation/bloc/app_update_bloc.dart';
+import '../../../app_update/presentation/widgets/app_update_dialog.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../settings_routes.dart';
@@ -29,6 +32,9 @@ class AccountPage extends StatelessWidget {
     final l10n = context.l10n;
     final session = context.select<AuthBloc, AuthSession?>((b) => b.state.session);
     final settings = context.watch<SettingsBloc>().state;
+    final updateBloc = _maybeUpdateBloc(context);
+    final updateState = updateBloc != null ? context.watch<AppUpdateBloc>().state : null;
+    final displayVersion = updateState?.currentVersion.label ?? appVersion;
     final role = session?.user.role ?? UserRole.parent;
     final isTeacher = role == UserRole.teacher;
 
@@ -55,6 +61,7 @@ class AccountPage extends StatelessWidget {
                 title: l10n.settingsPrivacy,
                 onTap: () => context.push(SettingsPaths.privacyFor(role)),
               ),
+              if (updateBloc != null && updateState != null) _buildUpdateEntry(context, updateBloc, updateState),
               AccountMenuEntry(
                 icon: Icons.support_agent_outlined,
                 title: l10n.settingsSupport,
@@ -72,7 +79,7 @@ class AccountPage extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           Center(
             child: Text(
-              l10n.settingsAppVersion(appVersion),
+              l10n.settingsAppVersion(displayVersion),
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -80,6 +87,44 @@ class AccountPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  static AppUpdateBloc? _maybeUpdateBloc(BuildContext context) {
+    try {
+      return context.read<AppUpdateBloc>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  AccountMenuEntry _buildUpdateEntry(BuildContext context, AppUpdateBloc bloc, AppUpdateState state) {
+    final l10n = context.l10n;
+    final subtitle = switch (state.status) {
+      AppUpdateStatus.checking => l10n.updateChecking,
+      AppUpdateStatus.available when state.release != null => l10n.updateCheckSubtitleAvailable(state.release!.tagName),
+      AppUpdateStatus.downloading => l10n.updateDownloadingProgress((state.progress * 100).round().clamp(0, 100)),
+      _ => l10n.updateCheckSubtitleUpToDate(state.currentVersion.label),
+    };
+    final trailing = state.status == AppUpdateStatus.checking
+        ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+        : state.hasUpdate && state.release != null
+        ? AppStatusChip(label: state.release!.tagName, tone: StatusTone.primary, dense: true)
+        : null;
+    return AccountMenuEntry(
+      icon: Icons.system_update_outlined,
+      title: l10n.updateCheckTitle,
+      subtitle: subtitle,
+      trailing: trailing,
+      onTap: state.status == AppUpdateStatus.checking
+          ? null
+          : () {
+              if (state.hasUpdate && state.release != null) {
+                showAppUpdateDialog(context, bloc: bloc);
+              } else {
+                bloc.add(const AppUpdateManualChecked());
+              }
+            },
     );
   }
 

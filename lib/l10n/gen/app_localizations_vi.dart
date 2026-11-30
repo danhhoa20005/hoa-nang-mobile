@@ -64,6 +64,75 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get updateCheckTitle => 'Kiểm tra cập nhật';
+
+  @override
+  String updateCheckSubtitleUpToDate(String version) {
+    return 'Bạn đang dùng phiên bản mới nhất ($version)';
+  }
+
+  @override
+  String updateCheckSubtitleAvailable(String version) {
+    return 'Có bản mới $version';
+  }
+
+  @override
+  String get updateChecking => 'Đang kiểm tra bản mới...';
+
+  @override
+  String get updateDialogTitle => 'Có phiên bản mới';
+
+  @override
+  String updateVersionCompare(String current, String latest) {
+    return 'Hiện tại: $current → Mới: $latest';
+  }
+
+  @override
+  String get updateReleaseNotesTitle => 'Điểm mới trong bản này';
+
+  @override
+  String get updateReleaseNotesEmpty => 'Cải thiện hiệu năng, bảo mật và sửa lỗi ổn định hệ thống.';
+
+  @override
+  String get updateDownloadAndInstall => 'Tải & cài đặt';
+
+  @override
+  String get updateOpenGitHub => 'Mở trang tải GitHub';
+
+  @override
+  String get updateLater => 'Để sau';
+
+  @override
+  String get updateSkipVersion => 'Bỏ qua bản này';
+
+  @override
+  String get updateCancelDownload => 'Hủy tải';
+
+  @override
+  String updateDownloadingProgress(int percent) {
+    return 'Đang tải bản cập nhật ($percent%)';
+  }
+
+  @override
+  String get updateInstalling => 'Đang mở trình cài đặt hệ thống...';
+
+  @override
+  String updateUpToDateSnack(String version) {
+    return 'Bạn đang dùng phiên bản mới nhất ($version).';
+  }
+
+  @override
+  String updateFileSize(String size) {
+    return 'Dung lượng: $size';
+  }
+
+  @override
+  String get updateSha256Verified => 'Có xác minh toàn vẹn SHA-256';
+
+  @override
+  String get updateIosHint => 'Trên iOS, vui lòng mở trang GitHub Releases hoặc TestFlight/App Store để cập nhật.';
+
+  @override
   String get attendanceParentTitle => 'Chuyên cần';
 
   @override

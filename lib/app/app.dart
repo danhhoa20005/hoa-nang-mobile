@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/app_update/presentation/bloc/app_update_bloc.dart';
+import '../features/app_update/presentation/widgets/app_update_dialog.dart';
 import '../features/auth/domain/entities/auth_entities.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/widgets/brand_mark.dart';
@@ -27,6 +29,7 @@ class _SchoolAppState extends State<SchoolApp> {
   static const Duration _revalidateThrottle = Duration(seconds: 30);
 
   final AuthBloc _authBloc = sl<AuthBloc>();
+  final AppUpdateBloc? _updateBloc = sl.isRegistered<AppUpdateBloc>() ? sl<AppUpdateBloc>() : null;
   late final StreamListenable _routerRefresh = StreamListenable(_authBloc.stream);
   late final GoRouter _router = createRouter(_authBloc, refreshListenable: _routerRefresh);
   late final AppLifecycleListener _lifecycle;
@@ -37,6 +40,7 @@ class _SchoolAppState extends State<SchoolApp> {
   void initState() {
     super.initState();
     _authBloc.add(const AuthStarted());
+    _updateBloc?.add(const AppUpdateStartupChecked());
     _lifecycle = AppLifecycleListener(onResume: _onAppResumed, onStateChange: _onLifecycleChanged);
   }
 
@@ -74,6 +78,7 @@ class _SchoolAppState extends State<SchoolApp> {
       providers: [
         BlocProvider<AuthBloc>.value(value: _authBloc),
         BlocProvider<SettingsBloc>.value(value: sl<SettingsBloc>()),
+        if (_updateBloc != null) BlocProvider<AppUpdateBloc>.value(value: _updateBloc),
       ],
       child: BlocBuilder<SettingsBloc, SettingsState>(
         builder: (context, settings) {
@@ -84,7 +89,7 @@ class _SchoolAppState extends State<SchoolApp> {
             UserRole.parent => RoleTheme.parent,
             _ => RoleTheme.neutral,
           };
-          return MaterialApp.router(
+          final app = MaterialApp.router(
             onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.build(roleTheme, Brightness.light),
@@ -108,6 +113,8 @@ class _SchoolAppState extends State<SchoolApp> {
               ],
             ),
           );
+          if (_updateBloc == null) return app;
+          return AppUpdateListener(navigatorKey: rootNavigatorKey, child: app);
         },
       ),
     );
