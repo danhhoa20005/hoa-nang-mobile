@@ -1,0 +1,114 @@
+part of 'teacher_pickup_bloc.dart';
+
+final class TeacherPickupState extends Equatable {
+  const TeacherPickupState({
+    this.classroomId,
+    this.status = LoadStatus.initial,
+    this.classRoster,
+    this.filter = PickupRosterFilter.waiting,
+    this.searchQuery = '',
+    this.failure,
+    this.lastUpdated,
+    this.actionStatus = SubmitStatus.idle,
+    this.actionFailure,
+    this.actionMessage,
+    this.pendingAbsentRequest,
+    this.absentConflictMessage,
+    this.needsVerificationReload = false,
+  });
+
+  final String? classroomId;
+  final LoadStatus status;
+  final PickupClassRoster? classRoster;
+  final PickupRosterFilter filter;
+  final String searchQuery;
+  final Failure? failure;
+  final DateTime? lastUpdated;
+  final SubmitStatus actionStatus;
+  final Failure? actionFailure;
+  final String? actionMessage;
+
+  /// Yêu cầu đang chờ giáo viên xác nhận bàn giao ngoại lệ khi server trả 409 vắng.
+  final TeacherHandoverRequest? pendingAbsentRequest;
+  final String? absentConflictMessage;
+
+  /// `true` khi lỗi mạng/timeout trên thao tác bàn giao/hoàn tác — cần tải lại để kiểm tra.
+  final bool needsVerificationReload;
+
+  List<PickupRosterItem> get roster => classRoster?.roster ?? const [];
+  PickupRosterSummary get summary => classRoster?.summary ?? const PickupRosterSummary();
+
+  int countFor(PickupRosterFilter target) => roster.where((i) => _matchesFilter(i, target)).length;
+
+  List<PickupRosterItem> get visibleRoster {
+    final q = searchQuery.trim().toLowerCase();
+    return roster
+        .where((item) {
+          if (!_matchesFilter(item, filter)) return false;
+          if (q.isEmpty) return true;
+          return item.fullName.toLowerCase().contains(q) || item.studentCode.toLowerCase().contains(q);
+        })
+        .toList(growable: false);
+  }
+
+  PickupRosterItem? findStudent(String studentId) {
+    for (final item in roster) {
+      if (item.studentId == studentId) return item;
+    }
+    return null;
+  }
+
+  static bool _matchesFilter(PickupRosterItem item, PickupRosterFilter target) => switch (target) {
+    PickupRosterFilter.waiting => !item.departed && !item.isAbsent,
+    PickupRosterFilter.departed => item.departed,
+    PickupRosterFilter.absent => !item.departed && item.isAbsent,
+  };
+
+  TeacherPickupState copyWith({
+    LoadStatus? status,
+    PickupClassRoster? Function()? classRoster,
+    PickupRosterFilter? filter,
+    String? searchQuery,
+    Failure? Function()? failure,
+    DateTime? lastUpdated,
+    SubmitStatus? actionStatus,
+    Failure? Function()? actionFailure,
+    String? Function()? actionMessage,
+    TeacherHandoverRequest? Function()? pendingAbsentRequest,
+    String? Function()? absentConflictMessage,
+    bool? needsVerificationReload,
+  }) {
+    return TeacherPickupState(
+      classroomId: classroomId,
+      status: status ?? this.status,
+      classRoster: classRoster == null ? this.classRoster : classRoster(),
+      filter: filter ?? this.filter,
+      searchQuery: searchQuery ?? this.searchQuery,
+      failure: failure == null ? this.failure : failure(),
+      lastUpdated: lastUpdated ?? this.lastUpdated,
+      actionStatus: actionStatus ?? this.actionStatus,
+      actionFailure: actionFailure == null ? this.actionFailure : actionFailure(),
+      actionMessage: actionMessage == null ? this.actionMessage : actionMessage(),
+      pendingAbsentRequest: pendingAbsentRequest == null ? this.pendingAbsentRequest : pendingAbsentRequest(),
+      absentConflictMessage: absentConflictMessage == null ? this.absentConflictMessage : absentConflictMessage(),
+      needsVerificationReload: needsVerificationReload ?? this.needsVerificationReload,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    classroomId,
+    status,
+    classRoster,
+    filter,
+    searchQuery,
+    failure,
+    lastUpdated,
+    actionStatus,
+    actionFailure,
+    actionMessage,
+    pendingAbsentRequest,
+    absentConflictMessage,
+    needsVerificationReload,
+  ];
+}

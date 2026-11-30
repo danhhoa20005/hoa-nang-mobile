@@ -1,9 +1,191 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
-/// TODO(mobile-M4): thay bằng màn hình thật (placeholder tạm của foundation).
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_skeleton.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../students/presentation/bloc/child_selector_bloc.dart';
+import '../../../students/presentation/widgets/child_switcher.dart';
+import '../../pickups_routes.dart';
+import '../bloc/parent_pickup_bloc.dart';
+import '../widgets/parent_pickup_sections.dart';
+import '../widgets/pickup_record_card.dart';
+
+/// Tab Đón trẻ (`/parent/pickup`) của phụ huynh.
+///
+/// SECURITY: TUYỆT ĐỐI không hiển thị/tạo QR hay OTP đón trẻ; không optimistic
+/// update khi hủy lịch.
 class ParentPickupPage extends StatelessWidget {
   const ParentPickupPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('ParentPickupPage')));
+  Widget build(BuildContext context) {
+    return BlocProvider(create: (_) => sl<ParentPickupBloc>(), child: const ParentPickupView());
+  }
+}
+
+/// Nội dung màn Đón trẻ (tách riêng để kiểm thử bằng MockBloc).
+class ParentPickupView extends StatefulWidget {
+  const ParentPickupView({super.key});
+
+  @override
+  State<ParentPickupView> createState() => _ParentPickupViewState();
+}
+
+class _ParentPickupViewState extends State<ParentPickupView> {
+  static const _profileRequestNewPath = '/parent/profile-requests/new';
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final selected = context.read<ChildSelectorBloc>().state.selectedId;
+      if (selected != null) context.read<ParentPickupBloc>().add(ParentPickupStudentChanged(studentId: selected));
+    });
+  }
+
+  Future<void> _refresh() async {
+    final bloc = context.read<ParentPickupBloc>();
+    bloc.add(const ParentPickupRefreshed());
+    await bloc.stream.firstWhere((s) => !s.status.isBusy);
+  }
+
+  Future<void> _openCreatePickup() async {
+    final createdDate = await context.push<String>(PickupsPaths.parentNew);
+    if (createdDate == null || !mounted) return;
+    final today = SchoolTime.todayKey();
+    context.read<ParentPickupBloc>().add(ParentPickupDateChanged(createdDate == today ? null : createdDate));
+  }
+
+  Future<void> _cancelPickup(String pickupId) async {
+    final l10n = context.l10n;
+    final reason = await showAppReasonDialog(
+      context,
+      title: l10n.pickupsCancelTitle,
+      message: l10n.pickupsCancelMessage,
+      label: l10n.pickupsCancelReasonLabel,
+      confirmLabel: l10n.pickupsCancelAction,
+    );
+    if (reason != null && mounted) {
+      context.read<ParentPickupBloc>().add(ParentPickupCancelRequested(pickupId: pickupId, reason: reason));
+    }
+  }
+
+  Future<void> _pickScheduleDate(String? current) async {
+    final now = SchoolTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final initial = SchoolTime.parseDateKey(current) ?? today;
+    final picked = await pickAppDate(
+      context,
+      initial: initial,
+      first: DateTime(today.year - 1),
+      last: today.add(const Duration(days: 90)),
+    );
+    if (picked != null && mounted) {
+      final key = SchoolTime.dateKey(picked);
+      context.read<ParentPickupBloc>().add(ParentPickupDateChanged(key == SchoolTime.todayKey() ? null : key));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ChildSelectorBloc, ChildSelectorState>(
+          listenWhen: (a, b) => a.selectedId != b.selectedId,
+          listener: (_, state) {
+            if (state.selectedId != null) {
+              context.read<ParentPickupBloc>().add(ParentPickupStudentChanged(studentId: state.selectedId!));
+            }
+          },
+        ),
+        BlocListener<ParentPickupBloc, ParentPickupState>(
+          listenWhen: (a, b) => a.cancelStatus != b.cancelStatus,
+          listener: (ctx, state) {
+            if (state.cancelStatus == SubmitStatus.success) {
+              ScaffoldMessenger.of(
+                ctx,
+              ).showSnackBar(SnackBar(content: Text(state.cancelMessage ?? ctx.l10n.pickupsCancelSuccess)));
+            } else if (state.cancelStatus == SubmitStatus.failure && state.cancelFailure != null) {
+              ScaffoldMessenger.of(ctx).showSnackBar(
+                SnackBar(
+                  content: Text(pickupFailureMessage(ctx.l10n, state.cancelFailure!)),
+                  backgroundColor: Theme.of(ctx).colorScheme.error,
+                ),
+              );
+            }
+          },
+        ),
+      ],
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.pickupsParentTitle)),
+        floatingActionButton: BlocSelector<ChildSelectorBloc, ChildSelectorState, bool>(
+          selector: (s) => s.selected != null,
+          builder: (ctx, hasChild) => hasChild
+              ? FloatingActionButton.extended(
+                  onPressed: _openCreatePickup,
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
+                  label: Text(l10n.pickupsRegisterAction),
+                )
+              : const SizedBox.shrink(),
+        ),
+        body: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+          builder: (context, childState) {
+            final child = childState.selected;
+            if (childState.status == LoadStatus.loading && child == null) {
+              return const Padding(padding: AppSpacing.page, child: AppSkeleton());
+            }
+            if (childState.status == LoadStatus.failure && child == null && childState.failure != null) {
+              return AppErrorState(
+                failure: childState.failure!,
+                onRetry: () => context.read<ChildSelectorBloc>().add(const ChildSelectorRefreshed()),
+              );
+            }
+            if (child == null) {
+              return AppEmptyState(title: l10n.pickupsNoChildSelected, icon: Icons.directions_walk_outlined);
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+                  child: ChildSwitcher(),
+                ),
+                const Divider(height: 1),
+                Expanded(
+                  child: BlocBuilder<ParentPickupBloc, ParentPickupState>(
+                    builder: (context, state) => AsyncContent(
+                      status: state.status,
+                      failure: state.failure,
+                      onRetry: () => context.read<ParentPickupBloc>().add(const ParentPickupRefreshed()),
+                      onRefresh: _refresh,
+                      lastUpdated: state.lastUpdated,
+                      builder: (ctx) => ParentPickupSections(
+                        state: state,
+                        onRequestChangePickers: () => ctx.push(_profileRequestNewPath),
+                        onDateChanged: (date) => ctx.read<ParentPickupBloc>().add(ParentPickupDateChanged(date)),
+                        onPickDate: () => _pickScheduleDate(state.selectedDate),
+                        onCancelPickup: _cancelPickup,
+                        onRetry: () => ctx.read<ParentPickupBloc>().add(const ParentPickupRefreshed()),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
