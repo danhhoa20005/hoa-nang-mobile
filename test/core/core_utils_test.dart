@@ -1,11 +1,19 @@
+import 'package:bloc/bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:school_mobile/app/config/app_config.dart';
+import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/app_exception.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/formatting/formatters.dart';
 import 'package:school_mobile/core/network/api_response.dart';
 import 'package:school_mobile/core/result/guard.dart';
+
+class _TestBloc extends Bloc<int, LoadStatus> {
+  _TestBloc() : super(LoadStatus.refreshing) {
+    on<int>((_, emit) => emit(LoadStatus.success));
+  }
+}
 
 void main() {
   setUpAll(() => initializeDateFormatting('vi'));
@@ -27,6 +35,15 @@ void main() {
       expect(() => AppConfig.parse(env: 'dev', baseUrl: ''), throwsA(isA<AppConfigException>()));
       expect(() => AppConfig.parse(env: 'staging', baseUrl: 'http://x.vn'), throwsA(isA<AppConfigException>()));
     });
+
+    test('P1-12: isReleaseMode luôn ép production và từ chối HTTP kể cả env=dev', () {
+      expect(
+        () => AppConfig.parse(env: 'dev', baseUrl: 'http://192.168.1.150:5001/api/v1', isReleaseMode: true),
+        throwsA(isA<AppConfigException>()),
+      );
+      final prod = AppConfig.parse(env: '', baseUrl: 'https://school.vn/api/v1', isReleaseMode: true);
+      expect(prod.environment, AppEnvironment.production);
+    });
   });
 
   group('SchoolTime', () {
@@ -43,9 +60,17 @@ void main() {
   });
 
   group('Formatters', () {
-    test('tiền VND số nguyên', () {
+    test('tiền VND số nguyên hỗ trợ vi và vi_VN', () {
       expect(Formatters.money(4300000), contains('4.300.000'));
+      expect(Formatters.money(4300000, 'vi_VN'), contains('4.300.000'));
       expect(Formatters.money(null), '—');
+    });
+
+    test('dateKeyDisplay, period và weekdayDate xử lý múi giờ trường', () {
+      expect(Formatters.dateKeyDisplay('2026-11-30'), '30/11/2026');
+      expect(Formatters.period('2026-04'), '04/2026');
+      // 2026-11-29T18:30Z = 01:30 ngày 30/11 giờ VN.
+      expect(Formatters.weekdayDate(DateTime.utc(2026, 11, 29, 18, 30)), contains('30/11'));
     });
 
     test('giờ hiển thị theo giờ trường', () {
@@ -108,6 +133,23 @@ void main() {
     test('TypeError khi map DTO → MalformedResponseFailure (không nuốt lỗi)', () async {
       final r = await guardResult<int>(() async => (null as dynamic) as int);
       expect(r.failureOrNull, isA<MalformedResponseFailure>());
+    });
+  });
+
+  group('awaitBlocIdle (P1-09)', () {
+    test('không ném StateError khi BLoC đóng giữa chừng đang refreshing', () async {
+      final bloc = _TestBloc();
+      final wait = awaitBlocIdle(bloc, (s) => s.isBusy);
+      await bloc.close();
+      expect(await wait, LoadStatus.refreshing);
+    });
+
+    test('hoàn tất khi BLoC phát trạng thái không còn bận', () async {
+      final bloc = _TestBloc();
+      final wait = awaitBlocIdle(bloc, (s) => s.isBusy);
+      bloc.add(1);
+      expect(await wait, LoadStatus.success);
+      await bloc.close();
     });
   });
 }

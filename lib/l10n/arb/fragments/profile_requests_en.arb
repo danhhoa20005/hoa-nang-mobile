@@ -40,5 +40,7 @@
   "profileReqFieldAllergies": "Allergies",
   "profileReqFieldDisease": "Medical condition",
   "profileReqFieldEmergencyContact": "Emergency contact",
-  "profileReqFieldAuthorizedPickers": "Authorized pickers"
+  "profileReqFieldAuthorizedPickers": "Authorized pickers",
+  "profileReqPickerVehicleType": "Vehicle type",
+  "profileReqPickerVehiclePlate": "License plate"
 }

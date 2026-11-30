@@ -40,5 +40,8 @@
   "healthPickersSection": "Người được phép đón",
   "healthPickersEmpty": "Chưa có danh sách người được phép đón.",
   "healthNoChildSelected": "Chưa chọn học sinh để xem thông tin.",
-  "healthRecordDisclaimer": "Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế."
+  "healthRecordDisclaimer": "Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.",
+  "healthVaccinationDose": "Mũi {dose}",
+  "@healthVaccinationDose": {"placeholders": {"dose": {"type": "int"}}},
+  "healthGenderOther": "Khác"
 }

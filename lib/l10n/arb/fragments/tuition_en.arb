@@ -40,5 +40,6 @@
   "tuitionMethodCash": "Cash",
   "tuitionMethodBankTransfer": "Bank transfer",
   "tuitionMethodEwallet": "E-wallet",
-  "tuitionMethodOther": "Other"
+  "tuitionMethodOther": "Other",
+  "tuitionStatusOverdue": "Overdue"
 }

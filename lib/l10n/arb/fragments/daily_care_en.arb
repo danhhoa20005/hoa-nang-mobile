@@ -67,5 +67,7 @@
   "dailyCareClearFilter": "Show all days",
   "dailyCareOpenToEdit": "Open this date to edit",
   "dailyCareHistoryEmpty": "No care reports have been sent for this class yet.",
-  "dailyCareNoChildSelected": "No child selected to view the care book."
+  "dailyCareNoChildSelected": "No child selected to view the care book.",
+  "dailyCareDiscardTitle": "Discard care report draft?",
+  "dailyCareDiscardBody": "Your unsaved edits for this date will revert to the last sent version."
 }

@@ -40,5 +40,6 @@
   "tuitionMethodCash": "Tiền mặt",
   "tuitionMethodBankTransfer": "Chuyển khoản",
   "tuitionMethodEwallet": "Ví điện tử",
-  "tuitionMethodOther": "Khác"
+  "tuitionMethodOther": "Khác",
+  "tuitionStatusOverdue": "Quá hạn"
 }

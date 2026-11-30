@@ -21,8 +21,9 @@ class AppOfflineBanner extends StatelessWidget {
       initialData: true,
       builder: (context, snapshot) {
         final online = snapshot.data ?? true;
+        final reducedMotion = MediaQuery.disableAnimationsOf(context);
         return AnimatedSize(
-          duration: AppDurations.medium,
+          duration: reducedMotion ? Duration.zero : AppDurations.medium,
           child: online
               ? const SizedBox(width: double.infinity)
               : Semantics(
@@ -30,18 +31,23 @@ class AppOfflineBanner extends StatelessWidget {
                   child: Container(
                     width: double.infinity,
                     color: context.semantic.warningContainer,
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                    child: Row(
-                      children: [
-                        Icon(Icons.wifi_off_rounded, size: AppSizes.iconSm, color: context.semantic.warning),
-                        const SizedBox(width: AppSpacing.xs),
-                        Expanded(
-                          child: Text(
-                            context.l10n.commonOffline,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.semantic.warning),
-                          ),
+                    child: SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                        child: Row(
+                          children: [
+                            Icon(Icons.wifi_off_rounded, size: AppSizes.iconSm, color: context.semantic.warning),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(
+                              child: Text(
+                                context.l10n.commonOffline,
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.semantic.warning),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),

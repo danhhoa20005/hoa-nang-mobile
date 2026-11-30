@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 
 import '../../core/network/api_client.dart';
+import '../auth/presentation/bloc/auth_bloc.dart';
 import 'data/repositories/parent_home_repository_impl.dart';
 import 'domain/repositories/parent_home_repository.dart';
 import 'domain/usecases/parent_home_usecases.dart';
@@ -24,6 +25,7 @@ void registerParentHomeModule(GetIt sl) {
         getTodayMenu: sl(),
         getTuitionDue: sl(),
         getRecentAnnouncements: sl(),
+        isModuleEnabled: (module) => sl<AuthBloc>().state.session?.tenant.isModuleEnabled(module) ?? true,
       ),
     );
 }

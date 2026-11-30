@@ -79,5 +79,10 @@
   "pickupsErrorInvalidTime": "Expected time must be in HH:mm format.",
   "pickupsErrorNoteTooLong": "Note allows up to 500 characters.",
   "pickupsErrorIdentityRequired": "Please confirm you have verified the picker's identity.",
-  "pickupsErrorUndoReasonRequired": "Please enter a reason to undo handover."
+  "pickupsErrorUndoReasonRequired": "Please enter a reason to undo handover.",
+  "pickupsPickerPhotoLabel": "Registered picker photo",
+  "pickupsPickerNoPhoto": "No registered photo — verify ID card.",
+  "pickupsPickerPhotoFailed": "Could not load photo — please verify ID card.",
+  "pickupsConflictReloaded": "Handover status changed on another device. Roster refreshed.",
+  "pickupsUpcomingSection": "Upcoming pickups (today & tomorrow)"
 }

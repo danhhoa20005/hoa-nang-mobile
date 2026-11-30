@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/domain/entities/student.dart';
@@ -132,14 +134,21 @@ class ParentHomeQuickAccess extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final items = [
-      (Icons.event_busy_outlined, l10n.parentHomeQuickLeave, '/parent/leave-requests/new'),
-      (Icons.fact_check_outlined, l10n.parentHomeQuickAttendance, '/parent/attendance'),
-      (Icons.restaurant_menu_rounded, l10n.parentHomeQuickMenu, '/parent/menu'),
-      (Icons.receipt_long_outlined, l10n.parentHomeQuickTuition, '/parent/tuition'),
-      (Icons.favorite_border_rounded, l10n.parentHomeQuickHealth, '/parent/health'),
-      (Icons.forum_outlined, l10n.parentHomeQuickFeedback, '/parent/feedback'),
+    // NOTE: Đơn xin nghỉ mở danh sách `/parent/leave-requests` (có nút tạo mới)
+    // để phụ huynh luôn theo dõi được trạng thái duyệt của mọi đơn.
+    final allItems = [
+      (Icons.event_busy_outlined, l10n.parentHomeQuickLeave, '/parent/leave-requests', TenantModules.attendance),
+      (Icons.fact_check_outlined, l10n.parentHomeQuickAttendance, '/parent/attendance', TenantModules.attendance),
+      (Icons.restaurant_menu_rounded, l10n.parentHomeQuickMenu, '/parent/menu', TenantModules.nutrition),
+      (Icons.receipt_long_outlined, l10n.parentHomeQuickTuition, '/parent/tuition', TenantModules.finance),
+      (Icons.favorite_border_rounded, l10n.parentHomeQuickHealth, '/parent/health', TenantModules.students),
+      (Icons.forum_outlined, l10n.parentHomeQuickFeedback, '/parent/feedback', TenantModules.feedback),
     ];
+    final items = [
+      for (final item in allItems)
+        if (isTenantModuleEnabled(context, item.$4)) item,
+    ];
+    if (items.isEmpty) return const SizedBox.shrink();
     final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     return Column(

@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -86,87 +88,108 @@ class AccountPage extends StatelessWidget {
   List<AccountMenuEntry> _parentEntries(BuildContext context) {
     final l10n = context.l10n;
     return [
-      AccountMenuEntry(
-        icon: Icons.child_care_outlined,
-        title: l10n.settingsChildProfile,
-        onTap: () => context.push('/parent/profile'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.health_and_safety_outlined,
-        title: l10n.settingsChildHealth,
-        onTap: () => context.push('/parent/health'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.edit_note_outlined,
-        title: l10n.settingsProfileRequests,
-        onTap: () => context.push('/parent/profile-requests'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.rate_review_outlined,
-        title: l10n.settingsFeedback,
-        onTap: () => context.push('/parent/feedback'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.receipt_long_outlined,
-        title: l10n.settingsTuition,
-        onTap: () => context.push('/parent/tuition'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.notifications_none_rounded,
-        title: l10n.settingsNotifications,
-        onTap: () => context.push(NotificationsPaths.parent),
-      ),
-      AccountMenuEntry(
-        icon: Icons.campaign_outlined,
-        title: l10n.settingsClassAnnouncements,
-        onTap: () => context.push(AnnouncementsPaths.parentList),
-      ),
+      if (isTenantModuleEnabled(context, TenantModules.students))
+        AccountMenuEntry(
+          icon: Icons.child_care_outlined,
+          title: l10n.settingsChildProfile,
+          onTap: () => context.push('/parent/profile'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.students))
+        AccountMenuEntry(
+          icon: Icons.health_and_safety_outlined,
+          title: l10n.settingsChildHealth,
+          onTap: () => context.push('/parent/health'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.attendance))
+        AccountMenuEntry(
+          icon: Icons.event_busy_outlined,
+          title: l10n.leaveRequestsTitle,
+          onTap: () => context.push('/parent/leave-requests'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.feedback))
+        AccountMenuEntry(
+          icon: Icons.edit_note_outlined,
+          title: l10n.settingsProfileRequests,
+          onTap: () => context.push('/parent/profile-requests'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.feedback))
+        AccountMenuEntry(
+          icon: Icons.rate_review_outlined,
+          title: l10n.settingsFeedback,
+          onTap: () => context.push('/parent/feedback'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.finance))
+        AccountMenuEntry(
+          icon: Icons.receipt_long_outlined,
+          title: l10n.settingsTuition,
+          onTap: () => context.push('/parent/tuition'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.notifications))
+        AccountMenuEntry(
+          icon: Icons.notifications_none_rounded,
+          title: l10n.settingsNotifications,
+          onTap: () => context.push(NotificationsPaths.parent),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.chat))
+        AccountMenuEntry(
+          icon: Icons.campaign_outlined,
+          title: l10n.settingsClassAnnouncements,
+          onTap: () => context.push(AnnouncementsPaths.parentList),
+        ),
     ];
   }
 
   List<AccountMenuEntry> _teacherEntries(BuildContext context) {
     final l10n = context.l10n;
     return [
-      AccountMenuEntry(
-        icon: Icons.fingerprint_rounded,
-        title: l10n.settingsTimekeeping,
-        onTap: () => context.push('/teacher/timekeeping'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.calendar_month_outlined,
-        title: l10n.settingsSchedule,
-        onTap: () => context.push('/teacher/schedule'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.fact_check_outlined,
-        title: l10n.settingsTimesheets,
-        onTap: () => context.push('/teacher/timesheets'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.payments_outlined,
-        title: l10n.settingsPayroll,
-        onTap: () => context.push('/teacher/payroll'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.event_busy_outlined,
-        title: l10n.settingsStaffLeave,
-        onTap: () => context.push('/teacher/staff-leave'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.announcement_outlined,
-        title: l10n.settingsInternalNotices,
-        onTap: () => context.push('/teacher/internal-notices'),
-      ),
-      AccountMenuEntry(
-        icon: Icons.notifications_none_rounded,
-        title: l10n.settingsNotifications,
-        onTap: () => context.push(NotificationsPaths.teacher),
-      ),
-      AccountMenuEntry(
-        icon: Icons.campaign_outlined,
-        title: l10n.settingsClassAnnouncements,
-        onTap: () => context.push(AnnouncementsPaths.teacherList),
-      ),
+      if (isTenantModuleEnabled(context, TenantModules.timekeeping))
+        AccountMenuEntry(
+          icon: Icons.fingerprint_rounded,
+          title: l10n.settingsTimekeeping,
+          onTap: () => context.push('/teacher/timekeeping'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.hr))
+        AccountMenuEntry(
+          icon: Icons.calendar_month_outlined,
+          title: l10n.settingsSchedule,
+          onTap: () => context.push('/teacher/schedule'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.hr))
+        AccountMenuEntry(
+          icon: Icons.fact_check_outlined,
+          title: l10n.settingsTimesheets,
+          onTap: () => context.push('/teacher/timesheets'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.hr))
+        AccountMenuEntry(
+          icon: Icons.payments_outlined,
+          title: l10n.settingsPayroll,
+          onTap: () => context.push('/teacher/payroll'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.hr))
+        AccountMenuEntry(
+          icon: Icons.event_busy_outlined,
+          title: l10n.settingsStaffLeave,
+          onTap: () => context.push('/teacher/staff-leave'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.hr))
+        AccountMenuEntry(
+          icon: Icons.announcement_outlined,
+          title: l10n.settingsInternalNotices,
+          onTap: () => context.push('/teacher/internal-notices'),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.notifications))
+        AccountMenuEntry(
+          icon: Icons.notifications_none_rounded,
+          title: l10n.settingsNotifications,
+          onTap: () => context.push(NotificationsPaths.teacher),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.chat))
+        AccountMenuEntry(
+          icon: Icons.campaign_outlined,
+          title: l10n.settingsClassAnnouncements,
+          onTap: () => context.push(AnnouncementsPaths.teacherList),
+        ),
     ];
   }
 

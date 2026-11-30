@@ -41,6 +41,8 @@ abstract final class ApiEndpoints {
   static const menus = '/nutrition/menus';
   static String menu(String id) => '/nutrition/menus/$id';
   static String dietaryAlerts(String classroomId) => '/nutrition/classrooms/$classroomId/dietary-alerts';
+  static const mealServingsOperations = '/nutrition/servings/operations';
+  static String mealServingReceived(String classroomId) => '/nutrition/servings/operations/$classroomId/received';
 
   // Finance (parent read-only)
   static String tuitionByStudent(String studentId) => '/finance/tuition/student/$studentId';

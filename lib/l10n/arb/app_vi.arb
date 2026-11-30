@@ -307,6 +307,10 @@
   "statusPartial": "Thanh toán một phần",
   "statusUnpaid": "Chưa thanh toán",
   "statusUnknown": "Không xác định",
+  "authSwitchAccount": "Đăng nhập tài khoản khác",
+  "privacyShieldHint": "Nội dung được ẩn để bảo vệ thông tin học sinh",
+  "commonNotFoundRoute": "Không tìm thấy màn hình yêu cầu",
+  "commonBackHome": "Về trang chủ",
   "dailyCareParentTitle": "Sổ bé",
   "dailyCareTeacherTitle": "Sổ chăm sóc lớp",
   "dailyCareFilterAll": "Tất cả",
@@ -421,6 +425,8 @@
   "dailyCareOpenToEdit": "Mở ngày này để sửa",
   "dailyCareHistoryEmpty": "Lớp chưa có sổ chăm sóc nào được gửi.",
   "dailyCareNoChildSelected": "Chưa có thông tin bé để hiển thị sổ chăm sóc.",
+  "dailyCareDiscardTitle": "Hoàn tác bản nháp sổ chăm sóc?",
+  "dailyCareDiscardBody": "Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó.",
   "feedbackTitle": "Góp ý nhà trường",
   "feedbackNewTitle": "Gửi góp ý",
   "feedbackNewAction": "Gửi góp ý mới",
@@ -534,6 +540,15 @@
   "healthPickersEmpty": "Chưa có danh sách người được phép đón.",
   "healthNoChildSelected": "Chưa chọn học sinh để xem thông tin.",
   "healthRecordDisclaimer": "Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.",
+  "healthVaccinationDose": "Mũi {dose}",
+  "@healthVaccinationDose": {
+    "placeholders": {
+      "dose": {
+        "type": "int"
+      }
+    }
+  },
+  "healthGenderOther": "Khác",
   "leaveRequestsTitle": "Đơn xin nghỉ",
   "leaveRequestsTeacherTitle": "Đơn xin nghỉ của lớp",
   "leaveRequestsNewTitle": "Gửi đơn xin nghỉ",
@@ -588,6 +603,7 @@
   },
   "leaveRequestsFilterAll": "Tất cả",
   "leaveRequestsTeacherReadOnlyHint": "Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện.",
+  "leaveRequestsMaxDaysError": "Đơn xin nghỉ tối đa 60 ngày học.",
   "notificationsTitle": "Thông báo",
   "notificationsFilterAll": "Tất cả",
   "notificationsFilterUnread": "Chưa đọc",
@@ -665,6 +681,56 @@
   "nutritionStatusDraft": "Bản nháp",
   "nutritionStatusPendingApproval": "Chờ duyệt",
   "nutritionStatusArchived": "Đã lưu trữ",
+  "nutritionServingTitle": "Nhận suất ăn của lớp",
+  "nutritionServingPlanned": "Dự kiến: {count} suất",
+  "@nutritionServingPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingCooked": "Bếp đã nấu: {count} suất",
+  "@nutritionServingCooked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingDelivered": "Bếp đã giao: {count} suất",
+  "@nutritionServingDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingReceived": "Lớp đã nhận: {count} suất",
+  "@nutritionServingReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingWaitingKitchen": "Bếp chưa giao suất ăn cho lớp hôm nay.",
+  "nutritionServingReadyConfirm": "Bếp đã giao suất — chờ giáo viên xác nhận.",
+  "nutritionServingConfirmedBadge": "Đã xác nhận nhận suất",
+  "nutritionServingConfirmAction": "Xác nhận nhận suất",
+  "nutritionServingCountLabel": "Số suất thực nhận",
+  "nutritionServingCountInvalid": "Nhập số nguyên từ 0 đến {max} suất bếp đã giao",
+  "@nutritionServingCountInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingNoteLabel": "Ghi chú (bắt buộc nếu lệch số suất)",
+  "nutritionServingNoteRequired": "Vui lòng nhập lý do khi số suất nhận khác số bếp giao",
+  "nutritionServingConfirmSuccess": "Đã xác nhận nhận suất ăn cho lớp.",
+  "nutritionServingTodayOnly": "Chỉ xác nhận nhận suất cho ngày hôm nay.",
   "parentHomeNotificationsTooltip": "Thông báo",
   "parentHomeUnreadCount": "{count} thông báo chưa đọc",
   "@parentHomeUnreadCount": {
@@ -845,6 +911,11 @@
   "pickupsErrorNoteTooLong": "Ghi chú tối đa 500 ký tự.",
   "pickupsErrorIdentityRequired": "Vui lòng tích xác nhận đã đối chiếu danh tính người đón.",
   "pickupsErrorUndoReasonRequired": "Vui lòng nhập lý do hoàn tác bàn giao.",
+  "pickupsPickerPhotoLabel": "Ảnh người đón đã đăng ký",
+  "pickupsPickerNoPhoto": "Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.",
+  "pickupsPickerPhotoFailed": "Không tải được ảnh — vui lòng đối chiếu giấy tờ tùy thân.",
+  "pickupsConflictReloaded": "Trạng thái bàn giao đã thay đổi trên thiết bị khác. Danh sách vừa được tải lại.",
+  "pickupsUpcomingSection": "Lịch đón sắp tới (hôm nay & ngày mai)",
   "profileReqTitle": "Yêu cầu cập nhật hồ sơ",
   "profileReqCreateTitle": "Gửi yêu cầu cập nhật",
   "profileReqNewButton": "Tạo yêu cầu",
@@ -887,6 +958,8 @@
   "profileReqFieldDisease": "Bệnh nền",
   "profileReqFieldEmergencyContact": "Liên hệ khẩn cấp",
   "profileReqFieldAuthorizedPickers": "Người được phép đón",
+  "profileReqPickerVehicleType": "Loại phương tiện",
+  "profileReqPickerVehiclePlate": "Biển số xe",
   "settingsRoleParent": "Phụ huynh",
   "settingsRoleTeacher": "Giáo viên",
   "settingsUsernameLabel": "Tên đăng nhập",
@@ -1302,5 +1375,6 @@
   "tuitionMethodCash": "Tiền mặt",
   "tuitionMethodBankTransfer": "Chuyển khoản",
   "tuitionMethodEwallet": "Ví điện tử",
-  "tuitionMethodOther": "Khác"
+  "tuitionMethodOther": "Khác",
+  "tuitionStatusOverdue": "Quá hạn"
 }

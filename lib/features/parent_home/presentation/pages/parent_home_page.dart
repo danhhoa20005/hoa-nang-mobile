@@ -4,8 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../students/domain/entities/student.dart';
@@ -40,9 +43,10 @@ class ParentHomePage extends StatelessWidget {
 class _ParentHomeView extends StatelessWidget {
   const _ParentHomeView();
 
-  Future<void> _refresh(BuildContext context) {
+  Future<void> _refresh(BuildContext context) async {
+    context.read<ChildSelectorBloc>().add(const ChildSelectorRefreshed());
     final bloc = context.read<ParentHomeBloc>()..add(const ParentHomeRefreshed());
-    return bloc.stream.firstWhere((s) => !s.isRefreshing);
+    await awaitBlocIdle(bloc, (s) => s.isRefreshing);
   }
 
   Future<void> _openNotifications(BuildContext context) async {
@@ -113,36 +117,46 @@ class _DashboardBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 LastUpdatedLabel(time: state.lastUpdated),
               ],
-              const SizedBox(height: AppSpacing.sm),
-              AttendanceHomeSection(
-                section: state.attendance,
-                onTap: () => context.push('/parent/attendance'),
-                onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.attendance)),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              CareHomeSection(
-                section: state.care,
-                onTap: () => context.go(AppPaths.parentCare),
-                onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.care)),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              MenuHomeSection(
-                section: state.menu,
-                onTap: () => context.push('/parent/menu'),
-                onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.menu)),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TuitionHomeSection(
-                section: state.tuition,
-                onTap: () => context.push('/parent/tuition'),
-                onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.tuition)),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AnnouncementsHomeSection(
-                section: state.announcements,
-                onTap: () => context.push('/parent/announcements'),
-                onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.announcements)),
-              ),
+              if (isTenantModuleEnabled(context, TenantModules.attendance)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                AttendanceHomeSection(
+                  section: state.attendance,
+                  onTap: () => context.push('/parent/attendance'),
+                  onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.attendance)),
+                ),
+              ],
+              if (isTenantModuleEnabled(context, TenantModules.chat)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                CareHomeSection(
+                  section: state.care,
+                  onTap: () => context.go(AppPaths.parentCare),
+                  onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.care)),
+                ),
+              ],
+              if (isTenantModuleEnabled(context, TenantModules.nutrition)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                MenuHomeSection(
+                  section: state.menu,
+                  onTap: () => context.push('/parent/menu'),
+                  onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.menu)),
+                ),
+              ],
+              if (isTenantModuleEnabled(context, TenantModules.finance)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                TuitionHomeSection(
+                  section: state.tuition,
+                  onTap: () => context.push('/parent/tuition'),
+                  onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.tuition)),
+                ),
+              ],
+              if (isTenantModuleEnabled(context, TenantModules.chat)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                AnnouncementsHomeSection(
+                  section: state.announcements,
+                  onTap: () => context.push('/parent/announcements'),
+                  onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.announcements)),
+                ),
+              ],
               ParentHomeQuickAccess(onNavigate: (path) => context.push(path)),
             ],
           ),

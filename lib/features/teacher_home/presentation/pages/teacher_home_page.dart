@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -103,8 +105,13 @@ class _DashboardBody extends StatelessWidget {
     final bloc = context.read<TeacherHomeBloc>();
     return RefreshIndicator(
       onRefresh: () async {
+        try {
+          context.read<ClassSelectorBloc>().add(const ClassSelectorRefreshed());
+        } on ProviderNotFoundException {
+          // NOTE: widget dựng độc lập trong test.
+        }
         bloc.add(const TeacherHomeRefreshed());
-        await bloc.stream.firstWhere((s) => !s.isBusy);
+        await awaitBlocIdle(bloc, (s) => s.isBusy);
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -113,47 +120,57 @@ class _DashboardBody extends StatelessWidget {
           TeacherHomeHeader(unreadCount: state.unreadCount, lastUpdated: state.lastUpdated),
           AppSectionHeader(title: l10n.teacherHomeQuickActionsTitle),
           const TeacherQuickActionsSection(),
-          AppSectionHeader(
-            title: l10n.teacherHomeClassOverviewTitle,
-            actionLabel: l10n.teacherHomeOpenAttendance,
-            onAction: () => context.push(TeacherHomePaths.attendance),
-          ),
-          ClassOverviewSection(
-            slice: state.classOverview,
-            onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.classOverview)),
-          ),
-          AppSectionHeader(
-            title: l10n.teacherHomePickupTitle,
-            actionLabel: l10n.commonSeeAll,
-            onAction: () => context.push(TeacherHomePaths.pickups),
-          ),
-          PickupOverviewSection(
-            slice: state.pickup,
-            onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup)),
-          ),
-          AppSectionHeader(
-            title: l10n.teacherHomePendingLeavesTitle,
-            actionLabel: l10n.commonSeeAll,
-            onAction: () => context.push(TeacherHomePaths.leaveRequests),
-          ),
-          PendingLeavesSection(
-            slice: state.pendingLeaves,
-            onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pendingLeaves)),
-          ),
-          AppSectionHeader(
-            title: l10n.teacherHomeDietaryAlertsTitle,
-            actionLabel: l10n.teacherHomeOpenMenu,
-            onAction: () => context.push(TeacherHomePaths.menu),
-          ),
-          DietaryAlertsSection(
-            slice: state.dietaryAlerts,
-            onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts)),
-          ),
-          AppSectionHeader(title: l10n.teacherHomeTasksTitle),
-          OperationalAlertsSection(
-            slice: state.operationalAlerts,
-            onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.operationalAlerts)),
-          ),
+          if (isTenantModuleEnabled(context, TenantModules.reports)) ...[
+            AppSectionHeader(
+              title: l10n.teacherHomeClassOverviewTitle,
+              actionLabel: l10n.teacherHomeOpenAttendance,
+              onAction: () => context.push(TeacherHomePaths.attendance),
+            ),
+            ClassOverviewSection(
+              slice: state.classOverview,
+              onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.classOverview)),
+            ),
+          ],
+          if (isTenantModuleEnabled(context, TenantModules.pickups)) ...[
+            AppSectionHeader(
+              title: l10n.teacherHomePickupTitle,
+              actionLabel: l10n.commonSeeAll,
+              onAction: () => context.push(TeacherHomePaths.pickups),
+            ),
+            PickupOverviewSection(
+              slice: state.pickup,
+              onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup)),
+            ),
+          ],
+          if (isTenantModuleEnabled(context, TenantModules.attendance)) ...[
+            AppSectionHeader(
+              title: l10n.teacherHomePendingLeavesTitle,
+              actionLabel: l10n.commonSeeAll,
+              onAction: () => context.push(TeacherHomePaths.leaveRequests),
+            ),
+            PendingLeavesSection(
+              slice: state.pendingLeaves,
+              onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pendingLeaves)),
+            ),
+          ],
+          if (isTenantModuleEnabled(context, TenantModules.nutrition)) ...[
+            AppSectionHeader(
+              title: l10n.teacherHomeDietaryAlertsTitle,
+              actionLabel: l10n.teacherHomeOpenMenu,
+              onAction: () => context.push(TeacherHomePaths.menu),
+            ),
+            DietaryAlertsSection(
+              slice: state.dietaryAlerts,
+              onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts)),
+            ),
+          ],
+          if (isTenantModuleEnabled(context, TenantModules.reports)) ...[
+            AppSectionHeader(title: l10n.teacherHomeTasksTitle),
+            OperationalAlertsSection(
+              slice: state.operationalAlerts,
+              onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.operationalAlerts)),
+            ),
+          ],
         ],
       ),
     );

@@ -25,5 +25,6 @@
   "leaveRequestsReviewer": "Người duyệt: {name}",
   "@leaveRequestsReviewer": {"placeholders": {"name": {"type": "String"}}},
   "leaveRequestsFilterAll": "Tất cả",
-  "leaveRequestsTeacherReadOnlyHint": "Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện."
+  "leaveRequestsTeacherReadOnlyHint": "Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện.",
+  "leaveRequestsMaxDaysError": "Đơn xin nghỉ tối đa 60 ngày học."
 }

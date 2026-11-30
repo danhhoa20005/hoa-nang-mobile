@@ -111,5 +111,10 @@
   "statusPaid": "Paid",
   "statusPartial": "Partially paid",
   "statusUnpaid": "Unpaid",
-  "statusUnknown": "Unknown"
+  "statusUnknown": "Unknown",
+
+  "authSwitchAccount": "Sign in with another account",
+  "privacyShieldHint": "Content hidden to protect student privacy",
+  "commonNotFoundRoute": "Requested screen not found",
+  "commonBackHome": "Back to home"
 }

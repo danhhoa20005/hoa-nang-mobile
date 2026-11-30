@@ -67,5 +67,7 @@
   "dailyCareClearFilter": "Xem tất cả ngày",
   "dailyCareOpenToEdit": "Mở ngày này để sửa",
   "dailyCareHistoryEmpty": "Lớp chưa có sổ chăm sóc nào được gửi.",
-  "dailyCareNoChildSelected": "Chưa có thông tin bé để hiển thị sổ chăm sóc."
+  "dailyCareNoChildSelected": "Chưa có thông tin bé để hiển thị sổ chăm sóc.",
+  "dailyCareDiscardTitle": "Hoàn tác bản nháp sổ chăm sóc?",
+  "dailyCareDiscardBody": "Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó."
 }

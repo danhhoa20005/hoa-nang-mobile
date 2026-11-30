@@ -91,9 +91,35 @@ void main() {
     final expired = await repo.restoreSession();
     expect(expired.failureOrNull, isA<UnauthorizedFailure>());
     expect(await tokens.readToken(), isNull);
+
+    await tokens.writeToken('jwt-tenant-revoked');
+    when(() => client.get('/auth/me')).thenThrow(const AppException(ForbiddenFailure(code: 'TENANT_SUSPENDED')));
+    final suspended = await repo.restoreSession();
+    expect(suspended.failureOrNull?.isSessionInvalidated, isTrue);
+    expect(await tokens.readToken(), isNull);
   });
 
-  test('logout luôn xóa token, hủy request và xóa cache kể cả khi mất mạng', () async {
+  test('P2-10: đăng nhập superadmin (tenant null) vào UserRole.unsupported không crash', () async {
+    when(() => client.post('/auth/login', body: any(named: 'body'), skipAuth: true)).thenAnswer(
+      (_) async => {
+        'success': true,
+        'token': 'jwt-super',
+        'tenant': null,
+        'user': {'_id': 'sa1', 'username': 'superadmin', 'role': 'superadmin', 'fullName': 'Super Admin'},
+      },
+    );
+    final res = await repo.login(const LoginCredentials(username: 'superadmin', password: 'secret'));
+    expect(res.isSuccess, isTrue);
+    expect(res.valueOrNull?.user.role, UserRole.unsupported);
+  });
+
+  test('P2-11: changePassword từ chối phản hồi HTML 200 (không phải JSON map)', () async {
+    when(() => client.post('/auth/me/password', body: any(named: 'body'))).thenAnswer((_) async => '<html>502</html>');
+    final res = await repo.changePassword(currentPassword: 'old', newPassword: 'newpassword1');
+    expect(res.failureOrNull, isA<MalformedResponseFailure>());
+  });
+
+  test('logout hủy request đang chạy TRƯỚC khi gọi /auth/logout và luôn xóa phiên cục bộ', () async {
     var cleared = false;
     events.registerCacheClearer(() => cleared = true);
     await tokens.writeToken('jwt-active');
@@ -102,6 +128,6 @@ void main() {
     await repo.logout();
     expect(await tokens.readToken(), isNull);
     expect(cleared, isTrue);
-    verify(() => client.cancelAll()).called(1);
+    verifyInOrder([() => client.cancelAll(), () => client.post('/auth/logout'), () => client.cancelAll()]);
   });
 }

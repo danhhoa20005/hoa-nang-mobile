@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,7 +27,7 @@ Future<void> configureDependencies(AppConfig config, {TokenStorage? tokenStorage
     ..registerSingleton<AppConfig>(config)
     ..registerSingleton<PreferencesStorage>(SharedPreferencesStorage(prefs))
     ..registerSingleton<TokenStorage>(tokenStorage ?? SecureTokenStorage())
-    ..registerSingleton<SessionEvents>(SessionEvents())
+    ..registerSingleton<SessionEvents>(SessionEvents(), dispose: (e) => e.dispose())
     ..registerSingleton<NetworkInfo>(networkInfo ?? ConnectivityNetworkInfo());
 
   final dio = Dio(
@@ -44,12 +45,13 @@ Future<void> configureDependencies(AppConfig config, {TokenStorage? tokenStorage
   dio.interceptors.addAll([
     AuthInterceptor(tokenStorage: sl<TokenStorage>(), apiUri: config.apiUri),
     RetryPolicyInterceptor(dio: dio),
-    if (!config.isProduction) RedactedLogInterceptor(),
+    // SECURITY: tắt hoàn toàn HTTP logger trong release build và production.
+    if (!kReleaseMode && !config.isProduction) RedactedLogInterceptor(),
   ]);
   final client = ApiClient(dio)..onUnauthorized = sl<SessionEvents>().notifyExpired;
   sl
-    ..registerSingleton<Dio>(dio)
-    ..registerSingleton<ApiClient>(client);
+    ..registerSingleton<Dio>(dio, dispose: (d) => d.close(force: true))
+    ..registerSingleton<ApiClient>(client, dispose: (c) => c.cancelAll());
 
   registerFeatureModules(sl);
 }

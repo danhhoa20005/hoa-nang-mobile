@@ -21,10 +21,12 @@ class AuthRemoteDataSource {
   Future<JsonMap> me() async => requireMap(await _client.get(ApiEndpoints.me));
 
   Future<void> changePassword({required String currentPassword, required String newPassword}) async {
-    await _client.post(
+    final body = await _client.post(
       ApiEndpoints.changePassword,
       body: {'currentPassword': currentPassword, 'newPassword': newPassword},
     );
+    // NOTE: xác minh JSON hợp lệ để không coi 200 HTML từ proxy là đổi mật khẩu thành công.
+    requireMap(body);
   }
 
   Future<void> logout() async {

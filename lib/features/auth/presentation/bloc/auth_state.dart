@@ -13,7 +13,9 @@ final class AuthState extends Equatable {
     this.loginFailure,
     this.requiresSchoolCode = false,
     this.signedOutReason = SignedOutReason.none,
+    this.sessionExpiredFailure,
     this.restoreFailure,
+    this.lastSchoolCode,
   });
 
   final AuthStatus status;
@@ -25,8 +27,14 @@ final class AuthState extends Equatable {
   final bool requiresSchoolCode;
   final SignedOutReason signedOutReason;
 
-  /// Lỗi khôi phục phiên không phải 401 (mất mạng lúc mở app).
+  /// Chi tiết lỗi server khi phiên bị thu hồi (401 hoặc 403 khóa trường).
+  final Failure? sessionExpiredFailure;
+
+  /// Lỗi khôi phục phiên không phải thu hồi phiên (mất mạng / 5xx lúc mở app).
   final Failure? restoreFailure;
+
+  /// Mã trường đăng nhập gần nhất (đọc từ DI lúc khởi tạo, không nhạy cảm).
+  final String? lastSchoolCode;
 
   UserRole? get role => session?.user.role;
 
@@ -39,8 +47,11 @@ final class AuthState extends Equatable {
     bool clearLoginFailure = false,
     bool? requiresSchoolCode,
     SignedOutReason? signedOutReason,
+    Failure? sessionExpiredFailure,
+    bool clearSessionExpiredFailure = false,
     Failure? restoreFailure,
     bool clearRestoreFailure = false,
+    String? lastSchoolCode,
   }) {
     return AuthState(
       status: status ?? this.status,
@@ -49,7 +60,9 @@ final class AuthState extends Equatable {
       loginFailure: clearLoginFailure ? null : (loginFailure ?? this.loginFailure),
       requiresSchoolCode: requiresSchoolCode ?? this.requiresSchoolCode,
       signedOutReason: signedOutReason ?? this.signedOutReason,
+      sessionExpiredFailure: clearSessionExpiredFailure ? null : (sessionExpiredFailure ?? this.sessionExpiredFailure),
       restoreFailure: clearRestoreFailure ? null : (restoreFailure ?? this.restoreFailure),
+      lastSchoolCode: lastSchoolCode ?? this.lastSchoolCode,
     );
   }
 
@@ -61,6 +74,8 @@ final class AuthState extends Equatable {
     loginFailure,
     requiresSchoolCode,
     signedOutReason,
+    sessionExpiredFailure,
     restoreFailure,
+    lastSchoolCode,
   ];
 }

@@ -4,17 +4,17 @@ import '../errors/failure.dart';
 
 /// Kênh sự kiện phiên đăng nhập toàn ứng dụng.
 ///
-/// SECURITY: Khi nhiều request đồng thời nhận 401, chỉ phát MỘT sự kiện hết
-/// hạn (single-flight) để tránh điều hướng/đăng xuất lặp lại.
+/// SECURITY: Khi nhiều request đồng thời nhận 401 hoặc 403 thu hồi phiên,
+/// chỉ phát MỘT sự kiện hết hạn (single-flight) để tránh đăng xuất lặp lại.
 class SessionEvents {
-  final StreamController<UnauthorizedFailure> _expired = StreamController<UnauthorizedFailure>.broadcast();
+  final StreamController<Failure> _expired = StreamController<Failure>.broadcast();
   final List<void Function()> _clearCallbacks = [];
   bool _expiryInFlight = false;
 
-  Stream<UnauthorizedFailure> get onExpired => _expired.stream;
+  Stream<Failure> get onExpired => _expired.stream;
 
-  /// Gọi bởi ApiClient khi server báo phiên không hợp lệ.
-  void notifyExpired(UnauthorizedFailure failure) {
+  /// Gọi bởi ApiClient khi server báo phiên không còn hợp lệ (401/403 thu hồi).
+  void notifyExpired(Failure failure) {
     if (_expiryInFlight) return;
     _expiryInFlight = true;
     _expired.add(failure);

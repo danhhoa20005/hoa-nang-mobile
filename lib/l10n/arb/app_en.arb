@@ -307,6 +307,10 @@
   "statusPartial": "Partially paid",
   "statusUnpaid": "Unpaid",
   "statusUnknown": "Unknown",
+  "authSwitchAccount": "Sign in with another account",
+  "privacyShieldHint": "Content hidden to protect student privacy",
+  "commonNotFoundRoute": "Requested screen not found",
+  "commonBackHome": "Back to home",
   "dailyCareParentTitle": "Care book",
   "dailyCareTeacherTitle": "Class care report",
   "dailyCareFilterAll": "All",
@@ -421,6 +425,8 @@
   "dailyCareOpenToEdit": "Open this date to edit",
   "dailyCareHistoryEmpty": "No care reports have been sent for this class yet.",
   "dailyCareNoChildSelected": "No child selected to view the care book.",
+  "dailyCareDiscardTitle": "Discard care report draft?",
+  "dailyCareDiscardBody": "Your unsaved edits for this date will revert to the last sent version.",
   "feedbackTitle": "Feedback to school",
   "feedbackNewTitle": "Send feedback",
   "feedbackNewAction": "New feedback",
@@ -534,6 +540,15 @@
   "healthPickersEmpty": "No authorized pickers listed.",
   "healthNoChildSelected": "No child selected.",
   "healthRecordDisclaimer": "Measurements are shown as recorded by the school and do not constitute medical advice.",
+  "healthVaccinationDose": "Dose {dose}",
+  "@healthVaccinationDose": {
+    "placeholders": {
+      "dose": {
+        "type": "int"
+      }
+    }
+  },
+  "healthGenderOther": "Other",
   "leaveRequestsTitle": "Leave requests",
   "leaveRequestsTeacherTitle": "Class leave requests",
   "leaveRequestsNewTitle": "New leave request",
@@ -588,6 +603,7 @@
   },
   "leaveRequestsFilterAll": "All",
   "leaveRequestsTeacherReadOnlyHint": "View-only for teachers; leave approvals are handled by school management.",
+  "leaveRequestsMaxDaysError": "Leave request cannot exceed 60 school days.",
   "notificationsTitle": "Notifications",
   "notificationsFilterAll": "All",
   "notificationsFilterUnread": "Unread",
@@ -665,6 +681,56 @@
   "nutritionStatusDraft": "Draft",
   "nutritionStatusPendingApproval": "Pending approval",
   "nutritionStatusArchived": "Archived",
+  "nutritionServingTitle": "Class meal delivery",
+  "nutritionServingPlanned": "Planned: {count} servings",
+  "@nutritionServingPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingCooked": "Cooked: {count} servings",
+  "@nutritionServingCooked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingDelivered": "Delivered: {count} servings",
+  "@nutritionServingDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingReceived": "Received: {count} servings",
+  "@nutritionServingReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingWaitingKitchen": "Kitchen has not delivered meals to this class today.",
+  "nutritionServingReadyConfirm": "Meals delivered — waiting for teacher confirmation.",
+  "nutritionServingConfirmedBadge": "Meals confirmed",
+  "nutritionServingConfirmAction": "Confirm meal receipt",
+  "nutritionServingCountLabel": "Actual servings received",
+  "nutritionServingCountInvalid": "Enter an integer from 0 to {max} delivered servings",
+  "@nutritionServingCountInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingNoteLabel": "Note (required if count differs)",
+  "nutritionServingNoteRequired": "Please enter a reason when received count differs from delivered count",
+  "nutritionServingConfirmSuccess": "Class meal receipt confirmed.",
+  "nutritionServingTodayOnly": "Meal receipt confirmation is only available for today.",
   "parentHomeNotificationsTooltip": "Notifications",
   "parentHomeUnreadCount": "{count} unread notifications",
   "@parentHomeUnreadCount": {
@@ -845,6 +911,11 @@
   "pickupsErrorNoteTooLong": "Note allows up to 500 characters.",
   "pickupsErrorIdentityRequired": "Please confirm you have verified the picker's identity.",
   "pickupsErrorUndoReasonRequired": "Please enter a reason to undo handover.",
+  "pickupsPickerPhotoLabel": "Registered picker photo",
+  "pickupsPickerNoPhoto": "No registered photo — verify ID card.",
+  "pickupsPickerPhotoFailed": "Could not load photo — please verify ID card.",
+  "pickupsConflictReloaded": "Handover status changed on another device. Roster refreshed.",
+  "pickupsUpcomingSection": "Upcoming pickups (today & tomorrow)",
   "profileReqTitle": "Profile Update Requests",
   "profileReqCreateTitle": "New Update Request",
   "profileReqNewButton": "New request",
@@ -887,6 +958,8 @@
   "profileReqFieldDisease": "Medical condition",
   "profileReqFieldEmergencyContact": "Emergency contact",
   "profileReqFieldAuthorizedPickers": "Authorized pickers",
+  "profileReqPickerVehicleType": "Vehicle type",
+  "profileReqPickerVehiclePlate": "License plate",
   "settingsRoleParent": "Parent",
   "settingsRoleTeacher": "Teacher",
   "settingsUsernameLabel": "Username",
@@ -1302,5 +1375,6 @@
   "tuitionMethodCash": "Cash",
   "tuitionMethodBankTransfer": "Bank transfer",
   "tuitionMethodEwallet": "E-wallet",
-  "tuitionMethodOther": "Other"
+  "tuitionMethodOther": "Other",
+  "tuitionStatusOverdue": "Overdue"
 }

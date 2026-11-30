@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/localization/l10n.dart';
+import '../../core/session/tenant_modules.dart';
 import '../../features/chat/presentation/pages/conversations_page.dart';
 import '../../features/daily_care/presentation/pages/parent_care_book_page.dart';
 import '../../features/parent_home/presentation/pages/parent_home_page.dart';
@@ -9,6 +10,7 @@ import '../../features/pickups/presentation/pages/parent_pickup_page.dart';
 import '../../features/settings/presentation/pages/account_page.dart';
 import '../router/app_paths.dart';
 import 'role_shell_scaffold.dart';
+import 'tenant_module_gate.dart';
 
 /// Shell phụ huynh: Trang chủ / Sổ bé / Đón trẻ / Tin nhắn / Tài khoản.
 StatefulShellRoute parentShellRoute() {
@@ -44,9 +46,9 @@ StatefulShellRoute parentShellRoute() {
     },
     branches: [
       _branch(AppPaths.parentHome, const ParentHomePage()),
-      _branch(AppPaths.parentCare, const ParentCareBookPage()),
-      _branch(AppPaths.parentPickup, const ParentPickupPage()),
-      _branch(AppPaths.parentMessages, const ConversationsPage()),
+      _branch(AppPaths.parentCare, const TenantModuleGate(module: TenantModules.chat, child: ParentCareBookPage())),
+      _branch(AppPaths.parentPickup, const TenantModuleGate(module: TenantModules.pickups, child: ParentPickupPage())),
+      _branch(AppPaths.parentMessages, const TenantModuleGate(module: TenantModules.chat, child: ConversationsPage())),
       _branch(AppPaths.parentAccount, const AccountPage()),
     ],
   );

@@ -25,5 +25,6 @@
   "leaveRequestsReviewer": "Reviewed by: {name}",
   "@leaveRequestsReviewer": {"placeholders": {"name": {"type": "String"}}},
   "leaveRequestsFilterAll": "All",
-  "leaveRequestsTeacherReadOnlyHint": "View-only for teachers; leave approvals are handled by school management."
+  "leaveRequestsTeacherReadOnlyHint": "View-only for teachers; leave approvals are handled by school management.",
+  "leaveRequestsMaxDaysError": "Leave request cannot exceed 60 school days."
 }

@@ -699,6 +699,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusUnknown => 'Unknown';
 
   @override
+  String get authSwitchAccount => 'Sign in with another account';
+
+  @override
+  String get privacyShieldHint => 'Content hidden to protect student privacy';
+
+  @override
+  String get commonNotFoundRoute => 'Requested screen not found';
+
+  @override
+  String get commonBackHome => 'Back to home';
+
+  @override
   String get dailyCareParentTitle => 'Care book';
 
   @override
@@ -908,6 +920,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyCareNoChildSelected => 'No child selected to view the care book.';
 
   @override
+  String get dailyCareDiscardTitle => 'Discard care report draft?';
+
+  @override
+  String get dailyCareDiscardBody => 'Your unsaved edits for this date will revert to the last sent version.';
+
+  @override
   String get feedbackTitle => 'Feedback to school';
 
   @override
@@ -1107,6 +1125,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Measurements are shown as recorded by the school and do not constitute medical advice.';
 
   @override
+  String healthVaccinationDose(int dose) {
+    return 'Dose $dose';
+  }
+
+  @override
+  String get healthGenderOther => 'Other';
+
+  @override
   String get leaveRequestsTitle => 'Leave requests';
 
   @override
@@ -1183,6 +1209,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get leaveRequestsTeacherReadOnlyHint =>
       'View-only for teachers; leave approvals are handled by school management.';
+
+  @override
+  String get leaveRequestsMaxDaysError => 'Leave request cannot exceed 60 school days.';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -1329,6 +1358,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nutritionStatusArchived => 'Archived';
+
+  @override
+  String get nutritionServingTitle => 'Class meal delivery';
+
+  @override
+  String nutritionServingPlanned(int count) {
+    return 'Planned: $count servings';
+  }
+
+  @override
+  String nutritionServingCooked(int count) {
+    return 'Cooked: $count servings';
+  }
+
+  @override
+  String nutritionServingDelivered(int count) {
+    return 'Delivered: $count servings';
+  }
+
+  @override
+  String nutritionServingReceived(int count) {
+    return 'Received: $count servings';
+  }
+
+  @override
+  String get nutritionServingWaitingKitchen => 'Kitchen has not delivered meals to this class today.';
+
+  @override
+  String get nutritionServingReadyConfirm => 'Meals delivered — waiting for teacher confirmation.';
+
+  @override
+  String get nutritionServingConfirmedBadge => 'Meals confirmed';
+
+  @override
+  String get nutritionServingConfirmAction => 'Confirm meal receipt';
+
+  @override
+  String get nutritionServingCountLabel => 'Actual servings received';
+
+  @override
+  String nutritionServingCountInvalid(int max) {
+    return 'Enter an integer from 0 to $max delivered servings';
+  }
+
+  @override
+  String get nutritionServingNoteLabel => 'Note (required if count differs)';
+
+  @override
+  String get nutritionServingNoteRequired => 'Please enter a reason when received count differs from delivered count';
+
+  @override
+  String get nutritionServingConfirmSuccess => 'Class meal receipt confirmed.';
+
+  @override
+  String get nutritionServingTodayOnly => 'Meal receipt confirmation is only available for today.';
 
   @override
   String get parentHomeNotificationsTooltip => 'Notifications';
@@ -1685,6 +1769,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupsErrorUndoReasonRequired => 'Please enter a reason to undo handover.';
 
   @override
+  String get pickupsPickerPhotoLabel => 'Registered picker photo';
+
+  @override
+  String get pickupsPickerNoPhoto => 'No registered photo — verify ID card.';
+
+  @override
+  String get pickupsPickerPhotoFailed => 'Could not load photo — please verify ID card.';
+
+  @override
+  String get pickupsConflictReloaded => 'Handover status changed on another device. Roster refreshed.';
+
+  @override
+  String get pickupsUpcomingSection => 'Upcoming pickups (today & tomorrow)';
+
+  @override
   String get profileReqTitle => 'Profile Update Requests';
 
   @override
@@ -1811,6 +1910,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileReqFieldAuthorizedPickers => 'Authorized pickers';
+
+  @override
+  String get profileReqPickerVehicleType => 'Vehicle type';
+
+  @override
+  String get profileReqPickerVehiclePlate => 'License plate';
 
   @override
   String get settingsRoleParent => 'Parent';
@@ -2586,4 +2691,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tuitionMethodOther => 'Other';
+
+  @override
+  String get tuitionStatusOverdue => 'Overdue';
 }

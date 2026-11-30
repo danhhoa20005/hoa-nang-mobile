@@ -7,6 +7,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../domain/entities/parent_home_entities.dart';
 import '../../domain/usecases/parent_home_usecases.dart';
 
@@ -27,6 +28,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     required GetTuitionDue getTuitionDue,
     required GetRecentAnnouncements getRecentAnnouncements,
     DateTime Function()? clock,
+    bool Function(String module)? isModuleEnabled,
   }) : _getUnread = getUnreadNotifications,
        _getAttendance = getTodayAttendance,
        _getCare = getTodayCareReport,
@@ -34,10 +36,14 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
        _getTuition = getTuitionDue,
        _getAnnouncements = getRecentAnnouncements,
        _clock = clock ?? DateTime.now,
+       _isModuleEnabled = isModuleEnabled ?? _allEnabled,
        super(const ParentHomeState()) {
     on<ParentHomeLoadEvent>(_onLoad, transformer: restartable());
     on<ParentHomeSectionRetried>(_onRetrySection, transformer: concurrent());
   }
+
+  static bool _allEnabled(String _) => true;
+  static const _moduleDisabled = ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN');
 
   final GetUnreadNotifications _getUnread;
   final GetTodayAttendance _getAttendance;
@@ -46,6 +52,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
   final GetTuitionDue _getTuition;
   final GetRecentAnnouncements _getAnnouncements;
   final DateTime Function() _clock;
+  final bool Function(String module) _isModuleEnabled;
 
   Cancellation? _cancellation;
 
@@ -82,12 +89,24 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     final todayKey = SchoolTime.dateKey(today);
 
     final (unreadRes, attendanceRes, careRes, menuRes, tuitionRes, announcementsRes) = await (
-      _getUnread(cancellation: cancellation),
-      _getAttendance(studentId: studentId, todayKey: todayKey, cancellation: cancellation),
-      _getCare(studentId: studentId, classroomId: classroomId, todayKey: todayKey, cancellation: cancellation),
-      _getMenu(classroomId: classroomId, today: today, cancellation: cancellation),
-      _getTuition(studentId: studentId, cancellation: cancellation),
-      _getAnnouncements(classroomId: classroomId, cancellation: cancellation),
+      _isModuleEnabled(TenantModules.notifications)
+          ? _getUnread(cancellation: cancellation)
+          : Future<Result<int>>.value(const Result.success(0)),
+      _isModuleEnabled(TenantModules.attendance)
+          ? _getAttendance(studentId: studentId, todayKey: todayKey, cancellation: cancellation)
+          : Future<Result<TodayAttendance?>>.value(const Result.failure(_moduleDisabled)),
+      _isModuleEnabled(TenantModules.chat)
+          ? _getCare(studentId: studentId, classroomId: classroomId, todayKey: todayKey, cancellation: cancellation)
+          : Future<Result<TodayCareSummary?>>.value(const Result.failure(_moduleDisabled)),
+      _isModuleEnabled(TenantModules.nutrition)
+          ? _getMenu(classroomId: classroomId, today: today, cancellation: cancellation)
+          : Future<Result<TodayMenuSummary?>>.value(const Result.failure(_moduleDisabled)),
+      _isModuleEnabled(TenantModules.finance)
+          ? _getTuition(studentId: studentId, cancellation: cancellation)
+          : Future<Result<TuitionDueSummary>>.value(const Result.failure(_moduleDisabled)),
+      _isModuleEnabled(TenantModules.chat)
+          ? _getAnnouncements(classroomId: classroomId, cancellation: cancellation)
+          : Future<Result<List<HomeAnnouncementItem>>>.value(const Result.failure(_moduleDisabled)),
     ).wait;
 
     if (emit.isDone || cancellation.isCancelled) return;
@@ -98,13 +117,20 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     final nextTuition = _resolveTuition(tuitionRes, previous.tuition, keepContent: keepContent);
     final nextAnnouncements = _resolveList(announcementsRes, previous.announcements, keepContent: keepContent);
 
+    final anySucceeded =
+        attendanceRes.isSuccess ||
+        careRes.isSuccess ||
+        menuRes.isSuccess ||
+        tuitionRes.isSuccess ||
+        announcementsRes.isSuccess;
+
     final refreshFailure = keepContent
         ? _firstFailure([
-            nextAttendance.failure,
-            nextCare.failure,
-            nextMenu.failure,
-            nextTuition.failure,
-            nextAnnouncements.failure,
+            if (_isModuleEnabled(TenantModules.attendance)) nextAttendance.failure,
+            if (_isModuleEnabled(TenantModules.chat)) nextCare.failure,
+            if (_isModuleEnabled(TenantModules.nutrition)) nextMenu.failure,
+            if (_isModuleEnabled(TenantModules.finance)) nextTuition.failure,
+            if (_isModuleEnabled(TenantModules.chat)) nextAnnouncements.failure,
           ])
         : null;
 
@@ -120,7 +146,7 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         announcements: nextAnnouncements,
         isRefreshing: false,
         refreshFailure: refreshFailure,
-        lastUpdated: _clock(),
+        lastUpdated: anySucceeded ? _clock() : previous.lastUpdated,
       ),
     );
   }

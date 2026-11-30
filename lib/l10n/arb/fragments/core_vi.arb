@@ -111,5 +111,10 @@
   "statusPaid": "Đã thanh toán",
   "statusPartial": "Thanh toán một phần",
   "statusUnpaid": "Chưa thanh toán",
-  "statusUnknown": "Không xác định"
+  "statusUnknown": "Không xác định",
+
+  "authSwitchAccount": "Đăng nhập tài khoản khác",
+  "privacyShieldHint": "Nội dung được ẩn để bảo vệ thông tin học sinh",
+  "commonNotFoundRoute": "Không tìm thấy màn hình yêu cầu",
+  "commonBackHome": "Về trang chủ"
 }

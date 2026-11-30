@@ -40,5 +40,7 @@
   "profileReqFieldAllergies": "Dị ứng",
   "profileReqFieldDisease": "Bệnh nền",
   "profileReqFieldEmergencyContact": "Liên hệ khẩn cấp",
-  "profileReqFieldAuthorizedPickers": "Người được phép đón"
+  "profileReqFieldAuthorizedPickers": "Người được phép đón",
+  "profileReqPickerVehicleType": "Loại phương tiện",
+  "profileReqPickerVehiclePlate": "Biển số xe"
 }

@@ -79,5 +79,10 @@
   "pickupsErrorInvalidTime": "Giờ dự kiến phải có định dạng HH:mm.",
   "pickupsErrorNoteTooLong": "Ghi chú tối đa 500 ký tự.",
   "pickupsErrorIdentityRequired": "Vui lòng tích xác nhận đã đối chiếu danh tính người đón.",
-  "pickupsErrorUndoReasonRequired": "Vui lòng nhập lý do hoàn tác bàn giao."
+  "pickupsErrorUndoReasonRequired": "Vui lòng nhập lý do hoàn tác bàn giao.",
+  "pickupsPickerPhotoLabel": "Ảnh người đón đã đăng ký",
+  "pickupsPickerNoPhoto": "Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.",
+  "pickupsPickerPhotoFailed": "Không tải được ảnh — vui lòng đối chiếu giấy tờ tùy thân.",
+  "pickupsConflictReloaded": "Trạng thái bàn giao đã thay đổi trên thiết bị khác. Danh sách vừa được tải lại.",
+  "pickupsUpcomingSection": "Lịch đón sắp tới (hôm nay & ngày mai)"
 }

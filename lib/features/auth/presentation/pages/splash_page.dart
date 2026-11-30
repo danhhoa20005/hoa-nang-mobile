@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../bloc/auth_bloc.dart';
@@ -35,13 +36,31 @@ class SplashPage extends StatelessWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text(l10n.authSplashConnecting),
                     ] else ...[
-                      Text(l10n.authSplashOffline, textAlign: TextAlign.center),
+                      Text(
+                        state.restoreFailure is NetworkFailure
+                            ? l10n.authSplashOffline
+                            : failureMessage(l10n, state.restoreFailure!),
+                        textAlign: TextAlign.center,
+                      ),
                       const SizedBox(height: AppSpacing.md),
-                      AppButton(
-                        label: l10n.commonRetry,
-                        icon: Icons.refresh,
-                        expand: false,
-                        onPressed: () => context.read<AuthBloc>().add(const AuthStarted()),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          AppButton(
+                            label: l10n.commonRetry,
+                            icon: Icons.refresh,
+                            expand: false,
+                            onPressed: () => context.read<AuthBloc>().add(const AuthStarted()),
+                          ),
+                          AppButton(
+                            label: l10n.authSwitchAccount,
+                            variant: AppButtonVariant.outlined,
+                            expand: false,
+                            onPressed: () => context.read<AuthBloc>().add(const AuthSwitchAccountRequested()),
+                          ),
+                        ],
                       ),
                     ],
                   ],

@@ -1,8 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/l10n.dart';
+import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_states.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/pages/change_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -17,12 +20,28 @@ import 'route_guard.dart';
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 /// Tạo GoRouter lắng nghe [AuthBloc] để chuyển hướng theo phiên.
-GoRouter createRouter(AuthBloc authBloc) {
+///
+/// NOTE: Truyền [refreshListenable] từ widget chủ sở hữu (ví dụ `SchoolApp`)
+/// để chủ sở hữu giải phóng stream subscription trong `dispose()`.
+GoRouter createRouter(AuthBloc authBloc, {Listenable? refreshListenable}) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppPaths.splash,
-    refreshListenable: _StreamListenable(authBloc.stream),
+    refreshListenable: refreshListenable ?? StreamListenable(authBloc.stream),
     redirect: (context, state) => resolveRedirect(authBloc.state, state.matchedLocation),
+    errorBuilder: (context, state) {
+      final l10n = context.l10n;
+      final role = authBloc.state.role;
+      final fallbackPath = role == null ? AppPaths.login : AppPaths.homeFor(role);
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.appName)),
+        body: AppEmptyState(
+          icon: Icons.explore_off_outlined,
+          title: l10n.commonNotFoundRoute,
+          action: AppButton(label: l10n.commonBackHome, expand: false, onPressed: () => context.go(fallbackPath)),
+        ),
+      );
+    },
     routes: [
       GoRoute(path: AppPaths.splash, builder: (_, _) => const SplashPage()),
       GoRoute(path: AppPaths.login, builder: (_, _) => const LoginPage()),
@@ -35,9 +54,9 @@ GoRouter createRouter(AuthBloc authBloc) {
   );
 }
 
-/// Chuyển Stream của BLoC thành Listenable cho GoRouter.refreshListenable.
-class _StreamListenable extends ChangeNotifier {
-  _StreamListenable(Stream<Object?> stream) {
+/// Chuyển Stream của BLoC thành Listenable cho `GoRouter.refreshListenable`.
+class StreamListenable extends ChangeNotifier {
+  StreamListenable(Stream<Object?> stream) {
     _sub = stream.listen((_) => notifyListeners());
   }
 

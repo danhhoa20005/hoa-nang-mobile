@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../teacher_home_routes.dart';
+import '../bloc/teacher_home_bloc.dart';
 
 /// Phần đầu màn hình Hôm nay: lời chào theo giờ + tên GV, ngày hôm nay,
 /// nút chọn lớp và chuông thông báo kèm badge chưa đọc.
@@ -70,7 +73,10 @@ class TeacherHomeHeader extends StatelessWidget {
                   child: const ClassSwitcher(),
                 ),
               ),
-              if (lastUpdated != null) ...[const SizedBox(width: AppSpacing.sm), LastUpdatedLabel(time: lastUpdated)],
+              if (lastUpdated != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                LastUpdatedLabel(time: lastUpdated, color: theme.colorScheme.onPrimaryContainer),
+              ],
             ],
           ),
         ],
@@ -105,7 +111,15 @@ class _NotificationBellButton extends StatelessWidget {
         borderRadius: AppRadius.input,
         child: IconButton(
           tooltip: l10n.teacherHomeNotificationsTooltip,
-          onPressed: () => context.push(TeacherHomePaths.notifications),
+          onPressed: () async {
+            await context.push<void>(TeacherHomePaths.notifications);
+            if (!context.mounted) return;
+            try {
+              context.read<TeacherHomeBloc>().add(const TeacherHomeRefreshed());
+            } on ProviderNotFoundException {
+              // NOTE: widget dựng độc lập trong test không có TeacherHomeBloc.
+            }
+          },
           icon: Badge.count(
             count: unreadCount,
             isLabelVisible: unreadCount > 0,
@@ -124,22 +138,44 @@ class TeacherQuickActionsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final actions = [
-      (l10n.teacherHomeQuickAttendance, Icons.fact_check_outlined, () => context.push(TeacherHomePaths.attendance)),
+    final allActions = [
+      (
+        l10n.teacherHomeQuickAttendance,
+        Icons.fact_check_outlined,
+        () => context.push(TeacherHomePaths.attendance),
+        TenantModules.attendance,
+      ),
       (
         l10n.teacherHomeQuickCare,
         Icons.favorite_border_rounded,
         // NOTE: Sổ chăm sóc là tab shell nên dùng `go` để chuyển nhánh thay vì push chồng.
         () => context.go(TeacherHomePaths.careTab),
+        TenantModules.chat,
       ),
-      (l10n.teacherHomeQuickPickups, Icons.directions_walk_rounded, () => context.push(TeacherHomePaths.pickups)),
+      (
+        l10n.teacherHomeQuickPickups,
+        Icons.directions_walk_rounded,
+        () => context.push(TeacherHomePaths.pickups),
+        TenantModules.pickups,
+      ),
       (
         l10n.teacherHomeQuickAnnouncement,
         Icons.campaign_outlined,
         () => context.push(TeacherHomePaths.announcementNew),
+        TenantModules.chat,
       ),
-      (l10n.teacherHomeQuickMenu, Icons.restaurant_menu_rounded, () => context.push(TeacherHomePaths.menu)),
+      (
+        l10n.teacherHomeQuickMenu,
+        Icons.restaurant_menu_rounded,
+        () => context.push(TeacherHomePaths.menu),
+        TenantModules.nutrition,
+      ),
     ];
+    final actions = [
+      for (final a in allActions)
+        if (isTenantModuleEnabled(context, a.$4)) a,
+    ];
+    if (actions.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth >= 560 ? 3 : 2;
@@ -148,7 +184,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
           children: [
-            for (final (label, icon, onTap) in actions)
+            for (final (label, icon, onTap, _) in actions)
               SizedBox(
                 width: width,
                 child: _QuickActionTile(label: label, icon: icon, onTap: onTap),

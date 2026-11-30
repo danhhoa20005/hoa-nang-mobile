@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/localization/l10n.dart';
+import '../../core/session/tenant_modules.dart';
 import '../../features/chat/presentation/pages/conversations_page.dart';
 import '../../features/classrooms/presentation/pages/class_students_page.dart';
 import '../../features/daily_care/presentation/pages/teacher_care_page.dart';
@@ -9,6 +10,7 @@ import '../../features/settings/presentation/pages/account_page.dart';
 import '../../features/teacher_home/presentation/pages/teacher_home_page.dart';
 import '../router/app_paths.dart';
 import 'role_shell_scaffold.dart';
+import 'tenant_module_gate.dart';
 
 /// Shell giáo viên: Hôm nay / Lớp học / Chăm sóc / Tin nhắn / Cá nhân.
 StatefulShellRoute teacherShellRoute() {
@@ -40,9 +42,12 @@ StatefulShellRoute teacherShellRoute() {
     },
     branches: [
       _branch(AppPaths.teacherHome, const TeacherHomePage()),
-      _branch(AppPaths.teacherClass, const ClassStudentsPage()),
-      _branch(AppPaths.teacherCare, const TeacherCarePage()),
-      _branch(AppPaths.teacherMessages, const ConversationsPage()),
+      _branch(
+        AppPaths.teacherClass,
+        const TenantModuleGate(module: TenantModules.students, child: ClassStudentsPage()),
+      ),
+      _branch(AppPaths.teacherCare, const TenantModuleGate(module: TenantModules.chat, child: TeacherCarePage())),
+      _branch(AppPaths.teacherMessages, const TenantModuleGate(module: TenantModules.chat, child: ConversationsPage())),
       _branch(AppPaths.teacherAccount, const AccountPage()),
     ],
   );

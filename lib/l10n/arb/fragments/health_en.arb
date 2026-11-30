@@ -40,5 +40,8 @@
   "healthPickersSection": "Authorized pickers",
   "healthPickersEmpty": "No authorized pickers listed.",
   "healthNoChildSelected": "No child selected.",
-  "healthRecordDisclaimer": "Measurements are shown as recorded by the school and do not constitute medical advice."
+  "healthRecordDisclaimer": "Measurements are shown as recorded by the school and do not constitute medical advice.",
+  "healthVaccinationDose": "Dose {dose}",
+  "@healthVaccinationDose": {"placeholders": {"dose": {"type": "int"}}},
+  "healthGenderOther": "Other"
 }

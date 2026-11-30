@@ -25,49 +25,73 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required LogoutUseCase logout,
     required AuthRepository repository,
     required SessionEvents sessionEvents,
+    String? initialSchoolCode,
   }) : _login = login,
        _restore = restoreSession,
        _logout = logout,
        _repository = repository,
-       super(const AuthState()) {
+       super(AuthState(lastSchoolCode: initialSchoolCode)) {
     on<AuthStarted>(_onStarted, transformer: droppable());
     on<AuthLoginRequested>(_onLogin, transformer: droppable());
-    on<AuthSessionExpired>(_onExpired, transformer: sequential());
-    on<AuthLogoutRequested>(_onLogout, transformer: droppable());
-    on<AuthPasswordChanged>(_onPasswordChanged, transformer: droppable());
+    on<AuthSessionRevalidated>(_onRevalidated, transformer: droppable());
+    on<AuthSessionEndEvent>(_onSessionEnd, transformer: sequential());
     on<AuthMessageDismissed>(
       (_, emit) => emit(state.copyWith(clearLoginFailure: true, loginStatus: SubmitStatus.idle)),
     );
-    _expirySub = sessionEvents.onExpired.listen((f) => add(AuthSessionExpired(f)));
+    _expirySub = sessionEvents.onExpired.listen((f) {
+      if (!isClosed) add(AuthSessionExpired(f));
+    });
   }
 
   final LoginUseCase _login;
   final RestoreSessionUseCase _restore;
   final LogoutUseCase _logout;
   final AuthRepository _repository;
-  late final StreamSubscription<UnauthorizedFailure> _expirySub;
+  late final StreamSubscription<Failure> _expirySub;
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     final result = await _restore();
+    if (emit.isDone) return;
     result.fold(
       (failure) => emit(
-        failure is UnauthorizedFailure
-            ? const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired)
-            : AuthState(status: AuthStatus.unauthenticated, restoreFailure: failure),
+        failure.isSessionInvalidated
+            ? AuthState(
+                status: AuthStatus.unauthenticated,
+                signedOutReason: SignedOutReason.sessionExpired,
+                sessionExpiredFailure: failure,
+                lastSchoolCode: state.lastSchoolCode,
+              )
+            : AuthState(
+                status: AuthStatus.unauthenticated,
+                restoreFailure: failure,
+                lastSchoolCode: state.lastSchoolCode,
+              ),
       ),
       (session) => emit(
         session == null
-            ? const AuthState(status: AuthStatus.unauthenticated)
-            : AuthState(status: AuthStatus.authenticated, session: session),
+            ? AuthState(status: AuthStatus.unauthenticated, lastSchoolCode: state.lastSchoolCode)
+            : AuthState(
+                status: AuthStatus.authenticated,
+                session: session,
+                lastSchoolCode: session.tenant.code.isEmpty ? state.lastSchoolCode : session.tenant.code,
+              ),
       ),
     );
   }
 
   Future<void> _onLogin(AuthLoginRequested event, Emitter<AuthState> emit) async {
-    emit(state.copyWith(loginStatus: SubmitStatus.submitting, clearLoginFailure: true, clearRestoreFailure: true));
+    emit(
+      state.copyWith(
+        loginStatus: SubmitStatus.submitting,
+        clearLoginFailure: true,
+        clearRestoreFailure: true,
+        clearSessionExpiredFailure: true,
+      ),
+    );
     final result = await _login(
       LoginCredentials(username: event.username, password: event.password, schoolCode: event.schoolCode),
     );
+    if (emit.isDone) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -76,25 +100,92 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           requiresSchoolCode: state.requiresSchoolCode || failure.code == 'SCHOOL_CODE_REQUIRED',
         ),
       ),
-      (session) =>
-          emit(AuthState(status: AuthStatus.authenticated, session: session, loginStatus: SubmitStatus.success)),
+      (session) => emit(
+        AuthState(
+          status: AuthStatus.authenticated,
+          session: session,
+          loginStatus: SubmitStatus.success,
+          lastSchoolCode: session.tenant.code.isEmpty ? state.lastSchoolCode : session.tenant.code,
+        ),
+      ),
     );
   }
 
-  Future<void> _onExpired(AuthSessionExpired event, Emitter<AuthState> emit) async {
+  /// SECURITY: xác thực lại phiên khi app quay lại từ nền.
+  /// Cập nhật `tenant.enabledModules` mới nhất; chỉ đăng xuất khi server xác
+  /// nhận thu hồi/khóa phiên, giữ nguyên phiên nếu mất mạng tạm thời.
+  Future<void> _onRevalidated(AuthSessionRevalidated event, Emitter<AuthState> emit) async {
     if (state.status != AuthStatus.authenticated) return;
-    await _repository.clearLocalSession();
-    emit(const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired));
+    final result = await _restore();
+    if (emit.isDone || state.status != AuthStatus.authenticated) return;
+    result.fold(
+      (failure) {
+        if (failure.isSessionInvalidated) {
+          emit(
+            AuthState(
+              status: AuthStatus.unauthenticated,
+              signedOutReason: SignedOutReason.sessionExpired,
+              sessionExpiredFailure: failure,
+              lastSchoolCode: state.lastSchoolCode,
+            ),
+          );
+        }
+      },
+      (session) {
+        if (session == null) {
+          emit(
+            AuthState(
+              status: AuthStatus.unauthenticated,
+              signedOutReason: SignedOutReason.sessionExpired,
+              lastSchoolCode: state.lastSchoolCode,
+            ),
+          );
+        } else if (session != state.session) {
+          emit(state.copyWith(session: session));
+        }
+      },
+    );
   }
 
-  Future<void> _onLogout(AuthLogoutRequested event, Emitter<AuthState> emit) async {
-    await _logout();
-    emit(const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.loggedOut));
-  }
-
-  Future<void> _onPasswordChanged(AuthPasswordChanged event, Emitter<AuthState> emit) async {
-    await _repository.clearLocalSession();
-    emit(const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.passwordChanged));
+  Future<void> _onSessionEnd(AuthSessionEndEvent event, Emitter<AuthState> emit) async {
+    switch (event) {
+      case AuthSessionExpired(:final failure):
+        if (state.status != AuthStatus.authenticated) return;
+        await _repository.clearLocalSession();
+        if (emit.isDone) return;
+        emit(
+          AuthState(
+            status: AuthStatus.unauthenticated,
+            signedOutReason: SignedOutReason.sessionExpired,
+            sessionExpiredFailure: failure,
+            lastSchoolCode: state.lastSchoolCode,
+          ),
+        );
+      case AuthLogoutRequested():
+        await _logout();
+        if (emit.isDone) return;
+        emit(
+          AuthState(
+            status: AuthStatus.unauthenticated,
+            signedOutReason: SignedOutReason.loggedOut,
+            lastSchoolCode: state.lastSchoolCode,
+          ),
+        );
+      case AuthPasswordChanged():
+        await _repository.clearLocalSession();
+        if (emit.isDone) return;
+        emit(
+          AuthState(
+            status: AuthStatus.unauthenticated,
+            signedOutReason: SignedOutReason.passwordChanged,
+            lastSchoolCode: state.lastSchoolCode,
+          ),
+        );
+      case AuthSwitchAccountRequested():
+        await _repository.clearLocalSession();
+        if (emit.isDone) return;
+        emit(AuthState(status: AuthStatus.unauthenticated, lastSchoolCode: state.lastSchoolCode));
+    }
   }
 
   @override

@@ -7,6 +7,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../domain/entities/teacher_home_entities.dart';
 import '../../domain/usecases/teacher_home_usecases.dart';
 
@@ -24,17 +25,22 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
     required GetClassDietaryAlerts getDietaryAlerts,
     required GetTeacherOperationalAlerts getOperationalAlerts,
     DateTime Function()? clock,
+    bool Function(String module)? isModuleEnabled,
   }) : _getUnread = getUnreadNotifications,
        _getClassOverview = getClassOverview,
        _getPickupOverview = getPickupOverview,
        _getPendingLeaves = getPendingLeaves,
        _getDietaryAlerts = getDietaryAlerts,
        _getOperationalAlerts = getOperationalAlerts,
-       _clock = clock ?? SchoolTime.now,
+       _clock = clock ?? DateTime.now,
+       _isModuleEnabled = isModuleEnabled ?? _allEnabled,
        super(const TeacherHomeState()) {
     on<TeacherHomeLoadEvent>(_onLoad, transformer: restartable());
     on<TeacherHomeSectionRetried>(_onRetrySection, transformer: concurrent());
   }
+
+  static bool _allEnabled(String _) => true;
+  static const _moduleDisabled = ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN');
 
   final GetTeacherUnreadNotifications _getUnread;
   final GetTeacherClassOverview _getClassOverview;
@@ -43,6 +49,7 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
   final GetClassDietaryAlerts _getDietaryAlerts;
   final GetTeacherOperationalAlerts _getOperationalAlerts;
   final DateTime Function() _clock;
+  final bool Function(String module) _isModuleEnabled;
   Cancellation? _cancellation;
 
   Future<void> _onLoad(TeacherHomeLoadEvent event, Emitter<TeacherHomeState> emit) async {
@@ -76,14 +83,26 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
 
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
-    final todayKey = SchoolTime.dateKey(_clock());
+    final todayKey = SchoolTime.todayKey(_clock());
     final results = await Future.wait([
-      _getUnread(cancellation: cancellation),
-      _getClassOverview(classroomId, cancellation: cancellation),
-      _getPickupOverview(classroomId, dateKey: todayKey, cancellation: cancellation),
-      _getPendingLeaves(classroomId, cancellation: cancellation),
-      _getDietaryAlerts(classroomId, cancellation: cancellation),
-      _getOperationalAlerts(cancellation: cancellation),
+      _isModuleEnabled(TenantModules.notifications)
+          ? _getUnread(cancellation: cancellation)
+          : Future<Result<int>>.value(const Result.success(0)),
+      _isModuleEnabled(TenantModules.reports)
+          ? _getClassOverview(classroomId, cancellation: cancellation)
+          : Future<Result<ClassOverview>>.value(const Result.failure(_moduleDisabled)),
+      _isModuleEnabled(TenantModules.pickups)
+          ? _getPickupOverview(classroomId, dateKey: todayKey, cancellation: cancellation)
+          : Future<Result<PickupOverview>>.value(const Result.failure(_moduleDisabled)),
+      _isModuleEnabled(TenantModules.attendance)
+          ? _getPendingLeaves(classroomId, cancellation: cancellation)
+          : Future<Result<List<PendingLeaveItem>>>.value(const Result.failure(_moduleDisabled)),
+      _isModuleEnabled(TenantModules.nutrition)
+          ? _getDietaryAlerts(classroomId, cancellation: cancellation)
+          : Future<Result<DietaryAlertsOverview>>.value(const Result.failure(_moduleDisabled)),
+      _isModuleEnabled(TenantModules.reports)
+          ? _getOperationalAlerts(cancellation: cancellation)
+          : Future<Result<List<OperationalAlert>>>.value(const Result.failure(_moduleDisabled)),
     ]);
     if (cancellation.isCancelled || emit.isDone || state.classroomId != classroomId) return;
 
@@ -110,7 +129,18 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
       isEmpty: (list) => list.isEmpty,
     );
 
-    final refreshFailure = f1 ?? f2 ?? f3 ?? f4 ?? f5;
+    final anySucceeded =
+        classResult.isSuccess ||
+        pickupResult.isSuccess ||
+        leavesResult.isSuccess ||
+        dietaryResult.isSuccess ||
+        alertsResult.isSuccess;
+    final refreshFailure =
+        (_isModuleEnabled(TenantModules.reports) ? f1 : null) ??
+        (_isModuleEnabled(TenantModules.pickups) ? f2 : null) ??
+        (_isModuleEnabled(TenantModules.attendance) ? f3 : null) ??
+        (_isModuleEnabled(TenantModules.nutrition) ? f4 : null) ??
+        (_isModuleEnabled(TenantModules.reports) ? f5 : null);
     emit(
       state.copyWith(
         isRefreshing: false,
@@ -122,7 +152,7 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
         operationalAlerts: nextAlerts,
         refreshFailure: refreshFailure,
         clearRefreshFailure: refreshFailure == null,
-        lastUpdated: _clock(),
+        lastUpdated: anySucceeded ? _clock() : state.lastUpdated,
       ),
     );
   }
@@ -131,7 +161,7 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
     final classroomId = state.classroomId;
     if (classroomId == null || classroomId.isEmpty) return;
     final cancellation = _cancellation;
-    final todayKey = SchoolTime.dateKey(_clock());
+    final todayKey = SchoolTime.todayKey(_clock());
     switch (event.section) {
       case TeacherHomeSection.classOverview:
         emit(state.copyWith(classOverview: const SectionSlice(status: LoadStatus.loading)));

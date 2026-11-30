@@ -42,14 +42,25 @@ class AuthRepositoryImpl implements AuthRepository {
         schoolCode: credentials.schoolCode,
       );
       final token = json.str('token');
-      final user = json.obj('user');
-      final tenant = json.obj('tenant');
-      if (token == null || token.isEmpty || user == null || tenant == null) {
+      final userMap = json.obj('user');
+      final tenantMap = json.obj('tenant');
+      if (token == null || token.isEmpty || userMap == null) {
         throw const AppException(MalformedResponseFailure(message: 'Thiếu token hoặc thông tin người dùng'));
       }
+      final parsedUser = AuthMapper.user(userMap);
+      // NOTE: superadmin không gắn tenant (tenant == null) → vẫn cho vào
+      // UnsupportedRolePage thay vì báo lỗi phân tích dữ liệu.
+      if (tenantMap == null && parsedUser.role != UserRole.unsupported) {
+        throw const AppException(MalformedResponseFailure(message: 'Thiếu thông tin trường học'));
+      }
+      final parsedTenant = tenantMap == null
+          ? const Tenant(id: '', code: '', name: '', status: 'active')
+          : AuthMapper.tenant(tenantMap);
       await _tokens.writeToken(token);
-      final session = AuthSession(user: AuthMapper.user(user), tenant: AuthMapper.tenant(tenant));
-      await _prefs.setLastSchoolCode(session.tenant.code);
+      final session = AuthSession(user: parsedUser, tenant: parsedTenant);
+      if (session.tenant.code.isNotEmpty) {
+        await _prefs.setLastSchoolCode(session.tenant.code);
+      }
       _events.resetExpiry();
       return session;
     });
@@ -67,9 +78,9 @@ class AuthRepositoryImpl implements AuthRepository {
         tenant: tenant == null ? const Tenant(id: '', code: '', name: '', status: 'active') : AuthMapper.tenant(tenant),
       );
     });
-    // NOTE: chỉ xóa token khi server khẳng định phiên không hợp lệ; lỗi mạng
-    // thì giữ token để thử lại (không đăng xuất người dùng vì mất sóng).
-    if (result.failureOrNull is UnauthorizedFailure) await _resetLocal();
+    // SECURITY: xóa token khi server báo 401 hết hạn/thu hồi HOẶC 403 khóa trường/
+    // thu hồi phiên toàn trường; lỗi mạng tạm thời thì giữ token để thử lại.
+    if (result.failureOrNull?.isSessionInvalidated ?? false) await _resetLocal();
     if (result.isSuccess) _events.resetExpiry();
     return result;
   }
@@ -81,6 +92,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
+    // SECURITY: hủy ngay mọi request đọc/ghi đang chạy trước khi gọi /auth/logout
+    // để response cũ không còn kịp ghi đè state sau khi người dùng bấm đăng xuất.
+    _client.cancelAll();
     try {
       await _remote.logout();
     } on AppException {

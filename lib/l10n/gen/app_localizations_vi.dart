@@ -699,6 +699,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get statusUnknown => 'Không xác định';
 
   @override
+  String get authSwitchAccount => 'Đăng nhập tài khoản khác';
+
+  @override
+  String get privacyShieldHint => 'Nội dung được ẩn để bảo vệ thông tin học sinh';
+
+  @override
+  String get commonNotFoundRoute => 'Không tìm thấy màn hình yêu cầu';
+
+  @override
+  String get commonBackHome => 'Về trang chủ';
+
+  @override
   String get dailyCareParentTitle => 'Sổ bé';
 
   @override
@@ -907,6 +919,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dailyCareNoChildSelected => 'Chưa có thông tin bé để hiển thị sổ chăm sóc.';
 
   @override
+  String get dailyCareDiscardTitle => 'Hoàn tác bản nháp sổ chăm sóc?';
+
+  @override
+  String get dailyCareDiscardBody => 'Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó.';
+
+  @override
   String get feedbackTitle => 'Góp ý nhà trường';
 
   @override
@@ -1106,6 +1124,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.';
 
   @override
+  String healthVaccinationDose(int dose) {
+    return 'Mũi $dose';
+  }
+
+  @override
+  String get healthGenderOther => 'Khác';
+
+  @override
   String get leaveRequestsTitle => 'Đơn xin nghỉ';
 
   @override
@@ -1182,6 +1208,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get leaveRequestsTeacherReadOnlyHint =>
       'Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện.';
+
+  @override
+  String get leaveRequestsMaxDaysError => 'Đơn xin nghỉ tối đa 60 ngày học.';
 
   @override
   String get notificationsTitle => 'Thông báo';
@@ -1328,6 +1357,61 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get nutritionStatusArchived => 'Đã lưu trữ';
+
+  @override
+  String get nutritionServingTitle => 'Nhận suất ăn của lớp';
+
+  @override
+  String nutritionServingPlanned(int count) {
+    return 'Dự kiến: $count suất';
+  }
+
+  @override
+  String nutritionServingCooked(int count) {
+    return 'Bếp đã nấu: $count suất';
+  }
+
+  @override
+  String nutritionServingDelivered(int count) {
+    return 'Bếp đã giao: $count suất';
+  }
+
+  @override
+  String nutritionServingReceived(int count) {
+    return 'Lớp đã nhận: $count suất';
+  }
+
+  @override
+  String get nutritionServingWaitingKitchen => 'Bếp chưa giao suất ăn cho lớp hôm nay.';
+
+  @override
+  String get nutritionServingReadyConfirm => 'Bếp đã giao suất — chờ giáo viên xác nhận.';
+
+  @override
+  String get nutritionServingConfirmedBadge => 'Đã xác nhận nhận suất';
+
+  @override
+  String get nutritionServingConfirmAction => 'Xác nhận nhận suất';
+
+  @override
+  String get nutritionServingCountLabel => 'Số suất thực nhận';
+
+  @override
+  String nutritionServingCountInvalid(int max) {
+    return 'Nhập số nguyên từ 0 đến $max suất bếp đã giao';
+  }
+
+  @override
+  String get nutritionServingNoteLabel => 'Ghi chú (bắt buộc nếu lệch số suất)';
+
+  @override
+  String get nutritionServingNoteRequired => 'Vui lòng nhập lý do khi số suất nhận khác số bếp giao';
+
+  @override
+  String get nutritionServingConfirmSuccess => 'Đã xác nhận nhận suất ăn cho lớp.';
+
+  @override
+  String get nutritionServingTodayOnly => 'Chỉ xác nhận nhận suất cho ngày hôm nay.';
 
   @override
   String get parentHomeNotificationsTooltip => 'Thông báo';
@@ -1684,6 +1768,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickupsErrorUndoReasonRequired => 'Vui lòng nhập lý do hoàn tác bàn giao.';
 
   @override
+  String get pickupsPickerPhotoLabel => 'Ảnh người đón đã đăng ký';
+
+  @override
+  String get pickupsPickerNoPhoto => 'Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.';
+
+  @override
+  String get pickupsPickerPhotoFailed => 'Không tải được ảnh — vui lòng đối chiếu giấy tờ tùy thân.';
+
+  @override
+  String get pickupsConflictReloaded =>
+      'Trạng thái bàn giao đã thay đổi trên thiết bị khác. Danh sách vừa được tải lại.';
+
+  @override
+  String get pickupsUpcomingSection => 'Lịch đón sắp tới (hôm nay & ngày mai)';
+
+  @override
   String get profileReqTitle => 'Yêu cầu cập nhật hồ sơ';
 
   @override
@@ -1809,6 +1909,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profileReqFieldAuthorizedPickers => 'Người được phép đón';
+
+  @override
+  String get profileReqPickerVehicleType => 'Loại phương tiện';
+
+  @override
+  String get profileReqPickerVehiclePlate => 'Biển số xe';
 
   @override
   String get settingsRoleParent => 'Phụ huynh';
@@ -2573,4 +2679,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tuitionMethodOther => 'Khác';
+
+  @override
+  String get tuitionStatusOverdue => 'Quá hạn';
 }

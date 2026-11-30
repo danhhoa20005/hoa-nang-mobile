@@ -1418,6 +1418,30 @@ abstract class AppLocalizations {
   /// **'Không xác định'**
   String get statusUnknown;
 
+  /// No description provided for @authSwitchAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng nhập tài khoản khác'**
+  String get authSwitchAccount;
+
+  /// No description provided for @privacyShieldHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung được ẩn để bảo vệ thông tin học sinh'**
+  String get privacyShieldHint;
+
+  /// No description provided for @commonNotFoundRoute.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy màn hình yêu cầu'**
+  String get commonNotFoundRoute;
+
+  /// No description provided for @commonBackHome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Về trang chủ'**
+  String get commonBackHome;
+
   /// No description provided for @dailyCareParentTitle.
   ///
   /// In vi, this message translates to:
@@ -1789,6 +1813,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có thông tin bé để hiển thị sổ chăm sóc.'**
   String get dailyCareNoChildSelected;
+
+  /// No description provided for @dailyCareDiscardTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác bản nháp sổ chăm sóc?'**
+  String get dailyCareDiscardTitle;
+
+  /// No description provided for @dailyCareDiscardBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó.'**
+  String get dailyCareDiscardBody;
 
   /// No description provided for @feedbackTitle.
   ///
@@ -2162,6 +2198,18 @@ abstract class AppLocalizations {
   /// **'Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.'**
   String get healthRecordDisclaimer;
 
+  /// No description provided for @healthVaccinationDose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mũi {dose}'**
+  String healthVaccinationDose(int dose);
+
+  /// No description provided for @healthGenderOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get healthGenderOther;
+
   /// No description provided for @leaveRequestsTitle.
   ///
   /// In vi, this message translates to:
@@ -2299,6 +2347,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện.'**
   String get leaveRequestsTeacherReadOnlyHint;
+
+  /// No description provided for @leaveRequestsMaxDaysError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn xin nghỉ tối đa 60 ngày học.'**
+  String get leaveRequestsMaxDaysError;
 
   /// No description provided for @notificationsTitle.
   ///
@@ -2575,6 +2629,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã lưu trữ'**
   String get nutritionStatusArchived;
+
+  /// No description provided for @nutritionServingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận suất ăn của lớp'**
+  String get nutritionServingTitle;
+
+  /// No description provided for @nutritionServingPlanned.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dự kiến: {count} suất'**
+  String nutritionServingPlanned(int count);
+
+  /// No description provided for @nutritionServingCooked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bếp đã nấu: {count} suất'**
+  String nutritionServingCooked(int count);
+
+  /// No description provided for @nutritionServingDelivered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bếp đã giao: {count} suất'**
+  String nutritionServingDelivered(int count);
+
+  /// No description provided for @nutritionServingReceived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp đã nhận: {count} suất'**
+  String nutritionServingReceived(int count);
+
+  /// No description provided for @nutritionServingWaitingKitchen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bếp chưa giao suất ăn cho lớp hôm nay.'**
+  String get nutritionServingWaitingKitchen;
+
+  /// No description provided for @nutritionServingReadyConfirm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bếp đã giao suất — chờ giáo viên xác nhận.'**
+  String get nutritionServingReadyConfirm;
+
+  /// No description provided for @nutritionServingConfirmedBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận nhận suất'**
+  String get nutritionServingConfirmedBadge;
+
+  /// No description provided for @nutritionServingConfirmAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận nhận suất'**
+  String get nutritionServingConfirmAction;
+
+  /// No description provided for @nutritionServingCountLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số suất thực nhận'**
+  String get nutritionServingCountLabel;
+
+  /// No description provided for @nutritionServingCountInvalid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số nguyên từ 0 đến {max} suất bếp đã giao'**
+  String nutritionServingCountInvalid(int max);
+
+  /// No description provided for @nutritionServingNoteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú (bắt buộc nếu lệch số suất)'**
+  String get nutritionServingNoteLabel;
+
+  /// No description provided for @nutritionServingNoteRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập lý do khi số suất nhận khác số bếp giao'**
+  String get nutritionServingNoteRequired;
+
+  /// No description provided for @nutritionServingConfirmSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác nhận nhận suất ăn cho lớp.'**
+  String get nutritionServingConfirmSuccess;
+
+  /// No description provided for @nutritionServingTodayOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ xác nhận nhận suất cho ngày hôm nay.'**
+  String get nutritionServingTodayOnly;
 
   /// No description provided for @parentHomeNotificationsTooltip.
   ///
@@ -3236,6 +3380,36 @@ abstract class AppLocalizations {
   /// **'Vui lòng nhập lý do hoàn tác bàn giao.'**
   String get pickupsErrorUndoReasonRequired;
 
+  /// No description provided for @pickupsPickerPhotoLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh người đón đã đăng ký'**
+  String get pickupsPickerPhotoLabel;
+
+  /// No description provided for @pickupsPickerNoPhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.'**
+  String get pickupsPickerNoPhoto;
+
+  /// No description provided for @pickupsPickerPhotoFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được ảnh — vui lòng đối chiếu giấy tờ tùy thân.'**
+  String get pickupsPickerPhotoFailed;
+
+  /// No description provided for @pickupsConflictReloaded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái bàn giao đã thay đổi trên thiết bị khác. Danh sách vừa được tải lại.'**
+  String get pickupsConflictReloaded;
+
+  /// No description provided for @pickupsUpcomingSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch đón sắp tới (hôm nay & ngày mai)'**
+  String get pickupsUpcomingSection;
+
   /// No description provided for @profileReqTitle.
   ///
   /// In vi, this message translates to:
@@ -3487,6 +3661,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Người được phép đón'**
   String get profileReqFieldAuthorizedPickers;
+
+  /// No description provided for @profileReqPickerVehicleType.
+  ///
+  /// In vi, this message translates to:
+  /// **'Loại phương tiện'**
+  String get profileReqPickerVehicleType;
+
+  /// No description provided for @profileReqPickerVehiclePlate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Biển số xe'**
+  String get profileReqPickerVehiclePlate;
 
   /// No description provided for @settingsRoleParent.
   ///
@@ -4903,6 +5089,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khác'**
   String get tuitionMethodOther;
+
+  /// No description provided for @tuitionStatusOverdue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quá hạn'**
+  String get tuitionStatusOverdue;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

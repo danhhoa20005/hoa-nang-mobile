@@ -53,7 +53,7 @@ void main() {
       setUp: () => when(() => repo.restoreSession()).thenAnswer((_) async => const Result.success(_parent)),
       build: build,
       act: (b) => b.add(const AuthStarted()),
-      expect: () => [const AuthState(status: AuthStatus.authenticated, session: _parent)],
+      expect: () => [const AuthState(status: AuthStatus.authenticated, session: _parent, lastSchoolCode: 'HOANANG-A')],
     );
 
     blocTest<AuthBloc, AuthState>(
@@ -72,7 +72,27 @@ void main() {
       build: build,
       act: (b) => b.add(const AuthStarted()),
       expect: () => [
-        const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired),
+        const AuthState(
+          status: AuthStatus.unauthenticated,
+          signedOutReason: SignedOutReason.sessionExpired,
+          sessionExpiredFailure: UnauthorizedFailure(code: 'SESSION_REVOKED'),
+        ),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'P1-03: 403 TENANT_SUSPENDED khi khôi phục → sessionExpired kèm chi tiết lỗi (không kẹt Splash)',
+      setUp: () => when(() => repo.restoreSession()).thenAnswer(
+        (_) async => const Result.failure(ForbiddenFailure(code: 'TENANT_SUSPENDED', message: 'Trường tạm ngưng')),
+      ),
+      build: build,
+      act: (b) => b.add(const AuthStarted()),
+      expect: () => [
+        const AuthState(
+          status: AuthStatus.unauthenticated,
+          signedOutReason: SignedOutReason.sessionExpired,
+          sessionExpiredFailure: ForbiddenFailure(code: 'TENANT_SUSPENDED', message: 'Trường tạm ngưng'),
+        ),
       ],
     );
   });
@@ -149,8 +169,87 @@ void main() {
       seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
       act: (_) => events.notifyExpired(const UnauthorizedFailure(code: 'TOKEN_INVALID')),
       expect: () => [
-        const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.sessionExpired),
+        const AuthState(
+          status: AuthStatus.unauthenticated,
+          signedOutReason: SignedOutReason.sessionExpired,
+          sessionExpiredFailure: UnauthorizedFailure(code: 'TOKEN_INVALID'),
+        ),
       ],
+      verify: (_) => verify(() => repo.clearLocalSession()).called(1),
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'P1-03: 403 TENANT_AUTH_REVOKED từ endpoint bảo vệ → thu hồi phiên ngay',
+      build: build,
+      seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
+      act: (_) => events.notifyExpired(const ForbiddenFailure(code: 'TENANT_AUTH_REVOKED')),
+      expect: () => [
+        const AuthState(
+          status: AuthStatus.unauthenticated,
+          signedOutReason: SignedOutReason.sessionExpired,
+          sessionExpiredFailure: ForbiddenFailure(code: 'TENANT_AUTH_REVOKED'),
+        ),
+      ],
+      verify: (_) => verify(() => repo.clearLocalSession()).called(1),
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'P1-04: AuthSessionRevalidated cập nhật enabledModules mới khi resume',
+      setUp: () => when(() => repo.restoreSession()).thenAnswer(
+        (_) async => Result.success(
+          AuthSession(
+            user: _parent.user,
+            tenant: const Tenant(
+              id: 't1',
+              code: 'HOANANG-A',
+              name: 'Trường A',
+              status: 'active',
+              enabledModules: ['students'],
+              moduleGateConfigured: true,
+            ),
+          ),
+        ),
+      ),
+      build: build,
+      seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
+      act: (b) => b.add(const AuthSessionRevalidated()),
+      expect: () => [
+        isA<AuthState>().having((s) => s.session?.tenant.isModuleEnabled('finance'), 'finance disabled', isFalse),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'P1-04: AuthSessionRevalidated mất mạng tạm thời vẫn giữ phiên',
+      setUp: () => when(() => repo.restoreSession()).thenAnswer((_) async => const Result.failure(NetworkFailure())),
+      build: build,
+      seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
+      act: (b) => b.add(const AuthSessionRevalidated()),
+      expect: () => const <AuthState>[],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'P1-04: AuthSessionRevalidated gặp 403 TENANT_SUSPENDED → đăng xuất ngay',
+      setUp: () => when(
+        () => repo.restoreSession(),
+      ).thenAnswer((_) async => const Result.failure(ForbiddenFailure(code: 'TENANT_SUSPENDED'))),
+      build: build,
+      seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
+      act: (b) => b.add(const AuthSessionRevalidated()),
+      expect: () => [
+        const AuthState(
+          status: AuthStatus.unauthenticated,
+          signedOutReason: SignedOutReason.sessionExpired,
+          sessionExpiredFailure: ForbiddenFailure(code: 'TENANT_SUSPENDED'),
+        ),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'P1-03: AuthSwitchAccountRequested thoát màn Splash lỗi khôi phục về Login',
+      build: build,
+      seed: () => const AuthState(status: AuthStatus.unauthenticated, restoreFailure: NetworkFailure()),
+      act: (b) => b.add(const AuthSwitchAccountRequested()),
+      expect: () => [const AuthState(status: AuthStatus.unauthenticated)],
       verify: (_) => verify(() => repo.clearLocalSession()).called(1),
     );
 

@@ -28,9 +28,11 @@ class RoleShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 840;
+    // NOTE: SafeArea(bottom: false) nằm bên trong nhánh offline của
+    // AppOfflineBanner để tránh tạo khoảng trống status bar kép khi đang online.
     final body = Column(
       children: [
-        SafeArea(bottom: false, child: AppOfflineBanner(networkInfo: sl<NetworkInfo>())),
+        AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
         Expanded(child: shell),
       ],
     );

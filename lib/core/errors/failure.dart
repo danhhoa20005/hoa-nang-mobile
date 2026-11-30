@@ -13,6 +13,10 @@ sealed class Failure extends Equatable {
   /// Mã lỗi máy đọc được từ backend, ví dụ `SCHOOL_CODE_REQUIRED`.
   final String? code;
 
+  /// SECURITY: true khi backend khẳng định phiên/token không còn hợp lệ (cả 401
+  /// hết hạn/thu hồi và 403 khóa trường/thu hồi phiên toàn trường/lệch tenant).
+  bool get isSessionInvalidated => false;
+
   @override
   List<Object?> get props => [runtimeType, message, code];
 }
@@ -54,6 +58,9 @@ final class UnauthorizedFailure extends Failure {
         'TENANT_AUTH_REVOKED',
       }.contains(code) ||
       code == null;
+
+  @override
+  bool get isSessionInvalidated => isSessionInvalid;
 }
 
 /// 403 — không có quyền hoặc chức năng bị khóa cho trường.
@@ -62,6 +69,13 @@ final class ForbiddenFailure extends Failure {
 
   bool get isModuleDisabled => code == 'MODULE_DISABLED_BY_SUPERADMIN';
   bool get isTenantSuspended => code == 'TENANT_SUSPENDED';
+
+  /// SECURITY: khớp `schoolAuthMiddleware.js` — các mã 403 thu hồi/khóa phiên.
+  bool get isSessionRevoked =>
+      const {'TENANT_SUSPENDED', 'TENANT_AUTH_REVOKED', 'TENANT_MISMATCH', 'INVALID_TOKEN_PURPOSE'}.contains(code);
+
+  @override
+  bool get isSessionInvalidated => isSessionRevoked;
 }
 
 /// 404 — không tìm thấy (hoặc server che giấu dữ liệu ngoài phạm vi).

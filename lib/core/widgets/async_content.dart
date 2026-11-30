@@ -71,16 +71,19 @@ class AsyncContent extends StatelessWidget {
 
 /// Nhãn "Cập nhật lúc HH:mm" giúp phân biệt dữ liệu cũ/mới.
 class LastUpdatedLabel extends StatelessWidget {
-  const LastUpdatedLabel({super.key, required this.time});
+  const LastUpdatedLabel({super.key, required this.time, this.color});
 
   final DateTime? time;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     if (time == null) return const SizedBox.shrink();
     return Text(
       context.l10n.commonUpdatedAt(Formatters.time(time)),
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
     );
   }
 }

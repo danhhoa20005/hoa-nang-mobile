@@ -7,8 +7,8 @@ import '../errors/failure.dart';
 import '../result/cancellation.dart';
 import 'failure_mapper.dart';
 
-/// Callback khi server báo phiên không còn hợp lệ (401 trên endpoint bảo vệ).
-typedef UnauthorizedHandler = void Function(UnauthorizedFailure failure);
+/// Callback khi server báo phiên không còn hợp lệ (401 hoặc 403 thu hồi phiên).
+typedef UnauthorizedHandler = void Function(Failure failure);
 
 /// Client HTTP duy nhất của ứng dụng, bọc Dio.
 ///
@@ -72,7 +72,7 @@ class ApiClient {
       return response.data;
     } on DioException catch (e) {
       final failure = mapDioException(e);
-      if (failure is UnauthorizedFailure && !skipAuth && failure.isSessionInvalid) {
+      if (!skipAuth && failure.isSessionInvalidated) {
         _onUnauthorized?.call(failure);
       }
       throw AppException(failure);
