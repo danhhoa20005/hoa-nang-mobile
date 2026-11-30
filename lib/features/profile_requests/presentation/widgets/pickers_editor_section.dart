@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../domain/entities/profile_change_request.dart';
+
+/// Mục chỉnh sửa danh sách người được phép đón trong form yêu cầu cập nhật hồ sơ.
+class PickersEditorSection extends StatelessWidget {
+  const PickersEditorSection({super.key, required this.pickers, required this.enabled, required this.onChanged});
+
+  final List<EditablePickerInput> pickers;
+  final bool enabled;
+  final ValueChanged<List<EditablePickerInput>> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < pickers.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _PickerEditorCard(
+              key: ValueKey('picker-$i-${pickers.length}'),
+              index: i,
+              picker: pickers[i],
+              enabled: enabled,
+              onUpdated: (updated) {
+                final copy = List<EditablePickerInput>.from(pickers);
+                copy[i] = updated;
+                onChanged(copy);
+              },
+              onRemove: () {
+                final copy = List<EditablePickerInput>.from(pickers)..removeAt(i);
+                onChanged(copy);
+              },
+            ),
+          ),
+        if (pickers.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Text(
+              l10n.healthPickersEmpty,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+        if (pickers.length < ProfileChangeWhitelist.maxPickers)
+          AppButton(
+            label: l10n.profileReqAddPicker,
+            icon: Icons.person_add_alt_1_outlined,
+            variant: AppButtonVariant.outlined,
+            onPressed: enabled ? () => onChanged([...pickers, const EditablePickerInput(fullName: '')]) : null,
+          ),
+      ],
+    );
+  }
+}
+
+class _PickerEditorCard extends StatefulWidget {
+  const _PickerEditorCard({
+    super.key,
+    required this.index,
+    required this.picker,
+    required this.enabled,
+    required this.onUpdated,
+    required this.onRemove,
+  });
+
+  final int index;
+  final EditablePickerInput picker;
+  final bool enabled;
+  final ValueChanged<EditablePickerInput> onUpdated;
+  final VoidCallback onRemove;
+
+  @override
+  State<_PickerEditorCard> createState() => _PickerEditorCardState();
+}
+
+class _PickerEditorCardState extends State<_PickerEditorCard> {
+  late final TextEditingController _name = TextEditingController(text: widget.picker.fullName);
+  late final TextEditingController _phone = TextEditingController(text: widget.picker.phone);
+  late final TextEditingController _relation = TextEditingController(text: widget.picker.relationship);
+
+  @override
+  void didUpdateWidget(covariant _PickerEditorCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.picker.fullName != widget.picker.fullName && _name.text != widget.picker.fullName) {
+      _name.text = widget.picker.fullName;
+    }
+    if (oldWidget.picker.phone != widget.picker.phone && _phone.text != widget.picker.phone) {
+      _phone.text = widget.picker.phone;
+    }
+    if (oldWidget.picker.relationship != widget.picker.relationship && _relation.text != widget.picker.relationship) {
+      _relation.text = widget.picker.relationship;
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _relation.dispose();
+    super.dispose();
+  }
+
+  void _emit() {
+    widget.onUpdated(EditablePickerInput(fullName: _name.text, phone: _phone.text, relationship: _relation.text));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('#${widget.index + 1}', style: Theme.of(context).textTheme.labelLarge)),
+              IconButton(
+                tooltip: l10n.profileReqRemovePicker,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: widget.enabled ? widget.onRemove : null,
+              ),
+            ],
+          ),
+          AppTextField(
+            label: l10n.profileReqPickerName,
+            controller: _name,
+            enabled: widget.enabled,
+            textCapitalization: TextCapitalization.words,
+            onChanged: (_) => _emit(),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppTextField(
+            label: l10n.profileReqPickerPhone,
+            controller: _phone,
+            enabled: widget.enabled,
+            keyboardType: TextInputType.phone,
+            onChanged: (_) => _emit(),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppTextField(
+            label: l10n.profileReqPickerRelation,
+            controller: _relation,
+            enabled: widget.enabled,
+            onChanged: (_) => _emit(),
+          ),
+        ],
+      ),
+    );
+  }
+}

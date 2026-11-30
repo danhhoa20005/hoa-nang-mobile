@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../parent_home/presentation/widgets/selection_scope.dart';
+import '../../../students/domain/entities/student.dart';
+import '../../domain/entities/parent_feedback.dart';
+import '../bloc/feedback_form_bloc.dart';
+import '../widgets/feedback_card.dart';
+
+/// `/parent/feedback/new` — gửi góp ý cho con đang chọn. Thành công → pop(true).
+class FeedbackFormPage extends StatelessWidget {
+  const FeedbackFormPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<FeedbackFormBloc>(),
+      child: Scaffold(
+        appBar: AppBar(title: Text(context.l10n.feedbackNewTitle)),
+        body: ChildScope(builder: (context, child) => _FeedbackForm(child: child)),
+      ),
+    );
+  }
+}
+
+class _FeedbackForm extends StatefulWidget {
+  const _FeedbackForm({required this.child});
+
+  final StudentSummary child;
+
+  @override
+  State<_FeedbackForm> createState() => _FeedbackFormState();
+}
+
+class _FeedbackFormState extends State<_FeedbackForm> {
+  final _subject = TextEditingController();
+  final _message = TextEditingController();
+  FeedbackCategory _category = FeedbackCategory.general;
+  bool _showErrors = false;
+
+  bool get _dirty => _subject.text.trim().isNotEmpty || _message.text.trim().isNotEmpty;
+
+  @override
+  void dispose() {
+    _subject.dispose();
+    _message.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    final draft = FeedbackDraft(
+      studentId: widget.child.id,
+      category: _category,
+      subject: _subject.text,
+      message: _message.text,
+    );
+    if (!draft.isValid) {
+      setState(() => _showErrors = true);
+      return;
+    }
+    context.read<FeedbackFormBloc>().add(FeedbackSubmitted(draft));
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = context.l10n;
+    final discard = await showAppConfirmDialog(
+      context,
+      title: l10n.commonDiscardTitle,
+      message: l10n.commonDiscardMessage,
+      confirmLabel: l10n.commonDiscard,
+      destructive: true,
+    );
+    if (discard && mounted) context.pop(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocConsumer<FeedbackFormBloc, FeedbackFormState>(
+      listenWhen: (a, b) => a.status != b.status,
+      listener: (context, state) {
+        if (state.status == SubmitStatus.success) context.pop(true);
+        if (state.status == SubmitStatus.failure && state.failure != null) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+        }
+      },
+      builder: (context, state) => PopScope(
+        canPop: !_dirty || state.status == SubmitStatus.success,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !state.isSubmitting) _confirmDiscard();
+        },
+        child: ListView(
+          padding: AppSpacing.page,
+          children: [
+            Text(l10n.feedbackForChild(widget.child.fullName), style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.feedbackCategory, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                for (final category in FeedbackCategory.values)
+                  ChoiceChip(
+                    label: Text(feedbackCategoryLabel(context, category)),
+                    selected: _category == category,
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onSelected: state.isSubmitting ? null : (_) => setState(() => _category = category),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              label: l10n.feedbackSubject,
+              controller: _subject,
+              maxLength: FeedbackDraft.subjectMax,
+              enabled: !state.isSubmitting,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.next,
+              onChanged: (_) => setState(() {}),
+              errorText: _showErrors && !FeedbackDraft.isValidSubject(_subject.text) ? l10n.feedbackSubjectError : null,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppTextField(
+              label: l10n.feedbackMessage,
+              controller: _message,
+              maxLines: 6,
+              maxLength: FeedbackDraft.messageMax,
+              enabled: !state.isSubmitting,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (_) => setState(() {}),
+              errorText: _showErrors && !FeedbackDraft.isValidMessage(_message.text) ? l10n.feedbackMessageError : null,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              label: l10n.feedbackSubmit,
+              icon: Icons.send_rounded,
+              loading: state.isSubmitting,
+              onPressed: _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
