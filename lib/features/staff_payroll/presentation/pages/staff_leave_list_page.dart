@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/status_presentation.dart';
+import '../../domain/entities/staff_payroll_entities.dart';
+import '../../staff_payroll_routes.dart';
+import '../bloc/staff_leave_list_bloc.dart';
+
+/// Màn hình lịch sử đơn xin nghỉ phép giáo viên (`/teacher/staff-leave`).
+class StaffLeaveListPage extends StatelessWidget {
+  const StaffLeaveListPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<StaffLeaveListBloc>()..add(const StaffLeaveListLoaded()),
+      child: const StaffLeaveListView(),
+    );
+  }
+}
+
+/// Nội dung danh sách đơn nghỉ phép giáo viên (tách riêng cho widget test).
+class StaffLeaveListView extends StatelessWidget {
+  const StaffLeaveListView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocListener<StaffLeaveListBloc, StaffLeaveListState>(
+      listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.staffLeaveTitle)),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _openCreate(context),
+          icon: const Icon(Icons.add),
+          label: Text(l10n.staffLeaveNewButton),
+        ),
+        body: SafeArea(
+          child: BlocBuilder<StaffLeaveListBloc, StaffLeaveListState>(
+            builder: (context, state) {
+              return AsyncContent(
+                status: state.status,
+                failure: state.failure,
+                lastUpdated: state.lastUpdated,
+                emptyTitle: l10n.staffLeaveEmptyTitle,
+                emptyMessage: l10n.staffLeaveEmptyMessage,
+                emptyIcon: Icons.event_busy_outlined,
+                onRetry: () => context.read<StaffLeaveListBloc>().add(const StaffLeaveListLoaded()),
+                onRefresh: () async {
+                  final bloc = context.read<StaffLeaveListBloc>();
+                  bloc.add(const StaffLeaveListRefreshed());
+                  await bloc.stream.firstWhere((s) => !s.status.isBusy);
+                },
+                builder: (context) => _StaffLeaveListBody(requests: state.requests, lastUpdated: state.lastUpdated),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openCreate(BuildContext context) async {
+    final bloc = context.read<StaffLeaveListBloc>();
+    final created = await context.push<bool>(StaffPayrollPaths.staffLeaveNew);
+    if (created == true && context.mounted) {
+      bloc.add(const StaffLeaveListRefreshed());
+    }
+  }
+}
+
+class _StaffLeaveListBody extends StatelessWidget {
+  const _StaffLeaveListBody({required this.requests, required this.lastUpdated});
+
+  final List<StaffLeaveRequest> requests;
+  final DateTime? lastUpdated;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 88),
+      itemCount: requests.length + (lastUpdated != null ? 1 : 0),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (context, index) {
+        if (lastUpdated != null && index == 0) return LastUpdatedLabel(time: lastUpdated);
+        final item = requests[lastUpdated != null ? index - 1 : index];
+        return _LeaveCard(request: item, locale: locale);
+      },
+    );
+  }
+}
+
+class _LeaveCard extends StatelessWidget {
+  const _LeaveCard({required this.request, required this.locale});
+
+  final StaffLeaveRequest request;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final status = StatusPresentation.request(context, request.status);
+    final daysText = request.totalDays == request.totalDays.roundToDouble()
+        ? request.totalDays.toInt().toString()
+        : request.totalDays.toStringAsFixed(1);
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(staffLeaveTypeLabel(context, request.leaveType), style: theme.textTheme.titleSmall),
+                    Text(
+                      '${Formatters.date(request.startDate, locale)} – ${Formatters.date(request.endDate, locale)}',
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              status.chip(dense: true),
+            ],
+          ),
+          if (request.totalDays > 0) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.staffLeaveDaysCount(daysText),
+              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
+            ),
+          ],
+          if (request.reason.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(request.reason, style: theme.textTheme.bodyMedium),
+          ],
+          if (request.approvedByName.isNotEmpty || request.rejectionReason.isNotEmpty) ...[
+            const Divider(height: AppSpacing.md),
+            if (request.approvedByName.isNotEmpty)
+              Text(
+                '${l10n.staffLeaveApprovedBy}: ${request.approvedByName}',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            if (request.rejectionReason.isNotEmpty)
+              Text(
+                '${l10n.staffLeaveRejectionReason}: ${request.rejectionReason}',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Nhãn tiếng Việt/Anh cho loại đơn xin nghỉ phép giáo viên.
+String staffLeaveTypeLabel(BuildContext context, StaffLeaveType type) {
+  final l10n = context.l10n;
+  return switch (type) {
+    StaffLeaveType.annual => l10n.staffLeaveTypeAnnual,
+    StaffLeaveType.sick => l10n.staffLeaveTypeSick,
+    StaffLeaveType.maternity => l10n.staffLeaveTypeMaternity,
+    StaffLeaveType.personal => l10n.staffLeaveTypePersonal,
+    StaffLeaveType.unpaid => l10n.staffLeaveTypeUnpaid,
+    StaffLeaveType.compensatory => l10n.staffLeaveTypeCompensatory,
+  };
+}

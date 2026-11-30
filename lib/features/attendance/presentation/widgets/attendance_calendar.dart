@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/status_presentation.dart';
+import '../../domain/entities/attendance_entities.dart';
+
+/// Lịch tháng (thứ Hai đầu tuần). Ô có bản ghi hiển thị màu + icon + ký hiệu
+/// chữ để không phụ thuộc màu (WCAG 1.4.1); Semantics đọc ngày + trạng thái.
+class AttendanceCalendar extends StatelessWidget {
+  const AttendanceCalendar({super.key, required this.month, required this.byDateKey, required this.todayKey});
+
+  final DateTime month;
+  final Map<String, AttendanceRecord> byDateKey;
+  final String todayKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    final first = DateTime(month.year, month.month);
+    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    final leading = first.weekday - 1;
+    final cells = <Widget>[
+      // 2024-01-01 là thứ Hai ⇒ tạo nhãn thứ theo locale.
+      for (var i = 0; i < 7; i++)
+        ExcludeSemantics(
+          child: Center(
+            child: Text(
+              DateFormat.E(locale).format(DateTime(2024, 1, 1 + i)),
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+          ),
+        ),
+      for (var i = 0; i < leading; i++) const SizedBox.shrink(),
+      for (var d = 1; d <= daysInMonth; d++) _cell(context, DateTime(month.year, month.month, d)),
+    ];
+    return GridView.count(
+      crossAxisCount: 7,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: AppSpacing.xxs,
+      crossAxisSpacing: AppSpacing.xxs,
+      childAspectRatio: 0.78,
+      children: cells,
+    );
+  }
+
+  Widget _cell(BuildContext context, DateTime day) {
+    final theme = Theme.of(context);
+    final key = SchoolTime.dateKey(day);
+    final record = byDateKey[key];
+    final presentation = record == null ? null : StatusPresentation.attendance(context, record.rawStatus);
+    final (bg, fg) = presentation == null
+        ? (Colors.transparent, theme.colorScheme.onSurface)
+        : AppStatusChip.toneColors(context, presentation.tone);
+    final isToday = key == todayKey;
+    return Semantics(
+      label: '${Formatters.date(day)}: ${presentation?.label ?? context.l10n.statusNotRecorded}',
+      excludeSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          border: isToday ? Border.all(color: theme.colorScheme.primary, width: 2) : null,
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('${day.day}', style: theme.textTheme.labelMedium?.copyWith(color: fg)),
+                if (presentation != null) ...[
+                  Icon(presentation.icon, size: 14, color: fg),
+                  Text(
+                    _short(context, record!.status),
+                    style: theme.textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static String _short(BuildContext context, AttendanceStatus? status) {
+    final l10n = context.l10n;
+    return switch (status) {
+      AttendanceStatus.present => l10n.attendanceShortPresent,
+      AttendanceStatus.late => l10n.attendanceShortLate,
+      AttendanceStatus.absent => l10n.attendanceShortAbsent,
+      AttendanceStatus.absentPermission => l10n.attendanceShortAbsentPermission,
+      null => '?',
+    };
+  }
+}
+
+/// Chú thích ký hiệu lịch.
+class AttendanceLegend extends StatelessWidget {
+  const AttendanceLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final entries = [
+      ('present', l10n.attendanceShortPresent),
+      ('late', l10n.attendanceShortLate),
+      ('absent', l10n.attendanceShortAbsent),
+      ('absent_permission', l10n.attendanceShortAbsentPermission),
+    ];
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xxs,
+      children: [
+        for (final (raw, short) in entries)
+          Builder(
+            builder: (context) {
+              final p = StatusPresentation.attendance(context, raw);
+              return AppStatusChip(label: '$short · ${p.label}', tone: p.tone, icon: p.icon, dense: true);
+            },
+          ),
+      ],
+    );
+  }
+}

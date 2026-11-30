@@ -70,6 +70,7 @@ abstract final class ApiEndpoints {
   static const dashboard = '/reports/dashboard';
   static String classReport(String classroomId) => '/reports/class/$classroomId';
   static const myTimekeeping = '/timekeeping/me';
+  static const timekeepingCorrections = '/timekeeping/corrections';
   static const myStaffing = '/hr/my-staffing';
   static const myPayroll = '/hr/my-payroll';
   static const staffLeaveRequests = '/hr/leave-requests';

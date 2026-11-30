@@ -1,0 +1,153 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../domain/entities/staff_timekeeping_entities.dart';
+import '../../domain/usecases/staff_timekeeping_usecases.dart';
+
+part 'my_timesheets_event.dart';
+part 'my_timesheets_state.dart';
+
+/// BLoC bảng công tháng (`GET /hr/internal/my-timesheets` + `PATCH .../respond`).
+class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
+  MyTimesheetsBloc({
+    required GetMyTimesheets getMyTimesheets,
+    required RespondTimesheet respondTimesheet,
+    DateTime Function()? clock,
+  }) : _getMyTimesheets = getMyTimesheets,
+       _respondTimesheet = respondTimesheet,
+       _clock = clock ?? DateTime.now,
+       super(const MyTimesheetsState()) {
+    on<MyTimesheetsLoaded>(_onLoad, transformer: restartable());
+    on<MyTimesheetsRefreshed>(_onRefresh, transformer: restartable());
+    on<MyTimesheetsLoadMore>(_onLoadMore, transformer: droppable());
+    on<TimesheetResponded>(_onRespond, transformer: droppable());
+  }
+
+  final GetMyTimesheets _getMyTimesheets;
+  final RespondTimesheet _respondTimesheet;
+  final DateTime Function() _clock;
+  Cancellation? _activeCancellation;
+
+  Future<void> _onLoad(MyTimesheetsLoaded event, Emitter<MyTimesheetsState> emit) {
+    return _fetchFirstPage(isRefresh: false, emit: emit);
+  }
+
+  Future<void> _onRefresh(MyTimesheetsRefreshed event, Emitter<MyTimesheetsState> emit) {
+    return _fetchFirstPage(isRefresh: true, emit: emit);
+  }
+
+  Future<void> _fetchFirstPage({required bool isRefresh, required Emitter<MyTimesheetsState> emit}) async {
+    _activeCancellation?.cancel();
+    final cancellation = Cancellation();
+    _activeCancellation = cancellation;
+
+    final hasContent = state.items.isNotEmpty;
+    emit(
+      state.copyWith(
+        status: isRefresh && hasContent ? LoadStatus.refreshing : LoadStatus.loading,
+        clearFailure: true,
+        respondStatus: SubmitStatus.idle,
+        clearRespondingId: true,
+        clearRespondFailure: true,
+      ),
+    );
+
+    final result = await _getMyTimesheets(page: 1, cancellation: cancellation);
+    if (cancellation.isCancelled) return;
+
+    result.fold(
+      (failure) {
+        if (failure is CancelledFailure) return;
+        if (isRefresh && hasContent) {
+          emit(state.copyWith(status: LoadStatus.success, failure: failure));
+        } else {
+          emit(state.copyWith(status: LoadStatus.failure, failure: failure));
+        }
+      },
+      (pageData) {
+        emit(
+          state.copyWith(
+            status: pageData.items.isEmpty ? LoadStatus.empty : LoadStatus.success,
+            items: pageData.items,
+            page: pageData.page,
+            hasMore: pageData.hasMore,
+            loadingMore: false,
+            clearFailure: true,
+            lastUpdated: _clock(),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _onLoadMore(MyTimesheetsLoadMore event, Emitter<MyTimesheetsState> emit) async {
+    if (!state.hasMore || state.loadingMore) return;
+    emit(state.copyWith(loadingMore: true, clearFailure: true));
+    final result = await _getMyTimesheets(page: state.page + 1);
+    result.fold(
+      (failure) {
+        if (failure is CancelledFailure) return;
+        emit(state.copyWith(loadingMore: false, failure: failure));
+      },
+      (pageData) {
+        emit(
+          state.copyWith(
+            items: [...state.items, ...pageData.items],
+            page: pageData.page,
+            hasMore: pageData.hasMore,
+            loadingMore: false,
+            lastUpdated: _clock(),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _onRespond(TimesheetResponded event, Emitter<MyTimesheetsState> emit) async {
+    if (event.status == 'disputed' && event.note.trim().isEmpty) {
+      emit(
+        state.copyWith(
+          respondStatus: SubmitStatus.failure,
+          respondFailure: const ValidationFailure(code: 'NOTE_REQUIRED'),
+        ),
+      );
+      return;
+    }
+    emit(state.copyWith(respondStatus: SubmitStatus.submitting, respondingId: event.id, clearRespondFailure: true));
+
+    final result = await _respondTimesheet(
+      id: event.id,
+      status: event.status,
+      note: event.note,
+      version: event.version,
+    );
+
+    result.fold(
+      (failure) {
+        emit(state.copyWith(respondStatus: SubmitStatus.failure, clearRespondingId: true, respondFailure: failure));
+      },
+      (updated) {
+        final nextItems = state.items.map((item) => item.id == updated.id ? updated : item).toList(growable: false);
+        emit(
+          state.copyWith(
+            items: nextItems,
+            respondStatus: SubmitStatus.success,
+            clearRespondingId: true,
+            clearRespondFailure: true,
+            lastUpdated: _clock(),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Future<void> close() {
+    _activeCancellation?.cancel();
+    return super.close();
+  }
+}
