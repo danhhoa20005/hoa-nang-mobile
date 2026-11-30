@@ -15,19 +15,31 @@ class _FakeAdapter implements HttpClientAdapter {
   final List<RequestOptions> requests = [];
 
   @override
-  Future<ResponseBody> fetch(RequestOptions options, Stream<List<int>>? requestStream, Future<void>? cancelFuture) async {
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
     requests.add(options);
     final work = handler(options);
     if (cancelFuture == null) return work;
-    return Future.any([work, cancelFuture.then<ResponseBody>((_) => throw DioException.requestCancelled(requestOptions: options, reason: 'x'))]);
+    return Future.any([
+      work,
+      cancelFuture.then<ResponseBody>((_) => throw DioException.requestCancelled(requestOptions: options, reason: 'x')),
+    ]);
   }
 
   @override
   void close({bool force = false}) {}
 }
 
-ResponseBody _json(int status, String body) =>
-    ResponseBody.fromString(body, status, headers: {Headers.contentTypeHeader: [Headers.jsonContentType]});
+ResponseBody _json(int status, String body) => ResponseBody.fromString(
+  body,
+  status,
+  headers: {
+    Headers.contentTypeHeader: [Headers.jsonContentType],
+  },
+);
 
 void main() {
   late InMemoryTokenStorage tokens;
@@ -72,9 +84,9 @@ void main() {
 
   test('401 phiên hết hạn gọi onUnauthorized; 401 sai mật khẩu khi login thì không', () async {
     var calls = 0;
-    final adapter = _FakeAdapter((o) async => o.path.contains('login')
-        ? _json(401, '{"message":"Sai"}')
-        : _json(401, '{"code":"TOKEN_INVALID"}'));
+    final adapter = _FakeAdapter(
+      (o) async => o.path.contains('login') ? _json(401, '{"message":"Sai"}') : _json(401, '{"code":"TOKEN_INVALID"}'),
+    );
     final client = ApiClient(buildDio(adapter))..onUnauthorized = (_) => calls++;
     await expectLater(client.get('/students'), throwsA(isA<AppException>()));
     await expectLater(client.post('/auth/login', skipAuth: true), throwsA(isA<AppException>()));

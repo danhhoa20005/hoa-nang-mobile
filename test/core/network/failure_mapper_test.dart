@@ -9,7 +9,12 @@ DioException _bad(int status, {Object? data, String method = 'GET', Map<String, 
   return DioException(
     requestOptions: options,
     type: DioExceptionType.badResponse,
-    response: Response<Object?>(requestOptions: options, statusCode: status, data: data, headers: Headers.fromMap(headers ?? {})),
+    response: Response<Object?>(
+      requestOptions: options,
+      statusCode: status,
+      data: data,
+      headers: Headers.fromMap(headers ?? {}),
+    ),
   );
 }
 
@@ -46,20 +51,41 @@ void main() {
     });
 
     test('429 đọc Retry-After', () {
-      final f = mapDioException(_bad(429, headers: {'retry-after': ['7']})) as RateLimitedFailure;
+      final f =
+          mapDioException(
+                _bad(
+                  429,
+                  headers: {
+                    'retry-after': ['7'],
+                  },
+                ),
+              )
+              as RateLimitedFailure;
       expect(f.retryAfter, const Duration(seconds: 7));
     });
 
     test('timeout của mutation đánh dấu isMutation', () {
-      final post = DioException(requestOptions: RequestOptions(path: '/p', method: 'POST'), type: DioExceptionType.receiveTimeout);
-      final get = DioException(requestOptions: RequestOptions(path: '/p'), type: DioExceptionType.connectionTimeout);
+      final post = DioException(
+        requestOptions: RequestOptions(path: '/p', method: 'POST'),
+        type: DioExceptionType.receiveTimeout,
+      );
+      final get = DioException(
+        requestOptions: RequestOptions(path: '/p'),
+        type: DioExceptionType.connectionTimeout,
+      );
       expect((mapDioException(post) as TimeoutFailure).isMutation, isTrue);
       expect((mapDioException(get) as TimeoutFailure).isMutation, isFalse);
     });
 
     test('hủy request → CancelledFailure; lỗi kết nối → NetworkFailure', () {
-      expect(mapDioException(DioException(requestOptions: RequestOptions(), type: DioExceptionType.cancel)), isA<CancelledFailure>());
-      expect(mapDioException(DioException(requestOptions: RequestOptions(), type: DioExceptionType.connectionError)), isA<NetworkFailure>());
+      expect(
+        mapDioException(DioException(requestOptions: RequestOptions(), type: DioExceptionType.cancel)),
+        isA<CancelledFailure>(),
+      );
+      expect(
+        mapDioException(DioException(requestOptions: RequestOptions(), type: DioExceptionType.connectionError)),
+        isA<NetworkFailure>(),
+      );
     });
   });
 
@@ -74,7 +100,10 @@ void main() {
     test('KHÔNG BAO GIỜ retry request ghi (POST/PUT/PATCH/DELETE)', () {
       for (final m in ['POST', 'PUT', 'PATCH', 'DELETE']) {
         expect(RetryPolicyInterceptor.shouldRetry(_bad(500, method: m)), isFalse, reason: m);
-        final timeout = DioException(requestOptions: RequestOptions(method: m), type: DioExceptionType.connectionTimeout);
+        final timeout = DioException(
+          requestOptions: RequestOptions(method: m),
+          type: DioExceptionType.connectionTimeout,
+        );
         expect(RetryPolicyInterceptor.shouldRetry(timeout), isFalse, reason: m);
       }
     });

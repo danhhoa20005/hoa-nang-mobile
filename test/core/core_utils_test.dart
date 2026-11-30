@@ -12,12 +12,18 @@ void main() {
 
   group('AppConfig', () {
     test('production bắt buộc HTTPS', () {
-      expect(() => AppConfig.parse(env: 'prod', baseUrl: 'http://192.168.1.150:5001/api/v1'), throwsA(isA<AppConfigException>()));
+      expect(
+        () => AppConfig.parse(env: 'prod', baseUrl: 'http://192.168.1.150:5001/api/v1'),
+        throwsA(isA<AppConfigException>()),
+      );
       expect(AppConfig.parse(env: 'prod', baseUrl: 'https://school.vn/api/v1/').apiBaseUrl, 'https://school.vn/api/v1');
     });
 
     test('development cho phép HTTP LAN; thiếu URL bị từ chối', () {
-      expect(AppConfig.parse(env: 'dev', baseUrl: 'http://192.168.1.150:5001/api/v1').environment, AppEnvironment.development);
+      expect(
+        AppConfig.parse(env: 'dev', baseUrl: 'http://192.168.1.150:5001/api/v1').environment,
+        AppEnvironment.development,
+      );
       expect(() => AppConfig.parse(env: 'dev', baseUrl: ''), throwsA(isA<AppConfigException>()));
       expect(() => AppConfig.parse(env: 'staging', baseUrl: 'http://x.vn'), throwsA(isA<AppConfigException>()));
     });
@@ -55,7 +61,11 @@ void main() {
 
   group('JsonReader', () {
     test('id đọc được dạng string và object populate', () {
-      final JsonMap json = {'a': 'x1', 'b': {'_id': 'y2', 'name': 'B'}, 'c': 5};
+      final JsonMap json = {
+        'a': 'x1',
+        'b': {'_id': 'y2', 'name': 'B'},
+        'c': 5,
+      };
       expect(json.id('a'), 'x1');
       expect(json.id('b'), 'y2');
       expect(json.id('c'), isNull);
@@ -72,7 +82,15 @@ void main() {
 
     test('requireDataList ném MalformedResponse khi thiếu data', () {
       expect(() => requireDataList({'success': true}), throwsA(isA<AppException>()));
-      expect(requireDataList({'data': [{'_id': '1'}, 'bad']}), hasLength(1));
+      expect(
+        requireDataList({
+          'data': [
+            {'_id': '1'},
+            'bad',
+          ],
+        }),
+        hasLength(1),
+      );
     });
 
     test('PageInfo.hasMore', () {
