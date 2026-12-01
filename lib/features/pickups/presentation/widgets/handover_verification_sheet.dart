@@ -1,0 +1,250 @@
+import 'package:flutter/material.dart';
+
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../domain/entities/pickup_entities.dart';
+import '../bloc/teacher_pickup_bloc.dart';
+import 'handover_verification_widgets.dart';
+
+/// Mở bottom sheet xác minh danh tính trước khi bàn giao trẻ cho người đón.
+///
+/// SECURITY: nút xác nhận bị vô hiệu hóa cho tới khi giáo viên tích BẮT BUỘC
+/// "Đã đối chiếu danh tính người đón" và thỏa các đối chiếu bắt buộc của lịch.
+Future<TeacherHandoverRequest?> showHandoverVerificationSheet(BuildContext context, {required PickupRosterItem item}) {
+  return showAppBottomSheet<TeacherHandoverRequest>(context, builder: (ctx) => HandoverVerificationSheet(item: item));
+}
+
+/// Nội dung bottom sheet xác minh bàn giao trẻ (public để kiểm thử độc lập).
+class HandoverVerificationSheet extends StatefulWidget {
+  const HandoverVerificationSheet({super.key, required this.item});
+
+  final PickupRosterItem item;
+
+  @override
+  State<HandoverVerificationSheet> createState() => _HandoverVerificationSheetState();
+}
+
+class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
+  static const _scheduledSelection = '__scheduled__';
+
+  late String? _selectedValue;
+  bool _identityVerified = false;
+  bool _photoCompared = false;
+  bool _vehicleCompared = false;
+  final _noteController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.item.hasActiveSchedule) {
+      _selectedValue = _scheduledSelection;
+    } else if (widget.item.pickerOptions.isNotEmpty) {
+      _selectedValue = widget.item.pickerOptions.first.key;
+    } else {
+      _selectedValue = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  bool get _usingScheduled => _selectedValue == _scheduledSelection && widget.item.hasActiveSchedule;
+
+  PickupOption? get _selectedOption {
+    if (_usingScheduled || _selectedValue == null) return null;
+    for (final opt in widget.item.pickerOptions) {
+      if (opt.key == _selectedValue) return opt;
+    }
+    return null;
+  }
+
+  String? get _activePhotoUrl => _usingScheduled ? widget.item.scheduledPickup?.picker.photoUrl : null;
+
+  bool get _activeHasPhoto => _usingScheduled && (widget.item.scheduledPickup?.picker.hasPhoto ?? false);
+
+  bool get _photoRequired => _activeHasPhoto;
+
+  bool get _vehicleRequired =>
+      _usingScheduled && (widget.item.scheduledPickup?.picker.vehiclePlate.trim().isNotEmpty ?? false);
+
+  bool get _canConfirm {
+    if (!_identityVerified) return false;
+    if (_selectedValue == null) return false;
+    if (_photoRequired && !_photoCompared) return false;
+    if (_vehicleRequired && !_vehicleCompared) return false;
+    if (_noteController.text.trim().length > kPickupNoteMaxLength) return false;
+    return true;
+  }
+
+  void _onSelectionChanged(String? value) {
+    setState(() {
+      _selectedValue = value;
+      if (!_activeHasPhoto) _photoCompared = false;
+    });
+  }
+
+  void _submit() {
+    if (!_canConfirm) return;
+    final scheduled = widget.item.scheduledPickup;
+    final option = _selectedOption;
+    final request = _usingScheduled && scheduled != null
+        ? TeacherHandoverRequest(
+            studentId: widget.item.studentId,
+            studentName: widget.item.fullName,
+            identityVerified: _identityVerified,
+            scheduledPickupId: scheduled.id,
+            pickerId: scheduled.picker.pickerId,
+            confirmationNote: _noteController.text.trim(),
+            photoCompared: _activeHasPhoto && _photoCompared,
+            vehicleCompared: _vehicleCompared,
+          )
+        : TeacherHandoverRequest(
+            studentId: widget.item.studentId,
+            studentName: widget.item.fullName,
+            identityVerified: _identityVerified,
+            pickerId: option?.pickerId ?? '',
+            pickerKey: option?.key ?? '',
+            confirmationNote: _noteController.text.trim(),
+            photoCompared: false,
+            vehicleCompared: _vehicleCompared,
+          );
+    Navigator.of(context).pop(request);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheduled = widget.item.scheduledPickup;
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.85,
+      minChildSize: 0.55,
+      maxChildSize: 0.95,
+      builder: (context, scrollController) => SafeArea(
+        child: Column(
+          children: [
+            HandoverSheetHeader(item: widget.item),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView(
+                controller: scrollController,
+                padding: AppSpacing.page,
+                children: [
+                  if (widget.item.isAbsent) ...[const HandoverAbsentBanner(), const SizedBox(height: AppSpacing.sm)],
+                  RadioGroup<String>(
+                    groupValue: _selectedValue,
+                    onChanged: _onSelectionChanged,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (widget.item.hasActiveSchedule && scheduled != null) ...[
+                          Text(l10n.pickupsScheduledOptionLabel, style: theme.textTheme.labelLarge),
+                          const SizedBox(height: AppSpacing.xs),
+                          HandoverPickerOptionCard(
+                            value: _scheduledSelection,
+                            selected: _usingScheduled,
+                            title: scheduled.picker.fullName,
+                            subtitle: [
+                              if (scheduled.picker.relationship.isNotEmpty) scheduled.picker.relationship,
+                              if (scheduled.picker.phone.isNotEmpty) scheduled.picker.phone,
+                              if (scheduled.expectedPickupTime.isNotEmpty) scheduled.expectedPickupTime,
+                            ].join(' · '),
+                            extra: scheduled.picker.hasVehicle
+                                ? l10n.pickupsVehicleInfo(
+                                    [
+                                      scheduled.picker.vehicleType,
+                                      scheduled.picker.vehiclePlate,
+                                    ].where((e) => e.trim().isNotEmpty).join(' - '),
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                        Text(l10n.pickupsOtherPickersLabel, style: theme.textTheme.labelLarge),
+                        const SizedBox(height: AppSpacing.xs),
+                        if (widget.item.pickerOptions.isEmpty)
+                          Text(
+                            l10n.pickupsNoPickerOptions,
+                            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          )
+                        else
+                          for (final opt in widget.item.pickerOptions)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                              child: HandoverPickerOptionCard(
+                                value: opt.key,
+                                selected: _selectedValue == opt.key,
+                                title: opt.fullName,
+                                subtitle: [
+                                  if (opt.relationship.isNotEmpty) opt.relationship,
+                                  if (opt.phone.isNotEmpty) opt.phone,
+                                ].join(' · '),
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
+                  if (_selectedValue != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    HandoverPickerPhotoCard(photoUrl: _activePhotoUrl),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _identityVerified,
+                    onChanged: (v) => setState(() => _identityVerified = v ?? false),
+                    title: Text(l10n.pickupsVerifyIdentityLabel, style: theme.textTheme.titleSmall),
+                    subtitle: Text(l10n.pickupsVerifyIdentityHelp),
+                  ),
+                  if (_activeHasPhoto)
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _photoCompared,
+                      onChanged: (v) => setState(() => _photoCompared = v ?? false),
+                      title: Text(l10n.pickupsPhotoComparedLabel),
+                      subtitle: _photoRequired ? Text(l10n.pickupsRequiredByProfile) : null,
+                    ),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _vehicleCompared,
+                    onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
+                    title: Text(l10n.pickupsVehicleComparedLabel),
+                    subtitle: _vehicleRequired ? Text(l10n.pickupsRequiredByProfile) : null,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppTextField(
+                    label: l10n.commonNote,
+                    hint: l10n.pickupsNoteHint,
+                    controller: _noteController,
+                    maxLines: 2,
+                    maxLength: kPickupNoteMaxLength,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+              child: AppButton(
+                label: l10n.pickupsConfirmHandoverButton,
+                icon: Icons.verified_outlined,
+                onPressed: _canConfirm ? _submit : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

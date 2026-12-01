@@ -1,23 +1,146 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/usecases/change_password_usecase.dart';
-import '../bloc/change_password/change_password_bloc.dart';
-import '../forms/change_password_form.dart';
 
-/// Trang Đổi mật khẩu (`Page` — chỉ khởi tạo [ChangePasswordBloc] và bọc [ChangePasswordForm]).
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../bloc/auth_bloc.dart';
+import '../bloc/change_password_bloc.dart';
+
+/// Đổi mật khẩu. Thành công → buộc đăng nhập lại (authVersion tăng).
 class ChangePasswordPage extends StatelessWidget {
   const ChangePasswordPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<ChangePasswordBloc>(
-      create: (context) => ChangePasswordBloc(
-        changePasswordUseCase: context.read<ChangePasswordUseCase>(),
-      ),
+    return BlocProvider(
+      create: (_) => sl<ChangePasswordBloc>(),
       child: Scaffold(
-        appBar: AppBar(title: const Text('Đổi mật khẩu')),
-        body: const SafeArea(child: ChangePasswordForm()),
+        appBar: AppBar(title: Text(context.l10n.passwordTitle)),
+        body: const SafeArea(child: _ChangePasswordForm()),
       ),
+    );
+  }
+}
+
+class _ChangePasswordForm extends StatefulWidget {
+  const _ChangePasswordForm();
+
+  @override
+  State<_ChangePasswordForm> createState() => _ChangePasswordFormState();
+}
+
+class _ChangePasswordFormState extends State<_ChangePasswordForm> {
+  final _current = TextEditingController();
+  final _new = TextEditingController();
+  final _confirm = TextEditingController();
+
+  bool get _isDirty => _current.text.isNotEmpty || _new.text.isNotEmpty || _confirm.text.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _current.addListener(_onChanged);
+    _new.addListener(_onChanged);
+    _confirm.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _current
+      ..removeListener(_onChanged)
+      ..dispose();
+    _new
+      ..removeListener(_onChanged)
+      ..dispose();
+    _confirm
+      ..removeListener(_onChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocConsumer<ChangePasswordBloc, ChangePasswordState>(
+      listenWhen: (a, b) => b.status == SubmitStatus.success && a.status != b.status,
+      listener: (context, _) => context.read<AuthBloc>().add(const AuthPasswordChanged()),
+      builder: (context, state) {
+        final busy = state.status == SubmitStatus.submitting;
+        final failure = state.status == SubmitStatus.failure ? state.failure : null;
+        final currentErr = switch (failure) {
+          ValidationFailure(code: 'CURRENT_REQUIRED') => l10n.commonRequiredField,
+          BadRequestFailure() => l10n.passwordWrongCurrent,
+          _ => null,
+        };
+        final newErr = switch (failure) {
+          ValidationFailure(code: 'PASSWORD_LENGTH') => l10n.passwordLength,
+          ValidationFailure(code: 'PASSWORD_SAME') => l10n.passwordSame,
+          _ => null,
+        };
+        final confirmErr = switch (failure) {
+          ValidationFailure(code: 'PASSWORD_MISMATCH') => l10n.passwordMismatch,
+          _ when failure != null && currentErr == null && newErr == null => failureMessage(l10n, failure),
+          _ => null,
+        };
+        return FormGuardScope(
+          isDirty: _isDirty && state.status != SubmitStatus.success,
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            children: [
+              Text(l10n.passwordRule, style: Theme.of(context).textTheme.bodyMedium),
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(
+                label: l10n.passwordCurrent,
+                controller: _current,
+                obscure: true,
+                enabled: !busy,
+                errorText: currentErr,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.passwordNew,
+                controller: _new,
+                obscure: true,
+                enabled: !busy,
+                maxLength: 72,
+                errorText: newErr,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              AppTextField(
+                label: l10n.passwordConfirm,
+                controller: _confirm,
+                obscure: true,
+                enabled: !busy,
+                errorText: confirmErr,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(
+                label: l10n.passwordSubmit,
+                loading: busy,
+                onPressed: () => context.read<ChangePasswordBloc>().add(
+                  ChangePasswordSubmitted(
+                    currentPassword: _current.text,
+                    newPassword: _new.text,
+                    confirmPassword: _confirm.text,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

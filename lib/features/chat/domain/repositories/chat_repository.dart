@@ -1,33 +1,33 @@
-import '../entities/chat_contact.dart';
-import '../entities/chat_conversation.dart';
-import '../entities/chat_message.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../entities/chat_entities.dart';
 
-/// Hợp đồng trừu tượng của kho dữ liệu Nhắn tin Phụ huynh - Giáo viên (`chat`).
+/// Truy cập `/chat/*`. Backend kiểm tra lại quan hệ phụ huynh–giáo viên–học sinh
+/// ở mọi request; hội thoại không còn liên quan sẽ trả 404.
 abstract interface class ChatRepository {
-  /// Tải danh bạ liên hệ được phép nhắn tin (`GET /api/chat/contacts`).
-  Future<List<ChatContact>> getContacts({String? search});
+  Future<Result<ConversationPage>> getConversations({int page = 1, int limit = 20, Cancellation? cancellation});
 
-  /// Tải danh sách cuộc trò chuyện hiện có (`GET /api/chat/conversations`).
-  Future<List<ChatConversation>> getConversations({bool archived = false});
+  Future<Result<Conversation>> getConversation(String id, {Cancellation? cancellation});
 
-  /// Mở hoặc tạo mới cuộc trò chuyện theo cặp người nhận và học sinh (`POST /api/chat/conversations`).
-  Future<String> openConversation({
-    required String userId,
-    required String studentId,
-  });
+  Future<Result<List<ChatContact>>> getContacts({String? search, Cancellation? cancellation});
 
-  /// Tải danh sách tin nhắn trong cuộc trò chuyện (`GET /api/chat/conversations/:id/messages`).
-  Future<List<ChatMessage>> getMessages({
-    required String conversationId,
+  /// Mở hoặc tạo hội thoại; trả về ID hội thoại.
+  Future<Result<String>> openConversation({required String userId, required String studentId});
+
+  /// Tin nhắn theo cursor `before` (ID tin cũ nhất đang có); null = mới nhất.
+  Future<Result<MessageBatch>> getMessages(
+    String conversationId, {
+    String? before,
     int limit = 30,
+    Cancellation? cancellation,
   });
 
-  /// Gửi tin nhắn mới (`POST /api/chat/conversations/:id/messages`).
-  Future<ChatMessage> sendMessage({
-    required String conversationId,
-    required String body,
-  });
+  Future<Result<ChatMessage>> sendMessage(String conversationId, String body);
 
-  /// Đánh dấu đã đọc các tin nhắn trong cuộc trò chuyện (`PATCH /api/chat/conversations/:id/read`).
-  Future<int> markConversationRead(String conversationId);
+  Future<Result<ChatMessage>> editMessage(String conversationId, String messageId, String body);
+
+  Future<Result<ChatMessage>> deleteMessage(String conversationId, String messageId);
+
+  /// Đánh dấu đã đọc tới tin [upTo]; trả số tin chưa đọc còn lại.
+  Future<Result<int>> markRead(String conversationId, {String? upTo});
 }

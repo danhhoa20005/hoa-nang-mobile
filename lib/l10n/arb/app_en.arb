@@ -1,0 +1,1471 @@
+{
+  "@@locale": "en",
+  "announcementsTitle": "Class announcements",
+  "announcementsNewTitle": "New class announcement",
+  "announcementsNewAction": "New announcement",
+  "announcementsEmptyTitle": "No class announcements yet",
+  "announcementsEmptyMessage": "Announcements from homeroom teachers will appear here.",
+  "announcementsTargetClass": "Target classroom",
+  "announcementsTitleLabel": "Announcement title",
+  "announcementsTitleHint": "e.g. Weekend field trip schedule",
+  "announcementsTitleError": "Title must be between 1 and 160 characters.",
+  "announcementsContentLabel": "Content",
+  "announcementsContentHint": "Write details for all parents in the class…",
+  "announcementsContentError": "Content must be between 1 and 2000 characters.",
+  "announcementsSubmit": "Send to class parents",
+  "announcementsConfirmTitle": "Send class announcement?",
+  "announcementsConfirmMessage": "This announcement will be sent to all parents in {className} and cannot be recalled.",
+  "@announcementsConfirmMessage": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "announcementsCreatedSuccess": "Announcement sent to class parents.",
+  "announcementsByAuthor": "{author} · {time}",
+  "@announcementsByAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceParentTitle": "Attendance",
+  "attendanceTeacherTitle": "Class attendance",
+  "attendanceNoChild": "No child is linked to this account yet.",
+  "attendanceRequestLeave": "Request leave",
+  "attendancePrevMonth": "Previous month",
+  "attendanceNextMonth": "Next month",
+  "attendanceSummaryTitle": "Monthly summary",
+  "attendanceCalendarTitle": "Attendance calendar",
+  "attendanceDetailsTitle": "Daily details",
+  "attendanceEmptyMonth": "No attendance records for this month yet.",
+  "attendanceShortPresent": "P",
+  "attendanceShortLate": "L",
+  "attendanceShortAbsent": "A",
+  "attendanceShortAbsentPermission": "E",
+  "attendanceCheckIn": "Check-in",
+  "attendanceCheckOut": "Check-out",
+  "attendancePicker": "Picked up by",
+  "attendanceRecordedBy": "Recorded by",
+  "attendanceEmptyClass": "No enrolled students in this class yet.",
+  "attendanceMarkAllPresent": "Mark all present",
+  "attendanceUnsavedTag": "Unsaved",
+  "attendanceAddNote": "Add note",
+  "attendanceEditNote": "Edit note",
+  "attendanceNoteSheetTitle": "Note · {name}",
+  "@attendanceNoteSheetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceNoteHint": "Enter attendance note (up to 500 characters)",
+  "attendanceClearNote": "Clear note",
+  "attendanceSaveCount": "Save attendance ({count})",
+  "@attendanceSaveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceNoChanges": "No changes to save",
+  "attendanceDiscardMessage": "Your unsaved attendance edits will be lost.",
+  "attendanceSaveAllSuccess": "Saved attendance for {count, plural, =1{1 student} other{{count} students}}.",
+  "@attendanceSaveAllSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceSavePartial": "Saved {saved}, failed {failed}. Please check highlighted rows.",
+  "@attendanceSavePartial": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceSaveUnknown": "Some save results are unknown due to timeout. Reloaded from server to verify.",
+  "attendanceRowUnknown": "Save result unknown due to timeout — reloaded latest status from server to verify.",
+  "attendanceRowAlreadyExists": "Student already had a record on the server — updated to latest server data.",
+  "attendanceRowFailed": "Could not save this student. Please review and try again.",
+  "chatNewMessage": "New message",
+  "chatSearchHint": "Search by contact, child, or class",
+  "chatEmptyTitle": "No conversations yet",
+  "chatEmptyMessage": "Start a direct conversation with a teacher or parent.",
+  "chatSearchEmptyTitle": "No matching conversations",
+  "chatNoMessagesPreview": "No messages yet",
+  "chatUnreadSemantic": "{count} unread messages",
+  "@chatUnreadSemantic": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatContactsTitle": "New message",
+  "chatContactsSearchHint": "Search by name, child, or class",
+  "chatContactsEmptyTitle": "No available contacts",
+  "chatContactsEmptyMessage": "Contacts only include homeroom teachers and linked parents.",
+  "chatThreadEmptyTitle": "No messages yet",
+  "chatThreadEmptyMessage": "Send the first message to start the conversation.",
+  "chatLoadOlder": "Load older messages",
+  "chatInputHint": "Type a message…",
+  "chatSending": "Sending…",
+  "chatSendFailed": "Failed to send",
+  "chatRetrySend": "Resend",
+  "chatDiscardFailed": "Discard",
+  "chatEdited": "Edited",
+  "chatDeleted": "Message deleted",
+  "chatEditAction": "Edit message",
+  "chatDeleteAction": "Delete message",
+  "chatEditTitle": "Edit message",
+  "chatEditLabel": "Message text",
+  "chatDeleteConfirmTitle": "Delete message?",
+  "chatDeleteConfirmMessage": "This message content will be hidden for both participants.",
+  "chatRefreshTooltip": "Refresh messages",
+  "chatStudentClass": "{student} · {className}",
+  "@chatStudentClass": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomsSwitchClass": "Choose class",
+  "classroomsStudentCount": "{count, plural, =1{1 student} other{{count} students}}",
+  "@classroomsStudentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomsNoClasses": "You have not been assigned to any class.",
+  "classroomsTitle": "Class roster",
+  "classroomsSearchHint": "Search by student name or code",
+  "classroomsFilterAll": "All",
+  "classroomsEmptyStudents": "No enrolled students in this class yet.",
+  "classroomsEmptySearch": "No students match your search.",
+  "classroomsEmptyFilter": "No students match the selected attendance filter.",
+  "classroomsClearFilter": "Show all",
+  "classroomsLoadMore": "Load more students",
+  "classroomsStudentDetailTitle": "Student profile",
+  "classroomsHealthAlertTitle": "Allergy & medical alerts",
+  "classroomsNoHealthAlert": "No allergy or medical alerts recorded.",
+  "classroomsAllergiesLabel": "Allergies",
+  "classroomsDiseaseLabel": "Medical condition / notes",
+  "classroomsBasicInfoTitle": "Basic information",
+  "classroomsStudentCode": "Student code",
+  "classroomsClassName": "Class",
+  "classroomsBirthDate": "Date of birth",
+  "classroomsGender": "Gender",
+  "classroomsGenderMale": "Male",
+  "classroomsGenderFemale": "Female",
+  "classroomsBloodType": "Blood type",
+  "classroomsAddress": "Address",
+  "classroomsEmergencyContact": "Emergency contact",
+  "classroomsAuthorizedPickersTitle": "Authorized pickers",
+  "classroomsNoPickers": "No authorized pickers listed yet.",
+  "classroomsGrowthTitle": "Recent growth",
+  "classroomsNoGrowth": "No growth records yet.",
+  "classroomsVaccinationsTitle": "Vaccinations",
+  "classroomsNoVaccinations": "No vaccination records yet.",
+  "classroomsAttendance30dTitle": "Attendance (last 30 days)",
+  "classroomsNoAttendance30d": "No attendance records in the last 30 days.",
+  "classroomsMessageParent": "Message parent",
+  "appName": "Hoa Nang School",
+  "commonRetry": "Retry",
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonSave": "Save",
+  "commonSend": "Send",
+  "commonClose": "Close",
+  "commonBack": "Back",
+  "commonSeeAll": "See all",
+  "commonLoading": "Loading…",
+  "commonSearch": "Search",
+  "commonToday": "Today",
+  "commonNote": "Note",
+  "commonOptional": "Optional",
+  "commonUpdatedAt": "Updated at {time}",
+  "@commonUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "commonStaleData": "Data may be outdated — pull down to refresh",
+  "commonOffline": "You are offline. Displayed data may not be up to date.",
+  "commonDiscardTitle": "Discard unsaved changes?",
+  "commonDiscardMessage": "The changes you entered will be lost.",
+  "commonDiscard": "Discard",
+  "commonKeepEditing": "Keep editing",
+  "commonEmptyTitle": "Nothing here yet",
+  "commonRequiredField": "This field is required",
+  "commonNotAvailable": "—",
+  "errorNetwork": "Cannot reach the server. Check your connection and try again.",
+  "errorTimeout": "The server took too long to respond. Please retry.",
+  "errorTimeoutMutation": "Result unknown. Refresh to verify before sending again.",
+  "errorBadRequest": "Invalid data.",
+  "errorUnauthorized": "Your session is no longer valid.",
+  "errorForbidden": "You do not have permission to access this feature.",
+  "errorModuleDisabled": "This module is not enabled for your school.",
+  "errorNotFound": "Not found, or outside your access scope.",
+  "errorConflict": "Data has changed. Please refresh.",
+  "errorValidation": "The information does not meet requirements.",
+  "errorRateLimited": "Too many requests. Please wait a moment.",
+  "errorModuleUnavailable": "This feature is not available yet.",
+  "errorMaintenance": "The system is under maintenance. Please come back later.",
+  "errorServer": "Server error. Please try again later.",
+  "errorMalformed": "Unexpected response format.",
+  "errorUnknown": "An unknown error occurred.",
+  "authLoginTitle": "Sign in",
+  "authLoginSubtitle": "For parents and teachers",
+  "authUsername": "Username",
+  "authPassword": "Password",
+  "authSchoolCode": "School code",
+  "authSchoolCodeHint": "e.g. HOANANG-A",
+  "authSchoolCodeRequired": "This account exists in several schools. Please enter the school code.",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authSubmit": "Sign in",
+  "authForgotPassword": "Forgot password?",
+  "authForgotPasswordMessage": "Please contact the school office to reset your password. Self-service reset is not supported.",
+  "authNoRegistration": "Accounts are issued by the school. Self-registration is not supported.",
+  "authInvalidCredentials": "Incorrect username or password.",
+  "authAccountLocked": "This account is locked. Please contact the school.",
+  "authTenantSuspended": "This school is suspended. Please contact the school.",
+  "authSessionExpired": "Your session has expired. Please sign in again.",
+  "authLoggedOut": "You have signed out.",
+  "authPasswordChangedRelogin": "Password changed. Please sign in again.",
+  "authEmptyCredentials": "Please enter username and password.",
+  "authSplashConnecting": "Checking your session…",
+  "authSplashOffline": "Cannot reach the server to verify your session.",
+  "authUnsupportedRoleTitle": "Role not supported",
+  "authUnsupportedRoleMessage": "The mobile app is for parents and teachers. Role \"{role}\" should use the school's web portal.",
+  "@authUnsupportedRoleMessage": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "authLogout": "Sign out",
+  "authLogoutConfirm": "Sign out from this device?",
+  "authLogoutAllDevices": "Sign out all devices",
+  "authLogoutAllConfirm": "All active sessions on other devices will be revoked immediately. Continue?",
+  "authContactSchool": "Contact school",
+  "passwordTitle": "Change password",
+  "passwordCurrent": "Current password",
+  "passwordNew": "New password",
+  "passwordConfirm": "Confirm new password",
+  "passwordRule": "8–72 characters and different from the current password.",
+  "passwordMismatch": "Passwords do not match.",
+  "passwordLength": "New password must be 8–72 characters.",
+  "passwordSame": "New password must differ from the current one.",
+  "passwordWrongCurrent": "Current password is incorrect.",
+  "passwordSubmit": "Update password",
+  "navHome": "Home",
+  "navCareBook": "Care book",
+  "navPickup": "Pickup",
+  "navMessages": "Messages",
+  "navAccount": "Account",
+  "navToday": "Today",
+  "navClass": "Class",
+  "navCare": "Care",
+  "navPersonal": "Me",
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "statusPresent": "Present",
+  "statusLate": "Late",
+  "statusAbsent": "Absent",
+  "statusAbsentPermission": "Excused",
+  "statusNotRecorded": "Not recorded",
+  "statusPending": "Pending",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "statusCancelled": "Cancelled",
+  "statusScheduled": "Scheduled",
+  "statusConfirmed": "Handed over",
+  "statusResponded": "Responded",
+  "statusPaid": "Paid",
+  "statusPartial": "Partially paid",
+  "statusUnpaid": "Unpaid",
+  "statusUnknown": "Unknown",
+  "authSwitchAccount": "Sign in with another account",
+  "privacyShieldHint": "Content hidden to protect student privacy",
+  "privacyShowSensitive": "Show sensitive details",
+  "privacyHideSensitive": "Hide sensitive details",
+  "commonNotFoundRoute": "Requested screen not found",
+  "commonBackHome": "Back to home",
+  "dailyCareParentTitle": "Care book",
+  "dailyCareTeacherTitle": "Class care report",
+  "dailyCareFilterAll": "All",
+  "dailyCareActivities": "Activities",
+  "dailyCareMeals": "Meals",
+  "dailyCareSleep": "Sleep",
+  "dailyCareHealth": "Health",
+  "dailyCareClassReport": "Class report",
+  "dailyCarePersonalReport": "Personal daily log",
+  "dailyCarePrivateNote": "Private note for your child",
+  "dailyCareRecordedBy": "Recorded by: {name}",
+  "@dailyCareRecordedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareSentAt": "Sent at {time}",
+  "@dailyCareSentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareNotRecorded": "Not recorded",
+  "dailyCareEmptyTitle": "No care reports yet",
+  "dailyCareEmptyMessage": "When the teacher sends the daily report, it will appear here.",
+  "dailyCareEmptyFiltered": "No care report on the selected day.",
+  "dailyCareClassSourceError": "Could not load the class report",
+  "dailyCarePersonalSourceError": "Could not load your child's personal log",
+  "dailyCareNoClass": "Your child is not assigned to a class yet, so there is no class report.",
+  "dailyCareMediaNotice": "Activity photos are currently available on the school web portal only.",
+  "dailyCareFormDate": "Report date",
+  "dailyCareFieldHint": "Enter content (max 1000 characters)",
+  "dailyCareStudentNotesTitle": "Private notes per child",
+  "dailyCareStudentNotesHelp": "A private note is sent only to that child's parents.",
+  "dailyCareAddNote": "Add note",
+  "dailyCareEditNote": "Edit note",
+  "dailyCareNoteFor": "Private note for {name}",
+  "@dailyCareNoteFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareRemoveNote": "Remove note",
+  "dailyCarePersonalLog": "Personal log",
+  "dailyCarePersonalTitle": "Personal log · {name}",
+  "@dailyCarePersonalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCarePersonalSaved": "Personal log saved",
+  "dailyCarePreview": "Review before sending",
+  "dailyCarePreviewTitle": "Review care report",
+  "dailyCareSubmit": "Send report",
+  "dailyCareConfirmTitle": "Send care report?",
+  "dailyCareConfirmMessage": "The class report will be sent to parents of {className}. Private notes go only to that child's parents.",
+  "@dailyCareConfirmMessage": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareSubmitSuccess": "Care report sent",
+  "dailyCareUnsaved": "Unsent changes",
+  "dailyCareSentInfo": "Sent at {time} · {name}",
+  "@dailyCareSentInfo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareNotSentYet": "No report sent for this day",
+  "dailyCareDiscardChanges": "Undo changes",
+  "dailyCareErrorEmpty": "Enter a general comment or at least one private note.",
+  "dailyCareErrorTooLong": "Each field allows up to 1000 characters.",
+  "dailyCareErrorFuture": "Cannot write a report for a future date.",
+  "dailyCareHistoryTitle": "Recently sent days",
+  "dailyCareStudentsError": "Could not load the class student list",
+  "dailyCareNoStudents": "This class has no students.",
+  "dailyCareNotesCount": "{count, plural, =0{No private notes} =1{1 private note} other{{count} private notes}}",
+  "@dailyCareNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyCareNoClassAssigned": "You are not assigned to any class.",
+  "dailyCareChangeDateTitle": "Change date before sending?",
+  "dailyCareChangeDateMessage": "The current draft is kept for this session but has NOT been sent to parents.",
+  "dailyCareLeaveTitle": "Leave without sending?",
+  "dailyCareLeaveMessage": "What you entered has not been sent to parents.",
+  "dailyCareCommonSection": "General class comments",
+  "dailyCareChangeClassTitle": "Switch class before sending?",
+  "dailyCareChangeClassMessage": "Your draft for the current class is kept for this session but has NOT been sent to parents.",
+  "dailyCarePickDate": "Pick date",
+  "dailyCareYesterday": "Yesterday",
+  "dailyCareClearFilter": "Show all days",
+  "dailyCareOpenToEdit": "Open this date to edit",
+  "dailyCareHistoryEmpty": "No care reports have been sent for this class yet.",
+  "dailyCareNoChildSelected": "No child selected to view the care book.",
+  "dailyCareDiscardTitle": "Discard care report draft?",
+  "dailyCareDiscardBody": "Your unsaved edits for this date will revert to the last sent version.",
+  "feedbackTitle": "Feedback to school",
+  "feedbackNewTitle": "Send feedback",
+  "feedbackNewAction": "New feedback",
+  "feedbackEmptyTitle": "No feedback yet",
+  "feedbackEmptyMessage": "Your feedback is sent privately to the school management.",
+  "feedbackCategory": "Category",
+  "feedbackCategoryGeneral": "General",
+  "feedbackCategoryHealth": "Health",
+  "feedbackCategoryTuition": "Tuition",
+  "feedbackCategoryService": "Service",
+  "feedbackCategoryComplaint": "Complaint",
+  "feedbackSubject": "Subject",
+  "feedbackSubjectError": "Subject must be 3 to 160 characters",
+  "feedbackMessage": "Message",
+  "feedbackMessageError": "Message must be 10 to 3000 characters",
+  "feedbackForChild": "Feedback about {name}",
+  "@feedbackForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackSubmit": "Send feedback",
+  "feedbackSubmitted": "Your feedback has been sent.",
+  "feedbackSchoolResponse": "School response",
+  "feedbackResponder": "{name} · {time}",
+  "@feedbackResponder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackSentAt": "Sent at {time}",
+  "@feedbackSentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackStatusInProgress": "In progress",
+  "feedbackStatusClosed": "Closed",
+  "healthTitle": "Child Health",
+  "healthProfileTitle": "Student Profile",
+  "healthHeightLabel": "Height",
+  "healthWeightLabel": "Weight",
+  "healthCmValue": "{value} cm",
+  "@healthCmValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKgValue": "{value} kg",
+  "@healthKgValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGrowthSection": "Growth chart",
+  "healthGrowthEmpty": "No height or weight measurements yet.",
+  "healthGrowthSeriesHeight": "Height (cm)",
+  "healthGrowthSeriesWeight": "Weight (kg)",
+  "healthGrowthChartSemantics": "Growth chart for {metric} with {count} records. {summary}",
+  "@healthGrowthChartSemantics": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGrowthSinglePointNote": "At least 2 measurements are needed to draw a trend line.",
+  "healthAllergiesSection": "Allergies",
+  "healthAllergiesEmpty": "No allergies recorded.",
+  "healthConditionsSection": "Medical conditions & notes",
+  "healthConditionsEmpty": "No medical conditions recorded.",
+  "healthBloodTypeLabel": "Blood type",
+  "healthBloodTypeUnknown": "Not updated",
+  "healthVaccinationsSection": "Vaccination history",
+  "healthVaccinationsEmpty": "No vaccination records yet.",
+  "healthEmergencySection": "Emergency contact",
+  "healthEmergencyName": "Contact name",
+  "healthEmergencyPhone": "Phone number",
+  "healthEmergencyEmpty": "No emergency contact on file.",
+  "healthRequestUpdateButton": "Request profile update",
+  "healthProfileRequestUpdateButton": "Request profile update",
+  "healthInfoSection": "Basic information",
+  "healthStudentCode": "Student code",
+  "healthFullName": "Full name",
+  "healthBirthDate": "Date of birth",
+  "healthGender": "Gender",
+  "healthGenderMale": "Male",
+  "healthGenderFemale": "Female",
+  "healthClassName": "Class",
+  "healthAddress": "Address",
+  "healthPickersSection": "Authorized pickers",
+  "healthPickersEmpty": "No authorized pickers listed.",
+  "healthNoChildSelected": "No child selected.",
+  "healthRecordDisclaimer": "Measurements are shown as recorded by the school and do not constitute medical advice.",
+  "healthVaccinationDose": "Dose {dose}",
+  "@healthVaccinationDose": {
+    "placeholders": {
+      "dose": {
+        "type": "int"
+      }
+    }
+  },
+  "healthGenderOther": "Other",
+  "leaveRequestsTitle": "Leave requests",
+  "leaveRequestsTeacherTitle": "Class leave requests",
+  "leaveRequestsNewTitle": "New leave request",
+  "leaveRequestsNewAction": "New request",
+  "leaveRequestsEmptyTitle": "No leave requests",
+  "leaveRequestsEmptyParentMessage": "Submit a leave request whenever your child needs to be absent.",
+  "leaveRequestsEmptyTeacherMessage": "No matching leave requests for this class.",
+  "leaveRequestsForChild": "Leave request for {name}",
+  "@leaveRequestsForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRequestsStartDate": "Start date",
+  "leaveRequestsEndDate": "End date",
+  "leaveRequestsDateRange": "{start} – {end}",
+  "@leaveRequestsDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRequestsReason": "Reason",
+  "leaveRequestsReasonHint": "Example: Child has a mild fever and needs rest at home.",
+  "leaveRequestsReasonError": "Reason must be 5 to 500 characters",
+  "leaveRequestsDateOrderError": "End date must be on or after start date",
+  "leaveRequestsNoSchoolDayError": "Selected range must include at least one school day (Mon–Fri)",
+  "leaveRequestsSubmit": "Submit leave request",
+  "leaveRequestsSubmitted": "Leave request has been submitted.",
+  "leaveRequestsRequester": "Submitted by: {name}",
+  "@leaveRequestsRequester": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRequestsReviewSection": "Review note",
+  "leaveRequestsReviewer": "Reviewed by: {name}",
+  "@leaveRequestsReviewer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRequestsFilterAll": "All",
+  "leaveRequestsTeacherReadOnlyHint": "View-only for teachers; leave approvals are handled by school management.",
+  "leaveRequestsMaxDaysError": "Leave request cannot exceed 60 school days.",
+  "notificationsTitle": "Notifications",
+  "notificationsFilterAll": "All",
+  "notificationsFilterUnread": "Unread",
+  "notificationsMarkAllRead": "Read all",
+  "notificationsAllMarkedRead": "All notifications marked as read.",
+  "notificationsEmptyTitle": "No notifications yet",
+  "notificationsEmptyUnreadTitle": "No unread notifications",
+  "notificationsEmptyMessage": "New updates from the school and classroom will appear here.",
+  "notificationsDetailTitle": "Notification details",
+  "nutritionTitle": "Weekly Menu",
+  "nutritionWeekLabel": "Week {week}",
+  "@nutritionWeekLabel": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionDateRange": "{start} – {end}",
+  "@nutritionDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "nutritionEmptyTitle": "No menu available",
+  "nutritionEmptyMessage": "The school has not published a menu for this class yet.",
+  "nutritionEmptyDays": "No daily dish details have been added for this week.",
+  "nutritionCalories": "{calories} kcal",
+  "@nutritionCalories": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionMealBreakfast": "Breakfast",
+  "nutritionMealMorningSnack": "Morning snack",
+  "nutritionMealLunch": "Lunch",
+  "nutritionMealAfternoonSnack": "Afternoon snack",
+  "nutritionLunchMain": "Main dish",
+  "nutritionLunchStirFry": "Side / stir-fry",
+  "nutritionLunchSoup": "Soup",
+  "nutritionLunchDessert": "Dessert",
+  "nutritionDayMonday": "Monday",
+  "nutritionDayTuesday": "Tuesday",
+  "nutritionDayWednesday": "Wednesday",
+  "nutritionDayThursday": "Thursday",
+  "nutritionDayFriday": "Friday",
+  "nutritionDaySaturday": "Saturday",
+  "nutritionDietStandard": "Standard",
+  "nutritionDietAllergyAdjusted": "Allergy adjusted",
+  "nutritionDietMedical": "Medical diet",
+  "nutritionDietCustom": "Custom",
+  "nutritionDietaryAlertsTitle": "Classroom dietary alerts",
+  "nutritionDietaryAlertsCount": "{count} students flagged",
+  "@nutritionDietaryAlertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionDietaryAlertsNone": "No students with declared allergies or special medical diets.",
+  "nutritionBlockedAllergens": "Blocked allergens",
+  "nutritionMedicalReviewBadge": "Medical note",
+  "nutritionSeverityMild": "Mild",
+  "nutritionSeverityModerate": "Moderate",
+  "nutritionSeveritySevere": "Severe",
+  "nutritionStatusPublished": "Published",
+  "nutritionStatusDraft": "Draft",
+  "nutritionStatusPendingApproval": "Pending approval",
+  "nutritionStatusArchived": "Archived",
+  "nutritionServingTitle": "Class meal delivery",
+  "nutritionServingPlanned": "Planned: {count} servings",
+  "@nutritionServingPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingCooked": "Cooked: {count} servings",
+  "@nutritionServingCooked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingDelivered": "Delivered: {count} servings",
+  "@nutritionServingDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingReceived": "Received: {count} servings",
+  "@nutritionServingReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingWaitingKitchen": "Kitchen has not delivered meals to this class today.",
+  "nutritionServingReadyConfirm": "Meals delivered — waiting for teacher confirmation.",
+  "nutritionServingConfirmedBadge": "Meals confirmed",
+  "nutritionServingConfirmAction": "Confirm meal receipt",
+  "nutritionServingCountLabel": "Actual servings received",
+  "nutritionServingCountInvalid": "Enter an integer from 0 to {max} delivered servings",
+  "@nutritionServingCountInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingNoteLabel": "Note (required if count differs)",
+  "nutritionServingNoteRequired": "Please enter a reason when received count differs from delivered count",
+  "nutritionServingConfirmSuccess": "Class meal receipt confirmed.",
+  "nutritionServingTodayOnly": "Meal receipt confirmation is only available for today.",
+  "parentHomeNotificationsTooltip": "Notifications",
+  "parentHomeUnreadCount": "{count} unread notifications",
+  "@parentHomeUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHomeAttendanceTitle": "Today's attendance",
+  "parentHomeCheckIn": "Check-in: {time}",
+  "@parentHomeCheckIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHomeCheckOut": "Check-out: {time}",
+  "@parentHomeCheckOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHomeAttendanceEmpty": "No attendance recorded for today.",
+  "parentHomeCareTitle": "Today's care report",
+  "parentHomeCareEmpty": "No care report published for today yet.",
+  "parentHomeCareActivities": "Activities",
+  "parentHomeCareMeals": "Meals",
+  "parentHomeCareSleep": "Sleep",
+  "parentHomeCareHealth": "Health",
+  "parentHomeCarePrivateNote": "Private note",
+  "parentHomeMenuTitle": "Today's menu",
+  "parentHomeMenuEmpty": "No menu available for today.",
+  "parentHomeMenuBreakfast": "Breakfast",
+  "parentHomeMenuLunch": "Lunch",
+  "parentHomeMenuSnack": "Snack",
+  "parentHomeMenuCalories": "{kcal} kcal",
+  "@parentHomeMenuCalories": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHomeTuitionTitle": "Tuition due",
+  "parentHomeTuitionAllPaid": "All tuition paid",
+  "parentHomeTuitionEmpty": "No tuition invoices yet.",
+  "parentHomeTuitionUnpaidCount": "{count} unpaid invoices",
+  "@parentHomeTuitionUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHomeTuitionNearestDue": "Nearest due: {date}",
+  "@parentHomeTuitionNearestDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHomeAnnouncementsTitle": "Class announcements",
+  "parentHomeAnnouncementsEmpty": "No recent class announcements.",
+  "parentHomeQuickAccessTitle": "Quick access",
+  "parentHomeQuickLeave": "Leave request",
+  "parentHomeQuickAttendance": "Attendance",
+  "parentHomeQuickCare": "Care book",
+  "parentHomeQuickPickups": "Pickups",
+  "parentHomeQuickMenu": "Menu",
+  "parentHomeQuickTuition": "Tuition",
+  "parentHomeQuickHealth": "Health",
+  "parentHomeQuickFeedback": "Feedback",
+  "parentHomeChatTooltip": "Messages",
+  "parentHomeTodayTitle": "Child's day today",
+  "parentHomeSeeDetail": "See details",
+  "parentHomeArrivedLabel": "Check-in",
+  "parentHomeMealsShort": "Meals",
+  "parentHomeSleepShort": "Sleep",
+  "parentHomeActivityShort": "Activities",
+  "parentHomeNotYetShort": "Pending",
+  "parentHomeExploreBannerLine1": "Explore every day",
+  "parentHomeExploreBannerLine2": "together at Hoa Nắng",
+  "personalProfileTitle": "Personal profile",
+  "personalProfileEditAction": "Edit profile",
+  "personalProfileEditTitle": "Update personal profile",
+  "personalProfileSaveSuccess": "Personal profile updated.",
+  "personalProfileSectionBasic": "Personal information",
+  "personalProfileSectionFamily": "Family & emergency contact",
+  "personalProfileSectionWork": "Employment & contract",
+  "personalProfileSectionLegal": "Legal ID & insurance",
+  "personalProfileSectionBank": "Bank account & salary",
+  "personalProfileSectionClasses": "Assigned classrooms",
+  "personalProfileSectionChildren": "Linked children",
+  "personalProfileFullName": "Full name",
+  "personalProfileGender": "Gender",
+  "personalProfileGenderMale": "Male",
+  "personalProfileGenderFemale": "Female",
+  "personalProfileGenderOther": "Other",
+  "personalProfileBirthDate": "Date of birth",
+  "personalProfileAddress": "Address",
+  "personalProfileHometown": "Hometown",
+  "personalProfileEthnicity": "Ethnicity",
+  "personalProfileIdCard": "ID card number",
+  "personalProfileIdCardDate": "Issue date",
+  "personalProfileIdCardPlace": "Issue place",
+  "personalProfileTaxCode": "Tax code",
+  "personalProfileSocialInsurance": "Social insurance number",
+  "personalProfileLegalReadOnlyNote": "Legal IDs and qualifications are managed by HR and cannot be edited here.",
+  "personalProfileMaritalStatus": "Marital status",
+  "personalProfileSpouseName": "Spouse name",
+  "personalProfileSpousePhone": "Spouse phone",
+  "personalProfileChildrenCount": "Number of children",
+  "personalProfileEmergencyName": "Emergency contact",
+  "personalProfileEmergencyRelation": "Relationship",
+  "personalProfileEmergencyPhone": "Emergency phone",
+  "personalProfileFamilyNote": "Family note",
+  "personalProfileEmployeeCode": "Employee code",
+  "personalProfilePosition": "Position",
+  "personalProfileDepartment": "Department",
+  "personalProfileCampus": "Campus",
+  "personalProfileContract": "Contract",
+  "personalProfileQualification": "Qualification",
+  "personalProfileBankName": "Bank",
+  "personalProfileBankAccount": "Account number",
+  "personalProfileBankHolder": "Account holder",
+  "personalProfileBaseSalary": "Base salary",
+  "personalProfileErrorFullName": "Full name must be between 2 and 120 characters.",
+  "personalProfileErrorPhone": "Phone number format is invalid (8–20 characters).",
+  "personalProfileErrorEmail": "Email address format is invalid.",
+  "personalProfileErrorBirthDate": "Date of birth is invalid or in the future.",
+  "pickupsParentTitle": "Pickup",
+  "pickupsTeacherTitle": "Child handover",
+  "pickupsCreateTitle": "Register pickup",
+  "pickupsAuthorizedTitle": "Authorized pickers",
+  "pickupsAuthorizedEmpty": "No authorized pickers are listed in your child's profile yet.",
+  "pickupsAuthorizedGuide": "To add or update authorized pickers, submit a profile change request to the school.",
+  "pickupsRequestChangePickers": "Request picker list change",
+  "pickupsPickersLoadError": "Could not load authorized pickers",
+  "pickupsRecordsLoadError": "Could not load pickup schedules",
+  "pickupsSectionUpcoming": "Today / Upcoming",
+  "pickupsSectionHistory": "History",
+  "pickupsUpcomingEmpty": "No active pickup schedule on the selected date.",
+  "pickupsHistoryEmpty": "No handover history or cancelled schedules on the selected date.",
+  "pickupsRegisterAction": "Register picker",
+  "pickupsTomorrow": "Tomorrow",
+  "pickupsPickDate": "Pick date",
+  "pickupsDateLabel": "Pickup date",
+  "pickupsExpectedTimeLabel": "Expected time (optional)",
+  "pickupsExpectedTimeHint": "Select expected time",
+  "pickupsClearTime": "Clear time",
+  "pickupsPickerLabel": "Picker",
+  "pickupsSelectPickerPrompt": "Choose an authorized picker",
+  "pickupsNoteLabel": "Note for teacher",
+  "pickupsNoteHint": "E.g. Pick up at main gate (max 500 characters)",
+  "pickupsSubmitCreate": "Submit pickup registration",
+  "pickupsCreateSuccess": "Pickup registration submitted.",
+  "pickupsCancelAction": "Cancel schedule",
+  "pickupsCancelTitle": "Cancel pickup schedule?",
+  "pickupsCancelMessage": "The school will be notified about this cancellation.",
+  "pickupsCancelReasonLabel": "Cancellation reason",
+  "pickupsCancelSuccess": "Pickup schedule cancelled.",
+  "pickupsConfirmedBy": "Confirmed by",
+  "pickupsConfirmedAt": "Handover time",
+  "pickupsCancellationReason": "Cancellation reason",
+  "pickupsSummaryTotal": "Total",
+  "pickupsSummaryPresent": "Present",
+  "pickupsSummaryDeparted": "Departed",
+  "pickupsSummaryWaiting": "Waiting",
+  "pickupsFilterWaiting": "Waiting",
+  "pickupsFilterDeparted": "Departed",
+  "pickupsFilterAbsent": "Absent",
+  "pickupsSearchHint": "Search student name or code",
+  "pickupsScheduledBadge": "Scheduled: {name}",
+  "@pickupsScheduledBadge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsDepartedBy": "Picked up by: {name}",
+  "@pickupsDepartedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsHandoverAction": "Handover",
+  "pickupsHandoverSheetTitle": "Verify child handover",
+  "pickupsScheduledOptionLabel": "Parent-scheduled pickup",
+  "pickupsOtherPickersLabel": "Pickers on student profile",
+  "pickupsNoPickerOptions": "No picker options available on this student's profile.",
+  "pickupsVerifyIdentityLabel": "I have verified the picker's identity",
+  "pickupsVerifyIdentityHelp": "Required before confirming child handover.",
+  "pickupsPhotoComparedLabel": "Compared picker photo",
+  "pickupsVehicleComparedLabel": "Compared vehicle / plate",
+  "pickupsVehicleInfo": "Vehicle: {info}",
+  "@pickupsVehicleInfo": {
+    "placeholders": {
+      "info": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsRequiredByProfile": "Required by picker profile",
+  "pickupsConfirmHandoverButton": "Confirm handover",
+  "pickupsHandoverSuccess": "Child handover confirmed.",
+  "pickupsAbsentWarningBanner": "This student is marked absent today. Please verify carefully before handing over.",
+  "pickupsAbsentConfirmTitle": "Student marked absent today",
+  "pickupsAbsentConfirmMessage": "{name} is marked absent today. Are you sure the child attended class and you want to force handover?",
+  "@pickupsAbsentConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsAbsentConfirmAction": "Confirm exception handover",
+  "pickupsUndoAction": "Undo",
+  "pickupsUndoTitle": "Undo child handover?",
+  "pickupsUndoMessage": "A reason is required (e.g. wrong student or wrong picker). Parents will receive a correction notice.",
+  "pickupsUndoReasonLabel": "Reason for undo (required)",
+  "pickupsUndoSuccess": "Child handover undone.",
+  "pickupsUnknownOutcomeMessage": "Handover result is unknown due to a connection error. Please reload to verify before trying again.",
+  "pickupsReloadCheck": "Reload to check",
+  "pickupsRosterEmpty": "No students in this category.",
+  "pickupsNoChildSelected": "No child selected to view pickup schedules.",
+  "pickupsNoClassAssigned": "You are not assigned to any class.",
+  "pickupsErrorPickerRequired": "Please select an authorized picker.",
+  "pickupsErrorPastDate": "Pickup date must be today or later.",
+  "pickupsErrorInvalidTime": "Expected time must be in HH:mm format.",
+  "pickupsErrorNoteTooLong": "Note allows up to 500 characters.",
+  "pickupsErrorIdentityRequired": "Please confirm you have verified the picker's identity.",
+  "pickupsErrorUndoReasonRequired": "Please enter a reason to undo handover.",
+  "pickupsPickerPhotoLabel": "Registered picker photo",
+  "pickupsPickerNoPhoto": "No registered photo — verify ID card.",
+  "pickupsPickerPhotoFailed": "Could not load photo — please verify ID card.",
+  "pickupsConflictReloaded": "Handover status changed on another device. Roster refreshed.",
+  "pickupsUpcomingSection": "Upcoming pickups (today & tomorrow)",
+  "pickupsOtpTitle": "Substitute pickup OTP",
+  "pickupsOtpSubtitle": "Send a 6-digit OTP to parents to authorize a substitute picker.",
+  "pickupsOtpPickerName": "Substitute picker name",
+  "pickupsOtpPickerPhone": "Substitute picker phone",
+  "pickupsOtpRelationship": "Relationship to child",
+  "pickupsOtpIdLast4": "Last 4 ID digits (optional)",
+  "pickupsOtpSendAction": "Send OTP to parent",
+  "pickupsOtpSentHint": "OTP sent to parent (phone ending {last4}, expires at {expiry}). Enter the 6-digit code.",
+  "@pickupsOtpSentHint": {
+    "placeholders": {
+      "last4": {
+        "type": "String"
+      },
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsOtpCodeLabel": "6-digit OTP code",
+  "pickupsOtpVerifyAction": "Verify OTP",
+  "pickupsOtpVerifiedSuccess": "Pickup OTP verified. Select the student to complete handover.",
+  "pickupsOtpErrorName": "Please enter a valid substitute picker name.",
+  "pickupsOtpErrorPhone": "Substitute picker phone format is invalid (8–20 characters).",
+  "pickupsOtpErrorIdLast4": "Last 4 ID digits must be exactly 4 digits.",
+  "pickupsOtpErrorCode": "OTP code must be exactly 6 digits.",
+  "profileReqTitle": "Profile Update Requests",
+  "profileReqCreateTitle": "New Update Request",
+  "profileReqNewButton": "New request",
+  "profileReqEmptyTitle": "No update requests yet",
+  "profileReqEmptyMessage": "Submit a request whenever you need to update address, allergies, emergency contact, or authorized pickers.",
+  "profileReqChangesHeader": "Requested changes",
+  "profileReqReviewNote": "School review note",
+  "profileReqPrefillWarning": "Could not load current profile. You can still enter the fields you want to update.",
+  "profileReqFormIntro": "Only fields you modify will be submitted for school approval.",
+  "profileReqAddress": "Address",
+  "profileReqBloodType": "Blood type",
+  "profileReqBloodTypeUnset": "Not specified",
+  "profileReqAllergies": "Allergies",
+  "profileReqAllergiesHint": "Separate items with commas (e.g. Shrimp, Cow milk)",
+  "profileReqDisease": "Medical condition / note",
+  "profileReqDiseaseHint": "Brief note if there is a condition the school should know",
+  "profileReqEmergencySection": "Emergency contact",
+  "profileReqEmergencyName": "Contact name",
+  "profileReqEmergencyPhone": "Emergency phone",
+  "profileReqPickersSection": "Authorized pickers",
+  "profileReqAddPicker": "Add picker",
+  "profileReqRemovePicker": "Remove picker",
+  "profileReqPickerName": "Picker full name",
+  "profileReqPickerPhone": "Phone number",
+  "profileReqPickerRelation": "Relationship (Mother, Father…)",
+  "profileReqSubmit": "Submit for approval",
+  "profileReqSubmitSuccess": "Profile update request submitted. The school will review before applying.",
+  "profileReqNoChangesError": "No changes detected compared to the current profile.",
+  "profileReqInvalidPickerError": "Each authorized picker requires a full name (maximum 10 pickers).",
+  "profileReqFieldFullName": "Full name",
+  "profileReqFieldBirthDate": "Date of birth",
+  "profileReqFieldGender": "Gender",
+  "profileReqFieldAddress": "Address",
+  "profileReqFieldNationality": "Nationality",
+  "profileReqFieldEthnicity": "Ethnicity",
+  "profileReqFieldBirthPlace": "Place of birth",
+  "profileReqFieldHealthInsuranceCode": "Health insurance code",
+  "profileReqFieldBloodType": "Blood type",
+  "profileReqFieldAllergies": "Allergies",
+  "profileReqFieldDisease": "Medical condition",
+  "profileReqFieldEmergencyContact": "Emergency contact",
+  "profileReqFieldAuthorizedPickers": "Authorized pickers",
+  "profileReqPickerVehicleType": "Vehicle type",
+  "profileReqPickerVehiclePlate": "License plate",
+  "settingsRoleParent": "Parent",
+  "settingsRoleTeacher": "Teacher",
+  "settingsUsernameLabel": "Username",
+  "settingsPhoneLabel": "Phone",
+  "settingsEmailLabel": "Email",
+  "settingsSchoolLabel": "School",
+  "settingsSectionParent": "Parent services",
+  "settingsSectionTeacher": "Teacher workspace",
+  "settingsSectionPreferences": "App preferences",
+  "settingsSectionSecuritySupport": "Security & support",
+  "settingsPersonalProfile": "Personal profile",
+  "settingsChildProfile": "Child profile",
+  "settingsChildHealth": "Health records",
+  "settingsProfileRequests": "Profile update requests",
+  "settingsFeedback": "School feedback",
+  "settingsTuition": "Tuition",
+  "settingsNotifications": "Notifications",
+  "settingsClassAnnouncements": "Class announcements",
+  "settingsTimekeeping": "Timekeeping",
+  "settingsSchedule": "Work schedule",
+  "settingsTimesheets": "Timesheets to confirm",
+  "settingsPayroll": "Payroll",
+  "settingsStaffLeave": "Personal leave requests",
+  "settingsInternalNotices": "Internal notices",
+  "settingsTheme": "Appearance",
+  "settingsThemeSystem": "System default",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguage": "Language",
+  "settingsLanguageVi": "Tiếng Việt",
+  "settingsLanguageEn": "English",
+  "settingsHaptics": "Haptic feedback",
+  "settingsHapticsSubtitle": "Subtle vibration on key actions",
+  "settingsPrivacy": "Privacy",
+  "settingsSupport": "Help & school contact",
+  "settingsSupportMessage": "Please contact the school office directly for help with your account, student records, or tuition inquiries.",
+  "settingsSupportSchool": "School: {name} ({code})",
+  "@settingsSupportSchool": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppVersion": "Version {version}",
+  "@settingsAppVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrivacyIntro": "This app only displays information within your assigned account and school scope managed by the school system.",
+  "settingsPrivacyStorageTitle": "What is stored on this device",
+  "settingsPrivacyStorageBody": "Only your sign-in token (in OS secure storage) and non-sensitive display settings (theme, language, haptics) are saved locally.",
+  "settingsPrivacyNoCacheTitle": "Sensitive records are not cached to disk",
+  "settingsPrivacyNoCacheBody": "Student profiles, health records, messages, and tuition information are not stored persistently on your device and are cleared from memory when you sign out.",
+  "settingsPrivacyAccessTitle": "Server-enforced access control",
+  "settingsPrivacyAccessBody": "Every request is verified by the school server against your role and assigned students or classrooms. The app does not include ad tracking or online payment processing.",
+  "settingsPrivacyContactTitle": "Account and data requests",
+  "settingsPrivacyContactBody": "To update access permissions, reset your password, or request account changes, please contact the school office directly.",
+  "payrollTitle": "My Payslip",
+  "payrollPeriodLabel": "{month}/{year}",
+  "@payrollPeriodLabel": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "payrollEmptyTitle": "No payslip available",
+  "payrollEmptyMessage": "No confirmed payslip found for this period.",
+  "payrollNetSalary": "Net salary",
+  "payrollBaseSalary": "Base salary",
+  "payrollWorkDays": "Workdays",
+  "payrollWorkDaysValue": "{actual} / {standard} days",
+  "@payrollWorkDaysValue": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "standard": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollOvertimePay": "Overtime pay",
+  "payrollAllowancesSection": "Allowances",
+  "payrollAllowancePosition": "Position allowance",
+  "payrollAllowanceLunch": "Lunch allowance",
+  "payrollAllowanceOther": "Other allowances",
+  "payrollAllowanceTotal": "Total allowances",
+  "payrollDeductionsSection": "Deductions",
+  "payrollDeductionInsurance": "Insurance",
+  "payrollDeductionAdvance": "Salary advance",
+  "payrollDeductionOther": "Other deductions",
+  "payrollDeductionTotal": "Total deductions",
+  "payrollDetailsSection": "Payment details",
+  "payrollPaymentMethod": "Payment method",
+  "payrollMethodCash": "Cash",
+  "payrollMethodBank": "Bank transfer",
+  "payrollPaymentRef": "Reference",
+  "payrollPaidAt": "Paid on",
+  "payrollStatusPaid": "Paid",
+  "payrollStatusConfirmed": "Confirmed",
+  "payrollStatusReviewed": "Reviewed",
+  "payrollStatusDraft": "Draft",
+  "payrollPrivacyNote": "Payslip details stay in memory only and are never cached to disk.",
+  "staffLeaveTitle": "My Leave Requests",
+  "staffLeaveCreateTitle": "New Leave Request",
+  "staffLeaveNewButton": "Request leave",
+  "staffLeaveEmptyTitle": "No leave requests",
+  "staffLeaveEmptyMessage": "You have not submitted any leave requests yet.",
+  "staffLeaveTypeLabel": "Leave type",
+  "staffLeaveTypeAnnual": "Annual leave",
+  "staffLeaveTypeSick": "Sick leave",
+  "staffLeaveTypeMaternity": "Maternity leave",
+  "staffLeaveTypePersonal": "Personal leave",
+  "staffLeaveTypeUnpaid": "Unpaid leave",
+  "staffLeaveTypeCompensatory": "Compensatory leave",
+  "staffLeaveStartDate": "Start date",
+  "staffLeaveEndDate": "End date",
+  "staffLeaveDaysCount": "{days} workdays",
+  "@staffLeaveDaysCount": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "staffLeaveReason": "Reason",
+  "staffLeaveReasonHint": "Enter reason (5–500 characters)",
+  "staffLeaveReasonLengthError": "Reason must be between 5 and 500 characters.",
+  "staffLeaveDateOrderError": "End date must be on or after start date.",
+  "staffLeaveNoEmployeeError": "Linked employee record not found. Please retry or contact HR.",
+  "staffLeaveSubmit": "Submit leave request",
+  "staffLeaveSubmitSuccess": "Leave request submitted for approval.",
+  "staffLeaveRejectionReason": "Rejection reason",
+  "staffLeaveApprovedBy": "Reviewed by",
+  "timekeepingTitle": "My Timekeeping",
+  "timekeepingRecordsTab": "Attendance",
+  "timekeepingCorrectionsTab": "Adjustments",
+  "timekeepingEmptyRecords": "No recent timekeeping records.",
+  "timekeepingEmptyCorrections": "No timekeeping adjustment requests yet.",
+  "timekeepingCheckIn": "Check-in",
+  "timekeepingCheckOut": "Check-out",
+  "timekeepingWorkdayValue": "{days} day(s)",
+  "@timekeepingWorkdayValue": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingFinalized": "Finalized",
+  "timekeepingIncomplete": "Incomplete",
+  "timekeepingLateMinutes": "Late {minutes}m",
+  "@timekeepingLateMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingEarlyMinutes": "Left early {minutes}m",
+  "@timekeepingEarlyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingOvertimeMinutes": "OT {minutes}m",
+  "@timekeepingOvertimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingAddCorrection": "Request adjustment",
+  "timekeepingCorrectionTitle": "Timekeeping Adjustment",
+  "timekeepingCorrectionDate": "Work date",
+  "timekeepingCorrectionType": "Adjustment type",
+  "timekeepingMissingCheckIn": "Missing check-in",
+  "timekeepingMissingCheckOut": "Missing check-out",
+  "timekeepingRequestedTime": "Requested time",
+  "timekeepingCorrectionReason": "Reason",
+  "timekeepingCorrectionReasonHint": "Explain why check-in/out was missed",
+  "timekeepingCorrectionSubmitted": "Adjustment request submitted for approval.",
+  "timekeepingStatusDraft": "Draft",
+  "timekeepingStatusExpired": "Expired",
+  "timekeepingStatusRevoked": "Revoked",
+  "timekeepingScheduleTitle": "My Schedule",
+  "timekeepingScheduleEmpty": "No assignments scheduled for this date.",
+  "timekeepingClassroomsSection": "Assigned classes",
+  "timekeepingShiftsSection": "Work shifts",
+  "timekeepingReplacementsSection": "Cover / replacements",
+  "timekeepingDutiesSection": "Duties",
+  "timekeepingCoveringBadge": "Covering",
+  "timekeepingDayOffBadge": "Off day",
+  "timekeepingQuotaSufficient": "Staffed",
+  "timekeepingQuotaShortage": "Shortage",
+  "timekeepingQuotaSurplus": "Surplus",
+  "timekeepingReplacingLabel": "Covering for {name}",
+  "@timekeepingReplacingLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetsTitle": "Monthly Timesheets",
+  "timekeepingTimesheetsEmpty": "No timesheets published yet.",
+  "timekeepingTimesheetPeriod": "Period {period}",
+  "@timekeepingTimesheetPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetTotalDays": "Total: {days} workdays",
+  "@timekeepingTimesheetTotalDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetRevision": "Revision #{revision}",
+  "@timekeepingTimesheetRevision": {
+    "placeholders": {
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingTimesheetDisputed": "Disputed",
+  "timekeepingTimesheetConfirmed": "Confirmed",
+  "timekeepingTimesheetConfirmAction": "Confirm",
+  "timekeepingTimesheetDisputeAction": "Report issue",
+  "timekeepingTimesheetConfirmTitle": "Confirm timesheet?",
+  "timekeepingTimesheetConfirmMessage": "Confirm that your recorded workdays for {period} are accurate?",
+  "@timekeepingTimesheetConfirmMessage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetDisputeTitle": "Report timesheet issue",
+  "timekeepingTimesheetDisputeLabel": "Details for HR to review",
+  "timekeepingTimesheetDisputeConfirmTitle": "Send feedback to HR?",
+  "timekeepingTimesheetDisputeConfirmMessage": "Your feedback for period {period} will be sent to HR for review.",
+  "@timekeepingTimesheetDisputeConfirmMessage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetResponded": "Timesheet response submitted.",
+  "timekeepingTimesheetShowDays": "View {count} days",
+  "@timekeepingTimesheetShowDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingTimesheetYourNote": "Your feedback",
+  "timekeepingNoticesTitle": "Internal Notices",
+  "timekeepingNoticesEmpty": "No internal notices yet.",
+  "timekeepingNoticeCategoryShift": "Shift",
+  "timekeepingNoticeCategoryMeeting": "Meeting",
+  "timekeepingNoticeCategoryGeneral": "General",
+  "timekeepingNoticeCategoryDirective": "Directive",
+  "timekeepingNoticePriorityUrgent": "Urgent",
+  "timekeepingNoticePriorityHigh": "Important",
+  "timekeepingNoticeLocation": "Location",
+  "timekeepingNoticeEventTime": "Event time",
+  "timekeepingLoadMore": "Load more",
+  "studentsSwitchChild": "Choose child",
+  "studentsNoChildren": "This account is not linked to any student. Please contact the school.",
+  "studentsLoadChildrenError": "Could not load your children",
+  "teacherHomeTitle": "Today",
+  "teacherHomeNotificationsTooltip": "Notifications",
+  "teacherHomeNotificationsUnread": "Notifications ({count} unread)",
+  "@teacherHomeNotificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeQuickActionsTitle": "Quick actions",
+  "teacherHomeQuickAttendance": "Attendance",
+  "teacherHomeQuickCare": "Care book",
+  "teacherHomeQuickPickups": "Pickups",
+  "teacherHomeQuickAnnouncement": "Class notice",
+  "teacherHomeQuickMenu": "Menu",
+  "teacherHomeQuickTimekeeping": "Timekeeping",
+  "teacherHomeClassOverviewTitle": "Class overview",
+  "teacherHomeOpenAttendance": "Attendance",
+  "teacherHomeTotalStudents": "Total: {count}",
+  "@teacherHomeTotalStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeNotRecordedCount": "Not recorded: {count}",
+  "@teacherHomeNotRecordedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomePickupTitle": "Pickups today",
+  "teacherHomePickupDeparted": "Picked up",
+  "teacherHomePickupWaiting": "Waiting",
+  "teacherHomePickupPresentSummary": "Present today: {present}/{total} students",
+  "@teacherHomePickupPresentSummary": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomePendingLeavesTitle": "Pending leave requests",
+  "teacherHomePendingLeavesCount": "{count, plural, =1{1 pending request (view only)} other{{count} pending requests (view only)}}",
+  "@teacherHomePendingLeavesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeNoPendingLeaves": "No pending leave requests for this class.",
+  "teacherHomeDietaryAlertsTitle": "Class dietary alerts",
+  "teacherHomeOpenMenu": "View menu",
+  "teacherHomeDietaryAlertsCount": "{count, plural, =1{1 student with allergy / medical alert} other{{count} students with allergy / medical alerts}}",
+  "@teacherHomeDietaryAlertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeNoDietaryAlerts": "No dietary alerts in this class.",
+  "teacherHomeTasksTitle": "Action items",
+  "teacherHomeNoTasks": "No operational action items right now.",
+  "tuitionTitle": "Tuition",
+  "tuitionDetailTitle": "Invoice details",
+  "tuitionSummaryDueLabel": "Total remaining balance",
+  "tuitionSummaryAllPaid": "All tuition invoices are paid",
+  "tuitionSummaryUnpaidCount": "{count} unpaid invoices",
+  "@tuitionSummaryUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tuitionReadOnlyNotice": "Tuition details are read-only. Please contact the school office for payment instructions.",
+  "tuitionEmptyTitle": "No tuition invoices",
+  "tuitionEmptyMessage": "Your child's tuition invoices will appear here once issued by the school.",
+  "tuitionPeriod": "Period {period}",
+  "@tuitionPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "tuitionPeriodLabel": "Billing period",
+  "tuitionTotalAmount": "Total",
+  "tuitionPaidAmount": "Paid",
+  "tuitionRemainingAmount": "Remaining",
+  "tuitionDueDate": "Due date",
+  "tuitionBreakdownTitle": "Fee breakdown",
+  "tuitionBaseFee": "Base tuition",
+  "tuitionMealFee": "Meal fee",
+  "tuitionBusFee": "Bus fee",
+  "tuitionExtraFee": "Extra fee",
+  "tuitionDiscount": "Discount",
+  "tuitionPaymentsTitle": "Payment history",
+  "tuitionPaymentsEmpty": "No payments recorded yet.",
+  "tuitionTapToViewReceipt": "Tap to view receipt",
+  "tuitionAdjustmentsTitle": "Invoice adjustments",
+  "tuitionAdjustmentsEmpty": "No adjustments for this invoice.",
+  "tuitionAdjustmentDiscount": "Discount",
+  "tuitionAdjustmentSurcharge": "Surcharge",
+  "tuitionAdjustmentRefund": "Refund",
+  "tuitionReceiptTitle": "Payment receipt",
+  "tuitionReceiptNumber": "Receipt number",
+  "tuitionReceiptPaidAt": "Paid at",
+  "tuitionReceiptMethod": "Method",
+  "tuitionReceiptTxnRef": "Transaction ref",
+  "tuitionReceiptAmount": "Amount paid",
+  "tuitionReceiptStudent": "Student",
+  "tuitionReceiptClass": "Class",
+  "tuitionMethodCash": "Cash",
+  "tuitionMethodBankTransfer": "Bank transfer",
+  "tuitionMethodEwallet": "E-wallet",
+  "tuitionMethodOther": "Other",
+  "tuitionStatusOverdue": "Overdue"
+}

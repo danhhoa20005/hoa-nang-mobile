@@ -1,53 +1,24 @@
-import '../entities/class_care_report.dart';
-import '../entities/classroom_announcement.dart';
-import '../entities/student_daily_report.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../entities/care_entities.dart';
 
-/// Hợp đồng kho dữ liệu cho phân hệ Sổ chăm sóc hằng ngày và Thông báo lớp.
+/// Sổ chăm sóc lớp & nhật ký riêng của trẻ.
 ///
-/// Tuân thủ hợp đồng API nhánh `feature/teacher-student-import` của máy chủ
-/// `Loc5783/school-management-api`.
+/// NOTE: Backend tự giới hạn phạm vi: phụ huynh chỉ nhận lưu ý của con liên
+/// kết, giáo viên chỉ ghi cho lớp được giao.
 abstract interface class DailyCareRepository {
-  /// Lấy danh sách sổ chăm sóc cá nhân của một học sinh (`GET /api/students/:id/daily-reports`).
-  Future<List<StudentDailyReport>> getStudentDailyReports(String studentId);
+  /// Tối đa 60 sổ lớp gần nhất (mới nhất trước).
+  Future<Result<List<ClassCareReport>>> getClassCareReports(String classroomId, {Cancellation? cancellation});
 
-  /// Ghi hoặc cập nhật sổ chăm sóc cá nhân trong ngày (`PUT /api/students/:id/daily-reports`).
-  ///
-  /// Chỉ dành cho vai trò `teacher` hoặc `admin`; không cho phép ghi ngày tương lai.
-  Future<StudentDailyReport> saveStudentDailyReport({
+  /// Lưu (upsert) sổ lớp theo ngày; trả thông điệp server (ví dụ số phụ huynh đã nhận).
+  Future<Result<String?>> saveClassCareReport(CareReportDraft draft);
+
+  Future<Result<List<StudentDailyReport>>> getStudentDailyReports(String studentId, {Cancellation? cancellation});
+
+  /// Lưu nhật ký riêng của một trẻ theo ngày.
+  Future<Result<String?>> saveStudentDailyReport({
     required String studentId,
-    required String reportDate,
-    required String activities,
-    required String meals,
-    required String sleep,
-    required String health,
-  });
-
-  /// Lấy danh sách báo cáo chăm sóc lớp (`GET /api/class-communication/care-reports`).
-  Future<List<ClassCareReport>> getClassCareReports({String? classroomId});
-
-  /// Ghi hoặc cập nhật báo cáo chăm sóc lớp kèm lưu ý riêng từng trẻ
-  /// (`PUT /api/class-communication/care-reports`).
-  Future<ClassCareReport> saveClassCareReport({
-    required String classroomId,
-    required String reportDate,
-    required String activities,
-    required String meals,
-    required String sleep,
-    required String health,
-    List<StudentPrivateNote> studentNotes = const [],
-  });
-
-  /// Lấy danh sách thông báo lớp (`GET /api/class-communication/announcements`).
-  Future<List<ClassroomAnnouncement>> getClassAnnouncements({
-    String? classroomId,
-  });
-
-  /// Tạo mới thông báo lớp (`POST /api/class-communication/announcements`).
-  ///
-  /// Ràng buộc máy chủ: [title] tối đa 160 ký tự, [content] tối đa 2000 ký tự.
-  Future<ClassroomAnnouncement> createClassAnnouncement({
-    required String classroomId,
-    required String title,
-    required String content,
+    required String dateKey,
+    required CareContent content,
   });
 }

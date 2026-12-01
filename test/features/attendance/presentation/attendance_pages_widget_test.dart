@@ -1,0 +1,207 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
+import 'package:school_mobile/features/attendance/presentation/bloc/attendance_row.dart';
+import 'package:school_mobile/features/attendance/presentation/bloc/parent_attendance_bloc.dart';
+import 'package:school_mobile/features/attendance/presentation/bloc/teacher_attendance_bloc.dart';
+import 'package:school_mobile/features/attendance/presentation/pages/parent_attendance_page.dart';
+import 'package:school_mobile/features/attendance/presentation/pages/teacher_attendance_page.dart';
+import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
+import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
+import 'package:school_mobile/features/students/domain/entities/student.dart';
+import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
+import 'package:school_mobile/l10n/gen/app_localizations.dart';
+
+class _MockParentAttendanceBloc extends MockBloc<ParentAttendanceEvent, ParentAttendanceState>
+    implements ParentAttendanceBloc {}
+
+class _MockTeacherAttendanceBloc extends MockBloc<TeacherAttendanceEvent, TeacherAttendanceState>
+    implements TeacherAttendanceBloc {}
+
+class _MockChildSelectorBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
+
+class _MockClassSelectorBloc extends MockBloc<ClassSelectorEvent, ClassSelectorState> implements ClassSelectorBloc {}
+
+Widget _wrap(Widget child) => MaterialApp(
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  locale: const Locale('vi'),
+  home: child,
+);
+
+void main() {
+  testWidgets('ParentAttendanceView hiển thị tổng hợp, lịch, chi tiết và nút Xin nghỉ phép', (tester) async {
+    final parentBloc = _MockParentAttendanceBloc();
+    final childBloc = _MockChildSelectorBloc();
+    when(() => childBloc.state).thenReturn(
+      const ChildSelectorState(
+        status: LoadStatus.success,
+        children: [StudentSummary(id: 's1', fullName: 'Bé Gia Hân', className: 'Mầm 1')],
+        selectedId: 's1',
+      ),
+    );
+    when(() => parentBloc.state).thenReturn(
+      ParentAttendanceState(
+        studentId: 's1',
+        month: DateTime(2026, 11),
+        status: LoadStatus.success,
+        records: [
+          AttendanceRecord(
+            id: 'a1',
+            studentId: 's1',
+            dateKey: '2026-11-30',
+            rawStatus: 'present',
+            checkInTime: DateTime.utc(2026, 11, 30, 0, 45),
+            note: 'Vui vẻ',
+            recordedByName: 'Cô Lan',
+          ),
+        ],
+        lastUpdated: DateTime(2026, 11, 30, 8),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            BlocProvider<ParentAttendanceBloc>.value(value: parentBloc),
+          ],
+          child: const ParentAttendanceView(),
+        ),
+      ),
+    );
+
+    expect(find.text('Chuyên cần'), findsOneWidget);
+    expect(find.text('Bé Gia Hân'), findsOneWidget);
+    expect(find.text('Xin nghỉ phép'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Vui vẻ'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Vui vẻ'), findsOneWidget);
+    expect(find.text('Cô Lan'), findsOneWidget);
+  });
+
+  testWidgets('TeacherAttendanceView hiển thị danh sách, nút Có mặt tất cả, dòng lỗi và cảnh báo khi thoát lúc dirty', (
+    tester,
+  ) async {
+    final teacherBloc = _MockTeacherAttendanceBloc();
+    final classBloc = _MockClassSelectorBloc();
+    when(() => classBloc.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 2)],
+        selectedId: 'c1',
+      ),
+    );
+    when(() => teacherBloc.state).thenReturn(
+      TeacherAttendanceState(
+        classroomId: 'c1',
+        dateKey: '2026-11-30',
+        status: LoadStatus.success,
+        rows: const [
+          AttendanceRow(
+            student: StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01'),
+            draftStatus: AttendanceStatus.present,
+          ),
+          AttendanceRow(
+            student: StudentSummary(id: 's2', fullName: 'Bé Minh Khôi', studentCode: 'HS02'),
+          ),
+        ],
+        rowResults: const {
+          's1': RowSaveResult(
+            studentId: 's1',
+            status: RowSaveStatus.unknown,
+            failure: TimeoutFailure(isMutation: true),
+          ),
+        },
+        lastUpdated: DateTime(2026, 11, 30, 8),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+            BlocProvider<TeacherAttendanceBloc>.value(value: teacherBloc),
+          ],
+          child: const TeacherAttendanceView(),
+        ),
+      ),
+    );
+
+    expect(find.text('Điểm danh lớp'), findsOneWidget);
+    expect(find.text('Bé Gia Hân'), findsOneWidget);
+    expect(find.text('Có mặt tất cả'), findsOneWidget);
+    expect(find.text('Lưu điểm danh (1)'), findsOneWidget);
+    expect(find.textContaining('hết thời gian chờ'), findsOneWidget);
+
+    await tester.tap(find.text('Có mặt tất cả'));
+    verify(() => teacherBloc.add(const TeacherAttendanceAllPresentMarked())).called(1);
+
+    await tester.tap(find.text('Lưu điểm danh (1)'));
+    verify(() => teacherBloc.add(const TeacherAttendanceSubmitted())).called(1);
+  });
+
+  testWidgets('TeacherAttendanceView hiện hộp thoại cảnh báo khi thoát lúc có thay đổi chưa lưu', (tester) async {
+    final teacherBloc = _MockTeacherAttendanceBloc();
+    final classBloc = _MockClassSelectorBloc();
+    when(() => classBloc.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 1)],
+        selectedId: 'c1',
+      ),
+    );
+    when(() => teacherBloc.state).thenReturn(
+      const TeacherAttendanceState(
+        classroomId: 'c1',
+        dateKey: '2026-11-30',
+        status: LoadStatus.success,
+        rows: [
+          AttendanceRow(
+            student: StudentSummary(id: 's1', fullName: 'Bé Gia Hân'),
+            draftStatus: AttendanceStatus.present,
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MultiBlocProvider(
+                    providers: [
+                      BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+                      BlocProvider<TeacherAttendanceBloc>.value(value: teacherBloc),
+                    ],
+                    child: const TeacherAttendanceView(),
+                  ),
+                ),
+              ),
+              child: const Text('Mở điểm danh'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Mở điểm danh'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bỏ thay đổi chưa lưu?'), findsOneWidget);
+    await tester.tap(find.text('Bỏ thay đổi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mở điểm danh'), findsOneWidget);
+  });
+}

@@ -1,0 +1,154 @@
+import '../../../../core/network/api_response.dart';
+import '../../domain/entities/student.dart';
+
+/// Mapper DTO học sinh — đối chiếu response `/students` và `/students/:id`
+/// đã kiểm chứng runtime (xem docs/02_API_CONTRACT.md).
+abstract final class StudentMapper {
+  static StudentSummary summary(JsonMap json) => StudentSummary(
+    id: json.id('_id') ?? '',
+    fullName: json.strOr('fullName'),
+    studentCode: json.strOr('studentCode'),
+    classroomId: json.id('currentClassroomId') ?? json.id('classroomId'),
+    className: json.str('currentClassName') ?? json.strOr('className'),
+    birthDate: json.dateTime('birthDate'),
+    gender: _normalizeGender(json.strOr('gender')),
+    status: json.strOr('status'),
+  );
+
+  static StudentDetail detail(JsonMap json) {
+    final emergency = json.obj('emergencyContact') ?? const <String, Object?>{};
+    final allergyItems = _allergyItems(json);
+    final diseaseInfo = _diseaseInfo(json);
+    final conditions = _conditions(json, diseaseInfo);
+    return StudentDetail(
+      summary: summary(json),
+      address: json.strOr('address'),
+      nationality: json.strOr('nationality'),
+      ethnicity: json.strOr('ethnicity'),
+      birthPlace: json.strOr('birthPlace'),
+      healthInsuranceCode: json.strOr('healthInsuranceCode'),
+      bloodType: json.strOr('bloodType'),
+      allergies: allergyItems.map((item) => item.displayLabel).toList(growable: false),
+      allergyItems: allergyItems,
+      diseaseNote: diseaseInfo?.summaryText ?? conditions.join(' · '),
+      diseaseInfo: diseaseInfo,
+      conditions: conditions,
+      notes: json.strOr('notes'),
+      growthRecords: json.objList('growthRecords').map(_growth).toList(growable: false)
+        ..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0))),
+      vaccinations: json.objList('vaccinations').map(_vaccination).toList(growable: false),
+      authorizedPickers: json.objList('authorizedPickers').map(picker).where((p) => p.isActive).toList(growable: false),
+      emergencyContactName: emergency.strOr('name'),
+      emergencyContactPhone: emergency.strOr('phone'),
+      emergencyContactRelationship: emergency.strOr('relationship'),
+    );
+  }
+
+  static AuthorizedPicker picker(JsonMap json) => AuthorizedPicker(
+    id: json.id('_id') ?? json.strOr('pickerId'),
+    fullName: json.strOr('fullName'),
+    phone: json.strOr('phone'),
+    relationship: json.strOr('relationship'),
+    hasIdentityCard: json.boolOr('hasIdentityCard') || json.strOr('identityCard').trim().isNotEmpty,
+    photoUrl: json.str('photoURL') ?? json.strOr('photoUrl'),
+    vehicleType: json.strOr('vehicleType'),
+    vehiclePlate: json.strOr('vehiclePlate'),
+    isActive: json.boolOr('isActive', true),
+  );
+
+  /// Chuẩn hóa giới tính về mã chuẩn (`male` | `female` | `other`) để UI dịch theo locale.
+  static String _normalizeGender(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    return switch (trimmed.toLowerCase()) {
+      'male' || 'm' || 'nam' => 'male',
+      'female' || 'f' || 'nữ' || 'nu' => 'female',
+      'other' || 'khác' || 'khac' => 'other',
+      _ => trimmed,
+    };
+  }
+
+  /// `allergies` có thể là mảng string cũ hoặc mảng `{allergen, severity, note}`.
+  static List<StudentAllergyItem> _allergyItems(JsonMap json) {
+    final raw = json['allergies'];
+    if (raw is! List<Object?>) return const [];
+    final items = <StudentAllergyItem>[];
+    for (final entry in raw) {
+      if (entry is String) {
+        final allergen = entry.trim();
+        if (allergen.isNotEmpty) items.add(StudentAllergyItem(allergen: allergen));
+      } else if (entry is Map<String, Object?>) {
+        final allergen = (entry.str('allergen') ?? entry.str('name') ?? '').trim();
+        final note = entry.strOr('note').trim();
+        if (allergen.isEmpty && note.isEmpty) continue;
+        items.add(
+          StudentAllergyItem(
+            allergen: allergen.isEmpty ? note : allergen,
+            severity: normalizeAllergySeverity(entry.str('severity')),
+            note: allergen.isEmpty ? '' : note,
+          ),
+        );
+      }
+    }
+    return List<StudentAllergyItem>.unmodifiable(items);
+  }
+
+  /// `disease` có thể là object `{name, description, medication, note}`, chuỗi cũ hoặc danh sách cũ.
+  static StudentDiseaseInfo? _diseaseInfo(JsonMap json) {
+    final raw = json['disease'];
+    if (raw is Map<String, Object?>) {
+      final info = StudentDiseaseInfo(
+        name: raw.strOr('name').trim(),
+        description: raw.strOr('description').trim(),
+        medication: raw.strOr('medication').trim(),
+        note: raw.strOr('note').trim(),
+      );
+      return info.isEmpty ? null : info;
+    }
+    if (raw is String && raw.trim().isNotEmpty) {
+      return StudentDiseaseInfo(name: raw.trim());
+    }
+    if (raw is List<Object?>) {
+      final list = raw.whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).toList(growable: false);
+      return list.isEmpty ? null : StudentDiseaseInfo(name: list.join(', '));
+    }
+    return null;
+  }
+
+  static List<String> _conditions(JsonMap json, StudentDiseaseInfo? diseaseInfo) {
+    final raw = json['disease'];
+    if (raw is List<Object?>) {
+      final list = raw.whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).toList(growable: false);
+      if (list.isNotEmpty) return List<String>.unmodifiable(list);
+    }
+    return diseaseInfo?.parts ?? const [];
+  }
+
+  static GrowthRecord _growth(JsonMap json) {
+    final month = json.str('month');
+    final measured = json.dateTime('measuredAt') ?? (month == null ? null : DateTime.tryParse('$month-01'));
+    double? toDouble(String key) => switch (json[key]) {
+      final num n => n.toDouble(),
+      _ => null,
+    };
+    return GrowthRecord(
+      id: json.id('_id'),
+      date: measured,
+      heightCm: toDouble('heightCm'),
+      weightKg: toDouble('weightKg'),
+      note: json.strOr('note'),
+    );
+  }
+
+  static VaccinationRecord _vaccination(JsonMap json) {
+    final dose = json.integer('doseNumber');
+    final name = json.str('vaccineName') ?? json.strOr('name');
+    return VaccinationRecord(
+      id: json.id('_id'),
+      name: name,
+      doseNumber: dose != null && dose > 0 ? dose : null,
+      date: json.dateTime('vaccinatedDate') ?? json.dateTime('date'),
+      note: json.strOr('note'),
+    );
+  }
+}

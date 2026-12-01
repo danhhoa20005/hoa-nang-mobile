@@ -1,0 +1,11 @@
+{
+  "notificationsTitle": "Thông báo",
+  "notificationsFilterAll": "Tất cả",
+  "notificationsFilterUnread": "Chưa đọc",
+  "notificationsMarkAllRead": "Đọc tất cả",
+  "notificationsAllMarkedRead": "Đã đánh dấu tất cả thông báo là đã đọc.",
+  "notificationsEmptyTitle": "Chưa có thông báo nào",
+  "notificationsEmptyUnreadTitle": "Không có thông báo chưa đọc",
+  "notificationsEmptyMessage": "Thông báo mới từ nhà trường và lớp học sẽ hiển thị tại đây.",
+  "notificationsDetailTitle": "Chi tiết thông báo"
+}

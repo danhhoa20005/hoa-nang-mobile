@@ -1,39 +1,60 @@
-import '../../domain/entities/classroom_dietary_alert.dart';
-import '../../domain/entities/weekly_menu.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/guard.dart';
+import '../../../../core/result/result.dart';
+import '../../domain/entities/nutrition_entities.dart';
 import '../../domain/repositories/nutrition_repository.dart';
-import '../datasources/nutrition_remote_data_source.dart';
+import '../mappers/nutrition_mapper.dart';
 
-/// Triển khai kho dữ liệu Thực đơn & Dinh dưỡng (`NutritionRepositoryImpl`).
+/// Triển khai [NutritionRepository] gọi `/nutrition/menus` và `/nutrition/classrooms/:id/dietary-alerts`.
 class NutritionRepositoryImpl implements NutritionRepository {
-  const NutritionRepositoryImpl({required this.remoteDataSource});
+  const NutritionRepositoryImpl(this._client);
 
-  final NutritionRemoteDataSource remoteDataSource;
+  final ApiClient _client;
 
   @override
-  Future<List<WeeklyMenu>> getWeeklyMenus({
-    String? classroomId,
-    int? weekNumber,
-    String? schoolYear,
-  }) async {
-    final models = await remoteDataSource.getWeeklyMenus(
-      classroomId: classroomId,
-      weekNumber: weekNumber,
-      schoolYear: schoolYear,
-    );
-    return models.map((m) => m.toEntity()).toList();
+  Future<Result<List<WeeklyMenu>>> getMenus({Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.menus, cancellation: cancellation);
+      return requireDataList(body).map(NutritionMapper.weeklyMenu).toList(growable: false);
+    });
   }
 
   @override
-  Future<WeeklyMenu> getMenuById(String menuId) async {
-    final model = await remoteDataSource.getMenuById(menuId);
-    return model.toEntity();
+  Future<Result<ClassroomDietaryAlerts>> getClassroomDietaryAlerts(String classroomId, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.dietaryAlerts(classroomId), cancellation: cancellation);
+      return NutritionMapper.dietaryAlerts(requireMap(body));
+    });
   }
 
   @override
-  Future<ClassroomDietaryAlert> getClassroomDietaryAlerts(
-    String classroomId,
-  ) async {
-    final model = await remoteDataSource.getClassroomDietaryAlerts(classroomId);
-    return model.toEntity();
+  Future<Result<List<MealServingRecord>>> getMealServings({required String dateKey, Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.mealServingsOperations,
+        query: {'date': dateKey},
+        cancellation: cancellation,
+      );
+      return NutritionMapper.mealServings(body);
+    });
+  }
+
+  @override
+  Future<Result<MealServingRecord>> confirmMealReceived({
+    required String classroomId,
+    required String dateKey,
+    required int count,
+    String note = '',
+  }) {
+    return guardResult(() async {
+      final body = await _client.put(
+        ApiEndpoints.mealServingReceived(classroomId),
+        body: {'date': dateKey, 'count': count, 'note': note.trim()},
+      );
+      return NutritionMapper.mealServing(requireDataMap(body));
+    });
   }
 }

@@ -1,18 +1,19 @@
-import '../entities/classroom_dietary_alert.dart';
-import '../entities/weekly_menu.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../entities/nutrition_entities.dart';
 
-/// Hợp đồng trừu tượng của kho dữ liệu Thực đơn & Dinh dưỡng (`nutrition` — `P3-01`).
+/// Hợp đồng đọc thực đơn tuần, cảnh báo dị ứng và xác nhận nhận suất ăn theo lớp.
 abstract interface class NutritionRepository {
-  /// Tải danh sách thực đơn tuần (`GET /api/nutrition/menus`).
-  Future<List<WeeklyMenu>> getWeeklyMenus({
-    String? classroomId,
-    int? weekNumber,
-    String? schoolYear,
+  Future<Result<List<WeeklyMenu>>> getMenus({Cancellation? cancellation});
+
+  Future<Result<ClassroomDietaryAlerts>> getClassroomDietaryAlerts(String classroomId, {Cancellation? cancellation});
+
+  Future<Result<List<MealServingRecord>>> getMealServings({required String dateKey, Cancellation? cancellation});
+
+  Future<Result<MealServingRecord>> confirmMealReceived({
+    required String classroomId,
+    required String dateKey,
+    required int count,
+    String note = '',
   });
-
-  /// Tải chi tiết một thực đơn tuần theo ID (`GET /api/nutrition/menus/:id`).
-  Future<WeeklyMenu> getMenuById(String menuId);
-
-  /// Tải cảnh báo dị ứng dinh dưỡng của lớp (`GET /api/nutrition/classrooms/:id/dietary-alerts`).
-  Future<ClassroomDietaryAlert> getClassroomDietaryAlerts(String classroomId);
 }

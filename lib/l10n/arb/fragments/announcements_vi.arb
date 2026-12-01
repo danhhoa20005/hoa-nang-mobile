@@ -1,0 +1,21 @@
+{
+  "announcementsTitle": "Thông báo lớp",
+  "announcementsNewTitle": "Gửi thông báo lớp",
+  "announcementsNewAction": "Gửi thông báo",
+  "announcementsEmptyTitle": "Chưa có thông báo lớp",
+  "announcementsEmptyMessage": "Các thông báo từ giáo viên chủ nhiệm sẽ hiển thị tại đây.",
+  "announcementsTargetClass": "Lớp nhận thông báo",
+  "announcementsTitleLabel": "Tiêu đề thông báo",
+  "announcementsTitleHint": "Ví dụ: Lịch dã ngoại cuối tuần",
+  "announcementsTitleError": "Vui lòng nhập tiêu đề từ 1 đến 160 ký tự.",
+  "announcementsContentLabel": "Nội dung",
+  "announcementsContentHint": "Nhập nội dung chi tiết gửi tới phụ huynh…",
+  "announcementsContentError": "Vui lòng nhập nội dung từ 1 đến 2000 ký tự.",
+  "announcementsSubmit": "Gửi tới phụ huynh lớp",
+  "announcementsConfirmTitle": "Xác nhận gửi thông báo?",
+  "announcementsConfirmMessage": "Thông báo này sẽ được gửi tới toàn bộ phụ huynh của lớp {className} và không thể thu hồi.",
+  "@announcementsConfirmMessage": {"placeholders": {"className": {"type": "String"}}},
+  "announcementsCreatedSuccess": "Đã gửi thông báo tới phụ huynh lớp.",
+  "announcementsByAuthor": "{author} · {time}",
+  "@announcementsByAuthor": {"placeholders": {"author": {"type": "String"}, "time": {"type": "String"}}}
+}

@@ -1,37 +1,12 @@
-import '../entities/parent_feedback_item.dart';
-import '../entities/teacher_evaluation.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../entities/parent_feedback.dart';
 
-/// Hợp đồng trừu tượng của kho dữ liệu Phản hồi Phụ huynh & Đánh giá Giáo viên (`feedback` — `P1-03`).
+/// Góp ý phụ huynh (`/parent-feedback`). Backend chỉ trả góp ý của chính phụ huynh.
 abstract interface class FeedbackRepository {
-  /// Tải danh sách phản hồi của phụ huynh (`GET /api/parent-feedback`).
-  Future<List<ParentFeedbackItem>> getParentFeedbacks({
-    String? studentId,
-    String? status,
-  });
+  /// Danh sách góp ý, lọc theo học sinh phía server (`?studentId=`).
+  Future<Result<List<ParentFeedback>>> getFeedback({String? studentId, Cancellation? cancellation});
 
-  /// Gửi phản hồi mới tới nhà trường (`POST /api/parent-feedback`).
-  Future<ParentFeedbackItem> createParentFeedback({
-    required String studentId,
-    required String category,
-    required String subject,
-    required String message,
-  });
-
-  /// Tải ngữ cảnh kỳ đánh giá giáo viên chủ nhiệm (`GET /api/parent-teacher-evaluations/context`).
-  Future<TeacherEvaluationContext> getEvaluationContext({
-    String? studentId,
-    String? period,
-  });
-
-  /// Gửi phiếu đánh giá giáo viên chủ nhiệm (`POST /api/parent-teacher-evaluations`).
-  Future<TeacherEvaluationRecord> createTeacherEvaluation({
-    required String studentId,
-    required String teacherId,
-    required String period,
-    required int careRating,
-    required int teachingRating,
-    required int communicationRating,
-    required int overallRating,
-    String feedback = '',
-  });
+  /// Gửi góp ý mới. Không retry (mutation).
+  Future<Result<ParentFeedback>> submitFeedback(FeedbackDraft draft);
 }

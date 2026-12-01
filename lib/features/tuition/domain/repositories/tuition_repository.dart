@@ -1,21 +1,14 @@
-import '../entities/invoice_adjustment.dart';
-import '../entities/payment_receipt.dart';
-import '../entities/payment_record.dart';
-import '../entities/tuition_invoice.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../entities/tuition_entities.dart';
 
-/// Hợp đồng kho dữ liệu Học phí chỉ đọc (`tuition`).
-///
-/// Đối chiếu từ `/api/finance/*` trên nhánh `feature/teacher-student-import`.
+/// Repository học phí cho phụ huynh — CHỈ ĐỌC (backend từ chối 403 mọi POST payment từ parent).
 abstract interface class TuitionRepository {
-  /// Tải danh sách hóa đơn học phí của một học sinh (`GET /api/finance/tuition/student/:studentId`).
-  Future<List<TuitionInvoice>> getStudentTuition(String studentId);
+  Future<Result<List<TuitionInvoice>>> getStudentInvoices(String studentId, {Cancellation? cancellation});
 
-  /// Tải lịch sử các lần đóng tiền của một hóa đơn (`GET /api/finance/payment/invoice/:invoiceId`).
-  Future<List<PaymentRecord>> getInvoicePayments(String invoiceId);
+  Future<Result<List<TuitionPayment>>> getInvoicePayments(String invoiceId, {Cancellation? cancellation});
 
-  /// Tải lịch sử điều chỉnh khoản thu của một hóa đơn (`GET /api/finance/tuition/:id/adjustments`).
-  Future<List<InvoiceAdjustment>> getInvoiceAdjustments(String invoiceId);
+  Future<Result<List<TuitionAdjustment>>> getInvoiceAdjustments(String invoiceId, {Cancellation? cancellation});
 
-  /// Tải chi tiết biên lai thanh toán học phí (`GET /api/finance/receipt/:paymentId`).
-  Future<PaymentReceipt> getPaymentReceipt(String paymentId);
+  Future<Result<TuitionReceipt>> getPaymentReceipt(String paymentId, {Cancellation? cancellation});
 }

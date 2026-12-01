@@ -1,44 +1,31 @@
 import 'package:dio/dio.dart';
-import '../constants/api_endpoints.dart';
+
 import '../storage/token_storage.dart';
 
-/// Interceptor tự động gắn `Authorization: Bearer <token>` vào mọi yêu cầu
-/// và phát tín hiệu thu hồi phiên khi máy chủ trả về mã `401 Unauthorized`.
+/// Gắn `Authorization: Bearer` cho request tới đúng host API.
 ///
-/// Lưu ý: Với mã `403 Forbidden`, interceptor tuyệt đối KHÔNG xóa phiên đăng nhập.
+/// SECURITY: Token chỉ gửi tới host/scheme/port của base URL đã cấu hình để
+/// tránh rò rỉ JWT khi gặp redirect hoặc URL tuyệt đối tới host lạ.
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({required this._tokenStorage, required this._onUnauthorized});
+  AuthInterceptor({required TokenStorage tokenStorage, required Uri apiUri})
+    : _tokenStorage = tokenStorage,
+      _apiUri = apiUri;
 
   final TokenStorage _tokenStorage;
-  final void Function() _onUnauthorized;
+  final Uri _apiUri;
 
   @override
-  Future<void> onRequest(
-    RequestOptions options,
-    RequestInterceptorHandler handler,
-  ) async {
-    if (options.path != ApiEndpoints.login) {
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    final target = options.uri;
+    final sameOrigin = target.scheme == _apiUri.scheme && target.host == _apiUri.host && target.port == _apiUri.port;
+    if (sameOrigin && options.extra['skipAuth'] != true) {
       final token = await _tokenStorage.readToken();
       if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
       }
+    } else {
+      options.headers.remove('Authorization');
     }
     handler.next(options);
-  }
-
-  @override
-  Future<void> onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
-    final statusCode = err.response?.statusCode;
-    final requestPath = err.requestOptions.path;
-
-    // Nếu 401 xảy ra ngoài màn hình đăng nhập -> token hết hạn hoặc authVersion đã tăng.
-    if (statusCode == 401 && requestPath != ApiEndpoints.login) {
-      await _tokenStorage.clearToken();
-      _onUnauthorized();
-    }
-    handler.next(err);
   }
 }

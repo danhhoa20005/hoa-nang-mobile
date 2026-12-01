@@ -1,0 +1,101 @@
+name: Mobile AI SVG Asset Pipeline & Flutter CI
+
+# CI không sử dụng bất kỳ secret/API key tạo ảnh trả phí nào.
+# Kiểm tra: schema manifest, license, SHA-256, SVG XML security sanitizer,
+# SVGO/VTracer unit tests, vector_graphics_compiler, generated AppAssets registry,
+# unused/duplicate assets, dart format, flutter analyze, file length & flutter test.
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-asset-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  asset-pipeline-gate:
+    name: Asset Pipeline Security, Schema & Registry Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: tools/asset_pipeline/package-lock.json
+
+      - name: Install pinned Python pipeline dependencies
+        run: |
+          python -m venv tools/asset_pipeline/.venv
+          tools/asset_pipeline/.venv/bin/pip install --upgrade pip
+          tools/asset_pipeline/.venv/bin/pip install -r tools/asset_pipeline/requirements.lock
+
+      - name: Install pinned Node SVGO & Resvg dependencies
+        working-directory: tools/asset_pipeline
+        run: npm ci
+
+      - name: Run Python asset pipeline security, vector, density & CLI tests
+        run: tools/asset_pipeline/.venv/bin/pytest tools/asset_pipeline/tests -v
+
+      - name: Validate manifest, SHA-256, SVG security & budgets (offline, zero AI keys)
+        run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py validate --all
+
+      - name: Verify generated AppAssets registry, pubspec hygiene & zero unused/duplicate assets
+        run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py registry --check --strict-unused
+
+  flutter-verify:
+    name: Flutter Vector Compiler, Static Analysis & Test Matrix
+    runs-on: ubuntu-latest
+    needs: asset-pipeline-gate
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install pinned Python dependencies for compiler validation
+        run: |
+          python -m venv tools/asset_pipeline/.venv
+          tools/asset_pipeline/.venv/bin/pip install -r tools/asset_pipeline/requirements.lock
+
+      - name: Install Flutter packages
+        run: flutter pub get
+
+      - name: Compile all approved SVGs with Flutter vector_graphics_compiler
+        run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py validate --all --with-flutter-compiler
+
+      - name: Verify Dart formatting (line length 120)
+        run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver tools
+
+      - name: Run Flutter static analysis (strict)
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Enforce architecture, file length & zero-Cubit rules
+        run: bash tools/check_file_length.sh
+
+      - name: Run Flutter unit, widget, responsive & golden test suite
+        run: flutter test -r compact

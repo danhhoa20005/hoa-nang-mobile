@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Asset Pipeline ephemeral caches & unapproved staging
+/tools/asset_pipeline/.venv/
+/tools/asset_pipeline/node_modules/
+/tools/asset_pipeline/**/__pycache__/
+/tools/asset_pipeline/.pytest_cache/
+/tools/asset_pipeline/*.egg-info/
+/design_sources/candidates/
+/design_sources/previews/

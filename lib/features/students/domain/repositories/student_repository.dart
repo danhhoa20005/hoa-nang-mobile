@@ -1,33 +1,22 @@
-import '../../../../shared/models/paginated_result.dart';
-import '../entities/student_detail.dart';
-import '../entities/student_summary.dart';
-import '../entities/student_transfer_record.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../entities/student.dart';
 
-/// Hợp đồng trừu tượng của kho dữ liệu Học sinh (`students`).
+/// Truy cập dữ liệu học sinh. Backend tự giới hạn phạm vi theo vai trò:
+/// phụ huynh chỉ thấy con liên kết, giáo viên chỉ thấy lớp được giao.
 abstract interface class StudentRepository {
-  /// Lấy danh sách học sinh có phân trang (`GET /api/students`).
-  ///
-  /// - Với `parent`: máy chủ tự động lọc theo `parentInfo.studentIds`.
-  /// - Với `teacher`: lọc theo lớp được phân công hoặc [classroomId] truyền vào.
-  Future<PaginatedResult<StudentSummary>> getStudents({
-    String? classroomId,
-    String? search,
-    String? status,
+  /// Danh sách con đã liên kết của phụ huynh hiện tại.
+  Future<Result<List<StudentSummary>>> getMyChildren({Cancellation? cancellation});
+
+  /// Danh sách học sinh theo lớp (giáo viên), có tìm kiếm và phân trang.
+  Future<Result<StudentPage>> getClassStudents({
+    required String classroomId,
+    String search = '',
     int page = 1,
-    int limit = 20,
+    int limit = 50,
+    Cancellation? cancellation,
   });
 
-  /// Lấy hồ sơ chi tiết của một học sinh (`GET /api/students/:id`).
-  Future<StudentDetail> getStudentDetail(String studentId);
-
-  /// Cập nhật ghi chú học sinh dành cho Giáo viên (`PUT /api/students/:id` với `notes`).
-  Future<StudentDetail> updateStudentTeacherNote({
-    required String studentId,
-    required String notes,
-  });
-
-  /// Lấy lịch sử chuyển lớp của học sinh (`GET /api/students/:id/transfer-history`).
-  Future<List<StudentTransferRecord>> getStudentTransferHistory(
-    String studentId,
-  );
+  /// Hồ sơ chi tiết. 403/404 khi ngoài phạm vi (không suy luận dữ liệu).
+  Future<Result<StudentDetail>> getStudentDetail(String studentId, {Cancellation? cancellation});
 }

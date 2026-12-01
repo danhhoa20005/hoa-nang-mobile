@@ -1,0 +1,5 @@
+One compact flat vector illustration: neutral calm temporary error state — a friendly small sunshine peeking gently behind a rounded sky-blue cloud beside a tidy pastel card with a soft amber exclamation badge.
+For Hoa Nang School's modern mobile design system. Rounded shapes, clean silhouettes, warm sunny accent (#FFC857), soft teal (#0E9476), gentle sky blue (#8CC8FA), soft amber (#F69A3D), deep navy (#1E3252).
+Use 4-5 flat solid colors, no detailed texture, no gradients, no cast shadows, no alarming red anxiety imagery. Keep generous negative space and clear silhouettes at 160-240 logical pixels.
+No text, no typography, no UI controls, no fake badges, isolated on pure solid #FFFFFF background for VTracer vectorization.
+Match the approved Hoa Nang sunshine mascot and icon family.

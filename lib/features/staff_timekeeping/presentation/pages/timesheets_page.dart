@@ -1,0 +1,241 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/status_presentation.dart';
+import '../../domain/entities/staff_timekeeping_entities.dart';
+import '../bloc/my_timesheets_bloc.dart';
+
+/// Màn hình xác nhận/phản hồi bảng công tháng (`/teacher/timesheets`).
+class TimesheetsPage extends StatelessWidget {
+  const TimesheetsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<MyTimesheetsBloc>()..add(const MyTimesheetsLoaded()),
+      child: const TimesheetsView(),
+    );
+  }
+}
+
+/// Nội dung bảng công tháng (tách riêng cho widget test).
+class TimesheetsView extends StatelessWidget {
+  const TimesheetsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocListener<MyTimesheetsBloc, MyTimesheetsState>(
+      listenWhen: (a, b) =>
+          (b.failure != null && b.status == LoadStatus.success && a.failure != b.failure) ||
+          a.respondStatus != b.respondStatus,
+      listener: (context, state) {
+        if (state.respondStatus == SubmitStatus.success) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingTimesheetResponded)));
+        } else if (state.respondStatus == SubmitStatus.failure && state.respondFailure != null) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.respondFailure!))));
+        } else if (state.failure != null && state.status == LoadStatus.success) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.timekeepingTimesheetsTitle)),
+        body: SafeArea(
+          child: BlocBuilder<MyTimesheetsBloc, MyTimesheetsState>(
+            builder: (context, state) {
+              return AsyncContent(
+                status: state.status,
+                failure: state.failure,
+                lastUpdated: state.lastUpdated,
+                emptyTitle: l10n.timekeepingTimesheetsEmpty,
+                emptyIcon: Icons.fact_check_outlined,
+                onRetry: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsLoaded()),
+                onRefresh: () async {
+                  final bloc = context.read<MyTimesheetsBloc>()..add(const MyTimesheetsRefreshed());
+                  await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                },
+                builder: (context) => ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: AppSpacing.page,
+                  itemCount: state.items.length + (state.lastUpdated != null ? 1 : 0) + (state.hasMore ? 1 : 0),
+                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (context, index) {
+                    var cursor = index;
+                    if (state.lastUpdated != null) {
+                      if (cursor == 0) return LastUpdatedLabel(time: state.lastUpdated);
+                      cursor -= 1;
+                    }
+                    if (cursor >= state.items.length) {
+                      return AppButton(
+                        label: l10n.timekeepingLoadMore,
+                        variant: AppButtonVariant.outlined,
+                        loading: state.loadingMore,
+                        onPressed: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsLoadMore()),
+                      );
+                    }
+                    final sheet = state.items[cursor];
+                    final busy = state.respondStatus == SubmitStatus.submitting && state.respondingId == sheet.id;
+                    return _TimesheetCard(sheet: sheet, busy: busy);
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TimesheetCard extends StatelessWidget {
+  const _TimesheetCard({required this.sheet, required this.busy});
+
+  final MonthlyTimesheet sheet;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final totalText = sheet.totalWorkdays == sheet.totalWorkdays.roundToDouble()
+        ? sheet.totalWorkdays.toInt().toString()
+        : sheet.totalWorkdays.toStringAsFixed(1);
+    final statusChip = switch (sheet.status) {
+      'confirmed' => AppStatusChip(
+        label: l10n.timekeepingTimesheetConfirmed,
+        tone: StatusTone.success,
+        icon: Icons.verified_outlined,
+        dense: true,
+      ),
+      'disputed' => AppStatusChip(
+        label: l10n.timekeepingTimesheetDisputed,
+        tone: StatusTone.danger,
+        icon: Icons.report_problem_outlined,
+        dense: true,
+      ),
+      _ => StatusPresentation.request(context, sheet.status).chip(dense: true),
+    };
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.timekeepingTimesheetPeriod(Formatters.period(sheet.period)),
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(
+                      '${l10n.timekeepingTimesheetTotalDays(totalText)} · ${l10n.timekeepingTimesheetRevision(sheet.revision)}',
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              statusChip,
+            ],
+          ),
+          if (sheet.employeeNote.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text('${l10n.timekeepingTimesheetYourNote}: ${sheet.employeeNote}', style: theme.textTheme.bodySmall),
+          ],
+          if (sheet.days.isNotEmpty)
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(l10n.timekeepingTimesheetShowDays(sheet.days.length), style: theme.textTheme.labelLarge),
+              children: [
+                for (final day in sheet.days)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(Formatters.dateKeyDisplay(day.workDate), style: theme.textTheme.bodySmall),
+                        ),
+                        Text(
+                          '${Formatters.time(day.checkInTime)} – ${Formatters.time(day.checkOutTime)}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          if (sheet.status == 'pending') ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: l10n.timekeepingTimesheetDisputeAction,
+                    variant: AppButtonVariant.outlined,
+                    loading: busy,
+                    onPressed: () => _dispute(context),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: AppButton(
+                    label: l10n.timekeepingTimesheetConfirmAction,
+                    loading: busy,
+                    onPressed: () => _confirm(context),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _confirm(BuildContext context) async {
+    final l10n = context.l10n;
+    final bloc = context.read<MyTimesheetsBloc>();
+    final ok = await showAppConfirmDialog(
+      context,
+      title: l10n.timekeepingTimesheetConfirmTitle,
+      message: l10n.timekeepingTimesheetConfirmMessage(sheet.period),
+    );
+    if (ok && context.mounted) {
+      bloc.add(TimesheetResponded(id: sheet.id, status: 'confirmed', note: '', version: sheet.version));
+    }
+  }
+
+  Future<void> _dispute(BuildContext context) async {
+    final l10n = context.l10n;
+    final bloc = context.read<MyTimesheetsBloc>();
+    final reason = await showAppReasonDialog(
+      context,
+      title: l10n.timekeepingTimesheetDisputeTitle,
+      label: l10n.timekeepingTimesheetDisputeLabel,
+      maxLength: 1000,
+    );
+    if (reason == null || reason.isEmpty || !context.mounted) return;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.timekeepingTimesheetDisputeConfirmTitle,
+      message: l10n.timekeepingTimesheetDisputeConfirmMessage(sheet.period),
+    );
+    if (confirmed && context.mounted) {
+      bloc.add(TimesheetResponded(id: sheet.id, status: 'disputed', note: reason, version: sheet.version));
+    }
+  }
+}

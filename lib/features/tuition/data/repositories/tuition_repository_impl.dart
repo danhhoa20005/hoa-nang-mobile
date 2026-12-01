@@ -1,39 +1,47 @@
-import '../../domain/entities/invoice_adjustment.dart';
-import '../../domain/entities/payment_receipt.dart';
-import '../../domain/entities/payment_record.dart';
-import '../../domain/entities/tuition_invoice.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/guard.dart';
+import '../../../../core/result/result.dart';
+import '../../domain/entities/tuition_entities.dart';
 import '../../domain/repositories/tuition_repository.dart';
-import '../datasources/tuition_remote_data_source.dart';
+import '../mappers/tuition_mapper.dart';
 
-/// Triển khai [TuitionRepository] thông qua [TuitionRemoteDataSource].
 class TuitionRepositoryImpl implements TuitionRepository {
-  const TuitionRepositoryImpl({required this.remoteDataSource});
+  const TuitionRepositoryImpl(this._client);
 
-  final TuitionRemoteDataSource remoteDataSource;
+  final ApiClient _client;
 
   @override
-  Future<List<TuitionInvoice>> getStudentTuition(String studentId) async {
-    final models = await remoteDataSource.getStudentTuition(studentId);
-    return models.map((model) => model.toEntity()).toList();
+  Future<Result<List<TuitionInvoice>>> getStudentInvoices(String studentId, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.tuitionByStudent(studentId), cancellation: cancellation);
+      return requireDataList(body).map(TuitionMapper.invoiceFromJson).toList(growable: false);
+    });
   }
 
   @override
-  Future<List<PaymentRecord>> getInvoicePayments(String invoiceId) async {
-    final models = await remoteDataSource.getInvoicePayments(invoiceId);
-    return models.map((model) => model.toEntity()).toList();
+  Future<Result<List<TuitionPayment>>> getInvoicePayments(String invoiceId, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.paymentsByInvoice(invoiceId), cancellation: cancellation);
+      return requireDataList(body).map(TuitionMapper.paymentFromJson).toList(growable: false);
+    });
   }
 
   @override
-  Future<List<InvoiceAdjustment>> getInvoiceAdjustments(
-    String invoiceId,
-  ) async {
-    final models = await remoteDataSource.getInvoiceAdjustments(invoiceId);
-    return models.map((model) => model.toEntity()).toList();
+  Future<Result<List<TuitionAdjustment>>> getInvoiceAdjustments(String invoiceId, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.invoiceAdjustments(invoiceId), cancellation: cancellation);
+      return requireDataList(body).map(TuitionMapper.adjustmentFromJson).toList(growable: false);
+    });
   }
 
   @override
-  Future<PaymentReceipt> getPaymentReceipt(String paymentId) async {
-    final model = await remoteDataSource.getPaymentReceipt(paymentId);
-    return model.toEntity();
+  Future<Result<TuitionReceipt>> getPaymentReceipt(String paymentId, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.receipt(paymentId), cancellation: cancellation);
+      return TuitionMapper.receiptFromJson(requireDataMap(body));
+    });
   }
 }

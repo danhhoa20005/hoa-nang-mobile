@@ -1,11 +1,54 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// SECURITY: Đọc khóa ký release từ android/key.properties (không commit vào git)
+// hoặc biến môi trường CI (KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD).
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+val releaseStoreFilePath =
+    keystoreProperties.getProperty("storeFile") ?: System.getenv("KEYSTORE_PATH")
+val releaseStorePassword =
+    keystoreProperties.getProperty("storePassword") ?: System.getenv("KEYSTORE_PASSWORD")
+val releaseKeyAlias =
+    keystoreProperties.getProperty("keyAlias") ?: System.getenv("KEY_ALIAS")
+val releaseKeyPassword =
+    keystoreProperties.getProperty("keyPassword") ?: System.getenv("KEY_PASSWORD")
+val hasReleaseKeystore =
+    !releaseStoreFilePath.isNullOrBlank() &&
+        !releaseStorePassword.isNullOrBlank() &&
+        !releaseKeyAlias.isNullOrBlank() &&
+        !releaseKeyPassword.isNullOrBlank() &&
+        file(releaseStoreFilePath).exists()
+// SECURITY (HN-005): Chỉ cho phép fallback ký debug cho build kiểm chứng cục bộ
+// khi truyền tường minh `-PallowDebugReleaseSigning=true`. Mặc định fail-closed.
+val allowDebugReleaseSigning =
+    (project.findProperty("allowDebugReleaseSigning")?.toString()?.equals("true", ignoreCase = true) == true)
+
+gradle.taskGraph.whenReady {
+    val isReleaseTaskRequested = allTasks.any { task ->
+        val name = task.name.lowercase()
+        name.contains("release") && (name.contains("assemble") || name.contains("bundle") || name.contains("package"))
+    }
+    if (isReleaseTaskRequested && !hasReleaseKeystore && !allowDebugReleaseSigning) {
+        throw GradleException(
+            "SECURITY (HN-005): Bản build Android release bắt buộc có android/key.properties " +
+                "hoặc biến môi trường KEYSTORE_PATH/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD. " +
+                "Không tự động ký bằng khóa debug. Nếu chỉ kiểm chứng cục bộ, truyền -PallowDebugReleaseSigning=true.",
+        )
+    }
+}
+
 android {
-    namespace = "vn.edu.hoanang.hoa_nang_mobile"
+    namespace = "vn.hoanang.school.school_mobile"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,21 +58,43 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "vn.edu.hoanang.hoa_nang_mobile"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "vn.hoanang.school.school_mobile"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(releaseStoreFilePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // SECURITY: Bật R8 minify + resource shrinking giảm kích thước & che mã.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            // SECURITY (HN-005): Fail-closed — chỉ dùng khóa release thật; tuyệt đối không
+            // tự fallback debug signing trừ khi lập trình viên truyền -PallowDebugReleaseSigning=true.
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            } else if (allowDebugReleaseSigning) {
+                logger.warn(
+                    "WARNING: Building release with -PallowDebugReleaseSigning=true for local verification only.",
+                )
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 }

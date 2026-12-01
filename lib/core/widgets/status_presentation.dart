@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+
+import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
+import 'app_status_chip.dart';
+
+/// Ánh xạ mã trạng thái từ API sang nhãn + tông màu + icon hiển thị.
+///
+/// NOTE: Giá trị lạ (enum mới từ backend) hiển thị an toàn là "Không xác định"
+/// và không bao giờ được gửi ngược lên server.
+class StatusPresentation {
+  const StatusPresentation(this.label, this.tone, this.icon);
+
+  final String label;
+  final StatusTone tone;
+  final IconData icon;
+
+  /// Trạng thái điểm danh: present | late | absent | absent_permission | null.
+  static StatusPresentation attendance(BuildContext context, String? status) {
+    final l10n = context.l10n;
+    return switch (status) {
+      'present' => StatusPresentation(l10n.statusPresent, StatusTone.success, Icons.check_circle_outline),
+      'late' => StatusPresentation(l10n.statusLate, StatusTone.warning, Icons.schedule),
+      'absent' => StatusPresentation(l10n.statusAbsent, StatusTone.danger, Icons.cancel_outlined),
+      'absent_permission' => StatusPresentation(
+        l10n.statusAbsentPermission,
+        StatusTone.info,
+        Icons.event_busy_outlined,
+      ),
+      null || '' => StatusPresentation(l10n.statusNotRecorded, StatusTone.neutral, Icons.radio_button_unchecked),
+      _ => StatusPresentation(l10n.statusUnknown, StatusTone.neutral, Icons.help_outline),
+    };
+  }
+
+  /// Trạng thái yêu cầu/đơn: pending | approved | rejected | cancelled | responded |
+  /// scheduled | confirmed.
+  static StatusPresentation request(BuildContext context, String? status) {
+    final l10n = context.l10n;
+    return switch (status) {
+      'pending' => StatusPresentation(l10n.statusPending, StatusTone.warning, Icons.hourglass_top_rounded),
+      'approved' => StatusPresentation(l10n.statusApproved, StatusTone.success, Icons.check_circle_outline),
+      'rejected' => StatusPresentation(l10n.statusRejected, StatusTone.danger, Icons.block),
+      'cancelled' => StatusPresentation(l10n.statusCancelled, StatusTone.neutral, Icons.remove_circle_outline),
+      'responded' => StatusPresentation(l10n.statusResponded, StatusTone.success, Icons.mark_chat_read_outlined),
+      'scheduled' => StatusPresentation(l10n.statusScheduled, StatusTone.info, Icons.event_available_outlined),
+      'confirmed' => StatusPresentation(l10n.statusConfirmed, StatusTone.success, Icons.verified_outlined),
+      _ => StatusPresentation(l10n.statusUnknown, StatusTone.neutral, Icons.help_outline),
+    };
+  }
+
+  /// Trạng thái hóa đơn: paid | partial | unpaid | cancelled.
+  static StatusPresentation invoice(BuildContext context, String? status) {
+    final l10n = context.l10n;
+    return switch (status) {
+      'paid' => StatusPresentation(l10n.statusPaid, StatusTone.success, Icons.check_circle_outline),
+      'partial' || 'partially_paid' => StatusPresentation(l10n.statusPartial, StatusTone.warning, Icons.timelapse),
+      'unpaid' ||
+      'pending' ||
+      'overdue' => StatusPresentation(l10n.statusUnpaid, StatusTone.danger, Icons.error_outline),
+      'cancelled' => StatusPresentation(l10n.statusCancelled, StatusTone.neutral, Icons.remove_circle_outline),
+      _ => StatusPresentation(l10n.statusUnknown, StatusTone.neutral, Icons.help_outline),
+    };
+  }
+
+  Widget chip({bool dense = false}) => AppStatusChip(label: label, tone: tone, icon: icon, dense: dense);
+}
+
+/// Dòng thông tin icon + nhãn + giá trị.
+class InfoRow extends StatelessWidget {
+  const InfoRow({super.key, required this.icon, required this.label, required this.value});
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      label: '$label: $value',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: AppSizes.iconSm, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              flex: 2,
+              child: Text(
+                label,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              flex: 3,
+              child: Text(value, style: theme.textTheme.bodyMedium, textAlign: TextAlign.end),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Ô thống kê nhỏ (số lượng + nhãn) dùng ở dashboard.
+class StatTile extends StatelessWidget {
+  const StatTile({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.tone = StatusTone.primary,
+    this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final StatusTone tone;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = AppStatusChip.toneColors(context, tone);
+    final theme = Theme.of(context);
+    return Semantics(
+      label: '$label: $value',
+      button: onTap != null,
+      excludeSemantics: true,
+      child: Material(
+        color: theme.colorScheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.card,
+          side: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+        child: InkWell(
+          borderRadius: AppRadius.card,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                  child: Icon(icon, color: fg, size: AppSizes.icon),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(value, style: theme.textTheme.titleLarge),
+                      Text(label, style: theme.textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

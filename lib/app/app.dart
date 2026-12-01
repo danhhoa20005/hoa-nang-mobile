@@ -1,80 +1,200 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../core/constants/app_strings.dart';
-import '../core/theme/app_theme.dart';
-import 'app_dependencies.dart';
-import 'connectivity/connectivity_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/errors/failure.dart';
+import '../core/localization/l10n.dart';
+import '../features/auth/domain/entities/auth_entities.dart';
+import '../features/auth/presentation/bloc/auth_bloc.dart';
+import '../features/auth/presentation/widgets/brand_mark.dart';
+import '../features/settings/presentation/bloc/settings_bloc.dart';
+import '../l10n/gen/app_localizations.dart';
+import 'di/injector.dart';
 import 'router/app_router.dart';
-import 'router/app_routes.dart';
-import 'session/session_bloc.dart';
-import 'session/session_state.dart';
-import 'theme/theme_bloc.dart';
-import 'theme/theme_state.dart';
+import 'shell/session_scope.dart';
+import 'theme/app_theme.dart';
+import 'theme/app_tokens.dart';
 
-/// Khung ứng dụng gốc Hoa Nắng Mobile (`MultiRepositoryProvider` + `MultiBlocProvider` + `MaterialApp`).
-///
-/// Tích hợp [SessionBloc] (quản lý phiên đăng nhập), [ThemeBloc] (giao diện Sáng/Tối & cỡ chữ trợ năng)
-/// và [ConnectivityBloc] (giám sát trạng thái kết nối mạng thời gian thực).
-class HoaNangApp extends StatelessWidget {
-  const HoaNangApp({super.key, required this.dependencies});
+/// Widget gốc: theme theo vai trò, bản địa hóa, router theo phiên,
+/// kiểm tra lại phiên khi resume và màn che quyền riêng tư khi vào nền.
+class SchoolApp extends StatefulWidget {
+  const SchoolApp({super.key});
 
-  final AppDependencies dependencies;
+  @override
+  State<SchoolApp> createState() => _SchoolAppState();
+}
 
-  static final GlobalKey<NavigatorState> _navigatorKey =
-      GlobalKey<NavigatorState>();
-  static final GlobalKey<ScaffoldMessengerState> _messengerKey =
-      GlobalKey<ScaffoldMessengerState>();
+class _SchoolAppState extends State<SchoolApp> {
+  static const Duration _revalidateThrottle = Duration(seconds: 30);
+
+  final AuthBloc _authBloc = sl<AuthBloc>();
+  late final StreamListenable _routerRefresh = StreamListenable(_authBloc.stream);
+  late final GoRouter _router = createRouter(_authBloc, refreshListenable: _routerRefresh);
+  late final AppLifecycleListener _lifecycle;
+  DateTime? _lastRevalidateAt;
+  bool _obscureForPrivacy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _authBloc.add(const AuthStarted());
+    _lifecycle = AppLifecycleListener(onResume: _onAppResumed, onStateChange: _onLifecycleChanged);
+  }
+
+  /// SECURITY: xác thực lại phiên + `enabledModules` sau khi người dùng mở lại
+  /// ứng dụng từ nền (có giới hạn tần suất 30 giây tránh gọi dồn dập).
+  void _onAppResumed() {
+    if (_authBloc.state.status != AuthStatus.authenticated) return;
+    final now = DateTime.now();
+    if (_lastRevalidateAt != null && now.difference(_lastRevalidateAt!) < _revalidateThrottle) {
+      return;
+    }
+    _lastRevalidateAt = now;
+    _authBloc.add(const AuthSessionRevalidated());
+  }
+
+  /// SECURITY (G4): che dữ liệu học sinh/y tế/lương trên màn hình ứng dụng gần
+  /// đây (Recents / App Switcher) khi ứng dụng rời trạng thái hoạt động.
+  void _onLifecycleChanged(AppLifecycleState state) {
+    final shouldObscure = state != AppLifecycleState.resumed;
+    if (shouldObscure == _obscureForPrivacy || !mounted) return;
+    setState(() => _obscureForPrivacy = shouldObscure);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _router.dispose();
+    _routerRefresh.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MultiRepositoryProvider(
-      providers: dependencies.repositoryProviders,
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider<SessionBloc>.value(value: dependencies.sessionBloc),
-          BlocProvider<ThemeBloc>.value(value: dependencies.themeBloc),
-          BlocProvider<ConnectivityBloc>.value(
-            value: dependencies.connectivityBloc,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>.value(value: _authBloc),
+        BlocProvider<SettingsBloc>.value(value: sl<SettingsBloc>()),
+      ],
+      child: BlocBuilder<SettingsBloc, SettingsState>(
+        builder: (context, settings) {
+          final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
+          final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
+          final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);
+          final roleTheme = switch (role) {
+            UserRole.teacher => RoleTheme.teacher,
+            UserRole.parent => RoleTheme.parent,
+            _ => RoleTheme.neutral,
+          };
+          return MaterialApp.router(
+            onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.build(roleTheme, Brightness.light),
+            darkTheme: AppTheme.build(roleTheme, Brightness.dark),
+            themeMode: settings.themeMode,
+            locale: settings.locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            routerConfig: _router,
+            // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
+            // Navigator để cả màn trong shell và màn toàn màn hình dùng chung.
+            builder: (context, child) => Stack(
+              children: [
+                SessionScope(child: child ?? const SizedBox.shrink()),
+                if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
+                if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MaintenanceOverlayBanner extends StatelessWidget {
+  const _MaintenanceOverlayBanner({required this.failure});
+
+  final Failure failure;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: Material(
+        color: scheme.errorContainer,
+        elevation: 2,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+            child: Row(
+              children: [
+                Icon(Icons.engineering_outlined, color: scheme.onErrorContainer, size: AppSizes.icon),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    failureMessage(l10n, failure),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onErrorContainer),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => context.read<AuthBloc>().add(const AuthSessionRevalidated()),
+                  child: Text(l10n.commonRetry),
+                ),
+                IconButton(
+                  tooltip: l10n.commonClose,
+                  icon: Icon(Icons.close, color: scheme.onErrorContainer, size: AppSizes.iconSm),
+                  onPressed: () => context.read<AuthBloc>().add(const AuthMaintenanceDismissed()),
+                ),
+              ],
+            ),
           ),
-        ],
-        child: BlocListener<SessionBloc, SessionState>(
-          listenWhen: (previous, current) =>
-              previous.status != current.status ||
-              previous.message != current.message,
-          listener: (context, state) {
-            if (state.status == SessionStatus.unauthenticated) {
-              _navigatorKey.currentState?.popUntil((route) => route.isFirst);
-              final msg = state.message;
-              if (msg != null && msg.trim().isNotEmpty) {
-                _messengerKey.currentState
-                  ?..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(content: Text(msg)));
-              }
-            }
-          },
-          child: BlocBuilder<ThemeBloc, ThemeState>(
-            builder: (context, themeState) {
-              return MaterialApp(
-                navigatorKey: _navigatorKey,
-                scaffoldMessengerKey: _messengerKey,
-                title: AppStrings.appName,
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: themeState.themeMode,
-                builder: (context, child) {
-                  final mediaQuery = MediaQuery.of(context);
-                  return MediaQuery(
-                    data: mediaQuery.copyWith(
-                      textScaler: TextScaler.linear(themeState.textScaleFactor),
-                    ),
-                    child: child ?? const SizedBox.shrink(),
-                  );
-                },
-                initialRoute: AppRoutes.root,
-                onGenerateRoute: AppRouter.onGenerateRoute,
-              );
-            },
+        ),
+      ),
+    );
+  }
+}
+
+class _PrivacyShieldOverlay extends StatelessWidget {
+  const _PrivacyShieldOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    return Positioned.fill(
+      child: Material(
+        color: theme.colorScheme.surface,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const BrandMark(size: 64),
+                const SizedBox(height: AppSpacing.md),
+                Text(l10n.appName, style: theme.textTheme.titleLarge),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.privacyShieldHint,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
           ),
         ),
       ),

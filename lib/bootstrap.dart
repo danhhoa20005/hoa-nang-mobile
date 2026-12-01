@@ -1,66 +1,31 @@
+import 'dart:async';
 import 'dart:developer' as developer;
-import 'dart:ui';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
+
 import 'app/app.dart';
-import 'app/app_dependencies.dart';
+import 'app/config/app_config.dart';
+import 'app/di/injector.dart';
 
-/// Bộ quan sát vòng đời `Bloc` toàn cục phục vụ ghi nhật ký kỹ thuật an toàn.
+/// Khởi tạo ứng dụng: cấu hình môi trường, DI, định dạng ngày tiếng Việt.
 ///
-/// Tuyệt đối không in JWT token hoặc mật khẩu ra nhật ký.
-class AppBlocObserver extends BlocObserver {
-  const AppBlocObserver();
-
-  @override
-  void onTransition(
-    Bloc<dynamic, dynamic> bloc,
-    Transition<dynamic, dynamic> transition,
-  ) {
-    super.onTransition(bloc, transition);
-    developer.log(
-      '${bloc.runtimeType}: ${transition.event.runtimeType}',
-      name: 'HoaNangBloc',
-    );
-  }
-
-  @override
-  void onError(BlocBase<dynamic> bloc, Object error, StackTrace stackTrace) {
-    developer.log(
-      'Lỗi trong ${bloc.runtimeType}: $error',
-      name: 'HoaNangBloc',
-      error: error,
-      stackTrace: stackTrace,
-    );
-    super.onError(bloc, error, stackTrace);
-  }
-}
-
-/// Khởi tạo môi trường Flutter, rào chắn lỗi toàn cục (`FlutterError` & `PlatformDispatcher`),
-/// `Bloc.observer` và bảng phụ thuộc trước khi chạy ứng dụng.
+/// SECURITY: Lỗi không bắt được chỉ log loại lỗi (không log dữ liệu người dùng).
 Future<void> bootstrap() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  FlutterError.onError = (details) {
-    FlutterError.presentError(details);
-    developer.log(
-      'Lỗi khung giao diện Flutter: ${details.exceptionAsString()}',
-      name: 'HoaNangCrashGuard',
-      error: details.exception,
-      stackTrace: details.stack,
-    );
-  };
-
-  PlatformDispatcher.instance.onError = (error, stack) {
-    developer.log(
-      'Lỗi bất đồng bộ chưa bắt: $error',
-      name: 'HoaNangCrashGuard',
-      error: error,
-      stackTrace: stack,
-    );
-    return true;
-  };
-
-  Bloc.observer = const AppBlocObserver();
-  final dependencies = AppDependencies.create();
-  runApp(HoaNangApp(dependencies: dependencies));
+  await runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      final config = AppConfig.fromEnvironment();
+      await initializeDateFormatting('vi');
+      await initializeDateFormatting('en');
+      await configureDependencies(config);
+      FlutterError.onError = (details) {
+        developer.log('FlutterError: ${details.exceptionAsString()}', name: 'app', stackTrace: details.stack);
+      };
+      runApp(const SchoolApp());
+    },
+    (error, stack) {
+      developer.log('Uncaught: ${error.runtimeType}', name: 'app', stackTrace: stack);
+    },
+  );
 }

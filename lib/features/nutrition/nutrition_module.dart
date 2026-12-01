@@ -1,0 +1,21 @@
+import 'package:get_it/get_it.dart';
+
+import '../../core/network/api_client.dart';
+import 'data/repositories/nutrition_repository_impl.dart';
+import 'domain/repositories/nutrition_repository.dart';
+import 'domain/usecases/nutrition_usecases.dart';
+import 'presentation/bloc/nutrition_bloc.dart';
+
+/// Đăng ký phụ thuộc của feature `nutrition`.
+void registerNutritionModule(GetIt sl) {
+  sl
+    ..registerLazySingleton<NutritionRepository>(() => NutritionRepositoryImpl(sl<ApiClient>()))
+    ..registerLazySingleton(() => GetWeeklyMenus(sl()))
+    ..registerLazySingleton(() => GetClassroomDietaryAlerts(sl()))
+    ..registerLazySingleton(() => GetMealServings(sl()))
+    ..registerLazySingleton(() => ConfirmMealReceived(sl()))
+    ..registerFactory(
+      () =>
+          NutritionBloc(getWeeklyMenus: sl(), getDietaryAlerts: sl(), getMealServings: sl(), confirmMealReceived: sl()),
+    );
+}

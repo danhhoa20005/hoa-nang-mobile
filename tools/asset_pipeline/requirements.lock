@@ -1,0 +1,9 @@
+defusedxml==0.7.1
+-e file:///Users/MAC/Developer/school-management-mobile/mobile/tools/asset_pipeline
+iniconfig==2.3.1
+packaging==26.4
+pillow==11.3.0
+pluggy==1.7.0
+pygments==2.21.0
+pytest==8.4.2
+vtracer==0.6.15

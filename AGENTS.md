@@ -1,66 +1,61 @@
-# HƯỚNG DẪN BẮT BUỘC CHO TÁC NHÂN LẬP TRÌNH — HOA NẮNG MOBILE
+# AGENTS.md — School Mobile (Flutter)
 
-Đọc kỹ bộ tài liệu đặc tả trước khi viết hoặc sửa bất kỳ tệp Dart nào:
+Quy tắc BẮT BUỘC cho mọi Developer/Agent làm việc trong `mobile/`. Đọc kèm `docs/02_API_CONTRACT.md`, `docs/BLOC_GUIDELINE.md`, `docs/CODING_STANDARD.md`.
 
-1. `hoa_nang_flutter_docs/01_DAC_TA_MVP_FLUTTER.md`: phạm vi chức năng, nghiệm thu và hợp đồng API thực tế từ nhánh `feature/teacher-student-import`.
-2. `hoa_nang_flutter_docs/02_RULE_CLEAN_ARCHITECTURE_FULL_BLOC.md`: quy định kiến trúc Clean Architecture chuẩn app lớn, Full BLoC, tách `Page` + `Form`, giới hạn dòng mỗi file và chuẩn chú thích `///`.
-3. `hoa_nang_flutter_docs/03_CHECKLIST_MVP.md`: thứ tự và điều kiện hoàn thành từng mốc.
-4. `hoa_nang_flutter_docs/04_TAI_LIEU_BAN_GIAO_VA_KE_THUA.md`: tài liệu bàn giao kỹ thuật tổng thể, danh mục 12 Shared Widgets (`lib/shared/widgets/`), bản đồ 8 phân hệ và quy trình 8 bước mở rộng tính năng mới.
+## 1. Kiến trúc
 
-## 10 Luật Cốt Lõi Bất Biến
+- Feature-first Clean Architecture: `lib/features/<feature>/{domain,data,presentation}` + `<feature>_module.dart` (đăng ký DI) + `<feature>_routes.dart` (route toàn màn hình).
+- Luồng: `UI → Event → BLoC → UseCase → Repository (interface, domain) → RepositoryImpl/DataSource (data) → ApiClient`.
+- `domain/` là Dart thuần: KHÔNG import `package:flutter`, `dio`, `data/`, DTO. Dùng `core/result` (`Result`, `Cancellation`) và `core/errors/failure.dart`.
+- `presentation/` KHÔNG import `data/` hay `ApiClient`. Lấy BLoC qua `sl<T>()` trong `BlocProvider(create:)`.
+- Không tạo lớp hình thức rỗng. Feature nhỏ có thể gộp usecase vào một file `<feature>_usecases.dart`.
+- Cross-feature: không import BLoC của feature khác vào BLoC. Trang lắng nghe `ChildSelectorBloc` / `ClassSelectorBloc` (ngữ cảnh phiên, cung cấp bởi `SessionScope`) rồi phát event cho BLoC của mình.
+- Không import ngược `core → app`: design tokens và bảng màu đặt tại `lib/core/theme/` (`app_colors.dart`, `app_tokens.dart`).
+- Route: khai báo tập trung tại `lib/app/router/app_paths.dart` để tránh chu trình `*_routes.dart ↔ *_page.dart`. Đường dẫn bắt đầu bằng `/parent/...`, `/teacher/...` hoặc `/account/...` (router chặn trái vai trò). Tab gốc do `app/shell/*` quản lý.
 
-1. **Clean Architecture chuẩn App Lớn (`presentation → domain ← data`)**:
-   - Tổ chức theo `lib/app`, `lib/core`, `lib/shared`, `lib/features/<feature_name>/{data,domain,presentation}`.
-   - `domain` là Dart thuần 100% (chứa `entities/`, `repositories/`, `usecases/`). **Mỗi `UseCase` bắt buộc nằm ở 1 file riêng biệt**.
-   - Widget và `Bloc` tuyệt đối không gọi `Dio`/API trực tiếp; chỉ `RemoteDataSource` được gọi `ApiClient`.
-2. **Full `Bloc<Event, State>` — TUYỆT ĐỐI CẤM `Cubit`**:
-   - Dùng `Bloc<Event, State>` cho tất cả trạng thái nghiệp vụ, bộ lọc, chọn con/lớp và trạng thái biểu mẫu.
-   - Cấm `Cubit`, `Provider`, `Riverpod`, `GetX`, `MobX`, `ChangeNotifier` và cấm dùng `setState` cho dữ liệu nghiệp vụ.
-   - Tách riêng 3 file `*_bloc.dart`, `*_event.dart`, `*_state.dart`.
-3. **Ghi chú (`///`) Tiếng Việt Rõ Ràng cho Mọi Event / State / Bloc**:
-   - Mỗi lớp `Event` bắt buộc có doc comment `///` tiếng Việt giải thích rõ: *(1) Nguồn kích hoạt từ Form/Widget nào, (2) Ý nghĩa dữ liệu truyền vào, (3) Trạng thái/UseCase sẽ thực thi*.
-   - Mỗi trường trong `State` và mỗi hàm `_on<Event>` trong `Bloc` phải có chú thích `///` tiếng Việt giải thích luồng xử lý, điều kiện chặn gửi trùng và xử lý lỗi.
-4. **Bắt buộc Tách cả `Page` lẫn `Form` (`Page` + `Form` + `Widgets` Pattern)**:
-   - `presentation/pages/*_page.dart`: Chỉ nhận tham số route, khởi tạo `BlocProvider`/`MultiBlocProvider` và trả về `Scaffold` bọc `*Form`. Không viết logic giao diện hay `BlocConsumer` dài trong `Page`.
-   - `presentation/forms/*_form.dart`: Đặt `BlocListener`/`BlocBuilder`/`BlocSelector`, bố cục màn hình/biểu mẫu và phát `Event` vào `Bloc`.
-   - `presentation/widgets/*.dart`: Tách nhỏ từng thành phần giao diện con để tái sử dụng và dễ đọc.
-5. **Không để 1 File Đảm Nhiệm Quá Nhiều Dòng (Trần Số Dòng Nghiêm Ngặt)**:
-   - `*_page.dart`: khuyến nghị 35–65 dòng, **tối đa 90 dòng**.
-   - `*_form.dart`: khuyến nghị 80–150 dòng, **tối đa 200 dòng**.
-   - `widgets/*.dart`: khuyến nghị 40–90 dòng, **tối đa 130 dòng**.
-   - `*_bloc.dart`: khuyến nghị 80–160 dòng, **tối đa 220 dòng** (tách nhiều Bloc theo trách nhiệm nếu nghiệp vụ lớn).
-   - `*_event.dart` / `*_state.dart`: **tối đa 150–160 dòng**.
-   - `*_usecase.dart`: 1 file = 1 UseCase, **tối đa 80 dòng**.
-   - `*_model.dart` / `*_entity.dart`: 1 file = 1 Model/Entity, **tối đa 120–160 dòng**.
-6. **Không Ghost Package**:
-   - Chỉ dùng Flutter/Dart SDK, `flutter_bloc`, `equatable`, `dio`, `flutter_secure_storage`, và `bloc_test` (cho kiểm thử).
-   - Cấm `go_router`, `auto_route`, `get_it`, `injectable`, `freezed`, `build_runner`, `json_serializable`, `retrofit` trong MVP.
-7. **Điều hướng & Tiêm phụ thuộc Thủ công**:
-   - Điều hướng bằng `MaterialApp` + `Navigator` + `onGenerateRoute` (`AppRouter`).
-   - Tiêm phụ thuộc qua constructor tại `AppDependencies` kết hợp `RepositoryProvider` / `BlocProvider`.
-8. **Hợp đồng API Thực Tế (`Loc5783/school-management-api` — `feature/teacher-student-import`)**:
-   - Không bịa API, trường JSON, role hoặc enum.
-   - Phân biệt rõ `StudentSummary` (`GET /api/students` — `mode: 'list'`) và `StudentDetail` (`GET /api/students/:id` — `mode: 'detail'`).
-   - Xử lý đúng mã `403 PARENT_STUDENT_NOT_LINKED` khi đăng nhập, tăng `authVersion` khi đổi mật khẩu (`POST /api/auth/me/password`), và `401` (xóa phiên) ≠ `403` (báo thiếu quyền, giữ phiên).
-9. **Chống Rò Rỉ Dữ Liệu Khi Đổi Con / Đổi Lớp**:
-   - Gắn `State` với `activeStudentId` / `activeClassroomId` và bộ đếm `requestGeneration`; xóa dữ liệu cũ ngay khi đổi lựa chọn và bỏ qua response của request cũ đến muộn.
-10. **Ngôn ngữ & Kiểm thử**:
-    - Tên tệp/lớp/hàm/biến bằng tiếng Anh rõ nghĩa, không viết tắt tối nghĩa; chú thích (`///`) và chuỗi giao diện bằng tiếng Việt.
-    - Chạy `flutter format --set-exit-if-changed .`, `flutter analyze`, `flutter test` và báo cáo đủ 7 phần sau mỗi nhiệm vụ.
+## 2. State management
 
-## Tôn Chỉ Thiết Kế UI/UX Dự Án (Design Doctrine)
+- Chỉ `Bloc<Event, State>` (`bloc`, `flutter_bloc`, `bloc_concurrency`). **Cấm Cubit**, GetX, Provider/Riverpod thay BLoC, singleton chứa state, gọi API trong Widget.
+- `setState`/`StatefulWidget` chỉ cho UI thuần (controller, focus, animation, mở rộng).
+- Mỗi BLoC: `x_bloc.dart` + `part 'x_event.dart'` + `part 'x_state.dart'`; event `sealed`, state `final class ... extends Equatable`, immutable, `copyWith`.
+- State đọc dùng `LoadStatus {initial, loading, success, empty, failure, refreshing}`; ghi dùng `SubmitStatus {idle, submitting, success, failure}` (`core/bloc/load_status.dart`). Luôn có `Failure? failure` và `DateTime? lastUpdated` khi phù hợp.
+- Transformer: `restartable()` cho tải/đổi ngày/đổi lớp/đổi trẻ/tìm kiếm; `droppable()` cho submit; `sequential()` cho ghi cần thứ tự. Truyền `Cancellation` xuống repository và hủy khi scope đổi.
+- Refresh lỗi khi đã có dữ liệu: giữ dữ liệu, `status = success`, đặt `failure` để trang hiện SnackBar qua `BlocListener` (không thay màn bằng lỗi).
+- Không navigation/dialog/snackbar trong BLoC. Dùng `BlocListener`/`BlocConsumer` với `listenWhen`; `BlocSelector`/`buildWhen` để giảm rebuild.
 
-Mọi giao diện và thành phần hiển thị trong dự án bắt buộc tuân thủ bản thiết kế chuẩn tại `design-system/hoa-nang-mobile/MASTER.md`, kết hợp 4 bộ kỹ năng chuẩn quốc tế và bảng màu gốc từ Backend/Frontend (`Loc5783/school-management-api`):
-1. **Apple Design Skill / Apple HIG 2026 (`dickwu/apple-design-skill`)**:
-   - Tuân thủ 8 nguyên tắc cốt lõi (*Purpose, Agency, Responsibility, Familiarity, Flexibility, Simplicity, Craft, Delight*) và 5 lăng kính kiểm toán (*Accessibility, Platform Conventions, Visual Design & Craft, Interaction, Content & Writing*).
-   - Độ tương phản văn bản đạt chuẩn WCAG AA thực tế (≥ 4.5:1 cho chữ ≤ 17pt, ≥ 3:1 cho chữ đậm/lớn); vùng chạm tối thiểu ≥ 44×44pt (`AppSpacing.minTapTarget = 48.0`); không truyền tải trạng thái chỉ bằng màu sắc đơn thuần.
-   - Tiết chế thương hiệu (`branding.md`): chỉ đặt khối Hero thương hiệu tại điểm chạm định danh (như màn Đăng nhập), không lặp lại logo rối mắt trên mọi thanh công cụ; mỗi màn hình chỉ có 1 nút hành động chính nổi bật.
-2. **Mobile App UI/UX Pro Max (`noumanzindani/mobile-app-uiux-pro-max-skill`) & UI/UX Pro Max (`nextlevelbuilder/ui-ux-pro-max-skill`)**:
-   - Tuân thủ 5 định luật bất biến: *Token-driven* (không rải mã màu/khoảng cách cứng ngoài `AppColors`/`AppSpacing`), *Đầy đủ 7 trạng thái UI* (*ideal, empty, loading, error, offline, success, permission-denied*), *WCAG 2.2 AA*, *Ngưỡng cỡ chữ tối thiểu ≥ 12pt* (`TYP-MIN`) và *Hỗ trợ bố cục điều hướng chuẩn RTL/Directional* (`EdgeInsetsDirectional`, `AlignmentDirectional`).
-3. **Flutter Skills (`thienqo/flutter-skills` — `flutter-ui-design` & `flutter-ui-patterns`)**:
-   - Thiết kế dựa trên hệ thống `ThemeData` / `ColorScheme` tập trung; dùng `const` constructors, tách bạch trạng thái biểu mẫu và kiểm chứng trực tiếp trên máy ảo.
-4. **Bảng Màu Chuẩn Backend/Frontend (`Loc5783/school-management-api` — `:root` CSS Variables)**:
-   - Bảng màu 60-30-10: Nền `--hn-page: #F4F8FF` / `#FFFFFF`, viền `--hn-line: #E1E8FB`, chữ mực xanh navy `--hn-ink: #162A66` / `#4A6294`, sắc xanh thương hiệu `--hn-navy: #10275D` / `--hn-blue: #3976EE` / `#2563EB` / `--hn-indigo: #5655DC` và 4 tone biểu tượng ngữ nghĩa (*Blue, Violet, Orange, Green*).
-   - Lưới khoảng cách 8pt/4pt nghiêm ngặt, thẻ bo góc `20px`, bóng đổ mềm pha sắc xanh `Color(0x124E65AE)`, chữ số thống kê dùng `FontFeature.tabularFigures()`, mỗi thẻ tối đa 3–4 điểm dữ liệu.
+## 3. Mạng & bảo mật
 
+- Chỉ dùng `ApiClient` (`core/network`). Endpoint khai báo trong `core/network/api_endpoints.dart` (Lead sở hữu; worker thêm endpoint mới thì báo Lead hoặc thêm cuối nhóm phù hợp).
+- Repository bọc bằng `guardResult` → `Result<T>`. Không quy lỗi thành list rỗng; không trả dữ liệu giả.
+- Không retry POST/PUT/PATCH/DELETE. Timeout của mutation = "chưa rõ" → reload để xác minh.
+- Không optimistic update cho đón trả trẻ, điểm danh, thanh toán. Chỉ đổi UI sau khi server xác nhận.
+- Không log token, mật khẩu, dữ liệu trẻ, sức khỏe, tin nhắn, tài chính. Không `print`.
+- Không lưu dữ liệu trẻ/sức khỏe/tài chính/hồ sơ cá nhân xuống đĩa. Token chỉ trong `TokenStorage` (secure storage).
+- Che thông tin nhạy cảm mặc định (`PrivacyMask`: `***` cho lương, SĐT, email, CCCD, BHXH, MST, BHYT, STK ngân hàng) kèm nút mắt bật/tắt cục bộ (đồng bộ Khoa `0d45b0d`); che màn hình ứng dụng gần đây (`_PrivacyShieldOverlay`).
+- Phiên & phân hệ (đồng bộ Khoa `74ca36e`): thu hồi phiên ngay trên cả `401` lẫn `403` (`TENANT_SUSPENDED`, `TENANT_AUTH_REVOKED`, `TENANT_MISMATCH`, `INVALID_TOKEN_PURPOSE`); xác thực lại `/auth/me` khi quay lại từ nền (throttle 30s) và tự đồng bộ lại `enabledModules` khi nhận `403 MODULE_DISABLED_BY_SUPERADMIN` (throttle 5s); hiển thị banner bảo trì khi nhận `503 MAINTENANCE_MODE`; tuân thủ chính xác `TenantModules` + `anyOf` (`daily_care`, `announcementsAnyOf`, `hrInternalAnyOf`, `profileRequestsAnyOf`).
+- Hợp đồng đón trả trẻ (Khoa `011f72c`): hỗ trợ đầy đủ `GET /pickups/class-roster/:classroomId`, `POST /pickups/direct-handover`, `POST /pickups/:id/undo-handover`, `GET /pickups/students-search?search=`, `POST /pickups/pickup-otp`, `POST /pickups/pickup-otp/:id/verify` và `GET/PUT /auth/me/profile`. Tuyệt đối không tạo thanh toán online, push notification, refresh token hay upload ảnh học sinh khi backend chưa có hợp đồng.
+- Teacher KHÔNG có duyệt đơn nghỉ học sinh; Teacher CÓ quyền xác nhận nhận suất ăn tại lớp (`PUT /nutrition/servings/operations/:classroomId/received`). Parent KHÔNG có nút thanh toán.
 
+## 4. UI/UX
+
+- Dùng component trong `core/widgets/` (AppButton, AppTextField, AppCard, AppCardHeader, AppAvatar, AppStatusChip, AppFilterChip, AppSearchBar, AppDateSelector, AppSkeleton, AppEmptyState, AppErrorState, AsyncContent, FormGuardScope, PrivacyRevealButton, StudentCard, NotificationTile, MessageBubble, InfoRow, StatTile, StatusPresentation, showAppConfirmDialog, showAppReasonDialog, showAppBottomSheet). Không sao chép widget tương tự giữa feature.
+- Không hard-code màu/kích thước/chuỗi: dùng `Theme.of(context)`, `context.semantic`, `AppSpacing`, `AppRadius`, `AppSizes`, `AppDurations`, `context.l10n`.
+- Chuỗi: thêm vào `lib/l10n/arb/fragments/<feature>_vi.arb` và `<feature>_en.arb` (khóa có tiền tố feature, ví dụ `attendanceTitle`), rồi chạy `dart run tools/merge_arb.dart && flutter gen-l10n`.
+- Mọi màn có loading (skeleton), empty, error (AppErrorState), success; pull-to-refresh; touch ≥ 48dp; Semantics; không chỉ dùng màu cho trạng thái; hỗ trợ text scale 200%, dark mode, màn 320dp.
+
+## 5. Code style
+
+- File viết tay mục tiêu ≤ 250 dòng, tối đa 350 (ghi lý do nếu vượt). Hàm ≤ 40 dòng.
+- Tên tiếng Anh; DartDoc/comment tiếng Việt giải thích WHY, nhãn `NOTE:`, `SECURITY:`, `PERFORMANCE:`, `TODO(<ticket>):`, `FIXME:`.
+- Không `dynamic` ngoài decode JSON (`core/network/api_response.dart` cung cấp `JsonMap` readers). Không `catch` rỗng.
+- `dart format -l 120`, `flutter analyze` phải sạch (0 issue).
+
+## 6. Kiểm thử
+
+- Unit test mapper (dữ liệu giả, đủ dạng null/populate/sai kiểu), usecase, repository (mock `ApiClient` bằng mocktail), `bloc_test` cho mọi BLoC (loading/success/empty/failure, double submit, stale response), widget test cho trang chính.
+- Test mirror `lib/` trong `test/`. Không dùng dữ liệu thật. Không xóa/skip test để pass.
+- Lệnh: `dart format --output=none --set-exit-if-changed lib test integration_test tools`, `flutter analyze --fatal-infos --fatal-warnings`, `bash tools/check_file_length.sh` (bao gồm `dart run tools/check_architecture.dart`), `flutter test`, `flutter test integration_test` (cần thiết bị).
+
+## 7. Git
+
+- Commit tiếng Việt có dấu, bắt đầu bằng động từ, không emoji. Không push/force-push/rebase nhánh chung. Không sửa nhánh `Khoa`.

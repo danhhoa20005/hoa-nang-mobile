@@ -1,0 +1,275 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/result/cancellation.dart';
+import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
+import 'package:school_mobile/features/attendance/domain/repositories/attendance_repository.dart';
+import 'package:school_mobile/features/attendance/domain/usecases/attendance_usecases.dart';
+import 'package:school_mobile/features/attendance/presentation/bloc/attendance_row.dart';
+import 'package:school_mobile/features/attendance/presentation/bloc/teacher_attendance_bloc.dart';
+import 'package:school_mobile/features/students/domain/entities/student.dart';
+import 'package:school_mobile/features/students/domain/repositories/student_repository.dart';
+import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
+
+class _MockStudentRepo extends Mock implements StudentRepository {}
+
+class _MockAttendanceRepo extends Mock implements AttendanceRepository {}
+
+final _now = DateTime(2026, 11, 30, 8);
+const _s1 = StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01');
+const _s2 = StudentSummary(id: 's2', fullName: 'Bé Minh Khôi', studentCode: 'HS02');
+const _rec2 = AttendanceRecord(
+  id: 'r2',
+  studentId: 's2',
+  dateKey: '2026-11-30',
+  rawStatus: 'present',
+  note: 'Bình thường',
+);
+
+void main() {
+  late _MockStudentRepo studentRepo;
+  late _MockAttendanceRepo attRepo;
+
+  setUpAll(() => registerFallbackValue(AttendanceStatus.present));
+
+  setUp(() {
+    studentRepo = _MockStudentRepo();
+    attRepo = _MockAttendanceRepo();
+  });
+
+  TeacherAttendanceBloc build() => TeacherAttendanceBloc(
+    getClassStudents: GetClassStudents(studentRepo),
+    getClassAttendance: GetClassAttendance(attRepo),
+    saveClassAttendance: SaveClassAttendance(attRepo),
+    clock: () => _now,
+  );
+
+  void stubClassLoad(String classroomId, List<StudentSummary> students, List<AttendanceRecord> records) {
+    when(
+      () => studentRepo.getClassStudents(
+        classroomId: classroomId,
+        search: '',
+        page: 1,
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer(
+      (_) async => Result.success(StudentPage(items: students, page: 1, hasMore: false, total: students.length)),
+    );
+    when(
+      () => attRepo.getClassAttendance(
+        classroomId,
+        dateKey: '2026-11-30',
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => Result.success(records));
+  }
+
+  blocTest<TeacherAttendanceBloc, TeacherAttendanceState>(
+    'chặn ngày tương lai về hôm nay, Có mặt tất cả chỉ điền bé chưa có trạng thái',
+    setUp: () => stubClassLoad('c1', const [_s1, _s2], const [_rec2]),
+    build: build,
+    act: (b) async {
+      b.add(const TeacherAttendanceScopeChanged(classroomId: 'c1', dateKey: '2026-12-15'));
+      await Future<void>.delayed(Duration.zero);
+      b.add(const TeacherAttendanceAllPresentMarked());
+    },
+    verify: (b) {
+      expect(b.state.dateKey, '2026-11-30');
+      expect(b.state.rows[0].draftStatus, AttendanceStatus.present);
+      expect(b.state.rows[0].isDirty, isTrue);
+      expect(b.state.rows[1].draftStatus, AttendanceStatus.present);
+      expect(b.state.rows[1].isDirty, isFalse);
+      expect(b.state.dirtyCount, 1);
+    },
+  );
+
+  blocTest<TeacherAttendanceBloc, TeacherAttendanceState>(
+    'lưu diff (bulk tạo mới + PUT sửa cũ), giữ draft cho dòng lỗi và reload từ server',
+    setUp: () {
+      when(
+        () => studentRepo.getClassStudents(
+          classroomId: 'c1',
+          search: '',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => const Result.success(StudentPage(items: [_s1, _s2], page: 1, hasMore: false, total: 2)),
+      );
+      when(
+        () => attRepo.getClassAttendance(
+          'c1',
+          dateKey: '2026-11-30',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        // Reload sau khi lưu: s1 đã có trên server (r1), s2 giữ nguyên vì PUT lỗi.
+        (_) async => const Result.success([
+          AttendanceRecord(id: 'r1', studentId: 's1', dateKey: '2026-11-30', rawStatus: 'present'),
+          _rec2,
+        ]),
+      );
+      when(
+        () => attRepo.createBulk(
+          classroomId: 'c1',
+          dateKey: '2026-11-30',
+          changes: any(named: 'changes'),
+        ),
+      ).thenAnswer(
+        (_) async => const Result.success([
+          AttendanceRecord(id: 'r1', studentId: 's1', dateKey: '2026-11-30', rawStatus: 'present'),
+        ]),
+      );
+      when(
+        () => attRepo.update('r2', status: AttendanceStatus.late, note: 'Muộn xe'),
+      ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi cập nhật')));
+    },
+    build: build,
+    seed: () => const TeacherAttendanceState(
+      classroomId: 'c1',
+      dateKey: '2026-11-30',
+      status: LoadStatus.success,
+      rows: [
+        AttendanceRow(student: _s1, draftStatus: AttendanceStatus.present),
+        AttendanceRow(student: _s2, record: _rec2, draftStatus: AttendanceStatus.late, draftNote: 'Muộn xe'),
+      ],
+    ),
+    act: (b) => b.add(const TeacherAttendanceSubmitted()),
+    verify: (b) {
+      expect(b.state.submitStatus, SubmitStatus.failure);
+      expect(b.state.outcome?.savedCount, 1);
+      expect(b.state.outcome?.failedCount, 1);
+      expect(b.state.rowResults['s2']?.status, RowSaveStatus.failed);
+      // s1 đã reload từ server (không còn dirty); s2 giữ bản nháp để sửa/gửi lại riêng dòng đó.
+      expect(b.state.rows[0].isDirty, isFalse);
+      expect(b.state.rows[0].record?.id, 'r1');
+      expect(b.state.rows[1].isDirty, isTrue);
+      expect(b.state.rows[1].draftStatus, AttendanceStatus.late);
+      verify(
+        () => attRepo.createBulk(
+          classroomId: 'c1',
+          dateKey: '2026-11-30',
+          changes: any(named: 'changes'),
+        ),
+      ).called(1);
+      verify(() => attRepo.update('r2', status: AttendanceStatus.late, note: 'Muộn xe')).called(1);
+    },
+  );
+
+  blocTest<TeacherAttendanceBloc, TeacherAttendanceState>(
+    'chặn double submit bằng droppable(): bấm lưu 2 lần liên tiếp chỉ gọi API 1 lần',
+    setUp: () {
+      stubClassLoad(
+        'c1',
+        const [_s1],
+        const [AttendanceRecord(id: 'r1', studentId: 's1', dateKey: '2026-11-30', rawStatus: 'present')],
+      );
+      when(
+        () => attRepo.createBulk(
+          classroomId: 'c1',
+          dateKey: '2026-11-30',
+          changes: any(named: 'changes'),
+        ),
+      ).thenAnswer((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        return const Result.success([
+          AttendanceRecord(id: 'r1', studentId: 's1', dateKey: '2026-11-30', rawStatus: 'present'),
+        ]);
+      });
+    },
+    build: build,
+    seed: () => const TeacherAttendanceState(
+      classroomId: 'c1',
+      dateKey: '2026-11-30',
+      status: LoadStatus.success,
+      rows: [AttendanceRow(student: _s1, draftStatus: AttendanceStatus.present)],
+    ),
+    act: (b) {
+      b
+        ..add(const TeacherAttendanceSubmitted())
+        ..add(const TeacherAttendanceSubmitted());
+    },
+    wait: const Duration(milliseconds: 80),
+    verify: (b) {
+      expect(b.state.submitStatus, SubmitStatus.success);
+      verify(
+        () => attRepo.createBulk(
+          classroomId: 'c1',
+          dateKey: '2026-11-30',
+          changes: any(named: 'changes'),
+        ),
+      ).called(1);
+    },
+  );
+
+  blocTest<TeacherAttendanceBloc, TeacherAttendanceState>(
+    'timeout khi lưu báo hasUnknown và tải lại dữ liệu thật từ server',
+    setUp: () {
+      stubClassLoad('c1', const [_s1], const []);
+      when(
+        () => attRepo.createBulk(
+          classroomId: 'c1',
+          dateKey: '2026-11-30',
+          changes: any(named: 'changes'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+    },
+    build: build,
+    seed: () => const TeacherAttendanceState(
+      classroomId: 'c1',
+      dateKey: '2026-11-30',
+      status: LoadStatus.success,
+      rows: [AttendanceRow(student: _s1, draftStatus: AttendanceStatus.present)],
+    ),
+    act: (b) => b.add(const TeacherAttendanceSubmitted()),
+    verify: (b) {
+      expect(b.state.outcome?.hasUnknown, isTrue);
+      expect(b.state.rowResults['s1']?.status, RowSaveStatus.unknown);
+      // Không giữ nháp khi timeout để buộc giáo viên xem trạng thái thật sau reload.
+      expect(b.state.rows.single.isDirty, isFalse);
+    },
+  );
+
+  test('đổi lớp nhanh hủy request lớp cũ (stale response không ghi đè lớp mới)', () async {
+    final slowClassA = Completer<Result<StudentPage>>();
+    Cancellation? classACancel;
+    when(
+      () => studentRepo.getClassStudents(
+        classroomId: 'cA',
+        search: '',
+        page: 1,
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((inv) {
+      classACancel = inv.namedArguments[#cancellation] as Cancellation?;
+      return slowClassA.future;
+    });
+    when(
+      () => attRepo.getClassAttendance(
+        'cA',
+        dateKey: '2026-11-30',
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => const Result.success([]));
+    stubClassLoad('cB', const [_s2], const []);
+
+    final bloc = build();
+    bloc.add(const TeacherAttendanceScopeChanged(classroomId: 'cA', dateKey: '2026-11-30'));
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(const TeacherAttendanceScopeChanged(classroomId: 'cB', dateKey: '2026-11-30'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(classACancel?.isCancelled, isTrue);
+    slowClassA.complete(const Result.success(StudentPage(items: [_s1], page: 1, hasMore: false, total: 1)));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(bloc.state.classroomId, 'cB');
+    expect(bloc.state.rows.single.student.id, 's2');
+    await bloc.close();
+  });
+}

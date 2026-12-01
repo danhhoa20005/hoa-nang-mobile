@@ -1,64 +1,55 @@
-import '../../../../shared/models/paginated_result.dart';
-import '../../domain/entities/student_detail.dart';
-import '../../domain/entities/student_summary.dart';
-import '../../domain/entities/student_transfer_record.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/guard.dart';
+import '../../../../core/result/result.dart';
+import '../../domain/entities/student.dart';
 import '../../domain/repositories/student_repository.dart';
-import '../datasources/student_remote_data_source.dart';
+import '../mappers/student_mapper.dart';
 
-/// Triển khai [StudentRepository] kết nối với [StudentRemoteDataSource].
+/// Triển khai [StudentRepository] qua `/students`.
+///
+/// SECURITY: Không cache hồ sơ/sức khỏe trẻ; mỗi lần mở đều đọc từ server để
+/// backend kiểm quyền theo phiên hiện tại.
 class StudentRepositoryImpl implements StudentRepository {
-  const StudentRepositoryImpl({required this._remoteDataSource});
+  const StudentRepositoryImpl(this._client);
 
-  final StudentRemoteDataSource _remoteDataSource;
+  final ApiClient _client;
 
   @override
-  Future<PaginatedResult<StudentSummary>> getStudents({
-    String? classroomId,
-    String? search,
-    String? status,
+  Future<Result<List<StudentSummary>>> getMyChildren({Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.students, query: {'limit': 50}, cancellation: cancellation);
+      return requireDataList(body).map(StudentMapper.summary).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<StudentPage>> getClassStudents({
+    required String classroomId,
+    String search = '',
     int page = 1,
-    int limit = 20,
-  }) async {
-    final result = await _remoteDataSource.getStudents(
-      classroomId: classroomId,
-      search: search,
-      status: status,
-      page: page,
-      limit: limit,
-    );
-
-    return PaginatedResult<StudentSummary>(
-      items: result.items.map((item) => item.toEntity()).toList(),
-      page: result.page,
-      limit: result.limit,
-      total: result.total,
-      totalPages: result.totalPages,
-    );
+    int limit = 50,
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.students,
+        query: {'classroomId': classroomId, 'search': search, 'page': page, 'limit': limit},
+        cancellation: cancellation,
+      );
+      final items = requireDataList(body).map(StudentMapper.summary).toList(growable: false);
+      final info = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: items.length);
+      return StudentPage(items: items, page: info.page, hasMore: info.hasMore, total: info.total);
+    });
   }
 
   @override
-  Future<StudentDetail> getStudentDetail(String studentId) async {
-    final model = await _remoteDataSource.getStudentDetail(studentId);
-    return model.toEntity();
-  }
-
-  @override
-  Future<StudentDetail> updateStudentTeacherNote({
-    required String studentId,
-    required String notes,
-  }) async {
-    final model = await _remoteDataSource.updateStudentTeacherNote(
-      studentId: studentId,
-      notes: notes,
-    );
-    return model.toEntity();
-  }
-
-  @override
-  Future<List<StudentTransferRecord>> getStudentTransferHistory(
-    String studentId,
-  ) async {
-    final models = await _remoteDataSource.getStudentTransferHistory(studentId);
-    return models.map((item) => item.toEntity()).toList();
+  Future<Result<StudentDetail>> getStudentDetail(String studentId, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.student(studentId), cancellation: cancellation);
+      return StudentMapper.detail(requireDataMap(body));
+    });
   }
 }

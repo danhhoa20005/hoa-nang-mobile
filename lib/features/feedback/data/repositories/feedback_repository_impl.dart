@@ -1,74 +1,35 @@
-import '../../domain/entities/parent_feedback_item.dart';
-import '../../domain/entities/teacher_evaluation.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/guard.dart';
+import '../../../../core/result/result.dart';
+import '../../domain/entities/parent_feedback.dart';
 import '../../domain/repositories/feedback_repository.dart';
-import '../datasources/feedback_remote_data_source.dart';
+import '../mappers/feedback_mapper.dart';
 
-/// Triển khai [FeedbackRepository] kết nối với [FeedbackRemoteDataSource].
 class FeedbackRepositoryImpl implements FeedbackRepository {
-  const FeedbackRepositoryImpl({required this.remoteDataSource});
+  const FeedbackRepositoryImpl(this._client);
 
-  final FeedbackRemoteDataSource remoteDataSource;
+  final ApiClient _client;
 
   @override
-  Future<List<ParentFeedbackItem>> getParentFeedbacks({
-    String? studentId,
-    String? status,
-  }) async {
-    final models = await remoteDataSource.getParentFeedbacks(
-      studentId: studentId,
-      status: status,
-    );
-    return models.map((item) => item.toEntity()).toList();
+  Future<Result<List<ParentFeedback>>> getFeedback({String? studentId, Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.parentFeedback,
+        query: {'studentId': studentId},
+        cancellation: cancellation,
+      );
+      return requireDataList(body).map(FeedbackMapper.fromJson).toList(growable: false);
+    });
   }
 
   @override
-  Future<ParentFeedbackItem> createParentFeedback({
-    required String studentId,
-    required String category,
-    required String subject,
-    required String message,
-  }) async {
-    final model = await remoteDataSource.createParentFeedback(
-      studentId: studentId,
-      category: category,
-      subject: subject,
-      message: message,
-    );
-    return model.toEntity();
-  }
-
-  @override
-  Future<TeacherEvaluationContext> getEvaluationContext({
-    String? studentId,
-    String? period,
-  }) {
-    return remoteDataSource.getEvaluationContext(
-      studentId: studentId,
-      period: period,
-    );
-  }
-
-  @override
-  Future<TeacherEvaluationRecord> createTeacherEvaluation({
-    required String studentId,
-    required String teacherId,
-    required String period,
-    required int careRating,
-    required int teachingRating,
-    required int communicationRating,
-    required int overallRating,
-    String feedback = '',
-  }) async {
-    final model = await remoteDataSource.createTeacherEvaluation(
-      studentId: studentId,
-      teacherId: teacherId,
-      period: period,
-      careRating: careRating,
-      teachingRating: teachingRating,
-      communicationRating: communicationRating,
-      overallRating: overallRating,
-      feedback: feedback,
-    );
-    return model.toEntity();
+  Future<Result<ParentFeedback>> submitFeedback(FeedbackDraft draft) {
+    return guardResult(() async {
+      final body = await _client.post(ApiEndpoints.parentFeedback, body: FeedbackMapper.toJson(draft));
+      return FeedbackMapper.fromJson(requireDataMap(body));
+    });
   }
 }

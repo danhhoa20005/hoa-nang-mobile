@@ -1,0 +1,1438 @@
+{
+  "schemaVersion": 1,
+  "styleVersion": "hoa-nang-flat-v1",
+  "assets": [
+    {
+      "id": "feature_attendance",
+      "category": "feature_icon",
+      "pilot": true,
+      "output": "assets/icons/features/attendance.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School (MIT/project-owned)",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "8033a532e98cdff88d14c032518278409ffdc4bef68405ad22f2e9b31e4b92ae",
+      "provenance": {
+        "jobId": "feature_attendance-c85e04c78a",
+        "cacheKey": "c85e04c78a19a6bf5e204c8ab6222515a1bb14088d513b72c3fc6dd210f9f9e5",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_attendan",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_daily_care",
+      "category": "feature_icon",
+      "pilot": true,
+      "output": "assets/icons/features/daily_care.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "6846ca94f907b380c8b298efabb34cda9eff4d212baf76ea06c0674a36878126",
+      "provenance": {
+        "jobId": "feature_daily_care-07fb4296c8",
+        "cacheKey": "07fb4296c80ace09914c6b61440a1d83bf476d490574261ac9593b9d1840d7ab",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_daily_ca",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_pickup",
+      "category": "feature_icon",
+      "pilot": true,
+      "output": "assets/icons/features/pickup.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "afd0226eba4474264fb1b5f43771b509814594a4e1f11487da97932064a1a203",
+      "provenance": {
+        "jobId": "feature_pickup-638feebbd0",
+        "cacheKey": "638feebbd05c68cce4bc94db260ceedfbe5e57343945a3908d108b5334950527",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_pickup",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_nutrition",
+      "category": "feature_icon",
+      "pilot": true,
+      "output": "assets/icons/features/nutrition.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "fd43c9b0209af1e6e0bba3c9eff46702699098e61495d3fc1ffdb10842d54088",
+      "provenance": {
+        "jobId": "feature_nutrition-235a51a548",
+        "cacheKey": "235a51a548fab89d0289bfcef1dd11e9552e439e88bd95874e40765e62032c05",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_nutritio",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_tuition",
+      "category": "feature_icon",
+      "pilot": true,
+      "output": "assets/icons/features/tuition.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "61451e082b2d3f42dd9fa4a3e092f7f470bc9c8011b2f92dd3a264490956e4c2",
+      "provenance": {
+        "jobId": "feature_tuition-497e38b400",
+        "cacheKey": "497e38b40010b4c0edcba9e3078335ed3ef852b4e96764f42e28318e22ff77e2",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_tuition",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_health",
+      "category": "feature_icon",
+      "pilot": true,
+      "output": "assets/icons/features/health.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "53eb9b830552dd64ed6bdf0abb63c6f0a9844f02130a5fae2a48560879722a58",
+      "provenance": {
+        "jobId": "feature_health-5aec9a3510",
+        "cacheKey": "5aec9a3510a2d66ccb8cbcd19d8af686513d1980ef3181d8b86b3e3c32293c85",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_health",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_leave",
+      "category": "feature_icon",
+      "pilot": false,
+      "output": "assets/icons/features/leave.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "5ddd604f6b6d73fb3631076ad38caed0938f1cde94c09d115b694460d0046522",
+      "provenance": {
+        "jobId": "feature_leave-07fe29a623",
+        "cacheKey": "07fe29a62366d8e52887f9f92ebfafaa093452286c0336cd6f0937a6fedcdb8e",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_leave",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_feedback",
+      "category": "feature_icon",
+      "pilot": false,
+      "output": "assets/icons/features/feedback.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "694038e8ce71145adb873fd2ccb7c199c53382737f231f21b5a20fb31f61cd56",
+      "provenance": {
+        "jobId": "feature_feedback-59e5f57ec3",
+        "cacheKey": "59e5f57ec3ddadc70f6715dd3db32eec49e935197bad71ebdc5e96f0503a93ed",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_feedback",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_announcements",
+      "category": "feature_icon",
+      "pilot": false,
+      "output": "assets/icons/features/announcements.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "50498967a898175ee53d5a0e6b74991aec6bd410c22178a71a6476b7b434c700",
+      "provenance": {
+        "jobId": "feature_announcements-83f360a47b",
+        "cacheKey": "83f360a47baf1278815d5f3cbd829d95af3e5923ddef0fbaf5e3e3d28dd53421",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_announce",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "feature_staff_timekeeping",
+      "category": "feature_icon",
+      "pilot": false,
+      "output": "assets/icons/features/staff_timekeeping.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "fb80bb78cc45c862f07c9eae08f25d9e5cf03739f1f56549c028171eb09ceb7c",
+      "provenance": {
+        "jobId": "feature_staff_timekeeping-6df2dc4eea",
+        "cacheKey": "6df2dc4eeab040b53875c8cccde53a76e84d383fb6a995fa43123c7d8842a97b",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-feature_staff_ti",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "avatar_placeholder",
+      "category": "placeholder",
+      "pilot": false,
+      "output": "assets/illustrations/avatar_placeholder.svg",
+      "source": null,
+      "logicalSize": [
+        64,
+        64
+      ],
+      "viewBox": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original geometric placeholder (no real child portrait)",
+      "maxBytes": 10240,
+      "maxDrawables": 20,
+      "status": "approved",
+      "sha256": "36ffc6b0ce8b12097f37ee7387d7196b81b07764e4e38ff4b160589e4ab554e4",
+      "provenance": {
+        "jobId": "avatar_placeholder-86ce2be9d3",
+        "cacheKey": "86ce2be9d3a122b978ed65527b517be63bbdf1176679424b86251587eb65015c",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-avatar_placehold",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "care_meal",
+      "category": "care_icon",
+      "pilot": false,
+      "output": "assets/icons/care/meal.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School care family",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "42554d81d9e9548b12a99e25bb874bbbcc63a9ed64e9a9d2d1be911df4630585",
+      "provenance": {
+        "jobId": "care_meal-4c74958a10",
+        "cacheKey": "4c74958a102acaac81b5cfb08d11a0922646c4f9d67ff527c74deb8b3c833ddf",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-care_meal",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "care_sleep",
+      "category": "care_icon",
+      "pilot": false,
+      "output": "assets/icons/care/sleep.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School care family",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "b498200f1f502eb8915463343a8e197186d0ad7ca8cc1643fff865c670a1f704",
+      "provenance": {
+        "jobId": "care_sleep-5571a21fad",
+        "cacheKey": "5571a21fada108fecf92b4e469c28864eacf2080461da3bd0cb81a3a93e02ee3",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-care_sleep",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "care_activity",
+      "category": "care_icon",
+      "pilot": false,
+      "output": "assets/icons/care/activity.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School care family",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "ea2f91f50135554431cd4b17535004e1a908eaa09dd33690954cde71e70f4be4",
+      "provenance": {
+        "jobId": "care_activity-7d37658af1",
+        "cacheKey": "7d37658af16cd9b84796e4bbe7359c480fb5ee41349584378ae9723552c6f00e",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-care_activity",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "care_health",
+      "category": "care_icon",
+      "pilot": false,
+      "output": "assets/icons/care/health.svg",
+      "source": null,
+      "logicalSize": [
+        48,
+        48
+      ],
+      "viewBox": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "local-vector",
+      "model": "hoa-nang-geometric-v1",
+      "promptFile": "design_sources/briefs/prompt_templates_v1.md",
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original first-party SVG authored for Hoa Nang School care family",
+      "maxBytes": 10240,
+      "maxDrawables": 30,
+      "status": "approved",
+      "sha256": "eaaa123a45f4aff3e454bb9c066176f4761cf11cff2014fbc8840c3384453b5e",
+      "provenance": {
+        "jobId": "care_health-7c9c2032bc",
+        "cacheKey": "7c9c2032bc20eca1cf035f4b7f8e0eb2ad3b42ab6f9d371b08f03aac8e09fe31",
+        "promptHash": "01a38b9869e217bf90c6776a0e0e4e2de8b1cb9622a3c2f7106b0b470e5caec9",
+        "sourceHash": null,
+        "referenceHashes": {},
+        "requestId": "promote-care_health",
+        "conversionSteps": [
+          "local-geometric-svg",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "mascot_sun",
+      "category": "mascot",
+      "pilot": true,
+      "output": "assets/branding/mascot_sun.svg",
+      "source": "design_sources/masters/mascot_sun.png",
+      "logicalSize": [
+        128,
+        128
+      ],
+      "viewBox": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "nano-banana+vtracer",
+      "model": "antigravity-image-generator + vtracer-0.6.15",
+      "promptFile": "design_sources/briefs/mascot_sun.txt",
+      "referenceFiles": [],
+      "vectorizeOptions": {
+        "workSize": [
+          512,
+          512
+        ],
+        "stripWhiteBg": true,
+        "quantizeColors": 7,
+        "filterSpeckle": 16,
+        "colorPrecision": 5,
+        "layerDifference": 28,
+        "cornerThreshold": 60,
+        "lengthThreshold": 6.0,
+        "spliceThreshold": 45
+      },
+      "licenseStatus": "approved",
+      "licenseNote": "Decorative sun mascot generated via Antigravity image-generator (not an official registered school trademark)",
+      "maxBytes": 35840,
+      "maxDrawables": 120,
+      "status": "approved",
+      "sha256": "f1df43cee06a2dd9ef0ddf7ba8d1afd03f00156e296ed9e05d714cdc64567e95",
+      "provenance": {
+        "jobId": "mascot_sun-13ee98a0a6",
+        "cacheKey": "13ee98a0a6c3f7d55a45ddc0337ed227f830fbc531d5014c85dfa31aa018c238",
+        "promptHash": "8281fe15a82304172b2e71d7df6c2410d28e5705df8c49939beb9e73fc50d14d",
+        "sourceHash": "ee67c2c5f02dbf2a61f5d7ac49292917c620932f964994404fce7058f4fc9cd7",
+        "referenceHashes": {},
+        "requestId": "promote-mascot_sun",
+        "conversionSteps": [
+          "concept-master",
+          "preprocess-srgb",
+          "vtracer-poster-spline",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "illustration_school",
+      "category": "illustration",
+      "pilot": true,
+      "output": "assets/illustrations/school.svg",
+      "source": "design_sources/masters/illustration_school.png",
+      "logicalSize": [
+        256,
+        192
+      ],
+      "viewBox": [
+        0,
+        0,
+        256,
+        192
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "nano-banana+vtracer",
+      "model": "antigravity-image-generator + vtracer-0.6.15",
+      "promptFile": "design_sources/briefs/illustration_school.txt",
+      "referenceFiles": [],
+      "vectorizeOptions": {
+        "workSize": [
+          512,
+          384
+        ],
+        "stripWhiteBg": true,
+        "quantizeColors": null,
+        "filterSpeckle": 20,
+        "colorPrecision": 6,
+        "layerDifference": 22,
+        "cornerThreshold": 60,
+        "lengthThreshold": 6.0,
+        "spliceThreshold": 45
+      },
+      "licenseStatus": "approved",
+      "licenseNote": "Original flat preschool facade concept generated via Antigravity image-generator and traced locally with VTracer",
+      "maxBytes": 61440,
+      "maxDrawables": 200,
+      "status": "approved",
+      "sha256": "423b30f06bb81f2d4eb1ed67c3e7f177d03d48002a3cbbe306ae6442a7a8e6f9",
+      "provenance": {
+        "jobId": "illustration_school-42d28d0d9e",
+        "cacheKey": "42d28d0d9eca08fb66e2919293462766bb794d2e362ce191224b5903cc70c197",
+        "promptHash": "fe77d7db839288cc677c20a14ea93a0a3b638183bf60e53e89fa49de199a56e2",
+        "sourceHash": "6cf4890d87421cdb0b010846a8f94488effcf87d3b4a4051fc72523f8a31f84d",
+        "referenceHashes": {},
+        "requestId": "promote-illustration_sch",
+        "conversionSteps": [
+          "concept-master",
+          "preprocess-srgb",
+          "vtracer-poster-spline",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "illustration_empty_chat",
+      "category": "empty_state",
+      "pilot": true,
+      "output": "assets/illustrations/empty_chat.svg",
+      "source": "design_sources/masters/illustration_empty_chat.png",
+      "logicalSize": [
+        256,
+        192
+      ],
+      "viewBox": [
+        0,
+        0,
+        256,
+        192
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "nano-banana+vtracer",
+      "model": "antigravity-image-generator + vtracer-0.6.15",
+      "promptFile": "design_sources/briefs/illustration_empty_chat.txt",
+      "referenceFiles": [],
+      "vectorizeOptions": {
+        "workSize": [
+          512,
+          384
+        ],
+        "stripWhiteBg": true,
+        "quantizeColors": null,
+        "filterSpeckle": 20,
+        "colorPrecision": 6,
+        "layerDifference": 22,
+        "cornerThreshold": 60,
+        "lengthThreshold": 5.5,
+        "spliceThreshold": 45
+      },
+      "licenseStatus": "approved",
+      "licenseNote": "Original empty chat concept generated via Antigravity image-generator and traced locally with VTracer",
+      "maxBytes": 61440,
+      "maxDrawables": 200,
+      "status": "approved",
+      "sha256": "c5f6079a8907f487a44d39e0554a2fcfee7101fcea096ad7f41e44954d19bf9d",
+      "provenance": {
+        "jobId": "illustration_empty_chat-2823c2d1fa",
+        "cacheKey": "2823c2d1fa3ece4234d865b73961db326c7b34f20e763e54c22047f255c5d83a",
+        "promptHash": "da96a83f598afb0c3be74078f6acc97e5a7206cc092b179eedaee2134954c80d",
+        "sourceHash": "edff5865dc94b865ab6442190015dca8fc6ab8abdfa063e93ea40ef5cc53ec93",
+        "referenceHashes": {},
+        "requestId": "promote-illustration_emp",
+        "conversionSteps": [
+          "concept-master",
+          "preprocess-srgb",
+          "vtracer-poster-spline",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "illustration_empty_care",
+      "category": "empty_state",
+      "pilot": true,
+      "output": "assets/illustrations/empty_care.svg",
+      "source": "design_sources/masters/illustration_empty_care.png",
+      "logicalSize": [
+        256,
+        192
+      ],
+      "viewBox": [
+        0,
+        0,
+        256,
+        192
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "nano-banana+vtracer",
+      "model": "antigravity-image-generator + vtracer-0.6.15",
+      "promptFile": "design_sources/briefs/illustration_empty_care.txt",
+      "referenceFiles": [],
+      "vectorizeOptions": {
+        "workSize": [
+          512,
+          384
+        ],
+        "stripWhiteBg": true,
+        "quantizeColors": null,
+        "filterSpeckle": 20,
+        "colorPrecision": 6,
+        "layerDifference": 22,
+        "cornerThreshold": 60,
+        "lengthThreshold": 5.5,
+        "spliceThreshold": 45
+      },
+      "licenseStatus": "approved",
+      "licenseNote": "Original empty care notebook concept generated via Antigravity image-generator and traced locally with VTracer",
+      "maxBytes": 61440,
+      "maxDrawables": 200,
+      "status": "approved",
+      "sha256": "cbae96793d024ff227c07ca44d30c85a51208cfe6a881a7996f3d79e110bf62f",
+      "provenance": {
+        "jobId": "illustration_empty_care-397c79aa53",
+        "cacheKey": "397c79aa5378aff885b52ebcd8c5ca12e9f723a611dc1d7d22b9dede708d18d7",
+        "promptHash": "3093662c3b8f5f208ce6f57a3db53d08d5fb7485e93350000afdcd1fa85e11cf",
+        "sourceHash": "ee830149a70a0295283c338d29c712044b472bf1d94d149b2a8866707f508fce",
+        "referenceHashes": {},
+        "requestId": "promote-illustration_emp",
+        "conversionSteps": [
+          "concept-master",
+          "preprocess-srgb",
+          "vtracer-poster-spline",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "illustration_offline",
+      "category": "empty_state",
+      "pilot": false,
+      "output": "assets/illustrations/offline.svg",
+      "source": "design_sources/masters/illustration_offline.png",
+      "logicalSize": [
+        256,
+        192
+      ],
+      "viewBox": [
+        0,
+        0,
+        256,
+        192
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "nano-banana+vtracer",
+      "model": "antigravity-image-generator + vtracer-0.6.15",
+      "promptFile": "design_sources/briefs/illustration_offline.txt",
+      "referenceFiles": [],
+      "vectorizeOptions": {
+        "workSize": [
+          512,
+          384
+        ],
+        "stripWhiteBg": true,
+        "quantizeColors": null,
+        "filterSpeckle": 20,
+        "colorPrecision": 6,
+        "layerDifference": 22,
+        "cornerThreshold": 60,
+        "lengthThreshold": 5.5,
+        "spliceThreshold": 45
+      },
+      "licenseStatus": "approved",
+      "licenseNote": "Original neutral offline illustration generated via Antigravity image-generator and traced locally with VTracer",
+      "maxBytes": 61440,
+      "maxDrawables": 200,
+      "status": "approved",
+      "sha256": "f94ffc53b21d622020226c7add28599f5f4e7c6333bf5cf7ac1e1e2b1ef7d2ec",
+      "provenance": {
+        "jobId": "illustration_offline-3ca5ae6ed4",
+        "cacheKey": "3ca5ae6ed4b30a5d8f156c817c7e812372e35a869b96f50d16cd2f76967e0cdc",
+        "promptHash": "829e4f6a95f665acfac700b527a893ffc8faafc35705bdf03c63c2c881b1f218",
+        "sourceHash": "0abd1c582ab99f0794eb5da5de08f660ba196847947870db14f01e3f6e4755c3",
+        "referenceHashes": {},
+        "requestId": "promote-illustration_off",
+        "conversionSteps": [
+          "concept-master",
+          "preprocess-srgb",
+          "vtracer-poster-spline",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "illustration_error",
+      "category": "empty_state",
+      "pilot": false,
+      "output": "assets/illustrations/error.svg",
+      "source": "design_sources/masters/illustration_error.png",
+      "logicalSize": [
+        256,
+        192
+      ],
+      "viewBox": [
+        0,
+        0,
+        256,
+        192
+      ],
+      "format": "svg",
+      "colorMode": "multicolor",
+      "provider": "nano-banana+vtracer",
+      "model": "antigravity-image-generator + vtracer-0.6.15",
+      "promptFile": "design_sources/briefs/illustration_error.txt",
+      "referenceFiles": [],
+      "vectorizeOptions": {
+        "workSize": [
+          512,
+          384
+        ],
+        "stripWhiteBg": true,
+        "quantizeColors": null,
+        "filterSpeckle": 20,
+        "colorPrecision": 6,
+        "layerDifference": 22,
+        "cornerThreshold": 60,
+        "lengthThreshold": 5.5,
+        "spliceThreshold": 45
+      },
+      "licenseStatus": "approved",
+      "licenseNote": "Original neutral temporary error illustration generated via Antigravity image-generator and traced locally with VTracer",
+      "maxBytes": 61440,
+      "maxDrawables": 200,
+      "status": "approved",
+      "sha256": "2e12b68bcd4cb6a5516b2cfd23b0bab9262a64e060449ec1c101165ad45b6458",
+      "provenance": {
+        "jobId": "illustration_error-64f84e56aa",
+        "cacheKey": "64f84e56aa552a802eb7c85d26b7b1563087f69b386929500a80f4ca02a52c5b",
+        "promptHash": "f897f6172832f0b7f0cf3b1d925233c40f778c2ec093e7e11e4909121814ecb9",
+        "sourceHash": "ae2af4a8ee6dce8a53608ec9fe78737131b412186e58558a9aa819ed15b1d4d0",
+        "referenceHashes": {},
+        "requestId": "promote-illustration_err",
+        "conversionSteps": [
+          "concept-master",
+          "preprocess-srgb",
+          "vtracer-poster-spline",
+          "validate-svg",
+          "svgo",
+          "validate-svg"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "hero_school_scene",
+      "category": "banner",
+      "pilot": false,
+      "output": "assets/images/hero_school_scene.webp",
+      "source": "design_sources/masters/hero_school_scene.webp",
+      "logicalSize": [
+        360,
+        200
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 180000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original watercolor-storybook banner generated via Antigravity image-generator; kept raster per Section 4.3",
+      "status": "approved",
+      "sha256": "45da5b2e41e7f21dfaaa1da8a4cd62b756f9b6a39cb456f3e98b3fc4aa3d60ed",
+      "provenance": {
+        "jobId": "hero_school_scene-b5cf783b0f",
+        "cacheKey": "b5cf783b0f256e125e654bd80738a3fb31dbceae88d471dda874f15369d3866c",
+        "promptHash": null,
+        "sourceHash": "74f9b9298012a13f55515aa7035c65de43abafbdd6906d1978b2658819e1eabf",
+        "referenceHashes": {},
+        "requestId": "promote-hero_school_scen",
+        "conversionSteps": [
+          "concept-master",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "explore_banner_bg",
+      "category": "banner",
+      "pilot": false,
+      "output": "assets/images/explore_banner_bg.webp",
+      "source": "design_sources/masters/explore_banner_bg.webp",
+      "logicalSize": [
+        360,
+        168
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 180000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original storybook meadow banner generated via Antigravity image-generator (text overlaid in Flutter)",
+      "status": "approved",
+      "sha256": "818b79955beb3834ecbb6a64a01b1d291d848d54fb6d4236ce4015a983fe243d",
+      "provenance": {
+        "jobId": "explore_banner_bg-76dfa2e145",
+        "cacheKey": "76dfa2e1458a49596b4eeaedda599f9d2ef2de4034af398a5ce5a0f95f0edfe5",
+        "promptHash": null,
+        "sourceHash": "4c5fadb25c594cd7c8af69956fd9fe9182e5acb6bffb4c8f43c89e2f4f5e02a9",
+        "referenceHashes": {},
+        "requestId": "promote-explore_banner_b",
+        "conversionSteps": [
+          "concept-master",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    },
+    {
+      "id": "child_day_mascot",
+      "category": "illustration_raster",
+      "pilot": false,
+      "output": "assets/images/child_day_mascot.webp",
+      "source": "design_sources/masters/child_day_mascot.webp",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "maxBytesPerVariant": 60000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original illustrated child mascot (synthetic artwork, not a real student photo)",
+      "status": "approved",
+      "sha256": "37fd866bf89c2f043cb90e2cd982f6a7a59fefd0f1258984a88cc807734f6d77",
+      "provenance": {
+        "jobId": "child_day_mascot-7348b251ab",
+        "cacheKey": "7348b251ab168a146479401d53425686a322fb2d3978f9504f082dbb2aa54983",
+        "promptHash": null,
+        "sourceHash": "dd4fa8a65d84ed983141a878d46846b6fa13a6492ec835d5f5b9a221249db8bd",
+        "referenceHashes": {},
+        "requestId": "promote-child_day_mascot",
+        "conversionSteps": [
+          "concept-master",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-11-30T12:10:56+00:00"
+      }
+    }
+  ]
+}

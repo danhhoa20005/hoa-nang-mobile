@@ -1,72 +1,109 @@
-import 'package:equatable/equatable.dart';
-import '../../domain/entities/classroom_dietary_alert.dart';
-import '../../domain/entities/weekly_menu.dart';
+part of 'nutrition_bloc.dart';
 
-/// Trạng thái tải dữ liệu Thực đơn tuần & Cảnh báo dị ứng (`P3-01`).
-enum NutritionStatus { initial, loading, success, empty, failure }
-
-/// Trạng thái của `NutritionBloc` quản lý danh sách thực đơn tuần và cảnh báo dị ứng lớp học.
+/// Trạng thái thực đơn tuần, cảnh báo dị ứng và nhận suất ăn lớp (cho giáo viên).
 final class NutritionState extends Equatable {
   const NutritionState({
-    this.status = NutritionStatus.initial,
-    this.activeClassroomId,
+    this.status = LoadStatus.initial,
+    this.classroomId,
+    this.isTeacher = false,
     this.menus = const [],
-    this.selectedMenu,
-    this.dietaryAlert,
-    this.requestGeneration = 0,
-    this.errorMessage,
+    this.selectedMenuId,
+    this.dietaryAlerts,
+    this.dietaryAlertsFailure,
+    this.servingStatus = LoadStatus.initial,
+    this.mealServing,
+    this.servingFailure,
+    this.servingDateKey,
+    this.submitStatus = SubmitStatus.idle,
+    this.submitFailure,
+    this.failure,
+    this.lastUpdated,
   });
 
-  /// Trạng thái tải hiện tại.
-  final NutritionStatus status;
-
-  /// Định danh lớp học đang xem thực đơn.
-  final String? activeClassroomId;
-
-  /// Danh sách thực đơn tuần của lớp.
+  final LoadStatus status;
+  final String? classroomId;
+  final bool isTeacher;
   final List<WeeklyMenu> menus;
+  final String? selectedMenuId;
+  final ClassroomDietaryAlerts? dietaryAlerts;
+  final Failure? dietaryAlertsFailure;
+  final LoadStatus servingStatus;
+  final MealServingRecord? mealServing;
+  final Failure? servingFailure;
+  final String? servingDateKey;
+  final SubmitStatus submitStatus;
+  final Failure? submitFailure;
+  final Failure? failure;
+  final DateTime? lastUpdated;
 
-  /// Thực đơn tuần đang được chọn hiển thị chi tiết.
-  final WeeklyMenu? selectedMenu;
-
-  /// Cảnh báo dị ứng & chế độ ăn y tế của lớp (chỉ hiển thị cho Giáo viên/Nhà bếp).
-  final ClassroomDietaryAlert? dietaryAlert;
-
-  /// Bộ đếm thế hệ request chống rò rỉ dữ liệu khi đổi lớp/con.
-  final int requestGeneration;
-
-  /// Thông báo lỗi tiếng Việt (nếu có).
-  final String? errorMessage;
+  WeeklyMenu? get selectedMenu {
+    if (menus.isEmpty) return null;
+    for (final menu in menus) {
+      if (menu.id == selectedMenuId) return menu;
+    }
+    return menus.first;
+  }
 
   NutritionState copyWith({
-    NutritionStatus? status,
-    String? activeClassroomId,
+    LoadStatus? status,
+    String? classroomId,
+    bool? isTeacher,
     List<WeeklyMenu>? menus,
-    WeeklyMenu? selectedMenu,
-    ClassroomDietaryAlert? dietaryAlert,
-    int? requestGeneration,
-    String? errorMessage,
-    bool clearError = false,
+    String? selectedMenuId,
+    bool clearSelectedMenu = false,
+    ClassroomDietaryAlerts? dietaryAlerts,
+    bool clearDietaryAlerts = false,
+    Failure? dietaryAlertsFailure,
+    bool clearDietaryAlertsFailure = false,
+    LoadStatus? servingStatus,
+    MealServingRecord? mealServing,
+    bool clearMealServing = false,
+    Failure? servingFailure,
+    bool clearServingFailure = false,
+    String? servingDateKey,
+    bool clearServingDateKey = false,
+    SubmitStatus? submitStatus,
+    Failure? submitFailure,
+    bool clearSubmitFailure = false,
+    Failure? failure,
+    bool clearFailure = false,
+    DateTime? lastUpdated,
   }) {
     return NutritionState(
       status: status ?? this.status,
-      activeClassroomId: activeClassroomId ?? this.activeClassroomId,
+      classroomId: classroomId ?? this.classroomId,
+      isTeacher: isTeacher ?? this.isTeacher,
       menus: menus ?? this.menus,
-      selectedMenu: selectedMenu ?? this.selectedMenu,
-      dietaryAlert: dietaryAlert ?? this.dietaryAlert,
-      requestGeneration: requestGeneration ?? this.requestGeneration,
-      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      selectedMenuId: clearSelectedMenu ? null : (selectedMenuId ?? this.selectedMenuId),
+      dietaryAlerts: clearDietaryAlerts ? null : (dietaryAlerts ?? this.dietaryAlerts),
+      dietaryAlertsFailure: clearDietaryAlertsFailure ? null : (dietaryAlertsFailure ?? this.dietaryAlertsFailure),
+      servingStatus: servingStatus ?? this.servingStatus,
+      mealServing: clearMealServing ? null : (mealServing ?? this.mealServing),
+      servingFailure: clearServingFailure ? null : (servingFailure ?? this.servingFailure),
+      servingDateKey: clearServingDateKey ? null : (servingDateKey ?? this.servingDateKey),
+      submitStatus: submitStatus ?? this.submitStatus,
+      submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+      failure: clearFailure ? null : (failure ?? this.failure),
+      lastUpdated: lastUpdated ?? this.lastUpdated,
     );
   }
 
   @override
   List<Object?> get props => [
     status,
-    activeClassroomId,
+    classroomId,
+    isTeacher,
     menus,
-    selectedMenu,
-    dietaryAlert,
-    requestGeneration,
-    errorMessage,
+    selectedMenuId,
+    dietaryAlerts,
+    dietaryAlertsFailure,
+    servingStatus,
+    mealServing,
+    servingFailure,
+    servingDateKey,
+    submitStatus,
+    submitFailure,
+    failure,
+    lastUpdated,
   ];
 }

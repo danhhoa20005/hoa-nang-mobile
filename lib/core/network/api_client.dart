@@ -1,134 +1,120 @@
-import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
-import '../config/app_config.dart';
-import '../error/dio_error_mapper.dart';
-import '../storage/token_storage.dart';
-import 'auth_interceptor.dart';
-import 'demo_sandbox_interceptor.dart';
-import 'get_response_cache.dart';
-import 'retry_interceptor.dart';
-import 'sanitized_log_interceptor.dart';
+import 'dart:async';
 
-/// Lớp khách HTTP duy nhất của ứng dụng Hoa Nắng Mobile.
+import 'package:dio/dio.dart';
+
+import '../errors/app_exception.dart';
+import '../errors/failure.dart';
+import '../result/cancellation.dart';
+import 'failure_mapper.dart';
+
+/// Callback khi server báo phiên không còn hợp lệ (401 hoặc 403 thu hồi phiên).
+typedef UnauthorizedHandler = void Function(Failure failure);
+
+/// Client HTTP duy nhất của ứng dụng, bọc Dio.
 ///
-/// Quản lý `baseUrl`, `timeout`, `AuthInterceptor`, `RetryInterceptor` (tự động thử lại
-/// yêu cầu bất biến khi mạng chập chờn), `SanitizedLogInterceptor` và bộ nhớ đệm `GET`
-/// ngắn hạn tự động làm mới khi có thao tác ghi (`POST`, `PUT`, `PATCH`).
+/// - Trả body JSON đã decode hoặc ném [AppException] chứa [Failure].
+/// - SECURITY: theo dõi mọi request đang chạy để [cancelAll] khi đăng xuất /
+///   đổi phiên, tránh response của phiên cũ ghi vào state của phiên mới.
+/// - Không log body/token; log debug chỉ gồm method, path, status.
 class ApiClient {
-  ApiClient({
-    required AppConfig config,
-    required TokenStorage tokenStorage,
-    required void Function() onUnauthorized,
-    void Function(bool isOnline)? onConnectivityChanged,
-    GetResponseCache? responseCache,
-    int maxRetries = 2,
-    Duration retryBaseDelay = const Duration(milliseconds: 350),
-    Dio? dio,
-  }) : _cache = responseCache ?? GetResponseCache(),
-       _dio =
-           dio ??
-           Dio(
-             BaseOptions(
-               baseUrl: config.apiBaseUrl,
-               connectTimeout: const Duration(seconds: 15),
-               receiveTimeout: const Duration(seconds: 20),
-               sendTimeout: const Duration(seconds: 15),
-               headers: const {
-                 'Content-Type': 'application/json',
-                 'Accept': 'application/json',
-               },
-             ),
-           ) {
-    _dio.interceptors.addAll([
-      AuthInterceptor(
-        tokenStorage: tokenStorage,
-        onUnauthorized: () {
-          _cache.clear();
-          onUnauthorized();
-        },
-      ),
-      DemoSandboxInterceptor(),
-      RetryInterceptor(
-        dio: _dio,
-        maxRetries: maxRetries,
-        baseDelay: retryBaseDelay,
-        onConnectivityChanged: onConnectivityChanged,
-      ),
-      SanitizedLogInterceptor(enabled: kDebugMode),
-    ]);
-  }
+  ApiClient(this._dio);
 
   final Dio _dio;
-  final GetResponseCache _cache;
+  final Set<CancelToken> _inflight = <CancelToken>{};
+  int _sessionGeneration = 0;
+  UnauthorizedHandler? _onUnauthorized;
+  void Function()? _onModuleGateDesync;
+  UnauthorizedHandler? _onMaintenance;
 
-  /// Xóa thủ công toàn bộ bộ nhớ đệm phản hồi `GET` (khi đổi tài khoản hoặc làm mới cưỡng bức).
-  void clearCache() => _cache.clear();
+  /// Thế hệ phiên hiện tại, tăng mỗi khi [cancelAll] / đổi tài khoản để chặn 401 trễ.
+  int get sessionGeneration => _sessionGeneration;
 
-  /// Thực hiện truy vấn `GET` và trả về dữ liệu JSON đã giải mã.
-  Future<dynamic> get(
-    String path, {
-    Map<String, dynamic>? queryParameters,
-    bool useCache = false,
-  }) async {
-    final cacheKey = GetResponseCache.buildKey(path, queryParameters);
-    if (useCache) {
-      final cached = _cache.read(cacheKey);
-      if (cached != null) return cached;
+  /// Đăng ký handler phiên hết hạn (do tầng session cung cấp).
+  set onUnauthorized(UnauthorizedHandler? handler) => _onUnauthorized = handler;
+
+  /// Đăng ký handler đồng bộ lại `enabledModules` khi nhận `403 MODULE_DISABLED_BY_SUPERADMIN`.
+  set onModuleGateDesync(void Function()? handler) => _onModuleGateDesync = handler;
+
+  /// Đăng ký handler hiển thị thông báo bảo trì toàn cục khi nhận `503 MAINTENANCE_MODE`.
+  set onMaintenance(UnauthorizedHandler? handler) => _onMaintenance = handler;
+
+  Future<Object?> get(String path, {Map<String, Object?>? query, Cancellation? cancellation}) =>
+      _send('GET', path, query: query, cancellation: cancellation);
+
+  Future<Object?> post(String path, {Object? body, Cancellation? cancellation, bool skipAuth = false}) =>
+      _send('POST', path, body: body ?? const <String, Object?>{}, cancellation: cancellation, skipAuth: skipAuth);
+
+  Future<Object?> put(String path, {Object? body, Cancellation? cancellation}) =>
+      _send('PUT', path, body: body ?? const <String, Object?>{}, cancellation: cancellation);
+
+  Future<Object?> patch(String path, {Object? body, Cancellation? cancellation}) =>
+      _send('PATCH', path, body: body ?? const <String, Object?>{}, cancellation: cancellation);
+
+  Future<Object?> delete(String path, {Cancellation? cancellation}) =>
+      _send('DELETE', path, cancellation: cancellation);
+
+  /// Hủy toàn bộ request đang chạy và tăng thế hệ phiên (đăng xuất, đổi tài khoản, hết phiên).
+  void cancelAll() {
+    _sessionGeneration++;
+    for (final token in _inflight.toList()) {
+      token.cancel('session-reset');
     }
+    _inflight.clear();
+  }
+
+  Future<Object?> _send(
+    String method,
+    String path, {
+    Map<String, Object?>? query,
+    Object? body,
+    Cancellation? cancellation,
+    bool skipAuth = false,
+  }) async {
+    if (cancellation?.isCancelled ?? false) throw const AppException(CancelledFailure());
+    final generation = _sessionGeneration;
+    final token = CancelToken();
+    _inflight.add(token);
+    unawaited(cancellation?.whenCancelled.then((_) => token.cancel('scope-changed')));
     try {
-      final response = await _dio.get<dynamic>(
+      final response = await _dio.request<Object?>(
         path,
-        queryParameters: queryParameters,
+        data: body,
+        queryParameters: _cleanQuery(query),
+        cancelToken: token,
+        options: Options(method: method, extra: {'skipAuth': skipAuth}),
       );
-      if (useCache && response.data != null) {
-        _cache.write(cacheKey, response.data);
+      if (!skipAuth && generation != _sessionGeneration) {
+        throw const AppException(CancelledFailure());
       }
       return response.data;
-    } catch (error) {
-      throw DioErrorMapper.map(error);
+    } on DioException catch (e) {
+      // SECURITY (HN-008): Request thuộc phiên cũ (trước khi cancelAll/đăng nhập mới)
+      // không bao giờ được gọi onUnauthorized/onModuleGateDesync lên phiên hiện tại.
+      if (!skipAuth && generation != _sessionGeneration) {
+        throw const AppException(CancelledFailure());
+      }
+      final failure = mapDioException(e);
+      if (!skipAuth && failure.isSessionInvalidated) {
+        _onUnauthorized?.call(failure);
+      } else if (!skipAuth && failure is ForbiddenFailure && failure.isModuleDisabled) {
+        _onModuleGateDesync?.call();
+      } else if (failure.isMaintenanceMode) {
+        _onMaintenance?.call(failure);
+      }
+      throw AppException(failure);
+    } finally {
+      _inflight.remove(token);
     }
   }
 
-  /// Thực hiện yêu cầu `POST` tạo mới hoặc gửi hành động nghiệp vụ (tự động xóa đệm `GET`).
-  Future<dynamic> post(
-    String path, {
-    Object? data,
-    String? idempotencyKey,
-  }) async {
-    try {
-      final response = await _dio.post<dynamic>(
-        path,
-        data: data,
-        options: idempotencyKey != null
-            ? Options(headers: {'Idempotency-Key': idempotencyKey})
-            : null,
-      );
-      _cache.clear();
-      return response.data;
-    } catch (error) {
-      throw DioErrorMapper.map(error);
-    }
-  }
-
-  /// Thực hiện yêu cầu `PUT` cập nhật toàn phần hoặc lưu sổ chăm sóc (tự động xóa đệm `GET`).
-  Future<dynamic> put(String path, {Object? data}) async {
-    try {
-      final response = await _dio.put<dynamic>(path, data: data);
-      _cache.clear();
-      return response.data;
-    } catch (error) {
-      throw DioErrorMapper.map(error);
-    }
-  }
-
-  /// Thực hiện yêu cầu `PATCH` cập nhật một phần (tự động xóa đệm `GET`).
-  Future<dynamic> patch(String path, {Object? data}) async {
-    try {
-      final response = await _dio.patch<dynamic>(path, data: data);
-      _cache.clear();
-      return response.data;
-    } catch (error) {
-      throw DioErrorMapper.map(error);
-    }
+  static Map<String, Object?>? _cleanQuery(Map<String, Object?>? query) {
+    if (query == null) return null;
+    final cleaned = <String, Object?>{};
+    query.forEach((key, value) {
+      if (value == null) return;
+      if (value is String && value.isEmpty) return;
+      cleaned[key] = value;
+    });
+    return cleaned;
   }
 }

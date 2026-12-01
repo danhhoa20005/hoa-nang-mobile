@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+
+import '../assets/app_assets.dart';
+import '../assets/app_svg.dart';
+import '../errors/failure.dart';
+import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
+import 'app_button.dart';
+
+/// Trạng thái rỗng có thông điệp, minh họa SVG tùy chọn và hành động chính.
+class AppEmptyState extends StatelessWidget {
+  const AppEmptyState({
+    super.key,
+    required this.title,
+    this.message,
+    this.icon = Icons.inbox_outlined,
+    this.illustrationAsset,
+    this.action,
+  });
+
+  final String title;
+  final String? message;
+  final IconData icon;
+  final String? illustrationAsset;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (illustrationAsset != null)
+              AppStateIllustration(asset: illustrationAsset!, fallbackIcon: icon)
+            else
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, shape: BoxShape.circle),
+                child: Icon(icon, size: 32, color: theme.colorScheme.onPrimaryContainer),
+              ),
+            const SizedBox(height: AppSpacing.md),
+            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            if (message != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                message!,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Trạng thái lỗi từ [Failure], phân biệt quyền/module/mạng — không bao giờ
+/// hiển thị như "không có dữ liệu".
+class AppErrorState extends StatelessWidget {
+  const AppErrorState({super.key, required this.failure, this.onRetry, this.compact = false});
+
+  final Failure failure;
+  final VoidCallback? onRetry;
+  final bool compact;
+
+  IconData get _icon => switch (failure) {
+    NetworkFailure() || TimeoutFailure() => Icons.wifi_off_rounded,
+    ForbiddenFailure() || UnauthorizedFailure() => Icons.lock_outline,
+    ModuleUnavailableFailure() || MaintenanceFailure() => Icons.construction_outlined,
+    NotFoundFailure() => Icons.search_off_rounded,
+    _ => Icons.error_outline,
+  };
+
+  bool get _retryable => switch (failure) {
+    ForbiddenFailure() || NotFoundFailure() || ModuleUnavailableFailure() => false,
+    _ => true,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final message = failureMessage(l10n, failure);
+    final retry = (onRetry != null && _retryable)
+        ? AppButton(
+            label: l10n.commonRetry,
+            icon: Icons.refresh,
+            onPressed: onRetry,
+            variant: AppButtonVariant.tonal,
+            expand: false,
+          )
+        : null;
+    if (compact) {
+      return Semantics(
+        liveRegion: true,
+        child: Row(
+          children: [
+            Icon(_icon, color: theme.colorScheme.error),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(message, style: theme.textTheme.bodyMedium)),
+            if (retry != null) TextButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
+          ],
+        ),
+      );
+    }
+    final isOffline = failure is NetworkFailure || failure is TimeoutFailure;
+    final isAuthBlocked = failure is ForbiddenFailure || failure is UnauthorizedFailure;
+    final errorIllustration = isOffline ? AppAssets.illustrationOffline : AppAssets.illustrationError;
+    return Semantics(
+      liveRegion: true,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isAuthBlocked)
+                Icon(_icon, size: 40, color: theme.colorScheme.error)
+              else
+                AppStateIllustration(asset: errorIllustration, fallbackIcon: _icon),
+              const SizedBox(height: AppSpacing.sm),
+              Text(message, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+              if (retry != null) ...[const SizedBox(height: AppSpacing.md), retry],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

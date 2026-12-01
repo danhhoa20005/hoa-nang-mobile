@@ -1,0 +1,15 @@
+[project]
+name = "hoa-nang-asset-pipeline"
+version = "1.0.0"
+description = "Build-time AI SVG & multi-density raster asset pipeline for Hoa Nang School Flutter app."
+requires-python = ">=3.9"
+dependencies = [
+    "pillow>=11.0,<12.0",
+    "vtracer>=0.6.11,<1.0",
+    "defusedxml>=0.7.1,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<9.0",
+]

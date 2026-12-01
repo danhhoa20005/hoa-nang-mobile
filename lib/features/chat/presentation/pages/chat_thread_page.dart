@@ -1,0 +1,225 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_skeleton.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../bloc/chat_thread_bloc.dart';
+import '../widgets/chat_composer.dart';
+import '../widgets/chat_message_actions.dart';
+import '../widgets/chat_message_item.dart';
+
+/// Màn hình chi tiết cuộc trò chuyện (`/parent/messages/:id`, `/teacher/messages/:id`).
+class ChatThreadPage extends StatelessWidget {
+  const ChatThreadPage({super.key, required this.conversationId});
+
+  final String conversationId;
+
+  @override
+  Widget build(BuildContext context) {
+    final myUserId = context.read<AuthBloc>().state.session?.user.id ?? '';
+    return BlocProvider(
+      create: (_) => sl<ChatThreadBloc>()..add(ChatThreadStarted(conversationId: conversationId, myUserId: myUserId)),
+      child: ChatThreadView(conversationId: conversationId),
+    );
+  }
+}
+
+/// Nội dung màn hình luồng tin nhắn (lắng nghe vòng đời app để dừng/tiếp tục polling).
+class ChatThreadView extends StatefulWidget {
+  const ChatThreadView({super.key, required this.conversationId});
+
+  final String conversationId;
+
+  @override
+  State<ChatThreadView> createState() => _ChatThreadViewState();
+}
+
+class _ChatThreadViewState extends State<ChatThreadView> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // PERFORMANCE: Dừng polling ngay khi app xuống nền và tiếp tục khi quay lại.
+    _lifecycle = AppLifecycleListener(
+      onPause: () => _setVisible(false),
+      onHide: () => _setVisible(false),
+      onInactive: () => _setVisible(false),
+      onDetach: () => _setVisible(false),
+      onResume: () => _setVisible(true),
+    );
+  }
+
+  void _setVisible(bool visible) {
+    if (!mounted) return;
+    context.read<ChatThreadBloc>().add(ChatThreadVisibilityChanged(visible: visible));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ChatThreadBloc, ChatThreadState>(
+          listenWhen: (a, b) => b.actionStatus == SubmitStatus.failure && b.actionFailure != a.actionFailure,
+          listener: (context, state) {
+            if (state.actionFailure == null) return;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.actionFailure!))));
+          },
+        ),
+        BlocListener<ChatThreadBloc, ChatThreadState>(
+          listenWhen: (a, b) => b.failure != null && b.failure != a.failure && b.status != LoadStatus.failure,
+          listener: (context, state) {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+          },
+        ),
+      ],
+      child: BlocBuilder<ChatThreadBloc, ChatThreadState>(
+        builder: (context, state) {
+          final bloc = context.read<ChatThreadBloc>();
+          final conv = state.conversation;
+          final subtitle = conv == null
+              ? null
+              : (conv.className.isNotEmpty
+                    ? l10n.chatStudentClass(conv.studentName, conv.className)
+                    : conv.studentName);
+          final canCompose = state.status.hasContent || state.status == LoadStatus.empty;
+          return Scaffold(
+            appBar: AppBar(
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(conv?.otherName ?? l10n.navMessages, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  if (subtitle != null && subtitle.isNotEmpty)
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                ],
+              ),
+              actions: [
+                IconButton(
+                  tooltip: l10n.chatRefreshTooltip,
+                  onPressed: state.status.isBusy ? null : () => bloc.add(const ChatThreadRefreshed()),
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+              ],
+            ),
+            body: Column(
+              children: [
+                Expanded(
+                  child: _ThreadBody(
+                    state: state,
+                    onRetryLoad: () {
+                      final myUserId = context.read<AuthBloc>().state.session?.user.id ?? '';
+                      bloc.add(ChatThreadStarted(conversationId: widget.conversationId, myUserId: myUserId));
+                    },
+                    onLoadOlder: () => bloc.add(const ChatOlderRequested()),
+                    onLongPress: (item) => showChatMessageActions(context, item: item, bloc: bloc),
+                    onRetrySend: (key) => bloc.add(ChatMessageRetried(key)),
+                    onDiscardFailed: (key) => bloc.add(ChatFailedMessageDiscarded(key)),
+                  ),
+                ),
+                if (canCompose)
+                  ChatComposer(sending: state.isSending, onSubmit: (text) => bloc.add(ChatMessageSubmitted(text))),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ThreadBody extends StatelessWidget {
+  const _ThreadBody({
+    required this.state,
+    required this.onRetryLoad,
+    required this.onLoadOlder,
+    required this.onLongPress,
+    required this.onRetrySend,
+    required this.onDiscardFailed,
+  });
+
+  final ChatThreadState state;
+  final VoidCallback onRetryLoad;
+  final VoidCallback onLoadOlder;
+  final ValueChanged<ThreadItem> onLongPress;
+  final ValueChanged<String> onRetrySend;
+  final ValueChanged<String> onDiscardFailed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (state.status == LoadStatus.initial || state.status == LoadStatus.loading) {
+      return const Padding(padding: AppSpacing.page, child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 5));
+    }
+    if (state.status == LoadStatus.failure && state.failure != null) {
+      return AppErrorState(failure: state.failure!, onRetry: onRetryLoad);
+    }
+    if (state.items.isEmpty) {
+      return AppEmptyState(
+        title: l10n.chatThreadEmptyTitle,
+        message: l10n.chatThreadEmptyMessage,
+        icon: Icons.chat_outlined,
+      );
+    }
+
+    final totalCount = state.items.length + (state.hasMore ? 1 : 0);
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        // NOTE: ListView reverse=true nên cuộn lên đầu là tiến tới maxScrollExtent.
+        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 160 && state.hasMore && !state.loadingOlder) {
+          onLoadOlder();
+        }
+        return false;
+      },
+      child: ListView.builder(
+        reverse: true,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        itemCount: totalCount,
+        itemBuilder: (context, index) {
+          if (state.hasMore && index == state.items.length) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              child: Center(
+                child: state.loadingOlder
+                    ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                    : TextButton(onPressed: onLoadOlder, child: Text(l10n.chatLoadOlder)),
+              ),
+            );
+          }
+          final item = state.items[state.items.length - 1 - index];
+          final isMine = state.isMine(item.message);
+          final canEditOrDelete = !item.isLocal && isMine && !item.message.deleted;
+          return ChatMessageItem(
+            item: item,
+            isMine: isMine,
+            onLongPress: canEditOrDelete ? () => onLongPress(item) : null,
+            onRetry: item.delivery == DeliveryState.failed ? () => onRetrySend(item.key) : null,
+            onDiscard: item.delivery == DeliveryState.failed ? () => onDiscardFailed(item.key) : null,
+          );
+        },
+      ),
+    );
+  }
+}

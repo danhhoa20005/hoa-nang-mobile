@@ -1,0 +1,284 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../students/presentation/bloc/child_selector_bloc.dart';
+import '../../domain/entities/pickup_entities.dart';
+import '../bloc/create_pickup_bloc.dart';
+import '../widgets/pickup_record_card.dart';
+
+/// Màn đăng ký người đón mới (`/parent/pickups/new`).
+///
+/// SECURITY: TUYỆT ĐỐI không hiển thị/sinh QR hay OTP.
+class CreatePickupPage extends StatelessWidget {
+  const CreatePickupPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(create: (_) => sl<CreatePickupBloc>(), child: const CreatePickupView());
+  }
+}
+
+class CreatePickupView extends StatefulWidget {
+  const CreatePickupView({super.key});
+
+  @override
+  State<CreatePickupView> createState() => _CreatePickupViewState();
+}
+
+class _CreatePickupViewState extends State<CreatePickupView> {
+  static const _profileRequestNewPath = '/parent/profile-requests/new';
+  final _noteController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final selected = context.read<ChildSelectorBloc>().state.selectedId;
+      if (selected != null) context.read<CreatePickupBloc>().add(CreatePickupStarted(studentId: selected));
+    });
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate(String currentDateKey) async {
+    final now = SchoolTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final initial = SchoolTime.parseDateKey(currentDateKey) ?? today;
+    final picked = await pickAppDate(
+      context,
+      initial: initial.isBefore(today) ? today : initial,
+      first: today,
+      last: today.add(const Duration(days: 90)),
+    );
+    if (picked != null && mounted) {
+      context.read<CreatePickupBloc>().add(CreatePickupDateChanged(SchoolTime.dateKey(picked)));
+    }
+  }
+
+  Future<void> _pickTime(String? currentHm) async {
+    TimeOfDay initial = const TimeOfDay(hour: 16, minute: 30);
+    if (currentHm != null && currentHm.contains(':')) {
+      final parts = currentHm.split(':');
+      final h = int.tryParse(parts[0]);
+      final m = int.tryParse(parts[1]);
+      if (h != null && m != null) initial = TimeOfDay(hour: h, minute: m);
+    }
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (ctx, child) =>
+          MediaQuery(data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true), child: child!),
+    );
+    if (picked != null && mounted) {
+      final hh = picked.hour.toString().padLeft(2, '0');
+      final mm = picked.minute.toString().padLeft(2, '0');
+      context.read<CreatePickupBloc>().add(CreatePickupTimeChanged('$hh:$mm'));
+    }
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = context.l10n;
+    final discard = await showAppConfirmDialog(
+      context,
+      title: l10n.commonDiscardTitle,
+      message: l10n.commonDiscardMessage,
+      confirmLabel: l10n.commonDiscard,
+      destructive: true,
+    );
+    if (discard && mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final child = context.watch<ChildSelectorBloc>().state.selected;
+
+    return BlocConsumer<CreatePickupBloc, CreatePickupState>(
+      listenWhen: (a, b) => a.submitStatus != b.submitStatus,
+      listener: (ctx, state) {
+        if (state.submitStatus == SubmitStatus.success && state.createdRecord != null) {
+          ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(ctx.l10n.pickupsCreateSuccess)));
+          Navigator.of(ctx).pop(state.createdRecord!.pickupDate);
+        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+          ScaffoldMessenger.of(ctx).showSnackBar(
+            SnackBar(
+              content: Text(pickupFailureMessage(ctx.l10n, state.submitFailure!)),
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+          );
+        }
+      },
+      builder: (context, state) {
+        if (child == null) {
+          return Scaffold(
+            appBar: AppBar(title: Text(l10n.pickupsCreateTitle)),
+            body: AppEmptyState(title: l10n.pickupsNoChildSelected),
+          );
+        }
+        final submitting = state.submitStatus == SubmitStatus.submitting;
+        final date = SchoolTime.parseDateKey(state.pickupDate);
+
+        return PopScope(
+          canPop: !state.isDirty,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !submitting) _confirmDiscard();
+          },
+          child: Scaffold(
+            appBar: AppBar(title: Text(l10n.pickupsCreateTitle)),
+            body: AsyncContent(
+              status: state.loadStatus,
+              failure: state.loadFailure,
+              onRetry: () => context.read<CreatePickupBloc>().add(CreatePickupStarted(studentId: child.id)),
+              emptyTitle: l10n.pickupsAuthorizedEmpty,
+              emptyMessage: l10n.pickupsAuthorizedGuide,
+              emptyIcon: Icons.person_off_outlined,
+              builder: (ctx) => Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: AppSpacing.page,
+                      children: [
+                        AppCard(
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          child: Row(
+                            children: [
+                              AppAvatar(name: child.fullName, size: AppSizes.avatarSm),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(child.fullName, style: theme.textTheme.titleSmall),
+                                    if (child.className.isNotEmpty)
+                                      Text(child.className, style: theme.textTheme.bodySmall),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(l10n.pickupsSelectPickerPrompt, style: theme.textTheme.titleSmall),
+                        const SizedBox(height: AppSpacing.xs),
+                        RadioGroup<String>(
+                          groupValue: state.selectedPickerId,
+                          onChanged: (value) {
+                            if (!submitting && value != null) {
+                              ctx.read<CreatePickupBloc>().add(CreatePickupPickerSelected(value));
+                            }
+                          },
+                          child: Column(
+                            children: [
+                              for (final picker in state.pickers)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                                  child: AppCard(
+                                    padding: EdgeInsets.zero,
+                                    child: RadioListTile<String>(
+                                      value: picker.id,
+                                      title: Text(picker.fullName),
+                                      subtitle: Text(
+                                        [
+                                          if (picker.relationship.isNotEmpty) picker.relationship,
+                                          if (picker.phone.isNotEmpty) picker.phone,
+                                        ].join(' · '),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: submitting ? null : () => ctx.push(_profileRequestNewPath),
+                            icon: const Icon(Icons.edit_note_rounded, size: AppSizes.iconSm),
+                            label: Text(l10n.pickupsRequestChangePickers),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        AppCard(
+                          padding: EdgeInsets.zero,
+                          child: ListTile(
+                            leading: const Icon(Icons.event_outlined),
+                            title: Text(l10n.pickupsDateLabel),
+                            subtitle: Text(Formatters.date(date)),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: submitting ? null : () => _pickDate(state.pickupDate),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        AppCard(
+                          padding: EdgeInsets.zero,
+                          child: ListTile(
+                            leading: const Icon(Icons.schedule_outlined),
+                            title: Text(l10n.pickupsExpectedTimeLabel),
+                            subtitle: Text(state.expectedPickupTime ?? l10n.pickupsExpectedTimeHint),
+                            trailing: state.expectedPickupTime == null
+                                ? const Icon(Icons.chevron_right)
+                                : IconButton(
+                                    tooltip: l10n.pickupsClearTime,
+                                    onPressed: submitting
+                                        ? null
+                                        : () => ctx.read<CreatePickupBloc>().add(const CreatePickupTimeChanged(null)),
+                                    icon: const Icon(Icons.clear),
+                                  ),
+                            onTap: submitting ? null : () => _pickTime(state.expectedPickupTime),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        AppTextField(
+                          label: l10n.pickupsNoteLabel,
+                          hint: l10n.pickupsNoteHint,
+                          controller: _noteController,
+                          maxLines: 3,
+                          maxLength: kPickupNoteMaxLength,
+                          enabled: !submitting,
+                          onChanged: (v) => ctx.read<CreatePickupBloc>().add(CreatePickupNoteChanged(v)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+                      child: AppButton(
+                        label: l10n.pickupsSubmitCreate,
+                        icon: Icons.check_rounded,
+                        loading: submitting,
+                        onPressed: state.canSubmit
+                            ? () => ctx.read<CreatePickupBloc>().add(const CreatePickupSubmitted())
+                            : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

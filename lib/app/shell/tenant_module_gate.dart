@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../core/errors/failure.dart';
+import '../../core/widgets/app_states.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+
+/// Kiểm tra một module có đang bật cho tenant trong phiên hiện tại hay không.
+///
+/// NOTE: Trả `true` khi widget được dựng độc lập trong test không có `AuthBloc`.
+bool isTenantModuleEnabled(BuildContext context, String module) {
+  try {
+    return context.select<AuthBloc, bool>((b) => b.state.session?.tenant.isModuleEnabled(module) ?? true);
+  } on ProviderNotFoundException {
+    return true;
+  }
+}
+
+/// Kiểm tra quy tắc `{ anyOf: [...] }` khớp `schoolAuthMiddleware.js:50-58` trên Khoa.
+bool isAnyTenantModuleEnabled(BuildContext context, List<String> modules) {
+  try {
+    return context.select<AuthBloc, bool>((b) => b.state.session?.tenant.isAnyModuleEnabled(modules) ?? true);
+  } on ProviderNotFoundException {
+    return true;
+  }
+}
+
+/// Kiểm tra nhanh không đăng ký rebuild (dùng trong callback/event).
+bool readTenantModuleEnabled(BuildContext context, String module) {
+  try {
+    return context.read<AuthBloc>().state.session?.tenant.isModuleEnabled(module) ?? true;
+  } on ProviderNotFoundException {
+    return true;
+  }
+}
+
+/// Cổng bảo vệ giao diện cho các tab/màn hình theo `tenant.enabledModules`.
+///
+/// Hỗ trợ cả module đơn ([module]) lẫn nhóm điều kiện OR ([anyOf]).
+/// Khi bị SuperAdmin tắt, hiển thị `MODULE_DISABLED_BY_SUPERADMIN` và KHÔNG
+/// khởi tạo child (tránh gọi API 403 thừa), đồng thời giữ nguyên chỉ số tab.
+class TenantModuleGate extends StatelessWidget {
+  const TenantModuleGate({super.key, this.module, this.anyOf, required this.child, this.title})
+    : assert(module != null || anyOf != null, 'Cần truyền module hoặc anyOf');
+
+  final String? module;
+  final List<String>? anyOf;
+  final Widget child;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = anyOf != null ? isAnyTenantModuleEnabled(context, anyOf!) : isTenantModuleEnabled(context, module!);
+    if (enabled) return child;
+    const failure = ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN');
+    return Scaffold(
+      appBar: title == null ? null : AppBar(title: Text(title!)),
+      body: const AppErrorState(failure: failure),
+    );
+  }
+}

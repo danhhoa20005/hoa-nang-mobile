@@ -1,70 +1,37 @@
-import '../../../../core/constants/api_endpoints.dart';
-import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_client.dart';
-import '../models/login_request_model.dart';
-import '../models/login_response_model.dart';
-import '../models/user_model.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
 
-/// Hợp đồng nguồn dữ liệu từ xa cho phân hệ Xác thực (`auth`).
-abstract interface class AuthRemoteDataSource {
-  /// Gọi `POST /api/auth/login`.
-  Future<LoginResponseModel> login(LoginRequestModel request);
+/// Nguồn dữ liệu xác thực từ API `/auth/*`.
+class AuthRemoteDataSource {
+  const AuthRemoteDataSource(this._client);
 
-  /// Gọi `GET /api/auth/me` để lấy thông tin người dùng hiện tại.
-  Future<UserModel> getMe();
+  final ApiClient _client;
 
-  /// Gọi `POST /api/auth/me/password` để đổi mật khẩu.
-  Future<String> changeMyPassword({
-    required String currentPassword,
-    required String newPassword,
-  });
-}
-
-/// Triển khai [AuthRemoteDataSource] sử dụng [ApiClient].
-class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  const AuthRemoteDataSourceImpl(this._apiClient);
-
-  final ApiClient _apiClient;
-
-  @override
-  Future<LoginResponseModel> login(LoginRequestModel request) async {
-    final data = await _apiClient.post(
+  /// SECURITY: request login không gắn token cũ (skipAuth) để tránh nhầm phiên.
+  Future<JsonMap> login({required String username, required String password, String? schoolCode}) async {
+    final body = await _client.post(
       ApiEndpoints.login,
-      data: request.toJson(),
+      skipAuth: true,
+      body: {'username': username, 'password': password, 'schoolCode': ?schoolCode},
     );
-    if (data is! Map<String, dynamic>) {
-      throw const AppException(
-        code: AppErrorCode.server,
-        userMessage: 'Phản hồi đăng nhập không hợp lệ.',
-      );
-    }
-    return LoginResponseModel.fromJson(data);
+    return requireMap(body);
   }
 
-  @override
-  Future<UserModel> getMe() async {
-    final data = await _apiClient.get(ApiEndpoints.me);
-    if (data is! Map<String, dynamic>) {
-      throw const AppException(
-        code: AppErrorCode.server,
-        userMessage: 'Phản hồi thông tin phiên không hợp lệ.',
-      );
-    }
-    return UserModel.fromJson(data);
+  Future<JsonMap> me() async => requireMap(await _client.get(ApiEndpoints.me));
+
+  Future<void> changePassword({required String currentPassword, required String newPassword}) async {
+    final body = await _client.post(
+      ApiEndpoints.changePassword,
+      body: {'currentPassword': currentPassword, 'newPassword': newPassword},
+    );
+    // NOTE: xác minh JSON hợp lệ để không coi 200 HTML từ proxy là đổi mật khẩu thành công.
+    requireMap(body);
   }
 
-  @override
-  Future<String> changeMyPassword({
-    required String currentPassword,
-    required String newPassword,
-  }) async {
-    final data = await _apiClient.post(
-      ApiEndpoints.changeMyPassword,
-      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
-    );
-    if (data is Map<String, dynamic> && data['message'] is String) {
-      return data['message'] as String;
-    }
-    return 'Đã đổi mật khẩu. Vui lòng đăng nhập lại.';
+  /// Gọi `POST /auth/logout`; khi [allDevices] = true backend tăng `authVersion`
+  /// để thu hồi toàn bộ thiết bị đang đăng nhập (khớp `schoolAuthController.js:406-442`).
+  Future<void> logout({bool allDevices = false}) async {
+    await _client.post(ApiEndpoints.logout, body: allDevices ? const {'all': true} : null);
   }
 }

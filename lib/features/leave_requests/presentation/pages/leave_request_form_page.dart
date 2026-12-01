@@ -1,0 +1,252 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../students/domain/entities/student.dart';
+import '../../domain/entities/leave_request.dart';
+import '../bloc/leave_request_form_bloc.dart';
+
+/// `/parent/leave-requests/new` — tạo đơn xin nghỉ cho con đang chọn. Thành công → pop(true).
+class LeaveRequestFormPage extends StatelessWidget {
+  const LeaveRequestFormPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<LeaveRequestFormBloc>(),
+      child: Scaffold(
+        appBar: AppBar(title: Text(context.l10n.leaveRequestsNewTitle)),
+        body: ChildScope(builder: (context, child) => _LeaveRequestForm(child: child)),
+      ),
+    );
+  }
+}
+
+class _LeaveRequestForm extends StatefulWidget {
+  const _LeaveRequestForm({required this.child});
+
+  final StudentSummary child;
+
+  @override
+  State<_LeaveRequestForm> createState() => _LeaveRequestFormState();
+}
+
+class _LeaveRequestFormState extends State<_LeaveRequestForm> {
+  final _reason = TextEditingController();
+  late final DateTime _today = LeaveRequestDraft.dateOnly(SchoolTime.now());
+  late DateTime _startDate = LeaveRequestDraft.defaultSchoolDay(_today);
+  late DateTime _endDate = _startDate;
+  bool _showErrors = false;
+
+  bool get _dirty => _reason.text.trim().isNotEmpty;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickStartDate() async {
+    final picked = await pickAppDate(context, initial: _startDate, first: _today);
+    if (picked == null || !mounted) return;
+    final date = LeaveRequestDraft.dateOnly(picked);
+    setState(() {
+      _startDate = date;
+      if (_endDate.isBefore(date)) _endDate = date;
+    });
+  }
+
+  Future<void> _pickEndDate() async {
+    final picked = await pickAppDate(
+      context,
+      initial: _endDate.isBefore(_startDate) ? _startDate : _endDate,
+      first: _startDate,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _endDate = LeaveRequestDraft.dateOnly(picked));
+  }
+
+  String? _dateValidationError(BuildContext context) {
+    if (!LeaveRequestDraft.isValidDateOrder(_startDate, _endDate)) {
+      return context.l10n.leaveRequestsDateOrderError;
+    }
+    final schoolDays = LeaveRequestDraft.countSchoolWeekdays(_startDate, _endDate);
+    if (schoolDays == 0) {
+      return context.l10n.leaveRequestsNoSchoolDayError;
+    }
+    if (schoolDays > LeaveRequestDraft.maxSchoolDays) {
+      return context.l10n.leaveRequestsMaxDaysError;
+    }
+    return null;
+  }
+
+  void _submit() {
+    FocusScope.of(context).unfocus();
+    final draft = LeaveRequestDraft(
+      studentId: widget.child.id,
+      startDate: _startDate,
+      endDate: _endDate,
+      reason: _reason.text,
+    );
+    if (!draft.isValidFor(_today)) {
+      setState(() => _showErrors = true);
+      return;
+    }
+    context.read<LeaveRequestFormBloc>().add(LeaveRequestSubmitted(draft));
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = context.l10n;
+    final discard = await showAppConfirmDialog(
+      context,
+      title: l10n.commonDiscardTitle,
+      message: l10n.commonDiscardMessage,
+      confirmLabel: l10n.commonDiscard,
+      destructive: true,
+    );
+    if (discard && mounted) context.pop(false);
+  }
+
+  String _resolveError(BuildContext context, Failure failure) {
+    // NOTE: 409 trùng ngày luôn ưu tiên hiển thị thông điệp từ server (theo yêu cầu nghiệp vụ).
+    if (failure is ConflictFailure && failure.message != null && failure.message!.isNotEmpty) {
+      return failure.message!;
+    }
+    return failureMessage(context.l10n, failure);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final dateError = _dateValidationError(context);
+
+    return BlocConsumer<LeaveRequestFormBloc, LeaveRequestFormState>(
+      listenWhen: (a, b) => a.status != b.status || a.failure != b.failure,
+      listener: (context, state) {
+        if (state.status == SubmitStatus.success) context.pop(true);
+        if (state.status == SubmitStatus.failure && state.failure != null) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_resolveError(context, state.failure!))));
+        }
+      },
+      builder: (context, state) => PopScope(
+        canPop: !_dirty || state.status == SubmitStatus.success,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !state.isSubmitting) _confirmDiscard();
+        },
+        child: ListView(
+          padding: AppSpacing.page,
+          children: [
+            Text(l10n.leaveRequestsForChild(widget.child.fullName), style: theme.textTheme.titleMedium),
+            if (widget.child.className.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                widget.child.className,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: _DateFieldCard(
+                    label: l10n.leaveRequestsStartDate,
+                    value: Formatters.date(_startDate, locale),
+                    enabled: !state.isSubmitting,
+                    onTap: _pickStartDate,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: _DateFieldCard(
+                    label: l10n.leaveRequestsEndDate,
+                    value: Formatters.date(_endDate, locale),
+                    enabled: !state.isSubmitting,
+                    onTap: _pickEndDate,
+                  ),
+                ),
+              ],
+            ),
+            if (dateError != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(dateError, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              label: l10n.leaveRequestsReason,
+              hint: l10n.leaveRequestsReasonHint,
+              controller: _reason,
+              maxLines: 5,
+              maxLength: LeaveRequestDraft.reasonMax,
+              enabled: !state.isSubmitting,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (_) => setState(() {}),
+              errorText: _showErrors && !LeaveRequestDraft.isValidReason(_reason.text)
+                  ? l10n.leaveRequestsReasonError
+                  : null,
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              label: l10n.leaveRequestsSubmit,
+              icon: Icons.send_rounded,
+              loading: state.isSubmitting,
+              onPressed: _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DateFieldCard extends StatelessWidget {
+  const _DateFieldCard({required this.label, required this.value, required this.enabled, required this.onTap});
+
+  final String label;
+  final String value;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      onTap: enabled ? onTap : null,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+      semanticLabel: '$label: $value',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(label, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            const SizedBox(height: AppSpacing.xxs),
+            Row(
+              children: [
+                Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(value, style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

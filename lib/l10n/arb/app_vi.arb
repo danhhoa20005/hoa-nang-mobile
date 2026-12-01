@@ -1,0 +1,1471 @@
+{
+  "@@locale": "vi",
+  "announcementsTitle": "Thông báo lớp",
+  "announcementsNewTitle": "Gửi thông báo lớp",
+  "announcementsNewAction": "Gửi thông báo",
+  "announcementsEmptyTitle": "Chưa có thông báo lớp",
+  "announcementsEmptyMessage": "Các thông báo từ giáo viên chủ nhiệm sẽ hiển thị tại đây.",
+  "announcementsTargetClass": "Lớp nhận thông báo",
+  "announcementsTitleLabel": "Tiêu đề thông báo",
+  "announcementsTitleHint": "Ví dụ: Lịch dã ngoại cuối tuần",
+  "announcementsTitleError": "Vui lòng nhập tiêu đề từ 1 đến 160 ký tự.",
+  "announcementsContentLabel": "Nội dung",
+  "announcementsContentHint": "Nhập nội dung chi tiết gửi tới phụ huynh…",
+  "announcementsContentError": "Vui lòng nhập nội dung từ 1 đến 2000 ký tự.",
+  "announcementsSubmit": "Gửi tới phụ huynh lớp",
+  "announcementsConfirmTitle": "Xác nhận gửi thông báo?",
+  "announcementsConfirmMessage": "Thông báo này sẽ được gửi tới toàn bộ phụ huynh của lớp {className} và không thể thu hồi.",
+  "@announcementsConfirmMessage": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "announcementsCreatedSuccess": "Đã gửi thông báo tới phụ huynh lớp.",
+  "announcementsByAuthor": "{author} · {time}",
+  "@announcementsByAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceParentTitle": "Chuyên cần",
+  "attendanceTeacherTitle": "Điểm danh lớp",
+  "attendanceNoChild": "Chưa có học sinh nào được liên kết với tài khoản.",
+  "attendanceRequestLeave": "Xin nghỉ phép",
+  "attendancePrevMonth": "Tháng trước",
+  "attendanceNextMonth": "Tháng sau",
+  "attendanceSummaryTitle": "Tổng hợp trong tháng",
+  "attendanceCalendarTitle": "Lịch điểm danh",
+  "attendanceDetailsTitle": "Chi tiết theo ngày",
+  "attendanceEmptyMonth": "Chưa có bản ghi điểm danh nào trong tháng này.",
+  "attendanceShortPresent": "CM",
+  "attendanceShortLate": "M",
+  "attendanceShortAbsent": "V",
+  "attendanceShortAbsentPermission": "P",
+  "attendanceCheckIn": "Giờ đến",
+  "attendanceCheckOut": "Giờ về",
+  "attendancePicker": "Người đón",
+  "attendanceRecordedBy": "Người ghi",
+  "attendanceEmptyClass": "Lớp chưa có học sinh nào để điểm danh.",
+  "attendanceMarkAllPresent": "Có mặt tất cả",
+  "attendanceUnsavedTag": "Chưa lưu",
+  "attendanceAddNote": "Thêm ghi chú",
+  "attendanceEditNote": "Sửa ghi chú",
+  "attendanceNoteSheetTitle": "Ghi chú · {name}",
+  "@attendanceNoteSheetTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceNoteHint": "Nhập ghi chú điểm danh (tối đa 500 ký tự)",
+  "attendanceClearNote": "Xóa ghi chú",
+  "attendanceSaveCount": "Lưu điểm danh ({count})",
+  "@attendanceSaveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceNoChanges": "Chưa có thay đổi để lưu",
+  "attendanceDiscardMessage": "Các thay đổi điểm danh bạn vừa chọn chưa được lưu và sẽ bị mất.",
+  "attendanceSaveAllSuccess": "Đã lưu điểm danh cho {count} học sinh.",
+  "@attendanceSaveAllSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceSavePartial": "Đã lưu {saved} học sinh, {failed} học sinh chưa lưu được. Kiểm tra các dòng báo lỗi.",
+  "@attendanceSavePartial": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceSaveUnknown": "Chưa rõ kết quả một số bản ghi do hết thời gian chờ. Đã tải lại từ máy chủ để kiểm tra.",
+  "attendanceRowUnknown": "Chưa rõ kết quả lưu do hết thời gian chờ — hãy kiểm tra lại trạng thái mới nhất từ máy chủ.",
+  "attendanceRowAlreadyExists": "Học sinh đã có bản ghi điểm danh trên hệ thống — đã cập nhật dữ liệu mới nhất.",
+  "attendanceRowFailed": "Không lưu được bản ghi này. Vui lòng kiểm tra và lưu lại.",
+  "chatNewMessage": "Tin nhắn mới",
+  "chatSearchHint": "Tìm theo tên người nhận, bé hoặc lớp",
+  "chatEmptyTitle": "Chưa có cuộc trò chuyện",
+  "chatEmptyMessage": "Bắt đầu trao đổi trực tiếp với giáo viên hoặc phụ huynh.",
+  "chatSearchEmptyTitle": "Không tìm thấy cuộc trò chuyện phù hợp",
+  "chatNoMessagesPreview": "Chưa có tin nhắn",
+  "chatUnreadSemantic": "{count} tin nhắn chưa đọc",
+  "@chatUnreadSemantic": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatContactsTitle": "Tin nhắn mới",
+  "chatContactsSearchHint": "Tìm theo tên, tên bé hoặc lớp",
+  "chatContactsEmptyTitle": "Chưa có liên hệ khả dụng",
+  "chatContactsEmptyMessage": "Danh bạ chỉ hiển thị giáo viên chủ nhiệm hoặc phụ huynh đang liên kết với học sinh.",
+  "chatThreadEmptyTitle": "Chưa có tin nhắn nào",
+  "chatThreadEmptyMessage": "Hãy gửi tin nhắn đầu tiên để bắt đầu trao đổi.",
+  "chatLoadOlder": "Tải tin nhắn cũ hơn",
+  "chatInputHint": "Nhập tin nhắn…",
+  "chatSending": "Đang gửi…",
+  "chatSendFailed": "Gửi thất bại",
+  "chatRetrySend": "Gửi lại",
+  "chatDiscardFailed": "Bỏ tin",
+  "chatEdited": "Đã sửa",
+  "chatDeleted": "Tin nhắn đã bị xóa",
+  "chatEditAction": "Chỉnh sửa tin nhắn",
+  "chatDeleteAction": "Xóa tin nhắn",
+  "chatEditTitle": "Chỉnh sửa tin nhắn",
+  "chatEditLabel": "Nội dung tin nhắn",
+  "chatDeleteConfirmTitle": "Xóa tin nhắn?",
+  "chatDeleteConfirmMessage": "Nội dung tin nhắn sẽ bị ẩn với cả hai bên.",
+  "chatRefreshTooltip": "Tải lại tin nhắn",
+  "chatStudentClass": "{student} · {className}",
+  "@chatStudentClass": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomsSwitchClass": "Chọn lớp",
+  "classroomsStudentCount": "{count} học sinh",
+  "@classroomsStudentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomsNoClasses": "Bạn chưa được phân công lớp nào.",
+  "classroomsTitle": "Danh sách lớp",
+  "classroomsSearchHint": "Tìm theo tên hoặc mã học sinh",
+  "classroomsFilterAll": "Tất cả",
+  "classroomsEmptyStudents": "Lớp hiện chưa có học sinh nào.",
+  "classroomsEmptySearch": "Không tìm thấy học sinh phù hợp với từ khóa.",
+  "classroomsEmptyFilter": "Không có học sinh thuộc trạng thái đã chọn.",
+  "classroomsClearFilter": "Xem tất cả",
+  "classroomsLoadMore": "Tải thêm học sinh",
+  "classroomsStudentDetailTitle": "Hồ sơ học sinh",
+  "classroomsHealthAlertTitle": "Cảnh báo dị ứng & bệnh nền",
+  "classroomsNoHealthAlert": "Không có cảnh báo dị ứng hoặc bệnh nền.",
+  "classroomsAllergiesLabel": "Dị ứng",
+  "classroomsDiseaseLabel": "Bệnh nền / lưu ý y tế",
+  "classroomsBasicInfoTitle": "Thông tin cơ bản",
+  "classroomsStudentCode": "Mã học sinh",
+  "classroomsClassName": "Lớp học",
+  "classroomsBirthDate": "Ngày sinh",
+  "classroomsGender": "Giới tính",
+  "classroomsGenderMale": "Nam",
+  "classroomsGenderFemale": "Nữ",
+  "classroomsBloodType": "Nhóm máu",
+  "classroomsAddress": "Địa chỉ",
+  "classroomsEmergencyContact": "Liên hệ khẩn cấp",
+  "classroomsAuthorizedPickersTitle": "Người được phép đón trẻ",
+  "classroomsNoPickers": "Chưa có người được ủy quyền đón trẻ.",
+  "classroomsGrowthTitle": "Tăng trưởng gần đây",
+  "classroomsNoGrowth": "Chưa có bản ghi tăng trưởng.",
+  "classroomsVaccinationsTitle": "Lịch sử tiêm chủng",
+  "classroomsNoVaccinations": "Chưa có thông tin tiêm chủng.",
+  "classroomsAttendance30dTitle": "Điểm danh 30 ngày gần nhất",
+  "classroomsNoAttendance30d": "Chưa có bản ghi điểm danh nào trong 30 ngày qua.",
+  "classroomsMessageParent": "Nhắn tin phụ huynh",
+  "appName": "Hoa Nắng School",
+  "commonRetry": "Thử lại",
+  "commonCancel": "Hủy",
+  "commonConfirm": "Xác nhận",
+  "commonSave": "Lưu",
+  "commonSend": "Gửi",
+  "commonClose": "Đóng",
+  "commonBack": "Quay lại",
+  "commonSeeAll": "Xem tất cả",
+  "commonLoading": "Đang tải…",
+  "commonSearch": "Tìm kiếm",
+  "commonToday": "Hôm nay",
+  "commonNote": "Ghi chú",
+  "commonOptional": "Không bắt buộc",
+  "commonUpdatedAt": "Cập nhật lúc {time}",
+  "@commonUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "commonStaleData": "Dữ liệu có thể đã cũ — kéo xuống để tải lại",
+  "commonOffline": "Mất kết nối mạng. Dữ liệu hiển thị có thể chưa mới nhất.",
+  "commonDiscardTitle": "Bỏ thay đổi chưa lưu?",
+  "commonDiscardMessage": "Các thay đổi bạn vừa nhập sẽ bị mất.",
+  "commonDiscard": "Bỏ thay đổi",
+  "commonKeepEditing": "Tiếp tục sửa",
+  "commonEmptyTitle": "Chưa có dữ liệu",
+  "commonRequiredField": "Vui lòng nhập thông tin này",
+  "commonNotAvailable": "—",
+  "errorNetwork": "Không thể kết nối tới máy chủ. Kiểm tra mạng và thử lại.",
+  "errorTimeout": "Máy chủ phản hồi quá lâu. Vui lòng thử lại.",
+  "errorTimeoutMutation": "Chưa xác định được kết quả. Hãy tải lại để kiểm tra trước khi gửi lại.",
+  "errorBadRequest": "Dữ liệu chưa hợp lệ.",
+  "errorUnauthorized": "Phiên đăng nhập không còn hiệu lực.",
+  "errorForbidden": "Bạn không có quyền truy cập chức năng này.",
+  "errorModuleDisabled": "Phân hệ này chưa được kích hoạt cho trường của bạn.",
+  "errorNotFound": "Không tìm thấy dữ liệu hoặc dữ liệu không thuộc phạm vi của bạn.",
+  "errorConflict": "Dữ liệu vừa thay đổi. Vui lòng tải lại.",
+  "errorValidation": "Thông tin chưa đáp ứng điều kiện.",
+  "errorRateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một chút.",
+  "errorModuleUnavailable": "Chức năng chưa được triển khai hoặc chưa kích hoạt.",
+  "errorMaintenance": "Hệ thống đang bảo trì. Vui lòng quay lại sau.",
+  "errorServer": "Máy chủ gặp sự cố. Vui lòng thử lại sau.",
+  "errorMalformed": "Dữ liệu trả về không đúng định dạng.",
+  "errorUnknown": "Đã xảy ra lỗi không xác định.",
+  "authLoginTitle": "Đăng nhập",
+  "authLoginSubtitle": "Dành cho Phụ huynh và Giáo viên",
+  "authUsername": "Tên đăng nhập",
+  "authPassword": "Mật khẩu",
+  "authSchoolCode": "Mã trường",
+  "authSchoolCodeHint": "Ví dụ: HOANANG-A",
+  "authSchoolCodeRequired": "Tài khoản này tồn tại ở nhiều trường. Vui lòng nhập mã trường.",
+  "authShowPassword": "Hiện mật khẩu",
+  "authHidePassword": "Ẩn mật khẩu",
+  "authSubmit": "Đăng nhập",
+  "authForgotPassword": "Quên mật khẩu?",
+  "authForgotPasswordMessage": "Vui lòng liên hệ văn phòng nhà trường để được cấp lại mật khẩu. Ứng dụng không hỗ trợ tự đặt lại mật khẩu.",
+  "authNoRegistration": "Tài khoản do nhà trường cấp. Ứng dụng không hỗ trợ tự đăng ký.",
+  "authInvalidCredentials": "Tên đăng nhập hoặc mật khẩu không đúng.",
+  "authAccountLocked": "Tài khoản đã bị khóa. Vui lòng liên hệ nhà trường.",
+  "authTenantSuspended": "Trường đang tạm ngưng sử dụng hệ thống. Vui lòng liên hệ nhà trường.",
+  "authSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  "authLoggedOut": "Bạn đã đăng xuất.",
+  "authPasswordChangedRelogin": "Đổi mật khẩu thành công. Vui lòng đăng nhập lại.",
+  "authEmptyCredentials": "Vui lòng nhập tên đăng nhập và mật khẩu.",
+  "authSplashConnecting": "Đang kiểm tra phiên đăng nhập…",
+  "authSplashOffline": "Không kết nối được máy chủ để kiểm tra phiên đăng nhập.",
+  "authUnsupportedRoleTitle": "Vai trò chưa được hỗ trợ",
+  "authUnsupportedRoleMessage": "Ứng dụng di động hiện dành cho Phụ huynh và Giáo viên. Vai trò \"{role}\" vui lòng sử dụng phiên bản web của nhà trường.",
+  "@authUnsupportedRoleMessage": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "authLogout": "Đăng xuất",
+  "authLogoutConfirm": "Bạn có chắc muốn đăng xuất khỏi thiết bị này?",
+  "authLogoutAllDevices": "Đăng xuất tất cả thiết bị",
+  "authLogoutAllConfirm": "Toàn bộ phiên đăng nhập trên các thiết bị khác sẽ bị thu hồi ngay lập tức. Bạn muốn tiếp tục?",
+  "authContactSchool": "Liên hệ nhà trường",
+  "passwordTitle": "Đổi mật khẩu",
+  "passwordCurrent": "Mật khẩu hiện tại",
+  "passwordNew": "Mật khẩu mới",
+  "passwordConfirm": "Nhập lại mật khẩu mới",
+  "passwordRule": "Từ 8 đến 72 ký tự và khác mật khẩu hiện tại.",
+  "passwordMismatch": "Mật khẩu nhập lại không khớp.",
+  "passwordLength": "Mật khẩu mới phải từ 8 đến 72 ký tự.",
+  "passwordSame": "Mật khẩu mới phải khác mật khẩu hiện tại.",
+  "passwordWrongCurrent": "Mật khẩu hiện tại không đúng.",
+  "passwordSubmit": "Cập nhật mật khẩu",
+  "navHome": "Trang chủ",
+  "navCareBook": "Sổ bé",
+  "navPickup": "Đón trẻ",
+  "navMessages": "Tin nhắn",
+  "navAccount": "Tài khoản",
+  "navToday": "Hôm nay",
+  "navClass": "Lớp học",
+  "navCare": "Chăm sóc",
+  "navPersonal": "Cá nhân",
+  "greetingMorning": "Chào buổi sáng",
+  "greetingAfternoon": "Chào buổi chiều",
+  "greetingEvening": "Chào buổi tối",
+  "statusPresent": "Có mặt",
+  "statusLate": "Đi muộn",
+  "statusAbsent": "Vắng",
+  "statusAbsentPermission": "Nghỉ có phép",
+  "statusNotRecorded": "Chưa điểm danh",
+  "statusPending": "Chờ duyệt",
+  "statusApproved": "Đã duyệt",
+  "statusRejected": "Từ chối",
+  "statusCancelled": "Đã hủy",
+  "statusScheduled": "Đã đăng ký",
+  "statusConfirmed": "Đã bàn giao",
+  "statusResponded": "Đã phản hồi",
+  "statusPaid": "Đã thanh toán",
+  "statusPartial": "Thanh toán một phần",
+  "statusUnpaid": "Chưa thanh toán",
+  "statusUnknown": "Không xác định",
+  "authSwitchAccount": "Đăng nhập tài khoản khác",
+  "privacyShieldHint": "Nội dung được ẩn để bảo vệ thông tin học sinh",
+  "privacyShowSensitive": "Hiện thông tin nhạy cảm",
+  "privacyHideSensitive": "Ẩn thông tin nhạy cảm",
+  "commonNotFoundRoute": "Không tìm thấy màn hình yêu cầu",
+  "commonBackHome": "Về trang chủ",
+  "dailyCareParentTitle": "Sổ bé",
+  "dailyCareTeacherTitle": "Sổ chăm sóc lớp",
+  "dailyCareFilterAll": "Tất cả",
+  "dailyCareActivities": "Hoạt động",
+  "dailyCareMeals": "Ăn uống",
+  "dailyCareSleep": "Giấc ngủ",
+  "dailyCareHealth": "Sức khỏe",
+  "dailyCareClassReport": "Sổ chung của lớp",
+  "dailyCarePersonalReport": "Nhật ký riêng của bé",
+  "dailyCarePrivateNote": "Lưu ý riêng cho bé",
+  "dailyCareRecordedBy": "Người ghi: {name}",
+  "@dailyCareRecordedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareSentAt": "Gửi lúc {time}",
+  "@dailyCareSentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareNotRecorded": "Chưa ghi",
+  "dailyCareEmptyTitle": "Chưa có sổ chăm sóc",
+  "dailyCareEmptyMessage": "Khi cô giáo gửi sổ trong ngày, nội dung sẽ hiển thị tại đây.",
+  "dailyCareEmptyFiltered": "Không có sổ chăm sóc trong ngày đã chọn.",
+  "dailyCareClassSourceError": "Không tải được sổ chung của lớp",
+  "dailyCarePersonalSourceError": "Không tải được nhật ký riêng của bé",
+  "dailyCareNoClass": "Bé chưa được xếp lớp nên chưa có sổ chung của lớp.",
+  "dailyCareMediaNotice": "Ảnh hoạt động hiện chỉ xem được trên cổng web của trường.",
+  "dailyCareFormDate": "Ngày ghi sổ",
+  "dailyCareFieldHint": "Nhập nội dung (tối đa 1000 ký tự)",
+  "dailyCareStudentNotesTitle": "Lưu ý riêng từng trẻ",
+  "dailyCareStudentNotesHelp": "Lưu ý riêng chỉ gửi tới phụ huynh của đúng bé đó.",
+  "dailyCareAddNote": "Thêm lưu ý",
+  "dailyCareEditNote": "Sửa lưu ý",
+  "dailyCareNoteFor": "Lưu ý riêng cho {name}",
+  "@dailyCareNoteFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareRemoveNote": "Xóa lưu ý",
+  "dailyCarePersonalLog": "Nhật ký riêng",
+  "dailyCarePersonalTitle": "Nhật ký riêng · {name}",
+  "@dailyCarePersonalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCarePersonalSaved": "Đã lưu nhật ký riêng của bé",
+  "dailyCarePreview": "Xem lại trước khi gửi",
+  "dailyCarePreviewTitle": "Xem lại sổ chăm sóc",
+  "dailyCareSubmit": "Gửi sổ",
+  "dailyCareConfirmTitle": "Gửi sổ chăm sóc?",
+  "dailyCareConfirmMessage": "Sổ chung sẽ được gửi tới phụ huynh của lớp {className}. Lưu ý riêng chỉ gửi tới phụ huynh của bé đó.",
+  "@dailyCareConfirmMessage": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareSubmitSuccess": "Đã gửi sổ chăm sóc",
+  "dailyCareUnsaved": "Có thay đổi chưa gửi",
+  "dailyCareSentInfo": "Đã gửi lúc {time} · {name}",
+  "@dailyCareSentInfo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCareNotSentYet": "Chưa gửi sổ cho ngày này",
+  "dailyCareDiscardChanges": "Hoàn tác thay đổi",
+  "dailyCareErrorEmpty": "Vui lòng nhập nhận xét chung hoặc ít nhất một lưu ý riêng.",
+  "dailyCareErrorTooLong": "Mỗi mục tối đa 1000 ký tự.",
+  "dailyCareErrorFuture": "Không thể ghi sổ cho ngày tương lai.",
+  "dailyCareHistoryTitle": "Các ngày đã gửi gần đây",
+  "dailyCareStudentsError": "Không tải được danh sách học sinh của lớp",
+  "dailyCareNoStudents": "Lớp chưa có học sinh.",
+  "dailyCareNotesCount": "{count, plural, =0{Chưa có lưu ý riêng} other{{count} lưu ý riêng}}",
+  "@dailyCareNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyCareNoClassAssigned": "Bạn chưa được phân công lớp nào.",
+  "dailyCareChangeDateTitle": "Đổi ngày khi chưa gửi?",
+  "dailyCareChangeDateMessage": "Bản nháp của ngày hiện tại vẫn được giữ tạm trong phiên làm việc này nhưng CHƯA được gửi tới phụ huynh.",
+  "dailyCareLeaveTitle": "Rời trang khi chưa gửi sổ?",
+  "dailyCareLeaveMessage": "Nội dung bạn vừa nhập chưa được gửi tới phụ huynh.",
+  "dailyCareCommonSection": "Nhận xét chung của lớp",
+  "dailyCareChangeClassTitle": "Đổi lớp khi chưa gửi?",
+  "dailyCareChangeClassMessage": "Bản nháp của lớp hiện tại sẽ được giữ tạm trong phiên này nhưng CHƯA được gửi tới phụ huynh.",
+  "dailyCarePickDate": "Chọn ngày",
+  "dailyCareYesterday": "Hôm qua",
+  "dailyCareClearFilter": "Xem tất cả ngày",
+  "dailyCareOpenToEdit": "Mở ngày này để sửa",
+  "dailyCareHistoryEmpty": "Lớp chưa có sổ chăm sóc nào được gửi.",
+  "dailyCareNoChildSelected": "Chưa có thông tin bé để hiển thị sổ chăm sóc.",
+  "dailyCareDiscardTitle": "Hoàn tác bản nháp sổ chăm sóc?",
+  "dailyCareDiscardBody": "Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó.",
+  "feedbackTitle": "Góp ý nhà trường",
+  "feedbackNewTitle": "Gửi góp ý",
+  "feedbackNewAction": "Gửi góp ý mới",
+  "feedbackEmptyTitle": "Chưa có góp ý nào",
+  "feedbackEmptyMessage": "Góp ý của bạn được gửi riêng tới ban quản lý nhà trường.",
+  "feedbackCategory": "Nhóm góp ý",
+  "feedbackCategoryGeneral": "Chung",
+  "feedbackCategoryHealth": "Sức khỏe",
+  "feedbackCategoryTuition": "Học phí",
+  "feedbackCategoryService": "Dịch vụ",
+  "feedbackCategoryComplaint": "Khiếu nại",
+  "feedbackSubject": "Tiêu đề",
+  "feedbackSubjectError": "Tiêu đề cần từ 3 đến 160 ký tự",
+  "feedbackMessage": "Nội dung",
+  "feedbackMessageError": "Nội dung cần từ 10 đến 3000 ký tự",
+  "feedbackForChild": "Góp ý về bé {name}",
+  "@feedbackForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackSubmit": "Gửi góp ý",
+  "feedbackSubmitted": "Đã gửi góp ý tới nhà trường.",
+  "feedbackSchoolResponse": "Phản hồi từ nhà trường",
+  "feedbackResponder": "{name} · {time}",
+  "@feedbackResponder": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackSentAt": "Gửi lúc {time}",
+  "@feedbackSentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackStatusInProgress": "Đang xử lý",
+  "feedbackStatusClosed": "Đã đóng",
+  "healthTitle": "Sức khỏe của bé",
+  "healthProfileTitle": "Hồ sơ học sinh",
+  "healthHeightLabel": "Chiều cao",
+  "healthWeightLabel": "Cân nặng",
+  "healthCmValue": "{value} cm",
+  "@healthCmValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthKgValue": "{value} kg",
+  "@healthKgValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGrowthSection": "Biểu đồ tăng trưởng",
+  "healthGrowthEmpty": "Chưa có dữ liệu đo chiều cao, cân nặng.",
+  "healthGrowthSeriesHeight": "Chiều cao (cm)",
+  "healthGrowthSeriesWeight": "Cân nặng (kg)",
+  "healthGrowthChartSemantics": "Biểu đồ tăng trưởng {metric} với {count} lần đo. {summary}",
+  "@healthGrowthChartSemantics": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "healthGrowthSinglePointNote": "Cần từ 2 lần đo trở lên để vẽ đường xu hướng.",
+  "healthAllergiesSection": "Dị ứng",
+  "healthAllergiesEmpty": "Chưa ghi nhận dị ứng.",
+  "healthConditionsSection": "Bệnh nền & lưu ý y tế",
+  "healthConditionsEmpty": "Chưa ghi nhận bệnh nền.",
+  "healthBloodTypeLabel": "Nhóm máu",
+  "healthBloodTypeUnknown": "Chưa cập nhật",
+  "healthVaccinationsSection": "Lịch sử tiêm chủng",
+  "healthVaccinationsEmpty": "Chưa ghi nhận mũi tiêm nào.",
+  "healthEmergencySection": "Liên hệ khẩn cấp",
+  "healthEmergencyName": "Người liên hệ",
+  "healthEmergencyPhone": "Số điện thoại",
+  "healthEmergencyEmpty": "Chưa cập nhật liên hệ khẩn cấp.",
+  "healthRequestUpdateButton": "Gửi yêu cầu cập nhật hồ sơ",
+  "healthProfileRequestUpdateButton": "Yêu cầu cập nhật hồ sơ",
+  "healthInfoSection": "Thông tin cơ bản",
+  "healthStudentCode": "Mã học sinh",
+  "healthFullName": "Họ và tên",
+  "healthBirthDate": "Ngày sinh",
+  "healthGender": "Giới tính",
+  "healthGenderMale": "Nam",
+  "healthGenderFemale": "Nữ",
+  "healthClassName": "Lớp học",
+  "healthAddress": "Địa chỉ",
+  "healthPickersSection": "Người được phép đón",
+  "healthPickersEmpty": "Chưa có danh sách người được phép đón.",
+  "healthNoChildSelected": "Chưa chọn học sinh để xem thông tin.",
+  "healthRecordDisclaimer": "Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.",
+  "healthVaccinationDose": "Mũi {dose}",
+  "@healthVaccinationDose": {
+    "placeholders": {
+      "dose": {
+        "type": "int"
+      }
+    }
+  },
+  "healthGenderOther": "Khác",
+  "leaveRequestsTitle": "Đơn xin nghỉ",
+  "leaveRequestsTeacherTitle": "Đơn xin nghỉ của lớp",
+  "leaveRequestsNewTitle": "Gửi đơn xin nghỉ",
+  "leaveRequestsNewAction": "Tạo đơn mới",
+  "leaveRequestsEmptyTitle": "Chưa có đơn xin nghỉ",
+  "leaveRequestsEmptyParentMessage": "Khi bé cần nghỉ học, bạn có thể gửi đơn trực tiếp tới nhà trường.",
+  "leaveRequestsEmptyTeacherMessage": "Chưa có đơn xin nghỉ phù hợp trong lớp này.",
+  "leaveRequestsForChild": "Xin nghỉ cho bé {name}",
+  "@leaveRequestsForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRequestsStartDate": "Từ ngày",
+  "leaveRequestsEndDate": "Đến ngày",
+  "leaveRequestsDateRange": "{start} – {end}",
+  "@leaveRequestsDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRequestsReason": "Lý do xin nghỉ",
+  "leaveRequestsReasonHint": "Ví dụ: Bé bị sốt nhẹ, gia đình xin phép cho bé nghỉ ở nhà theo dõi.",
+  "leaveRequestsReasonError": "Lý do cần từ 5 đến 500 ký tự",
+  "leaveRequestsDateOrderError": "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu",
+  "leaveRequestsNoSchoolDayError": "Khoảng ngày cần có ít nhất một ngày học (Thứ Hai – Thứ Sáu)",
+  "leaveRequestsSubmit": "Gửi đơn xin nghỉ",
+  "leaveRequestsSubmitted": "Đã gửi đơn xin nghỉ tới nhà trường.",
+  "leaveRequestsRequester": "Người gửi: {name}",
+  "@leaveRequestsRequester": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRequestsReviewSection": "Phản hồi duyệt đơn",
+  "leaveRequestsReviewer": "Người duyệt: {name}",
+  "@leaveRequestsReviewer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveRequestsFilterAll": "Tất cả",
+  "leaveRequestsTeacherReadOnlyHint": "Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện.",
+  "leaveRequestsMaxDaysError": "Đơn xin nghỉ tối đa 60 ngày học.",
+  "notificationsTitle": "Thông báo",
+  "notificationsFilterAll": "Tất cả",
+  "notificationsFilterUnread": "Chưa đọc",
+  "notificationsMarkAllRead": "Đọc tất cả",
+  "notificationsAllMarkedRead": "Đã đánh dấu tất cả thông báo là đã đọc.",
+  "notificationsEmptyTitle": "Chưa có thông báo nào",
+  "notificationsEmptyUnreadTitle": "Không có thông báo chưa đọc",
+  "notificationsEmptyMessage": "Thông báo mới từ nhà trường và lớp học sẽ hiển thị tại đây.",
+  "notificationsDetailTitle": "Chi tiết thông báo",
+  "nutritionTitle": "Thực đơn tuần",
+  "nutritionWeekLabel": "Tuần {week}",
+  "@nutritionWeekLabel": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionDateRange": "{start} – {end}",
+  "@nutritionDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "nutritionEmptyTitle": "Chưa có thực đơn",
+  "nutritionEmptyMessage": "Nhà trường chưa công bố thực đơn cho lớp này.",
+  "nutritionEmptyDays": "Thực đơn tuần này chưa có chi tiết món ăn theo ngày.",
+  "nutritionCalories": "{calories} kcal",
+  "@nutritionCalories": {
+    "placeholders": {
+      "calories": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionMealBreakfast": "Bữa sáng",
+  "nutritionMealMorningSnack": "Bữa phụ sáng",
+  "nutritionMealLunch": "Bữa trưa",
+  "nutritionMealAfternoonSnack": "Bữa xế chiều",
+  "nutritionLunchMain": "Món mặn",
+  "nutritionLunchStirFry": "Món xào",
+  "nutritionLunchSoup": "Canh",
+  "nutritionLunchDessert": "Tráng miệng",
+  "nutritionDayMonday": "Thứ Hai",
+  "nutritionDayTuesday": "Thứ Ba",
+  "nutritionDayWednesday": "Thứ Tư",
+  "nutritionDayThursday": "Thứ Năm",
+  "nutritionDayFriday": "Thứ Sáu",
+  "nutritionDaySaturday": "Thứ Bảy",
+  "nutritionDietStandard": "Tiêu chuẩn",
+  "nutritionDietAllergyAdjusted": "Điều chỉnh dị ứng",
+  "nutritionDietMedical": "Chế độ y tế",
+  "nutritionDietCustom": "Tùy chỉnh",
+  "nutritionDietaryAlertsTitle": "Cảnh báo dị ứng của lớp",
+  "nutritionDietaryAlertsCount": "{count} trẻ cần lưu ý",
+  "@nutritionDietaryAlertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionDietaryAlertsNone": "Không có học sinh nào khai báo dị ứng hoặc chế độ y tế đặc biệt.",
+  "nutritionBlockedAllergens": "Dị nguyên cần tránh",
+  "nutritionMedicalReviewBadge": "Cần lưu ý y tế",
+  "nutritionSeverityMild": "Nhẹ",
+  "nutritionSeverityModerate": "Trung bình",
+  "nutritionSeveritySevere": "Nặng",
+  "nutritionStatusPublished": "Đã công bố",
+  "nutritionStatusDraft": "Bản nháp",
+  "nutritionStatusPendingApproval": "Chờ duyệt",
+  "nutritionStatusArchived": "Đã lưu trữ",
+  "nutritionServingTitle": "Nhận suất ăn của lớp",
+  "nutritionServingPlanned": "Dự kiến: {count} suất",
+  "@nutritionServingPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingCooked": "Bếp đã nấu: {count} suất",
+  "@nutritionServingCooked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingDelivered": "Bếp đã giao: {count} suất",
+  "@nutritionServingDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingReceived": "Lớp đã nhận: {count} suất",
+  "@nutritionServingReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingWaitingKitchen": "Bếp chưa giao suất ăn cho lớp hôm nay.",
+  "nutritionServingReadyConfirm": "Bếp đã giao suất — chờ giáo viên xác nhận.",
+  "nutritionServingConfirmedBadge": "Đã xác nhận nhận suất",
+  "nutritionServingConfirmAction": "Xác nhận nhận suất",
+  "nutritionServingCountLabel": "Số suất thực nhận",
+  "nutritionServingCountInvalid": "Nhập số nguyên từ 0 đến {max} suất bếp đã giao",
+  "@nutritionServingCountInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "nutritionServingNoteLabel": "Ghi chú (bắt buộc nếu lệch số suất)",
+  "nutritionServingNoteRequired": "Vui lòng nhập lý do khi số suất nhận khác số bếp giao",
+  "nutritionServingConfirmSuccess": "Đã xác nhận nhận suất ăn cho lớp.",
+  "nutritionServingTodayOnly": "Chỉ xác nhận nhận suất cho ngày hôm nay.",
+  "parentHomeNotificationsTooltip": "Thông báo",
+  "parentHomeUnreadCount": "{count} thông báo chưa đọc",
+  "@parentHomeUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHomeAttendanceTitle": "Điểm danh hôm nay",
+  "parentHomeCheckIn": "Giờ đến: {time}",
+  "@parentHomeCheckIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHomeCheckOut": "Giờ về: {time}",
+  "@parentHomeCheckOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHomeAttendanceEmpty": "Chưa có dữ liệu điểm danh hôm nay.",
+  "parentHomeCareTitle": "Sổ chăm sóc hôm nay",
+  "parentHomeCareEmpty": "Giáo viên chưa cập nhật sổ chăm sóc hôm nay.",
+  "parentHomeCareActivities": "Hoạt động",
+  "parentHomeCareMeals": "Bữa ăn",
+  "parentHomeCareSleep": "Giấc ngủ",
+  "parentHomeCareHealth": "Sức khỏe",
+  "parentHomeCarePrivateNote": "Lưu ý riêng cho bé",
+  "parentHomeMenuTitle": "Thực đơn hôm nay",
+  "parentHomeMenuEmpty": "Chưa có thực đơn cho hôm nay.",
+  "parentHomeMenuBreakfast": "Sáng",
+  "parentHomeMenuLunch": "Trưa",
+  "parentHomeMenuSnack": "Xế",
+  "parentHomeMenuCalories": "{kcal} kcal",
+  "@parentHomeMenuCalories": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHomeTuitionTitle": "Học phí cần đóng",
+  "parentHomeTuitionAllPaid": "Đã hoàn tất học phí",
+  "parentHomeTuitionEmpty": "Chưa có hóa đơn học phí.",
+  "parentHomeTuitionUnpaidCount": "{count} hóa đơn chưa hoàn tất",
+  "@parentHomeTuitionUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentHomeTuitionNearestDue": "Hạn gần nhất: {date}",
+  "@parentHomeTuitionNearestDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentHomeAnnouncementsTitle": "Thông báo lớp mới",
+  "parentHomeAnnouncementsEmpty": "Chưa có thông báo lớp mới.",
+  "parentHomeQuickAccessTitle": "Truy cập nhanh",
+  "parentHomeQuickLeave": "Xin nghỉ",
+  "parentHomeQuickAttendance": "Điểm danh",
+  "parentHomeQuickCare": "Sổ chăm sóc",
+  "parentHomeQuickPickups": "Đón trẻ",
+  "parentHomeQuickMenu": "Thực đơn",
+  "parentHomeQuickTuition": "Học phí",
+  "parentHomeQuickHealth": "Sức khỏe",
+  "parentHomeQuickFeedback": "Góp ý",
+  "parentHomeChatTooltip": "Tin nhắn",
+  "parentHomeTodayTitle": "Hôm nay của bé",
+  "parentHomeSeeDetail": "Xem chi tiết",
+  "parentHomeArrivedLabel": "Đến trường",
+  "parentHomeMealsShort": "Ăn uống",
+  "parentHomeSleepShort": "Giấc ngủ",
+  "parentHomeActivityShort": "Hoạt động",
+  "parentHomeNotYetShort": "Chưa ghi",
+  "parentHomeExploreBannerLine1": "Cùng bé khám phá",
+  "parentHomeExploreBannerLine2": "mỗi ngày tại Hoa Nắng",
+  "personalProfileTitle": "Hồ sơ cá nhân",
+  "personalProfileEditAction": "Chỉnh sửa hồ sơ",
+  "personalProfileEditTitle": "Cập nhật hồ sơ cá nhân",
+  "personalProfileSaveSuccess": "Đã lưu cập nhật hồ sơ cá nhân.",
+  "personalProfileSectionBasic": "Thông tin cá nhân",
+  "personalProfileSectionFamily": "Gia đình & liên hệ khẩn cấp",
+  "personalProfileSectionWork": "Công tác & hợp đồng",
+  "personalProfileSectionLegal": "Giấy tờ pháp lý & bảo hiểm",
+  "personalProfileSectionBank": "Tài khoản ngân hàng & lương",
+  "personalProfileSectionClasses": "Lớp phụ trách",
+  "personalProfileSectionChildren": "Con đang theo học",
+  "personalProfileFullName": "Họ và tên",
+  "personalProfileGender": "Giới tính",
+  "personalProfileGenderMale": "Nam",
+  "personalProfileGenderFemale": "Nữ",
+  "personalProfileGenderOther": "Khác",
+  "personalProfileBirthDate": "Ngày sinh",
+  "personalProfileAddress": "Địa chỉ hiện tại",
+  "personalProfileHometown": "Quê quán",
+  "personalProfileEthnicity": "Dân tộc",
+  "personalProfileIdCard": "Số CCCD / CMND",
+  "personalProfileIdCardDate": "Ngày cấp CCCD",
+  "personalProfileIdCardPlace": "Nơi cấp CCCD",
+  "personalProfileTaxCode": "Mã số thuế",
+  "personalProfileSocialInsurance": "Số sổ BHXH",
+  "personalProfileLegalReadOnlyNote": "Thông tin pháp lý và bằng cấp do bộ phận Nhân sự quản lý, không tự chỉnh sửa tại đây.",
+  "personalProfileMaritalStatus": "Tình trạng hôn nhân",
+  "personalProfileSpouseName": "Họ tên vợ / chồng",
+  "personalProfileSpousePhone": "SĐT vợ / chồng",
+  "personalProfileChildrenCount": "Số con",
+  "personalProfileEmergencyName": "Người liên hệ khẩn cấp",
+  "personalProfileEmergencyRelation": "Mối quan hệ",
+  "personalProfileEmergencyPhone": "SĐT liên hệ khẩn cấp",
+  "personalProfileFamilyNote": "Ghi chú gia đình",
+  "personalProfileEmployeeCode": "Mã nhân sự",
+  "personalProfilePosition": "Chức danh",
+  "personalProfileDepartment": "Phòng ban / Tổ",
+  "personalProfileCampus": "Cơ sở",
+  "personalProfileContract": "Hợp đồng",
+  "personalProfileQualification": "Trình độ chuyên môn",
+  "personalProfileBankName": "Ngân hàng",
+  "personalProfileBankAccount": "Số tài khoản",
+  "personalProfileBankHolder": "Chủ tài khoản",
+  "personalProfileBaseSalary": "Lương cơ bản",
+  "personalProfileErrorFullName": "Họ và tên phải từ 2 đến 120 ký tự.",
+  "personalProfileErrorPhone": "Số điện thoại chưa đúng định dạng (8–20 ký tự).",
+  "personalProfileErrorEmail": "Địa chỉ email chưa đúng định dạng.",
+  "personalProfileErrorBirthDate": "Ngày sinh không hợp lệ hoặc nằm trong tương lai.",
+  "pickupsParentTitle": "Đón trẻ",
+  "pickupsTeacherTitle": "Bàn giao trả trẻ",
+  "pickupsCreateTitle": "Đăng ký người đón",
+  "pickupsAuthorizedTitle": "Người được phép đón",
+  "pickupsAuthorizedEmpty": "Chưa có người được ủy quyền đón bé trong hồ sơ.",
+  "pickupsAuthorizedGuide": "Để thêm hoặc chỉnh sửa người được phép đón bé, vui lòng gửi yêu cầu cập nhật hồ sơ tới nhà trường.",
+  "pickupsRequestChangePickers": "Yêu cầu đổi danh sách đón",
+  "pickupsPickersLoadError": "Không tải được danh sách người được phép đón",
+  "pickupsRecordsLoadError": "Không tải được lịch đón trẻ",
+  "pickupsSectionUpcoming": "Hôm nay / Sắp tới",
+  "pickupsSectionHistory": "Lịch sử",
+  "pickupsUpcomingEmpty": "Không có lịch đón đang chờ trong ngày đã chọn.",
+  "pickupsHistoryEmpty": "Chưa có lịch sử bàn giao hoặc lịch đã hủy trong ngày đã chọn.",
+  "pickupsRegisterAction": "Đăng ký người đón",
+  "pickupsTomorrow": "Ngày mai",
+  "pickupsPickDate": "Chọn ngày",
+  "pickupsDateLabel": "Ngày đón",
+  "pickupsExpectedTimeLabel": "Giờ dự kiến (không bắt buộc)",
+  "pickupsExpectedTimeHint": "Chọn giờ dự kiến",
+  "pickupsClearTime": "Xóa giờ",
+  "pickupsPickerLabel": "Người đón",
+  "pickupsSelectPickerPrompt": "Chọn người được ủy quyền đón bé",
+  "pickupsNoteLabel": "Ghi chú cho giáo viên",
+  "pickupsNoteHint": "Ví dụ: Đón tại cổng chính (tối đa 500 ký tự)",
+  "pickupsSubmitCreate": "Gửi đăng ký đón",
+  "pickupsCreateSuccess": "Đã đăng ký người đón trẻ thành công.",
+  "pickupsCancelAction": "Hủy lịch đón",
+  "pickupsCancelTitle": "Hủy lịch đón trẻ?",
+  "pickupsCancelMessage": "Nhà trường sẽ nhận được thông báo hủy lịch đón này.",
+  "pickupsCancelReasonLabel": "Lý do hủy lịch",
+  "pickupsCancelSuccess": "Đã hủy lịch đón trẻ.",
+  "pickupsConfirmedBy": "Người bàn giao",
+  "pickupsConfirmedAt": "Thời gian bàn giao",
+  "pickupsCancellationReason": "Lý do hủy",
+  "pickupsSummaryTotal": "Sĩ số lớp",
+  "pickupsSummaryPresent": "Có mặt",
+  "pickupsSummaryDeparted": "Đã về",
+  "pickupsSummaryWaiting": "Đang chờ",
+  "pickupsFilterWaiting": "Đang chờ",
+  "pickupsFilterDeparted": "Đã về",
+  "pickupsFilterAbsent": "Vắng",
+  "pickupsSearchHint": "Tìm tên hoặc mã học sinh",
+  "pickupsScheduledBadge": "Đã đặt lịch: {name}",
+  "@pickupsScheduledBadge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsDepartedBy": "Người đón: {name}",
+  "@pickupsDepartedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsHandoverAction": "Bàn giao",
+  "pickupsHandoverSheetTitle": "Xác nhận bàn giao trẻ",
+  "pickupsScheduledOptionLabel": "Lịch phụ huynh đã đăng ký",
+  "pickupsOtherPickersLabel": "Người đón trong hồ sơ bé",
+  "pickupsNoPickerOptions": "Hồ sơ bé chưa có thông tin người đón.",
+  "pickupsVerifyIdentityLabel": "Đã đối chiếu danh tính người đón",
+  "pickupsVerifyIdentityHelp": "Bắt buộc xác nhận đã kiểm tra trực tiếp người đón trước khi bàn giao bé.",
+  "pickupsPhotoComparedLabel": "Đã đối chiếu ảnh người đón",
+  "pickupsVehicleComparedLabel": "Đã đối chiếu phương tiện / biển số",
+  "pickupsVehicleInfo": "Phương tiện: {info}",
+  "@pickupsVehicleInfo": {
+    "placeholders": {
+      "info": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsRequiredByProfile": "Bắt buộc theo hồ sơ người đón",
+  "pickupsConfirmHandoverButton": "Xác nhận bàn giao",
+  "pickupsHandoverSuccess": "Đã xác nhận bàn giao trẻ.",
+  "pickupsAbsentWarningBanner": "Học sinh đang được điểm danh vắng hôm nay. Hãy kiểm tra kỹ trước khi bàn giao.",
+  "pickupsAbsentConfirmTitle": "Học sinh đang điểm danh vắng",
+  "pickupsAbsentConfirmMessage": "{name} đang được điểm danh vắng mặt hôm nay. Bạn có chắc chắn bé có đến lớp và muốn xác nhận bàn giao ngoại lệ không?",
+  "@pickupsAbsentConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsAbsentConfirmAction": "Xác nhận bàn giao ngoại lệ",
+  "pickupsUndoAction": "Hoàn tác",
+  "pickupsUndoTitle": "Hoàn tác bàn giao trẻ?",
+  "pickupsUndoMessage": "Bắt buộc nhập lý do hoàn tác (ví dụ: bấm nhầm học sinh hoặc nhầm người đón). Phụ huynh sẽ nhận thông báo đính chính.",
+  "pickupsUndoReasonLabel": "Lý do hoàn tác (bắt buộc)",
+  "pickupsUndoSuccess": "Đã hoàn tác bàn giao trẻ.",
+  "pickupsUnknownOutcomeMessage": "Chưa rõ kết quả bàn giao do lỗi kết nối. Vui lòng tải lại danh sách để kiểm tra trước khi thao tác lại.",
+  "pickupsReloadCheck": "Tải lại kiểm tra",
+  "pickupsRosterEmpty": "Không có học sinh nào trong mục này.",
+  "pickupsNoChildSelected": "Chưa có thông tin bé để xem lịch đón.",
+  "pickupsNoClassAssigned": "Bạn chưa được phân công lớp nào.",
+  "pickupsErrorPickerRequired": "Vui lòng chọn người được phép đón trẻ.",
+  "pickupsErrorPastDate": "Chỉ có thể đăng ký lịch đón từ hôm nay trở đi.",
+  "pickupsErrorInvalidTime": "Giờ dự kiến phải có định dạng HH:mm.",
+  "pickupsErrorNoteTooLong": "Ghi chú tối đa 500 ký tự.",
+  "pickupsErrorIdentityRequired": "Vui lòng tích xác nhận đã đối chiếu danh tính người đón.",
+  "pickupsErrorUndoReasonRequired": "Vui lòng nhập lý do hoàn tác bàn giao.",
+  "pickupsPickerPhotoLabel": "Ảnh người đón đã đăng ký",
+  "pickupsPickerNoPhoto": "Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.",
+  "pickupsPickerPhotoFailed": "Không tải được ảnh — vui lòng đối chiếu giấy tờ tùy thân.",
+  "pickupsConflictReloaded": "Trạng thái bàn giao đã thay đổi trên thiết bị khác. Danh sách vừa được tải lại.",
+  "pickupsUpcomingSection": "Lịch đón sắp tới (hôm nay & ngày mai)",
+  "pickupsOtpTitle": "Đón hộ qua mã OTP",
+  "pickupsOtpSubtitle": "Gửi mã OTP 6 số tới phụ huynh để xác minh người đón chưa có trong danh sách.",
+  "pickupsOtpPickerName": "Họ tên người đón hộ",
+  "pickupsOtpPickerPhone": "Số điện thoại người đón hộ",
+  "pickupsOtpRelationship": "Quan hệ với bé",
+  "pickupsOtpIdLast4": "4 số cuối CCCD (không bắt buộc)",
+  "pickupsOtpSendAction": "Gửi mã OTP tới phụ huynh",
+  "pickupsOtpSentHint": "Đã gửi mã OTP tới phụ huynh (SĐT đuôi {last4}, hiệu lực tới {expiry}). Nhập 6 số phụ huynh cung cấp.",
+  "@pickupsOtpSentHint": {
+    "placeholders": {
+      "last4": {
+        "type": "String"
+      },
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsOtpCodeLabel": "Mã OTP 6 chữ số",
+  "pickupsOtpVerifyAction": "Xác minh OTP",
+  "pickupsOtpVerifiedSuccess": "Đã xác minh OTP đón hộ. Chọn học sinh để hoàn tất bàn giao.",
+  "pickupsOtpErrorName": "Vui lòng nhập họ tên người đón hộ hợp lệ.",
+  "pickupsOtpErrorPhone": "Số điện thoại người đón hộ chưa hợp lệ (8–20 ký tự).",
+  "pickupsOtpErrorIdLast4": "4 số cuối CCCD phải gồm đúng 4 chữ số.",
+  "pickupsOtpErrorCode": "Mã OTP phải gồm đúng 6 chữ số.",
+  "profileReqTitle": "Yêu cầu cập nhật hồ sơ",
+  "profileReqCreateTitle": "Gửi yêu cầu cập nhật",
+  "profileReqNewButton": "Tạo yêu cầu",
+  "profileReqEmptyTitle": "Chưa có yêu cầu nào",
+  "profileReqEmptyMessage": "Khi cần cập nhật địa chỉ, dị ứng, liên hệ khẩn cấp hoặc người đón, bạn có thể gửi yêu cầu để nhà trường duyệt.",
+  "profileReqChangesHeader": "Thông tin đề nghị thay đổi",
+  "profileReqReviewNote": "Phản hồi nhà trường",
+  "profileReqPrefillWarning": "Không tải được hồ sơ hiện tại. Bạn vẫn có thể nhập thông tin cần cập nhật.",
+  "profileReqFormIntro": "Chỉ các mục bạn chỉnh sửa mới được gửi tới nhà trường phê duyệt.",
+  "profileReqAddress": "Địa chỉ",
+  "profileReqBloodType": "Nhóm máu",
+  "profileReqBloodTypeUnset": "Chưa xác định",
+  "profileReqAllergies": "Danh sách dị ứng",
+  "profileReqAllergiesHint": "Nhập các dị nguyên, ngăn cách bằng dấu phẩy (vd: Tôm, Sữa bò)",
+  "profileReqDisease": "Bệnh nền / lưu ý y tế",
+  "profileReqDiseaseHint": "Mô tả ngắn nếu có bệnh nền cần nhà trường lưu ý",
+  "profileReqEmergencySection": "Liên hệ khẩn cấp",
+  "profileReqEmergencyName": "Họ tên người liên hệ",
+  "profileReqEmergencyPhone": "Số điện thoại khẩn cấp",
+  "profileReqPickersSection": "Người được phép đón",
+  "profileReqAddPicker": "Thêm người đón",
+  "profileReqRemovePicker": "Xóa người đón",
+  "profileReqPickerName": "Họ tên người đón",
+  "profileReqPickerPhone": "Số điện thoại",
+  "profileReqPickerRelation": "Quan hệ (Bố, Mẹ, Ông, Bà…)",
+  "profileReqSubmit": "Gửi yêu cầu duyệt",
+  "profileReqSubmitSuccess": "Đã gửi yêu cầu cập nhật hồ sơ. Nhà trường sẽ phê duyệt trước khi áp dụng.",
+  "profileReqNoChangesError": "Bạn chưa thay đổi thông tin nào so với hồ sơ hiện tại.",
+  "profileReqInvalidPickerError": "Mỗi người được phép đón cần có họ tên hợp lệ (tối đa 10 người).",
+  "profileReqFieldFullName": "Họ và tên",
+  "profileReqFieldBirthDate": "Ngày sinh",
+  "profileReqFieldGender": "Giới tính",
+  "profileReqFieldAddress": "Địa chỉ",
+  "profileReqFieldNationality": "Quốc tịch",
+  "profileReqFieldEthnicity": "Dân tộc",
+  "profileReqFieldBirthPlace": "Nơi sinh",
+  "profileReqFieldHealthInsuranceCode": "Mã BHYT",
+  "profileReqFieldBloodType": "Nhóm máu",
+  "profileReqFieldAllergies": "Dị ứng",
+  "profileReqFieldDisease": "Bệnh nền",
+  "profileReqFieldEmergencyContact": "Liên hệ khẩn cấp",
+  "profileReqFieldAuthorizedPickers": "Người được phép đón",
+  "profileReqPickerVehicleType": "Loại phương tiện",
+  "profileReqPickerVehiclePlate": "Biển số xe",
+  "settingsRoleParent": "Phụ huynh",
+  "settingsRoleTeacher": "Giáo viên",
+  "settingsUsernameLabel": "Tên đăng nhập",
+  "settingsPhoneLabel": "Số điện thoại",
+  "settingsEmailLabel": "Email",
+  "settingsSchoolLabel": "Trường",
+  "settingsSectionParent": "Tiện ích phụ huynh",
+  "settingsSectionTeacher": "Công việc giáo viên",
+  "settingsSectionPreferences": "Cài đặt ứng dụng",
+  "settingsSectionSecuritySupport": "Bảo mật & hỗ trợ",
+  "settingsPersonalProfile": "Hồ sơ cá nhân",
+  "settingsChildProfile": "Hồ sơ bé",
+  "settingsChildHealth": "Sức khỏe",
+  "settingsProfileRequests": "Yêu cầu cập nhật hồ sơ",
+  "settingsFeedback": "Góp ý nhà trường",
+  "settingsTuition": "Học phí",
+  "settingsNotifications": "Thông báo",
+  "settingsClassAnnouncements": "Thông báo lớp",
+  "settingsTimekeeping": "Chấm công",
+  "settingsSchedule": "Lịch làm việc",
+  "settingsTimesheets": "Bảng công cần xác nhận",
+  "settingsPayroll": "Phiếu lương",
+  "settingsStaffLeave": "Đơn nghỉ cá nhân",
+  "settingsInternalNotices": "Thông báo nội bộ",
+  "settingsTheme": "Giao diện",
+  "settingsThemeSystem": "Theo hệ thống",
+  "settingsThemeLight": "Sáng",
+  "settingsThemeDark": "Tối",
+  "settingsLanguage": "Ngôn ngữ",
+  "settingsLanguageVi": "Tiếng Việt",
+  "settingsLanguageEn": "English",
+  "settingsHaptics": "Rung phản hồi",
+  "settingsHapticsSubtitle": "Rung nhẹ khi xác nhận thao tác",
+  "settingsPrivacy": "Quyền riêng tư",
+  "settingsSupport": "Hỗ trợ & liên hệ nhà trường",
+  "settingsSupportMessage": "Vui lòng liên hệ trực tiếp văn phòng hoặc ban quản lý nhà trường khi cần hỗ trợ tài khoản, hồ sơ học sinh hoặc học phí.",
+  "settingsSupportSchool": "Đơn vị: {name} ({code})",
+  "@settingsSupportSchool": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppVersion": "Phiên bản {version}",
+  "@settingsAppVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrivacyIntro": "Ứng dụng chỉ hiển thị dữ liệu thuộc phạm vi tài khoản và trường của bạn do hệ thống nhà trường quản lý.",
+  "settingsPrivacyStorageTitle": "Dữ liệu lưu trên thiết bị",
+  "settingsPrivacyStorageBody": "Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, ngôn ngữ, rung phản hồi).",
+  "settingsPrivacyNoCacheTitle": "Dữ liệu nhạy cảm không lưu xuống đĩa",
+  "settingsPrivacyNoCacheBody": "Hồ sơ học sinh, thông tin sức khỏe, tin nhắn trao đổi và dữ liệu học phí không được lưu trữ lâu dài trên máy và sẽ được xóa khỏi bộ nhớ khi bạn đăng xuất.",
+  "settingsPrivacyAccessTitle": "Kiểm soát quyền truy cập",
+  "settingsPrivacyAccessBody": "Mọi yêu cầu dữ liệu đều được máy chủ nhà trường xác thực theo vai trò và phạm vi học sinh/lớp được phân công. Ứng dụng không thu thập dữ liệu quảng cáo và không thực hiện thanh toán trực tuyến.",
+  "settingsPrivacyContactTitle": "Yêu cầu chỉnh sửa hoặc hỗ trợ",
+  "settingsPrivacyContactBody": "Khi cần cập nhật quyền truy cập, cấp lại mật khẩu hoặc xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường.",
+  "payrollTitle": "Phiếu lương của tôi",
+  "payrollPeriodLabel": "Tháng {month}/{year}",
+  "@payrollPeriodLabel": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "payrollEmptyTitle": "Chưa có phiếu lương",
+  "payrollEmptyMessage": "Chưa có phiếu lương đã xác nhận cho kỳ này.",
+  "payrollNetSalary": "Thực lĩnh",
+  "payrollBaseSalary": "Lương cơ bản",
+  "payrollWorkDays": "Ngày công",
+  "payrollWorkDaysValue": "{actual} / {standard} ngày",
+  "@payrollWorkDaysValue": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "standard": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollOvertimePay": "Tiền làm thêm giờ",
+  "payrollAllowancesSection": "Phụ cấp",
+  "payrollAllowancePosition": "Phụ cấp chức vụ",
+  "payrollAllowanceLunch": "Phụ cấp ăn trưa",
+  "payrollAllowanceOther": "Phụ cấp khác",
+  "payrollAllowanceTotal": "Tổng phụ cấp",
+  "payrollDeductionsSection": "Khấu trừ",
+  "payrollDeductionInsurance": "Bảo hiểm",
+  "payrollDeductionAdvance": "Tạm ứng",
+  "payrollDeductionOther": "Khấu trừ khác",
+  "payrollDeductionTotal": "Tổng khấu trừ",
+  "payrollDetailsSection": "Thông tin chi trả",
+  "payrollPaymentMethod": "Hình thức chi trả",
+  "payrollMethodCash": "Tiền mặt",
+  "payrollMethodBank": "Chuyển khoản",
+  "payrollPaymentRef": "Mã chứng từ",
+  "payrollPaidAt": "Ngày chi trả",
+  "payrollStatusPaid": "Đã chi trả",
+  "payrollStatusConfirmed": "Đã xác nhận",
+  "payrollStatusReviewed": "Đã đối soát",
+  "payrollStatusDraft": "Bản nháp",
+  "payrollPrivacyNote": "Thông tin lương chỉ hiển thị trong phiên làm việc và không lưu xuống bộ nhớ thiết bị.",
+  "staffLeaveTitle": "Đơn nghỉ phép của tôi",
+  "staffLeaveCreateTitle": "Tạo đơn nghỉ phép",
+  "staffLeaveNewButton": "Xin nghỉ phép",
+  "staffLeaveEmptyTitle": "Chưa có đơn nghỉ phép",
+  "staffLeaveEmptyMessage": "Bạn chưa gửi đơn xin nghỉ phép nào.",
+  "staffLeaveTypeLabel": "Loại nghỉ phép",
+  "staffLeaveTypeAnnual": "Phép năm",
+  "staffLeaveTypeSick": "Nghỉ ốm",
+  "staffLeaveTypeMaternity": "Thai sản",
+  "staffLeaveTypePersonal": "Việc riêng",
+  "staffLeaveTypeUnpaid": "Nghỉ không lương",
+  "staffLeaveTypeCompensatory": "Nghỉ bù",
+  "staffLeaveStartDate": "Từ ngày",
+  "staffLeaveEndDate": "Đến ngày",
+  "staffLeaveDaysCount": "{days} ngày công",
+  "@staffLeaveDaysCount": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "staffLeaveReason": "Lý do nghỉ phép",
+  "staffLeaveReasonHint": "Nhập lý do cụ thể (5–500 ký tự)",
+  "staffLeaveReasonLengthError": "Lý do phải từ 5 đến 500 ký tự.",
+  "staffLeaveDateOrderError": "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.",
+  "staffLeaveNoEmployeeError": "Không tìm thấy hồ sơ nhân sự liên kết. Vui lòng thử lại hoặc liên hệ HR.",
+  "staffLeaveSubmit": "Gửi đơn nghỉ phép",
+  "staffLeaveSubmitSuccess": "Đã gửi đơn xin nghỉ phép chờ phê duyệt.",
+  "staffLeaveRejectionReason": "Lý do từ chối",
+  "staffLeaveApprovedBy": "Người duyệt",
+  "timekeepingTitle": "Chấm công của tôi",
+  "timekeepingRecordsTab": "Lịch sử công",
+  "timekeepingCorrectionsTab": "Điều chỉnh",
+  "timekeepingEmptyRecords": "Chưa có dữ liệu chấm công gần đây.",
+  "timekeepingEmptyCorrections": "Chưa có phiếu điều chỉnh chấm công nào.",
+  "timekeepingCheckIn": "Giờ vào",
+  "timekeepingCheckOut": "Giờ ra",
+  "timekeepingWorkdayValue": "{days} công",
+  "@timekeepingWorkdayValue": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingFinalized": "Đã chốt",
+  "timekeepingIncomplete": "Thiếu lượt",
+  "timekeepingLateMinutes": "Muộn {minutes} phút",
+  "@timekeepingLateMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingEarlyMinutes": "Về sớm {minutes} phút",
+  "@timekeepingEarlyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingOvertimeMinutes": "Tăng ca {minutes} phút",
+  "@timekeepingOvertimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingAddCorrection": "Gửi điều chỉnh công",
+  "timekeepingCorrectionTitle": "Đề nghị chấm công bù",
+  "timekeepingCorrectionDate": "Ngày công",
+  "timekeepingCorrectionType": "Loại điều chỉnh",
+  "timekeepingMissingCheckIn": "Quên chấm vào",
+  "timekeepingMissingCheckOut": "Quên chấm ra",
+  "timekeepingRequestedTime": "Giờ đề nghị",
+  "timekeepingCorrectionReason": "Lý do điều chỉnh",
+  "timekeepingCorrectionReasonHint": "Nêu rõ lý do quên chấm công hoặc sự cố thiết bị",
+  "timekeepingCorrectionSubmitted": "Đã gửi phiếu điều chỉnh công chờ phê duyệt.",
+  "timekeepingStatusDraft": "Bản nháp",
+  "timekeepingStatusExpired": "Hết hạn",
+  "timekeepingStatusRevoked": "Đã thu hồi",
+  "timekeepingScheduleTitle": "Lịch phân công",
+  "timekeepingScheduleEmpty": "Không có phân công nào trong ngày này.",
+  "timekeepingClassroomsSection": "Lớp phụ trách",
+  "timekeepingShiftsSection": "Ca làm việc",
+  "timekeepingReplacementsSection": "Phân công dạy thay / thay ca",
+  "timekeepingDutiesSection": "Nhiệm vụ trực",
+  "timekeepingCoveringBadge": "Dạy thay",
+  "timekeepingDayOffBadge": "Ngày nghỉ lớp",
+  "timekeepingQuotaSufficient": "Đủ nhân sự",
+  "timekeepingQuotaShortage": "Thiếu nhân sự",
+  "timekeepingQuotaSurplus": "Dư nhân sự",
+  "timekeepingReplacingLabel": "Thay cho {name}",
+  "@timekeepingReplacingLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetsTitle": "Bảng công tháng",
+  "timekeepingTimesheetsEmpty": "Chưa có bảng công nào được gửi xác nhận.",
+  "timekeepingTimesheetPeriod": "Kỳ công {period}",
+  "@timekeepingTimesheetPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetTotalDays": "Tổng cộng: {days} công",
+  "@timekeepingTimesheetTotalDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetRevision": "Lần gửi #{revision}",
+  "@timekeepingTimesheetRevision": {
+    "placeholders": {
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingTimesheetDisputed": "Có phản hồi",
+  "timekeepingTimesheetConfirmed": "Đã xác nhận",
+  "timekeepingTimesheetConfirmAction": "Xác nhận đúng",
+  "timekeepingTimesheetDisputeAction": "Phản hồi sai lệch",
+  "timekeepingTimesheetConfirmTitle": "Xác nhận bảng công?",
+  "timekeepingTimesheetConfirmMessage": "Bạn xác nhận số ngày công của kỳ {period} là chính xác?",
+  "@timekeepingTimesheetConfirmMessage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetDisputeTitle": "Phản hồi bảng công",
+  "timekeepingTimesheetDisputeLabel": "Nội dung cần HR kiểm tra",
+  "timekeepingTimesheetDisputeConfirmTitle": "Gửi phản hồi tới HR?",
+  "timekeepingTimesheetDisputeConfirmMessage": "Phản hồi của bạn sẽ được chuyển cho bộ phận nhân sự rà soát lại bảng công kỳ {period}.",
+  "@timekeepingTimesheetDisputeConfirmMessage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "timekeepingTimesheetResponded": "Đã ghi nhận phản hồi bảng công.",
+  "timekeepingTimesheetShowDays": "Xem chi tiết {count} ngày",
+  "@timekeepingTimesheetShowDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timekeepingTimesheetYourNote": "Phản hồi của bạn",
+  "timekeepingNoticesTitle": "Thông báo nội bộ",
+  "timekeepingNoticesEmpty": "Chưa có thông báo nội bộ nào.",
+  "timekeepingNoticeCategoryShift": "Ca làm",
+  "timekeepingNoticeCategoryMeeting": "Họp",
+  "timekeepingNoticeCategoryGeneral": "Chung",
+  "timekeepingNoticeCategoryDirective": "Chỉ đạo",
+  "timekeepingNoticePriorityUrgent": "Khẩn",
+  "timekeepingNoticePriorityHigh": "Quan trọng",
+  "timekeepingNoticeLocation": "Địa điểm",
+  "timekeepingNoticeEventTime": "Thời gian",
+  "timekeepingLoadMore": "Tải thêm",
+  "studentsSwitchChild": "Chọn bé",
+  "studentsNoChildren": "Tài khoản chưa được liên kết với học sinh nào. Vui lòng liên hệ nhà trường.",
+  "studentsLoadChildrenError": "Không tải được danh sách con",
+  "teacherHomeTitle": "Hôm nay",
+  "teacherHomeNotificationsTooltip": "Thông báo",
+  "teacherHomeNotificationsUnread": "Thông báo ({count} chưa đọc)",
+  "@teacherHomeNotificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeQuickActionsTitle": "Truy cập nhanh",
+  "teacherHomeQuickAttendance": "Điểm danh",
+  "teacherHomeQuickCare": "Sổ chăm sóc",
+  "teacherHomeQuickPickups": "Đón trả",
+  "teacherHomeQuickAnnouncement": "Thông báo lớp",
+  "teacherHomeQuickMenu": "Thực đơn",
+  "teacherHomeQuickTimekeeping": "Chấm công",
+  "teacherHomeClassOverviewTitle": "Tổng quan lớp",
+  "teacherHomeOpenAttendance": "Điểm danh",
+  "teacherHomeTotalStudents": "Sĩ số: {count}",
+  "@teacherHomeTotalStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeNotRecordedCount": "Chưa điểm danh: {count}",
+  "@teacherHomeNotRecordedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomePickupTitle": "Đón trả hôm nay",
+  "teacherHomePickupDeparted": "Đã về",
+  "teacherHomePickupWaiting": "Đang chờ đón",
+  "teacherHomePickupPresentSummary": "Có mặt hôm nay: {present}/{total} học sinh",
+  "@teacherHomePickupPresentSummary": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomePendingLeavesTitle": "Đơn xin nghỉ chờ duyệt",
+  "teacherHomePendingLeavesCount": "{count} đơn chờ duyệt (chỉ xem)",
+  "@teacherHomePendingLeavesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeNoPendingLeaves": "Không có đơn xin nghỉ chờ duyệt cho lớp này.",
+  "teacherHomeDietaryAlertsTitle": "Cảnh báo dị ứng lớp",
+  "teacherHomeOpenMenu": "Xem thực đơn",
+  "teacherHomeDietaryAlertsCount": "{count} học sinh cần lưu ý dị ứng / y tế",
+  "@teacherHomeDietaryAlertsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeNoDietaryAlerts": "Không có cảnh báo dị ứng trong lớp.",
+  "teacherHomeTasksTitle": "Việc cần làm",
+  "teacherHomeNoTasks": "Hiện không có nhắc việc vận hành nào.",
+  "tuitionTitle": "Học phí",
+  "tuitionDetailTitle": "Chi tiết hóa đơn",
+  "tuitionSummaryDueLabel": "Tổng số tiền còn phải đóng",
+  "tuitionSummaryAllPaid": "Đã hoàn tất các khoản học phí",
+  "tuitionSummaryUnpaidCount": "{count} hóa đơn chưa đóng đủ",
+  "@tuitionSummaryUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tuitionReadOnlyNotice": "Thông tin học phí chỉ để theo dõi. Vui lòng liên hệ văn phòng nhà trường khi cần đóng phí.",
+  "tuitionEmptyTitle": "Chưa có hóa đơn học phí",
+  "tuitionEmptyMessage": "Hóa đơn học phí của bé sẽ hiển thị tại đây khi nhà trường phát hành.",
+  "tuitionPeriod": "Kỳ {period}",
+  "@tuitionPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "tuitionPeriodLabel": "Kỳ học phí",
+  "tuitionTotalAmount": "Tổng phải đóng",
+  "tuitionPaidAmount": "Đã đóng",
+  "tuitionRemainingAmount": "Còn lại",
+  "tuitionDueDate": "Hạn đóng",
+  "tuitionBreakdownTitle": "Chi tiết các khoản",
+  "tuitionBaseFee": "Học phí cơ bản",
+  "tuitionMealFee": "Tiền ăn",
+  "tuitionBusFee": "Xe đưa đón",
+  "tuitionExtraFee": "Phụ thu",
+  "tuitionDiscount": "Giảm trừ",
+  "tuitionPaymentsTitle": "Lịch sử thanh toán",
+  "tuitionPaymentsEmpty": "Chưa có giao dịch thanh toán nào.",
+  "tuitionTapToViewReceipt": "Chạm để xem biên lai",
+  "tuitionAdjustmentsTitle": "Điều chỉnh học phí",
+  "tuitionAdjustmentsEmpty": "Không có điều chỉnh nào cho hóa đơn này.",
+  "tuitionAdjustmentDiscount": "Giảm trừ",
+  "tuitionAdjustmentSurcharge": "Phụ thu",
+  "tuitionAdjustmentRefund": "Hoàn tiền",
+  "tuitionReceiptTitle": "Biên lai thu tiền",
+  "tuitionReceiptNumber": "Số biên lai",
+  "tuitionReceiptPaidAt": "Thời gian thu",
+  "tuitionReceiptMethod": "Hình thức",
+  "tuitionReceiptTxnRef": "Mã giao dịch",
+  "tuitionReceiptAmount": "Số tiền đã thu",
+  "tuitionReceiptStudent": "Học sinh",
+  "tuitionReceiptClass": "Lớp",
+  "tuitionMethodCash": "Tiền mặt",
+  "tuitionMethodBankTransfer": "Chuyển khoản",
+  "tuitionMethodEwallet": "Ví điện tử",
+  "tuitionMethodOther": "Khác",
+  "tuitionStatusOverdue": "Quá hạn"
+}

@@ -1,66 +1,120 @@
-import '../../domain/entities/chat_contact.dart';
-import '../../domain/entities/chat_conversation.dart';
-import '../../domain/entities/chat_message.dart';
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/guard.dart';
+import '../../../../core/result/result.dart';
+import '../../domain/entities/chat_entities.dart';
 import '../../domain/repositories/chat_repository.dart';
-import '../datasources/chat_remote_data_source.dart';
+import '../mappers/chat_mapper.dart';
 
-/// Triển khai [ChatRepository] kết nối với [ChatRemoteDataSource].
+/// Triển khai [ChatRepository] qua `/chat/*`.
+///
+/// SECURITY: Không lưu tin nhắn xuống đĩa và không log nội dung tin nhắn.
 class ChatRepositoryImpl implements ChatRepository {
-  const ChatRepositoryImpl({required this.remoteDataSource});
+  const ChatRepositoryImpl(this._client);
 
-  final ChatRemoteDataSource remoteDataSource;
+  final ApiClient _client;
 
   @override
-  Future<List<ChatContact>> getContacts({String? search}) async {
-    final models = await remoteDataSource.getContacts(search: search);
-    return models.map((item) => item.toEntity()).toList();
+  Future<Result<ConversationPage>> getConversations({int page = 1, int limit = 20, Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.conversations,
+        query: {'page': page, 'limit': limit},
+        cancellation: cancellation,
+      );
+      final items = requireDataList(body).map(ChatMapper.conversation).toList(growable: false);
+      final info = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: items.length);
+      return ConversationPage(items: items, page: info.page, hasMore: info.hasMore);
+    });
   }
 
   @override
-  Future<List<ChatConversation>> getConversations({
-    bool archived = false,
-  }) async {
-    final models = await remoteDataSource.getConversations(archived: archived);
-    return models.map((item) => item.toEntity()).toList();
+  Future<Result<Conversation>> getConversation(String id, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.conversation(id), cancellation: cancellation);
+      return ChatMapper.conversation(requireDataMap(body));
+    });
   }
 
   @override
-  Future<String> openConversation({
-    required String userId,
-    required String studentId,
-  }) {
-    return remoteDataSource.openConversation(
-      userId: userId,
-      studentId: studentId,
-    );
+  Future<Result<List<ChatContact>>> getContacts({String? search, Cancellation? cancellation}) {
+    return guardResult(() async {
+      // NOTE: limit tối đa 50 theo backend; hỗ trợ tham số `search` phía server
+      // để giáo viên trường đông phụ huynh vẫn tìm được mọi liên hệ.
+      final trimmed = search?.trim();
+      final body = await _client.get(
+        ApiEndpoints.chatContacts,
+        query: {'limit': 50, if (trimmed != null && trimmed.isNotEmpty) 'search': trimmed},
+        cancellation: cancellation,
+      );
+      return requireDataList(body).map(ChatMapper.contact).toList(growable: false);
+    });
   }
 
   @override
-  Future<List<ChatMessage>> getMessages({
-    required String conversationId,
+  Future<Result<String>> openConversation({required String userId, required String studentId}) {
+    return guardResult(() async {
+      final body = await _client.post(ApiEndpoints.conversations, body: {'userId': userId, 'studentId': studentId});
+      final id = requireDataMap(body).id('_id');
+      if (id == null) throw const AppException(MalformedResponseFailure(message: 'Thiếu ID hội thoại'));
+      return id;
+    });
+  }
+
+  @override
+  Future<Result<MessageBatch>> getMessages(
+    String conversationId, {
+    String? before,
     int limit = 30,
-  }) async {
-    final models = await remoteDataSource.getMessages(
-      conversationId: conversationId,
-      limit: limit,
-    );
-    return models.map((item) => item.toEntity()).toList();
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.conversationMessages(conversationId),
+        query: {'limit': limit, 'before': before},
+        cancellation: cancellation,
+      );
+      final items = requireDataList(body).map(ChatMapper.message).toList(growable: false);
+      return MessageBatch(items: items, hasMore: requireMap(body).boolOr('hasMore'));
+    });
   }
 
   @override
-  Future<ChatMessage> sendMessage({
-    required String conversationId,
-    required String body,
-  }) async {
-    final model = await remoteDataSource.sendMessage(
-      conversationId: conversationId,
-      body: body,
-    );
-    return model.toEntity();
+  Future<Result<ChatMessage>> sendMessage(String conversationId, String body) {
+    return guardResult(() async {
+      final res = await _client.post(ApiEndpoints.conversationMessages(conversationId), body: {'body': body});
+      return ChatMapper.message(requireDataMap(res));
+    });
   }
 
   @override
-  Future<int> markConversationRead(String conversationId) {
-    return remoteDataSource.markConversationRead(conversationId);
+  Future<Result<ChatMessage>> editMessage(String conversationId, String messageId, String body) {
+    return guardResult(() async {
+      final res = await _client.patch(
+        ApiEndpoints.conversationMessage(conversationId, messageId),
+        body: {'body': body},
+      );
+      return ChatMapper.message(requireDataMap(res));
+    });
+  }
+
+  @override
+  Future<Result<ChatMessage>> deleteMessage(String conversationId, String messageId) {
+    return guardResult(() async {
+      final res = await _client.delete(ApiEndpoints.conversationMessage(conversationId, messageId));
+      return ChatMapper.message(requireDataMap(res));
+    });
+  }
+
+  @override
+  Future<Result<int>> markRead(String conversationId, {String? upTo}) {
+    return guardResult(() async {
+      final res = await _client.patch(ApiEndpoints.conversationRead(conversationId), body: {'upTo': ?upTo});
+      return requireMap(res).intOr('unreadCount');
+    });
   }
 }

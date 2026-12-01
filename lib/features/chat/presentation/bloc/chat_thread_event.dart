@@ -1,0 +1,100 @@
+part of 'chat_thread_bloc.dart';
+
+sealed class ChatThreadEvent extends Equatable {
+  const ChatThreadEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+/// Mở luồng tin nhắn. [myUserId] lấy từ phiên đăng nhập (xác định tin của mình).
+final class ChatThreadStarted extends ChatThreadEvent {
+  const ChatThreadStarted({required this.conversationId, required this.myUserId});
+
+  final String conversationId;
+  final String myUserId;
+
+  @override
+  List<Object?> get props => [conversationId, myUserId];
+}
+
+final class ChatThreadRefreshed extends ChatThreadEvent {
+  const ChatThreadRefreshed();
+}
+
+/// Cuộn lên đầu: tải tin cũ hơn theo cursor `before`.
+final class ChatOlderRequested extends ChatThreadEvent {
+  const ChatOlderRequested();
+}
+
+/// Nhóm sự kiện gửi tin — đăng ký chung một handler droppable để không gửi trùng.
+sealed class ChatOutgoingEvent extends ChatThreadEvent {
+  const ChatOutgoingEvent();
+}
+
+final class ChatMessageSubmitted extends ChatOutgoingEvent {
+  const ChatMessageSubmitted(this.body);
+
+  final String body;
+
+  @override
+  List<Object?> get props => [body];
+}
+
+/// Người dùng CHỦ ĐỘNG bấm "Gửi lại" cho tin gửi lỗi.
+final class ChatMessageRetried extends ChatOutgoingEvent {
+  const ChatMessageRetried(this.localKey);
+
+  final String localKey;
+
+  @override
+  List<Object?> get props => [localKey];
+}
+
+/// Bỏ tin gửi lỗi khỏi màn hình (không gọi server).
+final class ChatFailedMessageDiscarded extends ChatThreadEvent {
+  const ChatFailedMessageDiscarded(this.localKey);
+
+  final String localKey;
+
+  @override
+  List<Object?> get props => [localKey];
+}
+
+/// Nhóm sửa/xóa tin của mình — xử lý tuần tự.
+sealed class ChatMessageActionEvent extends ChatThreadEvent {
+  const ChatMessageActionEvent(this.messageId);
+
+  final String messageId;
+
+  @override
+  List<Object?> get props => [messageId];
+}
+
+final class ChatMessageEdited extends ChatMessageActionEvent {
+  const ChatMessageEdited(super.messageId, this.body);
+
+  final String body;
+
+  @override
+  List<Object?> get props => [messageId, body];
+}
+
+final class ChatMessageDeleted extends ChatMessageActionEvent {
+  const ChatMessageDeleted(super.messageId);
+}
+
+/// Nhịp polling foreground (do Timer trong BLoC phát).
+final class ChatPollTicked extends ChatThreadEvent {
+  const ChatPollTicked();
+}
+
+/// Màn hình hiện/ẩn (app foreground/background) — dừng hoặc tiếp tục polling.
+final class ChatThreadVisibilityChanged extends ChatThreadEvent {
+  const ChatThreadVisibilityChanged({required this.visible});
+
+  final bool visible;
+
+  @override
+  List<Object?> get props => [visible];
+}

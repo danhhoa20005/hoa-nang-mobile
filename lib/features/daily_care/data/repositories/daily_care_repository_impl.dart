@@ -1,96 +1,62 @@
-import '../../domain/entities/class_care_report.dart';
-import '../../domain/entities/classroom_announcement.dart';
-import '../../domain/entities/student_daily_report.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/guard.dart';
+import '../../../../core/result/result.dart';
+import '../../domain/entities/care_entities.dart';
 import '../../domain/repositories/daily_care_repository.dart';
-import '../datasources/daily_care_remote_data_source.dart';
+import '../mappers/care_mapper.dart';
 
-/// Triển khai kho dữ liệu [DailyCareRepository] kết nối qua [DailyCareRemoteDataSource].
+/// Triển khai [DailyCareRepository] qua REST.
+///
+/// SECURITY: không cache dữ liệu chăm sóc/sức khỏe trẻ xuống đĩa. Mutation
+/// không retry (ApiClient/RetryPolicy chỉ retry GET).
 class DailyCareRepositoryImpl implements DailyCareRepository {
-  const DailyCareRepositoryImpl({required this.remoteDataSource});
+  const DailyCareRepositoryImpl(this._client);
 
-  final DailyCareRemoteDataSource remoteDataSource;
+  final ApiClient _client;
 
   @override
-  Future<List<StudentDailyReport>> getStudentDailyReports(
-    String studentId,
-  ) async {
-    final models = await remoteDataSource.getStudentDailyReports(studentId);
-    return models.map((model) => model.toEntity()).toList();
+  Future<Result<List<ClassCareReport>>> getClassCareReports(String classroomId, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.careReports,
+        query: {'classroomId': classroomId},
+        cancellation: cancellation,
+      );
+      return requireDataList(body).map(CareMapper.classReport).toList(growable: false);
+    });
   }
 
   @override
-  Future<StudentDailyReport> saveStudentDailyReport({
+  Future<Result<String?>> saveClassCareReport(CareReportDraft draft) {
+    return guardResult(() async {
+      final body = await _client.put(ApiEndpoints.careReports, body: CareMapper.draftBody(draft));
+      return requireMap(body).str('message');
+    });
+  }
+
+  @override
+  Future<Result<List<StudentDailyReport>>> getStudentDailyReports(String studentId, {Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.studentDailyReports(studentId), cancellation: cancellation);
+      return requireDataList(body).map(CareMapper.dailyReport).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<String?>> saveStudentDailyReport({
     required String studentId,
-    required String reportDate,
-    required String activities,
-    required String meals,
-    required String sleep,
-    required String health,
-  }) async {
-    final model = await remoteDataSource.saveStudentDailyReport(
-      studentId: studentId,
-      reportDate: reportDate,
-      activities: activities,
-      meals: meals,
-      sleep: sleep,
-      health: health,
-    );
-    return model.toEntity();
-  }
-
-  @override
-  Future<List<ClassCareReport>> getClassCareReports({
-    String? classroomId,
-  }) async {
-    final models = await remoteDataSource.getClassCareReports(
-      classroomId: classroomId,
-    );
-    return models.map((model) => model.toEntity()).toList();
-  }
-
-  @override
-  Future<ClassCareReport> saveClassCareReport({
-    required String classroomId,
-    required String reportDate,
-    required String activities,
-    required String meals,
-    required String sleep,
-    required String health,
-    List<StudentPrivateNote> studentNotes = const [],
-  }) async {
-    final model = await remoteDataSource.saveClassCareReport(
-      classroomId: classroomId,
-      reportDate: reportDate,
-      activities: activities,
-      meals: meals,
-      sleep: sleep,
-      health: health,
-      studentNotes: studentNotes,
-    );
-    return model.toEntity();
-  }
-
-  @override
-  Future<List<ClassroomAnnouncement>> getClassAnnouncements({
-    String? classroomId,
-  }) async {
-    final models = await remoteDataSource.getClassAnnouncements(
-      classroomId: classroomId,
-    );
-    return models.map((model) => model.toEntity()).toList();
-  }
-
-  @override
-  Future<ClassroomAnnouncement> createClassAnnouncement({
-    required String classroomId,
-    required String title,
-    required String content,
-  }) async {
-    final model = await remoteDataSource.createClassAnnouncement(
-      classroomId: classroomId,
-      title: title,
-      content: content,
-    );
-    return model.toEntity();
+    required String dateKey,
+    required CareContent content,
+  }) {
+    return guardResult(() async {
+      final body = await _client.put(
+        ApiEndpoints.studentDailyReports(studentId),
+        body: CareMapper.dailyBody(dateKey, content),
+      );
+      return requireMap(body).str('message');
+    });
   }
 }

@@ -1,0 +1,182 @@
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../../../students/domain/entities/student.dart';
+import '../../../students/domain/usecases/student_usecases.dart';
+import '../../domain/entities/attendance_entities.dart';
+import '../../domain/usecases/attendance_usecases.dart';
+import 'attendance_row.dart';
+
+part 'teacher_attendance_event.dart';
+part 'teacher_attendance_state.dart';
+
+/// Điểm danh lớp theo ngày (giáo viên).
+///
+/// - Tải: `restartable` + [Cancellation]; response khác phạm vi (lớp, ngày) bị bỏ.
+/// - Lưu: `droppable` (chặn double submit), bulk cho dòng mới + PUT tuần tự,
+///   luôn tải lại từ server sau khi lưu. Không optimistic, không retry ghi.
+class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendanceState> {
+  TeacherAttendanceBloc({
+    required GetClassStudents getClassStudents,
+    required GetClassAttendance getClassAttendance,
+    required SaveClassAttendance saveClassAttendance,
+    DateTime Function()? clock,
+  }) : _getStudents = getClassStudents,
+       _getAttendance = getClassAttendance,
+       _save = saveClassAttendance,
+       _clock = clock ?? DateTime.now,
+       super(const TeacherAttendanceState()) {
+    on<TeacherAttendanceLoadEvent>(_onLoad, transformer: restartable());
+    on<TeacherAttendanceStatusChanged>(_onStatus);
+    on<TeacherAttendanceNoteChanged>(_onNote);
+    on<TeacherAttendanceAllPresentMarked>(_onAllPresent);
+    on<TeacherAttendanceSubmitted>(_onSubmit, transformer: droppable());
+  }
+
+  static const _maxPages = 20;
+
+  final GetClassStudents _getStudents;
+  final GetClassAttendance _getAttendance;
+  final SaveClassAttendance _save;
+  final DateTime Function() _clock;
+  Cancellation? _cancellation;
+  int _generation = 0;
+
+  Future<void> _onLoad(TeacherAttendanceLoadEvent event, Emitter<TeacherAttendanceState> emit) async {
+    final todayKey = SchoolTime.todayKey(_clock());
+    final (classroomId, dateKey) = switch (event) {
+      TeacherAttendanceScopeChanged(:final classroomId, :final dateKey) => (classroomId, dateKey),
+      TeacherAttendanceRefreshed() => (state.classroomId, state.dateKey),
+    };
+    if (classroomId == null || dateKey == null) return;
+    // NOTE: backend từ chối ngày tương lai — chặn sớm ở client.
+    final safeKey = dateKey.compareTo(todayKey) > 0 ? todayKey : dateKey;
+    final sameScope = classroomId == state.classroomId && safeKey == state.dateKey;
+    emit(
+      sameScope && state.status.hasContent
+          ? state.copyWith(status: LoadStatus.refreshing)
+          : TeacherAttendanceState(classroomId: classroomId, dateKey: safeKey, status: LoadStatus.loading),
+    );
+    _cancellation?.cancel();
+    final cancellation = _cancellation = Cancellation();
+    final generation = ++_generation;
+    final result = await _fetchRows(classroomId, safeKey, cancellation);
+    if (cancellation.isCancelled || generation != _generation || emit.isDone || !state.isScope(classroomId, safeKey)) {
+      return;
+    }
+    result.fold(
+      (failure) {
+        if (failure is CancelledFailure) return;
+        emit(
+          state.copyWith(status: state.status.hasContent ? LoadStatus.success : LoadStatus.failure, failure: failure),
+        );
+      },
+      (rows) => emit(state.copyWith(status: _statusFor(rows), rows: rows, rowResults: const {}, lastUpdated: _clock())),
+    );
+  }
+
+  void _onStatus(TeacherAttendanceStatusChanged event, Emitter<TeacherAttendanceState> emit) {
+    if (state.isSubmitting) return;
+    emit(state.updateRow(event.studentId, (r) => r.withDraft(status: event.status)));
+  }
+
+  void _onNote(TeacherAttendanceNoteChanged event, Emitter<TeacherAttendanceState> emit) {
+    if (state.isSubmitting) return;
+    emit(state.updateRow(event.studentId, (r) => r.withDraft(note: event.note)));
+  }
+
+  /// Chỉ điền "Có mặt" cho học sinh CHƯA có trạng thái — không ghi đè lựa chọn khác.
+  void _onAllPresent(TeacherAttendanceAllPresentMarked event, Emitter<TeacherAttendanceState> emit) {
+    if (state.isSubmitting) return;
+    final rows = [
+      for (final r in state.rows) r.draftStatus == null ? r.withDraft(status: AttendanceStatus.present) : r,
+    ];
+    emit(state.copyWith(rows: rows));
+  }
+
+  Future<void> _onSubmit(TeacherAttendanceSubmitted event, Emitter<TeacherAttendanceState> emit) async {
+    final classroomId = state.classroomId;
+    final dateKey = state.dateKey;
+    final changes = state.pendingChanges;
+    if (classroomId == null || dateKey == null || changes.isEmpty || !state.status.hasContent) return;
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, rowResults: const {}));
+    final outcome = await _save(classroomId: classroomId, dateKey: dateKey, changes: changes);
+    // NOTE: giáo viên đã đổi lớp/ngày trong lúc lưu ⇒ kết quả thuộc phạm vi cũ, bỏ qua.
+    if (emit.isDone || !state.isScope(classroomId, dateKey)) return;
+    final drafts = {for (final r in state.rows) r.studentId: r};
+    _cancellation?.cancel();
+    final reloadCancellation = _cancellation = Cancellation();
+    final reloadGen = ++_generation;
+    final reload = await _fetchRows(classroomId, dateKey, reloadCancellation);
+    if (reloadCancellation.isCancelled ||
+        reloadGen != _generation ||
+        emit.isDone ||
+        !state.isScope(classroomId, dateKey)) {
+      return;
+    }
+    final failedIds = {for (final r in outcome.rows.where((r) => r.status == RowSaveStatus.failed)) r.studentId};
+    final next = state.copyWith(
+      submitStatus: outcome.allSucceeded ? SubmitStatus.success : SubmitStatus.failure,
+      outcome: outcome,
+      submitSeq: state.submitSeq + 1,
+      rowResults: {for (final r in outcome.rows.where((r) => !r.isOk)) r.studentId: r},
+    );
+    reload.fold(
+      (failure) => emit(next.copyWith(failure: failure)),
+      (rows) => emit(
+        next.copyWith(
+          status: _statusFor(rows),
+          lastUpdated: _clock(),
+          // Dòng lỗi rõ ràng giữ bản nháp để giáo viên sửa và lưu lại riêng dòng đó.
+          rows: [for (final r in rows) failedIds.contains(r.studentId) ? _reapply(r, drafts[r.studentId]) : r],
+        ),
+      ),
+    );
+  }
+
+  AttendanceRow _reapply(AttendanceRow fresh, AttendanceRow? draft) =>
+      draft == null ? fresh : fresh.withDraft(status: draft.draftStatus, note: draft.draftNote);
+
+  LoadStatus _statusFor(List<AttendanceRow> rows) => rows.isEmpty ? LoadStatus.empty : LoadStatus.success;
+
+  Future<Result<List<AttendanceRow>>> _fetchRows(String classroomId, String dateKey, Cancellation? c) async {
+    final results = await Future.wait([
+      _allStudents(classroomId, c),
+      _getAttendance(classroomId, dateKey: dateKey, cancellation: c),
+    ]);
+    final studentsResult = results[0] as Result<List<StudentSummary>>;
+    final recordsResult = results[1] as Result<List<AttendanceRecord>>;
+    final failure = studentsResult.failureOrNull ?? recordsResult.failureOrNull;
+    if (failure != null) return Result.failure(failure);
+    final byStudent = {for (final r in recordsResult.valueOrNull!) r.studentId: r};
+    return Result.success([for (final s in studentsResult.valueOrNull!) AttendanceRow.fromServer(s, byStudent[s.id])]);
+  }
+
+  /// Gom mọi trang học sinh của lớp (giới hạn [_maxPages] để không lặp vô hạn).
+  Future<Result<List<StudentSummary>>> _allStudents(String classroomId, Cancellation? c) async {
+    final all = <StudentSummary>[];
+    for (var page = 1; page <= _maxPages; page++) {
+      final result = await _getStudents(classroomId: classroomId, page: page, cancellation: c);
+      switch (result) {
+        case Err(:final failure):
+          return Result.failure(failure);
+        case Success(:final value):
+          all.addAll(value.items);
+          if (!value.hasMore || value.items.isEmpty) return Result.success(all);
+      }
+    }
+    return Result.success(all);
+  }
+
+  @override
+  Future<void> close() {
+    _cancellation?.cancel();
+    return super.close();
+  }
+}
