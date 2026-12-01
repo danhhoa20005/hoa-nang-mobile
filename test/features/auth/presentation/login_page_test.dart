@@ -8,6 +8,7 @@ import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/storage/preferences_storage.dart';
+import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -81,5 +82,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Phiên đăng nhập đã hết hạn'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('T-R02-01: logout allDevices chưa xác nhận hiển thị cảnh báo trung thực, không báo thành công', (
+    tester,
+  ) async {
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.unauthenticated,
+        signedOutReason: SignedOutReason.loggedOut,
+        lastLogoutOutcome: LogoutOutcome(
+          localSessionCleared: true,
+          remoteRevocation: RemoteRevocationStatus.unconfirmed,
+          allDevices: true,
+          failure: NetworkFailure(),
+        ),
+      ),
+    );
+    await tester.pumpWidget(_wrap(authBloc));
+    expect(find.textContaining('chưa xác nhận được máy chủ đã thu hồi'), findsOneWidget);
+    expect(find.textContaining('Đã đăng xuất và thu hồi phiên trên tất cả thiết bị'), findsNothing);
+  });
+
+  testWidgets('T-R02-02: logout allDevices xác nhận từ server mới hiển thị thông báo đã thu hồi tất cả thiết bị', (
+    tester,
+  ) async {
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.unauthenticated,
+        signedOutReason: SignedOutReason.loggedOut,
+        lastLogoutOutcome: LogoutOutcome(
+          localSessionCleared: true,
+          remoteRevocation: RemoteRevocationStatus.confirmed,
+          allDevices: true,
+        ),
+      ),
+    );
+    await tester.pumpWidget(_wrap(authBloc));
+    expect(find.textContaining('Đã đăng xuất và thu hồi phiên trên tất cả thiết bị'), findsOneWidget);
   });
 }

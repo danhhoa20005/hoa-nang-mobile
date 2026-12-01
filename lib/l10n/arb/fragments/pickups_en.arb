@@ -38,8 +38,11 @@
   "pickupsSummaryDeparted": "Departed",
   "pickupsSummaryWaiting": "Waiting",
   "pickupsFilterWaiting": "Waiting",
+  "pickupsFilterUnmarked": "Unmarked",
   "pickupsFilterDeparted": "Departed",
   "pickupsFilterAbsent": "Absent",
+  "pickupsUnmarkedNotice": "{count} students have not been marked present or absent today — check the \"Unmarked\" tab before handover.",
+  "@pickupsUnmarkedNotice": {"placeholders": {"count": {"type": "int"}}},
   "pickupsSearchHint": "Search student name or code",
   "pickupsScheduledBadge": "Scheduled: {name}",
   "@pickupsScheduledBadge": {"placeholders": {"name": {"type": "String"}}},
@@ -100,5 +103,13 @@
   "pickupsOtpErrorName": "Please enter a valid substitute picker name.",
   "pickupsOtpErrorPhone": "Substitute picker phone format is invalid (8–20 characters).",
   "pickupsOtpErrorIdLast4": "Last 4 ID digits must be exactly 4 digits.",
-  "pickupsOtpErrorCode": "OTP code must be exactly 6 digits."
+  "pickupsOtpErrorCode": "OTP code must be exactly 6 digits.",
+  "pickupsOtpChangeStudent": "Change student",
+  "pickupsOtpSearchEmpty": "No matching students found.",
+  "pickupsOtpLoadMore": "Load more students",
+  "pickupsOtpCountdown": "Expires in: {remaining}",
+  "@pickupsOtpCountdown": {"placeholders": {"remaining": {"type": "String"}}},
+  "pickupsOtpExpired": "OTP code has expired. Please go back and request a new code.",
+  "pickupsOtpHandoverSeparationNotice": "Note: Verifying OTP only creates a scheduled pickup. You must still confirm physical child handover on the class roster.",
+  "pickupsOtpUnknownOutcome": "OTP request or verification result is unknown due to a connection error. Confirm with the parent or reload the roster before retrying."
 }

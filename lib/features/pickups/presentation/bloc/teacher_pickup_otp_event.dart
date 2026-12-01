@@ -16,6 +16,11 @@ final class TeacherPickupOtpSearchChanged extends TeacherPickupOtpEvent {
   List<Object?> get props => [query];
 }
 
+/// Tải thêm trang tiếp theo cho kết quả tìm học sinh đón hộ (HN-R07).
+final class TeacherPickupOtpSearchNextPage extends TeacherPickupOtpEvent {
+  const TeacherPickupOtpSearchNextPage();
+}
+
 final class TeacherPickupOtpStudentSelected extends TeacherPickupOtpEvent {
   const TeacherPickupOtpStudentSelected(this.student);
 
@@ -23,6 +28,11 @@ final class TeacherPickupOtpStudentSelected extends TeacherPickupOtpEvent {
 
   @override
   List<Object?> get props => [student];
+}
+
+/// Bỏ chọn học sinh hiện tại để quay lại danh sách tìm kiếm (khóa khi đang gửi/xác minh).
+final class TeacherPickupOtpStudentCleared extends TeacherPickupOtpEvent {
+  const TeacherPickupOtpStudentCleared();
 }
 
 final class TeacherPickupOtpRequested extends TeacherPickupOtpEvent {
@@ -41,6 +51,11 @@ final class TeacherPickupOtpVerified extends TeacherPickupOtpEvent {
 
   @override
   List<Object?> get props => [otp];
+}
+
+/// Đồng hồ đếm ngược `expiresAt` đã chạm 0 — khóa nút xác minh OTP (HN-R07).
+final class TeacherPickupOtpCountdownExpired extends TeacherPickupOtpEvent {
+  const TeacherPickupOtpCountdownExpired();
 }
 
 final class TeacherPickupOtpReset extends TeacherPickupOtpEvent {

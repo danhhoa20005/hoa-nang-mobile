@@ -506,6 +506,18 @@ abstract class AppLocalizations {
   /// **'Gửi thất bại'**
   String get chatSendFailed;
 
+  /// No description provided for @chatSendUnknown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ tin nhắn đã gửi hay chưa (hết thời gian chờ). Hãy tải lại để kiểm tra trước khi gửi lại.'**
+  String get chatSendUnknown;
+
+  /// No description provided for @chatCheckDelivery.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại'**
+  String get chatCheckDelivery;
+
   /// No description provided for @chatRetrySend.
   ///
   /// In vi, this message translates to:
@@ -1022,6 +1034,12 @@ abstract class AppLocalizations {
   /// **'Dữ liệu trả về không đúng định dạng.'**
   String get errorMalformed;
 
+  /// No description provided for @errorStorage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể truy cập bộ nhớ bảo mật trên thiết bị. Vui lòng thử lại hoặc đăng nhập lại.'**
+  String get errorStorage;
+
   /// No description provided for @errorUnknown.
   ///
   /// In vi, this message translates to:
@@ -1135,6 +1153,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Bạn đã đăng xuất.'**
   String get authLoggedOut;
+
+  /// No description provided for @authLogoutAllConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng xuất và thu hồi phiên trên tất cả thiết bị.'**
+  String get authLogoutAllConfirmed;
+
+  /// No description provided for @authLogoutAllUnconfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng xuất trên thiết bị này, nhưng chưa xác nhận được máy chủ đã thu hồi các thiết bị khác do mất kết nối. Hãy thử lại khi có mạng.'**
+  String get authLogoutAllUnconfirmed;
+
+  /// No description provided for @authLogoutAllFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng xuất trên thiết bị này, nhưng không thể thu hồi phiên trên các thiết bị khác. Hãy đăng nhập lại và đổi mật khẩu nếu nghi ngờ rủi ro.'**
+  String get authLogoutAllFailed;
+
+  /// No description provided for @authLogoutLocalOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đăng xuất trên thiết bị này. Chưa thể báo máy chủ do lỗi kết nối.'**
+  String get authLogoutLocalOnly;
+
+  /// No description provided for @authLogoutLocalClearFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thoát phiên hiện tại nhưng không thể xóa sạch bộ nhớ bảo mật thiết bị. Hãy kiểm tra lại thiết bị trước khi dùng chung.'**
+  String get authLogoutLocalClearFailed;
 
   /// No description provided for @authPasswordChangedRelogin.
   ///
@@ -3536,6 +3584,12 @@ abstract class AppLocalizations {
   /// **'Đang chờ'**
   String get pickupsFilterWaiting;
 
+  /// No description provided for @pickupsFilterUnmarked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa điểm danh'**
+  String get pickupsFilterUnmarked;
+
   /// No description provided for @pickupsFilterDeparted.
   ///
   /// In vi, this message translates to:
@@ -3547,6 +3601,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Vắng'**
   String get pickupsFilterAbsent;
+
+  /// No description provided for @pickupsUnmarkedNotice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có {count} học sinh chưa điểm danh hôm nay — xem mục \"Chưa điểm danh\" để đối chiếu trước khi bàn giao.'**
+  String pickupsUnmarkedNotice(int count);
 
   /// No description provided for @pickupsSearchHint.
   ///
@@ -3883,6 +3943,48 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mã OTP phải gồm đúng 6 chữ số.'**
   String get pickupsOtpErrorCode;
+
+  /// No description provided for @pickupsOtpChangeStudent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đổi học sinh'**
+  String get pickupsOtpChangeStudent;
+
+  /// No description provided for @pickupsOtpSearchEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy học sinh phù hợp.'**
+  String get pickupsOtpSearchEmpty;
+
+  /// No description provided for @pickupsOtpLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải thêm học sinh'**
+  String get pickupsOtpLoadMore;
+
+  /// No description provided for @pickupsOtpCountdown.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn hiệu lực: {remaining}'**
+  String pickupsOtpCountdown(String remaining);
+
+  /// No description provided for @pickupsOtpExpired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã OTP đã hết hạn. Vui lòng quay lại để gửi mã mới.'**
+  String get pickupsOtpExpired;
+
+  /// No description provided for @pickupsOtpHandoverSeparationNotice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý: Xác minh OTP chỉ tạo lịch đón hộ (Đã đăng ký). Sau khi xác minh, giáo viên vẫn cần xác nhận bàn giao trẻ trên danh sách lớp.'**
+  String get pickupsOtpHandoverSeparationNotice;
+
+  /// No description provided for @pickupsOtpUnknownOutcome.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ kết quả gửi/xác minh OTP do lỗi kết nối. Hãy kiểm tra với phụ huynh hoặc tải lại danh sách lớp trước khi gửi lại.'**
+  String get pickupsOtpUnknownOutcome;
 
   /// No description provided for @profileReqTitle.
   ///

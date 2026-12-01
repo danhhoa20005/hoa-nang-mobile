@@ -51,12 +51,12 @@ class AppSvg extends StatelessWidget {
   }
 }
 
-/// Phản hồi nhấn co nhẹ (120ms) tôn trọng cài đặt Reduced Motion của hệ thống.
+/// Phản hồi nhấn co nhẹ (100ms, scale 0.98) tôn trọng Reduced Motion (Manifesto §12).
 ///
 /// NOTE: Tuyệt đối không chạy ticker vô hạn; khi `disableAnimationsOf(context)`
 /// bật thì giữ nguyên tỷ lệ 1.0 không gây chóng mặt.
 class AppPressScale extends StatefulWidget {
-  const AppPressScale({super.key, required this.child, this.onTap, this.pressedScale = 0.96});
+  const AppPressScale({super.key, required this.child, this.onTap, this.pressedScale = 0.98});
 
   final Widget child;
   final VoidCallback? onTap;
@@ -85,7 +85,7 @@ class _AppPressScaleState extends State<AppPressScale> {
       onPointerCancel: widget.onTap == null ? null : (_) => _setPressed(false),
       child: AnimatedScale(
         scale: scale,
-        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 120),
+        duration: reduceMotion ? Duration.zero : AppDurations.press,
         curve: Curves.easeOutCubic,
         child: widget.child,
       ),

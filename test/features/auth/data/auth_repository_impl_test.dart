@@ -14,6 +14,23 @@ class _MockApiClient extends Mock implements ApiClient {}
 
 class _MockPrefs extends Mock implements PreferencesStorage {}
 
+class _FaultyTokenStorage extends InMemoryTokenStorage {
+  bool throwOnRead = false;
+  bool throwOnClear = false;
+
+  @override
+  Future<String?> readToken() async {
+    if (throwOnRead) throw const AppException(StorageFailure(code: 'KEYCHAIN_LOCKED'));
+    return super.readToken();
+  }
+
+  @override
+  Future<void> clear() async {
+    await super.clear();
+    if (throwOnClear) throw const AppException(StorageFailure(code: 'KEYCHAIN_DELETE_ERR'));
+  }
+}
+
 void main() {
   late _MockApiClient client;
   late InMemoryTokenStorage tokens;
@@ -119,15 +136,131 @@ void main() {
     expect(res.failureOrNull, isA<MalformedResponseFailure>());
   });
 
-  test('logout hủy request đang chạy TRƯỚC khi gọi /auth/logout và luôn xóa phiên cục bộ', () async {
+  test('T-R02-01: logout(allDevices: true) khi mất mạng trả unconfirmed và vẫn xóa cục bộ', () async {
     var cleared = false;
     events.registerCacheClearer(() => cleared = true);
     await tokens.writeToken('jwt-active');
-    when(() => client.post('/auth/logout')).thenThrow(const AppException(NetworkFailure()));
+    when(() => client.post('/auth/logout', body: {'all': true})).thenThrow(const AppException(NetworkFailure()));
 
-    await repo.logout();
+    final outcome = await repo.logout(allDevices: true);
+    expect(outcome.localSessionCleared, isTrue);
+    expect(outcome.allDevices, isTrue);
+    expect(outcome.remoteRevocation, RemoteRevocationStatus.unconfirmed);
+    expect(outcome.failure, isA<NetworkFailure>());
     expect(await tokens.readToken(), isNull);
     expect(cleared, isTrue);
-    verifyInOrder([() => client.cancelAll(), () => client.post('/auth/logout'), () => client.cancelAll()]);
+    verifyInOrder([
+      () => client.cancelAll(),
+      () => client.post('/auth/logout', body: {'all': true}),
+      () => client.cancelAll(),
+    ]);
+  });
+
+  test(
+    'T-R02-02: logout(allDevices: true) thành công trả confirmed; lỗi xóa storage báo localSessionCleared=false',
+    () async {
+      final faulty = _FaultyTokenStorage();
+      final faultyRepo = AuthRepositoryImpl(
+        remote: AuthRemoteDataSource(client),
+        tokenStorage: faulty,
+        preferences: prefs,
+        apiClient: client,
+        sessionEvents: events,
+      );
+      await faulty.writeToken('jwt-active');
+      when(() => client.post('/auth/logout', body: {'all': true})).thenAnswer((_) async => {'success': true});
+
+      final ok = await faultyRepo.logout(allDevices: true);
+      expect(ok.isFullyConfirmed, isTrue);
+      expect(ok.remoteRevocation, RemoteRevocationStatus.confirmed);
+
+      faulty.throwOnClear = true;
+      final clearFailed = await faultyRepo.logout(allDevices: true);
+      expect(clearFailed.localSessionCleared, isFalse);
+      expect(clearFailed.remoteRevocation, RemoteRevocationStatus.confirmed);
+      expect(clearFailed.failure, isA<StorageFailure>());
+    },
+  );
+
+  test('T-R04-02: restoreSession bọc lỗi storage thành Result.failure(StorageFailure), không crash', () async {
+    final faulty = _FaultyTokenStorage()..throwOnRead = true;
+    final faultyRepo = AuthRepositoryImpl(
+      remote: AuthRemoteDataSource(client),
+      tokenStorage: faulty,
+      preferences: prefs,
+      apiClient: client,
+      sessionEvents: events,
+    );
+    final res = await faultyRepo.restoreSession();
+    expect(res.failureOrNull, const StorageFailure(code: 'KEYCHAIN_LOCKED'));
+  });
+
+  test('T-R04-02: login vẫn thành công nếu lưu SharedPreferences lastSchoolCode gặp lỗi', () async {
+    when(() => prefs.setLastSchoolCode(any())).thenThrow(Exception('disk full'));
+    when(() => client.post('/auth/login', body: any(named: 'body'), skipAuth: true)).thenAnswer(
+      (_) async => {
+        'success': true,
+        'token': 'jwt-ok',
+        'tenant': {'_id': 't1', 'code': 'HOANANG-A', 'name': 'Hoa Nắng A', 'status': 'active'},
+        'user': {'_id': 'u1', 'username': 'parent', 'role': 'parent'},
+      },
+    );
+    final res = await repo.login(const LoginCredentials(username: 'parent', password: 'secret'));
+    expect(res.isSuccess, isTrue);
+    expect(await tokens.readToken(), 'jwt-ok');
+  });
+
+  test('T-R05-01: restoreSession từ chối /auth/me thiếu tenant cho parent/teacher (fail-closed)', () async {
+    await tokens.writeToken('jwt-valid');
+    when(() => client.get('/auth/me')).thenAnswer(
+      (_) async => {
+        'success': true,
+        'data': {'_id': 'u1', 'username': 'parent', 'role': 'parent'},
+      },
+    );
+    final res = await repo.restoreSession();
+    expect(res.failureOrNull, isA<MalformedResponseFailure>());
+  });
+
+  test('T-R05-02: từ chối user._id rỗng, tenant._id rỗng, tenant suspended và enabledModules sai kiểu', () async {
+    await tokens.writeToken('jwt-valid');
+
+    when(() => client.get('/auth/me')).thenAnswer(
+      (_) async => {
+        'success': true,
+        'data': {'_id': '', 'username': 'parent', 'role': 'parent'},
+        'tenant': {'_id': 't1', 'code': 'HN', 'name': 'HN', 'status': 'active'},
+      },
+    );
+    expect((await repo.restoreSession()).failureOrNull, isA<MalformedResponseFailure>());
+
+    when(() => client.get('/auth/me')).thenAnswer(
+      (_) async => {
+        'success': true,
+        'data': {'_id': 'u1', 'username': 'teacher', 'role': 'teacher'},
+        'tenant': {'_id': ' ', 'code': 'HN', 'name': 'HN', 'status': 'active'},
+      },
+    );
+    expect((await repo.restoreSession()).failureOrNull, isA<MalformedResponseFailure>());
+
+    when(() => client.get('/auth/me')).thenAnswer(
+      (_) async => {
+        'success': true,
+        'data': {'_id': 'u1', 'username': 'teacher', 'role': 'teacher'},
+        'tenant': {'_id': 't1', 'code': 'HN', 'name': 'HN', 'status': 'active', 'moduleGateConfigured': 'false'},
+      },
+    );
+    expect((await repo.restoreSession()).failureOrNull, isA<MalformedResponseFailure>());
+
+    when(() => client.get('/auth/me')).thenAnswer(
+      (_) async => {
+        'success': true,
+        'data': {'_id': 'u1', 'username': 'teacher', 'role': 'teacher'},
+        'tenant': {'_id': 't1', 'code': 'HN', 'name': 'HN', 'status': 'suspended'},
+      },
+    );
+    final suspended = await repo.restoreSession();
+    expect(suspended.failureOrNull, const ForbiddenFailure(code: 'TENANT_SUSPENDED'));
+    expect(await tokens.readToken(), isNull);
   });
 }

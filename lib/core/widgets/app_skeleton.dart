@@ -45,6 +45,7 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
     final base = Theme.of(context).colorScheme.surfaceContainerHighest;
     return Semantics(
       label: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+      excludeSemantics: true,
       child: FadeTransition(
         opacity: Tween<double>(begin: 0.45, end: 1).animate(_controller),
         child: Column(

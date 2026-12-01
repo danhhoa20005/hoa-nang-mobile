@@ -24,6 +24,7 @@ String pickupFailureMessage(AppLocalizations l10n, Failure failure) {
       'PICKUP_OTP_PHONE_INVALID' => l10n.pickupsOtpErrorPhone,
       'PICKUP_OTP_ID_LAST4_INVALID' => l10n.pickupsOtpErrorIdLast4,
       'PICKUP_OTP_CODE_INVALID' => l10n.pickupsOtpErrorCode,
+      'PICKUP_OTP_EXPIRED' => l10n.pickupsOtpExpired,
       _ => failureMessage(l10n, failure),
     };
   }

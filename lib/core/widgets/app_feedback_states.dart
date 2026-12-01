@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
+import 'app_button.dart';
+import 'app_status_chip.dart';
+
+/// Biểu ngữ thông báo ngữ nghĩa không tự biến mất (`HNNoticeBanner` — Manifesto §8).
+///
+/// NOTE: Luôn kết hợp icon + nhãn chữ + màu đạt chuẩn WCAG AA; dùng `liveRegion`
+/// cho cảnh báo/nguy hiểm để TalkBack/VoiceOver đọc ngay khi xuất hiện.
+class AppNoticeBanner extends StatelessWidget {
+  const AppNoticeBanner({
+    super.key,
+    required this.message,
+    required this.tone,
+    this.title,
+    this.icon,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String? title;
+  final String message;
+  final StatusTone tone;
+  final IconData? icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = AppStatusChip.toneColors(context, tone);
+    final resolvedIcon = icon ?? AppStatusChip.defaultIcon(tone);
+    final theme = Theme.of(context);
+    final isAlert = tone == StatusTone.danger || tone == StatusTone.warning;
+
+    return Semantics(
+      liveRegion: isAlert,
+      container: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpacing.sm + 2),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: AppRadius.row,
+          border: Border.all(color: fg.withValues(alpha: 0.28)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(resolvedIcon, size: 20, color: fg),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (title != null && title!.trim().isNotEmpty) ...[
+                    Text(
+                      title!,
+                      style: theme.textTheme.titleSmall?.copyWith(color: fg, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
+                  Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: fg)),
+                  if (actionLabel != null && onAction != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: fg,
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                        minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                      ),
+                      onPressed: onAction,
+                      child: Text(actionLabel!),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Trạng thái không tìm thấy theo bộ lọc (E02 Filter empty — Manifesto §11).
+///
+/// NOTE: Tách biệt rõ với "chưa có dữ liệu toàn bộ" để tránh gây hiểu nhầm dữ liệu bị mất.
+class AppFilterEmptyState extends StatelessWidget {
+  const AppFilterEmptyState({
+    super.key,
+    required this.title,
+    this.message,
+    required this.clearLabel,
+    required this.onClearFilter,
+  });
+
+  final String title;
+  final String? message;
+  final String clearLabel;
+  final VoidCallback onClearFilter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(color: context.semantic.neutralContainer, shape: BoxShape.circle),
+              child: Icon(Icons.filter_alt_off_outlined, size: 28, color: context.semantic.neutral),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            if (message != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                message!,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: clearLabel,
+              icon: Icons.restart_alt_rounded,
+              onPressed: onClearFilter,
+              variant: AppButtonVariant.outlined,
+              expand: false,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Trạng thái xung đột phiên bản dữ liệu (E06 Conflict — Manifesto §11).
+/// Không bao giờ tự ghi đè mù quáng; yêu cầu tải lại để đối chiếu.
+class AppConflictState extends StatelessWidget {
+  const AppConflictState({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.reloadLabel,
+    required this.onReload,
+  });
+
+  final String title;
+  final String message;
+  final String reloadLabel;
+  final VoidCallback onReload;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: AppNoticeBanner(
+          tone: StatusTone.warning,
+          icon: Icons.sync_problem_rounded,
+          title: title,
+          message: message,
+          actionLabel: reloadLabel,
+          onAction: onReload,
+        ),
+      ),
+    );
+  }
+}
+
+/// Trạng thái chưa rõ kết quả thao tác ghi sau timeout (E07 Unknown write — Manifesto §11).
+///
+/// SECURITY: Hướng dẫn người dùng đối soát lại trạng thái từ server, không tự gửi lại mù
+/// gây tạo bản ghi trùng lặp cho bàn giao trẻ / điểm danh / đơn nghỉ.
+class AppUnknownWriteState extends StatelessWidget {
+  const AppUnknownWriteState({
+    super.key,
+    required this.title,
+    required this.message,
+    required this.reconcileLabel,
+    required this.onReconcile,
+  });
+
+  final String title;
+  final String message;
+  final String reconcileLabel;
+  final VoidCallback onReconcile;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: AppNoticeBanner(
+          tone: StatusTone.warning,
+          icon: Icons.help_outline_rounded,
+          title: title,
+          message: message,
+          actionLabel: reconcileLabel,
+          onAction: onReconcile,
+        ),
+      ),
+    );
+  }
+}
+
+/// Trạng thái xác nhận thành công điềm tĩnh sau khi server xác nhận thật (E08 — Manifesto §11 & §12).
+/// Không dùng hiệu ứng ăn mừng/confetti trên các tác vụ an toàn.
+class AppSuccessState extends StatelessWidget {
+  const AppSuccessState({super.key, required this.title, this.detail, this.timestamp, this.actionLabel, this.onAction});
+
+  final String title;
+  final String? detail;
+  final String? timestamp;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantic = context.semantic;
+    return Semantics(
+      liveRegion: true,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(color: semantic.successContainer, shape: BoxShape.circle),
+                child: Icon(Icons.check_circle_outline_rounded, size: 32, color: semantic.success),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+              if (detail != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  detail!,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (timestamp != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  timestamp!,
+                  style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                AppButton(label: actionLabel!, onPressed: onAction, variant: AppButtonVariant.primary, expand: false),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

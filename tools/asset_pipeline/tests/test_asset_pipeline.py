@@ -468,3 +468,16 @@ def test_a09_registry_detects_duplicate_sha256(tmp_path: Path):
     }
     errors, _ = audit_asset_usage_and_duplicates(manifest, tmp_path)
     assert any("Duplicate identical asset content" in e for e in errors)
+
+
+def test_t_r01_01_requirements_lock_has_no_local_paths():
+    """HN-R01 regression: requirements.lock must be portable across Linux/macOS/Windows CI."""
+    lock = (PIPELINE_DIR / "requirements.lock").read_text(encoding="utf-8")
+    forbidden_tokens = ("file://", "-e ", "/Users/", "/home/", "C:\\", "D:\\")
+    for line in lock.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        for bad in forbidden_tokens:
+            assert bad not in stripped, f"Non-portable path token {bad!r} found in requirements.lock: {stripped}"
+        assert "==" in stripped, f"Every dependency in requirements.lock must be pinned with ==: {stripped}"

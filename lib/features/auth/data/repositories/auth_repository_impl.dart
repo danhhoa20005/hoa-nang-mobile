@@ -47,19 +47,16 @@ class AuthRepositoryImpl implements AuthRepository {
       if (token == null || token.isEmpty || userMap == null) {
         throw const AppException(MalformedResponseFailure(message: 'Thiếu token hoặc thông tin người dùng'));
       }
-      final parsedUser = AuthMapper.user(userMap);
-      // NOTE: superadmin không gắn tenant (tenant == null) → vẫn cho vào
-      // UnsupportedRolePage thay vì báo lỗi phân tích dữ liệu.
-      if (tenantMap == null && parsedUser.role != UserRole.unsupported) {
-        throw const AppException(MalformedResponseFailure(message: 'Thiếu thông tin trường học'));
-      }
-      final parsedTenant = tenantMap == null
-          ? const Tenant(id: '', code: '', name: '', status: 'active')
-          : AuthMapper.tenant(tenantMap);
+      final session = AuthMapper.session(userMap: userMap, tenantMap: tenantMap);
       await _tokens.writeToken(token);
-      final session = AuthSession(user: parsedUser, tenant: parsedTenant);
       if (session.tenant.code.isNotEmpty) {
-        await _prefs.setLastSchoolCode(session.tenant.code);
+        // NOTE (HN-R04): Mã trường gần nhất chỉ là tiện ích UX; lỗi lưu SharedPreferences
+        // không bao giờ được làm hỏng phiên đăng nhập đã xác thực.
+        try {
+          await _prefs.setLastSchoolCode(session.tenant.code);
+        } on Object {
+          // Bỏ qua có chủ đích.
+        }
       }
       _events.resetExpiry();
       return session;
@@ -68,15 +65,17 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<AuthSession?>> restoreSession() async {
-    final token = await _tokens.readToken();
+    // SECURITY (HN-R04): Bọc cả đọc Keychain/Keystore trong guardResult để
+    // PlatformException không làm sập luồng khởi động ứng dụng.
+    final tokenResult = await guardResult(_tokens.readToken);
+    final tokenFailure = tokenResult.failureOrNull;
+    if (tokenFailure != null) return Result.failure(tokenFailure);
+    final token = tokenResult.valueOrNull;
     if (token == null || token.isEmpty) return const Result.success(null);
+
     final result = await guardResult(() async {
       final json = await _remote.me();
-      final tenant = json.obj('tenant');
-      return AuthSession(
-        user: AuthMapper.user(requireDataMap(json)),
-        tenant: tenant == null ? const Tenant(id: '', code: '', name: '', status: 'active') : AuthMapper.tenant(tenant),
-      );
+      return AuthMapper.session(userMap: requireDataMap(json), tenantMap: json.obj('tenant'));
     });
     // SECURITY: xóa token khi server báo 401 hết hạn/thu hồi HOẶC 403 khóa trường/
     // thu hồi phiên toàn trường; lỗi mạng tạm thời thì giữ token để thử lại.
@@ -91,25 +90,46 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<void> logout({bool allDevices = false}) async {
+  Future<LogoutOutcome> logout({bool allDevices = false}) async {
     // SECURITY: hủy ngay mọi request đọc/ghi đang chạy trước khi gọi /auth/logout
     // để response cũ không còn kịp ghi đè state sau khi người dùng bấm đăng xuất.
     _client.cancelAll();
+    var remoteStatus = RemoteRevocationStatus.failed;
+    Failure? remoteFailure;
     try {
       await _remote.logout(allDevices: allDevices);
-    } on AppException {
-      // NOTE: best-effort; mất mạng vẫn xóa phiên cục bộ (không khẳng định đã thu hồi).
-    } finally {
-      await _resetLocal();
+      remoteStatus = RemoteRevocationStatus.confirmed;
+    } on AppException catch (e) {
+      remoteFailure = e.failure;
+      remoteStatus = e.failure is NetworkFailure || e.failure is TimeoutFailure
+          ? RemoteRevocationStatus.unconfirmed
+          : RemoteRevocationStatus.failed;
+    } on Object {
+      remoteFailure = const UnknownFailure();
+      remoteStatus = RemoteRevocationStatus.failed;
     }
+    final localCleared = await _resetLocal();
+    return LogoutOutcome(
+      localSessionCleared: localCleared,
+      remoteRevocation: remoteStatus,
+      allDevices: allDevices,
+      failure: localCleared ? remoteFailure : (remoteFailure ?? const StorageFailure(code: 'STORAGE_CLEAR_FAILED')),
+    );
   }
 
   @override
-  Future<void> clearLocalSession() => _resetLocal();
+  Future<bool> clearLocalSession() => _resetLocal();
 
-  Future<void> _resetLocal() async {
+  Future<bool> _resetLocal() async {
     _client.cancelAll();
     _events.clearSessionCaches();
-    await _tokens.clear();
+    try {
+      await _tokens.clear();
+      return true;
+    } on Object {
+      // SECURITY (HN-R04): SecureTokenStorage đã hủy cache RAM đồng bộ và khóa
+      // fail-closed; báo false để tầng UI cảnh báo nếu xóa trên đĩa thất bại.
+      return false;
+    }
   }
 }

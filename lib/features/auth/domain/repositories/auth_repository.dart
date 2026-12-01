@@ -12,10 +12,12 @@ abstract interface class AuthRepository {
 
   Future<Result<void>> changePassword({required String currentPassword, required String newPassword});
 
-  /// Gọi server thu hồi phiên (best-effort) rồi LUÔN xóa dữ liệu cục bộ.
+  /// Gọi server thu hồi phiên rồi LUÔN xóa dữ liệu cục bộ và trả [LogoutOutcome]
+  /// phản ánh trung thực trạng thái xóa cục bộ + thu hồi từ xa (HN-R02).
   /// Khi [allDevices] = true, gửi `{ all: true }` để thu hồi mọi thiết bị.
-  Future<void> logout({bool allDevices = false});
+  Future<LogoutOutcome> logout({bool allDevices = false});
 
   /// Xóa phiên cục bộ mà không gọi server (phiên đã bị thu hồi/hết hạn).
-  Future<void> clearLocalSession();
+  /// Trả `true` nếu bộ nhớ bảo mật đã xóa sạch, `false` nếu xóa đĩa lỗi (cache vẫn đã xóa).
+  Future<bool> clearLocalSession();
 }

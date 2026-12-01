@@ -380,5 +380,41 @@ void main() {
       undoCompleter.complete(const Result.success('Đã hoàn tác'));
       await expectLater(closeFuture, completes);
     });
+
+    test('T-R06-01: phân hoạch roster rời nhau, tách unmarked khỏi waiting và thống nhất summary với filter chip', () {
+      const mixedRoster = PickupClassRoster(
+        classroomId: 'c1',
+        classroomName: 'Lớp Mầm 1',
+        pickupDate: _today,
+        // Cố tình mô phỏng summary backend cũ tính gộp/lệch để đảm bảo state tự nhất quán theo roster.
+        summary: PickupRosterSummary(totalStudents: 5, presentCount: 2, departedCount: 1, waitingCount: 4),
+        roster: [
+          _waitingItem,
+          PickupRosterItem(studentId: 's_late', fullName: 'Bé Đi Muộn', attendanceStatus: 'late', isPresentToday: true),
+          PickupRosterItem(
+            studentId: 's_unmarked',
+            fullName: 'Bé Chưa Điểm Danh',
+            attendanceStatus: 'unmarked',
+            isPresentToday: false,
+          ),
+          _absentItem,
+          _departedItem,
+        ],
+      );
+      const state = TeacherPickupState(classroomId: 'c1', status: LoadStatus.success, classRoster: mixedRoster);
+
+      expect(state.totalCount, 5);
+      expect(state.presentCount, 3); // s1 + s_late + s3(departed, present)
+      expect(state.waitingCount, 2); // s1 + s_late
+      expect(state.unmarkedCount, 1); // s_unmarked
+      expect(state.departedCount, 1); // s3
+      expect(state.absentCount, 1); // s2
+      expect(state.waitingCount + state.unmarkedCount + state.departedCount + state.absentCount, state.totalCount);
+      expect(state.countFor(PickupRosterFilter.waiting), state.waitingCount);
+      expect(state.visibleRoster.map((e) => e.studentId), ['s1', 's_late']);
+
+      final unmarkedState = state.copyWith(filter: PickupRosterFilter.unmarked);
+      expect(unmarkedState.visibleRoster.map((e) => e.studentId), ['s_unmarked']);
+    });
   });
 }

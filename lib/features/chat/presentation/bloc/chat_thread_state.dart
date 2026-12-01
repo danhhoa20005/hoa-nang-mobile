@@ -1,11 +1,20 @@
 part of 'chat_thread_bloc.dart';
 
-/// Trạng thái gửi của một dòng tin nhắn trên màn hình.
-enum DeliveryState { sent, sending, failed }
+/// Trạng thái gửi của một dòng tin nhắn trên màn hình (HN-R08).
+///
+/// - [unknown]: request `POST /messages` quá thời gian chờ — chưa chắc server đã lưu hay chưa,
+///   UI yêu cầu người dùng kiểm tra lại (refresh) trước khi quyết định gửi lại để tránh trùng tin.
+enum DeliveryState { sent, sending, unknown, failed }
 
-/// Một dòng trong luồng tin nhắn: tin đã lưu trên server hoặc tin cục bộ đang gửi/gửi lỗi.
+/// Một dòng trong luồng tin nhắn: tin đã lưu trên server hoặc tin cục bộ đang gửi/chưa rõ/lỗi.
 final class ThreadItem extends Equatable {
-  const ThreadItem({required this.key, required this.message, this.delivery = DeliveryState.sent, this.failure});
+  const ThreadItem({
+    required this.key,
+    required this.message,
+    this.delivery = DeliveryState.sent,
+    this.failure,
+    this.clientMessageId,
+  });
 
   /// ID server với tin đã gửi; `local-N` với tin cục bộ.
   final String key;
@@ -13,17 +22,27 @@ final class ThreadItem extends Equatable {
   final DeliveryState delivery;
   final Failure? failure;
 
-  bool get isLocal => delivery != DeliveryState.sent;
+  /// Mã ổn định phía client cho từng tin nhắn logic (giữ nguyên khi người dùng bấm gửi lại).
+  final String? clientMessageId;
 
-  ThreadItem copyWith({DeliveryState? delivery, Failure? failure, bool clearFailure = false}) => ThreadItem(
+  bool get isLocal => delivery != DeliveryState.sent;
+  bool get isFailedOrUnknown => delivery == DeliveryState.failed || delivery == DeliveryState.unknown;
+
+  ThreadItem copyWith({
+    DeliveryState? delivery,
+    Failure? failure,
+    bool clearFailure = false,
+    String? clientMessageId,
+  }) => ThreadItem(
     key: key,
     message: message,
     delivery: delivery ?? this.delivery,
     failure: clearFailure ? null : (failure ?? this.failure),
+    clientMessageId: clientMessageId ?? this.clientMessageId,
   );
 
   @override
-  List<Object?> get props => [key, message, delivery, failure];
+  List<Object?> get props => [key, message, delivery, failure, clientMessageId];
 }
 
 final class ChatThreadState extends Equatable {
@@ -46,7 +65,7 @@ final class ChatThreadState extends Equatable {
   final LoadStatus status;
   final Conversation? conversation;
 
-  /// Thứ tự cũ → mới; tin cục bộ (đang gửi/lỗi) luôn ở cuối.
+  /// Thứ tự cũ → mới; tin cục bộ (đang gửi/chưa rõ/lỗi) luôn ở cuối.
   final List<ThreadItem> items;
   final bool hasMore;
   final bool loadingOlder;

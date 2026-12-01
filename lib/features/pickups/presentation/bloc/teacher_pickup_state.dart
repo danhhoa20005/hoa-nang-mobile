@@ -42,6 +42,15 @@ final class TeacherPickupState extends Equatable {
   List<PickupRosterItem> get roster => classRoster?.roster ?? const [];
   PickupRosterSummary get summary => classRoster?.summary ?? const PickupRosterSummary();
 
+  /// Nguồn sự thật thống nhất cho cả thẻ thống kê và chip lọc (HN-R06):
+  /// phân hoạch rời nhau `waiting + unmarked + departed + absent == roster.length`.
+  int get totalCount => roster.isNotEmpty ? roster.length : summary.totalStudents;
+  int get presentCount => roster.isNotEmpty ? roster.where((i) => i.isPresent).length : summary.presentCount;
+  int get waitingCount => roster.isNotEmpty ? countFor(PickupRosterFilter.waiting) : summary.waitingCount;
+  int get unmarkedCount => countFor(PickupRosterFilter.unmarked);
+  int get departedCount => roster.isNotEmpty ? countFor(PickupRosterFilter.departed) : summary.departedCount;
+  int get absentCount => countFor(PickupRosterFilter.absent);
+
   int countFor(PickupRosterFilter target) => roster.where((i) => _matchesFilter(i, target)).length;
 
   List<PickupRosterItem> get visibleRoster {
@@ -63,7 +72,8 @@ final class TeacherPickupState extends Equatable {
   }
 
   static bool _matchesFilter(PickupRosterItem item, PickupRosterFilter target) => switch (target) {
-    PickupRosterFilter.waiting => !item.departed && !item.isAbsent,
+    PickupRosterFilter.waiting => !item.departed && item.isPresent,
+    PickupRosterFilter.unmarked => !item.departed && item.isUnmarked,
     PickupRosterFilter.departed => item.departed,
     PickupRosterFilter.absent => !item.departed && item.isAbsent,
   };

@@ -124,6 +124,8 @@
   "chatInputHint": "Type a message…",
   "chatSending": "Sending…",
   "chatSendFailed": "Failed to send",
+  "chatSendUnknown": "Delivery outcome is unknown (timed out). Refresh to verify before resending.",
+  "chatCheckDelivery": "Check again",
   "chatRetrySend": "Resend",
   "chatDiscardFailed": "Discard",
   "chatEdited": "Edited",
@@ -234,6 +236,7 @@
   "errorMaintenance": "The system is under maintenance. Please come back later.",
   "errorServer": "Server error. Please try again later.",
   "errorMalformed": "Unexpected response format.",
+  "errorStorage": "Unable to access secure device storage. Please retry or sign in again.",
   "errorUnknown": "An unknown error occurred.",
   "authLoginTitle": "Sign in",
   "authLoginSubtitle": "For parents and teachers",
@@ -253,6 +256,11 @@
   "authTenantSuspended": "This school is suspended. Please contact the school.",
   "authSessionExpired": "Your session has expired. Please sign in again.",
   "authLoggedOut": "You have signed out.",
+  "authLogoutAllConfirmed": "Signed out and revoked sessions on all devices.",
+  "authLogoutAllUnconfirmed": "Signed out on this device, but could not confirm remote revocation of other devices due to a network error. Please retry when back online.",
+  "authLogoutAllFailed": "Signed out on this device, but revoking other devices failed. Sign in again and change your password if you suspect unauthorized access.",
+  "authLogoutLocalOnly": "Signed out on this device. Could not notify the server due to a connection error.",
+  "authLogoutLocalClearFailed": "Ended the active session, but failed to clear secure storage on this device. Verify the device before sharing it.",
   "authPasswordChangedRelogin": "Password changed. Please sign in again.",
   "authEmptyCredentials": "Please enter username and password.",
   "authSplashConnecting": "Checking your session…",
@@ -909,8 +917,17 @@
   "pickupsSummaryDeparted": "Departed",
   "pickupsSummaryWaiting": "Waiting",
   "pickupsFilterWaiting": "Waiting",
+  "pickupsFilterUnmarked": "Unmarked",
   "pickupsFilterDeparted": "Departed",
   "pickupsFilterAbsent": "Absent",
+  "pickupsUnmarkedNotice": "{count} students have not been marked present or absent today — check the \"Unmarked\" tab before handover.",
+  "@pickupsUnmarkedNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pickupsSearchHint": "Search student name or code",
   "pickupsScheduledBadge": "Scheduled: {name}",
   "@pickupsScheduledBadge": {
@@ -1005,6 +1022,20 @@
   "pickupsOtpErrorPhone": "Substitute picker phone format is invalid (8–20 characters).",
   "pickupsOtpErrorIdLast4": "Last 4 ID digits must be exactly 4 digits.",
   "pickupsOtpErrorCode": "OTP code must be exactly 6 digits.",
+  "pickupsOtpChangeStudent": "Change student",
+  "pickupsOtpSearchEmpty": "No matching students found.",
+  "pickupsOtpLoadMore": "Load more students",
+  "pickupsOtpCountdown": "Expires in: {remaining}",
+  "@pickupsOtpCountdown": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsOtpExpired": "OTP code has expired. Please go back and request a new code.",
+  "pickupsOtpHandoverSeparationNotice": "Note: Verifying OTP only creates a scheduled pickup. You must still confirm physical child handover on the class roster.",
+  "pickupsOtpUnknownOutcome": "OTP request or verification result is unknown due to a connection error. Confirm with the parent or reload the roster before retrying.",
   "profileReqTitle": "Profile Update Requests",
   "profileReqCreateTitle": "New Update Request",
   "profileReqNewButton": "New request",

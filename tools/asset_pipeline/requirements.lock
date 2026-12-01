@@ -1,5 +1,6 @@
+# Pinned external Python dependencies for Hoa Nắng Asset Pipeline (HN-R01).
+# SECURITY/CI: TUYỆT ĐỐI không chứa đường dẫn cục bộ (`file://`, `-e`, `/Users/`, `/home/`).
 defusedxml==0.7.1
--e file:///Users/MAC/Developer/school-management-mobile/mobile/tools/asset_pipeline
 iniconfig==2.3.1
 packaging==26.4
 pillow==11.3.0

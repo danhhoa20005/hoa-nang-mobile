@@ -1297,14 +1297,14 @@
       "promptFile": null,
       "referenceFiles": [],
       "licenseStatus": "approved",
-      "licenseNote": "Original watercolor-storybook banner generated via Antigravity image-generator; kept raster per Section 4.3",
+      "licenseNote": "Original 3D clay cartoon Hoa Nang preschool hero generated via Antigravity image-generator (text overlaid in Flutter)",
       "status": "approved",
-      "sha256": "45da5b2e41e7f21dfaaa1da8a4cd62b756f9b6a39cb456f3e98b3fc4aa3d60ed",
+      "sha256": "2deda2b1f61dafb35707655bcaaf077ffac21c71af23e62eec6f714fd28839a6",
       "provenance": {
-        "jobId": "hero_school_scene-b5cf783b0f",
-        "cacheKey": "b5cf783b0f256e125e654bd80738a3fb31dbceae88d471dda874f15369d3866c",
+        "jobId": "hero_school_scene-f03c7a457c",
+        "cacheKey": "f03c7a457c579be1a8cb50ca2d92ab7575084cf6b62316b9e49e6e992918b08f",
         "promptHash": null,
-        "sourceHash": "74f9b9298012a13f55515aa7035c65de43abafbdd6906d1978b2658819e1eabf",
+        "sourceHash": "e322aa309a7a675f7d03011905a87828598fce36f268b93f1e78b7fd604e777e",
         "referenceHashes": {},
         "requestId": "promote-hero_school_scen",
         "conversionSteps": [
@@ -1324,7 +1324,7 @@
           "svgo": "3.3.5",
           "vtracer": "0.6.15"
         },
-        "promotedAt": "2026-11-30T12:10:56+00:00"
+        "promotedAt": "2026-12-01T04:32:36+00:00"
       }
     },
     {
@@ -1404,14 +1404,14 @@
       "promptFile": null,
       "referenceFiles": [],
       "licenseStatus": "approved",
-      "licenseNote": "Original illustrated child mascot (synthetic artwork, not a real student photo)",
+      "licenseNote": "Original 3D clay cartoon child portrait avatar (synthetic artwork, not a real student photo)",
       "status": "approved",
-      "sha256": "37fd866bf89c2f043cb90e2cd982f6a7a59fefd0f1258984a88cc807734f6d77",
+      "sha256": "38fc75da629dade86b648ae7d42a0cb60e17db65fb3690b1787c2822158bce92",
       "provenance": {
-        "jobId": "child_day_mascot-7348b251ab",
-        "cacheKey": "7348b251ab168a146479401d53425686a322fb2d3978f9504f082dbb2aa54983",
+        "jobId": "child_day_mascot-bb9755a5be",
+        "cacheKey": "bb9755a5be0b81f5e9ed3cb2cb67319d6b0ca012d8535024b0ba1d095ce2d72d",
         "promptHash": null,
-        "sourceHash": "dd4fa8a65d84ed983141a878d46846b6fa13a6492ec835d5f5b9a221249db8bd",
+        "sourceHash": "f5a3c81b799dff8a02d0053883bed1ff9451cd414d3f30c677d076508424ecdb",
         "referenceHashes": {},
         "requestId": "promote-child_day_mascot",
         "conversionSteps": [
@@ -1431,7 +1431,869 @@
           "svgo": "3.3.5",
           "vtracer": "0.6.15"
         },
-        "promotedAt": "2026-11-30T12:10:56+00:00"
+        "promotedAt": "2026-12-01T04:32:37+00:00"
+      }
+    },
+    {
+      "id": "hero_parent_clay",
+      "category": "banner",
+      "pilot": false,
+      "output": "assets/images/hero_parent_clay.webp",
+      "source": "design_sources/masters/hero_parent_clay.webp",
+      "logicalSize": [
+        360,
+        200
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 180000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon parent morning hero generated via Antigravity image-generator (zero embedded text)",
+      "status": "approved",
+      "sha256": "6f57c0ac9dec86ff6889b6b3766e1298c6eb8ea8ee8577049b8bec1cbdf72bb9",
+      "provenance": {
+        "jobId": "hero_parent_clay-d6feaf13b9",
+        "cacheKey": "d6feaf13b97ce1aba25d4ba12936dfefa487299bc6368efea87e0da053a8e7d0",
+        "promptHash": null,
+        "sourceHash": "7c6157ae536ae285e465fcb49e260dc835e8bc9c4ae56f9dcce6f86a25ed6836",
+        "referenceHashes": {},
+        "requestId": "promote-hero_parent_clay",
+        "conversionSteps": [
+          "concept-master",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:36+00:00"
+      }
+    },
+    {
+      "id": "hero_teacher_clay",
+      "category": "banner",
+      "pilot": false,
+      "output": "assets/images/hero_teacher_clay.webp",
+      "source": "design_sources/masters/hero_teacher_clay.webp",
+      "logicalSize": [
+        360,
+        200
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 180000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon teacher morning hero generated via Antigravity image-generator (zero embedded text)",
+      "status": "approved",
+      "sha256": "ccf748823a88d108205981ad875b81b67e4a96940fb40fab30bf634168f1f302",
+      "provenance": {
+        "jobId": "hero_teacher_clay-de72fec9de",
+        "cacheKey": "de72fec9de029688106265986a9e38871fe0f1675051fceed5a214a652f98e56",
+        "promptHash": null,
+        "sourceHash": "08bb4a34782abdd73c6afb4e7974bba4dbc22f50bde29a742aa3e6183b883e29",
+        "referenceHashes": {},
+        "requestId": "promote-hero_teacher_cla",
+        "conversionSteps": [
+          "concept-master",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:36+00:00"
+      }
+    },
+    {
+      "id": "clay_brand_daisy",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_brand_daisy.webp",
+      "source": "design_sources/masters/clay_brand_daisy.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "6c58d35189a455acda4bdd68f6d06c08f68ec6ca49cc60a4f77042d950067964",
+      "provenance": {
+        "jobId": "clay_brand_daisy-63fadcba2c",
+        "cacheKey": "63fadcba2c6fbe6abb5307b77080b4a954eb41d4ff2989380be4711c8d5bcc0f",
+        "promptHash": null,
+        "sourceHash": "8ee9a90823da9f66e663d4defec37e85cb48893e8a4aa0d27afb3654147fa923",
+        "referenceHashes": {},
+        "requestId": "promote-clay_brand_daisy",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:38+00:00"
+      }
+    },
+    {
+      "id": "clay_bento_meal",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_bento_meal.webp",
+      "source": "design_sources/masters/clay_bento_meal.png",
+      "logicalSize": [
+        96,
+        96
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "23a69f272a00268d9e451c4faf5581c26ecdb3d9d9d2aede37aa2ec46710425d",
+      "provenance": {
+        "jobId": "clay_bento_meal-184f903d1f",
+        "cacheKey": "184f903d1f74ae063bd1b7e9de669e5ac59ff7865034db4bfe81c00a13aa7a5f",
+        "promptHash": null,
+        "sourceHash": "7d38e97d85c01bbbce9677d270ae1d9535458581d2f252fce70f9d3d1e72d46f",
+        "referenceHashes": {},
+        "requestId": "promote-clay_bento_meal",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:40+00:00"
+      }
+    },
+    {
+      "id": "clay_bento_sleep",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_bento_sleep.webp",
+      "source": "design_sources/masters/clay_bento_sleep.png",
+      "logicalSize": [
+        96,
+        96
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "b1612671c0016133be6d8e53754d032cb26798626b1ba89876574d7a98293682",
+      "provenance": {
+        "jobId": "clay_bento_sleep-af4dd2ff64",
+        "cacheKey": "af4dd2ff64e23f300d1a01f4972c09608a30b5915224c101c3b12dd09ccf3617",
+        "promptHash": null,
+        "sourceHash": "ed5162f189ac04d20f0ab3ff5632a9bddb5d0f3008ee771c170c5075e87d8ee5",
+        "referenceHashes": {},
+        "requestId": "promote-clay_bento_sleep",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:43+00:00"
+      }
+    },
+    {
+      "id": "clay_bento_health",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_bento_health.webp",
+      "source": "design_sources/masters/clay_bento_health.png",
+      "logicalSize": [
+        96,
+        96
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "340f7422f7fc0e7df8d4e8bdb5cb20aaf7ab1fa276e61d120577da276828f630",
+      "provenance": {
+        "jobId": "clay_bento_health-600f9be79d",
+        "cacheKey": "600f9be79d934fdb89d1f2b0e6f608de55d7991009dcc4ff98f2c9b72cf63bda",
+        "promptHash": null,
+        "sourceHash": "40f8d74b1b3713286972fa51303e7456fe2510e3d63b9a3a21b3489c1c9046dc",
+        "referenceHashes": {},
+        "requestId": "promote-clay_bento_healt",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:45+00:00"
+      }
+    },
+    {
+      "id": "clay_bento_activity",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_bento_activity.webp",
+      "source": "design_sources/masters/clay_bento_activity.png",
+      "logicalSize": [
+        96,
+        96
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "cfae7d12fef3755539942df1cfadf79ffaeee168ba0990fa300ae060b7259a6a",
+      "provenance": {
+        "jobId": "clay_bento_activity-8364bf7bc2",
+        "cacheKey": "8364bf7bc2933bf1105cbbab889999db716fbb2da58272cc607c768bb50f82e6",
+        "promptHash": null,
+        "sourceHash": "1ffd6699b4b8ac2b035115e1d0aeee10449925a8c500317e158fc9793ba0ec44",
+        "referenceHashes": {},
+        "requestId": "promote-clay_bento_activ",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:48+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_care_book",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_care_book.webp",
+      "source": "design_sources/masters/clay_icon_care_book.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "893f0e05b1abd683dda43cb3d21b156671e0864fd238bc0c4eecee4273d1fe0f",
+      "provenance": {
+        "jobId": "clay_icon_care_book-dc8b5a0a45",
+        "cacheKey": "dc8b5a0a454328b1c98eb3969cacffa28953a5f929e0207e251b563827a1aa2c",
+        "promptHash": null,
+        "sourceHash": "ce6cec40c0051ef970f25e9d083e1b1d2cf989de0e07e29d154126f0781c7176",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_care_b",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:49+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_attendance",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_attendance.webp",
+      "source": "design_sources/masters/clay_icon_attendance.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "52334eaf6d4e4251133c2f96bce7d1c6d4173bb5d4f8c14a8d96506d2d2f4126",
+      "provenance": {
+        "jobId": "clay_icon_attendance-fdf93ca344",
+        "cacheKey": "fdf93ca3449992e028f46f40b3e3616f6c99fd6e461a7ea8a9921172b73a3483",
+        "promptHash": null,
+        "sourceHash": "35f80c2fc63b4f4ad1f06b8771db9caa23479ef28f45b5299600eef38796d96b",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_attend",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:51+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_pickup",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_pickup.webp",
+      "source": "design_sources/masters/clay_icon_pickup.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "9c79cca5f333e0ab3a4b44fbbac8e94986a574e65a100805331db817ab0bfef5",
+      "provenance": {
+        "jobId": "clay_icon_pickup-6d78124996",
+        "cacheKey": "6d78124996d082ecda401f2e5ab5c9ba0582215d6e34070c422e4962ddc76710",
+        "promptHash": null,
+        "sourceHash": "1f3a4aa9af07faff6dce5d2aa902737427b9bfea210f2f7c61c660d08ae8af67",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_pickup",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:52+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_tuition",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_tuition.webp",
+      "source": "design_sources/masters/clay_icon_tuition.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "488d3fdf1ee3ae135c6a0748fcc52cc472764ac9adaf18b92ba05193a2ebea7b",
+      "provenance": {
+        "jobId": "clay_icon_tuition-78b99b7e1f",
+        "cacheKey": "78b99b7e1f03f08252759ffa85bcbf3e4ce7fa7be56a3a6892a5e8ca5913e950",
+        "promptHash": null,
+        "sourceHash": "50fed0042e917ba8f98bab7727f662618260b6d57444f4b1e4122ed25b9c7e0a",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_tuitio",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:54+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_menu",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_menu.webp",
+      "source": "design_sources/masters/clay_icon_menu.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "01e547e2a5f88afc4ed630fd390fc1478c9e0b176d90f7a23c9012407001fdbf",
+      "provenance": {
+        "jobId": "clay_icon_menu-1cd0a8807d",
+        "cacheKey": "1cd0a8807dbc693db8248c16453bc35a7ae514da90304fd9829f9cb4de0e02fe",
+        "promptHash": null,
+        "sourceHash": "e45cd773cc3fd75a1d834d005c59cbfe6b707bd97ae4da9721839fad77f64d97",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_menu",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:56+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_leave",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_leave.webp",
+      "source": "design_sources/masters/clay_icon_leave.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "33642860a07b8a9ddb26e3db797413ad4a2e1326f54f29907cec27a5332abde6",
+      "provenance": {
+        "jobId": "clay_icon_leave-fe9ac0de55",
+        "cacheKey": "fe9ac0de55f57b4430db8c006e1af1724b14faff8d5bc1d3a2c6a54f34e90162",
+        "promptHash": null,
+        "sourceHash": "db82aaa81d1c723ca88bcf4b2c9ee5129ae2b6ec56a8c96ace45ecdf58f5b1f0",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_leave",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:57+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_feedback",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_feedback.webp",
+      "source": "design_sources/masters/clay_icon_feedback.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "1f1db35e732d32ce49d9ddc47b670ca70877d1d062b881c7b12e471d67492c96",
+      "provenance": {
+        "jobId": "clay_icon_feedback-d75435ac08",
+        "cacheKey": "d75435ac082c655bcdb3968e23c96c16e3450906026b7057032ca38920c4702d",
+        "promptHash": null,
+        "sourceHash": "e946cae753cb8e6a972a76b6f8ab9dfe3a8ddb5f91aa9ce4ea8fab9b51e3dd82",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_feedba",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:32:58+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_announcement",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_announcement.webp",
+      "source": "design_sources/masters/clay_icon_announcement.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "32df885250030f3941794bf0980b6881a1798bd7fe2339e1016cfa74c3cfe85b",
+      "provenance": {
+        "jobId": "clay_icon_announcement-bd621ed3a2",
+        "cacheKey": "bd621ed3a26c58e91bfbbee49997e87dc6afb90613205c022924c495a11d710a",
+        "promptHash": null,
+        "sourceHash": "de01e8553bd5f89174a77d9af3f3fc7741281fe508ee85b6bcb8c7204e7e8ac0",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_announ",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:33:00+00:00"
+      }
+    },
+    {
+      "id": "clay_icon_timekeeping",
+      "category": "icon_raster",
+      "pilot": false,
+      "output": "assets/images/clay_icon_timekeeping.webp",
+      "source": "design_sources/masters/clay_icon_timekeeping.png",
+      "logicalSize": [
+        64,
+        64
+      ],
+      "format": "webp",
+      "colorMode": "raster",
+      "densities": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "maxBytesPerVariant": 80000,
+      "provider": "nano-banana-raster",
+      "model": "antigravity-image-generator",
+      "promptFile": null,
+      "referenceFiles": [],
+      "licenseStatus": "approved",
+      "licenseNote": "Original 3D clay cartoon icon generated via Antigravity image-generator and RGBA-matted cleanly",
+      "status": "approved",
+      "sha256": "cff7a1d51cc713939584448d1cff7603007f131c039868545a397d970c1dc36f",
+      "provenance": {
+        "jobId": "clay_icon_timekeeping-3658858372",
+        "cacheKey": "3658858372665f636ebf049d0ac9af76336933869d2d3b6d1b825e752fc522c6",
+        "promptHash": null,
+        "sourceHash": "05876137ade301b67a4aee97c5c65f66dca220222a34ab758483f8353f43d7e4",
+        "referenceHashes": {},
+        "requestId": "promote-clay_icon_timeke",
+        "conversionSteps": [
+          "concept-master",
+          "rgba-white-matte-extract",
+          "pillow-lanczos-density",
+          "encode-webp"
+        ],
+        "toolVersions": {
+          "@resvg/resvg-js": "2.6.2",
+          "defusedxml": "0.7.1",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "11.3.0",
+          "pluggy": "1.7.0",
+          "pygments": "2.21.0",
+          "pytest": "8.4.2",
+          "svgo": "3.3.5",
+          "vtracer": "0.6.15"
+        },
+        "promotedAt": "2026-12-01T04:33:02+00:00"
       }
     }
   ]

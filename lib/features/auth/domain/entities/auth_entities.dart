@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/errors/failure.dart';
+
 /// Vai trò được ứng dụng mobile hỗ trợ.
 ///
 /// SECURITY: Vai trò luôn lấy từ server (`/auth/login`, `/auth/me`), không bao
@@ -137,4 +139,39 @@ class LoginCredentials extends Equatable {
 
   @override
   List<Object?> get props => [username, schoolCode];
+}
+
+/// Trạng thái thu hồi phiên trên máy chủ khi đăng xuất (HN-R02).
+enum RemoteRevocationStatus {
+  /// Không cần gọi máy chủ (ví dụ phiên đã bị thu hồi hoặc xóa cục bộ thuần).
+  notRequested,
+
+  /// Máy chủ xác nhận đã thu hồi phiên (hoặc toàn bộ thiết bị nếu `allDevices`).
+  confirmed,
+
+  /// Chưa xác định được kết quả phía máy chủ (mất mạng hoặc quá thời gian chờ).
+  unconfirmed,
+
+  /// Máy chủ báo lỗi khi xử lý thu hồi phiên.
+  failed,
+}
+
+/// Kết quả trung thực của thao tác đăng xuất cục bộ và thu hồi phiên từ xa.
+final class LogoutOutcome extends Equatable {
+  const LogoutOutcome({
+    required this.localSessionCleared,
+    required this.remoteRevocation,
+    this.allDevices = false,
+    this.failure,
+  });
+
+  final bool localSessionCleared;
+  final RemoteRevocationStatus remoteRevocation;
+  final bool allDevices;
+  final Failure? failure;
+
+  bool get isFullyConfirmed => localSessionCleared && remoteRevocation == RemoteRevocationStatus.confirmed;
+
+  @override
+  List<Object?> get props => [localSessionCleared, remoteRevocation, allDevices, failure];
 }

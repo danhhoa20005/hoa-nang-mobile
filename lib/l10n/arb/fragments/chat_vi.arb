@@ -17,6 +17,8 @@
   "chatInputHint": "Nhập tin nhắn…",
   "chatSending": "Đang gửi…",
   "chatSendFailed": "Gửi thất bại",
+  "chatSendUnknown": "Chưa rõ tin nhắn đã gửi hay chưa (hết thời gian chờ). Hãy tải lại để kiểm tra trước khi gửi lại.",
+  "chatCheckDelivery": "Kiểm tra lại",
   "chatRetrySend": "Gửi lại",
   "chatDiscardFailed": "Bỏ tin",
   "chatEdited": "Đã sửa",

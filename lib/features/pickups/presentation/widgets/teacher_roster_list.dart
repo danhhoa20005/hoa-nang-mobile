@@ -34,7 +34,6 @@ class TeacherRosterList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final summary = state.summary;
     final items = state.visibleRoster;
     final isToday = (state.classRoster?.pickupDate ?? '') == SchoolTime.todayKey();
 
@@ -67,12 +66,20 @@ class TeacherRosterList extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+        if (state.unmarkedCount > 0 && state.filter != PickupRosterFilter.unmarked) ...[
+          AppNoticeBanner(
+            message: l10n.pickupsUnmarkedNotice(state.unmarkedCount),
+            tone: StatusTone.warning,
+            icon: Icons.pending_actions_outlined,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         Row(
           children: [
             Expanded(
               child: StatTile(
                 label: l10n.pickupsSummaryTotal,
-                value: '${summary.totalStudents}',
+                value: '${state.totalCount}',
                 icon: Icons.groups_outlined,
                 tone: StatusTone.primary,
               ),
@@ -81,7 +88,7 @@ class TeacherRosterList extends StatelessWidget {
             Expanded(
               child: StatTile(
                 label: l10n.pickupsSummaryPresent,
-                value: '${summary.presentCount}',
+                value: '${state.presentCount}',
                 icon: Icons.how_to_reg_outlined,
                 tone: StatusTone.info,
               ),
@@ -94,7 +101,7 @@ class TeacherRosterList extends StatelessWidget {
             Expanded(
               child: StatTile(
                 label: l10n.pickupsSummaryWaiting,
-                value: '${summary.waitingCount}',
+                value: '${state.waitingCount}',
                 icon: Icons.schedule_outlined,
                 tone: StatusTone.warning,
               ),
@@ -103,7 +110,7 @@ class TeacherRosterList extends StatelessWidget {
             Expanded(
               child: StatTile(
                 label: l10n.pickupsSummaryDeparted,
-                value: '${summary.departedCount}',
+                value: '${state.departedCount}',
                 icon: Icons.verified_outlined,
                 tone: StatusTone.success,
               ),
@@ -117,15 +124,24 @@ class TeacherRosterList extends StatelessWidget {
             children: [
               AppFilterChip(
                 label: l10n.pickupsFilterWaiting,
-                count: state.countFor(PickupRosterFilter.waiting),
+                count: state.waitingCount,
                 selected: state.filter == PickupRosterFilter.waiting,
                 onSelected: (_) =>
                     context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.waiting)),
               ),
               const SizedBox(width: AppSpacing.xs),
               AppFilterChip(
+                label: l10n.pickupsFilterUnmarked,
+                count: state.unmarkedCount,
+                selected: state.filter == PickupRosterFilter.unmarked,
+                onSelected: (_) => context.read<TeacherPickupBloc>().add(
+                  const TeacherPickupFilterChanged(PickupRosterFilter.unmarked),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              AppFilterChip(
                 label: l10n.pickupsFilterDeparted,
-                count: state.countFor(PickupRosterFilter.departed),
+                count: state.departedCount,
                 selected: state.filter == PickupRosterFilter.departed,
                 onSelected: (_) => context.read<TeacherPickupBloc>().add(
                   const TeacherPickupFilterChanged(PickupRosterFilter.departed),
@@ -134,7 +150,7 @@ class TeacherRosterList extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               AppFilterChip(
                 label: l10n.pickupsFilterAbsent,
-                count: state.countFor(PickupRosterFilter.absent),
+                count: state.absentCount,
                 selected: state.filter == PickupRosterFilter.absent,
                 onSelected: (_) =>
                     context.read<TeacherPickupBloc>().add(const TeacherPickupFilterChanged(PickupRosterFilter.absent)),

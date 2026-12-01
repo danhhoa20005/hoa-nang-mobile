@@ -16,8 +16,10 @@ part 'auth_state.dart';
 
 /// Nguồn sự thật duy nhất về phiên đăng nhập ở tầng presentation.
 ///
-/// SECURITY: Router chuyển hướng dựa trên [AuthState.role] lấy từ server.
-/// Không có cơ chế chuyển vai trò trên UI.
+/// SECURITY:
+/// - Router chuyển hướng dựa trên [AuthState.role] lấy từ server; không chuyển vai trò trên UI.
+/// - Mọi chuyển pha phiên (khôi phục, đăng nhập, kết thúc phiên) dùng chung một bộ đếm
+///   [_epoch] để kết quả đến trễ từ phiên/yêu cầu cũ luôn bị loại bỏ (HN-R03).
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc({
     required LoginUseCase login,
@@ -39,7 +41,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthMaintenanceNotified>((e, emit) => emit(state.copyWith(maintenanceFailure: e.failure)));
     on<AuthMaintenanceDismissed>((_, emit) => emit(state.copyWith(clearMaintenanceFailure: true)));
     on<AuthMessageDismissed>(
-      (_, emit) => emit(state.copyWith(clearLoginFailure: true, loginStatus: SubmitStatus.idle)),
+      (_, emit) =>
+          emit(state.copyWith(clearLoginFailure: true, clearLastLogoutOutcome: true, loginStatus: SubmitStatus.idle)),
     );
     _expirySub = sessionEvents.onExpired.listen((f) {
       if (!isClosed) add(AuthSessionExpired(f));
@@ -60,9 +63,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   late final StreamSubscription<void> _moduleDesyncSub;
   late final StreamSubscription<Failure> _maintenanceSub;
 
+  /// Bộ đếm thế hệ phiên dùng chung giữa mọi handler bất đồng bộ (HN-R03).
+  int _epoch = 0;
+
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
+    final epoch = ++_epoch;
     final result = await _restore();
-    if (emit.isDone) return;
+    if (emit.isDone || epoch != _epoch) return;
     result.fold(
       (failure) => emit(
         failure.isSessionInvalidated
@@ -91,18 +98,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _onLogin(AuthLoginRequested event, Emitter<AuthState> emit) async {
+    final epoch = ++_epoch;
     emit(
       state.copyWith(
         loginStatus: SubmitStatus.submitting,
         clearLoginFailure: true,
         clearRestoreFailure: true,
         clearSessionExpiredFailure: true,
+        clearLastLogoutOutcome: true,
       ),
     );
     final result = await _login(
       LoginCredentials(username: event.username, password: event.password, schoolCode: event.schoolCode),
     );
-    if (emit.isDone) return;
+    if (emit.isDone || epoch != _epoch) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -126,12 +135,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Cập nhật `tenant.enabledModules` mới nhất; chỉ đăng xuất khi server xác
   /// nhận thu hồi/khóa phiên, giữ nguyên phiên nếu mất mạng tạm thời.
   Future<void> _onRevalidated(AuthSessionRevalidated event, Emitter<AuthState> emit) async {
-    if (state.status != AuthStatus.authenticated) return;
+    final current = state.session;
+    if (state.status != AuthStatus.authenticated || current == null || state.isSigningOut) return;
+    final epoch = _epoch;
     final result = await _restore();
-    if (emit.isDone || state.status != AuthStatus.authenticated) return;
+    if (emit.isDone || epoch != _epoch || state.status != AuthStatus.authenticated) return;
     result.fold(
       (failure) {
         if (failure.isSessionInvalidated) {
+          _epoch++;
           emit(
             AuthState(
               status: AuthStatus.unauthenticated,
@@ -144,6 +156,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       },
       (session) {
         if (session == null) {
+          _epoch++;
           emit(
             AuthState(
               status: AuthStatus.unauthenticated,
@@ -151,7 +164,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               lastSchoolCode: state.lastSchoolCode,
             ),
           );
-        } else if (session != state.session || state.maintenanceFailure != null) {
+        } else if (session.user.id == current.user.id &&
+            session.tenant.id == current.tenant.id &&
+            (session != state.session || state.maintenanceFailure != null)) {
           emit(state.copyWith(session: session, clearMaintenanceFailure: true));
         }
       },
@@ -160,7 +175,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   void _onProfileSynced(AuthUserProfileSynced event, Emitter<AuthState> emit) {
     final current = state.session;
-    if (current == null || state.status != AuthStatus.authenticated) return;
+    if (current == null || state.status != AuthStatus.authenticated || state.isSigningOut) return;
+    // SECURITY (HN-R03): Chặn đồng bộ hồ sơ từ phiên cũ sau khi đổi tài khoản.
+    if (event.userId != null && event.userId != current.user.id) return;
+    if (event.tenantId != null && event.tenantId != current.tenant.id) return;
     emit(
       state.copyWith(
         session: AuthSession(
@@ -174,9 +192,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onSessionEnd(AuthSessionEndEvent event, Emitter<AuthState> emit) async {
     switch (event) {
       case AuthSessionExpired(:final failure):
-        if (state.status != AuthStatus.authenticated) return;
+        if (state.status != AuthStatus.authenticated || state.isSigningOut) return;
+        final epoch = ++_epoch;
         await _repository.clearLocalSession();
-        if (emit.isDone) return;
+        if (emit.isDone || epoch != _epoch) return;
         emit(
           AuthState(
             status: AuthStatus.unauthenticated,
@@ -186,18 +205,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           ),
         );
       case AuthLogoutRequested(:final allDevices):
-        await _logout(allDevices: allDevices);
-        if (emit.isDone) return;
+        final epoch = ++_epoch;
+        emit(state.copyWith(isSigningOut: true));
+        final outcome = await _logout(allDevices: allDevices);
+        if (emit.isDone || epoch != _epoch) return;
         emit(
           AuthState(
             status: AuthStatus.unauthenticated,
             signedOutReason: SignedOutReason.loggedOut,
             lastSchoolCode: state.lastSchoolCode,
+            lastLogoutOutcome: outcome,
           ),
         );
       case AuthPasswordChanged():
+        final epoch = ++_epoch;
         await _repository.clearLocalSession();
-        if (emit.isDone) return;
+        if (emit.isDone || epoch != _epoch) return;
         emit(
           AuthState(
             status: AuthStatus.unauthenticated,
@@ -206,8 +229,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           ),
         );
       case AuthSwitchAccountRequested():
+        final epoch = ++_epoch;
         await _repository.clearLocalSession();
-        if (emit.isDone) return;
+        if (emit.isDone || epoch != _epoch) return;
         emit(AuthState(status: AuthStatus.unauthenticated, lastSchoolCode: state.lastSchoolCode));
     }
   }

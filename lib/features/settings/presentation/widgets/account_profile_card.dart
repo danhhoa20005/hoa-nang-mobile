@@ -69,6 +69,7 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
                 PrivacyRevealButton(
                   revealed: _revealed,
                   onToggle: () => setState(() => _revealed = !_revealed),
+                  onAutoHide: () => setState(() => _revealed = false),
                   showLabel: l10n.privacyShowSensitive,
                   hideLabel: l10n.privacyHideSensitive,
                   compact: true,

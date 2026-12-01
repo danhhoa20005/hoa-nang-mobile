@@ -68,7 +68,7 @@ class HomeSectionCard<T> extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(color: badgeStyle.tileBg, borderRadius: BorderRadius.circular(10)),
-                child: Icon(icon, size: AppSizes.iconSm, color: badgeStyle.iconBg),
+                child: Icon(icon, size: AppSizes.iconSm, color: badgeStyle.iconFg),
               ),
               const SizedBox(width: AppSpacing.xs + 2),
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),

@@ -18,9 +18,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'A09: toàn bộ 24 asset trong AppAssets.allApproved tồn tại trong rootBundle và là vector/raster hợp lệ',
+    'A09: toàn bộ 40 asset trong AppAssets.allApproved tồn tại trong rootBundle và là vector/raster hợp lệ',
     () async {
-      expect(AppAssets.allApproved.length, 24);
+      expect(AppAssets.allApproved.length, 40);
       expect(AppAssets.allApproved.toSet().length, AppAssets.allApproved.length);
 
       for (final path in AppAssets.allApproved) {
@@ -33,6 +33,10 @@ void main() {
           expect(text.contains('<image'), isFalse, reason: 'Cấm nhúng raster <image> vào SVG thuần: $path');
           expect(text.contains('<script'), isFalse, reason: 'Cấm <script> trong SVG: $path');
           expect(text.contains('<text'), isFalse, reason: 'Cấm nhúng <text> trong SVG icon/minh họa: $path');
+        } else if (path.endsWith('.webp')) {
+          final bytes = data.buffer.asUint8List();
+          expect(String.fromCharCodes(bytes.sublist(0, 4)), 'RIFF', reason: 'File .webp phải có header RIFF: $path');
+          expect(String.fromCharCodes(bytes.sublist(8, 12)), 'WEBP', reason: 'File .webp phải có header WEBP: $path');
         }
       }
     },

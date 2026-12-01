@@ -5,21 +5,23 @@ import '../assets/app_svg.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 
-/// Header bầu trời – đồng cỏ – ngôi trường Hoa Nắng theo mẫu thiết kế trực quan.
+/// Header 3D Clay Cartoon tràn viền cho trang chủ Phụ huynh & Giáo viên Hoa Nắng.
 ///
-/// Cho phép truyền `overlappingCard` nằm ở đáy để thẻ Truy cập nhanh chồng mềm
-/// lên phần đồi cỏ phía sau mà vẫn giữ 100% layout động (320dp/200%) và hit-test chuẩn.
+/// Dựng nền bầu trời – đồi hoa cúc với nhân vật 3D ở bên phải, khoảng trời thoáng
+/// bên trái cho lời chào rõ nét (WCAG AA Light/Dark) và thẻ trắng nổi (`overlappingCard`)
+/// chồng mềm lên mép đồi cỏ ở đáy.
 class StorybookHeroBanner extends StatelessWidget {
   const StorybookHeroBanner({
     super.key,
     required this.greeting,
     required this.displayName,
-    required this.switcherPill,
     required this.unreadCount,
     required this.notificationsTooltip,
     required this.notificationsSemanticLabel,
     required this.onNotificationsTap,
+    this.heroImageAsset,
     this.schoolSubtitle,
+    this.switcherPill,
     this.onChatTap,
     this.chatTooltip,
     this.overlappingCard,
@@ -28,8 +30,9 @@ class StorybookHeroBanner extends StatelessWidget {
 
   final String greeting;
   final String displayName;
+  final String? heroImageAsset;
   final String? schoolSubtitle;
-  final Widget switcherPill;
+  final Widget? switcherPill;
   final int unreadCount;
   final String notificationsTooltip;
   final String notificationsSemanticLabel;
@@ -46,17 +49,18 @@ class StorybookHeroBanner extends StatelessWidget {
     final gradient = isTeacher
         ? (isDark ? AppPalette.teacherHeroGradientDark : AppPalette.teacherHeroGradientLight)
         : (isDark ? AppPalette.parentHeroGradientDark : AppPalette.parentHeroGradientLight);
+    final bgImage = heroImageAsset ?? (isTeacher ? AppAssets.heroTeacherClay : AppAssets.heroParentClay);
 
     return Stack(
       children: [
-        // Lớp nền bầu trời – đồng cỏ – trường học nâng cao để toàn bộ ngôi trường
-        // hiển thị trọn vẹn ngay phía trên mép thẻ Truy cập nhanh chồng lên đồi cỏ.
+        // Nền cảnh 3D Clay Cartoon (cô bé/cô giáo + ông mặt trời + đồi hoa cúc) kéo đến nửa thẻ nổi.
         Positioned(
           top: 0,
           left: 0,
           right: 0,
-          bottom: overlappingCard == null ? 0 : 148,
-          child: ClipRect(
+          bottom: overlappingCard == null ? 0 : 44,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(bottom: Radius.elliptical(420, 32)),
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -70,17 +74,24 @@ class StorybookHeroBanner extends StatelessWidget {
                     ),
                   ),
                 ),
-                IgnorePointer(
-                  child: Opacity(
-                    opacity: isDark ? 0.32 : 0.96,
-                    child: Image.asset(
-                      AppAssets.heroSchoolScene,
-                      fit: BoxFit.cover,
-                      alignment: Alignment.bottomRight,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                Positioned(
+                  top: 30,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: isDark ? 0.34 : 0.98,
+                      child: Image.asset(
+                        bgImage,
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(1.0, 0.85),
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 ),
+                // Lớp phủ nhẹ phía trái đảm bảo chữ lời chào đạt tương phản cao trên cả sáng & tối.
                 IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
@@ -88,11 +99,11 @@ class StorybookHeroBanner extends StatelessWidget {
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                         colors: [
-                          gradient[0].withValues(alpha: isDark ? 0.80 : 0.56),
-                          gradient[1].withValues(alpha: isDark ? 0.48 : 0.14),
+                          gradient[0].withValues(alpha: isDark ? 0.86 : 0.62),
+                          gradient[1].withValues(alpha: isDark ? 0.56 : 0.18),
                           Colors.transparent,
                         ],
-                        stops: const [0.0, 0.54, 1.0],
+                        stops: const [0.0, 0.50, 0.92],
                       ),
                     ),
                   ),
@@ -121,19 +132,22 @@ class StorybookHeroBanner extends StatelessWidget {
                   onChatTap: onChatTap,
                   chatTooltip: chatTooltip,
                 ),
-                const SizedBox(height: AppSpacing.md - 2),
+                const SizedBox(height: AppSpacing.md),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 256),
+                  constraints: const BoxConstraints(maxWidth: 224),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         greeting,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: isDark ? AppPalette.darkText.withValues(alpha: 0.86) : AppPalette.textPrimary,
-                          fontWeight: FontWeight.w500,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontSize: 22,
+                          height: 1.2,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.4,
+                          color: isDark ? AppPalette.darkText : AppPalette.textPrimary,
                         ),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (displayName.isNotEmpty) ...[
@@ -141,39 +155,43 @@ class StorybookHeroBanner extends StatelessWidget {
                         Text(
                           displayName,
                           style: theme.textTheme.titleLarge?.copyWith(
-                            fontSize: 22,
+                            fontSize: 20,
+                            height: 1.22,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: -0.4,
-                            color: isDark ? AppPalette.darkText : AppPalette.textPrimary,
+                            letterSpacing: -0.3,
+                            color: theme.colorScheme.primary,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
                       if (schoolSubtitle != null && schoolSubtitle!.isNotEmpty) ...[
-                        const SizedBox(height: 5),
+                        const SizedBox(height: AppSpacing.xs),
                         Container(
-                          constraints: const BoxConstraints(maxWidth: 214),
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          constraints: const BoxConstraints(maxWidth: 210),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.surface.withValues(alpha: isDark ? 0.55 : 0.76),
-                            borderRadius: BorderRadius.circular(12),
+                            color: theme.colorScheme.surface.withValues(alpha: isDark ? 0.65 : 0.88),
+                            borderRadius: AppRadius.chip,
+                            border: Border.all(
+                              color: theme.colorScheme.outlineVariant.withValues(alpha: isDark ? 0.7 : 0.8),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.school_rounded,
+                                isTeacher ? Icons.calendar_today_rounded : Icons.school_rounded,
                                 size: 13,
                                 color: isDark ? theme.colorScheme.primary : theme.colorScheme.onPrimaryContainer,
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
                                   schoolSubtitle!,
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    fontSize: 11,
-                                    color: isDark ? AppPalette.darkText : theme.colorScheme.onPrimaryContainer,
+                                    fontSize: 11.5,
+                                    color: isDark ? AppPalette.darkText : AppPalette.textPrimary,
                                     fontWeight: FontWeight.w700,
                                   ),
                                   maxLines: 1,
@@ -187,10 +205,10 @@ class StorybookHeroBanner extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 224),
-                  child: Container(
+                if (switcherPill != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    constraints: const BoxConstraints(maxWidth: 224),
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surface.withValues(alpha: isDark ? 0.94 : 0.96),
                       borderRadius: BorderRadius.circular(28),
@@ -202,8 +220,8 @@ class StorybookHeroBanner extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xxs + 1),
                     child: switcherPill,
                   ),
-                ),
-                if (overlappingCard != null) ...[const SizedBox(height: AppSpacing.md), overlappingCard!],
+                ],
+                if (overlappingCard != null) ...[const SizedBox(height: AppSpacing.lg + 6), overlappingCard!],
               ],
             ),
           ),
@@ -236,37 +254,28 @@ class _HeroTopBar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     return Row(
       children: [
-        const ExcludeSemantics(
-          child: AppSvg(asset: AppAssets.mascotSun, size: 40, fallbackIcon: Icons.wb_sunny_rounded),
+        ExcludeSemantics(
+          child: Image.asset(
+            AppAssets.clayBrandDaisy,
+            width: 38,
+            height: 38,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) =>
+                const AppSvg(asset: AppAssets.mascotSun, size: 38, fallbackIcon: Icons.wb_sunny_rounded),
+          ),
         ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Hoa Nắng',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  height: 1.05,
-                  color: isDark ? AppPalette.darkText : AppPalette.textPrimary,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                'School',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  height: 1.1,
-                  color: isDark ? AppPalette.darkMuted : AppPalette.textPrimary.withValues(alpha: 0.78),
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+          child: Text(
+            'Hoa Nắng',
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+              color: isDark ? AppPalette.darkText : AppPalette.textPrimary,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
         _FloatingCircleAction(
@@ -316,10 +325,12 @@ class _FloatingCircleAction extends StatelessWidget {
       button: true,
       label: semanticLabel,
       child: Material(
-        color: theme.colorScheme.surface.withValues(alpha: isDark ? 0.92 : 0.96),
-        shape: const CircleBorder(),
+        color: theme.colorScheme.surface.withValues(alpha: isDark ? 0.94 : 0.98),
+        shape: CircleBorder(
+          side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: isDark ? 0.7 : 0.6)),
+        ),
         elevation: isDark ? 0 : 2,
-        shadowColor: AppPalette.cardShadow,
+        shadowColor: AppPalette.dockShadow,
         clipBehavior: Clip.antiAlias,
         child: IconButton(
           tooltip: tooltip,

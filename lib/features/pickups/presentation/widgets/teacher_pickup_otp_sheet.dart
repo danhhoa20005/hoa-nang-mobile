@@ -5,14 +5,16 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
-import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/teacher_pickup_otp_bloc.dart';
 import 'pickup_record_card.dart';
+import 'teacher_pickup_otp_verify_step.dart';
 
 /// Mở bottom sheet xác minh người đón hộ bằng OTP 6 số (Khoa `/pickups/pickup-otp`).
 Future<PickupRecord?> showTeacherPickupOtpSheet(BuildContext context, {PickupRosterItem? preselected}) {
@@ -46,7 +48,9 @@ Future<PickupRecord?> showTeacherPickupOtpSheet(BuildContext context, {PickupRos
 
 /// Giao diện 2 bước: (1) Chọn học sinh & nhập người đón hộ → gửi OTP; (2) Nhập 6 số OTP để xác minh.
 class TeacherPickupOtpSheet extends StatefulWidget {
-  const TeacherPickupOtpSheet({super.key});
+  const TeacherPickupOtpSheet({super.key, this.now});
+
+  final DateTime Function()? now;
 
   @override
   State<TeacherPickupOtpSheet> createState() => _TeacherPickupOtpSheetState();
@@ -62,6 +66,18 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
   String _relationship = 'Người thân';
   String _vehicleType = 'Xe máy';
 
+  void _resetPickerForm() {
+    _fullName.clear();
+    _phone.clear();
+    _idLast4.clear();
+    _vehiclePlate.clear();
+    _otp.clear();
+    setState(() {
+      _relationship = 'Người thân';
+      _vehicleType = 'Xe máy';
+    });
+  }
+
   @override
   void dispose() {
     for (final c in [_search, _fullName, _phone, _idLast4, _vehiclePlate, _otp]) {
@@ -74,44 +90,69 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return BlocConsumer<TeacherPickupOtpBloc, TeacherPickupOtpState>(
-      listenWhen: (a, b) => a.verifiedRecord != b.verifiedRecord && b.verifiedRecord != null,
-      listener: (context, state) => Navigator.of(context).pop(state.verifiedRecord),
-      builder: (context, state) {
-        final requesting = state.requestStatus == SubmitStatus.submitting;
-        final verifying = state.verifyStatus == SubmitStatus.submitting;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.md + bottomInset),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.pickupsOtpTitle, style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l10n.pickupsOtpSubtitle,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                if (state.isWaitingOtp)
-                  _buildVerifyStep(context, state, verifying)
-                else
-                  _buildRequestStep(context, state, requesting),
-                if (state.actionFailure != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<TeacherPickupOtpBloc, TeacherPickupOtpState>(
+          listenWhen: (a, b) => a.verifiedRecord != b.verifiedRecord && b.verifiedRecord != null,
+          listener: (context, state) => Navigator.of(context).pop(state.verifiedRecord),
+        ),
+        // SAFETY (HN-R07): Xóa sạch form người đón & OTP mỗi khi đổi/bỏ chọn học sinh
+        // để tránh gửi nhầm thông tin của học sinh trước sang học sinh mới.
+        BlocListener<TeacherPickupOtpBloc, TeacherPickupOtpState>(
+          listenWhen: (a, b) => a.selectedStudent?.id != b.selectedStudent?.id,
+          listener: (_, _) => _resetPickerForm(),
+        ),
+      ],
+      child: BlocBuilder<TeacherPickupOtpBloc, TeacherPickupOtpState>(
+        builder: (context, state) {
+          final requesting = state.requestStatus == SubmitStatus.submitting;
+          final verifying = state.verifyStatus == SubmitStatus.submitting;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.md + bottomInset),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.pickupsOtpTitle, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
-                    pickupFailureMessage(l10n, state.actionFailure!),
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    l10n.pickupsOtpSubtitle,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (state.isWaitingOtp)
+                    TeacherPickupOtpVerifyStep(
+                      challenge: state.challenge!,
+                      otpController: _otp,
+                      verifying: verifying,
+                      isExpired: state.isExpired,
+                      now: widget.now,
+                    )
+                  else
+                    _buildRequestStep(context, state, requesting),
+                  if (state.unknownOutcome) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    AppNoticeBanner(
+                      message: l10n.pickupsOtpUnknownOutcome,
+                      tone: StatusTone.warning,
+                      icon: Icons.wifi_off_rounded,
+                    ),
+                  ] else if (state.actionFailure != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      pickupFailureMessage(l10n, state.actionFailure!),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -122,33 +163,7 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (selected == null) ...[
-          AppTextField(
-            label: l10n.pickupsSearchHint,
-            controller: _search,
-            prefixIcon: Icons.search,
-            onChanged: (q) => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpSearchChanged(q)),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          if (state.searchStatus == LoadStatus.loading)
-            const LinearProgressIndicator(minHeight: 2)
-          else if (state.searchResults.isNotEmpty)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 180),
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: state.searchResults.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (_, i) {
-                  final s = state.searchResults[i];
-                  return ListTile(
-                    dense: true,
-                    title: Text(s.fullName),
-                    subtitle: Text([s.className, s.studentCode].where((v) => v.isNotEmpty).join(' · ')),
-                    onTap: () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpStudentSelected(s)),
-                  );
-                },
-              ),
-            ),
+          _buildStudentSearch(context, state),
         ] else ...[
           AppCard(
             child: Row(
@@ -163,7 +178,12 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                     ],
                   ),
                 ),
-                const Icon(Icons.check_circle_outline),
+                TextButton(
+                  onPressed: state.isBusy
+                      ? null
+                      : () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpStudentCleared()),
+                  child: Text(l10n.pickupsOtpChangeStudent),
+                ),
               ],
             ),
           ),
@@ -210,53 +230,96 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
             label: l10n.pickupsOtpSendAction,
             icon: Icons.sms_outlined,
             loading: requesting,
-            onPressed: () => context.read<TeacherPickupOtpBloc>().add(
-              TeacherPickupOtpRequested(
-                RequestPickupOtpParams(
-                  studentId: selected.id,
-                  fullName: _fullName.text,
-                  phone: _phone.text,
-                  relationship: _relationship,
-                  identityCardLast4: _idLast4.text,
-                  vehicleType: _vehicleType,
-                  vehiclePlate: _vehiclePlate.text,
-                ),
-              ),
-            ),
+            onPressed: requesting
+                ? null
+                : () => context.read<TeacherPickupOtpBloc>().add(
+                    TeacherPickupOtpRequested(
+                      RequestPickupOtpParams(
+                        studentId: selected.id,
+                        fullName: _fullName.text,
+                        phone: _phone.text,
+                        relationship: _relationship,
+                        identityCardLast4: _idLast4.text,
+                        vehicleType: _vehicleType,
+                        vehiclePlate: _vehiclePlate.text,
+                      ),
+                    ),
+                  ),
           ),
         ],
       ],
     );
   }
 
-  Widget _buildVerifyStep(BuildContext context, TeacherPickupOtpState state, bool verifying) {
+  Widget _buildStudentSearch(BuildContext context, TeacherPickupOtpState state) {
     final l10n = context.l10n;
-    final challenge = state.challenge!;
-    final expiryText = challenge.expiresAt == null ? '' : Formatters.time(challenge.expiresAt);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppCard(child: Text(l10n.pickupsOtpSentHint(challenge.phoneLast4, expiryText))),
-        const SizedBox(height: AppSpacing.sm),
         AppTextField(
-          label: l10n.pickupsOtpCodeLabel,
-          controller: _otp,
-          keyboardType: TextInputType.number,
-          maxLength: 6,
-          enabled: !verifying,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: l10n.pickupsOtpVerifyAction,
-          icon: Icons.verified_outlined,
-          loading: verifying,
-          onPressed: () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpVerified(_otp.text)),
+          label: l10n.pickupsSearchHint,
+          controller: _search,
+          prefixIcon: Icons.search,
+          onChanged: (q) => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpSearchChanged(q)),
         ),
         const SizedBox(height: AppSpacing.xs),
-        TextButton(
-          onPressed: verifying ? null : () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpReset()),
-          child: Text(l10n.commonBack),
-        ),
+        if (state.searchStatus == LoadStatus.loading)
+          const LinearProgressIndicator(minHeight: 2)
+        else if (state.searchStatus == LoadStatus.failure && state.searchFailure != null)
+          AppErrorState(
+            failure: state.searchFailure!,
+            compact: true,
+            onRetry: () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpSearchChanged(_search.text)),
+          )
+        else if (state.searchStatus == LoadStatus.empty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Text(
+              l10n.pickupsOtpSearchEmpty,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          )
+        else if (state.searchResults.isNotEmpty) ...[
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 200),
+            child: ListView.separated(
+              shrinkWrap: true,
+              itemCount: state.searchResults.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (_, i) {
+                final s = state.searchResults[i];
+                return ListTile(
+                  dense: true,
+                  title: Text(s.fullName),
+                  subtitle: Text([s.className, s.studentCode].where((v) => v.isNotEmpty).join(' · ')),
+                  onTap: () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpStudentSelected(s)),
+                );
+              },
+            ),
+          ),
+          if (state.searchFailure != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: AppErrorState(
+                failure: state.searchFailure!,
+                compact: true,
+                onRetry: () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpSearchNextPage()),
+              ),
+            ),
+          if (state.hasMoreSearchResults)
+            TextButton.icon(
+              onPressed: state.isLoadingMore
+                  ? null
+                  : () => context.read<TeacherPickupOtpBloc>().add(const TeacherPickupOtpSearchNextPage()),
+              icon: state.isLoadingMore
+                  ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.expand_more),
+              label: Text(l10n.pickupsOtpLoadMore),
+            ),
+        ],
       ],
     );
   }

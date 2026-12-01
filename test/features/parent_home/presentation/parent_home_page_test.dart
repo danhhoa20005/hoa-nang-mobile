@@ -109,20 +109,26 @@ void main() {
     expect(find.text('Mầm non Hoa Nắng A'), findsOneWidget);
     expect(find.text('Bé Gia Hân'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
-    // Lưới pastel truy cập nhanh nằm ngay đầu trang (giống mẫu Hoa Nắng).
+    // Mục Hôm nay của bé (lưới 2×2 Bento 3D Clay) + trạng thái điểm danh hiển thị ngay đầu trang.
+    expect(find.text('Hôm nay của bé'), findsOneWidget);
+    expect(find.text('Có mặt'), findsWidgets);
+    expect(find.textContaining('Vẽ tranh'), findsOneWidget);
+    // Cuộn nhẹ xuống lưới Truy cập nhanh 3D Clay ngay bên dưới Bento.
+    final mainScroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Xin nghỉ'), 180, scrollable: mainScroll);
+    await tester.pumpAndSettle();
     expect(find.text('Xin nghỉ'), findsOneWidget);
     expect(find.text('Điểm danh'), findsOneWidget);
     expect(find.text('Học phí'), findsOneWidget);
-    // Mục Hôm nay của bé + lưu ý riêng hiển thị đầy đủ.
-    await tester.scrollUntilVisible(find.text('Hôm nay của bé'), 240);
-    expect(find.text('Có mặt'), findsWidgets);
-    expect(find.textContaining('Vẽ tranh'), findsOneWidget);
     // Cuộn xuống kiểm tra thông báo, section menu lỗi có nút Thử lại, học phí KHÔNG có nút thanh toán và banner cuối trang.
-    await tester.scrollUntilVisible(find.text('Lịch dã ngoại tháng 12'), 240);
+    await tester.scrollUntilVisible(find.text('Lịch dã ngoại tháng 12'), 180, scrollable: mainScroll);
+    await tester.pumpAndSettle();
     expect(find.text('Lịch dã ngoại tháng 12'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Thử lại'), 240);
+    await tester.scrollUntilVisible(find.text('Thử lại'), 180, scrollable: mainScroll);
+    await tester.pumpAndSettle();
     expect(find.text('Thử lại'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Cùng bé khám phá'), 240);
+    await tester.scrollUntilVisible(find.text('Cùng bé khám phá'), 180, scrollable: mainScroll);
+    await tester.pumpAndSettle();
     expect(find.text('Cùng bé khám phá'), findsOneWidget);
     expect(find.text('Thanh toán'), findsNothing);
   });

@@ -233,6 +233,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatSendFailed => 'Failed to send';
 
   @override
+  String get chatSendUnknown => 'Delivery outcome is unknown (timed out). Refresh to verify before resending.';
+
+  @override
+  String get chatCheckDelivery => 'Check again';
+
+  @override
   String get chatRetrySend => 'Resend';
 
   @override
@@ -498,6 +504,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorMalformed => 'Unexpected response format.';
 
   @override
+  String get errorStorage => 'Unable to access secure device storage. Please retry or sign in again.';
+
+  @override
   String get errorUnknown => 'An unknown error occurred.';
 
   @override
@@ -554,6 +563,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authLoggedOut => 'You have signed out.';
+
+  @override
+  String get authLogoutAllConfirmed => 'Signed out and revoked sessions on all devices.';
+
+  @override
+  String get authLogoutAllUnconfirmed =>
+      'Signed out on this device, but could not confirm remote revocation of other devices due to a network error. Please retry when back online.';
+
+  @override
+  String get authLogoutAllFailed =>
+      'Signed out on this device, but revoking other devices failed. Sign in again and change your password if you suspect unauthorized access.';
+
+  @override
+  String get authLogoutLocalOnly => 'Signed out on this device. Could not notify the server due to a connection error.';
+
+  @override
+  String get authLogoutLocalClearFailed =>
+      'Ended the active session, but failed to clear secure storage on this device. Verify the device before sharing it.';
 
   @override
   String get authPasswordChangedRelogin => 'Password changed. Please sign in again.';
@@ -1837,10 +1864,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickupsFilterWaiting => 'Waiting';
 
   @override
+  String get pickupsFilterUnmarked => 'Unmarked';
+
+  @override
   String get pickupsFilterDeparted => 'Departed';
 
   @override
   String get pickupsFilterAbsent => 'Absent';
+
+  @override
+  String pickupsUnmarkedNotice(int count) {
+    return '$count students have not been marked present or absent today — check the \"Unmarked\" tab before handover.';
+  }
 
   @override
   String get pickupsSearchHint => 'Search student name or code';
@@ -2022,6 +2057,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickupsOtpErrorCode => 'OTP code must be exactly 6 digits.';
+
+  @override
+  String get pickupsOtpChangeStudent => 'Change student';
+
+  @override
+  String get pickupsOtpSearchEmpty => 'No matching students found.';
+
+  @override
+  String get pickupsOtpLoadMore => 'Load more students';
+
+  @override
+  String pickupsOtpCountdown(String remaining) {
+    return 'Expires in: $remaining';
+  }
+
+  @override
+  String get pickupsOtpExpired => 'OTP code has expired. Please go back and request a new code.';
+
+  @override
+  String get pickupsOtpHandoverSeparationNotice =>
+      'Note: Verifying OTP only creates a scheduled pickup. You must still confirm physical child handover on the class roster.';
+
+  @override
+  String get pickupsOtpUnknownOutcome =>
+      'OTP request or verification result is unknown due to a connection error. Confirm with the parent or reload the roster before retrying.';
 
   @override
   String get profileReqTitle => 'Profile Update Requests';

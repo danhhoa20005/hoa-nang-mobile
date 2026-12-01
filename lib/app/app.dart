@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/errors/failure.dart';
 import '../core/localization/l10n.dart';
+import '../core/platform/native_privacy_shield.dart';
 import '../features/auth/domain/entities/auth_entities.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/widgets/brand_mark.dart';
@@ -29,6 +32,7 @@ class _SchoolAppState extends State<SchoolApp> {
   static const Duration _revalidateThrottle = Duration(seconds: 30);
 
   final AuthBloc _authBloc = sl<AuthBloc>();
+  final NativePrivacyShield _privacyShield = NativePrivacyShield();
   late final StreamListenable _routerRefresh = StreamListenable(_authBloc.stream);
   late final GoRouter _router = createRouter(_authBloc, refreshListenable: _routerRefresh);
   late final AppLifecycleListener _lifecycle;
@@ -39,6 +43,7 @@ class _SchoolAppState extends State<SchoolApp> {
   void initState() {
     super.initState();
     _authBloc.add(const AuthStarted());
+    unawaited(_privacyShield.setProtected(_authBloc.state.status == AuthStatus.authenticated));
     _lifecycle = AppLifecycleListener(onResume: _onAppResumed, onStateChange: _onLifecycleChanged);
   }
 
@@ -77,42 +82,46 @@ class _SchoolAppState extends State<SchoolApp> {
         BlocProvider<AuthBloc>.value(value: _authBloc),
         BlocProvider<SettingsBloc>.value(value: sl<SettingsBloc>()),
       ],
-      child: BlocBuilder<SettingsBloc, SettingsState>(
-        builder: (context, settings) {
-          final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
-          final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
-          final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);
-          final roleTheme = switch (role) {
-            UserRole.teacher => RoleTheme.teacher,
-            UserRole.parent => RoleTheme.parent,
-            _ => RoleTheme.neutral,
-          };
-          return MaterialApp.router(
-            onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.build(roleTheme, Brightness.light),
-            darkTheme: AppTheme.build(roleTheme, Brightness.dark),
-            themeMode: settings.themeMode,
-            locale: settings.locale,
-            supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            routerConfig: _router,
-            // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
-            // Navigator để cả màn trong shell và màn toàn màn hình dùng chung.
-            builder: (context, child) => Stack(
-              children: [
-                SessionScope(child: child ?? const SizedBox.shrink()),
-                if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
-                if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
+      child: BlocListener<AuthBloc, AuthState>(
+        listenWhen: (a, b) => (a.status == AuthStatus.authenticated) != (b.status == AuthStatus.authenticated),
+        listener: (_, state) => unawaited(_privacyShield.setProtected(state.status == AuthStatus.authenticated)),
+        child: BlocBuilder<SettingsBloc, SettingsState>(
+          builder: (context, settings) {
+            final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
+            final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
+            final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);
+            final roleTheme = switch (role) {
+              UserRole.teacher => RoleTheme.teacher,
+              UserRole.parent => RoleTheme.parent,
+              _ => RoleTheme.neutral,
+            };
+            return MaterialApp.router(
+              onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.build(roleTheme, Brightness.light),
+              darkTheme: AppTheme.build(roleTheme, Brightness.dark),
+              themeMode: settings.themeMode,
+              locale: settings.locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
               ],
-            ),
-          );
-        },
+              routerConfig: _router,
+              // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
+              // Navigator để cả màn trong shell và màn toàn màn hình dùng chung.
+              builder: (context, child) => Stack(
+                children: [
+                  SessionScope(child: child ?? const SizedBox.shrink()),
+                  if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
+                  if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

@@ -71,15 +71,20 @@ final class AuthMessageDismissed extends AuthEvent {
 }
 
 /// Đồng bộ nhanh tên/liên hệ vào phiên sau khi người dùng cập nhật `PUT /auth/me/profile`.
+///
+/// SECURITY (HN-R03): Gắn [userId]/[tenantId] của phiên mở màn chỉnh sửa để bản
+/// cập nhật đến trễ sau khi đổi tài khoản bị loại bỏ thay vì ghi đè chéo.
 final class AuthUserProfileSynced extends AuthEvent {
-  const AuthUserProfileSynced({required this.fullName, this.phone, this.email});
+  const AuthUserProfileSynced({required this.fullName, this.phone, this.email, this.userId, this.tenantId});
 
   final String fullName;
   final String? phone;
   final String? email;
+  final String? userId;
+  final String? tenantId;
 
   @override
-  List<Object?> get props => [fullName, phone, email];
+  List<Object?> get props => [fullName, phone, email, userId, tenantId];
 }
 
 /// Server phát `503 MAINTENANCE_MODE` trong phiên đang hoạt động.

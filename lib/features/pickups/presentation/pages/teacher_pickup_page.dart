@@ -179,7 +179,6 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
               icon: const Icon(Icons.pin_outlined),
               onPressed: _openOtpVerification,
             ),
-            const ClassSwitcher(),
           ],
         ),
         body: BlocBuilder<ClassSelectorBloc, ClassSelectorState>(
@@ -202,6 +201,12 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                 final busy = state.actionStatus == SubmitStatus.submitting;
                 return Column(
                   children: [
+                    // UX (HN-KI04): Tách bộ chọn lớp xuống thanh riêng dưới AppBar để tiêu đề
+                    // "Bàn giao trả trẻ" và nút OTP không bị ép cắt chữ ở 320dp / font 200%.
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
+                      child: Align(alignment: Alignment.centerLeft, child: ClassSwitcher(maxWidth: null)),
+                    ),
                     if (busy) const LinearProgressIndicator(minHeight: 3),
                     Expanded(
                       child: AsyncContent(

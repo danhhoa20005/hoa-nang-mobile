@@ -38,8 +38,9 @@ Quy tắc BẮT BUỘC cho mọi Developer/Agent làm việc trong `mobile/`. Đ
 
 ## 4. UI/UX
 
-- Dùng component trong `core/widgets/` (AppButton, AppTextField, AppCard, AppCardHeader, AppAvatar, AppStatusChip, AppFilterChip, AppSearchBar, AppDateSelector, AppSkeleton, AppEmptyState, AppErrorState, AsyncContent, FormGuardScope, PrivacyRevealButton, StudentCard, NotificationTile, MessageBubble, InfoRow, StatTile, StatusPresentation, showAppConfirmDialog, showAppReasonDialog, showAppBottomSheet). Không sao chép widget tương tự giữa feature.
-- Không hard-code màu/kích thước/chuỗi: dùng `Theme.of(context)`, `context.semantic`, `AppSpacing`, `AppRadius`, `AppSizes`, `AppDurations`, `context.l10n`.
+- Chuẩn thiết kế giao diện Sunny Garden / Vườn Hoa Nắng: tham chiếu [`design-system/HOA_NANG_UI_UX_MANIFESTO.md`](design-system/HOA_NANG_UI_UX_MANIFESTO.md) và nguồn token [`design-system/tokens.json`](design-system/tokens.json) (font Nunito bundle nội bộ tại `assets/fonts/`, bảo toàn Clean Architecture + Full BLoC, thứ tự ưu tiên: an toàn trẻ → tính đúng dữ liệu/quyền → trợ năng → hoàn thành tác vụ → nhất quán → thẩm mỹ).
+- Dùng component trong `core/widgets/` (AppButton, AppTextField, AppCard, AppCardHeader, AppAvatar, AppStatusChip, AppFilterChip, AppNoticeBanner, AppSearchBar, AppDateSelector, AppSkeleton, AppEmptyState, AppFilterEmptyState, AppErrorState, AppConflictState, AppUnknownWriteState, AppSuccessState, AsyncContent, FormGuardScope, PrivacyRevealButton, StudentCard, NotificationTile, MessageBubble, InfoRow, StatTile, StatusPresentation, showAppConfirmDialog, showAppReasonDialog, showAppBottomSheet). Không sao chép widget tương tự giữa feature.
+- Không hard-code màu/kích thước/chuỗi: dùng `Theme.of(context)`, `context.semantic`, `context.activityColors`, `AppSpacing`, `AppRadius`, `AppSizes`, `AppDurations`, `context.l10n`.
 - Chuỗi: thêm vào `lib/l10n/arb/fragments/<feature>_vi.arb` và `<feature>_en.arb` (khóa có tiền tố feature, ví dụ `attendanceTitle`), rồi chạy `dart run tools/merge_arb.dart && flutter gen-l10n`.
 - Mọi màn có loading (skeleton), empty, error (AppErrorState), success; pull-to-refresh; touch ≥ 48dp; Semantics; không chỉ dùng màu cho trạng thái; hỗ trợ text scale 200%, dark mode, màn 320dp.
 

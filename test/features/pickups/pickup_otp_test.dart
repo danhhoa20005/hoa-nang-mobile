@@ -213,6 +213,183 @@ void main() {
       );
       expect(find.textContaining('4321'), findsOneWidget);
       expect(find.text('Xác minh OTP'), findsOneWidget);
+      expect(find.textContaining('chỉ tạo lịch đón hộ'), findsOneWidget);
+    });
+
+    blocTest<TeacherPickupOtpBloc, TeacherPickupOtpState>(
+      'T-R07-01: phân trang tìm kiếm học sinh và giữ trạng thái lỗi tìm kiếm',
+      build: () {
+        final repo = _MockPickupRepo();
+        when(
+          () => repo.searchStudents(
+            search: 'An',
+            page: 1,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(
+            PickupStudentSearchPage(
+              items: [PickupStudentSearchItem(id: 's1', fullName: 'Bé An 1')],
+              page: 1,
+              total: 2,
+              totalPages: 2,
+            ),
+          ),
+        );
+        when(
+          () => repo.searchStudents(
+            search: 'An',
+            page: 2,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(
+            PickupStudentSearchPage(
+              items: [
+                PickupStudentSearchItem(id: 's1', fullName: 'Bé An 1'),
+                PickupStudentSearchItem(id: 's2', fullName: 'Bé An 2'),
+              ],
+              page: 2,
+              total: 2,
+              totalPages: 2,
+            ),
+          ),
+        );
+        return TeacherPickupOtpBloc(
+          searchStudents: SearchPickupStudents(repo),
+          requestOtp: RequestPickupOtp(repo),
+          verifyOtp: VerifyPickupOtp(repo),
+        );
+      },
+      act: (bloc) async {
+        bloc.add(const TeacherPickupOtpSearchChanged('An'));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const TeacherPickupOtpSearchNextPage());
+      },
+      wait: const Duration(milliseconds: 20),
+      verify: (bloc) {
+        expect(bloc.state.searchResults.map((e) => e.id), ['s1', 's2']);
+        expect(bloc.state.hasMoreSearchResults, isFalse);
+      },
+    );
+
+    blocTest<TeacherPickupOtpBloc, TeacherPickupOtpState>(
+      'T-R07-02: timeout khi verify OTP chuyển unknownOutcome=true và khóa đổi học sinh khi đang bận',
+      build: () {
+        final repo = _MockPickupRepo();
+        when(
+          () => repo.verifyPickupOtp(challengeId: 'ch1', otp: '123456'),
+        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+        return TeacherPickupOtpBloc(
+          searchStudents: SearchPickupStudents(repo),
+          requestOtp: RequestPickupOtp(repo),
+          verifyOtp: VerifyPickupOtp(repo),
+        );
+      },
+      seed: () => const TeacherPickupOtpState(
+        selectedStudent: PickupStudentSearchItem(id: 's1', fullName: 'Bé An'),
+        challenge: PickupOtpChallenge(challengeId: 'ch1', phoneLast4: '4321'),
+      ),
+      act: (bloc) => bloc.add(const TeacherPickupOtpVerified('123456')),
+      verify: (bloc) {
+        expect(bloc.state.unknownOutcome, isTrue);
+        expect(bloc.state.verifiedRecord, isNull);
+      },
+    );
+
+    blocTest<TeacherPickupOtpBloc, TeacherPickupOtpState>(
+      'T-R07-03: challenge đã hết hạn bị chặn ngay ở client, không gọi verifyPickupOtp',
+      build: () {
+        final repo = _MockPickupRepo();
+        return TeacherPickupOtpBloc(
+          searchStudents: SearchPickupStudents(repo),
+          requestOtp: RequestPickupOtp(repo),
+          verifyOtp: VerifyPickupOtp(repo),
+          now: () => DateTime(2026, 12, 1, 12, 0, 5),
+        );
+      },
+      seed: () => TeacherPickupOtpState(
+        selectedStudent: const PickupStudentSearchItem(id: 's1', fullName: 'Bé An'),
+        challenge: PickupOtpChallenge(
+          challengeId: 'ch1',
+          phoneLast4: '4321',
+          expiresAt: DateTime(2026, 12, 1, 12, 0, 0),
+        ),
+      ),
+      act: (bloc) => bloc.add(const TeacherPickupOtpVerified('123456')),
+      verify: (bloc) {
+        expect(bloc.state.isExpired, isTrue);
+        expect(bloc.state.actionFailure, const ValidationFailure(code: 'PICKUP_OTP_EXPIRED'));
+      },
+    );
+
+    testWidgets('T-R07-01/03: hiển thị lỗi tìm kiếm có nút Thử lại và đếm ngược OTP tự khóa nút khi hết hạn', (
+      tester,
+    ) async {
+      final repo = _MockPickupRepo();
+      when(
+        () => repo.searchStudents(
+          search: any(named: 'search'),
+          page: any(named: 'page'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      var fakeNow = DateTime(2026, 12, 1, 12, 0, 0);
+      final realBloc = TeacherPickupOtpBloc(
+        searchStudents: SearchPickupStudents(repo),
+        requestOtp: RequestPickupOtp(repo),
+        verifyOtp: VerifyPickupOtp(repo),
+        now: () => fakeNow,
+      );
+
+      realBloc.add(const TeacherPickupOtpSearchChanged('An'));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: BlocProvider<TeacherPickupOtpBloc>(
+              create: (_) => realBloc,
+              child: TeacherPickupOtpSheet(now: () => fakeNow),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Thử lại'), findsOneWidget);
+
+      // Chuyển sang bước verify qua sự kiện BLoC thật với challenge còn 2 giây.
+      when(() => repo.requestPickupOtp(any())).thenAnswer(
+        (_) async => Result.success(
+          PickupOtpChallenge(
+            challengeId: 'ch1',
+            phoneLast4: '4321',
+            expiresAt: fakeNow.add(const Duration(seconds: 2)),
+          ),
+        ),
+      );
+      realBloc
+        ..add(const TeacherPickupOtpStudentSelected(PickupStudentSearchItem(id: 's1', fullName: 'Bé An')))
+        ..add(
+          const TeacherPickupOtpRequested(
+            RequestPickupOtpParams(studentId: 's1', fullName: 'Chú Hùng', phone: '0909994321'),
+          ),
+        );
+      await tester.pump();
+      await tester.pump();
+      expect(find.textContaining('00:02'), findsOneWidget);
+
+      fakeNow = fakeNow.add(const Duration(seconds: 3));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+
+      expect(find.textContaining('Mã OTP đã hết hạn'), findsOneWidget);
+      final verifyBtn = tester.widget<FilledButton>(
+        find.ancestor(of: find.text('Xác minh OTP'), matching: find.byType(FilledButton)),
+      );
+      expect(verifyBtn.onPressed, isNull);
     });
   });
 }

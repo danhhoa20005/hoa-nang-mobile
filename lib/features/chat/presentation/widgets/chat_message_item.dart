@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/domain_cards.dart';
 import '../bloc/chat_thread_bloc.dart';
 
-/// Một dòng tin nhắn kèm trạng thái gửi (đang gửi / gửi lỗi + nút gửi lại thủ công).
+/// Một dòng tin nhắn kèm trạng thái gửi (đang gửi / chưa rõ kết quả / gửi lỗi + nút hành động).
 class ChatMessageItem extends StatelessWidget {
   const ChatMessageItem({
     super.key,
     required this.item,
     required this.isMine,
     this.onLongPress,
+    this.onCheckDelivery,
     this.onRetry,
     this.onDiscard,
   });
@@ -19,6 +21,7 @@ class ChatMessageItem extends StatelessWidget {
   final ThreadItem item;
   final bool isMine;
   final VoidCallback? onLongPress;
+  final VoidCallback? onCheckDelivery;
   final VoidCallback? onRetry;
   final VoidCallback? onDiscard;
 
@@ -35,7 +38,7 @@ class ChatMessageItem extends StatelessWidget {
           time: item.message.createdAt,
           edited: item.message.edited,
           deleted: item.message.deleted,
-          failed: item.delivery == DeliveryState.failed,
+          failed: item.isFailedOrUnknown,
           editedLabel: l10n.chatEdited,
           deletedLabel: l10n.chatDeleted,
           onLongPress: onLongPress,
@@ -55,16 +58,18 @@ class ChatMessageItem extends StatelessWidget {
               ],
             ),
           ),
-        if (item.delivery == DeliveryState.failed) _FailedControls(item: item, onRetry: onRetry, onDiscard: onDiscard),
+        if (item.isFailedOrUnknown)
+          _DeliveryControls(item: item, onCheckDelivery: onCheckDelivery, onRetry: onRetry, onDiscard: onDiscard),
       ],
     );
   }
 }
 
-class _FailedControls extends StatelessWidget {
-  const _FailedControls({required this.item, this.onRetry, this.onDiscard});
+class _DeliveryControls extends StatelessWidget {
+  const _DeliveryControls({required this.item, this.onCheckDelivery, this.onRetry, this.onDiscard});
 
   final ThreadItem item;
+  final VoidCallback? onCheckDelivery;
   final VoidCallback? onRetry;
   final VoidCallback? onDiscard;
 
@@ -72,7 +77,12 @@ class _FailedControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final reason = item.failure == null ? l10n.chatSendFailed : failureMessage(l10n, item.failure!);
+    final isUnknown = item.delivery == DeliveryState.unknown;
+    final reason = isUnknown
+        ? l10n.chatSendUnknown
+        : (item.failure == null ? l10n.chatSendFailed : failureMessage(l10n, item.failure!));
+    final color = isUnknown ? context.semantic.warning : theme.colorScheme.error;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: Column(
@@ -81,12 +91,18 @@ class _FailedControls extends StatelessWidget {
           Text(
             reason,
             textAlign: TextAlign.end,
-            style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.error),
+            style: theme.textTheme.labelSmall?.copyWith(color: color),
           ),
           Wrap(
             alignment: WrapAlignment.end,
             spacing: AppSpacing.xxs,
             children: [
+              if (isUnknown && onCheckDelivery != null)
+                TextButton.icon(
+                  onPressed: onCheckDelivery,
+                  icon: const Icon(Icons.sync_rounded, size: AppSizes.iconSm),
+                  label: Text(l10n.chatCheckDelivery),
+                ),
               TextButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh, size: AppSizes.iconSm),

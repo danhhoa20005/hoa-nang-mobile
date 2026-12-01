@@ -1,6 +1,6 @@
 part of 'chat_thread_bloc.dart';
 
-/// Phần polling foreground có backoff mũ và đánh dấu đã đọc của [ChatThreadBloc].
+/// Phần polling foreground có backoff mũ và đánh dấu đã đọc an toàn của [ChatThreadBloc] (HN-R09).
 extension _ChatThreadPollingHandlers on ChatThreadBloc {
   Future<void> _onPollTicked(ChatPollTicked event, Emitter<ChatThreadState> emit) async {
     if (!_visible || state.conversationId.isEmpty) return;
@@ -50,6 +50,8 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
       return;
     }
     if (state.conversationId.isNotEmpty && (state.status.hasContent || state.status == LoadStatus.empty)) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
       _consecutivePollErrors = 0;
       if (!isClosed) add(const ChatPollTicked());
     }
@@ -57,6 +59,7 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
 
   void _schedulePoll() {
     _pollTimer?.cancel();
+    _pollTimer = null;
     if (!_visible || isClosed || state.conversationId.isEmpty) return;
     final factor = 1 << _consecutivePollErrors.clamp(0, 4);
     final delayMs = (_pollInterval.inMilliseconds * factor).clamp(
@@ -75,15 +78,49 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
     _pollCancellation = null;
   }
 
+  /// Chỉ chốt mốc đã đọc SAU KHI server xác nhận thành công (HN-R09).
+  /// Nếu lần gọi trước thất bại, lần poll/refresh sau sẽ tự thử đánh dấu lại;
+  /// nếu có tin mới hơn đến lúc đang gọi, gộp vào [_queuedMarkReadId] để chạy ngay tiếp theo.
   void _markReadIfNeeded(List<ChatMessage> serverMessages, int initialUnread) {
     if (state.conversationId.isEmpty || serverMessages.isEmpty) return;
     final newest = serverMessages.last;
-    if (newest.id.isEmpty || newest.id == _lastMarkedReadId) return;
+    if (newest.id.isEmpty || newest.id == _confirmedMarkReadId) return;
     final hasUnreadFromOther =
         initialUnread > 0 || serverMessages.any((m) => m.senderId != state.myUserId && m.readAt == null && !m.deleted);
     if (!hasUnreadFromOther) return;
-    _lastMarkedReadId = newest.id;
-    // NOTE: Đánh dấu đã đọc là thao tác phụ trợ; không chặn hiển thị tin nhắn.
-    unawaited(_markRead(state.conversationId, upTo: newest.id));
+    if (_inflightMarkReadId != null) {
+      if (_inflightMarkReadId != newest.id) {
+        _queuedMarkReadId = newest.id;
+      }
+      return;
+    }
+    unawaited(_dispatchMarkRead(state.conversationId, newest.id, _generation));
+  }
+
+  Future<void> _dispatchMarkRead(String convId, String messageId, int generation) async {
+    _inflightMarkReadId = messageId;
+    try {
+      final res = await _markRead(convId, upTo: messageId);
+      if (isClosed || generation != _generation || convId != state.conversationId) return;
+      if (res.isSuccess) {
+        _confirmedMarkReadId = messageId;
+      }
+    } on Object {
+      // NOTE: Đánh dấu đã đọc là thao tác phụ trợ — không ném unhandled async error,
+      // giữ nguyên _confirmedMarkReadId để lần đồng bộ kế tiếp tự thử lại.
+    } finally {
+      if (_inflightMarkReadId == messageId) {
+        _inflightMarkReadId = null;
+      }
+      final nextId = _queuedMarkReadId;
+      _queuedMarkReadId = null;
+      if (nextId != null &&
+          nextId != _confirmedMarkReadId &&
+          !isClosed &&
+          generation == _generation &&
+          convId == state.conversationId) {
+        unawaited(_dispatchMarkRead(convId, nextId, generation));
+      }
+    }
   }
 }

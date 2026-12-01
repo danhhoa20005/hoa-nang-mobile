@@ -184,10 +184,16 @@ class PickupRosterItem extends Equatable {
   final String departedRelationship;
   final String departedConfirmedBy;
 
+  /// Đã điểm danh có mặt hoặc đi muộn hôm nay (HN-R06).
+  bool get isPresent => isPresentToday || attendanceStatus == 'present' || attendanceStatus == 'late';
+
   bool get isAbsent =>
       attendanceStatus == 'absent' ||
       attendanceStatus == 'absent_permission' ||
       attendanceStatus == 'absent_no_permission';
+
+  /// Chưa có bản ghi điểm danh (hoặc trạng thái lạ ngoài có mặt/vắng).
+  bool get isUnmarked => !isPresent && !isAbsent;
 
   bool get hasActiveSchedule => scheduledPickup != null && scheduledPickup!.isScheduled;
 

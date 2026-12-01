@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -17,6 +19,11 @@ const _parent = AuthSession(
   user: AuthUser(id: 'u1', username: 'ph', role: UserRole.parent, rawRole: 'parent', fullName: 'Phụ huynh Giả'),
   tenant: _tenant,
 );
+const _teacher = AuthSession(
+  user: AuthUser(id: 'u2', username: 'gv', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Giáo viên Giả'),
+  tenant: _tenant,
+);
+const _confirmedLogout = LogoutOutcome(localSessionCleared: true, remoteRevocation: RemoteRevocationStatus.confirmed);
 
 void main() {
   late _MockRepo repo;
@@ -27,8 +34,15 @@ void main() {
   setUp(() {
     repo = _MockRepo();
     events = SessionEvents();
-    when(() => repo.clearLocalSession()).thenAnswer((_) async {});
-    when(() => repo.logout()).thenAnswer((_) async {});
+    when(() => repo.clearLocalSession()).thenAnswer((_) async => true);
+    when(() => repo.logout(allDevices: any(named: 'allDevices'))).thenAnswer((inv) async {
+      final all = inv.namedArguments[#allDevices] as bool? ?? false;
+      return LogoutOutcome(
+        localSessionCleared: true,
+        remoteRevocation: RemoteRevocationStatus.confirmed,
+        allDevices: all,
+      );
+    });
   });
 
   AuthBloc build() => AuthBloc(
@@ -266,11 +280,103 @@ void main() {
     );
 
     blocTest<AuthBloc, AuthState>(
-      'đăng xuất luôn về unauthenticated(loggedOut)',
+      'đăng xuất chuyển isSigningOut rồi về unauthenticated(loggedOut) kèm LogoutOutcome',
       build: build,
       seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
       act: (b) => b.add(const AuthLogoutRequested()),
-      expect: () => [const AuthState(status: AuthStatus.unauthenticated, signedOutReason: SignedOutReason.loggedOut)],
+      expect: () => [
+        const AuthState(status: AuthStatus.authenticated, session: _parent, isSigningOut: true),
+        const AuthState(
+          status: AuthStatus.unauthenticated,
+          signedOutReason: SignedOutReason.loggedOut,
+          lastLogoutOutcome: _confirmedLogout,
+        ),
+      ],
+    );
+
+    blocTest<AuthBloc, AuthState>(
+      'T-R02-01: logout(allDevices: true) khi mất mạng giữ unconfirmed outcome để UI cảnh báo trung thực',
+      setUp: () => when(() => repo.logout(allDevices: true)).thenAnswer(
+        (_) async => const LogoutOutcome(
+          localSessionCleared: true,
+          remoteRevocation: RemoteRevocationStatus.unconfirmed,
+          allDevices: true,
+          failure: NetworkFailure(),
+        ),
+      ),
+      build: build,
+      seed: () => const AuthState(status: AuthStatus.authenticated, session: _parent),
+      act: (b) => b.add(const AuthLogoutRequested(allDevices: true)),
+      expect: () => [
+        const AuthState(status: AuthStatus.authenticated, session: _parent, isSigningOut: true),
+        const AuthState(
+          status: AuthStatus.unauthenticated,
+          signedOutReason: SignedOutReason.loggedOut,
+          lastLogoutOutcome: LogoutOutcome(
+            localSessionCleared: true,
+            remoteRevocation: RemoteRevocationStatus.unconfirmed,
+            allDevices: true,
+            failure: NetworkFailure(),
+          ),
+        ),
+      ],
+    );
+
+    test(
+      'T-R03-01: AuthLoginRequested đang chạy đua với AuthLogoutRequested — login trễ bị loại bỏ bởi epoch',
+      () async {
+        final loginCompleter = Completer<Result<AuthSession>>();
+        when(() => repo.login(any())).thenAnswer((_) => loginCompleter.future);
+        final bloc = build();
+        addTearDown(bloc.close);
+
+        bloc.add(const AuthLoginRequested(username: 'ph', password: 'secret12'));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const AuthLogoutRequested());
+        await Future<void>.delayed(Duration.zero);
+
+        // Response đăng nhập cũ đến trễ SAU khi người dùng đã bấm đăng xuất.
+        loginCompleter.complete(const Result.success(_parent));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(bloc.state.status, AuthStatus.unauthenticated);
+        expect(bloc.state.session, isNull);
+      },
+    );
+
+    test(
+      'T-R03-02: AuthSessionRevalidated và AuthUserProfileSynced trễ từ tài khoản A không ghi đè tài khoản B',
+      () async {
+        final revalidateCompleter = Completer<Result<AuthSession?>>();
+        when(() => repo.restoreSession()).thenAnswer((_) => revalidateCompleter.future);
+        when(() => repo.login(any())).thenAnswer((_) async => const Result.success(_teacher));
+
+        final bloc = build();
+        addTearDown(bloc.close);
+        bloc.emit(const AuthState(status: AuthStatus.authenticated, session: _parent));
+
+        // Bắt đầu revalidate cho tài khoản A (_parent), sau đó đăng xuất & đăng nhập tài khoản B (_teacher).
+        bloc.add(const AuthSessionRevalidated());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const AuthLogoutRequested());
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        bloc.add(const AuthLoginRequested(username: 'gv', password: 'secret12'));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        // Kết quả revalidate cũ từ tài khoản A (kể cả lỗi 401 hoặc session cũ) phải bị loại bỏ.
+        revalidateCompleter.complete(const Result.failure(UnauthorizedFailure(code: 'SESSION_REVOKED')));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        // Bản đồng bộ hồ sơ đến trễ mang userId của tài khoản A phải bị loại bỏ.
+        bloc.add(
+          const AuthUserProfileSynced(fullName: 'Tên Tài Khoản A', phone: '0911111111', userId: 'u1', tenantId: 't1'),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        expect(bloc.state.status, AuthStatus.authenticated);
+        expect(bloc.state.session?.user.id, 'u2');
+        expect(bloc.state.session?.user.fullName, 'Giáo viên Giả');
+      },
     );
 
     blocTest<AuthBloc, AuthState>(

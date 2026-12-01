@@ -34,13 +34,13 @@ class RestoreSessionUseCase {
   Future<Result<AuthSession?>> call() => _repository.restoreSession();
 }
 
-/// Đăng xuất: thu hồi phiên phía server nếu có mạng, luôn xóa cục bộ.
+/// Đăng xuất: thu hồi phiên phía server nếu có mạng, luôn xóa cục bộ và trả kết quả trung thực.
 class LogoutUseCase {
   const LogoutUseCase(this._repository);
 
   final AuthRepository _repository;
 
-  Future<void> call({bool allDevices = false}) => _repository.logout(allDevices: allDevices);
+  Future<LogoutOutcome> call({bool allDevices = false}) => _repository.logout(allDevices: allDevices);
 }
 
 /// Đổi mật khẩu theo ràng buộc backend: 8–72 ký tự, khác mật khẩu cũ.

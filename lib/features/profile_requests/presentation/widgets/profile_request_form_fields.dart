@@ -66,81 +66,93 @@ class ProfileRequestFormFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return ListView(
+    return SingleChildScrollView(
       padding: AppSpacing.page,
-      children: [
-        const ChildSwitcher(),
-        const SizedBox(height: AppSpacing.sm),
-        if (prefillStatus == LoadStatus.failure)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: AppCard(
-              color: theme.colorScheme.secondaryContainer,
-              child: Text(l10n.profileReqPrefillWarning, style: theme.textTheme.bodySmall),
-            ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const ChildSwitcher(),
+              const SizedBox(height: AppSpacing.sm),
+              if (prefillStatus == LoadStatus.failure)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: AppCard(
+                    color: theme.colorScheme.secondaryContainer,
+                    child: Text(l10n.profileReqPrefillWarning, style: theme.textTheme.bodySmall),
+                  ),
+                ),
+              Text(
+                l10n.profileReqFormIntro,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(label: l10n.profileReqAddress, controller: addressController, enabled: !busy, maxLines: 2),
+              const SizedBox(height: AppSpacing.sm),
+              DropdownButtonFormField<String>(
+                key: ValueKey('blood-$studentId-$bloodType'),
+                initialValue: bloodType,
+                decoration: InputDecoration(labelText: l10n.profileReqBloodType),
+                items: [
+                  for (final bt in ProfileChangeWhitelist.validBloodTypes)
+                    DropdownMenuItem(value: bt, child: Text(bt.isEmpty ? l10n.profileReqBloodTypeUnset : bt)),
+                ],
+                onChanged: busy ? null : (v) => onBloodTypeChanged(v ?? ''),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AllergiesEditorSection(
+                items: allergyItems,
+                pendingController: allergiesController,
+                enabled: !busy,
+                baselineItems: baseline?.resolvedAllergyItems ?? const [],
+                onChanged: onAllergiesChanged,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.profileReqDisease,
+                hint: l10n.profileReqDiseaseHint,
+                helperText: _preservedDiseaseHelper(),
+                controller: diseaseController,
+                enabled: !busy,
+                maxLines: 2,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.profileReqFieldHealthInsuranceCode,
+                controller: healthInsuranceController,
+                enabled: !busy,
+                textCapitalization: TextCapitalization.characters,
+              ),
+              AppSectionHeader(title: l10n.profileReqEmergencySection),
+              AppTextField(
+                label: l10n.profileReqEmergencyName,
+                controller: emergencyNameController,
+                enabled: !busy,
+                textCapitalization: TextCapitalization.words,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.profileReqEmergencyPhone,
+                controller: emergencyPhoneController,
+                enabled: !busy,
+                keyboardType: TextInputType.phone,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.profileReqPickerRelation,
+                controller: emergencyRelationController,
+                enabled: !busy,
+              ),
+              AppSectionHeader(title: l10n.profileReqPickersSection),
+              PickersEditorSection(pickers: pickers, enabled: !busy, onChanged: onPickersChanged),
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(label: l10n.profileReqSubmit, icon: Icons.send_outlined, loading: busy, onPressed: onSubmit),
+            ],
           ),
-        Text(
-          l10n.profileReqFormIntro,
-          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
-        const SizedBox(height: AppSpacing.md),
-        AppTextField(label: l10n.profileReqAddress, controller: addressController, enabled: !busy, maxLines: 2),
-        const SizedBox(height: AppSpacing.sm),
-        DropdownButtonFormField<String>(
-          key: ValueKey('blood-$studentId-$bloodType'),
-          initialValue: bloodType,
-          decoration: InputDecoration(labelText: l10n.profileReqBloodType),
-          items: [
-            for (final bt in ProfileChangeWhitelist.validBloodTypes)
-              DropdownMenuItem(value: bt, child: Text(bt.isEmpty ? l10n.profileReqBloodTypeUnset : bt)),
-          ],
-          onChanged: busy ? null : (v) => onBloodTypeChanged(v ?? ''),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AllergiesEditorSection(
-          items: allergyItems,
-          pendingController: allergiesController,
-          enabled: !busy,
-          baselineItems: baseline?.resolvedAllergyItems ?? const [],
-          onChanged: onAllergiesChanged,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AppTextField(
-          label: l10n.profileReqDisease,
-          hint: l10n.profileReqDiseaseHint,
-          helperText: _preservedDiseaseHelper(),
-          controller: diseaseController,
-          enabled: !busy,
-          maxLines: 2,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AppTextField(
-          label: l10n.profileReqFieldHealthInsuranceCode,
-          controller: healthInsuranceController,
-          enabled: !busy,
-          textCapitalization: TextCapitalization.characters,
-        ),
-        AppSectionHeader(title: l10n.profileReqEmergencySection),
-        AppTextField(
-          label: l10n.profileReqEmergencyName,
-          controller: emergencyNameController,
-          enabled: !busy,
-          textCapitalization: TextCapitalization.words,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AppTextField(
-          label: l10n.profileReqEmergencyPhone,
-          controller: emergencyPhoneController,
-          enabled: !busy,
-          keyboardType: TextInputType.phone,
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AppTextField(label: l10n.profileReqPickerRelation, controller: emergencyRelationController, enabled: !busy),
-        AppSectionHeader(title: l10n.profileReqPickersSection),
-        PickersEditorSection(pickers: pickers, enabled: !busy, onChanged: onPickersChanged),
-        const SizedBox(height: AppSpacing.lg),
-        AppButton(label: l10n.profileReqSubmit, icon: Icons.send_outlined, loading: busy, onPressed: onSubmit),
-      ],
+      ),
     );
   }
 }

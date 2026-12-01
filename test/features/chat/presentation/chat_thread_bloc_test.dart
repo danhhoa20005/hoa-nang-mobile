@@ -265,5 +265,109 @@ void main() {
       await bloc.close();
       expect(bloc.isPollingActive, isFalse);
     });
+
+    test(
+      'T-R08-01/02: TimeoutFailure chuyển DeliveryState.unknown, giữ clientMessageId và tự đối chiếu khi refresh',
+      () async {
+        final now = DateTime.now();
+        var getMessagesCount = 0;
+        when(
+          () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async {
+          getMessagesCount++;
+          if (getMessagesCount == 1) {
+            return Result.success(MessageBatch(items: [_m1], hasMore: false));
+          }
+          // Lần refresh trả về tin đã được server lưu trước khi timeout.
+          return Result.success(
+            MessageBatch(
+              items: [
+                _m1,
+                ChatMessage(id: 'm_srv', senderId: 'u1', body: 'Tin timeout', createdAt: now),
+              ],
+              hasMore: false,
+            ),
+          );
+        });
+        when(
+          () => repo.sendMessage('c1', 'Tin timeout'),
+        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+
+        final bloc = build(pollInterval: const Duration(seconds: 60));
+        addTearDown(bloc.close);
+        bloc.add(const ChatThreadStarted(conversationId: 'c1', myUserId: 'u1'));
+        await Future<void>.delayed(Duration.zero);
+
+        bloc.add(const ChatMessageSubmitted('Tin timeout'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(bloc.state.items.last.delivery, DeliveryState.unknown);
+        expect(bloc.state.items.last.clientMessageId, isNotNull);
+        verify(() => repo.sendMessage('c1', 'Tin timeout')).called(1);
+
+        // Người dùng bấm "Kiểm tra lại" (refresh) → tự đối chiếu bản server, không trùng bong bóng.
+        bloc.add(const ChatThreadRefreshed());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(bloc.state.items.where((i) => i.message.body == 'Tin timeout').length, 1);
+        expect(bloc.state.items.last.delivery, DeliveryState.sent);
+        expect(bloc.state.items.last.message.id, 'm_srv');
+      },
+    );
+
+    test('T-R09-01: markRead lỗi không khóa mốc đã đọc; lần poll kế tiếp thử lại và chốt sau khi thành công', () async {
+      var markCalls = 0;
+      when(() => repo.markRead('c1', upTo: 'm1')).thenAnswer((_) async {
+        markCalls++;
+        if (markCalls == 1) return const Result.failure(NetworkFailure());
+        return const Result.success(1);
+      });
+      when(
+        () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => Result.success(MessageBatch(items: [_m1], hasMore: false)));
+
+      final bloc = build(pollInterval: const Duration(seconds: 60));
+      addTearDown(bloc.close);
+      bloc.add(const ChatThreadStarted(conversationId: 'c1', myUserId: 'u1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(markCalls, 1);
+
+      // Poll kế tiếp phải gọi lại markRead vì lần đầu thất bại.
+      bloc.add(const ChatPollTicked());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(markCalls, 2);
+
+      // Sau khi đã xác nhận thành công, poll thêm với cùng m1 không gọi lặp nữa.
+      bloc.add(const ChatPollTicked());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(markCalls, 2);
+    });
+
+    test('T-R09-02: refresh lỗi mạng tạm thời vẫn đặt lại lịch polling có backoff, không làm chết polling', () async {
+      var calls = 0;
+      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation'))).thenAnswer((
+        _,
+      ) async {
+        calls++;
+        if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
+        if (calls == 2) return const Result.failure(NetworkFailure());
+        return Result.success(MessageBatch(items: [_m1, _m2], hasMore: false));
+      });
+
+      final bloc = build(
+        pollInterval: const Duration(milliseconds: 30),
+        maxPollInterval: const Duration(milliseconds: 120),
+      );
+      addTearDown(bloc.close);
+      bloc.add(const ChatThreadStarted(conversationId: 'c1', myUserId: 'u1'));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      bloc.add(const ChatThreadRefreshed());
+      await Future<void>.delayed(const Duration(milliseconds: 15));
+      expect(bloc.state.failure, isA<NetworkFailure>());
+      expect(bloc.isPollingActive, isTrue);
+
+      // Chờ backoff timer tự chạy và phục hồi dữ liệu mới.
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+      expect(bloc.state.items.map((i) => i.message.id), ['m1', 'm2']);
+    });
   });
 }

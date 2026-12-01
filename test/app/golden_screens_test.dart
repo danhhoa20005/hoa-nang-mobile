@@ -1,13 +1,20 @@
+import 'dart:io';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/assets/app_assets.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/storage/preferences_storage.dart';
+import 'package:school_mobile/core/theme/app_colors.dart';
+import 'package:school_mobile/core/widgets/app_button.dart';
 import 'package:school_mobile/core/widgets/app_states.dart';
+import 'package:school_mobile/core/widgets/app_status_chip.dart';
 import 'package:school_mobile/core/widgets/status_presentation.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/auth/presentation/pages/login_page.dart';
@@ -16,6 +23,21 @@ import 'package:school_mobile/l10n/gen/app_localizations.dart';
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 class _MockPrefs extends Mock implements PreferencesStorage {}
+
+Future<void> _loadBundledNunito() async {
+  final loader = FontLoader('Nunito');
+  for (final weight in const ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    final bytes = File('assets/fonts/Nunito-$weight.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.view(bytes.buffer)));
+  }
+  await loader.load();
+  try {
+    final iconBytes = await rootBundle.load('fonts/MaterialIcons-Regular.otf');
+    await (FontLoader('MaterialIcons')..addFont(Future.value(iconBytes))).load();
+  } on Object {
+    // Fallback an toàn nếu SDK test bundle không chứa MaterialIcons.
+  }
+}
 
 Widget _frame(Widget child, {RoleTheme role = RoleTheme.parent, ThemeMode mode = ThemeMode.light}) {
   return MaterialApp(
@@ -34,6 +56,11 @@ void main() {
   late _MockAuthBloc authBloc;
   late _MockPrefs prefs;
 
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await _loadBundledNunito();
+  });
+
   setUp(() async {
     await sl.reset();
     authBloc = _MockAuthBloc();
@@ -45,18 +72,23 @@ void main() {
 
   tearDown(sl.reset);
 
-  testWidgets('Golden: LoginPage light mode (390x844)', (tester) async {
+  testWidgets('Golden (UI-T26): LoginPage Sunny Garden light mode (390x844, Nunito)', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(_frame(BlocProvider<AuthBloc>.value(value: authBloc, child: const LoginPage())));
+    await tester.runAsync(() async {
+      final ctx = tester.element(find.byType(LoginPage));
+      await precacheImage(const AssetImage(AppAssets.heroSchoolScene), ctx);
+      await precacheImage(const AssetImage(AppAssets.clayBrandDaisy), ctx);
+    });
     await tester.pumpAndSettle();
     await expectLater(find.byType(LoginPage), matchesGoldenFile('goldens/login_light.png'));
   });
 
-  testWidgets('Golden: LoginPage dark mode (390x844)', (tester) async {
+  testWidgets('Golden (UI-T26): LoginPage Sunny Garden dark mode (390x844, Nunito)', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -68,12 +100,17 @@ void main() {
         mode: ThemeMode.dark,
       ),
     );
+    await tester.runAsync(() async {
+      final ctx = tester.element(find.byType(LoginPage));
+      await precacheImage(const AssetImage(AppAssets.heroSchoolScene), ctx);
+      await precacheImage(const AssetImage(AppAssets.clayBrandDaisy), ctx);
+    });
     await tester.pumpAndSettle();
     await expectLater(find.byType(LoginPage), matchesGoldenFile('goldens/login_dark.png'));
   });
 
-  testWidgets('Golden: Design System components (Teacher theme)', (tester) async {
-    tester.view.physicalSize = const Size(420, 480);
+  testWidgets('Golden (UI-T26): Design System components (Teacher Sunny Garden light, Nunito)', (tester) async {
+    tester.view.physicalSize = const Size(420, 560);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -109,6 +146,12 @@ void main() {
               ],
             ),
             const SizedBox(height: 16),
+            const AppNoticeBanner(
+              tone: StatusTone.warning,
+              title: 'Cảnh báo dị ứng',
+              message: 'Bé dị ứng đậu phộng — kiểm tra suất ăn trước giờ trưa.',
+            ),
+            const SizedBox(height: 12),
             const AppErrorState(failure: NetworkFailure(), compact: true),
           ],
         ),
@@ -117,5 +160,65 @@ void main() {
     await tester.pumpWidget(_frame(gallery, role: RoleTheme.teacher));
     await tester.pumpAndSettle();
     await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/components_teacher.png'));
+  });
+
+  testWidgets('Golden (UI-T26): Sunny Garden Parent Dark gallery (tokens, activity chips & buttons)', (tester) async {
+    tester.view.physicalSize = const Size(420, 560);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final gallery = Scaffold(
+      body: Builder(
+        builder: (context) {
+          final act = context.activityColors;
+          Widget pill(String text, ActivityTone tone) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(999)),
+            child: Text(
+              text,
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: tone.foreground, fontWeight: FontWeight.w700),
+            ),
+          );
+          return Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Sunny Garden — Chế độ tối', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    pill('Bữa ăn', act.meal),
+                    pill('Giấc ngủ', act.sleep),
+                    pill('Chăm sóc', act.care),
+                    pill('Học & chơi', act.learning),
+                    pill('Điểm danh', act.attendance),
+                    pill('Cảm xúc', act.emotion),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                const AppNoticeBanner(
+                  tone: StatusTone.success,
+                  title: 'Đã đến trường · 07:35',
+                  message: 'Cập nhật bởi Cô Lan Phương — Lớp Mầm 1.',
+                ),
+                const SizedBox(height: 16),
+                AppButton(label: 'Xác nhận bàn giao', onPressed: () {}),
+                const SizedBox(height: 10),
+                AppButton(label: 'Xem hóa đơn', variant: AppButtonVariant.outlined, onPressed: () {}),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    await tester.pumpWidget(_frame(gallery, role: RoleTheme.parent, mode: ThemeMode.dark));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/sunny_garden_gallery_dark.png'));
   });
 }

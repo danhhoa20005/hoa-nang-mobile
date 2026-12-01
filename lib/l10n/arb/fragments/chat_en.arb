@@ -17,6 +17,8 @@
   "chatInputHint": "Type a message…",
   "chatSending": "Sending…",
   "chatSendFailed": "Failed to send",
+  "chatSendUnknown": "Delivery outcome is unknown (timed out). Refresh to verify before resending.",
+  "chatCheckDelivery": "Check again",
   "chatRetrySend": "Resend",
   "chatDiscardFailed": "Discard",
   "chatEdited": "Edited",

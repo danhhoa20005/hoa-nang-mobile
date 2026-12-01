@@ -80,7 +80,8 @@ class AppFilterChip extends StatelessWidget {
       label: Text(count == null ? label : '$label ($count)'),
       selected: selected,
       onSelected: onSelected,
-      showCheckmark: false,
+      // A11Y (UX-07): Luôn hiện dấu kiểm khi chọn để không chỉ dựa vào màu sắc.
+      showCheckmark: true,
       materialTapTargetSize: MaterialTapTargetSize.padded,
     );
   }

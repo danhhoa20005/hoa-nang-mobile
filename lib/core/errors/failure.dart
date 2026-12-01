@@ -136,6 +136,14 @@ final class CancelledFailure extends Failure {
   const CancelledFailure();
 }
 
+/// Lỗi truy cập bộ nhớ bảo mật thiết bị (Keychain/Keystore).
+///
+/// SECURITY (HN-R04): Tách riêng khỏi lỗi mạng để không làm sập luồng khởi động
+/// và báo rõ cho người dùng khi không thể đọc/ghi/xóa JWT trên thiết bị.
+final class StorageFailure extends Failure {
+  const StorageFailure({super.message, super.code});
+}
+
 /// Lỗi chưa phân loại.
 final class UnknownFailure extends Failure {
   const UnknownFailure({super.message});

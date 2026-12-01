@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 
 import '../errors/failure.dart';
@@ -7,7 +9,7 @@ import '../errors/failure.dart';
 /// NOTE: Module bị tắt bởi `SAAS_MODE` trả 404 (router `next('router')`), còn
 /// tenant tắt module trả 403 `MODULE_DISABLED_BY_SUPERADMIN`. Cả hai được phân
 /// biệt để UI không hiển thị "rỗng" thay cho "không có quyền".
-Failure mapDioException(DioException error) {
+Failure mapDioException(DioException error, {DateTime Function()? now}) {
   final isMutation = error.requestOptions.method.toUpperCase() != 'GET';
   switch (error.type) {
     case DioExceptionType.cancel:
@@ -27,6 +29,7 @@ Failure mapDioException(DioException error) {
         error.response?.statusCode ?? 0,
         error.response?.data,
         retryAfterHeader: error.response?.headers.value('retry-after'),
+        now: now,
       );
     case DioExceptionType.unknown:
       return error.error is FormatException ? const MalformedResponseFailure() : const NetworkFailure();
@@ -34,7 +37,7 @@ Failure mapDioException(DioException error) {
 }
 
 /// Ánh xạ mã HTTP + body lỗi thành [Failure].
-Failure mapStatus(int status, Object? body, {String? retryAfterHeader}) {
+Failure mapStatus(int status, Object? body, {String? retryAfterHeader, DateTime Function()? now}) {
   String? message;
   String? code;
   if (body is Map<String, Object?>) {
@@ -51,7 +54,10 @@ Failure mapStatus(int status, Object? body, {String? retryAfterHeader}) {
     409 => ConflictFailure(message: message, code: code),
     410 => ModuleUnavailableFailure(message: message, code: code ?? 'GONE'),
     422 => ValidationFailure(message: message, code: code),
-    429 => RateLimitedFailure(message: message, retryAfter: _parseRetryAfter(retryAfterHeader)),
+    429 => RateLimitedFailure(
+      message: message,
+      retryAfter: parseRetryAfterHeader(retryAfterHeader, now: now),
+    ),
     501 => ModuleUnavailableFailure(message: message, code: code),
     503 => MaintenanceFailure(message: message, code: code),
     >= 500 => ServerFailure(message: message, code: code, statusCode: status),
@@ -59,8 +65,22 @@ Failure mapStatus(int status, Object? body, {String? retryAfterHeader}) {
   };
 }
 
-Duration? _parseRetryAfter(String? header) {
+/// Giải mã header `Retry-After` chuẩn RFC 9110: hỗ trợ cả delta-seconds và HTTP-date (HN-R10).
+Duration? parseRetryAfterHeader(String? header, {DateTime Function()? now}) {
   if (header == null) return null;
-  final seconds = int.tryParse(header.trim());
-  return seconds == null ? null : Duration(seconds: seconds);
+  final trimmed = header.trim();
+  if (trimmed.isEmpty) return null;
+  final seconds = int.tryParse(trimmed);
+  if (seconds != null) {
+    return Duration(seconds: seconds < 0 ? 0 : seconds);
+  }
+  try {
+    final target = HttpDate.parse(trimmed).toUtc();
+    final diff = target.difference((now ?? DateTime.now)().toUtc());
+    return diff.isNegative ? Duration.zero : diff;
+  } on HttpException {
+    return null;
+  } on FormatException {
+    return null;
+  }
 }

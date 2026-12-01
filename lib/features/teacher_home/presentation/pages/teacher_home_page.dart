@@ -18,9 +18,10 @@ import '../bloc/teacher_home_bloc.dart';
 import '../widgets/teacher_home_alert_sections.dart';
 import '../widgets/teacher_home_header.dart';
 import '../widgets/teacher_home_sections.dart';
+import '../widgets/teacher_today_bento_grid.dart';
 
-/// Tab `/teacher/home` — màn hình Hôm nay của giáo viên với 6 khối độc lập
-/// theo phong cách Hoa Nắng đồng bộ.
+/// Tab `/teacher/home` — màn hình Hôm nay của giáo viên phong cách 3D Clay Cartoon × Web Khoa:
+/// Hero cô giáo 3D + thẻ chọn lớp nổi, lưới 2×2 Bento trạng thái, Tác vụ nhanh 3D và chi tiết lớp.
 class TeacherHomePage extends StatelessWidget {
   const TeacherHomePage({super.key});
 
@@ -42,7 +43,9 @@ class TeacherHomePage extends StatelessWidget {
 }
 
 class TeacherHomeView extends StatelessWidget {
-  const TeacherHomeView({super.key});
+  const TeacherHomeView({super.key, this.now});
+
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -58,16 +61,19 @@ class TeacherHomeView extends StatelessWidget {
             body: const ClassScopeFallback(),
           );
         }
-        return Scaffold(body: _DashboardBody(state: state));
+        return Scaffold(
+          body: _DashboardBody(state: state, now: now),
+        );
       },
     );
   }
 }
 
 class _DashboardBody extends StatelessWidget {
-  const _DashboardBody({required this.state});
+  const _DashboardBody({required this.state, this.now});
 
   final TeacherHomeState state;
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -87,13 +93,14 @@ class _DashboardBody extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
         children: [
-          TeacherHomeHeader(unreadCount: state.unreadCount, lastUpdated: state.lastUpdated),
+          TeacherHomeHeader(unreadCount: state.unreadCount, lastUpdated: state.lastUpdated, now: now),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xl),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (state.lastUpdated != null) LastUpdatedLabel(time: state.lastUpdated),
+                TeacherTodayBentoGrid(state: state),
+                const TeacherQuickActionsSection(),
                 if (isTenantModuleEnabled(context, TenantModules.reports)) ...[
                   StorybookSectionHeader(
                     title: l10n.teacherHomeClassOverviewTitle,
@@ -156,6 +163,10 @@ class _DashboardBody extends StatelessWidget {
                     slice: state.operationalAlerts,
                     onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.operationalAlerts)),
                   ),
+                ],
+                if (state.lastUpdated != null) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  LastUpdatedLabel(time: state.lastUpdated),
                 ],
               ],
             ),

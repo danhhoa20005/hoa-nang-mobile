@@ -135,6 +135,7 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                     },
                     onLoadOlder: () => bloc.add(const ChatOlderRequested()),
                     onLongPress: (item) => showChatMessageActions(context, item: item, bloc: bloc),
+                    onCheckDelivery: () => bloc.add(const ChatThreadRefreshed()),
                     onRetrySend: (key) => bloc.add(ChatMessageRetried(key)),
                     onDiscardFailed: (key) => bloc.add(ChatFailedMessageDiscarded(key)),
                   ),
@@ -156,6 +157,7 @@ class _ThreadBody extends StatelessWidget {
     required this.onRetryLoad,
     required this.onLoadOlder,
     required this.onLongPress,
+    required this.onCheckDelivery,
     required this.onRetrySend,
     required this.onDiscardFailed,
   });
@@ -164,6 +166,7 @@ class _ThreadBody extends StatelessWidget {
   final VoidCallback onRetryLoad;
   final VoidCallback onLoadOlder;
   final ValueChanged<ThreadItem> onLongPress;
+  final VoidCallback onCheckDelivery;
   final ValueChanged<String> onRetrySend;
   final ValueChanged<String> onDiscardFailed;
 
@@ -215,8 +218,9 @@ class _ThreadBody extends StatelessWidget {
             item: item,
             isMine: isMine,
             onLongPress: canEditOrDelete ? () => onLongPress(item) : null,
-            onRetry: item.delivery == DeliveryState.failed ? () => onRetrySend(item.key) : null,
-            onDiscard: item.delivery == DeliveryState.failed ? () => onDiscardFailed(item.key) : null,
+            onCheckDelivery: item.delivery == DeliveryState.unknown ? onCheckDelivery : null,
+            onRetry: item.isFailedOrUnknown ? () => onRetrySend(item.key) : null,
+            onDiscard: item.isFailedOrUnknown ? () => onDiscardFailed(item.key) : null,
           );
         },
       ),

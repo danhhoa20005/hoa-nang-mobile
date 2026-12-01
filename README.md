@@ -18,10 +18,10 @@ mobile/
 │   ├── main.dart / bootstrap.dart
 │   ├── app/        # config, di, router, shell (ParentShell/TeacherShell), theme
 │   ├── core/       # bloc, errors, formatting, localization, network, result, session, storage, widgets
-│   ├── features/   # 20 feature độc lập (auth, parent_home, teacher_home, students, classrooms,
+│   ├── features/   # 21 feature độc lập (auth, parent_home, teacher_home, students, classrooms,
 │   │               # attendance, daily_care, leave_requests, pickups, nutrition, tuition, health,
 │   │               # chat, notifications, announcements, feedback, profile_requests,
-│   │               # staff_timekeeping, staff_payroll, settings)
+│   │               # personal_profile, staff_timekeeping, staff_payroll, settings)
 │   └── l10n/       # ARB fragments theo feature + code gen
 ├── test/           # Unit, Mapper, Repository, BLoC, Widget, Golden, DI/Router, Live API Contract
 ├── integration_test/ # E2E hành trình Phụ huynh & Giáo viên
@@ -81,6 +81,6 @@ flutter build ios --simulator --debug --dart-define=APP_ENV=dev --dart-define=AP
 
 Xem đầy đủ trong thư mục [`docs/`](docs/):
 - Phân tích & hợp đồng: `01_PROJECT_ANALYSIS.md`, `02_API_CONTRACT.md`, `03_ROLE_PERMISSION_MATRIX.md`, `04_IMPLEMENTATION_PLAN.md`, `05_TASK_CHECKLIST.md`, `SYSTEM_ARCHITECTURE.md`
-- Thiết kế & quy chuẩn: `DESIGN_SYSTEM.md`, `UI_UX_GUIDELINE.md`, `SCREEN_INVENTORY.md`, `BLOC_GUIDELINE.md`, `CODING_STANDARD.md`
+- Thiết kế & quy chuẩn: [`design-system/HOA_NANG_UI_UX_MANIFESTO.md`](design-system/HOA_NANG_UI_UX_MANIFESTO.md), [`design-system/tokens.json`](design-system/tokens.json), [`docs/ui-ux/`](docs/ui-ux/), `DESIGN_SYSTEM.md`, `UI_UX_GUIDELINE.md`, `SCREEN_INVENTORY.md`, `BLOC_GUIDELINE.md`, `CODING_STANDARD.md`
 - Kiểm thử, bảo mật, hiệu năng & phát hành: `SECURITY_REPORT.md`, `TEST_PLAN.md`, `TEST_REPORT.md`, `PERFORMANCE_REPORT.md`, `KNOWN_ISSUES.md`, `RELEASE_GUIDE.md`, `RESEARCH_REFERENCES.md`
-- Hồ sơ kiểm định Phase 2: `docs/phase2_audit/` (`BASELINE.md`, `ISSUE_REGISTRY.md`, `API_MATRIX.md`, `SCREEN_AUDIT.md`, `SECURITY.md`, `PERFORMANCE.md`, `TEST_REPORT.md`, `SCORECARD.md`, `RELEASE_CHECKLIST.md`, `KNOWN_ISSUES.md`)
+- Hồ sơ kiểm định cuối & Production Hardening: [`docs/final_audit/`](docs/final_audit/), [`docs/ui-ux/`](docs/ui-ux/), [`docs/production_hardening/`](docs/production_hardening/) (`00_BASELINE.md` .. `09_FINAL_SCORECARD.md`)

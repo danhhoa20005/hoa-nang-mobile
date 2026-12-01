@@ -1,28 +1,31 @@
-name: Mobile AI SVG Asset Pipeline & Flutter CI
+name: Mobile Production Hardening & Asset Pipeline CI
 
-# CI không sử dụng bất kỳ secret/API key tạo ảnh trả phí nào.
-# Kiểm tra: schema manifest, license, SHA-256, SVG XML security sanitizer,
-# SVGO/VTracer unit tests, vector_graphics_compiler, generated AppAssets registry,
-# unused/duplicate assets, dart format, flutter analyze, file length & flutter test.
+# CI không sử dụng bất kỳ secret/API key tạo ảnh trả phí hay khóa ký production nào.
+# Mọi toolchain đều được pin rõ phiên bản (HN-R01 & HN-R12), không dùng continue-on-error.
 
 on:
   push:
     branches:
       - main
       - 'feature/**'
+      - 'fix/**'
   pull_request:
     branches:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: mobile-asset-ci-${{ github.ref }}
+  group: mobile-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   asset-pipeline-gate:
-    name: Asset Pipeline Security, Schema & Registry Gate
+    name: Asset Pipeline Security, Lockfile & Registry Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -39,18 +42,18 @@ jobs:
           cache: 'npm'
           cache-dependency-path: tools/asset_pipeline/package-lock.json
 
-      - name: Install pinned Python pipeline dependencies
+      - name: Install pinned portable Python dependencies (HN-R01)
         run: |
           python -m venv tools/asset_pipeline/.venv
-          tools/asset_pipeline/.venv/bin/pip install --upgrade pip
-          tools/asset_pipeline/.venv/bin/pip install -r tools/asset_pipeline/requirements.lock
+          tools/asset_pipeline/.venv/bin/python -m pip install --upgrade pip
+          tools/asset_pipeline/.venv/bin/python -m pip install -r tools/asset_pipeline/requirements.lock
 
       - name: Install pinned Node SVGO & Resvg dependencies
         working-directory: tools/asset_pipeline
         run: npm ci
 
-      - name: Run Python asset pipeline security, vector, density & CLI tests
-        run: tools/asset_pipeline/.venv/bin/pytest tools/asset_pipeline/tests -v
+      - name: Run Python asset pipeline security, lockfile, vector, density & CLI tests
+        run: tools/asset_pipeline/.venv/bin/python -m pytest tools/asset_pipeline/tests -v
 
       - name: Validate manifest, SHA-256, SVG security & budgets (offline, zero AI keys)
         run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py validate --all
@@ -58,10 +61,54 @@ jobs:
       - name: Verify generated AppAssets registry, pubspec hygiene & zero unused/duplicate assets
         run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py registry --check --strict-unused
 
-  flutter-verify:
-    name: Flutter Vector Compiler, Static Analysis & Test Matrix
+  flutter-static-and-tests:
+    name: Flutter Static Analysis, Architecture, Tests & Coverage
     runs-on: ubuntu-latest
-    needs: asset-pipeline-gate
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter 3.44.4 (pinned)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Install Flutter packages & verify l10n
+        run: |
+          flutter --version
+          flutter pub get
+          dart run tools/merge_arb.dart
+          flutter gen-l10n
+
+      - name: Verify Dart formatting (line length 120)
+        run: dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
+
+      - name: Run Flutter static analysis (strict)
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Enforce architecture, file length & zero-Cubit rules
+        run: |
+          bash tools/check_file_length.sh
+          dart run tools/check_architecture.dart
+
+      - name: Run Flutter unit, BLoC, widget, responsive & golden suite with coverage
+        run: flutter test --coverage -r compact
+
+      - name: Upload redacted coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-lcov-coverage
+          path: coverage/lcov.info
+          retention-days: 14
+
+  flutter-svg-compiler-gate:
+    name: Flutter Vector Graphics Compiler Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [asset-pipeline-gate, flutter-static-and-tests]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -71,31 +118,75 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Setup Flutter
+      - name: Setup Flutter 3.44.4 (pinned)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.44.4'
           channel: stable
           cache: true
 
-      - name: Install pinned Python dependencies for compiler validation
+      - name: Install pinned Python dependencies & Flutter packages
         run: |
           python -m venv tools/asset_pipeline/.venv
-          tools/asset_pipeline/.venv/bin/pip install -r tools/asset_pipeline/requirements.lock
+          tools/asset_pipeline/.venv/bin/python -m pip install -r tools/asset_pipeline/requirements.lock
+          flutter pub get
 
-      - name: Install Flutter packages
-        run: flutter pub get
-
-      - name: Compile all approved SVGs with Flutter vector_graphics_compiler
+      - name: Compile all approved SVGs via vector_graphics_compiler
         run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py validate --all --with-flutter-compiler
 
-      - name: Verify Dart formatting (line length 120)
-        run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver tools
+  android-build-smoke:
+    name: Android Debug Build Smoke & Release Fail-Closed Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [flutter-static-and-tests]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Run Flutter static analysis (strict)
-        run: flutter analyze --fatal-infos --fatal-warnings
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-      - name: Enforce architecture, file length & zero-Cubit rules
-        run: bash tools/check_file_length.sh
+      - name: Setup Flutter 3.44.4 (pinned)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
 
-      - name: Run Flutter unit, widget, responsive & golden test suite
-        run: flutter test -r compact
+      - name: Build Android debug APK smoke (test-only)
+        run: |
+          flutter pub get
+          flutter build apk --debug --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=https://staging.invalid/api/v1
+
+      - name: Verify Android release signing is fail-closed without keystore (HN-005 / T-R12-02)
+        run: |
+          if flutter build appbundle --release --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://staging.invalid/api/v1; then
+            echo "ERROR: release build unexpectedly succeeded without keystore!"
+            exit 1
+          else
+            echo "PASS: Android release build failed closed without keystore."
+          fi
+
+  ios-simulator-smoke:
+    name: iOS Simulator Build Smoke (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    needs: [flutter-static-and-tests]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter 3.44.4 (pinned)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Build iOS simulator debug smoke (--no-codesign)
+        run: |
+          flutter pub get
+          flutter build ios --simulator --debug --no-codesign --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=https://staging.invalid/api/v1

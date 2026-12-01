@@ -234,6 +234,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get chatSendFailed => 'Gửi thất bại';
 
   @override
+  String get chatSendUnknown =>
+      'Chưa rõ tin nhắn đã gửi hay chưa (hết thời gian chờ). Hãy tải lại để kiểm tra trước khi gửi lại.';
+
+  @override
+  String get chatCheckDelivery => 'Kiểm tra lại';
+
+  @override
   String get chatRetrySend => 'Gửi lại';
 
   @override
@@ -498,6 +505,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get errorMalformed => 'Dữ liệu trả về không đúng định dạng.';
 
   @override
+  String get errorStorage => 'Không thể truy cập bộ nhớ bảo mật trên thiết bị. Vui lòng thử lại hoặc đăng nhập lại.';
+
+  @override
   String get errorUnknown => 'Đã xảy ra lỗi không xác định.';
 
   @override
@@ -554,6 +564,24 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get authLoggedOut => 'Bạn đã đăng xuất.';
+
+  @override
+  String get authLogoutAllConfirmed => 'Đã đăng xuất và thu hồi phiên trên tất cả thiết bị.';
+
+  @override
+  String get authLogoutAllUnconfirmed =>
+      'Đã đăng xuất trên thiết bị này, nhưng chưa xác nhận được máy chủ đã thu hồi các thiết bị khác do mất kết nối. Hãy thử lại khi có mạng.';
+
+  @override
+  String get authLogoutAllFailed =>
+      'Đã đăng xuất trên thiết bị này, nhưng không thể thu hồi phiên trên các thiết bị khác. Hãy đăng nhập lại và đổi mật khẩu nếu nghi ngờ rủi ro.';
+
+  @override
+  String get authLogoutLocalOnly => 'Đã đăng xuất trên thiết bị này. Chưa thể báo máy chủ do lỗi kết nối.';
+
+  @override
+  String get authLogoutLocalClearFailed =>
+      'Đã thoát phiên hiện tại nhưng không thể xóa sạch bộ nhớ bảo mật thiết bị. Hãy kiểm tra lại thiết bị trước khi dùng chung.';
 
   @override
   String get authPasswordChangedRelogin => 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại.';
@@ -1837,10 +1865,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pickupsFilterWaiting => 'Đang chờ';
 
   @override
+  String get pickupsFilterUnmarked => 'Chưa điểm danh';
+
+  @override
   String get pickupsFilterDeparted => 'Đã về';
 
   @override
   String get pickupsFilterAbsent => 'Vắng';
+
+  @override
+  String pickupsUnmarkedNotice(int count) {
+    return 'Có $count học sinh chưa điểm danh hôm nay — xem mục \"Chưa điểm danh\" để đối chiếu trước khi bàn giao.';
+  }
 
   @override
   String get pickupsSearchHint => 'Tìm tên hoặc mã học sinh';
@@ -2023,6 +2059,31 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pickupsOtpErrorCode => 'Mã OTP phải gồm đúng 6 chữ số.';
+
+  @override
+  String get pickupsOtpChangeStudent => 'Đổi học sinh';
+
+  @override
+  String get pickupsOtpSearchEmpty => 'Không tìm thấy học sinh phù hợp.';
+
+  @override
+  String get pickupsOtpLoadMore => 'Tải thêm học sinh';
+
+  @override
+  String pickupsOtpCountdown(String remaining) {
+    return 'Còn hiệu lực: $remaining';
+  }
+
+  @override
+  String get pickupsOtpExpired => 'Mã OTP đã hết hạn. Vui lòng quay lại để gửi mã mới.';
+
+  @override
+  String get pickupsOtpHandoverSeparationNotice =>
+      'Lưu ý: Xác minh OTP chỉ tạo lịch đón hộ (Đã đăng ký). Sau khi xác minh, giáo viên vẫn cần xác nhận bàn giao trẻ trên danh sách lớp.';
+
+  @override
+  String get pickupsOtpUnknownOutcome =>
+      'Chưa rõ kết quả gửi/xác minh OTP do lỗi kết nối. Hãy kiểm tra với phụ huynh hoặc tải lại danh sách lớp trước khi gửi lại.';
 
   @override
   String get profileReqTitle => 'Yêu cầu cập nhật hồ sơ';

@@ -42,6 +42,16 @@ class _PersonalProfileViewState extends State<PersonalProfileView> {
 
   Future<void> _openEdit(PersonalProfile profile) async {
     final bloc = context.read<PersonalProfileBloc>();
+    AuthBloc? authBloc;
+    String? originUserId;
+    String? originTenantId;
+    try {
+      authBloc = context.read<AuthBloc>();
+      originUserId = authBloc.state.session?.user.id;
+      originTenantId = authBloc.state.session?.tenant.id;
+    } on ProviderNotFoundException {
+      // NOTE: widget dựng độc lập trong test không có AuthBloc.
+    }
     bloc.add(const PersonalProfileSubmitCleared());
     final saved = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -53,14 +63,16 @@ class _PersonalProfileViewState extends State<PersonalProfileView> {
     );
     if (saved == true && mounted) {
       final updated = bloc.state.profile;
-      if (updated != null) {
-        try {
-          context.read<AuthBloc>().add(
-            AuthUserProfileSynced(fullName: updated.fullName, phone: updated.phone, email: updated.email),
-          );
-        } on ProviderNotFoundException {
-          // NOTE: widget dựng độc lập trong test không có AuthBloc.
-        }
+      if (updated != null && authBloc != null) {
+        authBloc.add(
+          AuthUserProfileSynced(
+            fullName: updated.fullName,
+            phone: updated.phone,
+            email: updated.email,
+            userId: originUserId,
+            tenantId: originTenantId,
+          ),
+        );
       }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.personalProfileSaveSuccess)));
     }
@@ -80,6 +92,7 @@ class _PersonalProfileViewState extends State<PersonalProfileView> {
             PrivacyRevealButton(
               revealed: _revealed,
               onToggle: () => setState(() => _revealed = !_revealed),
+              onAutoHide: () => setState(() => _revealed = false),
               showLabel: l10n.privacyShowSensitive,
               hideLabel: l10n.privacyHideSensitive,
               compact: true,

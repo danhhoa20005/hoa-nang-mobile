@@ -338,4 +338,58 @@ void main() {
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Không thể làm mới danh sách'), findsOneWidget);
   });
+
+  testWidgets(
+    'T-R06-02 & HN-KI04: TeacherPickupView ở 320dp + 200% font không tràn AppBar và tách riêng Chưa điểm danh',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final today = SchoolTime.todayKey();
+      when(() => pickupBloc.state).thenReturn(
+        TeacherPickupState(
+          classroomId: 'c1',
+          status: LoadStatus.success,
+          classRoster: PickupClassRoster(
+            classroomId: 'c1',
+            classroomName: 'Lớp Mầm 1',
+            pickupDate: today,
+            summary: const PickupRosterSummary(totalStudents: 2, presentCount: 1, departedCount: 0, waitingCount: 2),
+            roster: const [
+              PickupRosterItem(
+                studentId: 's1',
+                fullName: 'Bé Gia Hân',
+                attendanceStatus: 'present',
+                isPresentToday: true,
+              ),
+              PickupRosterItem(
+                studentId: 's2',
+                fullName: 'Bé Chưa Điểm Danh',
+                attendanceStatus: 'unmarked',
+                isPresentToday: false,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(size: Size(320, 640), textScaler: TextScaler.linear(2.0)),
+          child: buildApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bàn giao trả trẻ'), findsOneWidget);
+      expect(find.text('Lớp Mầm 1'), findsOneWidget);
+      expect(find.textContaining('chưa điểm danh hôm nay'), findsOneWidget);
+      expect(find.textContaining('Chưa điểm danh'), findsWidgets);
+      // Bé chưa điểm danh không bị trộn vào danh sách Đang chờ.
+      expect(find.text('Bé Chưa Điểm Danh'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

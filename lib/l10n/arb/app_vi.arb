@@ -124,6 +124,8 @@
   "chatInputHint": "Nhập tin nhắn…",
   "chatSending": "Đang gửi…",
   "chatSendFailed": "Gửi thất bại",
+  "chatSendUnknown": "Chưa rõ tin nhắn đã gửi hay chưa (hết thời gian chờ). Hãy tải lại để kiểm tra trước khi gửi lại.",
+  "chatCheckDelivery": "Kiểm tra lại",
   "chatRetrySend": "Gửi lại",
   "chatDiscardFailed": "Bỏ tin",
   "chatEdited": "Đã sửa",
@@ -234,6 +236,7 @@
   "errorMaintenance": "Hệ thống đang bảo trì. Vui lòng quay lại sau.",
   "errorServer": "Máy chủ gặp sự cố. Vui lòng thử lại sau.",
   "errorMalformed": "Dữ liệu trả về không đúng định dạng.",
+  "errorStorage": "Không thể truy cập bộ nhớ bảo mật trên thiết bị. Vui lòng thử lại hoặc đăng nhập lại.",
   "errorUnknown": "Đã xảy ra lỗi không xác định.",
   "authLoginTitle": "Đăng nhập",
   "authLoginSubtitle": "Dành cho Phụ huynh và Giáo viên",
@@ -253,6 +256,11 @@
   "authTenantSuspended": "Trường đang tạm ngưng sử dụng hệ thống. Vui lòng liên hệ nhà trường.",
   "authSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   "authLoggedOut": "Bạn đã đăng xuất.",
+  "authLogoutAllConfirmed": "Đã đăng xuất và thu hồi phiên trên tất cả thiết bị.",
+  "authLogoutAllUnconfirmed": "Đã đăng xuất trên thiết bị này, nhưng chưa xác nhận được máy chủ đã thu hồi các thiết bị khác do mất kết nối. Hãy thử lại khi có mạng.",
+  "authLogoutAllFailed": "Đã đăng xuất trên thiết bị này, nhưng không thể thu hồi phiên trên các thiết bị khác. Hãy đăng nhập lại và đổi mật khẩu nếu nghi ngờ rủi ro.",
+  "authLogoutLocalOnly": "Đã đăng xuất trên thiết bị này. Chưa thể báo máy chủ do lỗi kết nối.",
+  "authLogoutLocalClearFailed": "Đã thoát phiên hiện tại nhưng không thể xóa sạch bộ nhớ bảo mật thiết bị. Hãy kiểm tra lại thiết bị trước khi dùng chung.",
   "authPasswordChangedRelogin": "Đổi mật khẩu thành công. Vui lòng đăng nhập lại.",
   "authEmptyCredentials": "Vui lòng nhập tên đăng nhập và mật khẩu.",
   "authSplashConnecting": "Đang kiểm tra phiên đăng nhập…",
@@ -909,8 +917,17 @@
   "pickupsSummaryDeparted": "Đã về",
   "pickupsSummaryWaiting": "Đang chờ",
   "pickupsFilterWaiting": "Đang chờ",
+  "pickupsFilterUnmarked": "Chưa điểm danh",
   "pickupsFilterDeparted": "Đã về",
   "pickupsFilterAbsent": "Vắng",
+  "pickupsUnmarkedNotice": "Có {count} học sinh chưa điểm danh hôm nay — xem mục \"Chưa điểm danh\" để đối chiếu trước khi bàn giao.",
+  "@pickupsUnmarkedNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pickupsSearchHint": "Tìm tên hoặc mã học sinh",
   "pickupsScheduledBadge": "Đã đặt lịch: {name}",
   "@pickupsScheduledBadge": {
@@ -1005,6 +1022,20 @@
   "pickupsOtpErrorPhone": "Số điện thoại người đón hộ chưa hợp lệ (8–20 ký tự).",
   "pickupsOtpErrorIdLast4": "4 số cuối CCCD phải gồm đúng 4 chữ số.",
   "pickupsOtpErrorCode": "Mã OTP phải gồm đúng 6 chữ số.",
+  "pickupsOtpChangeStudent": "Đổi học sinh",
+  "pickupsOtpSearchEmpty": "Không tìm thấy học sinh phù hợp.",
+  "pickupsOtpLoadMore": "Tải thêm học sinh",
+  "pickupsOtpCountdown": "Còn hiệu lực: {remaining}",
+  "@pickupsOtpCountdown": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupsOtpExpired": "Mã OTP đã hết hạn. Vui lòng quay lại để gửi mã mới.",
+  "pickupsOtpHandoverSeparationNotice": "Lưu ý: Xác minh OTP chỉ tạo lịch đón hộ (Đã đăng ký). Sau khi xác minh, giáo viên vẫn cần xác nhận bàn giao trẻ trên danh sách lớp.",
+  "pickupsOtpUnknownOutcome": "Chưa rõ kết quả gửi/xác minh OTP do lỗi kết nối. Hãy kiểm tra với phụ huynh hoặc tải lại danh sách lớp trước khi gửi lại.",
   "profileReqTitle": "Yêu cầu cập nhật hồ sơ",
   "profileReqCreateTitle": "Gửi yêu cầu cập nhật",
   "profileReqNewButton": "Tạo yêu cầu",

@@ -64,7 +64,9 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   int _consecutivePollErrors = 0;
   int _localSeq = 0;
   int _generation = 0;
-  String? _lastMarkedReadId;
+  String? _confirmedMarkReadId;
+  String? _inflightMarkReadId;
+  String? _queuedMarkReadId;
 
   /// Phục vụ kiểm thử: xác nhận timer polling đã dừng khi ẩn màn hình hoặc đóng BLoC.
   @visibleForTesting
@@ -77,7 +79,9 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     final cancellation = _loadCancellation = Cancellation();
     final generation = ++_generation;
     _consecutivePollErrors = 0;
-    _lastMarkedReadId = null;
+    _confirmedMarkReadId = null;
+    _inflightMarkReadId = null;
+    _queuedMarkReadId = null;
 
     emit(ChatThreadState(conversationId: event.conversationId, myUserId: event.myUserId, status: LoadStatus.loading));
 
@@ -154,6 +158,11 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             ? (state.items.isEmpty ? LoadStatus.empty : LoadStatus.success)
             : LoadStatus.failure;
         emit(state.copyWith(status: fallbackStatus, conversation: conversation, failure: failure));
+        // RELIABILITY (HN-R09): Không để polling chết sau lỗi refresh tạm thời.
+        if (hasLoaded) {
+          _consecutivePollErrors++;
+          _schedulePoll();
+        }
       },
       (batch) {
         _consecutivePollErrors = 0;
@@ -206,16 +215,19 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
       case ChatMessageSubmitted(:final body):
         if (!ChatRules.isValidBody(body)) return;
         final trimmed = body.trim();
-        final localKey = 'local-${++_localSeq}';
+        final seq = ++_localSeq;
+        final localKey = 'local-$seq';
+        final clientMessageId = 'msg-${DateTime.now().microsecondsSinceEpoch}-$seq';
         final pending = ThreadItem(
           key: localKey,
           message: ChatMessage(id: '', senderId: state.myUserId, body: trimmed, createdAt: DateTime.now()),
           delivery: DeliveryState.sending,
+          clientMessageId: clientMessageId,
         );
         emit(state.copyWith(status: LoadStatus.success, items: [...state.items, pending], clearFailure: true));
         await _deliverLocal(localKey, trimmed, emit);
       case ChatMessageRetried(:final localKey):
-        final existing = state.items.where((i) => i.key == localKey && i.delivery == DeliveryState.failed).firstOrNull;
+        final existing = state.items.where((i) => i.key == localKey && i.isFailedOrUnknown).firstOrNull;
         if (existing == null) return;
         final updated = _replaceItem(
           state.items,
@@ -230,14 +242,14 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   Future<void> _deliverLocal(String localKey, String body, Emitter<ChatThreadState> emit) async {
     final convId = state.conversationId;
     final result = await _sendMessage(convId, body);
-    if (convId != state.conversationId) return;
+    if (convId != state.conversationId || emit.isDone) return;
     result.fold(
-      // SECURITY/UX: Không bao giờ tự gửi lại; chuyển sang failed để người dùng chủ động gửi lại.
+      // SECURITY/UX (HN-R08): Không tự gửi lại; tách biệt timeout (unknown — yêu cầu kiểm tra
+      // trước khi gửi lại để tránh trùng tin) khỏi lỗi xác định (failed).
       (failure) {
+        final nextState = failure is TimeoutFailure ? DeliveryState.unknown : DeliveryState.failed;
         final updated = state.items
-            .map(
-              (item) => item.key == localKey ? item.copyWith(delivery: DeliveryState.failed, failure: failure) : item,
-            )
+            .map((item) => item.key == localKey ? item.copyWith(delivery: nextState, failure: failure) : item)
             .toList(growable: false);
         emit(state.copyWith(items: updated));
       },
@@ -257,9 +269,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   }
 
   void _onDiscardFailed(ChatFailedMessageDiscarded event, Emitter<ChatThreadState> emit) {
-    final next = state.items
-        .where((i) => !(i.key == event.localKey && i.delivery == DeliveryState.failed))
-        .toList(growable: false);
+    final next = state.items.where((i) => !(i.key == event.localKey && i.isFailedOrUnknown)).toList(growable: false);
     emit(state.copyWith(status: next.isEmpty ? LoadStatus.empty : LoadStatus.success, items: next));
   }
 

@@ -16,7 +16,7 @@ class ShellDestination {
   final IconData selectedIcon;
 }
 
-/// Khung shell dùng chung cho Parent/Teacher: NavigationBar trên điện thoại,
+/// Khung shell dùng chung cho Parent/Teacher: thanh điều hướng bo tròn nổi trên điện thoại,
 /// NavigationRail trên màn hình rộng (≥ 840dp), giữ state từng tab
 /// (StatefulShellRoute.indexedStack giữ vị trí cuộn khi quay lại).
 class RoleShellScaffold extends StatelessWidget {
@@ -66,20 +66,27 @@ class RoleShellScaffold extends StatelessWidget {
         ),
       );
     }
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       body: body,
-      bottomNavigationBar: DecoratedBox(
+      bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.7))),
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          border: Border(
+            top: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: isDark ? 0.85 : 0.75)),
+          ),
           boxShadow: isDark
               ? null
-              : const [BoxShadow(color: AppPalette.dockShadow, blurRadius: 16, offset: Offset(0, -4))],
+              : const [BoxShadow(color: AppPalette.dockShadow, blurRadius: 20, offset: Offset(0, -6))],
         ),
+        clipBehavior: Clip.antiAlias,
         child: NavigationBar(
           selectedIndex: shell.currentIndex,
           onDestinationSelected: _onSelect,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
           destinations: [
             for (final d in destinations)
               NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: d.label),

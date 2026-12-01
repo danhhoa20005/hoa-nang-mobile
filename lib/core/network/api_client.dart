@@ -83,14 +83,16 @@ class ApiClient {
         cancelToken: token,
         options: Options(method: method, extra: {'skipAuth': skipAuth}),
       );
-      if (!skipAuth && generation != _sessionGeneration) {
+      // SECURITY (HN-R03): Kiểm tra thế hệ phiên kể cả với skipAuth (ví dụ login)
+      // để phản hồi login cũ đến sau khi cancelAll() không thể ghi đè phiên mới.
+      if (generation != _sessionGeneration) {
         throw const AppException(CancelledFailure());
       }
       return response.data;
     } on DioException catch (e) {
-      // SECURITY (HN-008): Request thuộc phiên cũ (trước khi cancelAll/đăng nhập mới)
-      // không bao giờ được gọi onUnauthorized/onModuleGateDesync lên phiên hiện tại.
-      if (!skipAuth && generation != _sessionGeneration) {
+      // SECURITY (HN-008 / HN-R03): Request thuộc phiên cũ (trước khi cancelAll/đăng nhập mới)
+      // không bao giờ được gọi onUnauthorized/onModuleGateDesync/onMaintenance lên phiên hiện tại.
+      if (generation != _sessionGeneration) {
         throw const AppException(CancelledFailure());
       }
       final failure = mapDioException(e);

@@ -137,6 +137,25 @@ void main() {
     expect(unauthorizedCalls, 0);
   });
 
+  test('SECURITY (HN-R03): phản hồi login (skipAuth) đến trễ sau cancelAll bị hủy thay vì trả token cũ', () async {
+    final adapter = _FakeAdapter((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      return _json(200, '{"token":"jwt-late"}');
+    });
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.school.test/api/v1'))
+      ..httpClientAdapter = _Unstoppable401Adapter(adapter);
+    final client = ApiClient(dio);
+
+    final staleLogin = client.post('/auth/login', body: {'username': 'a'}, skipAuth: true);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    client.cancelAll();
+
+    await expectLater(
+      staleLogin,
+      throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<CancelledFailure>())),
+    );
+  });
+
   test('bỏ tham số query rỗng/null', () async {
     final adapter = _FakeAdapter((_) async => _json(200, '{}'));
     await ApiClient(buildDio(adapter)).get('/students', query: {'search': '', 'page': 1, 'x': null});

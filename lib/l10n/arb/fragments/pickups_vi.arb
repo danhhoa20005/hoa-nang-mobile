@@ -38,8 +38,11 @@
   "pickupsSummaryDeparted": "Đã về",
   "pickupsSummaryWaiting": "Đang chờ",
   "pickupsFilterWaiting": "Đang chờ",
+  "pickupsFilterUnmarked": "Chưa điểm danh",
   "pickupsFilterDeparted": "Đã về",
   "pickupsFilterAbsent": "Vắng",
+  "pickupsUnmarkedNotice": "Có {count} học sinh chưa điểm danh hôm nay — xem mục \"Chưa điểm danh\" để đối chiếu trước khi bàn giao.",
+  "@pickupsUnmarkedNotice": {"placeholders": {"count": {"type": "int"}}},
   "pickupsSearchHint": "Tìm tên hoặc mã học sinh",
   "pickupsScheduledBadge": "Đã đặt lịch: {name}",
   "@pickupsScheduledBadge": {"placeholders": {"name": {"type": "String"}}},
@@ -100,5 +103,13 @@
   "pickupsOtpErrorName": "Vui lòng nhập họ tên người đón hộ hợp lệ.",
   "pickupsOtpErrorPhone": "Số điện thoại người đón hộ chưa hợp lệ (8–20 ký tự).",
   "pickupsOtpErrorIdLast4": "4 số cuối CCCD phải gồm đúng 4 chữ số.",
-  "pickupsOtpErrorCode": "Mã OTP phải gồm đúng 6 chữ số."
+  "pickupsOtpErrorCode": "Mã OTP phải gồm đúng 6 chữ số.",
+  "pickupsOtpChangeStudent": "Đổi học sinh",
+  "pickupsOtpSearchEmpty": "Không tìm thấy học sinh phù hợp.",
+  "pickupsOtpLoadMore": "Tải thêm học sinh",
+  "pickupsOtpCountdown": "Còn hiệu lực: {remaining}",
+  "@pickupsOtpCountdown": {"placeholders": {"remaining": {"type": "String"}}},
+  "pickupsOtpExpired": "Mã OTP đã hết hạn. Vui lòng quay lại để gửi mã mới.",
+  "pickupsOtpHandoverSeparationNotice": "Lưu ý: Xác minh OTP chỉ tạo lịch đón hộ (Đã đăng ký). Sau khi xác minh, giáo viên vẫn cần xác nhận bàn giao trẻ trên danh sách lớp.",
+  "pickupsOtpUnknownOutcome": "Chưa rõ kết quả gửi/xác minh OTP do lỗi kết nối. Hãy kiểm tra với phụ huynh hoặc tải lại danh sách lớp trước khi gửi lại."
 }

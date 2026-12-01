@@ -28,6 +28,7 @@ class AccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final session = context.select<AuthBloc, AuthSession?>((b) => b.state.session);
+    final isSigningOut = context.select<AuthBloc, bool>((b) => b.state.isSigningOut);
     final settings = context.watch<SettingsBloc>().state;
     final role = session?.user.role ?? UserRole.parent;
     final isTeacher = role == UserRole.teacher;
@@ -78,7 +79,8 @@ class AccountPage extends StatelessWidget {
             label: l10n.authLogout,
             icon: Icons.logout_rounded,
             variant: AppButtonVariant.danger,
-            onPressed: () => _confirmLogout(context),
+            loading: isSigningOut,
+            onPressed: isSigningOut ? null : () => _confirmLogout(context),
           ),
           const SizedBox(height: AppSpacing.md),
           Center(
@@ -226,6 +228,7 @@ class AccountPage extends StatelessWidget {
   }
 
   Future<void> _confirmLogout(BuildContext context, {bool allDevices = false}) async {
+    if (context.read<AuthBloc>().state.isSigningOut) return;
     final l10n = context.l10n;
     final confirmed = await showAppConfirmDialog(
       context,

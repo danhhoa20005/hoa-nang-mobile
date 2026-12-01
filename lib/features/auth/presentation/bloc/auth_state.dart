@@ -17,6 +17,8 @@ final class AuthState extends Equatable {
     this.restoreFailure,
     this.maintenanceFailure,
     this.lastSchoolCode,
+    this.isSigningOut = false,
+    this.lastLogoutOutcome,
   });
 
   final AuthStatus status;
@@ -31,7 +33,7 @@ final class AuthState extends Equatable {
   /// Chi tiết lỗi server khi phiên bị thu hồi (401 hoặc 403 khóa trường).
   final Failure? sessionExpiredFailure;
 
-  /// Lỗi khôi phục phiên không phải thu hồi phiên (mất mạng / 5xx lúc mở app).
+  /// Lỗi khôi phục phiên không phải thu hồi phiên (mất mạng / 5xx / storage lỗi lúc mở app).
   final Failure? restoreFailure;
 
   /// Cảnh báo toàn cục khi server trả `503 MAINTENANCE_MODE` giữa phiên.
@@ -39,6 +41,12 @@ final class AuthState extends Equatable {
 
   /// Mã trường đăng nhập gần nhất (đọc từ DI lúc khởi tạo, không nhạy cảm).
   final String? lastSchoolCode;
+
+  /// true khi đang thực hiện thu hồi phiên phía server + xóa bộ nhớ cục bộ (HN-R02).
+  final bool isSigningOut;
+
+  /// Kết quả trung thực của lần đăng xuất gần nhất để UI không khẳng định sai.
+  final LogoutOutcome? lastLogoutOutcome;
 
   UserRole? get role => session?.user.role;
 
@@ -58,6 +66,9 @@ final class AuthState extends Equatable {
     Failure? maintenanceFailure,
     bool clearMaintenanceFailure = false,
     String? lastSchoolCode,
+    bool? isSigningOut,
+    LogoutOutcome? lastLogoutOutcome,
+    bool clearLastLogoutOutcome = false,
   }) {
     return AuthState(
       status: status ?? this.status,
@@ -70,6 +81,8 @@ final class AuthState extends Equatable {
       restoreFailure: clearRestoreFailure ? null : (restoreFailure ?? this.restoreFailure),
       maintenanceFailure: clearMaintenanceFailure ? null : (maintenanceFailure ?? this.maintenanceFailure),
       lastSchoolCode: lastSchoolCode ?? this.lastSchoolCode,
+      isSigningOut: isSigningOut ?? this.isSigningOut,
+      lastLogoutOutcome: clearLastLogoutOutcome ? null : (lastLogoutOutcome ?? this.lastLogoutOutcome),
     );
   }
 
@@ -85,5 +98,7 @@ final class AuthState extends Equatable {
     restoreFailure,
     maintenanceFailure,
     lastSchoolCode,
+    isSigningOut,
+    lastLogoutOutcome,
   ];
 }

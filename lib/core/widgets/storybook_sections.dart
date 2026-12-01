@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../assets/app_assets.dart';
+import '../assets/app_svg.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 
-/// Tiêu đề mục có biểu tượng màu nhỏ + nút "Xem chi tiết >" giống mẫu Hoa Nắng.
+/// Tiêu đề mục có biểu tượng màu nhỏ (hoặc SVG) + nút "Xem chi tiết >" giống mẫu Hoa Nắng.
 class StorybookSectionHeader extends StatelessWidget {
   const StorybookSectionHeader({
     super.key,
     required this.title,
     required this.icon,
     required this.iconColor,
+    this.svgAsset,
     this.actionLabel,
     this.onAction,
   });
@@ -18,6 +20,7 @@ class StorybookSectionHeader extends StatelessWidget {
   final String title;
   final IconData icon;
   final Color iconColor;
+  final String? svgAsset;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -31,7 +34,10 @@ class StorybookSectionHeader extends StatelessWidget {
     final titleGroup = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 20, color: iconColor),
+        if (svgAsset != null)
+          AppSvg(asset: svgAsset!, size: 22, fallbackIcon: icon)
+        else
+          Icon(icon, size: 20, color: iconColor),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
           child: Semantics(
@@ -56,11 +62,15 @@ class StorybookSectionHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    actionLabel!,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: isDark ? theme.colorScheme.primary : AppPalette.linkBlue,
-                      fontWeight: FontWeight.w700,
+                  Flexible(
+                    child: Text(
+                      actionLabel!,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: isDark ? theme.colorScheme.primary : AppPalette.linkBlue,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Icon(

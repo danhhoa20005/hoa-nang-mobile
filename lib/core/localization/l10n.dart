@@ -20,6 +20,7 @@ String failureMessage(AppLocalizations l10n, Failure failure, {bool preferServer
     ForbiddenFailure() when failure.isModuleDisabled => l10n.errorModuleDisabled,
     ForbiddenFailure() when failure.isTenantSuspended => l10n.authTenantSuspended,
     MalformedResponseFailure() => l10n.errorMalformed,
+    StorageFailure() => l10n.errorStorage,
     CancelledFailure() => '',
     _ when useServer => server,
     BadRequestFailure() => l10n.errorBadRequest,
