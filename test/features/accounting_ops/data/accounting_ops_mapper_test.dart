@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/core/errors/app_exception.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/features/accounting_ops/data/mappers/accounting_detail_mapper.dart';
 import 'package:school_mobile/features/accounting_ops/data/mappers/accounting_overview_mapper.dart';
 import 'package:school_mobile/features/accounting_ops/data/mappers/cashbook_audit_mapper.dart';
 import 'package:school_mobile/features/accounting_ops/data/mappers/expense_payroll_mapper.dart';
@@ -234,6 +235,140 @@ void main() {
 
       final period = AccountingOverviewMapper.periodFromJson({'month': '2026-12', 'status': 'closed', 'revision': 2});
       expect(period.isClosed, isTrue);
+    });
+
+    test('AC02/AC04/AC09/AC11/AC12 map phân trang, lịch sử đối soát, điều chỉnh hóa đơn và báo cáo lưu', () {
+      final invPage = TuitionOpsMapper.invoicePageFromJson({
+        'data': [
+          {
+            '_id': 'inv-1',
+            'studentId': 'stu-1',
+            'studentName': 'Bé An',
+            'classroomId': 'cls-1',
+            'className': 'Mầm 1',
+            'period': '12-2026',
+            'totalAmount': 4000000,
+            'paidAmount': 1000000,
+            'status': 'partial',
+          },
+        ],
+        'pagination': {'page': 1, 'limit': 20, 'total': 45, 'totalPages': 3},
+      });
+      expect(invPage.page, 1);
+      expect(invPage.total, 45);
+      expect(invPage.totalPages, 3);
+      expect(invPage.hasMore, isTrue);
+
+      final debt = TuitionOpsMapper.debtReportFromJson({
+        'data': <Object?>[],
+        'summary': {'invoices': 22, 'totalDebt': 10000000, 'overdueDebt': 3000000},
+        'pagination': {'page': 1, 'limit': 10, 'total': 22, 'totalPages': 3},
+      });
+      expect(debt.totalPages, 3);
+      expect(debt.hasMore, isTrue);
+
+      final cash = CashbookAuditMapper.cashbookSnapshotFromJson({
+        'data': <Object?>[],
+        'daily': [
+          {
+            'workDate': '2026-12-03',
+            'cashIn': 100000,
+            'cashOut': 0,
+            'bankIn': 0,
+            'bankOut': 0,
+            'walletIn': 0,
+            'walletOut': 0,
+            'count': 1,
+            'reconciliation': {
+              '_id': 'rec-1',
+              'actual': {'cashIn': 100000, 'cashOut': 0, 'bankIn': 0, 'bankOut': 0, 'walletIn': 0, 'walletOut': 0},
+              'bookSnapshot': {
+                'cashIn': 100000,
+                'cashOut': 0,
+                'bankIn': 0,
+                'bankOut': 0,
+                'walletIn': 0,
+                'walletOut': 0,
+              },
+              'evidenceReference': 'SK-01',
+              'revision': 2,
+              'recordedByName': 'KT Lan',
+              'status': 'matched',
+              'history': [
+                {
+                  'revision': 1,
+                  'evidenceReference': 'SK-01',
+                  'changedByName': 'KT Lan',
+                  'actual': {'cashIn': 90000, 'cashOut': 0, 'bankIn': 0, 'bankOut': 0, 'walletIn': 0, 'walletOut': 0},
+                  'bookSnapshot': {
+                    'cashIn': 100000,
+                    'cashOut': 0,
+                    'bankIn': 0,
+                    'bankOut': 0,
+                    'walletIn': 0,
+                    'walletOut': 0,
+                  },
+                },
+                {
+                  'revision': 2,
+                  'evidenceReference': 'SK-01-FIX',
+                  'changedByName': 'KT Lan',
+                  'changeReason': 'Bổ sung phiếu thu thiếu',
+                  'actual': {'cashIn': 100000, 'cashOut': 0, 'bankIn': 0, 'bankOut': 0, 'walletIn': 0, 'walletOut': 0},
+                  'bookSnapshot': {
+                    'cashIn': 100000,
+                    'cashOut': 0,
+                    'bankIn': 0,
+                    'bankOut': 0,
+                    'walletIn': 0,
+                    'walletOut': 0,
+                  },
+                },
+              ],
+            },
+          },
+        ],
+        'overall': {'cashIn': 100000, 'cashOut': 0, 'bankIn': 0, 'bankOut': 0, 'walletIn': 0, 'walletOut': 0},
+        'pagination': {'page': 1, 'total': 35, 'totalPages': 2},
+      });
+      expect(cash.hasMore, isTrue);
+      expect(cash.daily.single.reconciliation?.history, hasLength(2));
+      expect(cash.daily.single.reconciliation?.history.last.changeReason, 'Bổ sung phiếu thu thiếu');
+
+      final auditPage = CashbookAuditMapper.auditPageFromJson({
+        'rows': <Object?>[],
+        'total': 25,
+        'page': 1,
+        'pageSize': 10,
+      });
+      expect(auditPage.totalPages, 3);
+      expect(auditPage.hasMore, isTrue);
+
+      final adj = AccountingDetailMapper.adjustmentFromJson({
+        '_id': 'adj-1',
+        'invoiceId': 'inv-1',
+        'type': 'discount',
+        'amount': 200000,
+        'reason': 'Miễn giảm anh chị em ruột',
+        'recordedByName': 'KT Lan',
+        'before': {'totalAmount': 4000000, 'paidAmount': 0, 'status': 'unpaid'},
+        'after': {'totalAmount': 3800000, 'paidAmount': 0, 'status': 'unpaid'},
+      });
+      expect(adj.amount, 200000);
+      expect(adj.beforeTotal, 4000000);
+      expect(adj.afterTotal, 3800000);
+
+      final saved = AccountingDetailMapper.savedReportFromJson({
+        '_id': 'rep-1',
+        'reportType': 'finance',
+        'period': 'monthly',
+        'periodValue': '12-2026',
+        'generatedByName': 'KT Lan',
+        'status': 'draft',
+        'data': {'totalPaid': 60000000},
+      });
+      expect(saved.reportType, 'finance');
+      expect(saved.data['totalPaid'], 60000000);
     });
   });
 }

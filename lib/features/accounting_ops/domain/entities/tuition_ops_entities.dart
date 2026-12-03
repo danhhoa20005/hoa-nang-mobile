@@ -183,22 +183,47 @@ class DebtInvoiceItem extends Equatable {
   List<Object?> get props => [invoice, remainingAmount, overdue];
 }
 
-/// Báo cáo công nợ tổng hợp (`GET /finance/debts`).
+/// Một trang kết quả danh sách hóa đơn học phí kèm siêu dữ liệu phân trang (`GET /finance/invoices`).
+class InvoicePageData extends Equatable {
+  const InvoicePageData({required this.items, this.page = 1, this.limit = 50, int? total, this.totalPages = 1})
+    : total = total ?? items.length;
+
+  final List<AccountantInvoice> items;
+  final int page;
+  final int limit;
+  final int total;
+  final int totalPages;
+
+  bool get hasMore => page < totalPages;
+
+  @override
+  List<Object?> get props => [items, page, limit, total, totalPages];
+}
+
+/// Báo cáo công nợ tổng hợp kèm phân trang (`GET /finance/debts`).
 class DebtReportData extends Equatable {
   const DebtReportData({
     required this.items,
     required this.totalInvoices,
     required this.totalDebt,
     required this.overdueDebt,
+    this.page = 1,
+    this.limit = 50,
+    this.totalPages = 1,
   });
 
   final List<DebtInvoiceItem> items;
   final int totalInvoices;
   final int totalDebt;
   final int overdueDebt;
+  final int page;
+  final int limit;
+  final int totalPages;
+
+  bool get hasMore => page < totalPages;
 
   @override
-  List<Object?> get props => [items, totalInvoices, totalDebt, overdueDebt];
+  List<Object?> get props => [items, totalInvoices, totalDebt, overdueDebt, page, limit, totalPages];
 }
 
 /// Kết quả gửi thông báo nhắc đóng học phí (`POST /finance/debts/remind`).

@@ -154,6 +154,7 @@ class RecordPurchaseExpenseInput extends Equatable {
     required this.documentNumber,
     this.transactionRef = '',
     this.note = '',
+    this.idempotencyKey,
   });
 
   final String orderId;
@@ -164,8 +165,11 @@ class RecordPurchaseExpenseInput extends Equatable {
   final String transactionRef;
   final String note;
 
+  /// Khóa `Idempotency-Key` ghim cố định cho 1 phiên mở modal chi tiền (tránh tạo mới khi retry).
+  final String? idempotencyKey;
+
   @override
-  List<Object?> get props => [orderId, amount, paidAt, method, documentNumber, transactionRef, note];
+  List<Object?> get props => [orderId, amount, paidAt, method, documentNumber, transactionRef, note, idempotencyKey];
 }
 
 /// Đầu vào tạo đề xuất chi vận hành (`POST /finance/operating-expense-requests`).
@@ -195,6 +199,7 @@ class RecordOperatingExpenseInput extends Equatable {
     required this.documentNumber,
     this.transactionRef = '',
     this.note = '',
+    this.idempotencyKey,
   });
 
   final String requestId;
@@ -204,8 +209,11 @@ class RecordOperatingExpenseInput extends Equatable {
   final String transactionRef;
   final String note;
 
+  /// Khóa `Idempotency-Key` ghim cố định cho 1 phiên mở modal giải ngân vận hành.
+  final String? idempotencyKey;
+
   @override
-  List<Object?> get props => [requestId, paidAt, method, documentNumber, transactionRef, note];
+  List<Object?> get props => [requestId, paidAt, method, documentNumber, transactionRef, note, idempotencyKey];
 }
 
 /// Đầu vào điều chỉnh thưởng/khấu trừ & xác nhận BHXH phiếu lương (`PATCH /hr/payroll/:id/adjustments`).

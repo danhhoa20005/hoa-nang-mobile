@@ -1,5 +1,6 @@
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
+import 'kitchen_json_helpers.dart';
 
 /// Mapper cho lớp bếp, kế hoạch suất ăn ngày, vận hành suất ăn, đối soát và dị ứng.
 abstract final class KitchenDailyMapper {
@@ -37,6 +38,7 @@ abstract final class KitchenDailyMapper {
     unmarkedCount: json.intOr('unmarkedCount'),
     recommendedServings: json.intOr('recommendedServings'),
     attendanceComplete: json.boolOr('attendanceComplete', json.intOr('unmarkedCount') == 0),
+    presentStudentIds: json.strList('presentStudentIds'),
   );
 
   static List<MealServingOperation> servingOperations(Object? body) =>
@@ -72,6 +74,7 @@ abstract final class KitchenDailyMapper {
     return KitchenReconciliationReport(
       dateKey: data.strOr('dateKey'),
       rows: data.objList('rows').map(_reconciliationRow).toList(growable: false),
+      stockMovements: data.objList('stockMovements').map(_stockMovement).toList(growable: false),
       safety: data.objList('safety').map(_reconciliationSafety).toList(growable: false),
       blockers: data.strList('blockers'),
       hasVariance: data.boolOr('hasVariance'),
@@ -91,6 +94,24 @@ abstract final class KitchenDailyMapper {
     cooked: json.integer('cooked'),
     delivered: json.integer('delivered'),
     received: json.integer('received'),
+    cookedAt: json.dateTime('cookedAt'),
+    deliveredAt: json.dateTime('deliveredAt'),
+    receivedAt: json.dateTime('receivedAt'),
+    notes: json
+        .objList('notes')
+        .map((n) => ReconciliationNoteItem(action: n.strOr('action'), note: n.strOr('note')))
+        .where((n) => n.note.isNotEmpty)
+        .toList(growable: false),
+  );
+
+  static ReconciliationStockMovement _stockMovement(JsonMap json) => ReconciliationStockMovement(
+    ingredientId: json.id('ingredientId') ?? '',
+    ingredientName: json.strOr('ingredientName'),
+    unit: json.strOr('unit'),
+    exported: json.doubleOr('exported'),
+    returned: json.doubleOr('returned'),
+    spoiled: json.doubleOr('spoiled'),
+    adjusted: json.doubleOr('adjusted'),
   );
 
   static ReconciliationSafetyStatus _reconciliationSafety(JsonMap json) => ReconciliationSafetyStatus(

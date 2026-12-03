@@ -138,6 +138,7 @@ class InternalNotice extends Equatable {
     required this.message,
     this.category = 'general',
     this.priority = 'normal',
+    this.targetRoles = const [],
     this.eventAt,
     this.location = '',
     this.createdAt,
@@ -148,12 +149,13 @@ class InternalNotice extends Equatable {
   final String message;
   final String category;
   final String priority;
+  final List<String> targetRoles;
   final DateTime? eventAt;
   final String location;
   final DateTime? createdAt;
 
   @override
-  List<Object?> get props => [id, title, message, category, priority, eventAt, location, createdAt];
+  List<Object?> get props => [id, title, message, category, priority, targetRoles, eventAt, location, createdAt];
 }
 
 /// Trang danh sách thông báo nội bộ.

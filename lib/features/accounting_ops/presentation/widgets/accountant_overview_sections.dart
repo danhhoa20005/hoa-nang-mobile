@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_morph_bar_chart.dart';
 import '../../../../core/widgets/lucian_segmented_meter.dart';
@@ -12,6 +13,29 @@ import '../../domain/entities/accounting_period.dart';
 import '../../domain/entities/cashbook_audit_entities.dart';
 import '../bloc/accountant_overview_bloc.dart';
 import 'accounting_shared_widgets.dart';
+
+/// Biểu ngữ cảnh báo khi một phần nguồn dữ liệu trên `AC01` chưa tải được (KHÔNG che lỗi thành `0 đ`).
+class AccountantPartialFailureBanner extends StatelessWidget {
+  const AccountantPartialFailureBanner({super.key, required this.state, required this.onRetry});
+
+  final AccountantOverviewState state;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!state.hasPartialFailures) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: AppNoticeBanner(
+        tone: StatusTone.warning,
+        message:
+            'Chưa tải được một phần dữ liệu: ${state.failedSourceLabels.join(', ')}. Các chỉ số thiếu không hiển thị 0 đ.',
+        actionLabel: 'Thử lại',
+        onAction: onRetry,
+      ),
+    );
+  }
+}
 
 /// Dải phân loại "Cần xử lý" đặt ngay trên lưới KPI giúp Kế toán nhìn thấy ngay nợ quá hạn,
 /// cam kết mua sắm chờ xử lý và chạm 1 lần để tìm hóa đơn học phí.
@@ -26,12 +50,13 @@ class AccountantTriageStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sem = context.semantic;
-    final overdueDebt = state.debtReport?.overdueDebt ?? state.accountingSummary?.overdue ?? 0;
+    final overdueDebt = state.resolvedOverdueDebt;
     final proc = state.procurement;
-    final pendingReqCount = proc?.requestCount ?? 0;
-    final orderedCount = proc?.orderCount ?? 0;
-    final pendingCommitment = (proc?.pendingEstimate ?? 0) + (proc?.orderedCommitment ?? 0);
-    final hasUrgent = overdueDebt > 0 || pendingReqCount > 0 || orderedCount > 0;
+    final pendingReqCount = proc?.requestCount;
+    final orderedCount = proc?.orderCount;
+    final pendingCommitment = proc == null ? null : (proc.pendingEstimate + proc.orderedCommitment);
+    final hasUrgent =
+        (overdueDebt ?? 0) > 0 || (pendingReqCount ?? 0) > 0 || (orderedCount ?? 0) > 0 || state.hasPartialFailures;
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm + 2),
@@ -43,7 +68,7 @@ class AccountantTriageStrip extends StatelessWidget {
             trailing: AppStatusChip(
               dense: true,
               label: hasUrgent ? 'Ưu tiên kỳ này' : 'Ổn định',
-              tone: overdueDebt > 0 ? StatusTone.danger : (hasUrgent ? StatusTone.warning : StatusTone.success),
+              tone: (overdueDebt ?? 0) > 0 ? StatusTone.danger : (hasUrgent ? StatusTone.warning : StatusTone.success),
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -53,14 +78,20 @@ class AccountantTriageStrip extends StatelessWidget {
             children: [
               AppStatusChip(
                 dense: true,
-                label: 'Quá hạn: ${Formatters.money(overdueDebt)}',
-                tone: overdueDebt > 0 ? StatusTone.danger : StatusTone.success,
+                label: overdueDebt == null ? 'Quá hạn: Chưa tải được' : 'Quá hạn: ${Formatters.money(overdueDebt)}',
+                tone: overdueDebt == null
+                    ? StatusTone.warning
+                    : (overdueDebt > 0 ? StatusTone.danger : StatusTone.success),
                 icon: Icons.warning_amber_rounded,
               ),
               AppStatusChip(
                 dense: true,
-                label: 'Mua sắm: $pendingReqCount đề xuất · $orderedCount đơn (${Formatters.money(pendingCommitment)})',
-                tone: (pendingReqCount + orderedCount) > 0 ? StatusTone.warning : StatusTone.neutral,
+                label: pendingCommitment == null
+                    ? 'Mua sắm: Chưa tải được'
+                    : 'Mua sắm: $pendingReqCount đề xuất · $orderedCount đơn (${Formatters.money(pendingCommitment)})',
+                tone: proc == null || ((pendingReqCount ?? 0) + (orderedCount ?? 0)) > 0
+                    ? StatusTone.warning
+                    : StatusTone.neutral,
                 icon: Icons.shopping_bag_outlined,
               ),
             ],
@@ -88,7 +119,7 @@ class AccountantTriageStrip extends StatelessWidget {
               ],
             ],
           ),
-          if (overdueDebt > 0) ...[
+          if ((overdueDebt ?? 0) > 0) ...[
             const SizedBox(height: AppSpacing.xxs),
             Text(
               'Ưu tiên rà soát công nợ quá hạn và gửi nhắc đóng học phí trước khi chốt kỳ.',
@@ -112,34 +143,47 @@ class AccountantCashflowChartsSection extends StatelessWidget {
     final sem = context.semantic;
     final finance = state.financeReport;
     final summary = state.accountingSummary;
-    final totalPaid = finance?.totalPaid ?? summary?.paidToDate ?? 0;
-    final totalRemaining = finance?.totalRemaining ?? state.debtReport?.totalDebt ?? 0;
-    final totalOutflow = state.totalOutflowAndPayroll;
+    final totalPaid = state.resolvedTotalPaid;
+    final totalRemaining = state.resolvedTotalRemaining;
+    final totalOutflow = state.resolvedTotalOutflow;
     final chartBars = _buildChartBars(finance, summary);
+
+    if (totalPaid == null && totalRemaining == null && totalOutflow == null) {
+      return const AppNoticeBanner(
+        tone: StatusTone.warning,
+        message: 'Chưa tải được dữ liệu cơ cấu Thu · Nợ · Chi cho kỳ này.',
+      );
+    }
+
+    final safePaid = totalPaid ?? 0;
+    final safeRemaining = totalRemaining ?? 0;
+    final safeOutflow = totalOutflow ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LucianSegmentedMeter(
           title: 'Cơ cấu Thu · Nợ · Chi',
-          summaryText: Formatters.money(totalPaid + totalRemaining + totalOutflow),
+          summaryText: (totalPaid != null && totalRemaining != null && totalOutflow != null)
+              ? Formatters.money(safePaid + safeRemaining + safeOutflow)
+              : 'Một phần dữ liệu',
           segments: [
             LucianMeterSegment(
               label: 'Đã thu',
-              value: totalPaid.toDouble(),
-              valueText: Formatters.money(totalPaid),
+              value: safePaid.toDouble(),
+              valueText: totalPaid == null ? 'Chưa tải được' : Formatters.money(totalPaid),
               color: sem.success,
             ),
             LucianMeterSegment(
               label: 'Công nợ',
-              value: totalRemaining.toDouble(),
-              valueText: Formatters.money(totalRemaining),
+              value: safeRemaining.toDouble(),
+              valueText: totalRemaining == null ? 'Chưa tải được' : Formatters.money(totalRemaining),
               color: sem.warning,
             ),
             LucianMeterSegment(
               label: 'Chi phí',
-              value: totalOutflow.toDouble(),
-              valueText: Formatters.money(totalOutflow),
+              value: safeOutflow.toDouble(),
+              valueText: totalOutflow == null ? 'Chưa tải được' : Formatters.money(totalOutflow),
               color: sem.danger,
               isRemainder: true,
             ),
@@ -149,7 +193,7 @@ class AccountantCashflowChartsSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           LucianMorphBarChart(
             title: finance != null && finance.byClass.isNotEmpty ? 'Thu học phí theo lớp' : 'Dòng tiền thu chi kỳ này',
-            summaryValueText: Formatters.money(totalPaid),
+            summaryValueText: totalPaid == null ? 'Chưa tải được' : Formatters.money(totalPaid),
             bars: chartBars,
           ),
         ],
@@ -171,34 +215,21 @@ class AccountantCashflowChartsSection extends StatelessWidget {
       ];
     }
     if (summary == null) return const [];
+    final items = <(String, String, int, bool)>[
+      ('Thu HP', 'Thu học phí', summary.tuitionIncome, false),
+      ('Mua sắm', 'Chi mua sắm', summary.purchaseOutflow, true),
+      ('V.Hành', 'Chi vận hành', summary.operatingOutflow, true),
+      ('Lương', 'Chi lương', summary.payrollOutflow, true),
+    ];
     return [
-      LucianBarDatum(
-        shortLabel: 'Thu HP',
-        fullLabel: 'Thu học phí',
-        value: summary.tuitionIncome.toDouble(),
-        formattedValue: Formatters.money(summary.tuitionIncome),
-      ),
-      LucianBarDatum(
-        shortLabel: 'Mua sắm',
-        fullLabel: 'Chi mua sắm',
-        value: summary.purchaseOutflow.toDouble(),
-        formattedValue: Formatters.money(summary.purchaseOutflow),
-        isDown: true,
-      ),
-      LucianBarDatum(
-        shortLabel: 'V.Hành',
-        fullLabel: 'Chi vận hành',
-        value: summary.operatingOutflow.toDouble(),
-        formattedValue: Formatters.money(summary.operatingOutflow),
-        isDown: true,
-      ),
-      LucianBarDatum(
-        shortLabel: 'Lương',
-        fullLabel: 'Chi lương',
-        value: summary.payrollOutflow.toDouble(),
-        formattedValue: Formatters.money(summary.payrollOutflow),
-        isDown: true,
-      ),
+      for (final (shortLabel, fullLabel, value, isDown) in items)
+        LucianBarDatum(
+          shortLabel: shortLabel,
+          fullLabel: fullLabel,
+          value: value.toDouble(),
+          formattedValue: Formatters.money(value),
+          isDown: isDown,
+        ),
     ];
   }
 }
@@ -259,7 +290,7 @@ class AccountantClassCollectionCard extends StatelessWidget {
   }
 }
 
-/// Thẻ cam kết mua sắm và tổng hợp chi trả kỳ.
+/// Thẻ cam kết mua sắm và tổng hợp chi trả kỳ (không quy nguồn lỗi về `0 đ`).
 class AccountantCommitmentsCard extends StatelessWidget {
   const AccountantCommitmentsCard({super.key, required this.state});
 
@@ -270,28 +301,33 @@ class AccountantCommitmentsCard extends StatelessWidget {
     final proc = state.procurement;
     final summary = state.accountingSummary;
     final payroll = state.payrollSummary;
+    final payrollTotal = payroll?.totalNet ?? summary?.payrollTotalNet;
+    final payrollCount = payroll?.totalEmployees ?? summary?.payrollCount;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           MoneyRow(
-            label: 'Đề xuất mua chờ duyệt (${proc?.requestCount ?? 0})',
-            value: Formatters.money(proc?.pendingEstimate ?? 0),
+            label: proc == null ? 'Đề xuất mua chờ duyệt' : 'Đề xuất mua chờ duyệt (${proc.requestCount})',
+            value: proc == null ? 'Chưa tải được' : Formatters.money(proc.pendingEstimate),
           ),
           MoneyRow(
-            label: 'Đơn đặt mua cam kết (${proc?.orderCount ?? 0})',
-            value: Formatters.money(proc?.orderedCommitment ?? 0),
+            label: proc == null ? 'Đơn đặt mua cam kết' : 'Đơn đặt mua cam kết (${proc.orderCount})',
+            value: proc == null ? 'Chưa tải được' : Formatters.money(proc.orderedCommitment),
           ),
           MoneyRow(
             label: 'Đã chi mua sắm kỳ này',
-            value: Formatters.money(summary?.purchaseOutflow ?? 0),
-            valueColor: context.semantic.info,
+            value: summary == null ? 'Chưa tải được' : Formatters.money(summary.purchaseOutflow),
+            valueColor: summary == null ? context.semantic.warning : context.semantic.info,
           ),
-          MoneyRow(label: 'Đã chi vận hành kỳ này', value: Formatters.money(summary?.operatingOutflow ?? 0)),
           MoneyRow(
-            label: 'Tổng quỹ lương (${payroll?.totalEmployees ?? summary?.payrollCount ?? 0} NV)',
-            value: Formatters.money(payroll?.totalNet ?? summary?.payrollTotalNet ?? 0),
+            label: 'Đã chi vận hành kỳ này',
+            value: summary == null ? 'Chưa tải được' : Formatters.money(summary.operatingOutflow),
+          ),
+          MoneyRow(
+            label: payrollCount == null ? 'Tổng quỹ lương' : 'Tổng quỹ lương ($payrollCount NV)',
+            value: payrollTotal == null ? 'Chưa tải được' : Formatters.money(payrollTotal),
             emphasize: true,
           ),
         ],

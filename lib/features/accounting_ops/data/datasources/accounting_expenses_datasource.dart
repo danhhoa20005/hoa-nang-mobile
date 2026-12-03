@@ -15,7 +15,10 @@ class AccountingExpensesDatasource {
   final ApiClient _client;
   final String Function() _nextKey;
 
-  Map<String, String> _idempotencyHeader() => {'Idempotency-Key': _nextKey()};
+  Map<String, String> _idempotencyHeader([String? pinnedKey]) {
+    final trimmed = pinnedKey?.trim();
+    return {'Idempotency-Key': (trimmed != null && trimmed.isNotEmpty) ? trimmed : _nextKey()};
+  }
 
   Future<PayrollMonthSummary> getPayrollByMonth({
     required int month,
@@ -87,11 +90,11 @@ class AccountingExpensesDatasource {
     return ExpensePayrollMapper.purchaseExpensePageFromJson(requireMap(body));
   }
 
-  /// SECURITY: Luôn gửi header `Idempotency-Key` trên `POST /finance/expenses`.
+  /// SECURITY: Luôn gửi header `Idempotency-Key` (ghim cố định theo phiên modal) trên `POST /finance/expenses`.
   Future<void> recordPurchaseExpense(RecordPurchaseExpenseInput input) async {
     await _client.post(
       ApiEndpoints.financeExpenses,
-      headers: _idempotencyHeader(),
+      headers: _idempotencyHeader(input.idempotencyKey),
       body: {
         'orderId': input.orderId,
         'amount': input.amount,
@@ -144,11 +147,11 @@ class AccountingExpensesDatasource {
     return ExpensePayrollMapper.operatingExpensePageFromJson(requireMap(body));
   }
 
-  /// SECURITY: Luôn gửi header `Idempotency-Key` trên `POST /finance/operating-expenses`.
+  /// SECURITY: Luôn gửi header `Idempotency-Key` (ghim cố định theo phiên modal) trên `POST /finance/operating-expenses`.
   Future<void> recordOperatingExpense(RecordOperatingExpenseInput input) async {
     await _client.post(
       ApiEndpoints.operatingExpenses,
-      headers: _idempotencyHeader(),
+      headers: _idempotencyHeader(input.idempotencyKey),
       body: {
         'requestId': input.requestId,
         'paidAt': input.paidAt,

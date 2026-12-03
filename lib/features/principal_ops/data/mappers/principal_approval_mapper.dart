@@ -116,29 +116,54 @@ abstract final class PrincipalApprovalMapper {
     endDate: json.dateTime('endDate'),
   );
 
-  static KitchenRequestApprovalItem kitchenRequestFromJson(JsonMap json) => KitchenRequestApprovalItem(
-    id: json.id('_id') ?? '',
-    requestCode: json.strOr('requestCode'),
-    requestType: json.strOr('requestType'),
-    title: json.strOr('title'),
-    requestedByName: json.strOr('requestedByName'),
-    totalEstimatedCost: json.optionalMoney('totalEstimatedCost'),
-    priority: json.strOr('priority', 'medium'),
-    status: json.strOr('status', 'pending'),
-    itemCount: json.objList('items').length,
-    neededByDate: json.dateTime('neededByDate'),
-  );
+  static KitchenRequestApprovalItem kitchenRequestFromJson(JsonMap json) {
+    final items = json.objList('items').map(_lineItemFromJson).toList(growable: false);
+    return KitchenRequestApprovalItem(
+      id: json.id('_id') ?? '',
+      requestCode: json.strOr('requestCode'),
+      requestType: json.strOr('requestType'),
+      title: json.strOr('title'),
+      requestedByName: json.strOr('requestedByName'),
+      totalEstimatedCost: json.optionalMoney('totalEstimatedCost'),
+      priority: json.strOr('priority', 'medium'),
+      status: json.strOr('status', 'pending'),
+      itemCount: items.length,
+      items: items,
+      neededByDate: json.dateTime('neededByDate'),
+      createdAt: json.dateTime('createdAt'),
+    );
+  }
 
-  static ProcurementRequestApprovalItem procurementRequestFromJson(JsonMap json) => ProcurementRequestApprovalItem(
-    id: json.id('_id') ?? '',
-    requesterName: json.strOr('requesterName'),
-    requesterDepartment: json.strOr('requesterDepartment'),
-    category: json.strOr('category'),
-    reason: json.strOr('reason'),
-    totalEstimatedCost: json.optionalMoney('totalEstimatedCost'),
-    urgency: json.strOr('urgency', 'normal'),
-    status: json.strOr('status', 'pending'),
-    itemCount: json.objList('items').length,
-    createdAt: json.dateTime('createdAt'),
-  );
+  static ProcurementRequestApprovalItem procurementRequestFromJson(JsonMap json) {
+    final items = json.objList('items').map(_lineItemFromJson).toList(growable: false);
+    return ProcurementRequestApprovalItem(
+      id: json.id('_id') ?? '',
+      requesterName: json.strOr('requesterName'),
+      requesterDepartment: json.strOr('requesterDepartment'),
+      category: json.strOr('category'),
+      reason: json.strOr('reason'),
+      totalEstimatedCost: json.optionalMoney('totalEstimatedCost'),
+      urgency: json.strOr('urgency', 'normal'),
+      status: json.strOr('status', 'pending'),
+      itemCount: items.length,
+      items: items,
+      neededByDate: json.dateTime('neededByDate') ?? json.dateTime('neededBy'),
+      createdAt: json.dateTime('createdAt'),
+    );
+  }
+
+  static ApprovalLineItem _lineItemFromJson(JsonMap e) {
+    final rawQty = e['quantity'];
+    final qty = rawQty is num ? rawQty.toDouble() : double.tryParse(rawQty?.toString() ?? '') ?? 0;
+    final cost = e['totalEstimated'] != null
+        ? e.optionalMoney('totalEstimated')
+        : (e['estimatedCost'] != null ? e.optionalMoney('estimatedCost') : e.optionalMoney('estimatedPrice'));
+    return ApprovalLineItem(
+      name: e.strOr('name', e.strOr('itemName', 'Hạng mục')),
+      quantity: qty,
+      unit: e.strOr('unit'),
+      estimatedCost: cost,
+      notes: e.strOr('notes', e.strOr('note')),
+    );
+  }
 }

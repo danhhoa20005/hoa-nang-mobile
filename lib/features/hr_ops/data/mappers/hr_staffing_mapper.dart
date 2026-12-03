@@ -6,7 +6,7 @@ abstract final class HrStaffingMapper {
   static StaffingOverview staffingOverviewFromJson(JsonMap envelope) {
     final data = envelope.obj('data') ?? envelope;
     final summary = data.obj('summary');
-    final classrooms = data.objList('classrooms').map(_classroomStaffingFromJson).toList(growable: false);
+    final classrooms = data.objList('classrooms').map(classroomStaffingFromJson).toList(growable: false);
     final duties = data.objList('duties').map(shiftFromJson).toList(growable: false);
     final shifts = data.objList('shifts').map(shiftFromJson).toList(growable: false);
     final replacements = data.objList('replacements').map(replacementFromJson).toList(growable: false);
@@ -27,7 +27,7 @@ abstract final class HrStaffingMapper {
     );
   }
 
-  static ClassroomStaffingItem _classroomStaffingFromJson(JsonMap json) {
+  static ClassroomStaffingItem classroomStaffingFromJson(JsonMap json) {
     final weekdaysRaw = json['teachingWeekdays'];
     final weekdays = weekdaysRaw is List<Object?>
         ? weekdaysRaw.whereType<num>().map((n) => n.toInt()).toList(growable: false)

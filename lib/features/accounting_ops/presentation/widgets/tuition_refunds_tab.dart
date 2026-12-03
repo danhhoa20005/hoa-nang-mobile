@@ -14,11 +14,18 @@ import 'accounting_status_helpers.dart';
 
 /// Phân mục 3 của Tab Học phí: Quản lý yêu cầu hoàn học phí và chi trả khoản đã duyệt.
 class TuitionRefundsTab extends StatelessWidget {
-  const TuitionRefundsTab({super.key, required this.state, required this.onCreateRefund, required this.onPayRefund});
+  const TuitionRefundsTab({
+    super.key,
+    required this.state,
+    required this.onCreateRefund,
+    required this.onPayRefund,
+    this.onTapRefund,
+  });
 
   final AccountantTuitionState state;
   final VoidCallback onCreateRefund;
   final ValueChanged<TuitionRefundEntry> onPayRefund;
+  final ValueChanged<TuitionRefundEntry>? onTapRefund;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +67,13 @@ class TuitionRefundsTab extends StatelessWidget {
           )
         else
           for (final refund in state.refundRequests) ...[
-            _RefundCard(refund: refund, isPeriodClosed: isClosed, semantic: semantic, onPay: () => onPayRefund(refund)),
+            _RefundCard(
+              refund: refund,
+              isPeriodClosed: isClosed,
+              semantic: semantic,
+              onPay: () => onPayRefund(refund),
+              onTap: onTapRefund == null ? null : () => onTapRefund!(refund),
+            ),
             const SizedBox(height: AppSpacing.sm),
           ],
       ],
@@ -69,12 +82,19 @@ class TuitionRefundsTab extends StatelessWidget {
 }
 
 class _RefundCard extends StatelessWidget {
-  const _RefundCard({required this.refund, required this.isPeriodClosed, required this.semantic, required this.onPay});
+  const _RefundCard({
+    required this.refund,
+    required this.isPeriodClosed,
+    required this.semantic,
+    required this.onPay,
+    this.onTap,
+  });
 
   final TuitionRefundEntry refund;
   final bool isPeriodClosed;
   final SemanticColors semantic;
   final VoidCallback onPay;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +104,7 @@ class _RefundCard extends StatelessWidget {
     final canPayNow = refund.canPay && !isPeriodClosed;
 
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -8,6 +8,8 @@ final class TeacherCareState extends Equatable {
     this.reports = const [],
     this.students = const [],
     this.studentsFailure,
+    this.dietaryAlerts,
+    this.dietaryAlertsFailure,
     this.draft,
     this.baseline,
     this.stashedDrafts = const {},
@@ -26,6 +28,8 @@ final class TeacherCareState extends Equatable {
   final List<ClassCareReport> reports;
   final List<StudentSummary> students;
   final Failure? studentsFailure;
+  final ClassroomDietaryAlerts? dietaryAlerts;
+  final Failure? dietaryAlertsFailure;
 
   /// Bản đang soạn cho [classroomId] + [dateKey].
   final CareReportDraft? draft;
@@ -42,6 +46,11 @@ final class TeacherCareState extends Equatable {
   final DateTime? lastUpdated;
 
   bool get isDirty => draft != null && baseline != null && !draft!.sameContentAs(baseline!);
+
+  /// Tra cứu nhanh cảnh báo dị ứng theo `studentId`.
+  Map<String, StudentDietaryAlert> get dietaryAlertsByStudent => {
+    for (final alert in dietaryAlerts?.alerts ?? const <StudentDietaryAlert>[]) alert.studentId: alert,
+  };
 
   ClassCareReport? get existingReport => reportFor(dateKey);
 
@@ -92,6 +101,8 @@ final class TeacherCareState extends Equatable {
     List<ClassCareReport>? reports,
     List<StudentSummary>? students,
     Failure? Function()? studentsFailure,
+    ClassroomDietaryAlerts? Function()? dietaryAlerts,
+    Failure? Function()? dietaryAlertsFailure,
     CareReportDraft? Function()? draft,
     CareReportDraft? Function()? baseline,
     Map<String, CareReportDraft>? stashedDrafts,
@@ -108,6 +119,8 @@ final class TeacherCareState extends Equatable {
       reports: reports ?? this.reports,
       students: students ?? this.students,
       studentsFailure: studentsFailure == null ? this.studentsFailure : studentsFailure(),
+      dietaryAlerts: dietaryAlerts == null ? this.dietaryAlerts : dietaryAlerts(),
+      dietaryAlertsFailure: dietaryAlertsFailure == null ? this.dietaryAlertsFailure : dietaryAlertsFailure(),
       draft: draft == null ? this.draft : draft(),
       baseline: baseline == null ? this.baseline : baseline(),
       stashedDrafts: stashedDrafts ?? this.stashedDrafts,
@@ -127,6 +140,8 @@ final class TeacherCareState extends Equatable {
     reports,
     students,
     studentsFailure,
+    dietaryAlerts,
+    dietaryAlertsFailure,
     draft,
     baseline,
     stashedDrafts,

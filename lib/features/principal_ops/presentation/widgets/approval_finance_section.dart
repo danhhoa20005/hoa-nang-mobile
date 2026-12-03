@@ -11,6 +11,8 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../domain/entities/principal_approval_entities.dart';
 import 'approval_finance_cards.dart';
+import 'principal_approval_card_wrapper.dart';
+import 'principal_approval_detail_helpers.dart';
 import 'principal_approval_labels.dart';
 import 'principal_kpi_widgets.dart';
 
@@ -35,6 +37,7 @@ class ApprovalFinanceSection extends StatefulWidget {
     required this.onReopenPayroll,
     required this.onReviewExpense,
     required this.onReviewRefund,
+    this.categoryFilter = 'all',
   });
 
   final String month;
@@ -51,6 +54,7 @@ class ApprovalFinanceSection extends StatefulWidget {
   final ValueChanged<PayrollApprovalItem> onReopenPayroll;
   final void Function(OperatingExpenseApprovalItem item, bool approve) onReviewExpense;
   final void Function(RefundApprovalItem item, bool approve) onReviewRefund;
+  final String categoryFilter;
 
   @override
   State<ApprovalFinanceSection> createState() => _ApprovalFinanceSectionState();
@@ -64,77 +68,90 @@ class _ApprovalFinanceSectionState extends State<ApprovalFinanceSection> {
     final pendingPayrolls = widget.payrolls.where((p) => p.status == 'reviewed' || p.status == 'confirmed').toList();
     final pendingExpenses = widget.operatingExpenses.where((e) => e.status == 'pending').toList();
     final pendingRefunds = widget.refunds.where((r) => r.status == 'pending').toList();
+    final filter = widget.categoryFilter;
+    final showPayroll = filter == 'all' || filter == 'payroll';
+    final showExpense = filter == 'all' || filter == 'expense';
+    final showRefund = filter == 'all' || filter == 'refund';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PrincipalMonthSelector(month: widget.month, onChanged: widget.onMonthChanged),
         const SizedBox(height: AppSpacing.sm),
-        if (widget.periodInfo != null)
+        if (widget.periodInfo != null && filter == 'all')
           _AccountingPeriodCard(info: widget.periodInfo!, busy: widget.busy, onToggle: widget.onTogglePeriod),
-        Row(
-          children: [
-            Expanded(
-              child: AppSectionHeader(title: 'Bảng lương tháng (${pendingPayrolls.length})', topPadding: AppSpacing.md),
-            ),
-            if (pendingPayrolls.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.sm),
-                child: PrivacyRevealButton(
-                  revealed: _salaryRevealed,
-                  onToggle: () => setState(() => _salaryRevealed = !_salaryRevealed),
-                  onAutoHide: () => setState(() => _salaryRevealed = false),
-                  showLabel: 'Hiện lương',
-                  hideLabel: 'Ẩn lương',
+        if (showPayroll) ...[
+          Row(
+            children: [
+              Expanded(
+                child: AppSectionHeader(
+                  title: 'Bảng lương tháng (${pendingPayrolls.length})',
+                  topPadding: AppSpacing.md,
                 ),
               ),
-          ],
-        ),
-        if (pendingPayrolls.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Không có bảng lương chờ xác nhận hoặc mở lại trong tháng này.')
-        else
-          for (final item in pendingPayrolls) ...[
-            _PayrollCard(
-              item: item,
-              revealed: _salaryRevealed,
-              isSelf: item.isOwnPayroll(
-                currentUserId: widget.currentUserId,
-                currentEmployeeCode: widget.currentEmployeeCode,
+              if (pendingPayrolls.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: PrivacyRevealButton(
+                    revealed: _salaryRevealed,
+                    onToggle: () => setState(() => _salaryRevealed = !_salaryRevealed),
+                    onAutoHide: () => setState(() => _salaryRevealed = false),
+                    showLabel: 'Hiện lương',
+                    hideLabel: 'Ẩn lương',
+                  ),
+                ),
+            ],
+          ),
+          if (pendingPayrolls.isEmpty)
+            const PrincipalEmptyQueueCard(message: 'Không có bảng lương chờ xác nhận hoặc mở lại trong tháng này.')
+          else
+            for (final item in pendingPayrolls) ...[
+              _PayrollCard(
+                item: item,
+                revealed: _salaryRevealed,
+                isSelf: item.isOwnPayroll(
+                  currentUserId: widget.currentUserId,
+                  currentEmployeeCode: widget.currentEmployeeCode,
+                ),
+                busy: widget.busy,
+                onConfirm: () => widget.onConfirmPayroll(item),
+                onReopen: () => widget.onReopenPayroll(item),
               ),
-              busy: widget.busy,
-              onConfirm: () => widget.onConfirmPayroll(item),
-              onReopen: () => widget.onReopenPayroll(item),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-        AppSectionHeader(title: 'Đề xuất chi vận hành (${pendingExpenses.length})', topPadding: AppSpacing.md),
-        if (pendingExpenses.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Không có đề xuất chi vận hành đang chờ duyệt.')
-        else
-          for (final item in pendingExpenses) ...[
-            ExpenseApprovalCard(
-              item: item,
-              isSelf: item.isSelfRequested(widget.currentUserId),
-              busy: widget.busy,
-              onApprove: () => widget.onReviewExpense(item, true),
-              onReject: () => widget.onReviewExpense(item, false),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-        AppSectionHeader(title: 'Yêu cầu hoàn học phí (${pendingRefunds.length})', topPadding: AppSpacing.md),
-        if (pendingRefunds.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Không có yêu cầu hoàn học phí chờ duyệt.')
-        else
-          for (final item in pendingRefunds) ...[
-            RefundApprovalCard(
-              item: item,
-              isSelf: item.isSelfRequested(widget.currentUserId),
-              busy: widget.busy,
-              onApprove: () => widget.onReviewRefund(item, true),
-              onReject: () => widget.onReviewRefund(item, false),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
+              const SizedBox(height: AppSpacing.xs),
+            ],
+        ],
+        if (showExpense) ...[
+          AppSectionHeader(title: 'Đề xuất chi vận hành (${pendingExpenses.length})', topPadding: AppSpacing.md),
+          if (pendingExpenses.isEmpty)
+            const PrincipalEmptyQueueCard(message: 'Không có đề xuất chi vận hành đang chờ duyệt.')
+          else
+            for (final item in pendingExpenses) ...[
+              ExpenseApprovalCard(
+                item: item,
+                isSelf: item.isSelfRequested(widget.currentUserId),
+                busy: widget.busy,
+                onApprove: () => widget.onReviewExpense(item, true),
+                onReject: () => widget.onReviewExpense(item, false),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+        ],
+        if (showRefund) ...[
+          AppSectionHeader(title: 'Yêu cầu hoàn học phí (${pendingRefunds.length})', topPadding: AppSpacing.md),
+          if (pendingRefunds.isEmpty)
+            const PrincipalEmptyQueueCard(message: 'Không có yêu cầu hoàn học phí chờ duyệt.')
+          else
+            for (final item in pendingRefunds) ...[
+              RefundApprovalCard(
+                item: item,
+                isSelf: item.isSelfRequested(widget.currentUserId),
+                busy: widget.busy,
+                onApprove: () => widget.onReviewRefund(item, true),
+                onReject: () => widget.onReviewRefund(item, false),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+        ],
       ],
     );
   }
@@ -216,35 +233,54 @@ class _PayrollCard extends StatelessWidget {
     final maskedSalary = PrivacyMask.money(item.netSalary, revealed: revealed);
 
     if (isReviewed) {
-      return LucianApprovalCard(
-        title: '${item.employeeName} (${item.employeeCode})',
-        subtitle: subtitle,
-        highlightText: 'Thực lĩnh (Net): $maskedSalary',
-        icon: Icons.payments_outlined,
-        phase: LucianApprovalPhase.pending,
-        approveLabel: 'Duyệt lương',
-        onApprove: (busy || isSelf) ? null : onConfirm,
-        metaChip: AppStatusChip(
-          label: isSelf ? 'Tự lập' : PrincipalApprovalLabels.payrollStatus(item.status),
-          tone: isSelf ? StatusTone.danger : StatusTone.warning,
-          dense: true,
+      return PrincipalApprovalCardWrapper(
+        onTapDetail: () => PrincipalApprovalDetailSheets.payroll(
+          context,
+          item: item,
+          isSelf: isSelf,
+          busy: busy,
+          onConfirm: onConfirm,
+          onReopen: onReopen,
         ),
-        footerNote: isSelf ? 'Không thể tự duyệt phiếu lương của mình.' : null,
+        child: LucianApprovalCard(
+          title: '${item.employeeName} (${item.employeeCode})',
+          subtitle: subtitle,
+          highlightText: 'Thực lĩnh (Net): $maskedSalary',
+          icon: Icons.payments_outlined,
+          phase: LucianApprovalPhase.pending,
+          approveLabel: 'Duyệt lương',
+          onApprove: (busy || isSelf) ? null : onConfirm,
+          metaChip: AppStatusChip(
+            label: isSelf ? 'Tự lập' : PrincipalApprovalLabels.payrollStatus(item.status),
+            tone: isSelf ? StatusTone.danger : StatusTone.warning,
+            dense: true,
+          ),
+          footerNote: isSelf ? 'Không thể tự duyệt phiếu lương của mình.' : null,
+        ),
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LucianApprovalCard(
-          title: '${item.employeeName} (${item.employeeCode})',
-          subtitle: subtitle,
-          highlightText: 'Thực lĩnh (Net): $maskedSalary',
-          icon: Icons.payments_outlined,
-          phase: LucianApprovalPhase.approved,
-          statusLabel: PrincipalApprovalLabels.payrollStatus(item.status),
+        PrincipalApprovalCardWrapper(
+          onTapDetail: () => PrincipalApprovalDetailSheets.payroll(
+            context,
+            item: item,
+            isSelf: isSelf,
+            busy: busy,
+            onConfirm: onConfirm,
+            onReopen: onReopen,
+          ),
+          child: LucianApprovalCard(
+            title: '${item.employeeName} (${item.employeeCode})',
+            subtitle: subtitle,
+            highlightText: 'Thực lĩnh (Net): $maskedSalary',
+            icon: Icons.payments_outlined,
+            phase: LucianApprovalPhase.approved,
+            statusLabel: PrincipalApprovalLabels.payrollStatus(item.status),
+          ),
         ),
-        const SizedBox(height: 4),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton.icon(

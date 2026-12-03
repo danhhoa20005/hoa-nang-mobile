@@ -92,7 +92,56 @@ void main() {
             .having((s) => s.summary?.actorName, 'actorName', 'Cô Hiệu trưởng')
             .having((s) => s.workCounts?.payroll, 'payroll', 2)
             .having((s) => s.alerts?.missingTeacherTotal, 'missing', 1)
-            .having((s) => s.activeEmergency, 'emergency', isNull),
+            .having((s) => s.activeEmergency, 'emergency', isNull)
+            .having((s) => s.summaryFailure, 'summaryFailure', isNull)
+            .having((s) => s.alertsFailure, 'alertsFailure', isNull)
+            .having((s) => s.emergencyFailure, 'emergencyFailure', isA<ForbiddenFailure>()),
+      ],
+    );
+
+    blocTest<PrincipalDashboardBloc, PrincipalDashboardState>(
+      'preserves alertsFailure and summaryFailure honestly on partial failure and clears them on successful refresh',
+      build: () {
+        var call = 0;
+        when(() => repo.getExecutiveSummary(month: any(named: 'month'))).thenAnswer((_) async {
+          call++;
+          if (call == 1) {
+            return const Result.failure(NetworkFailure(message: 'Mất kết nối KPI'));
+          }
+          return Result.success(_sampleSummary());
+        });
+        when(
+          () => repo.getPrincipalWork(),
+        ).thenAnswer((_) async => const Result.success(PrincipalWorkCounts(leave: 2)));
+        when(() => repo.getPrincipalAlerts()).thenAnswer((_) async {
+          if (call == 1) {
+            return const Result.failure(ServerFailure(message: 'Lỗi tải cảnh báo'));
+          }
+          return const Result.success(PrincipalAlerts(date: '2026-12-03'));
+        });
+        when(() => repo.getActiveEmergencyMode()).thenAnswer((_) async => const Result.success(null));
+        return PrincipalDashboardBloc(repo);
+      },
+      act: (bloc) async {
+        bloc.add(const PrincipalDashboardLoaded(month: '2026-12'));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const PrincipalDashboardRefreshed());
+      },
+      expect: () => [
+        isA<PrincipalDashboardState>().having((s) => s.status, 'loading', LoadStatus.loading),
+        isA<PrincipalDashboardState>()
+            .having((s) => s.status, 'partial success', LoadStatus.success)
+            .having((s) => s.summary, 'summary null', isNull)
+            .having((s) => s.alerts, 'alerts null', isNull)
+            .having((s) => s.summaryFailure, 'summaryFailure set', isA<NetworkFailure>())
+            .having((s) => s.alertsFailure, 'alertsFailure set', isA<ServerFailure>()),
+        isA<PrincipalDashboardState>().having((s) => s.status, 'refreshing', LoadStatus.refreshing),
+        isA<PrincipalDashboardState>()
+            .having((s) => s.status, 'recovered', LoadStatus.success)
+            .having((s) => s.summary, 'summary loaded', isNotNull)
+            .having((s) => s.alerts, 'alerts loaded', isNotNull)
+            .having((s) => s.summaryFailure, 'summaryFailure cleared', isNull)
+            .having((s) => s.alertsFailure, 'alertsFailure cleared', isNull),
       ],
     );
 

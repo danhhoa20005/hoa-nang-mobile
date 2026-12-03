@@ -83,6 +83,9 @@ class StudentAttendanceOverview extends Equatable {
     required this.todayAttendanceRate,
     required this.classesCompletedAttendance,
     required this.classesWithDailyCare,
+    this.nurseryBlock,
+    this.kindergartenBlock,
+    this.byClass = const [],
   });
 
   final int totalEnrolled;
@@ -100,6 +103,9 @@ class StudentAttendanceOverview extends Equatable {
   final int todayAttendanceRate;
   final int classesCompletedAttendance;
   final int classesWithDailyCare;
+  final AttendanceBlockStat? nurseryBlock;
+  final AttendanceBlockStat? kindergartenBlock;
+  final List<ClassAttendanceSummaryItem> byClass;
 
   @override
   List<Object?> get props => [
@@ -118,6 +124,9 @@ class StudentAttendanceOverview extends Equatable {
     todayAttendanceRate,
     classesCompletedAttendance,
     classesWithDailyCare,
+    nurseryBlock,
+    kindergartenBlock,
+    byClass,
   ];
 }
 
@@ -131,6 +140,9 @@ class HrPayrollOverview extends Equatable {
     required this.shortageClassCount,
     required this.missingTeacherTotal,
     required this.pendingLeaveCount,
+    this.onLeaveStaffCount = 0,
+    this.teacherShortages = const [],
+    this.pendingLeaves = const [],
     this.payrollTotalNet,
     this.payrollPendingCount,
     this.payrollPendingAmount,
@@ -143,6 +155,9 @@ class HrPayrollOverview extends Equatable {
   final int shortageClassCount;
   final int missingTeacherTotal;
   final int pendingLeaveCount;
+  final int onLeaveStaffCount;
+  final List<TeacherShortageAlert> teacherShortages;
+  final List<ExecutivePendingLeaveItem> pendingLeaves;
   final int? payrollTotalNet;
   final int? payrollPendingCount;
   final int? payrollPendingAmount;
@@ -156,6 +171,9 @@ class HrPayrollOverview extends Equatable {
     shortageClassCount,
     missingTeacherTotal,
     pendingLeaveCount,
+    onLeaveStaffCount,
+    teacherShortages,
+    pendingLeaves,
     payrollTotalNet,
     payrollPendingCount,
     payrollPendingAmount,
@@ -218,6 +236,9 @@ class BoardingOverview extends Equatable {
     required this.isSample24hComplete,
     required this.allergyStudentCount,
     required this.nearExpiryCount,
+    this.mealDiscrepancies = const [],
+    this.allergyStudents = const [],
+    this.nearExpiryItems = const [],
   });
 
   final String activeMenuName;
@@ -232,6 +253,9 @@ class BoardingOverview extends Equatable {
   final bool isSample24hComplete;
   final int allergyStudentCount;
   final int nearExpiryCount;
+  final List<KitchenDiscrepancyAlert> mealDiscrepancies;
+  final List<ExecutiveAllergyStudentItem> allergyStudents;
+  final List<KitchenNearExpiryAlert> nearExpiryItems;
 
   @override
   List<Object?> get props => [
@@ -247,5 +271,8 @@ class BoardingOverview extends Equatable {
     isSample24hComplete,
     allergyStudentCount,
     nearExpiryCount,
+    mealDiscrepancies,
+    allergyStudents,
+    nearExpiryItems,
   ];
 }

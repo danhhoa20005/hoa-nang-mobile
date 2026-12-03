@@ -68,22 +68,27 @@ abstract final class GuardGateMapper {
     );
   }
 
-  static GuardPickupRecord pickupRecord(JsonMap json, {String fallbackStudentId = '', String fallbackDate = ''}) =>
-      GuardPickupRecord(
-        id: json.id('_id') ?? json.strOr('id'),
-        studentId: json.id('studentId') ?? fallbackStudentId,
-        studentName: json.strOr('studentName'),
-        classroomId: json.id('classroomId') ?? '',
-        className: json.strOr('className'),
-        pickupDate: json.strOr('pickupDate', fallbackDate),
-        expectedPickupTime: json.strOr('expectedPickupTime'),
-        picker: pickupPicker(json.obj('picker')),
-        authorizationMethod: json.strOr('authorizationMethod', 'registered'),
-        status: json.strOr('status', 'scheduled'),
-        note: json.strOr('note'),
-        confirmedByName: json.strOr('confirmedByName'),
-        confirmedAt: json.dateTime('confirmedAt'),
-      );
+  static GuardPickupRecord pickupRecord(
+    JsonMap json, {
+    String fallbackStudentId = '',
+    String fallbackDate = '',
+    bool isStudentAbsent = false,
+  }) => GuardPickupRecord(
+    id: json.id('_id') ?? json.strOr('id'),
+    studentId: json.id('studentId') ?? fallbackStudentId,
+    studentName: json.strOr('studentName'),
+    classroomId: json.id('classroomId') ?? '',
+    className: json.strOr('className'),
+    pickupDate: json.strOr('pickupDate', fallbackDate),
+    expectedPickupTime: json.strOr('expectedPickupTime'),
+    picker: pickupPicker(json.obj('picker')),
+    authorizationMethod: json.strOr('authorizationMethod', 'registered'),
+    status: json.strOr('status', 'scheduled'),
+    note: json.strOr('note'),
+    confirmedByName: json.strOr('confirmedByName'),
+    confirmedAt: json.dateTime('confirmedAt'),
+    isStudentAbsent: isStudentAbsent || json.boolOr('isStudentAbsent'),
+  );
 
   static GuardPickupRoster pickupRoster(JsonMap json) {
     final classroom = json.obj('classroom') ?? const <String, Object?>{};
@@ -96,10 +101,20 @@ abstract final class GuardGateMapper {
         .objList('roster')
         .map((row) {
           final studentId = row.id('studentId') ?? row.id('_id') ?? '';
+          final attendanceStatus = row.strOr('attendanceStatus', 'unmarked');
+          final rowAbsent =
+              attendanceStatus == 'absent' ||
+              attendanceStatus == 'absent_permission' ||
+              attendanceStatus == 'absent_no_permission';
           final scheduledJson = row.obj('scheduledPickup');
           final scheduled = scheduledJson == null
               ? null
-              : pickupRecord(scheduledJson, fallbackStudentId: studentId, fallbackDate: pickupDate);
+              : pickupRecord(
+                  scheduledJson,
+                  fallbackStudentId: studentId,
+                  fallbackDate: pickupDate,
+                  isStudentAbsent: rowAbsent,
+                );
 
           final rawOptions = row.objList('pickerOptions');
           final options = rawOptions

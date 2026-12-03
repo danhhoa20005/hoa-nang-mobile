@@ -28,6 +28,7 @@ class PayrollTab extends StatelessWidget {
     required this.onAdjustPayroll,
     required this.onMarkReviewed,
     required this.onMarkPaid,
+    this.onTapPayroll,
   });
 
   final AccountantExpensesState state;
@@ -36,6 +37,7 @@ class PayrollTab extends StatelessWidget {
   final ValueChanged<PayrollRecord> onAdjustPayroll;
   final ValueChanged<PayrollRecord> onMarkReviewed;
   final ValueChanged<PayrollRecord> onMarkPaid;
+  final ValueChanged<PayrollRecord>? onTapPayroll;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +96,7 @@ class PayrollTab extends StatelessWidget {
               record: record,
               revealed: revealed,
               isPeriodClosed: isClosed,
+              onTap: onTapPayroll == null ? null : () => onTapPayroll!(record),
               onAdjust: () => onAdjustPayroll(record),
               onMarkReviewed: () => onMarkReviewed(record),
               onMarkPaid: () => onMarkPaid(record),
@@ -113,6 +116,7 @@ class _PayrollCard extends StatelessWidget {
     required this.onAdjust,
     required this.onMarkReviewed,
     required this.onMarkPaid,
+    this.onTap,
   });
 
   final PayrollRecord record;
@@ -121,6 +125,7 @@ class _PayrollCard extends StatelessWidget {
   final VoidCallback onAdjust;
   final VoidCallback onMarkReviewed;
   final VoidCallback onMarkPaid;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +136,7 @@ class _PayrollCard extends StatelessWidget {
         record.insuranceConfirmed && record.insuranceBasisNote.isNotEmpty && record.deductionShortfall == 0;
 
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

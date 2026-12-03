@@ -1,22 +1,129 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
 import '../../domain/entities/guard_dashboard_entities.dart';
 import '../../domain/entities/guard_logs_entities.dart';
 
-/// Danh sách khách đang ở trong trường kèm nút **Check-out** 1 chạm.
+/// Lưới tác vụ trực cổng 3 cột (`HnQuickTileGrid`) + nhóm lối tắt cá nhân (`HnGroupedCard`).
+class GuardQuickShortcutsStrip extends StatelessWidget {
+  const GuardQuickShortcutsStrip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
+    final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
+    final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
+    final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
+
+    final tiles = <HnQuickTileItem>[
+      if (isAnyTenantModuleEnabled(context, const [TenantModules.guard, TenantModules.pickups]))
+        HnQuickTileItem(
+          label: 'Đón trẻ & QR',
+          icon: Icons.qr_code_scanner_rounded,
+          imageAsset: HoaNangKitAssets.moduleAttendance,
+          tintContainer: sBg,
+          tintForeground: sFg,
+          onTap: () => context.go(AppPaths.guardGate),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.guard)) ...[
+        HnQuickTileItem(
+          label: 'Khách & Hàng',
+          icon: Icons.badge_rounded,
+          imageAsset: HoaNangKitAssets.moduleSchool,
+          tintContainer: iBg,
+          tintForeground: iFg,
+          onTap: () => context.go(AppPaths.guardLogs),
+        ),
+        HnQuickTileItem(
+          label: 'Sự cố & Ca',
+          icon: Icons.report_problem_rounded,
+          imageAsset: HoaNangKitAssets.moduleHealth,
+          tintContainer: wBg,
+          tintForeground: wFg,
+          onTap: () => context.go(AppPaths.guardSafety),
+        ),
+      ],
+      if (isTenantModuleEnabled(context, TenantModules.timekeeping))
+        HnQuickTileItem(
+          label: 'Chấm công',
+          icon: Icons.fingerprint_rounded,
+          imageAsset: HoaNangKitAssets.moduleGrowth,
+          tintContainer: pBg,
+          tintForeground: pFg,
+          onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.guard)),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.hr))
+        HnQuickTileItem(
+          label: 'Lịch trực',
+          icon: Icons.calendar_month_rounded,
+          imageAsset: HoaNangKitAssets.moduleCalendar,
+          tintContainer: iBg,
+          tintForeground: iFg,
+          onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.guard)),
+        ),
+      if (isTenantModuleEnabled(context, TenantModules.notifications))
+        HnQuickTileItem(
+          label: 'Thông báo',
+          icon: Icons.notifications_rounded,
+          imageAsset: HoaNangKitAssets.moduleNotifications,
+          tintContainer: wBg,
+          tintForeground: wFg,
+          onTap: () => context.push(NotificationsPaths.forRole(UserRole.guard)),
+        ),
+    ];
+    final hasTasks = isTenantModuleEnabled(context, TenantModules.reports);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (tiles.isNotEmpty) HnQuickTileGrid(items: tiles),
+        if (hasTasks) ...[
+          const SizedBox(height: AppSpacing.sm),
+          HnGroupedCard(
+            children: [
+              HnGroupedRow(
+                title: 'Nhiệm vụ Ban Giám hiệu',
+                subtitle: 'Xem công việc phân công cho tổ bảo vệ trong ngày',
+                icon: Icons.assignment_turned_in_outlined,
+                tintContainer: pBg,
+                tintForeground: pFg,
+                showChevron: true,
+                onTap: () => context.push(StaffTasksPaths.forRole(UserRole.guard)),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Danh sách khách đang ở trong trường (chạm thẻ mở **G06 Chi tiết khách**) kèm nút **Check-out**.
 class GuardInsideVisitorsSection extends StatelessWidget {
-  const GuardInsideVisitorsSection({super.key, required this.visitors, required this.busy, required this.onCheckout});
+  const GuardInsideVisitorsSection({
+    super.key,
+    required this.visitors,
+    required this.busy,
+    required this.onCheckout,
+    this.onOpenDetail,
+  });
 
   final List<GuardVisitor> visitors;
   final bool busy;
   final ValueChanged<GuardVisitor> onCheckout;
+  final ValueChanged<GuardVisitor>? onOpenDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +144,8 @@ class GuardInsideVisitorsSection extends StatelessWidget {
       children: [
         for (final v in visitors) ...[
           AppCard(
+            onTap: onOpenDetail == null ? null : () => onOpenDetail!(v),
+            semanticLabel: 'Xem chi tiết khách ${v.fullName}',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

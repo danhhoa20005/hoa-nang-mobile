@@ -93,9 +93,18 @@ class _PersonalProfileViewState extends State<PersonalProfileView> {
     }
   }
 
+  String? _readSchoolName(BuildContext context) {
+    try {
+      return context.select<AuthBloc, String?>((b) => b.state.session?.tenant.name);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final schoolName = _readSchoolName(context);
     return BlocListener<PersonalProfileBloc, PersonalProfileState>(
       listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
       listener: (context, state) =>
@@ -135,7 +144,7 @@ class _PersonalProfileViewState extends State<PersonalProfileView> {
                       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                       child: LastUpdatedLabel(time: state.lastUpdated),
                     ),
-                  PersonalProfileSections(profile: profile, revealed: _revealed),
+                  PersonalProfileSections(profile: profile, revealed: _revealed, schoolName: schoolName),
                   const SizedBox(height: AppSpacing.lg),
                   AppButton(
                     label: l10n.personalProfileEditAction,

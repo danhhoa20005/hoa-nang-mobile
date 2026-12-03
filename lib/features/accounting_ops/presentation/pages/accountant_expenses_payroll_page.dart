@@ -12,8 +12,12 @@ import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../../core/widgets/lucian_segmented_meter.dart';
+import '../../domain/entities/accounting_detail_entities.dart';
 import '../../domain/entities/expense_payroll_entities.dart';
 import '../bloc/accountant_expenses_bloc.dart';
+import '../widgets/accountant_expense_detail_sheet.dart';
+import '../widgets/accountant_pending_tx_sheet.dart';
+import '../widgets/accountant_tx_detail_sheet.dart';
 import '../widgets/accounting_shared_widgets.dart';
 import '../widgets/accounting_write_recovery_banner.dart';
 import '../widgets/expenses_tabs.dart';
@@ -22,7 +26,7 @@ import '../widgets/payroll_action_sheets.dart';
 import '../widgets/payroll_tab.dart';
 import '../widgets/purchase_expense_sheet.dart';
 
-/// Tab 3 (`/accountant/expenses`) — Quản lý Bảng lương, Chi mua sắm và Chi vận hành.
+/// Tab 3 (`/accountant/expenses`) — Quản lý Bảng lương, Chi mua sắm và Chi vận hành (`AC07`–`AC08`).
 class AccountantExpensesPayrollPage extends StatelessWidget {
   const AccountantExpensesPayrollPage({super.key});
 
@@ -103,6 +107,20 @@ class AccountantExpensesPayrollView extends StatelessWidget {
     );
   }
 
+  Future<void> _openAdjustPayroll(BuildContext context, PayrollRecord record) async {
+    final input = await showPayrollAdjustSheet(context, record: record);
+    if (input != null && context.mounted) {
+      context.read<AccountantExpensesBloc>().add(AccountantPayrollAdjusted(input));
+    }
+  }
+
+  Future<void> _openPayPayroll(BuildContext context, PayrollRecord record) async {
+    final input = await showPayrollPaySheet(context, record: record);
+    if (input != null && context.mounted) {
+      context.read<AccountantExpensesBloc>().add(AccountantPayrollMarkedPaid(input));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<AccountantExpensesBloc>();
@@ -113,7 +131,18 @@ class AccountantExpensesPayrollView extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const HnManagementTopBar(title: 'Chi phí & Bảng lương', showBrandLogo: false),
+          HnManagementTopBar(
+            title: 'Chi phí & Bảng lương',
+            showBrandLogo: false,
+            actions: [
+              IconButton(
+                tooltip: 'Giao dịch cần xử lý',
+                constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                icon: const Icon(Icons.pending_actions_rounded),
+                onPressed: () => showAccountantPendingTransactionsSheet(context, month: bloc.state.month),
+              ),
+            ],
+          ),
           Expanded(
             child: BlocConsumer<AccountantExpensesBloc, AccountantExpensesState>(
               listenWhen: (a, b) =>
@@ -199,24 +228,43 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                               state: state,
                               onToggleReveal: () => bloc.add(const AccountantSalaryRevealToggled()),
                               onAutoHide: () => bloc.add(const AccountantSalaryHidden()),
-                              onAdjustPayroll: (record) async {
-                                final input = await showPayrollAdjustSheet(context, record: record);
-                                if (input != null && context.mounted) bloc.add(AccountantPayrollAdjusted(input));
-                              },
+                              onAdjustPayroll: (record) => _openAdjustPayroll(context, record),
                               onMarkReviewed: (record) => _confirmMarkReviewed(context, record),
-                              onMarkPaid: (record) async {
-                                final input = await showPayrollPaySheet(context, record: record);
-                                if (input != null && context.mounted) bloc.add(AccountantPayrollMarkedPaid(input));
-                              },
+                              onMarkPaid: (record) => _openPayPayroll(context, record),
+                              onTapPayroll: (record) => showAccountantPayrollDetailSheet(
+                                context,
+                                record: record,
+                                salaryRevealed: state.salaryRevealed,
+                                isPeriodClosed: state.isPeriodClosed,
+                                onAdjust: () => _openAdjustPayroll(context, record),
+                                onMarkReviewed: () => _confirmMarkReviewed(context, record),
+                                onMarkPaid: () => _openPayPayroll(context, record),
+                              ),
                             ),
                             ExpensesSegment.purchase => PurchaseExpensesTab(
                               state: state,
-                              onRecordPurchaseExpense: (order) async {
-                                final input = await showRecordPurchaseExpenseSheet(context, order: order);
-                                if (input != null && context.mounted) {
-                                  bloc.add(AccountantPurchaseExpenseRecorded(input));
-                                }
-                              },
+                              onRecordPurchaseExpense: (order) =>
+                                  showRecordPurchaseExpenseSheet(context, order: order, bloc: bloc),
+                              onTapPurchaseExpense: (record) =>
+                                  showAccountantPurchaseExpenseDetailSheet(context, record: record),
+                              onTapOrder: (order) => showAccountantTransactionDetailSheet(
+                                context,
+                                item: AccountantTransactionItem(
+                                  id: 'po:${order.id}',
+                                  kind: AccountantTxKind.purchaseOrder,
+                                  title: 'Đơn mua sắm đã giao chờ chi',
+                                  counterparty: order.supplierName,
+                                  amount: order.remainingAmount,
+                                  statusCode: order.status,
+                                  code: order.orderCode,
+                                  date: order.orderDate,
+                                  purchaseOrder: order,
+                                ),
+                                isPeriodClosed: state.isPeriodClosed,
+                                primaryActionLabel: 'Ghi nhận chi mua sắm',
+                                onPrimaryAction: () =>
+                                    showRecordPurchaseExpenseSheet(context, order: order, bloc: bloc),
+                              ),
                             ),
                             ExpensesSegment.operating => OperatingExpensesTab(
                               state: state,
@@ -226,12 +274,29 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                                   bloc.add(AccountantOperatingRequestCreated(input));
                                 }
                               },
-                              onDisburseRequest: (req) async {
-                                final input = await showRecordOperatingExpenseSheet(context, request: req);
-                                if (input != null && context.mounted) {
-                                  bloc.add(AccountantOperatingExpenseRecorded(input));
-                                }
-                              },
+                              onDisburseRequest: (req) =>
+                                  showRecordOperatingExpenseSheet(context, request: req, bloc: bloc),
+                              onTapOperatingExpense: (record) =>
+                                  showAccountantOperatingExpenseDetailSheet(context, record: record),
+                              onTapOperatingRequest: (req) => showAccountantTransactionDetailSheet(
+                                context,
+                                item: AccountantTransactionItem(
+                                  id: 'op:${req.id}',
+                                  kind: AccountantTxKind.operatingRequest,
+                                  title: 'Đề xuất chi vận hành',
+                                  counterparty: req.payee,
+                                  amount: req.amount,
+                                  statusCode: req.status,
+                                  note: req.description,
+                                  date: req.paidAt ?? req.reviewedAt ?? req.createdAt,
+                                  operatingRequest: req,
+                                ),
+                                isPeriodClosed: state.isPeriodClosed,
+                                primaryActionLabel: req.canDisburse ? 'Chi khoản đã duyệt' : null,
+                                onPrimaryAction: req.canDisburse
+                                    ? () => showRecordOperatingExpenseSheet(context, request: req, bloc: bloc)
+                                    : null,
+                              ),
                             ),
                           },
                         ],

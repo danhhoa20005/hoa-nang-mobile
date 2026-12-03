@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/principal_ops/domain/entities/principal_approval_entities.dart';
@@ -244,5 +245,49 @@ void main() {
 
     expect(find.text('Ẩn lương'), findsOneWidget);
     expect(find.textContaining('12.500.000'), findsOneWidget);
+  });
+
+  testWidgets('PR01 never renders green empty alerts when alertsFailure != null and surfaces summaryFailure Retry', (
+    tester,
+  ) async {
+    final authBloc = _MockAuthBloc();
+    final dashBloc = _MockDashboardBloc();
+
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(
+          user: AuthUser(
+            id: 'p1',
+            username: 'principal',
+            role: UserRole.principal,
+            rawRole: 'principal',
+            fullName: 'Cô Thảo',
+            position: 'principal',
+          ),
+          tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+        ),
+      ),
+    );
+    when(() => dashBloc.state).thenReturn(
+      const PrincipalDashboardState(
+        status: LoadStatus.success,
+        month: '2026-12',
+        workCounts: PrincipalWorkCounts(leave: 1),
+        summaryFailure: NetworkFailure(message: 'Không kết nối được máy chủ KPI'),
+        alertsFailure: ServerFailure(message: 'Dịch vụ cảnh báo tạm gián đoạn'),
+      ),
+    );
+
+    await tester.pumpWidget(_pumpApp(authBloc: authBloc, dashBloc: dashBloc));
+    await tester.pump();
+
+    expect(find.text('Chưa ghi nhận cảnh báo điều hành.'), findsNothing);
+    expect(find.text('Không thể tải đầy đủ số liệu tổng quan'), findsOneWidget);
+    expect(find.text('Không thể tải cảnh báo điều hành'), findsOneWidget);
+    expect(find.text('Thử lại'), findsNWidgets(2));
+
+    await tester.tap(find.text('Thử lại').first);
+    verify(() => dashBloc.add(const PrincipalDashboardRefreshed())).called(1);
   });
 }

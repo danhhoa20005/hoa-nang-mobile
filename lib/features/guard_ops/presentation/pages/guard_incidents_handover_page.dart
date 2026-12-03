@@ -14,6 +14,7 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/guard_safety_bloc.dart';
 import '../widgets/guard_emergency_banner.dart';
+import '../widgets/guard_gate_log_sheet.dart';
 import '../widgets/guard_handovers_tab.dart';
 import '../widgets/guard_incidents_tab.dart';
 import '../widgets/guard_safety_sheets.dart';
@@ -81,7 +82,18 @@ class GuardIncidentsHandoverView extends StatelessWidget {
           builder: (context, state) {
             return Column(
               children: [
-                const HnManagementTopBar(title: 'Sự cố & Bàn giao ca', showBrandLogo: false),
+                HnManagementTopBar(
+                  title: 'Sự cố & Bàn giao ca',
+                  showBrandLogo: false,
+                  actions: [
+                    HnTopBarIconButton(
+                      icon: Icons.history_rounded,
+                      tooltip: 'Nhật ký cổng',
+                      semanticLabel: 'Nhật ký cổng',
+                      onTap: () => showGuardGateLogSheet(context, initialDateKey: state.dateKey),
+                    ),
+                  ],
+                ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
                   child: HnSegmentedTabs<GuardSafetySegment>(
@@ -154,6 +166,7 @@ class _EmergencyPanicCard extends StatelessWidget {
       icon: Icons.emergency_rounded,
       title: 'Chế độ xử lý khẩn cấp',
       message:
+          '$kGuardOnSiteEmergencyNotice\n'
           'Phát cảnh báo khẩn cấp tức thời tới Ban Giám hiệu, giáo viên và tổ bảo vệ khi xảy ra nguy cơ an ninh, cháy nổ hoặc y tế.',
       action: AppButton(
         label: 'Kích hoạt chế độ khẩn cấp',

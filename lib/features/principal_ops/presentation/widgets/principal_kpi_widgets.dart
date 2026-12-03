@@ -16,6 +16,7 @@ class PrincipalKpiData {
     required this.icon,
     this.subtitle,
     this.tone = StatusTone.primary,
+    this.onTap,
   });
 
   final String label;
@@ -23,6 +24,7 @@ class PrincipalKpiData {
   final IconData icon;
   final String? subtitle;
   final StatusTone tone;
+  final VoidCallback? onTap;
 }
 
 /// Lưới thẻ KPI đồng đều chiều cao chuẩn Facebook Insights (2 cột, tự mở rộng thẻ lẻ cuối kiểu 2+1 Bento,
@@ -59,6 +61,7 @@ class _KpiTile extends StatelessWidget {
     final (bg, fg) = AppStatusChip.toneColors(context, item.tone);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm + 2),
+      onTap: item.onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -79,6 +82,8 @@ class _KpiTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (item.onTap != null)
+                Icon(Icons.chevron_right_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),
           const SizedBox(height: AppSpacing.xs + 2),

@@ -4,6 +4,7 @@ import 'package:school_mobile/core/errors/app_exception.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/network/api_client.dart';
 import 'package:school_mobile/core/network/api_endpoints.dart';
+import 'package:school_mobile/features/accounting_ops/data/repositories/accounting_detail_repository_impl.dart';
 import 'package:school_mobile/features/accounting_ops/data/repositories/accounting_ops_repository_impl.dart';
 import 'package:school_mobile/features/accounting_ops/domain/entities/accounting_inputs.dart';
 
@@ -228,6 +229,121 @@ void main() {
 
       final res = await repository.getFinanceClassrooms();
       expect(res.failureOrNull, const ForbiddenFailure());
+    });
+
+    test('AC06 ghim Idempotency-Key từ modal session không sinh mới khi retry', () async {
+      const pinnedKey = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+      when(
+        () => client.post(
+          ApiEndpoints.financeExpenses,
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => {'success': true});
+      when(
+        () => client.post(
+          ApiEndpoints.operatingExpenses,
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => {'success': true});
+
+      await repository.recordPurchaseExpense(
+        const RecordPurchaseExpenseInput(
+          orderId: 'po-1',
+          amount: 1000000,
+          paidAt: '2026-12-03',
+          method: 'cash',
+          documentNumber: 'PC-1',
+          idempotencyKey: pinnedKey,
+        ),
+      );
+      await repository.recordOperatingExpense(
+        const RecordOperatingExpenseInput(
+          requestId: 'op-1',
+          paidAt: '2026-12-03',
+          method: 'cash',
+          documentNumber: 'PC-2',
+          idempotencyKey: pinnedKey,
+        ),
+      );
+
+      verify(
+        () => client.post(
+          ApiEndpoints.financeExpenses,
+          headers: {'Idempotency-Key': pinnedKey},
+          body: any(named: 'body'),
+        ),
+      ).called(1);
+      verify(
+        () => client.post(
+          ApiEndpoints.operatingExpenses,
+          headers: {'Idempotency-Key': pinnedKey},
+          body: any(named: 'body'),
+        ),
+      ).called(1);
+    });
+
+    test('AC03/AC04/AC12 AccountingDetailRepository gọi đúng endpoint chuẩn và không nuốt 403', () async {
+      final detailRepo = AccountingDetailRepositoryImpl(client);
+      when(
+        () => client.get(ApiEndpoints.tuitionByStudent('stu-1'), cancellation: any(named: 'cancellation')),
+      ).thenAnswer(
+        (_) async => {
+          'data': [
+            {
+              '_id': 'inv-1',
+              'studentId': 'stu-1',
+              'studentName': 'Bé Gia Hân',
+              'classroomId': 'cls-1',
+              'className': 'Mầm 1',
+              'period': '12-2026',
+              'totalAmount': 4300000,
+              'paidAmount': 0,
+              'status': 'unpaid',
+            },
+          ],
+        },
+      );
+      when(
+        () => client.get(ApiEndpoints.invoiceAdjustments('inv-1'), cancellation: any(named: 'cancellation')),
+      ).thenAnswer(
+        (_) async => {
+          'success': true,
+          'data': [
+            {'_id': 'adj-1', 'invoiceId': 'inv-1', 'type': 'discount', 'amount': 300000, 'reason': 'Ưu đãi học phí'},
+          ],
+        },
+      );
+      when(
+        () => client.get(
+          ApiEndpoints.reports,
+          query: any(named: 'query'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'data': [
+            {
+              '_id': 'rep-1',
+              'reportType': 'finance',
+              'period': 'monthly',
+              'periodValue': '12-2026',
+              'generatedByName': 'KT Lan',
+              'status': 'draft',
+              'data': <String, Object?>{},
+            },
+          ],
+        },
+      );
+      when(
+        () => client.get(ApiEndpoints.report('rep-1'), cancellation: any(named: 'cancellation')),
+      ).thenThrow(const AppException(ForbiddenFailure()));
+
+      expect((await detailRepo.getStudentTuition('stu-1')).valueOrNull, hasLength(1));
+      expect((await detailRepo.getInvoiceAdjustments('inv-1')).valueOrNull?.single.amount, 300000);
+      expect((await detailRepo.getSavedReports()).valueOrNull?.single.id, 'rep-1');
+      expect((await detailRepo.getSavedReportDetail('rep-1')).failureOrNull, const ForbiddenFailure());
     });
   });
 }

@@ -7,12 +7,14 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 import '../bloc/chef_menus_bloc.dart';
 import 'chef_dish_editor_sheet.dart';
+import 'chef_meal_dish_detail_sheet.dart';
 
-/// Nhánh 2 của Tab 2: Danh mục món ăn tìm kiếm được, gắn thẻ dị nguyên & dinh dưỡng.
+/// Nhánh 2 của Tab 2: Danh mục món ăn tìm kiếm được, gắn thẻ dị nguyên & dinh dưỡng (`CH02`/`CH03`).
 class ChefDishesTab extends StatefulWidget {
   const ChefDishesTab({super.key, required this.state, required this.isKitchenHelper});
 
@@ -35,8 +37,8 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<ChefMenusBloc>();
-    final theme = Theme.of(context);
     final busy = widget.state.submitStatus == SubmitStatus.submitting;
+    final hasFilter = _searchCtrl.text.trim().isNotEmpty || widget.state.dishCategory != null;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -79,12 +81,17 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
           const SizedBox(height: AppSpacing.sm),
         ],
         if (widget.state.dishes.isEmpty)
-          AppCard(
-            child: Text(
-              'Không tìm thấy món ăn phù hợp.',
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          )
+          hasFilter
+              ? AppFilterEmptyState(
+                  title: 'Không tìm thấy món ăn phù hợp',
+                  message: 'Thử xóa từ khóa hoặc đổi nhóm món để xem toàn bộ danh mục.',
+                  clearLabel: 'Xóa bộ lọc',
+                  onClearFilter: () {
+                    _searchCtrl.clear();
+                    bloc.add(const ChefDishesFiltered());
+                  },
+                )
+              : const AppEmptyState(title: 'Chưa có món ăn trong danh mục', icon: Icons.restaurant_menu_rounded)
         else
           for (final dish in widget.state.dishes) ...[
             _DishCard(dish: dish, isKitchenHelper: widget.isKitchenHelper, busy: busy),
@@ -107,25 +114,33 @@ class _DishCard extends StatelessWidget {
     final theme = Theme.of(context);
     final bloc = context.read<ChefMenusBloc>();
     return AppCard(
+      onTap: () => showChefDishDetailSheet(context, dish: dish),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
             title: Text(dish.name, style: theme.textTheme.titleMedium),
             subtitle: Text(
-              '${KitchenDishCategoryCatalog.label(dish.category)} · ${dish.servingSizeGram.round()}g/suất',
+              '${KitchenDishCategoryCatalog.label(dish.category)} · ${dish.servingSizeGram.round()}g/suất'
+              '${dish.ingredients.isNotEmpty ? ' · ${dish.ingredients.length} nguyên liệu' : ''}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
-            trailing: AppStatusChip(label: '${dish.calories.round()} kcal', tone: StatusTone.primary, dense: true),
+            trailing: dish.calories > 0
+                ? AppStatusChip(label: '${dish.calories.round()} kcal', tone: StatusTone.primary, dense: true)
+                : const AppStatusChip(label: 'Chi tiết', tone: StatusTone.neutral, dense: true),
           ),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              AppStatusChip(label: 'Đạm ${dish.protein}g', tone: StatusTone.info, dense: true),
-              AppStatusChip(label: 'Béo ${dish.fat}g', tone: StatusTone.warning, dense: true),
-              AppStatusChip(label: 'Bột ${dish.carbs}g', tone: StatusTone.neutral, dense: true),
+              if (!dish.hasNutritionData)
+                const AppStatusChip(label: 'Chưa có dữ liệu dinh dưỡng', tone: StatusTone.neutral, dense: true)
+              else ...[
+                if (dish.protein > 0) AppStatusChip(label: 'Đạm ${dish.protein}g', tone: StatusTone.info, dense: true),
+                if (dish.fat > 0) AppStatusChip(label: 'Béo ${dish.fat}g', tone: StatusTone.warning, dense: true),
+                if (dish.carbs > 0) AppStatusChip(label: 'Bột ${dish.carbs}g', tone: StatusTone.neutral, dense: true),
+              ],
               for (final a in dish.allergens)
                 AppStatusChip(
                   label: KitchenAllergenCatalog.label(a),

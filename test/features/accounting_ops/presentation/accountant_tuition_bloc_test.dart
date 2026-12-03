@@ -76,9 +76,13 @@ void main() {
         classroomId: any(named: 'classroomId'),
         status: any(named: 'status'),
         search: any(named: 'search'),
+        page: any(named: 'page'),
+        limit: any(named: 'limit'),
         cancellation: any(named: 'cancellation'),
       ),
-    ).thenAnswer((_) async => Result.success([_unpaidInvoice]));
+    ).thenAnswer(
+      (_) async => Result.success(InvoicePageData(items: [_unpaidInvoice], page: 1, total: 1, totalPages: 1)),
+    );
     when(
       () => repo.getDebtReport(
         periodKey: any(named: 'periodKey'),
@@ -125,9 +129,11 @@ void main() {
           classroomId: any(named: 'classroomId'),
           status: any(named: 'status'),
           search: any(named: 'search'),
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
           cancellation: any(named: 'cancellation'),
         ),
-      ).thenAnswer((_) async => Result.success([calls++ == 0 ? _unpaidInvoice : _paidInvoice]));
+      ).thenAnswer((_) async => Result.success(InvoicePageData(items: [calls++ == 0 ? _unpaidInvoice : _paidInvoice])));
       when(() => repo.recordPayment(any())).thenAnswer((_) async => const Result.success(null));
       return AccountantTuitionBloc(repo, initialMonth: _month);
     },
@@ -193,6 +199,73 @@ void main() {
     verify: (bloc) {
       expect(bloc.state.writeRecoveryFailure, isNull);
       expect(bloc.state.submitFailure, isNull);
+    },
+  );
+
+  blocTest<AccountantTuitionBloc, AccountantTuitionState>(
+    'AC02 phân trang hóa đơn: tải thêm trang 2 nối danh sách và cập nhật invoicePage/hasMoreInvoices',
+    build: () {
+      final secondInvoice = AccountantInvoice(
+        id: 'inv-2',
+        studentId: 'stu-2',
+        studentName: 'Bé Minh Anh',
+        classroomId: 'cls-1',
+        className: 'Lớp Mầm 1',
+        period: '12-2026',
+        tuitionBase: 3200000,
+        mealFee: 1100000,
+        busFee: 0,
+        extraFee: 0,
+        discount: 0,
+        totalAmount: 4300000,
+        paidAmount: 4300000,
+        status: 'paid',
+        dueDate: DateTime.utc(2026, 12, 20),
+      );
+      when(
+        () => repo.getInvoices(
+          periodKey: any(named: 'periodKey'),
+          classroomId: any(named: 'classroomId'),
+          status: any(named: 'status'),
+          search: any(named: 'search'),
+          page: 1,
+          limit: any(named: 'limit'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            Result.success(InvoicePageData(items: [_unpaidInvoice], page: 1, limit: 1, total: 2, totalPages: 2)),
+      );
+      when(
+        () => repo.getInvoices(
+          periodKey: any(named: 'periodKey'),
+          classroomId: any(named: 'classroomId'),
+          status: any(named: 'status'),
+          search: any(named: 'search'),
+          page: 2,
+          limit: any(named: 'limit'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            Result.success(InvoicePageData(items: [secondInvoice], page: 2, limit: 1, total: 2, totalPages: 2)),
+      );
+      return AccountantTuitionBloc(repo, initialMonth: _month);
+    },
+    act: (bloc) async {
+      bloc.add(const AccountantTuitionStarted(month: _month));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.hasMoreInvoices, isTrue);
+      expect(bloc.state.invoiceTotal, 2);
+      bloc.add(const AccountantTuitionRefreshed(loadMoreInvoices: true));
+    },
+    wait: const Duration(milliseconds: 50),
+    verify: (bloc) {
+      expect(bloc.state.invoices.map((e) => e.id).toList(), ['inv-1', 'inv-2']);
+      expect(bloc.state.invoicePage, 2);
+      expect(bloc.state.invoiceTotalPages, 2);
+      expect(bloc.state.hasMoreInvoices, isFalse);
+      expect(bloc.state.loadingMoreInvoices, isFalse);
     },
   );
 }

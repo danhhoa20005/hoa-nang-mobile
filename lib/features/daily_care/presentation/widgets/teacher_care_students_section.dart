@@ -8,7 +8,9 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/domain_cards.dart';
+import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../../students/domain/entities/student.dart';
+import 'care_allergy_callout.dart';
 
 /// Danh sách học sinh của lớp trong màn soạn sổ chăm sóc: mỗi trẻ có nút nhập
 /// lưu ý riêng (gắn đúng `studentId`) và nút mở nhật ký riêng của bé.
@@ -21,6 +23,7 @@ class TeacherCareStudentsSection extends StatelessWidget {
     required this.onRetryStudents,
     required this.onEditNote,
     required this.onOpenPersonalReport,
+    this.dietaryAlertsByStudent = const {},
   });
 
   final List<StudentSummary> students;
@@ -29,6 +32,7 @@ class TeacherCareStudentsSection extends StatelessWidget {
   final VoidCallback onRetryStudents;
   final ValueChanged<StudentSummary> onEditNote;
   final ValueChanged<StudentSummary> onOpenPersonalReport;
+  final Map<String, StudentDietaryAlert> dietaryAlertsByStudent;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +84,7 @@ class TeacherCareStudentsSection extends StatelessWidget {
               child: _StudentCareTile(
                 student: student,
                 note: notes[student.id] ?? '',
+                dietaryAlert: dietaryAlertsByStudent[student.id],
                 onEditNote: () => onEditNote(student),
                 onOpenPersonalReport: () => onOpenPersonalReport(student),
               ),
@@ -93,12 +98,14 @@ class _StudentCareTile extends StatelessWidget {
   const _StudentCareTile({
     required this.student,
     required this.note,
+    required this.dietaryAlert,
     required this.onEditNote,
     required this.onOpenPersonalReport,
   });
 
   final StudentSummary student;
   final String note;
+  final StudentDietaryAlert? dietaryAlert;
   final VoidCallback onEditNote;
   final VoidCallback onOpenPersonalReport;
 
@@ -107,6 +114,9 @@ class _StudentCareTile extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final hasNote = note.trim().isNotEmpty;
+    final alert = dietaryAlert;
+    final hasAllergyBadge =
+        alert != null && (alert.allergies.isNotEmpty || alert.medicalNote.isNotEmpty || alert.medicalReviewRequired);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -114,6 +124,7 @@ class _StudentCareTile extends StatelessWidget {
           name: student.fullName,
           subtitle: student.studentCode.isEmpty ? null : student.studentCode,
           badges: [
+            if (hasAllergyBadge) buildStudentAllergyBadge(alert),
             if (hasNote)
               AppStatusChip(
                 label: l10n.dailyCarePrivateNote,

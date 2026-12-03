@@ -129,6 +129,26 @@ class WeeklyMenuApprovalItem extends Equatable {
   ];
 }
 
+/// Một dòng hạng mục trong đề xuất bếp hoặc đề xuất mua sắm.
+class ApprovalLineItem extends Equatable {
+  const ApprovalLineItem({
+    required this.name,
+    required this.quantity,
+    required this.unit,
+    required this.estimatedCost,
+    this.notes = '',
+  });
+
+  final String name;
+  final double quantity;
+  final String unit;
+  final int estimatedCost;
+  final String notes;
+
+  @override
+  List<Object?> get props => [name, quantity, unit, estimatedCost, notes];
+}
+
 /// Đề xuất nhà bếp (`GET /nutrition/requests`).
 class KitchenRequestApprovalItem extends Equatable {
   const KitchenRequestApprovalItem({
@@ -141,7 +161,9 @@ class KitchenRequestApprovalItem extends Equatable {
     required this.priority,
     required this.status,
     this.itemCount = 0,
+    this.items = const [],
     this.neededByDate,
+    this.createdAt,
   });
 
   final String id;
@@ -153,7 +175,9 @@ class KitchenRequestApprovalItem extends Equatable {
   final String priority;
   final String status;
   final int itemCount;
+  final List<ApprovalLineItem> items;
   final DateTime? neededByDate;
+  final DateTime? createdAt;
 
   @override
   List<Object?> get props => [
@@ -166,7 +190,9 @@ class KitchenRequestApprovalItem extends Equatable {
     priority,
     status,
     itemCount,
+    items,
     neededByDate,
+    createdAt,
   ];
 }
 
@@ -182,6 +208,8 @@ class ProcurementRequestApprovalItem extends Equatable {
     required this.urgency,
     required this.status,
     this.itemCount = 0,
+    this.items = const [],
+    this.neededByDate,
     this.createdAt,
   });
 
@@ -194,6 +222,8 @@ class ProcurementRequestApprovalItem extends Equatable {
   final String urgency;
   final String status;
   final int itemCount;
+  final List<ApprovalLineItem> items;
+  final DateTime? neededByDate;
   final DateTime? createdAt;
 
   @override
@@ -207,6 +237,8 @@ class ProcurementRequestApprovalItem extends Equatable {
     urgency,
     status,
     itemCount,
+    items,
+    neededByDate,
     createdAt,
   ];
 }

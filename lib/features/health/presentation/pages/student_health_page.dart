@@ -6,6 +6,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -134,25 +135,43 @@ class _HealthBody extends StatelessWidget {
           ),
         HnStaggerReveal(
           index: 0,
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: StatTile(
-                  label: l10n.healthHeightLabel,
-                  value: heightText,
-                  icon: Icons.height_rounded,
-                  tone: StatusTone.primary,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: StatTile(
+                      label: l10n.healthHeightLabel,
+                      value: heightText,
+                      icon: Icons.height_rounded,
+                      tone: StatusTone.primary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: StatTile(
+                      label: l10n.healthWeightLabel,
+                      value: weightText,
+                      icon: Icons.monitor_weight_outlined,
+                      tone: StatusTone.info,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: StatTile(
-                  label: l10n.healthWeightLabel,
-                  value: weightText,
-                  icon: Icons.monitor_weight_outlined,
-                  tone: StatusTone.info,
+              if (latest?.date != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  children: [
+                    Icon(Icons.calendar_today_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Text(
+                      'Ngày đo gần nhất: ${Formatters.date(latest!.date, locale)}',
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ],
                 ),
-              ),
+              ],
             ],
           ),
         ),

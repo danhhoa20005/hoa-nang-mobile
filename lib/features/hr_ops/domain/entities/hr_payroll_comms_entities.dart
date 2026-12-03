@@ -45,8 +45,24 @@ class HrPayrollEntry extends Equatable {
     required this.insuranceDeduction,
     required this.status,
     this.departmentName = '',
+    this.positionAllowance = 0,
+    this.lunchAllowance = 0,
+    this.otherAllowance = 0,
+    this.overtimeMinutes = 0,
+    this.overtimePay = 0,
+    this.advancePayment = 0,
+    this.otherDeduction = 0,
+    this.insuranceConfirmed = false,
+    this.insuranceBasisNote = '',
+    this.deductionShortfall = 0,
+    this.reviewedAt,
+    this.confirmedAt,
+    this.paidAt,
     this.note = '',
   });
+
+  /// Ngưỡng cảnh báo lương tháng thấp bất thường khớp `REVIEW_MONTHLY_SALARY_BELOW` ở backend.
+  static const int lowBaseSalaryThreshold = 1000000;
 
   final String id;
   final String employeeId;
@@ -62,11 +78,29 @@ class HrPayrollEntry extends Equatable {
   final double actualWorkDays;
   final int paidLeaveDays;
   final int unpaidLeaveDays;
+  final int positionAllowance;
+  final int lunchAllowance;
+  final int otherAllowance;
+  final int overtimeMinutes;
+  final int overtimePay;
   final int grossSalary;
   final int netSalary;
   final int insuranceDeduction;
+  final int advancePayment;
+  final int otherDeduction;
+  final bool insuranceConfirmed;
+  final String insuranceBasisNote;
+  final int deductionShortfall;
+  final DateTime? reviewedAt;
+  final DateTime? confirmedAt;
+  final DateTime? paidAt;
   final String status;
   final String note;
+
+  bool get hasLowBaseSalary => baseSalary > 0 && baseSalary < lowBaseSalaryThreshold;
+  bool get hasDeductionShortfall => deductionShortfall > 0;
+  bool get needsInsuranceConfirmation => !insuranceConfirmed || insuranceBasisNote.trim().isEmpty;
+  bool get hasAnyException => hasLowBaseSalary || hasDeductionShortfall || needsInsuranceConfirmation;
 
   @override
   List<Object?> get props => [
@@ -84,9 +118,22 @@ class HrPayrollEntry extends Equatable {
     actualWorkDays,
     paidLeaveDays,
     unpaidLeaveDays,
+    positionAllowance,
+    lunchAllowance,
+    otherAllowance,
+    overtimeMinutes,
+    overtimePay,
     grossSalary,
     netSalary,
     insuranceDeduction,
+    advancePayment,
+    otherDeduction,
+    insuranceConfirmed,
+    insuranceBasisNote,
+    deductionShortfall,
+    reviewedAt,
+    confirmedAt,
+    paidAt,
     status,
     note,
   ];
@@ -105,6 +152,10 @@ class HrPayrollReport extends Equatable {
   final int totalNet;
   final int salaryReviewCount;
   final List<HrPayrollEntry> payrolls;
+
+  List<HrPayrollEntry> get exceptionEntries => payrolls.where((e) => e.hasAnyException).toList(growable: false);
+  int get shortfallCount => payrolls.where((e) => e.hasDeductionShortfall).length;
+  int get unconfirmedInsuranceCount => payrolls.where((e) => e.needsInsuranceConfirmation).length;
 
   @override
   List<Object?> get props => [totalEmployees, totalNet, salaryReviewCount, payrolls];

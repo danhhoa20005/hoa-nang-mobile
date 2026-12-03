@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/features/hr_ops/data/mappers/hr_attendance_mapper.dart';
 import 'package:school_mobile/features/hr_ops/data/mappers/hr_directory_mapper.dart';
+import 'package:school_mobile/features/hr_ops/data/mappers/hr_drilldown_mapper.dart';
 import 'package:school_mobile/features/hr_ops/data/mappers/hr_payroll_comms_mapper.dart';
 import 'package:school_mobile/features/hr_ops/data/mappers/hr_staffing_mapper.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_directory_entities.dart';
@@ -321,6 +322,164 @@ void main() {
       });
       expect(audit.hasMore, isTrue);
       expect(audit.rows.first.action, 'EMPLOYEE_UPDATED');
+    });
+
+    test('parse các trường mới HR05, HR07, HR08, HR10, HR12 & HR13', () {
+      final daily = HrAttendanceMapper.dailyReportFromJson({
+        'date': '2026-12-03',
+        'rows': [
+          {
+            'employeeId': 'e-1',
+            'employeeName': 'Cô Hoa',
+            'employeeCode': 'GV01',
+            'role': 'teacher',
+            'record': {
+              'checkInTime': '2026-12-03T00:05:00.000Z',
+              'checkOutTime': '2026-12-03T09:30:00.000Z',
+              'source': 'merged',
+              'checkInSource': 'biometric',
+              'checkOutSource': 'correction',
+              'workingMinutes': 565,
+              'scheduledStartTime': '07:00',
+              'note': 'Đã bổ sung giờ ra',
+              'finalized': true,
+            },
+            'lateMinutes': 5,
+            'missing': false,
+          },
+        ],
+      });
+      final row = daily.rows.first;
+      expect(row.source, 'merged');
+      expect(row.checkInSource, 'biometric');
+      expect(row.checkOutSource, 'correction');
+      expect(row.workingMinutes, 565);
+      expect(row.scheduledStartTime, '07:00');
+      expect(row.note, 'Đã bổ sung giờ ra');
+      expect(row.finalized, isTrue);
+
+      final corr = HrAttendanceMapper.pendingCorrectionFromJson({
+        '_id': 'corr-9',
+        'userId': {'_id': 'u-9', 'username': 'gv_lan'},
+        'employeeName': 'Cô Lan',
+        'workDate': '2026-12-03T00:00:00.000Z',
+        'adjustmentType': 'MISSING_CHECK_OUT',
+        'requestType': 'DEVICE_FAILURE',
+        'requestedTime': '17:05',
+        'requestedAt': '2026-12-03T10:05:00.000Z',
+        'version': 3,
+        'reason': 'Máy treo không nhận khuôn mặt',
+        'status': 'PENDING',
+      });
+      expect(corr.version, 3);
+      expect(corr.requestType, 'DEVICE_FAILURE');
+      expect(corr.requestedAt, isNotNull);
+
+      final leave = HrAttendanceMapper.leaveRequestFromJson({
+        '_id': 'lr-9',
+        'employeeId': 'e-1',
+        'employeeCode': 'GV01',
+        'employeeName': 'Cô Hoa',
+        'departmentName': 'Tổ Mầm Non',
+        'leaveType': 'sick',
+        'totalDays': 2,
+        'workDates': ['2026-12-03', '2026-12-04'],
+        'reason': 'Nghỉ khám bệnh',
+        'status': 'rejected',
+        'rejectionReason': 'Thiếu giấy xác nhận',
+      });
+      expect(leave.workDates, ['2026-12-03', '2026-12-04']);
+      expect(leave.rejectionReason, 'Thiếu giấy xác nhận');
+
+      final payroll = HrPayrollCommsMapper.payrollEntryFromJson({
+        '_id': 'pr-9',
+        'employeeId': 'e-1',
+        'employeeCode': 'GV01',
+        'employeeName': 'Cô Hoa',
+        'position': 'teacher',
+        'payrollRole': 'teacher',
+        'month': 12,
+        'year': 2026,
+        'baseSalary': 500000,
+        'allowances': {'position': 400000, 'lunch': 600000, 'other': 200000},
+        'overtimeMinutes': 120,
+        'overtimePay': 250000,
+        'deductions': {'insurance': 800000, 'advancePayment': 1000000, 'other': 100000},
+        'insuranceConfirmed': false,
+        'insuranceBasisNote': '',
+        'deductionShortfall': 150000,
+        'grossSalary': 1750000,
+        'netSalary': 0,
+        'status': 'draft',
+        'note': 'Cần rà soát mức lương cơ bản',
+      });
+      expect(payroll.hasLowBaseSalary, isTrue);
+      expect(payroll.hasDeductionShortfall, isTrue);
+      expect(payroll.needsInsuranceConfirmation, isTrue);
+      expect(payroll.hasAnyException, isTrue);
+      expect(payroll.positionAllowance, 400000);
+      expect(payroll.overtimePay, 250000);
+      expect(payroll.advancePayment, 1000000);
+      expect(payroll.deductionShortfall, 150000);
+
+      final timetable = HrDrilldownMapper.timetableFromJson({
+        'data': {
+          'startDate': '2026-12-03',
+          'daysCount': 7,
+          'dates': ['2026-12-03'],
+          'timetable': [
+            {
+              'date': '2026-12-03',
+              'weekday': 4,
+              'shortages': 2,
+              'classrooms': [
+                {
+                  '_id': 'cls-1',
+                  'name': 'Lớp Lá 1',
+                  'schoolYear': '2026-2027',
+                  'requiredTeachers': 2,
+                  'presentTeachers': 1,
+                  'missingTeachers': 1,
+                  'quotaStatus': 'shortage',
+                },
+              ],
+              'duties': [
+                {
+                  '_id': 'sh-1',
+                  'employeeId': 'e-bep',
+                  'employeeName': 'Cô Bếp',
+                  'role': 'chef',
+                  'name': 'Ca sáng',
+                  'startTime': '06:00',
+                  'endTime': '14:00',
+                  'uncovered': true,
+                },
+              ],
+            },
+          ],
+        },
+      });
+      expect(timetable.totalShortages, 2);
+      expect(timetable.days.first.classrooms.first.hasShortage, isTrue);
+      expect(timetable.days.first.duties.first.uncovered, isTrue);
+
+      final auditDetail = HrDrilldownMapper.auditDetailFromJson({
+        '_id': 'au-9',
+        'source': 'security',
+        'category': 'leave',
+        'operation': 'change',
+        'action': 'EMPLOYEE_LEAVE_APPROVED',
+        'actorName': 'Cô Hiệu Trưởng',
+        'actorRole': 'principal',
+        'reason': 'Đã bố trí dạy thay',
+        'changes': [
+          {'field': 'status', 'before': 'pending', 'after': 'approved'},
+        ],
+      });
+      expect(auditDetail.changes.length, 1);
+      expect(auditDetail.changes.first.field, 'status');
+      expect(auditDetail.changes.first.beforeValue, 'pending');
+      expect(auditDetail.changes.first.afterValue, 'approved');
     });
   });
 }

@@ -35,6 +35,17 @@ abstract final class CashbookAuditMapper {
     issue: json.strOr('issue'),
   );
 
+  static DailyReconciliationHistoryEntry reconciliationHistoryFromJson(JsonMap json) => DailyReconciliationHistoryEntry(
+    revision: json.intOr('revision', 1),
+    actual: methodTotalsFromJson(json.obj('actual')),
+    bookSnapshot: methodTotalsFromJson(json.obj('bookSnapshot')),
+    evidenceReference: json.strOr('evidenceReference'),
+    note: json.strOr('note'),
+    changedByName: json.strOr('changedByName'),
+    changedAt: json.dateTime('changedAt'),
+    changeReason: json.strOr('changeReason'),
+  );
+
   static DailyReconciliationInfo reconciliationFromJson(JsonMap json) => DailyReconciliationInfo(
     id: json.str('_id') ?? json.strOr('id'),
     actual: methodTotalsFromJson(json.obj('actual')),
@@ -45,6 +56,7 @@ abstract final class CashbookAuditMapper {
     recordedByName: json.strOr('recordedByName'),
     updatedAt: json.dateTime('updatedAt'),
     status: json.strOr('status', 'not_recorded'),
+    history: json.objList('history').map(reconciliationHistoryFromJson).toList(growable: false),
   );
 
   static CashbookDaySummary daySummaryFromJson(JsonMap json) {
@@ -61,11 +73,15 @@ abstract final class CashbookAuditMapper {
     final daily = root.objList('daily').map(daySummaryFromJson).toList(growable: false);
     final overall = methodTotalsFromJson(root.obj('overall'));
     final pagination = root.obj('pagination');
+    final page = pagination?.intOr('page', 1) ?? 1;
+    final totalPages = pagination?.intOr('totalPages', 1) ?? 1;
     return CashbookSnapshot(
       entries: entries,
       daily: daily,
       overall: overall,
       totalEntries: pagination?.intOr('total') ?? entries.length,
+      page: page < 1 ? 1 : page,
+      totalPages: totalPages < 1 ? 1 : totalPages,
     );
   }
 
@@ -87,4 +103,16 @@ abstract final class CashbookAuditMapper {
 
   static List<PayrollAuditLogEntry> auditListFromJson(JsonMap data) =>
       data.objList('rows').map(auditEntryFromJson).toList(growable: false);
+
+  static PayrollAuditPageData auditPageFromJson(JsonMap data) {
+    final items = auditListFromJson(data);
+    final page = data.intOr('page', 1);
+    final pageSize = data.intOr('pageSize', 10);
+    return PayrollAuditPageData(
+      items: items,
+      page: page < 1 ? 1 : page,
+      pageSize: pageSize < 1 ? 10 : pageSize,
+      total: data.intOr('total', items.length),
+    );
+  }
 }

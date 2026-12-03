@@ -44,6 +44,8 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     );
   }
 
+  static const int _studentsPageSize = 10;
+
   final GuardOpsRepository _repo;
   final DateTime Function() _clock;
   int _loadEpoch = 0;
@@ -96,6 +98,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
       pickups = pickupsRes.valueOrNull ?? const [];
     }
 
+    final initialStudents = studentsRes.valueOrNull;
     emit(
       state.copyWith(
         status: LoadStatus.success,
@@ -106,7 +109,10 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         clearRoster: roster == null,
         rosterLoading: false,
         scheduledPickups: pickups,
-        students: studentsRes.valueOrNull ?? state.students,
+        students: initialStudents ?? state.students,
+        studentsPage: 1,
+        studentsHasMore: initialStudents != null ? initialStudents.length >= _studentsPageSize : state.studentsHasMore,
+        studentsLoadingMore: false,
         gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
         lastUpdated: _clock(),
         clearFailure: true,
@@ -139,13 +145,44 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   }
 
   Future<void> _onSearchChanged(GuardGateStudentSearchChanged event, Emitter<GuardGatePickupState> emit) async {
-    emit(state.copyWith(searchQuery: event.query, studentsLoading: true));
-    final res = await _repo.searchGuardStudents(search: event.query);
+    if (event.loadMore) {
+      await _loadMoreStudents(emit);
+      return;
+    }
+    emit(state.copyWith(searchQuery: event.query, studentsLoading: true, studentsPage: 1, studentsLoadingMore: false));
+    final res = await _repo.searchGuardStudents(search: event.query, page: 1);
     if (emit.isDone) return;
     res.fold(
       (_) => emit(state.copyWith(studentsLoading: false)),
-      (items) => emit(state.copyWith(students: items, studentsLoading: false)),
+      (items) => emit(
+        state.copyWith(
+          students: List.unmodifiable(items),
+          studentsPage: 1,
+          studentsHasMore: items.length >= _studentsPageSize,
+          studentsLoading: false,
+        ),
+      ),
     );
+  }
+
+  Future<void> _loadMoreStudents(Emitter<GuardGatePickupState> emit) async {
+    if (!state.studentsHasMore || state.studentsLoadingMore) return;
+    final nextPage = state.studentsPage + 1;
+    emit(state.copyWith(studentsLoadingMore: true));
+    final res = await _repo.searchGuardStudents(search: state.searchQuery, page: nextPage);
+    if (emit.isDone) return;
+    res.fold((_) => emit(state.copyWith(studentsLoadingMore: false)), (nextItems) {
+      final seen = <String>{for (final s in state.students) s.id};
+      final merged = [...state.students, ...nextItems.where((s) => seen.add(s.id))];
+      emit(
+        state.copyWith(
+          students: List.unmodifiable(merged),
+          studentsPage: nextPage,
+          studentsHasMore: nextItems.length >= _studentsPageSize,
+          studentsLoadingMore: false,
+        ),
+      );
+    });
   }
 
   Future<void> _onArrivalRecorded(GuardGateArrivalRecorded event, Emitter<GuardGatePickupState> emit) async {

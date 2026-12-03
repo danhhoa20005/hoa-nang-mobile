@@ -13,12 +13,18 @@ class DailyTimekeepingRow extends Equatable {
     this.shiftName,
     this.shiftStart,
     this.shiftEnd,
+    this.scheduledStartTime,
     this.checkInTime,
     this.checkOutTime,
     this.status = '',
+    this.source = '',
+    this.checkInSource = '',
+    this.checkOutSource = '',
+    this.workingMinutes,
     this.lateMinutes,
     this.earlyLeaveMinutes,
     this.overtimeMinutes,
+    this.note = '',
     this.finalized = false,
   });
 
@@ -30,13 +36,23 @@ class DailyTimekeepingRow extends Equatable {
   final String? shiftName;
   final String? shiftStart;
   final String? shiftEnd;
+  final String? scheduledStartTime;
   final DateTime? checkInTime;
   final DateTime? checkOutTime;
   final String status;
+  final String source;
+  final String checkInSource;
+  final String checkOutSource;
+  final int? workingMinutes;
   final int? lateMinutes;
   final int? earlyLeaveMinutes;
   final int? overtimeMinutes;
+  final String note;
   final bool finalized;
+
+  bool get hasNoPunch => checkInTime == null && checkOutTime == null;
+  bool get isComplete => !missing && checkInTime != null && checkOutTime != null;
+  bool get isLate => (lateMinutes ?? 0) > 0;
 
   @override
   List<Object?> get props => [
@@ -48,12 +64,18 @@ class DailyTimekeepingRow extends Equatable {
     shiftName,
     shiftStart,
     shiftEnd,
+    scheduledStartTime,
     checkInTime,
     checkOutTime,
     status,
+    source,
+    checkInSource,
+    checkOutSource,
+    workingMinutes,
     lateMinutes,
     earlyLeaveMinutes,
     overtimeMinutes,
+    note,
     finalized,
   ];
 }
@@ -83,30 +105,42 @@ class PendingCorrectionItem extends Equatable {
     required this.requestedTime,
     required this.reason,
     required this.status,
+    this.userId = '',
     this.username = '',
+    this.requestType = '',
+    this.requestedAt,
+    this.version = 1,
     this.submittedAt,
   });
 
   final String id;
+  final String userId;
   final String employeeName;
   final String username;
   final DateTime? workDate;
   final String adjustmentType;
+  final String requestType;
   final String requestedTime;
+  final DateTime? requestedAt;
   final String reason;
   final String status;
+  final int version;
   final DateTime? submittedAt;
 
   @override
   List<Object?> get props => [
     id,
+    userId,
     employeeName,
     username,
     workDate,
     adjustmentType,
+    requestType,
     requestedTime,
+    requestedAt,
     reason,
     status,
+    version,
     submittedAt,
   ];
 }
@@ -203,6 +237,7 @@ class HrLeaveRequestItem extends Equatable {
     this.departmentName = '',
     this.startDate,
     this.endDate,
+    this.workDates = const [],
     this.approvedByName = '',
     this.rejectionReason = '',
   });
@@ -215,6 +250,7 @@ class HrLeaveRequestItem extends Equatable {
   final String leaveType;
   final DateTime? startDate;
   final DateTime? endDate;
+  final List<String> workDates;
   final double totalDays;
   final String reason;
   final String status;
@@ -231,6 +267,7 @@ class HrLeaveRequestItem extends Equatable {
     leaveType,
     startDate,
     endDate,
+    workDates,
     totalDays,
     reason,
     status,

@@ -4,6 +4,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
 import 'guard_picker_photo_card.dart';
@@ -140,6 +141,14 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
             ),
           ],
           if (_manualMode) ...[
+            const SizedBox(height: AppSpacing.sm),
+            const LucianInlineAlert(
+              tone: LucianAlertTone.warning,
+              icon: Icons.gpp_maybe_outlined,
+              title: 'Quy định người đón chưa đăng ký',
+              message:
+                  'Người đón ngoài danh sách ủy quyền bắt buộc có mã OTP xác thực từ phụ huynh hoặc xác nhận trực tiếp từ quản lý — không được bỏ qua quy trình xác minh.',
+            ),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(label: 'Họ tên người đón *', controller: _nameCtrl, onChanged: (_) => setState(() {})),
             const SizedBox(height: AppSpacing.xs),

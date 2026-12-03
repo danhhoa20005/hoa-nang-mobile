@@ -324,4 +324,38 @@ void main() {
     await tester.tap(find.text('Tải lại trạng thái'));
     verify(() => cashBloc.add(const AccountantCashbookRefreshed())).called(1);
   });
+
+  testWidgets('AC01 KHÔNG che lỗi thành 0 đ khi sub-request thất bại — hiện Chưa tải được và banner Thử lại', (
+    tester,
+  ) async {
+    const month = AccountingMonth(year: 2026, month: 12);
+    when(() => overviewBloc.state).thenReturn(
+      AccountantOverviewState(
+        month: month,
+        status: LoadStatus.success,
+        periodInfo: const AccountingPeriodInfo(month: '2026-12', status: 'open'),
+        financeReportFailure: const NetworkFailure(message: 'Lỗi mạng báo cáo học phí'),
+        summaryFailure: const NetworkFailure(message: 'Lỗi mạng tổng hợp'),
+        debtFailure: const NetworkFailure(message: 'Lỗi mạng công nợ'),
+        procurementFailure: const NetworkFailure(message: 'Lỗi mạng mua sắm'),
+        payrollFailure: const NetworkFailure(message: 'Lỗi mạng lương'),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(BlocProvider<AccountantOverviewBloc>.value(value: overviewBloc, child: const AccountantHomeView())),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Chưa tải được'), findsWidgets);
+    expect(find.text('0 ₫'), findsNothing);
+    expect(find.text('Thử lại'), findsOneWidget);
+    expect(find.text('Giao dịch cần xử lý'), findsOneWidget);
+    expect(find.text('Cảnh báo tài chính'), findsOneWidget);
+    expect(find.text('Báo cáo nhanh'), findsOneWidget);
+    expect(find.text('Tra cứu học phí trẻ'), findsOneWidget);
+
+    await tester.tap(find.text('Thử lại'));
+    verify(() => overviewBloc.add(const AccountantOverviewRefreshed())).called(1);
+  });
 }

@@ -4,18 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
-import '../../../../core/widgets/lucian_segmented_meter.dart';
 import '../../../classrooms/domain/entities/classroom.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../daily_care_routes.dart';
@@ -23,12 +21,14 @@ import '../../domain/entities/care_entities.dart';
 import '../bloc/teacher_care_bloc.dart';
 import '../widgets/care_content_card.dart';
 import '../widgets/care_preview_sheet.dart';
+import '../widgets/sleep_time_helper.dart';
 import '../widgets/student_daily_report_sheet.dart';
 import '../widgets/student_note_sheet.dart';
+import '../widgets/teacher_care_fields_section.dart';
 import '../widgets/teacher_care_students_section.dart';
 
 /// Tab Sổ chăm sóc lớp (`/teacher/care`, T04):
-/// [LucianSegmentedMeter] (#472) + [LucianInlineAlert] (#072) + [LucianMorphActionButton] (#438).
+/// [TeacherCareStatusHeader] + [TeacherCareFieldsSection] + [LucianMorphActionButton] (#438).
 class TeacherCarePage extends StatelessWidget {
   const TeacherCarePage({super.key});
 
@@ -53,8 +53,10 @@ class _TeacherCareViewState extends State<TeacherCareView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final id = mounted ? readSelectedClassroomId(context) : null;
-      if (id != null) context.read<TeacherCareBloc>().add(TeacherCareClassChanged(id));
+      if (!mounted) return;
+      final id = readSelectedClassroomId(context);
+      final nutritionOn = readTenantModuleEnabled(context, TenantModules.nutrition);
+      if (id != null) context.read<TeacherCareBloc>().add(TeacherCareClassChanged(id, loadDietaryAlerts: nutritionOn));
     });
   }
 
@@ -93,7 +95,8 @@ class _TeacherCareViewState extends State<TeacherCareView> {
       if (!mounted) return;
       if (!ok) return selectClassroom(context, cur);
     }
-    bloc.add(TeacherCareClassChanged(room.id));
+    final nutritionOn = readTenantModuleEnabled(context, TenantModules.nutrition);
+    bloc.add(TeacherCareClassChanged(room.id, loadDietaryAlerts: nutritionOn));
   }
 
   Future<void> _onDatePicked(DateTime date) async {
@@ -126,13 +129,31 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     if (msg != null && mounted) _snack(context, msg);
   }
 
+  Future<void> _pickSleepTime() async {
+    final formatted = await showSleepTimeRangeSheet(context);
+    if (formatted == null || !mounted) return;
+    final ctrl = _ctrls[CareField.sleep]!;
+    final current = ctrl.text.trim();
+    final updated = current.isEmpty ? formatted : '$current\n$formatted';
+    ctrl.text = updated;
+    context.read<TeacherCareBloc>().add(TeacherCareFieldChanged(CareField.sleep, updated));
+  }
+
   Future<void> _previewAndSubmit(String className, TeacherCareState state) async {
     final draft = state.draft;
     if (draft == null) return;
     final l10n = context.l10n;
     if (!draft.hasContent) return _snack(context, l10n.dailyCareErrorEmpty);
     if (draft.exceedsLimit) return _snack(context, l10n.dailyCareErrorTooLong);
-    if (await showCarePreviewSheet(context, className: className, draft: draft, students: state.students) && mounted) {
+    final confirmed = await showCarePreviewSheet(
+      context,
+      className: className,
+      draft: draft,
+      students: state.students,
+      dietaryAlerts: state.dietaryAlerts,
+      dietaryAlertsFailure: state.dietaryAlertsFailure,
+    );
+    if (confirmed && mounted) {
       context.read<TeacherCareBloc>().add(const TeacherCareSubmitted());
     }
   }
@@ -255,12 +276,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
   }
 
   Widget _buildScroll(BuildContext ctx, TeacherCareState state, DateTime today, bool submitting) {
-    final l10n = ctx.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
-    final content = state.draft?.content ?? const CareContent();
-    final filled = CareField.values.where((f) => content.valueOf(f).trim().isNotEmpty).length;
-    final rem = CareField.values.length - filled;
-    final existing = state.existingReport;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -274,66 +290,30 @@ class _TeacherCareViewState extends State<TeacherCareView> {
           onChanged: _onDatePicked,
         ),
         const SizedBox(height: AppSpacing.xs),
-        LucianSegmentedMeter(
-          title: 'Tiến độ hôm nay',
-          summaryText: '$filled/4 mục · ${state.draft?.nonEmptyNotes.length ?? 0} lưu ý',
-          segments: [
-            LucianMeterSegment(
-              label: 'Đã ghi',
-              value: filled.toDouble(),
-              valueText: '$filled',
-              color: ctx.semantic.success,
-            ),
-            LucianMeterSegment(
-              label: 'Chưa ghi',
-              value: rem.toDouble(),
-              valueText: '$rem',
-              color: Theme.of(ctx).colorScheme.outlineVariant,
-              isRemainder: true,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        LucianInlineAlert(
-          tone: state.isDirty
-              ? LucianAlertTone.warning
-              : (existing != null ? LucianAlertTone.success : LucianAlertTone.info),
-          icon: state.isDirty ? Icons.edit_outlined : Icons.medical_information_outlined,
-          title: state.isDirty
-              ? l10n.dailyCareUnsaved
-              : existing != null
-              ? l10n.dailyCareSentInfo(Formatters.time(existing.sentAt), existing.recordedByName)
-              : l10n.dailyCareNotSentYet,
-          message: 'Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ.',
-          action: state.isDirty
-              ? TextButton(
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                  onPressed: submitting ? null : () => _confirmDiscard(popAfter: false),
-                  child: Text(l10n.dailyCareDiscardChanges),
-                )
-              : null,
+        TeacherCareStatusHeader(
+          content: state.draft?.content ?? const CareContent(),
+          notesCount: state.draft?.nonEmptyNotes.length ?? 0,
+          isDirty: state.isDirty,
+          submitting: submitting,
+          existingReport: state.existingReport,
+          onDiscard: () => _confirmDiscard(popAfter: false),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(l10n.dailyCareCommonSection, style: Theme.of(ctx).textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.xs),
-        for (final f in CareField.values) ...[
-          AppTextField(
-            label: careFieldMeta(l10n, f).$2,
-            hint: l10n.dailyCareFieldHint,
-            controller: _ctrls[f],
-            prefixIcon: careFieldMeta(l10n, f).$1,
-            maxLines: 3,
-            maxLength: kCareFieldMaxLength,
-            enabled: !submitting,
-            onChanged: (v) => ctx.read<TeacherCareBloc>().add(TeacherCareFieldChanged(f, v)),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-        ],
+        TeacherCareFieldsSection(
+          controllers: _ctrls,
+          submitting: submitting,
+          dietaryAlerts: state.dietaryAlerts,
+          dietaryAlertsFailure: state.dietaryAlertsFailure,
+          onRetryAlerts: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+          onFieldChanged: (f, v) => ctx.read<TeacherCareBloc>().add(TeacherCareFieldChanged(f, v)),
+          onPickSleepTime: _pickSleepTime,
+        ),
         const SizedBox(height: AppSpacing.xs),
         TeacherCareStudentsSection(
           students: state.students,
           notes: state.draft?.notes ?? const {},
           studentsFailure: state.studentsFailure,
+          dietaryAlertsByStudent: state.dietaryAlertsByStudent,
           onRetryStudents: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
           onEditNote: _editNote,
           onOpenPersonalReport: _openPersonal,

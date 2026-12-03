@@ -60,12 +60,25 @@ abstract final class KitchenMenuMapper {
     id: json.id('_id') ?? '',
     name: json.strOr('name'),
     category: json.strOr('category', 'main_course'),
+    ageGroup: json.strList('ageGroup'),
     calories: json.doubleOr('calories'),
     servingSizeGram: json.doubleOr('servingSizeGram', 100),
     protein: json.doubleOr('protein'),
     fat: json.doubleOr('fat'),
     carbs: json.doubleOr('carbs'),
     allergens: json.strList('allergens'),
+    ingredients: json
+        .objList('ingredients')
+        .map(
+          (i) => KitchenDishIngredient(
+            ingredientId: i.id('ingredientId') ?? '',
+            ingredientName: i.strOr('ingredientName'),
+            quantity: i.doubleOr('quantity'),
+            unit: i.strOr('unit'),
+          ),
+        )
+        .where((i) => i.ingredientName.isNotEmpty)
+        .toList(growable: false),
     recipe: json.strOr('recipe'),
     status: json.strOr('status', 'active'),
   );

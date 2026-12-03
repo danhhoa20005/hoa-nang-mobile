@@ -313,6 +313,8 @@ void main() {
 
     expect(find.byType(AppFilterEmptyState), findsOneWidget);
     expect(find.text('Xóa bộ lọc'), findsOneWidget);
+    await tester.ensureVisible(find.text('Xóa bộ lọc'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa bộ lọc'));
     await tester.pumpAndSettle();
     expect(find.text('Bé Gia Hân'), findsOneWidget);
@@ -352,6 +354,8 @@ void main() {
     await tester.tap(find.text('Đã rời trường (0)'));
     await tester.pumpAndSettle();
     expect(find.byType(AppFilterEmptyState), findsOneWidget);
+    await tester.ensureVisible(find.text('Xóa bộ lọc'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa bộ lọc'));
     await tester.pumpAndSettle();
     expect(find.text('Ông Nam'), findsOneWidget);

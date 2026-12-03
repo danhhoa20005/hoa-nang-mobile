@@ -15,10 +15,18 @@ import 'accounting_status_helpers.dart';
 
 /// Phân mục 2 của Tab Chi & Lương: Chi mua sắm (đơn đã giao chờ thanh toán + sổ chi kỳ).
 class PurchaseExpensesTab extends StatelessWidget {
-  const PurchaseExpensesTab({super.key, required this.state, required this.onRecordPurchaseExpense});
+  const PurchaseExpensesTab({
+    super.key,
+    required this.state,
+    required this.onRecordPurchaseExpense,
+    this.onTapPurchaseExpense,
+    this.onTapOrder,
+  });
 
   final AccountantExpensesState state;
   final ValueChanged<ExpenseOrderItem> onRecordPurchaseExpense;
+  final ValueChanged<PurchaseExpenseRecord>? onTapPurchaseExpense;
+  final ValueChanged<ExpenseOrderItem>? onTapOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +50,7 @@ class PurchaseExpensesTab extends StatelessWidget {
         else
           for (final order in orders) ...[
             AppCard(
+              onTap: onTapOrder == null ? null : () => onTapOrder!(order),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -95,6 +104,8 @@ class PurchaseExpensesTab extends StatelessWidget {
                   icon: Icons.shopping_bag_outlined,
                   tintContainer: dBg,
                   tintForeground: dFg,
+                  showChevron: onTapPurchaseExpense != null,
+                  onTap: onTapPurchaseExpense == null ? null : () => onTapPurchaseExpense!(item),
                   trailing: Text(
                     Formatters.money(item.amount),
                     style: theme.textTheme.titleSmall?.copyWith(
@@ -118,11 +129,15 @@ class OperatingExpensesTab extends StatelessWidget {
     required this.state,
     required this.onCreateRequest,
     required this.onDisburseRequest,
+    this.onTapOperatingExpense,
+    this.onTapOperatingRequest,
   });
 
   final AccountantExpensesState state;
   final VoidCallback onCreateRequest;
   final ValueChanged<OperatingExpenseRequestItem> onDisburseRequest;
+  final ValueChanged<OperatingExpenseRecord>? onTapOperatingExpense;
+  final ValueChanged<OperatingExpenseRequestItem>? onTapOperatingRequest;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +172,12 @@ class OperatingExpensesTab extends StatelessWidget {
           )
         else
           for (final req in requests) ...[
-            _OperatingRequestCard(request: req, isPeriodClosed: isClosed, onDisburse: () => onDisburseRequest(req)),
+            _OperatingRequestCard(
+              request: req,
+              isPeriodClosed: isClosed,
+              onDisburse: () => onDisburseRequest(req),
+              onTap: onTapOperatingRequest == null ? null : () => onTapOperatingRequest!(req),
+            ),
             const SizedBox(height: AppSpacing.xs),
           ],
         AppSectionHeader(title: 'Sổ chi vận hành ${state.month.displayLabel} (${expenses?.count ?? 0})'),
@@ -181,6 +201,8 @@ class OperatingExpensesTab extends StatelessWidget {
                   icon: Icons.receipt_outlined,
                   tintContainer: wBg,
                   tintForeground: wFg,
+                  showChevron: onTapOperatingExpense != null,
+                  onTap: onTapOperatingExpense == null ? null : () => onTapOperatingExpense!(item),
                   trailing: Text(
                     Formatters.money(item.amount),
                     style: theme.textTheme.titleSmall?.copyWith(
@@ -198,11 +220,17 @@ class OperatingExpensesTab extends StatelessWidget {
 }
 
 class _OperatingRequestCard extends StatelessWidget {
-  const _OperatingRequestCard({required this.request, required this.isPeriodClosed, required this.onDisburse});
+  const _OperatingRequestCard({
+    required this.request,
+    required this.isPeriodClosed,
+    required this.onDisburse,
+    this.onTap,
+  });
 
   final OperatingExpenseRequestItem request;
   final bool isPeriodClosed;
   final VoidCallback onDisburse;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -213,6 +241,7 @@ class _OperatingRequestCard extends StatelessWidget {
     final canDisburse = request.canDisburse && !isPeriodClosed;
 
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

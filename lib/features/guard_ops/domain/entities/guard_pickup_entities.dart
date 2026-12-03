@@ -57,6 +57,7 @@ class GuardPickupRecord extends Equatable {
     this.note = '',
     this.confirmedByName = '',
     this.confirmedAt,
+    this.isStudentAbsent = false,
   });
 
   final String id;
@@ -72,10 +73,15 @@ class GuardPickupRecord extends Equatable {
   final String note;
   final String confirmedByName;
   final DateTime? confirmedAt;
+  final bool isStudentAbsent;
 
   bool get isScheduled => status == 'scheduled';
   bool get isConfirmed => status == 'confirmed';
   bool get isOtp => authorizationMethod == 'otp';
+
+  /// Trường hợp cần bảo vệ xác minh kỹ (OTP / ảnh / biển số / bé đang điểm danh vắng).
+  bool get requiresExtraVerification =>
+      isOtp || picker.requiresPhotoComparison || picker.requiresVehicleComparison || isStudentAbsent;
 
   @override
   List<Object?> get props => [
@@ -92,6 +98,7 @@ class GuardPickupRecord extends Equatable {
     note,
     confirmedByName,
     confirmedAt,
+    isStudentAbsent,
   ];
 }
 

@@ -33,6 +33,9 @@ class _LoginFormState extends State<LoginForm> {
   final _passwordFocus = FocusNode();
   bool _showSchoolCode = false;
   int _shakeTick = 0;
+  String? _usernameError;
+  String? _passwordError;
+  String? _schoolCodeError;
 
   @override
   void dispose() {
@@ -45,11 +48,35 @@ class _LoginFormState extends State<LoginForm> {
 
   void _submit() {
     FocusScope.of(context).unfocus();
-    context.read<AuthBloc>().add(
+    final bloc = context.read<AuthBloc>();
+    final requiresCode = bloc.state.requiresSchoolCode;
+    final usernameErr = _username.text.trim().isEmpty ? 'Vui lòng nhập tên đăng nhập' : null;
+    final passwordErr = _password.text.trim().isEmpty ? 'Vui lòng nhập mật khẩu' : null;
+    final schoolCodeErr = (requiresCode && _schoolCode.text.trim().isEmpty)
+        ? context.l10n.authSchoolCodeRequired
+        : null;
+    if (usernameErr != null || passwordErr != null || schoolCodeErr != null) {
+      HapticFeedback.lightImpact();
+      setState(() {
+        _usernameError = usernameErr;
+        _passwordError = passwordErr;
+        _schoolCodeError = schoolCodeErr;
+        _shakeTick++;
+      });
+      return;
+    }
+    if (_usernameError != null || _passwordError != null || _schoolCodeError != null) {
+      setState(() {
+        _usernameError = null;
+        _passwordError = null;
+        _schoolCodeError = null;
+      });
+    }
+    bloc.add(
       AuthLoginRequested(
         username: _username.text,
         password: _password.text,
-        schoolCode: _showSchoolCode || context.read<AuthBloc>().state.requiresSchoolCode ? _schoolCode.text : null,
+        schoolCode: _showSchoolCode || requiresCode ? _schoolCode.text : null,
       ),
     );
   }
@@ -80,9 +107,13 @@ class _LoginFormState extends State<LoginForm> {
                 AppTextField(
                   label: l10n.authUsername,
                   controller: _username,
+                  errorText: _usernameError,
                   prefixIcon: Icons.person_outline_rounded,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.username],
+                  onChanged: (_) {
+                    if (_usernameError != null) setState(() => _usernameError = null);
+                  },
                   onSubmitted: (_) => _passwordFocus.requestFocus(),
                   enabled: !submitting,
                 ),
@@ -90,11 +121,15 @@ class _LoginFormState extends State<LoginForm> {
                 AppTextField(
                   label: l10n.authPassword,
                   controller: _password,
+                  errorText: _passwordError,
                   focusNode: _passwordFocus,
                   obscure: true,
                   prefixIcon: Icons.lock_outline_rounded,
                   textInputAction: needsCode ? TextInputAction.next : TextInputAction.done,
                   autofillHints: const [AutofillHints.password],
+                  onChanged: (_) {
+                    if (_passwordError != null) setState(() => _passwordError = null);
+                  },
                   onSubmitted: (_) => needsCode ? null : _submit(),
                   enabled: !submitting,
                 ),
@@ -108,9 +143,13 @@ class _LoginFormState extends State<LoginForm> {
                             label: l10n.authSchoolCode,
                             hint: l10n.authSchoolCodeHint,
                             controller: _schoolCode,
+                            errorText: _schoolCodeError,
                             prefixIcon: Icons.school_outlined,
                             textCapitalization: TextCapitalization.characters,
                             helperText: state.requiresSchoolCode ? l10n.authSchoolCodeRequired : null,
+                            onChanged: (_) {
+                              if (_schoolCodeError != null) setState(() => _schoolCodeError = null);
+                            },
                             onSubmitted: (_) => _submit(),
                             enabled: !submitting,
                           ),

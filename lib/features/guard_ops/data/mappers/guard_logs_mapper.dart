@@ -76,6 +76,7 @@ abstract final class GuardLogsMapper {
     actionTaken: json.strOr('actionTaken'),
     studentName: json.strOr('studentName'),
     occurredAt: json.dateTime('occurredAt'),
+    reportedAt: json.dateTime('createdAt') ?? json.dateTime('occurredAt'),
     status: json.strOr('status', 'open'),
     reportedByName: json.strOr('reportedByName'),
     resolutionNote: json.strOr('resolutionNote'),

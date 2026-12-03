@@ -12,6 +12,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
@@ -107,19 +108,40 @@ class _TuitionListView extends StatelessWidget {
   }
 }
 
-class _InvoiceList extends StatelessWidget {
+enum _TuitionFilter { all, unpaid, paid }
+
+class _InvoiceList extends StatefulWidget {
   const _InvoiceList({required this.state});
 
   final TuitionListState state;
 
   @override
+  State<_InvoiceList> createState() => _InvoiceListState();
+}
+
+class _InvoiceListState extends State<_InvoiceList> {
+  _TuitionFilter _filter = _TuitionFilter.all;
+
+  List<TuitionInvoice> _filtered(List<TuitionInvoice> invoices) => switch (_filter) {
+    _TuitionFilter.all => invoices,
+    _TuitionFilter.unpaid => invoices.where((i) => i.isOutstanding).toList(growable: false),
+    _TuitionFilter.paid => invoices.where((i) => i.status == 'paid').toList(growable: false),
+  };
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sem = context.semantic;
+    final state = widget.state;
     final locale = Localizations.localeOf(context).languageCode;
     final hasDue = state.totalRemaining > 0 && state.unpaidCount > 0;
+    final unpaidCount = state.invoices.where((inv) => inv.isOutstanding).length;
     final paidCount = state.invoices.where((inv) => inv.status == 'paid').length;
+    final visible = _filtered(state.invoices);
     final latest = state.invoices.isNotEmpty ? state.invoices.first : null;
+    final mutedBody = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -164,17 +186,46 @@ class _InvoiceList extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         LastUpdatedLabel(time: state.lastUpdated),
-        const AppSectionHeader(title: 'Danh sách hóa đơn', topPadding: AppSpacing.sm),
-        HnGroupedCard(
-          children: [
-            for (final invoice in state.invoices)
-              _InvoiceGroupedRow(
-                invoice: invoice,
-                locale: locale,
-                onTap: () => context.push(TuitionPaths.parentDetail(invoice.id), extra: invoice),
-              ),
-          ],
+        const SizedBox(height: AppSpacing.xs),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final (f, label) in [
+                (_TuitionFilter.all, 'Tất cả (${state.invoices.length})'),
+                (_TuitionFilter.unpaid, 'Chưa đóng ($unpaidCount)'),
+                (_TuitionFilter.paid, 'Đã đóng ($paidCount)'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: AppFilterChip(
+                    label: label,
+                    selected: _filter == f,
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+                ),
+            ],
+          ),
         ),
+        const AppSectionHeader(title: 'Danh sách hóa đơn', topPadding: AppSpacing.sm),
+        if (visible.isEmpty)
+          AppFilterEmptyState(
+            title: 'Không có hóa đơn phù hợp bộ lọc',
+            message: 'Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ hóa đơn.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: () => setState(() => _filter = _TuitionFilter.all),
+          )
+        else
+          HnGroupedCard(
+            children: [
+              for (final invoice in visible)
+                _InvoiceGroupedRow(
+                  invoice: invoice,
+                  locale: locale,
+                  onTap: () => context.push(TuitionPaths.parentDetail(invoice.id), extra: invoice),
+                ),
+            ],
+          ),
         const AppSectionHeader(title: 'Hướng dẫn & cơ cấu phí', topPadding: AppSpacing.md),
         LucianAccordion(
           initialOpenIndex: null,
@@ -183,31 +234,41 @@ class _InvoiceList extends StatelessWidget {
               LucianAccordionItem(
                 title: 'Cơ cấu khoản thu (${l10n.tuitionPeriod(latest.period)})',
                 subtitle: 'Tổng ${Formatters.money(latest.totalAmount, locale)}',
-                body: _InvoiceBreakdownPreview(invoice: latest, locale: locale),
+                body: _buildBreakdown(context, latest, locale),
               ),
             LucianAccordionItem(
               title: 'Hướng dẫn thanh toán & biên lai',
               subtitle: 'Tra cứu chỉ đọc, đối soát trực tiếp với kế toán',
-              body: Text(
-                l10n.tuitionReadOnlyNotice,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45),
-              ),
+              body: Text(l10n.tuitionReadOnlyNotice, style: mutedBody),
             ),
             LucianAccordionItem(
               title: 'Lưu ý hạn đóng & biên lai điện tử',
               subtitle: 'Tự động cập nhật sau khi nhà trường xác nhận thu',
               body: Text(
                 'Chạm vào từng hóa đơn trong danh sách để xem đầy đủ lịch sử giao dịch, khoản điều chỉnh và biên lai thu tiền chính thức.',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45),
+                style: mutedBody,
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildBreakdown(BuildContext context, TuitionInvoice invoice, String locale) {
+    final l10n = context.l10n;
+    String money(int v) => Formatters.money(v, locale);
+    final rows = <(IconData, String, String)>[
+      if (invoice.tuitionBase > 0) (Icons.school_outlined, l10n.tuitionBaseFee, money(invoice.tuitionBase)),
+      if (invoice.mealFee > 0) (Icons.restaurant_outlined, l10n.tuitionMealFee, money(invoice.mealFee)),
+      if (invoice.busFee > 0) (Icons.directions_bus_outlined, l10n.tuitionBusFee, money(invoice.busFee)),
+      if (invoice.extraFee > 0) (Icons.add_circle_outline, l10n.tuitionExtraFee, money(invoice.extraFee)),
+      for (final e in invoice.additionalItems) (Icons.receipt_outlined, e.name, money(e.amount)),
+      if (invoice.discount > 0) (Icons.local_offer_outlined, l10n.tuitionDiscount, '-${money(invoice.discount)}'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [for (final (icon, label, value) in rows) InfoRow(icon: icon, label: label, value: value)],
     );
   }
 }
@@ -282,55 +343,6 @@ class _InvoiceGroupedRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _InvoiceBreakdownPreview extends StatelessWidget {
-  const _InvoiceBreakdownPreview({required this.invoice, required this.locale});
-
-  final TuitionInvoice invoice;
-  final String locale;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (invoice.tuitionBase > 0)
-          InfoRow(
-            icon: Icons.school_outlined,
-            label: l10n.tuitionBaseFee,
-            value: Formatters.money(invoice.tuitionBase, locale),
-          ),
-        if (invoice.mealFee > 0)
-          InfoRow(
-            icon: Icons.restaurant_outlined,
-            label: l10n.tuitionMealFee,
-            value: Formatters.money(invoice.mealFee, locale),
-          ),
-        if (invoice.busFee > 0)
-          InfoRow(
-            icon: Icons.directions_bus_outlined,
-            label: l10n.tuitionBusFee,
-            value: Formatters.money(invoice.busFee, locale),
-          ),
-        if (invoice.extraFee > 0)
-          InfoRow(
-            icon: Icons.add_circle_outline,
-            label: l10n.tuitionExtraFee,
-            value: Formatters.money(invoice.extraFee, locale),
-          ),
-        for (final extra in invoice.additionalItems)
-          InfoRow(icon: Icons.receipt_outlined, label: extra.name, value: Formatters.money(extra.amount, locale)),
-        if (invoice.discount > 0)
-          InfoRow(
-            icon: Icons.local_offer_outlined,
-            label: l10n.tuitionDiscount,
-            value: '-${Formatters.money(invoice.discount, locale)}',
-          ),
-      ],
     );
   }
 }

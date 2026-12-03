@@ -11,10 +11,13 @@ import 'package:school_mobile/core/widgets/app_status_chip.dart';
 import 'package:school_mobile/core/widgets/hn_segmented_tabs.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_attendance_entities.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_directory_entities.dart';
+import 'package:school_mobile/features/hr_ops/domain/entities/hr_drilldown_entities.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_payroll_comms_entities.dart';
+import 'package:school_mobile/features/hr_ops/domain/entities/hr_staffing_entities.dart';
 import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_attendance_bloc.dart';
 import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_directory_bloc.dart';
 import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_payroll_comms_bloc.dart';
+import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_today_ops_bloc.dart';
 import 'package:school_mobile/features/hr_ops/presentation/pages/hr_home_page.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_daily_attendance_tab.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_home_triage_card.dart';
@@ -24,6 +27,8 @@ import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_shared_wid
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockDirectoryBloc extends MockBloc<HrDirectoryEvent, HrDirectoryState> implements HrDirectoryBloc {}
+
+class _MockTodayOpsBloc extends MockBloc<HrTodayOpsEvent, HrTodayOpsState> implements HrTodayOpsBloc {}
 
 class _MockPayrollCommsBloc extends MockBloc<HrPayrollCommsEvent, HrPayrollCommsState> implements HrPayrollCommsBloc {}
 
@@ -52,7 +57,9 @@ void main() {
     payrollBloc = _MockPayrollCommsBloc();
   });
 
-  testWidgets('HrHomeView che SĐT, Email, CCCD, STK và lương cơ bản mặc định bằng PrivacyMask', (tester) async {
+  testWidgets('HrHomeView (HR03) ẩn hoàn toàn CCCD/STK/lương khỏi thẻ danh sách và che SĐT/Email bằng PrivacyMask', (
+    tester,
+  ) async {
     const teacher = HrEmployee(
       id: 'emp-1',
       employeeCode: 'GV01',
@@ -91,15 +98,34 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Thông tin nhạy cảm mặc định bị che
+    // SĐT & Email công việc được che bằng PrivacyMask
     expect(find.text('090****567'), findsOneWidget);
     expect(find.text('nh***@hoanang.vn'), findsOneWidget);
-    expect(find.text('********1234'), findsOneWidget);
-    expect(find.text('***.***.*** ₫'), findsOneWidget);
+    // HR03 Privacy Fix: CCCD, Ngân hàng/STK và Lương cơ bản bị gỡ khỏi thẻ danh sách vận hành
+    expect(find.text('CCCD'), findsNothing);
+    expect(find.text('Ngân hàng'), findsNothing);
+    expect(find.text('Lương cơ bản'), findsNothing);
+    expect(find.text('********1234'), findsNothing);
     expect(find.text('0901234567'), findsNothing);
     expect(find.text('079095001234'), findsNothing);
 
+    // Chạm vào thẻ mở hồ sơ điều hành an toàn (HR03) — không lộ CCCD/ngân hàng/lương
+    await tester.scrollUntilVisible(find.text('Cô Hồng Nhung'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Cô Hồng Nhung'));
+    await tester.pumpAndSettle();
+    expect(find.text('Thông tin công tác'), findsOneWidget);
+    expect(find.text('Chế độ bảo vệ quyền riêng tư'), findsOneWidget);
+    expect(find.text('079095001234'), findsNothing);
+    expect(find.text('007100999888'), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
     // Nút Hiện thông tin nhạy cảm gửi sự kiện toggle
+    await tester.scrollUntilVisible(
+      find.text('Hiện thông tin nhạy cảm'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Hiện thông tin nhạy cảm'));
     verify(() => dirBloc.add(const HrDirectoryPrivacyToggled())).called(1);
 
@@ -108,7 +134,7 @@ void main() {
     expect(find.text('HR không có quyền thay đổi hồ sơ Hiệu trưởng'), findsOneWidget);
   });
 
-  testWidgets('HrHomeView hiện đầy đủ thông tin khi privacyRevealed=true và khóa tài khoản admin/chính mình', (
+  testWidgets('HrHomeView hiện SĐT/Email khi privacyRevealed=true nhưng vẫn không lộ CCCD/STK/lương trên danh sách', (
     tester,
   ) async {
     const teacher = HrEmployee(
@@ -121,6 +147,8 @@ void main() {
       phone: '0901234567',
       email: 'nhung@hoanang.vn',
       idCard: '079095001234',
+      bankName: 'VCB',
+      bankAccountNumber: '007100999888',
       baseSalary: 9500000,
     );
     when(
@@ -139,9 +167,91 @@ void main() {
 
     expect(find.text('0901234567'), findsOneWidget);
     expect(find.text('nhung@hoanang.vn'), findsOneWidget);
-    expect(find.text('079095001234'), findsOneWidget);
+    expect(find.text('079095001234'), findsNothing);
+    expect(find.text('007100999888'), findsNothing);
     expect(find.text('Ẩn thông tin nhạy cảm'), findsOneWidget);
   });
+
+  testWidgets(
+    'HrHomeView (HR01) hiển thị ảnh chụp vận hành ngày, phân biệt Chưa có dữ liệu công và cảnh báo tải thiếu',
+    (tester) async {
+      final opsBloc = _MockTodayOpsBloc();
+      when(() => dirBloc.state).thenReturn(
+        const HrDirectoryState(
+          status: LoadStatus.success,
+          employees: [
+            HrEmployee(
+              id: 'e1',
+              employeeCode: 'GV01',
+              fullName: 'Cô Lan',
+              position: 'teacher',
+              payrollRole: 'teacher',
+              status: 'active',
+            ),
+            HrEmployee(
+              id: 'e2',
+              employeeCode: 'GV02',
+              fullName: 'Cô Mai',
+              position: 'teacher',
+              payrollRole: 'teacher',
+              status: 'active',
+            ),
+          ],
+        ),
+      );
+      when(() => opsBloc.state).thenReturn(
+        const HrTodayOpsState(
+          status: LoadStatus.success,
+          snapshot: HrTodayOpsSnapshot(
+            dateKey: '2026-12-03',
+            payrollMonth: HrPayrollMonth(year: 2026, month: 12),
+            attendanceLoaded: true,
+            checkedInCount: 1,
+            totalAttendanceRows: 2,
+            staffingLoaded: true,
+            staffingOverview: StaffingOverview(
+              date: '2026-12-03',
+              totalClassrooms: 4,
+              missingTeacherTotal: 1,
+              uncoveredShifts: 1,
+              activeReplacements: 0,
+            ),
+            leaveLoaded: true,
+            approvedLeaveTodayCount: 0,
+            pendingLeaveCount: 2,
+            correctionsLoaded: true,
+            pendingCorrectionsCount: 1,
+            payrollLoaded: false,
+            partialFailureLabels: ['Bảng lương tháng'],
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<HrDirectoryBloc>.value(value: dirBloc),
+              BlocProvider<HrTodayOpsBloc>.value(value: opsBloc),
+            ],
+            child: const HrHomeView(currentUserIdOverride: 'u-hr'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đã chấm công'), findsOneWidget);
+      expect(find.text('Nghỉ phép'), findsOneWidget);
+      expect(find.text('Chưa có dữ liệu công'), findsOneWidget);
+      expect(find.text('Vắng mặt'), findsNothing);
+      expect(find.text('Một phần dữ liệu hôm nay chưa tải được'), findsOneWidget);
+      expect(find.textContaining('Bảng lương tháng'), findsWidgets);
+      expect(find.textContaining('Chờ Hiệu trưởng duyệt: 2 đơn nghỉ · 1 bù công'), findsOneWidget);
+      expect(find.text('Lịch làm việc 7 ngày'), findsOneWidget);
+      expect(find.text('Phê duyệt'), findsNothing);
+      expect(find.text('Từ chối'), findsNothing);
+    },
+  );
 
   testWidgets('HrPayrollTab che lương mặc định và KHÔNG hiển thị nút duyệt/đối soát/chi trả', (tester) async {
     const entry = HrPayrollEntry(

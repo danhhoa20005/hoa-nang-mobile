@@ -43,12 +43,13 @@ final class GuardGateClassroomSelected extends GuardGatePickupEvent {
 }
 
 final class GuardGateStudentSearchChanged extends GuardGatePickupEvent {
-  const GuardGateStudentSearchChanged(this.query);
+  const GuardGateStudentSearchChanged(this.query, {this.loadMore = false});
 
   final String query;
+  final bool loadMore;
 
   @override
-  List<Object?> get props => [query];
+  List<Object?> get props => [query, loadMore];
 }
 
 /// Ghi nhận bé đến cổng — luôn cố định `direction: 'arrival'` ở tầng data.

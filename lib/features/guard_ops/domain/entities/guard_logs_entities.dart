@@ -190,6 +190,7 @@ class GuardIncident extends Equatable {
     this.actionTaken = '',
     this.studentName = '',
     this.occurredAt,
+    this.reportedAt,
     this.reportedByName = '',
     this.resolutionNote = '',
     this.acknowledgedAt,
@@ -206,6 +207,7 @@ class GuardIncident extends Equatable {
   final String actionTaken;
   final String studentName;
   final DateTime? occurredAt;
+  final DateTime? reportedAt;
   final String status;
   final String reportedByName;
   final String resolutionNote;
@@ -218,10 +220,23 @@ class GuardIncident extends Equatable {
   bool get isHandedOver => status == 'handed_over';
   bool get isClosed => status == 'closed';
 
+  /// Mốc thời gian lập báo cáo sự cố (ưu tiên `createdAt`, fallback `occurredAt`).
+  DateTime? get effectiveReportedAt => reportedAt ?? occurredAt;
+
+  /// Trọng số ưu tiên mức độ sự cố (`emergency` = 0 -> `serious` = 1 -> `normal` = 2).
+  int get severityRank => switch (severity) {
+    'emergency' => 0,
+    'serious' => 1,
+    _ => 2,
+  };
+
   /// Quy tắc backend (`guardController.js:531-532`): bảo vệ chỉ được sửa khi chưa `handed_over` / `closed`.
   bool get canGuardUpdate => !isHandedOver && !isClosed;
 
   bool get isHighPriority => severity == 'serious' || severity == 'emergency';
+
+  /// Sự cố thuộc diện cảnh báo xác minh người đón / người lạ tại cổng (G11).
+  bool get isVerificationAlert => !isClosed && (category == 'invalid_picker' || category == 'unauthorized_person');
 
   @override
   List<Object?> get props => [
@@ -234,6 +249,7 @@ class GuardIncident extends Equatable {
     actionTaken,
     studentName,
     occurredAt,
+    reportedAt,
     status,
     reportedByName,
     resolutionNote,

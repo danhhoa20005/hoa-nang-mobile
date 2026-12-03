@@ -13,7 +13,10 @@ class GuardGatePickupState extends Equatable {
     this.scheduledPickups = const [],
     this.searchQuery = '',
     this.students = const [],
+    this.studentsPage = 1,
+    this.studentsHasMore = false,
     this.studentsLoading = false,
+    this.studentsLoadingMore = false,
     this.gateEvents = const [],
     this.qrResult,
     this.otpChallenge,
@@ -37,7 +40,10 @@ class GuardGatePickupState extends Equatable {
   final List<GuardPickupRecord> scheduledPickups;
   final String searchQuery;
   final List<GuardStudentSummary> students;
+  final int studentsPage;
+  final bool studentsHasMore;
   final bool studentsLoading;
+  final bool studentsLoadingMore;
   final List<GuardGateEvent> gateEvents;
   final GuardQrResolveResult? qrResult;
   final GuardPickupOtpChallenge? otpChallenge;
@@ -68,7 +74,10 @@ class GuardGatePickupState extends Equatable {
     List<GuardPickupRecord>? scheduledPickups,
     String? searchQuery,
     List<GuardStudentSummary>? students,
+    int? studentsPage,
+    bool? studentsHasMore,
     bool? studentsLoading,
+    bool? studentsLoadingMore,
     List<GuardGateEvent>? gateEvents,
     GuardQrResolveResult? qrResult,
     bool clearQrResult = false,
@@ -98,7 +107,10 @@ class GuardGatePickupState extends Equatable {
     scheduledPickups: scheduledPickups ?? this.scheduledPickups,
     searchQuery: searchQuery ?? this.searchQuery,
     students: students ?? this.students,
+    studentsPage: studentsPage ?? this.studentsPage,
+    studentsHasMore: studentsHasMore ?? this.studentsHasMore,
     studentsLoading: studentsLoading ?? this.studentsLoading,
+    studentsLoadingMore: studentsLoadingMore ?? this.studentsLoadingMore,
     gateEvents: gateEvents ?? this.gateEvents,
     qrResult: clearQrResult ? null : (qrResult ?? this.qrResult),
     otpChallenge: clearOtpChallenge ? null : (otpChallenge ?? this.otpChallenge),
@@ -124,7 +136,10 @@ class GuardGatePickupState extends Equatable {
     scheduledPickups,
     searchQuery,
     students,
+    studentsPage,
+    studentsHasMore,
     studentsLoading,
+    studentsLoadingMore,
     gateEvents,
     qrResult,
     otpChallenge,

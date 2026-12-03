@@ -121,6 +121,9 @@ class KitchenFoodInspection extends Equatable {
     required this.mealType,
     required this.stage,
     this.inspectorName = '',
+    this.mealDate,
+    this.notes = '',
+    this.updatedAt,
     this.step1,
     this.step2,
     this.step3,
@@ -131,6 +134,9 @@ class KitchenFoodInspection extends Equatable {
   final String mealType;
   final String stage;
   final String inspectorName;
+  final DateTime? mealDate;
+  final String notes;
+  final DateTime? updatedAt;
   final SafetyStep1Check? step1;
   final SafetyStep2Check? step2;
   final SafetyStep3Check? step3;
@@ -158,7 +164,19 @@ class KitchenFoodInspection extends Equatable {
   };
 
   @override
-  List<Object?> get props => [id, mealDateKey, mealType, stage, inspectorName, step1, step2, step3];
+  List<Object?> get props => [
+    id,
+    mealDateKey,
+    mealType,
+    stage,
+    inspectorName,
+    mealDate,
+    notes,
+    updatedAt,
+    step1,
+    step2,
+    step3,
+  ];
 }
 
 /// Mẫu lưu thức ăn 24 giờ (`FoodSample`), kèm quy tắc khóa hủy thường trước 24h.

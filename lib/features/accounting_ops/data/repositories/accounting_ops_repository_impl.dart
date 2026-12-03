@@ -44,7 +44,7 @@ class AccountingOpsRepositoryImpl implements AccountingOpsRepository {
       guardResult(() => _cashbook.getFinanceClassrooms(cancellation: cancellation));
 
   @override
-  Future<Result<List<AccountantInvoice>>> getInvoices({
+  Future<Result<InvoicePageData>> getInvoices({
     required String periodKey,
     String? classroomId,
     String? status,
@@ -207,6 +207,6 @@ class AccountingOpsRepositoryImpl implements AccountingOpsRepository {
       guardResult(() => _cashbook.saveDailyReconciliation(input));
 
   @override
-  Future<Result<List<PayrollAuditLogEntry>>> getPayrollAuditLogs({int page = 1, Cancellation? cancellation}) =>
+  Future<Result<PayrollAuditPageData>> getPayrollAuditLogs({int page = 1, Cancellation? cancellation}) =>
       guardResult(() => _cashbook.getPayrollAuditLogs(page: page, cancellation: cancellation));
 }

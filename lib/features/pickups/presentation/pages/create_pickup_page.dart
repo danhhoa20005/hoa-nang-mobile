@@ -18,6 +18,7 @@ import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/create_pickup_bloc.dart';
 import '../widgets/pickup_record_card.dart';
+import '../widgets/pickup_review_sheet.dart';
 
 /// Màn đăng ký người đón mới (`/parent/pickups/new`).
 ///
@@ -104,6 +105,22 @@ class _CreatePickupViewState extends State<CreatePickupView> {
       destructive: true,
     );
     if (discard && mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _reviewAndSubmit(String childName, CreatePickupState state) async {
+    final picker = state.pickers.where((p) => p.id == state.selectedPickerId).firstOrNull;
+    if (picker == null) return;
+    final confirmed = await showPickupReviewSheet(
+      context,
+      childName: childName,
+      picker: picker,
+      pickupDate: state.pickupDate,
+      expectedPickupTime: state.expectedPickupTime,
+      note: state.note,
+    );
+    if (confirmed && mounted) {
+      context.read<CreatePickupBloc>().add(const CreatePickupSubmitted());
+    }
   }
 
   @override
@@ -267,9 +284,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                         label: l10n.pickupsSubmitCreate,
                         icon: Icons.check_rounded,
                         loading: submitting,
-                        onPressed: state.canSubmit
-                            ? () => ctx.read<CreatePickupBloc>().add(const CreatePickupSubmitted())
-                            : null,
+                        onPressed: state.canSubmit ? () => _reviewAndSubmit(child.fullName, state) : null,
                       ),
                     ),
                   ),

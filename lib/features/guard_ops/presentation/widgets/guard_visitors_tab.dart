@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -14,7 +15,8 @@ import '../../domain/entities/guard_logs_entities.dart';
 import '../bloc/guard_logs_bloc.dart';
 import 'guard_logs_sheets.dart';
 
-/// Phân đoạn 1 của Tab 3: Sổ khách ra vào trường (`GET/POST /guard/visitors`, `PATCH .../check-out`).
+/// Phân đoạn 1 của Tab 3 (**G05** + **G06**): Sổ khách ra vào trường với tìm kiếm, lọc trạng thái
+/// và mở chi tiết khách **G06** khi chạm thẻ.
 class GuardVisitorsTab extends StatefulWidget {
   const GuardVisitorsTab({super.key, required this.state, required this.isToday});
 
@@ -26,22 +28,64 @@ class GuardVisitorsTab extends StatefulWidget {
 }
 
 class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
+  final _searchCtrl = TextEditingController();
+  String _query = '';
   String _filter = 'all';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _clearFilters() {
+    _searchCtrl.clear();
+    setState(() {
+      _query = '';
+      _filter = 'all';
+    });
+  }
+
+  bool _matchesQuery(GuardVisitor v, String needle) {
+    if (needle.isEmpty) return true;
+    return v.fullName.toLowerCase().contains(needle) ||
+        v.organization.toLowerCase().contains(needle) ||
+        v.badgeNumber.toLowerCase().contains(needle) ||
+        v.phone.toLowerCase().contains(needle) ||
+        v.hostName.toLowerCase().contains(needle) ||
+        v.vehiclePlate.toLowerCase().contains(needle) ||
+        v.purpose.toLowerCase().contains(needle);
+  }
+
+  Future<void> _confirmCheckout(BuildContext context, GuardLogsBloc bloc, GuardVisitor visitor) async {
+    final ok = await showAppConfirmDialog(
+      context,
+      title: 'Xác nhận khách rời trường',
+      message: 'Ghi nhận khách ${visitor.fullName} đã rời khỏi trường?',
+      confirmLabel: 'Khách rời trường',
+      icon: Icons.logout_rounded,
+    );
+    if (ok && context.mounted) {
+      bloc.add(GuardVisitorCheckedOut(visitor.id));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<GuardLogsBloc>();
     final state = widget.state;
+    final needle = _query.trim().toLowerCase();
     final filtered = state.visitors
         .where((v) {
-          if (_filter == 'inside') return v.isInside;
-          if (_filter == 'checked_out') return v.isCheckedOut;
-          return true;
+          if (_filter == 'inside' && !v.isInside) return false;
+          if (_filter == 'checked_out' && !v.isCheckedOut) return false;
+          return _matchesQuery(v, needle);
         })
         .toList(growable: false);
 
     final sem = context.semantic;
     final checkedOutCount = state.visitors.where((v) => v.isCheckedOut).length;
+    final hasActiveFilter = _filter != 'all' || needle.isNotEmpty;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -68,6 +112,12 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+        AppSearchBar(
+          controller: _searchCtrl,
+          hint: 'Tìm tên khách, đơn vị, thẻ, SĐT, người gặp, biển số...',
+          onChanged: (value) => setState(() => _query = value),
+        ),
+        const SizedBox(height: AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
@@ -86,19 +136,19 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
             ),
             AppFilterChip(
               label: 'Đã rời trường',
-              count: state.visitors.where((v) => v.isCheckedOut).length,
+              count: checkedOutCount,
               selected: _filter == 'checked_out',
               onSelected: (_) => setState(() => _filter = 'checked_out'),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (filtered.isEmpty && _filter != 'all')
+        if (filtered.isEmpty && hasActiveFilter)
           AppFilterEmptyState(
             title: 'Không có lượt khách phù hợp bộ lọc',
-            message: 'Chưa có lượt khách nào ở trạng thái đang chọn.',
+            message: 'Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ sổ khách.',
             clearLabel: 'Xóa bộ lọc',
-            onClearFilter: () => setState(() => _filter = 'all'),
+            onClearFilter: _clearFilters,
           )
         else if (filtered.isEmpty)
           const AppCard(child: Text('Chưa có lượt khách ra vào nào trong ngày.'))
@@ -107,18 +157,13 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
             _VisitorCard(
               visitor: visitor,
               busy: state.isSubmitting,
-              onCheckout: () async {
-                final ok = await showAppConfirmDialog(
-                  context,
-                  title: 'Xác nhận khách rời trường',
-                  message: 'Ghi nhận khách ${visitor.fullName} đã rời khỏi trường?',
-                  confirmLabel: 'Khách rời trường',
-                  icon: Icons.logout_rounded,
-                );
-                if (ok && context.mounted) {
-                  bloc.add(GuardVisitorCheckedOut(visitor.id));
-                }
-              },
+              onOpenDetail: () => showGuardVisitorDetailSheet(
+                context,
+                visitor: visitor,
+                busy: state.isSubmitting,
+                onCheckout: visitor.isInside ? () => _confirmCheckout(context, bloc, visitor) : null,
+              ),
+              onCheckout: () => _confirmCheckout(context, bloc, visitor),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
@@ -128,16 +173,19 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
 }
 
 class _VisitorCard extends StatelessWidget {
-  const _VisitorCard({required this.visitor, required this.busy, required this.onCheckout});
+  const _VisitorCard({required this.visitor, required this.busy, required this.onOpenDetail, required this.onCheckout});
 
   final GuardVisitor visitor;
   final bool busy;
+  final VoidCallback onOpenDetail;
   final VoidCallback onCheckout;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return AppCard(
+      onTap: onOpenDetail,
+      semanticLabel: 'Chi tiết khách ${visitor.fullName}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

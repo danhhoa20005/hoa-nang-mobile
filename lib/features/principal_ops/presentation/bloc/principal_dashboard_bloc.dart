@@ -63,7 +63,7 @@ final class InternalDirectiveSent extends PrincipalDashboardEvent {
   List<Object?> get props => [category, priority, title, message, roles, location, eventAt];
 }
 
-/// Trạng thái bảng điều khiển Tổng quan Ban Giám hiệu.
+/// Trạng thái bảng điều khiển Tổng quan Ban Giám hiệu với lỗi từng nguồn trung thực (`PR01`).
 class PrincipalDashboardState extends Equatable {
   const PrincipalDashboardState({
     this.status = LoadStatus.initial,
@@ -73,6 +73,10 @@ class PrincipalDashboardState extends Equatable {
     this.alerts,
     this.activeEmergency,
     this.failure,
+    this.summaryFailure,
+    this.workFailure,
+    this.alertsFailure,
+    this.emergencyFailure,
     this.lastUpdated,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
@@ -87,6 +91,10 @@ class PrincipalDashboardState extends Equatable {
   final PrincipalAlerts? alerts;
   final EmergencyModeInfo? activeEmergency;
   final Failure? failure;
+  final Failure? summaryFailure;
+  final Failure? workFailure;
+  final Failure? alertsFailure;
+  final Failure? emergencyFailure;
   final DateTime? lastUpdated;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
@@ -103,6 +111,14 @@ class PrincipalDashboardState extends Equatable {
     bool clearEmergency = false,
     Failure? failure,
     bool clearFailure = false,
+    Failure? summaryFailure,
+    bool clearSummaryFailure = false,
+    Failure? workFailure,
+    bool clearWorkFailure = false,
+    Failure? alertsFailure,
+    bool clearAlertsFailure = false,
+    Failure? emergencyFailure,
+    bool clearEmergencyFailure = false,
     DateTime? lastUpdated,
     SubmitStatus? submitStatus,
     Failure? submitFailure,
@@ -117,6 +133,10 @@ class PrincipalDashboardState extends Equatable {
     alerts: alerts ?? this.alerts,
     activeEmergency: clearEmergency ? null : (activeEmergency ?? this.activeEmergency),
     failure: clearFailure ? null : (failure ?? this.failure),
+    summaryFailure: clearSummaryFailure ? null : (summaryFailure ?? this.summaryFailure),
+    workFailure: clearWorkFailure ? null : (workFailure ?? this.workFailure),
+    alertsFailure: clearAlertsFailure ? null : (alertsFailure ?? this.alertsFailure),
+    emergencyFailure: clearEmergencyFailure ? null : (emergencyFailure ?? this.emergencyFailure),
     lastUpdated: lastUpdated ?? this.lastUpdated,
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
@@ -133,6 +153,10 @@ class PrincipalDashboardState extends Equatable {
     alerts,
     activeEmergency,
     failure,
+    summaryFailure,
+    workFailure,
+    alertsFailure,
+    emergencyFailure,
     lastUpdated,
     submitStatus,
     submitFailure,
@@ -176,25 +200,40 @@ class PrincipalDashboardBloc extends Bloc<PrincipalDashboardEvent, PrincipalDash
     final alertsRes = results[2]! as Result<PrincipalAlerts>;
     final emergencyRes = results[3]! as Result<EmergencyModeInfo?>;
 
-    final anySuccess = summaryRes.isSuccess || workRes.isSuccess || alertsRes.isSuccess;
-    if (!anySuccess) {
+    if (!summaryRes.isSuccess && !workRes.isSuccess && !alertsRes.isSuccess) {
       final err = summaryRes.failureOrNull ?? workRes.failureOrNull ?? alertsRes.failureOrNull;
-      emit(state.copyWith(status: LoadStatus.failure, failure: err));
+      emit(_applyPerCallFailures(state.copyWith(status: LoadStatus.failure, failure: err), results));
       return;
     }
 
     final emergency = emergencyRes.valueOrNull;
-    emit(
-      state.copyWith(
-        status: LoadStatus.success,
-        summary: summaryRes.valueOrNull ?? state.summary,
-        workCounts: workRes.valueOrNull ?? state.workCounts,
-        alerts: alertsRes.valueOrNull ?? state.alerts,
-        activeEmergency: emergency,
-        clearEmergency: emergencyRes.isSuccess && emergency == null,
-        clearFailure: true,
-        lastUpdated: DateTime.now(),
-      ),
+    final next = state.copyWith(
+      status: LoadStatus.success,
+      summary: summaryRes.valueOrNull ?? state.summary,
+      workCounts: workRes.valueOrNull ?? state.workCounts,
+      alerts: alertsRes.valueOrNull ?? state.alerts,
+      activeEmergency: emergency,
+      clearEmergency: emergencyRes.isSuccess && emergency == null,
+      clearFailure: true,
+      lastUpdated: DateTime.now(),
+    );
+    emit(_applyPerCallFailures(next, results));
+  }
+
+  PrincipalDashboardState _applyPerCallFailures(PrincipalDashboardState base, List<Object?> results) {
+    final s = results[0]! as Result<ExecutiveSummary>;
+    final w = results[1]! as Result<PrincipalWorkCounts>;
+    final a = results[2]! as Result<PrincipalAlerts>;
+    final e = results[3]! as Result<EmergencyModeInfo?>;
+    return base.copyWith(
+      summaryFailure: s.failureOrNull,
+      clearSummaryFailure: s.isSuccess,
+      workFailure: w.failureOrNull,
+      clearWorkFailure: w.isSuccess,
+      alertsFailure: a.failureOrNull,
+      clearAlertsFailure: a.isSuccess,
+      emergencyFailure: e.failureOrNull,
+      clearEmergencyFailure: e.isSuccess,
     );
   }
 

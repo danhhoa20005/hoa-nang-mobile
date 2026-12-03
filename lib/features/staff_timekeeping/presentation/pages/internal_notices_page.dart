@@ -135,6 +135,22 @@ class _NoticeCard extends StatelessWidget {
             ),
           if (notice.location.isNotEmpty)
             InfoRow(icon: Icons.place_outlined, label: l10n.timekeepingNoticeLocation, value: notice.location),
+          if (notice.targetRoles.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
+              children: [
+                for (final role in notice.targetRoles)
+                  AppStatusChip(
+                    label: _targetRoleLabel(role),
+                    tone: StatusTone.neutral,
+                    icon: Icons.groups_outlined,
+                    dense: true,
+                  ),
+              ],
+            ),
+          ],
           if (notice.createdAt != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -146,4 +162,17 @@ class _NoticeCard extends StatelessWidget {
       ),
     );
   }
+
+  static String _targetRoleLabel(String role) => switch (role.trim().toLowerCase()) {
+    'all' => 'Toàn trường',
+    'teacher' => 'Giáo viên',
+    'principal' => 'Ban Giám hiệu',
+    'hr' => 'Nhân sự',
+    'accountant' => 'Kế toán',
+    'chef' => 'Bếp / Dinh dưỡng',
+    'guard' => 'Bảo vệ',
+    'parent' => 'Phụ huynh',
+    'admin' => 'Quản trị',
+    _ => role,
+  };
 }

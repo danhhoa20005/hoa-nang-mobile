@@ -81,17 +81,35 @@ abstract final class PrincipalOperationsMapper {
   );
 
   static ProfileChangeRequestItem profileChangeFromJson(JsonMap json) {
-    final changes = json.obj('changes') ?? const <String, Object?>{};
+    final rawChanges = json.obj('changes') ?? const <String, Object?>{};
+    final changes = <String, String>{};
+    for (final entry in rawChanges.entries) {
+      changes[entry.key] = _formatChangeValue(entry.value);
+    }
     return ProfileChangeRequestItem(
       id: json.id('_id') ?? '',
       studentName: json.strOr('studentName'),
       className: json.strOr('className'),
       requesterName: json.strOr('requesterName'),
-      changedFields: changes.keys.toList(growable: false),
+      changedFields: rawChanges.keys.toList(growable: false),
+      changes: Map.unmodifiable(changes),
       status: json.strOr('status', 'pending'),
       reviewNote: json.strOr('reviewNote'),
       createdAt: json.dateTime('createdAt'),
     );
+  }
+
+  static String _formatChangeValue(Object? value) {
+    if (value == null) return '—';
+    if (value is String) return value.trim().isEmpty ? '—' : value.trim();
+    if (value is num || value is bool) return value.toString();
+    if (value is List) {
+      return value.map(_formatChangeValue).where((s) => s != '—').join(', ');
+    }
+    if (value is Map<String, Object?>) {
+      return value.entries.map((e) => '${e.key}: ${_formatChangeValue(e.value)}').join(' · ');
+    }
+    return value.toString();
   }
 
   static GuardLiveDashboard guardDashboardFromJson(JsonMap json) {
@@ -118,9 +136,25 @@ abstract final class PrincipalOperationsMapper {
     description: json.strOr('description'),
     status: json.strOr('status', 'open'),
     reportedByName: json.strOr('reportedByName'),
+    occurredAt: json.dateTime('occurredAt'),
+    actionTaken: json.strOr('actionTaken'),
+    studentName: json.strOr('studentName'),
     acknowledgedAt: json.dateTime('acknowledgedAt'),
     acknowledgedByName: json.strOr('acknowledgedByName'),
+    resolvedAt: json.dateTime('resolvedAt'),
+    resolvedByName: json.strOr('resolvedByName'),
     resolutionNote: json.strOr('resolutionNote'),
+    managementNotes: json
+        .objList('managementNotes')
+        .map(
+          (n) => IncidentManagementNote(
+            authorName: n.strOr('authorName', 'Ban Giám hiệu'),
+            authorRole: n.strOr('authorRole', 'principal'),
+            note: n.strOr('note'),
+            createdAt: n.dateTime('createdAt'),
+          ),
+        )
+        .toList(growable: false),
     createdAt: json.dateTime('createdAt'),
   );
 }

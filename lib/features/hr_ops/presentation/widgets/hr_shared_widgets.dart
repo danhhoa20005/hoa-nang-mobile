@@ -229,8 +229,65 @@ abstract final class HrStatusDisplay {
     'MISSING_CHECK_OUT' => 'Thiếu giờ ra',
     'LATE_CHECK_IN' => 'Đi muộn',
     'EARLY_CHECK_OUT' => 'Về sớm',
+    'ATTENDANCE_CORRECTION' => 'Điều chỉnh chấm công',
+    'LATE_JUSTIFICATION' => 'Giải trình đi muộn',
+    'DEVICE_FAILURE' => 'Lỗi máy chấm công',
+    'COMPENSATION' => 'Chấm công bù',
     'MANUAL_ADJUSTMENT' => 'Điều chỉnh công',
     _ => 'Điều chỉnh công',
+  };
+
+  /// Dịch nguồn chấm công (`biometric` / `manual` / `correction` / `merged`) sang tiếng Việt.
+  static String timekeepingSourceLabel(String source) => switch (source.toLowerCase().trim()) {
+    'biometric' => 'Máy chấm công',
+    'manual' => 'Thủ công',
+    'correction' => 'Điều chỉnh',
+    'merged' => 'Tổng hợp',
+    _ => 'Chưa xác định',
+  };
+
+  /// Nhãn ngắn ngày trong tuần theo quy ước JS/backend (`0 = CN`, `1 = T2` ... `6 = T7`).
+  static String weekdayShortLabel(int weekday) => switch (weekday) {
+    0 => 'CN',
+    1 => 'T2',
+    2 => 'T3',
+    3 => 'T4',
+    4 => 'T5',
+    5 => 'T6',
+    6 => 'T7',
+    _ => '—',
+  };
+
+  /// Định dạng tổng số phút công thành chuỗi dễ đọc (`8g 15p` / `30 phút`).
+  static String minutesLabel(int? minutes) {
+    if (minutes == null || minutes <= 0) return '—';
+    final hours = minutes ~/ 60;
+    final rem = minutes % 60;
+    if (hours == 0) return '$rem phút';
+    if (rem == 0) return '${hours}g';
+    return '${hours}g ${rem}p';
+  }
+
+  /// Dịch danh mục nhật ký kiểm toán HR sang tiếng Việt.
+  static String auditCategoryLabel(String category) => switch (category.toLowerCase().trim()) {
+    'profile' => 'Hồ sơ nhân sự',
+    'payroll' => 'Lương',
+    'timekeeping' => 'Chấm công',
+    'staffing' => 'Phân công',
+    'leave' => 'Nghỉ phép',
+    'accounts' => 'Tài khoản',
+    'internal' => 'Thông báo nội bộ',
+    'audit' => 'Nhật ký',
+    _ => category,
+  };
+
+  /// Dịch loại thao tác kiểm toán (`read` / `change` / `export` / `blocked`).
+  static String auditOperationLabel(String operation) => switch (operation.toLowerCase().trim()) {
+    'read' => 'Truy cập xem',
+    'change' => 'Thay đổi dữ liệu',
+    'export' => 'Xuất dữ liệu',
+    'blocked' => 'Bị chặn quyền',
+    _ => operation,
   };
 
   static (String, StatusTone) deviceStatus(String status) => switch (status) {

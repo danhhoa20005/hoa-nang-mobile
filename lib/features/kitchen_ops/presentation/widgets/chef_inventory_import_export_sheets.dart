@@ -179,18 +179,20 @@ Future<void> showExportInventorySheet(
   BuildContext context, {
   required ChefSafetyInventoryBloc bloc,
   required List<KitchenIngredient> ingredients,
+  List<KitchenInventoryLot> inventoryLots = const [],
 }) {
   return showAppBottomSheet<void>(
     context,
-    builder: (_) => _ExportInventoryBody(bloc: bloc, ingredients: ingredients),
+    builder: (_) => _ExportInventoryBody(bloc: bloc, ingredients: ingredients, inventoryLots: inventoryLots),
   );
 }
 
 class _ExportInventoryBody extends StatefulWidget {
-  const _ExportInventoryBody({required this.bloc, required this.ingredients});
+  const _ExportInventoryBody({required this.bloc, required this.ingredients, required this.inventoryLots});
 
   final ChefSafetyInventoryBloc bloc;
   final List<KitchenIngredient> ingredients;
+  final List<KitchenInventoryLot> inventoryLots;
 
   @override
   State<_ExportInventoryBody> createState() => _ExportInventoryBodyState();
@@ -210,6 +212,27 @@ class _ExportInventoryBodyState extends State<_ExportInventoryBody> {
     super.dispose();
   }
 
+  KitchenIngredient? get _selectedIngredient {
+    for (final i in widget.ingredients) {
+      if (i.id == _ingredientId) return i;
+    }
+    return null;
+  }
+
+  double _availableStockFor(KitchenIngredient ing) {
+    return widget.inventoryLots
+        .where(
+          (l) =>
+              l.ingredientId == ing.id &&
+              l.quantity > 0 &&
+              l.status != 'expired' &&
+              l.status != 'disposed' &&
+              l.status != 'depleted' &&
+              l.unit.trim().toLowerCase() == ing.unit.trim().toLowerCase(),
+        )
+        .fold<double>(0, (sum, l) => sum + l.quantity);
+  }
+
   void _submit() {
     final ingId = _ingredientId;
     final qty = double.tryParse(_qtyCtrl.text.trim());
@@ -225,6 +248,12 @@ class _ExportInventoryBodyState extends State<_ExportInventoryBody> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final selected = _selectedIngredient;
+    final unitLabel = selected == null ? '' : KitchenIngredient.unitLabel(selected.unit);
+    final available = selected == null ? 0.0 : _availableStockFor(selected);
+    final availText = available == available.roundToDouble() ? '${available.round()}' : available.toStringAsFixed(2);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -236,13 +265,11 @@ class _ExportInventoryBodyState extends State<_ExportInventoryBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Xuất bếp theo FEFO', style: Theme.of(context).textTheme.titleLarge),
+          Text('Xuất bếp theo FEFO', style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xxs),
           Text(
             'Hệ thống tự động ưu tiên trừ các lô còn hạn có ngày hết hạn sớm nhất.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<String>(
@@ -255,11 +282,25 @@ class _ExportInventoryBodyState extends State<_ExportInventoryBody> {
             ],
             onChanged: (v) => setState(() => _ingredientId = v),
           ),
+          if (selected != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Đơn vị tính: $unitLabel · Tồn khả dụng: $availText $unitLabel',
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: available > 0 ? theme.colorScheme.primary : theme.colorScheme.error,
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
               Expanded(
-                child: AppTextField(label: 'Số lượng xuất *', controller: _qtyCtrl, keyboardType: TextInputType.number),
+                child: AppTextField(
+                  label: unitLabel.isEmpty ? 'Số lượng xuất *' : 'Số lượng xuất ($unitLabel) *',
+                  controller: _qtyCtrl,
+                  keyboardType: TextInputType.number,
+                ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(

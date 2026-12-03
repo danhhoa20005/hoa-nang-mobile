@@ -115,7 +115,28 @@ class _OnboardingPageState extends State<OnboardingPage> {
               onPageChanged: (index) => setState(() => _page = index),
               itemBuilder: (context, index) => _OnboardingArtworkSlide(slide: _slides[index], isDark: isDark),
             ),
-            // Khối điều hướng đáy: 3 chấm trượt + nút màu xanh lá "Tiếp tục" nổi bật trên đồng hoa.
+            // Nút "Bỏ qua" góc trên phải (C02) đạt vùng chạm >= 48dp, tương phản rõ trên nền trời.
+            SafeArea(
+              bottom: false,
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs, right: AppSpacing.sm),
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      backgroundColor: Colors.black.withValues(alpha: isDark ? 0.36 : 0.22),
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                      shape: const StadiumBorder(),
+                    ),
+                    onPressed: _finish,
+                    child: const Text('Bỏ qua', style: TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ),
+            ),
+            // Khối điều hướng đáy: 3 chấm trượt + nút màu xanh lá "Tiếp tục" / "Bắt đầu".
             Align(
               alignment: Alignment.bottomCenter,
               child: DecoratedBox(
@@ -163,7 +184,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        OnboardingGreenPillButton(label: 'Tiếp tục', onPressed: _next),
+                        OnboardingGreenPillButton(
+                          label: _page >= _slides.length - 1 ? 'Bắt đầu' : 'Tiếp tục',
+                          onPressed: _next,
+                        ),
                       ],
                     ),
                   ),

@@ -25,6 +25,7 @@ class TuitionInvoicesTab extends StatelessWidget {
     required this.onClearFilters,
     required this.onOpenBulkCreate,
     required this.onOpenInvoiceActions,
+    this.onLoadMoreInvoices,
   });
 
   final AccountantTuitionState state;
@@ -35,6 +36,7 @@ class TuitionInvoicesTab extends StatelessWidget {
   final VoidCallback onClearFilters;
   final VoidCallback onOpenBulkCreate;
   final ValueChanged<AccountantInvoice> onOpenInvoiceActions;
+  final VoidCallback? onLoadMoreInvoices;
 
   static const _statusChoices = <(String?, String)>[
     (null, 'Tất cả'),
@@ -54,7 +56,12 @@ class TuitionInvoicesTab extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Danh sách hóa đơn (${state.invoices.length})', style: theme.textTheme.titleMedium)),
+            Expanded(
+              child: Text(
+                'Danh sách hóa đơn (${state.invoiceTotal > 0 ? state.invoiceTotal : state.invoices.length})',
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
             AppButton(
               label: 'Lập hàng loạt',
               icon: Icons.library_add_outlined,
@@ -124,11 +131,35 @@ class TuitionInvoicesTab extends StatelessWidget {
             message: 'Bấm Lập hàng loạt để tạo hóa đơn học phí cho kỳ đang chọn.',
             icon: Icons.receipt_long_outlined,
           )
-        else
+        else ...[
           for (final invoice in state.invoices) ...[
             _InvoiceCard(invoice: invoice, onTap: () => onOpenInvoiceActions(invoice)),
             const SizedBox(height: AppSpacing.sm),
           ],
+          if (state.hasMoreInvoices || state.loadingMoreInvoices)
+            AppCard(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Đang hiển thị ${state.invoices.length}/${state.invoiceTotal} hóa đơn (Trang ${state.invoicePage}/${state.invoiceTotalPages})',
+                      style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.muted),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  AppButton(
+                    label: 'Tải thêm',
+                    icon: Icons.expand_more_rounded,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    loading: state.loadingMoreInvoices,
+                    onPressed: state.loadingMoreInvoices ? null : onLoadMoreInvoices,
+                  ),
+                ],
+              ),
+            ),
+        ],
       ],
     );
   }

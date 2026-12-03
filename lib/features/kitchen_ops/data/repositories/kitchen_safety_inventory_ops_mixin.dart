@@ -21,6 +21,12 @@ mixin KitchenSafetyInventoryOpsMixin on KitchenOpsBaseRepository {
         return KitchenSafetyMapper.safetyDay(body);
       });
 
+  /// Chỉ đọc lịch sử sổ kiểm thực 3 bước (`GET /nutrition/food-inspections`). Không bao giờ gọi POST (410).
+  Future<Result<List<KitchenFoodInspection>>> getFoodInspections({Cancellation? cancellation}) => guardResult(() async {
+    final body = await api.get(ApiEndpoints.nutritionFoodInspections, cancellation: cancellation);
+    return KitchenSafetyMapper.inspections(body);
+  });
+
   Future<Result<KitchenFoodInspection>> recordSafetyStep({
     required String dateKey,
     required KitchenMealSlot mealType,
@@ -117,11 +123,24 @@ mixin KitchenSafetyInventoryOpsMixin on KitchenOpsBaseRepository {
     return KitchenInventoryMapper.inventoryAlerts(body);
   });
 
-  Future<Result<List<KitchenInventoryTransaction>>> getInventoryTransactions({Cancellation? cancellation}) =>
-      guardResult(() async {
-        final body = await api.get(ApiEndpoints.nutritionInventoryTransactions, cancellation: cancellation);
-        return KitchenInventoryMapper.transactions(body);
-      });
+  Future<Result<List<KitchenInventoryTransaction>>> getInventoryTransactions({
+    String? type,
+    String? startDate,
+    String? endDate,
+    Cancellation? cancellation,
+  }) => guardResult(() async {
+    final query = <String, Object?>{
+      if (type != null && type.trim().isNotEmpty) 'type': type.trim(),
+      if (startDate != null && startDate.trim().isNotEmpty) 'startDate': startDate.trim(),
+      if (endDate != null && endDate.trim().isNotEmpty) 'endDate': endDate.trim(),
+    };
+    final body = await api.get(
+      ApiEndpoints.nutritionInventoryTransactions,
+      query: query.isEmpty ? null : query,
+      cancellation: cancellation,
+    );
+    return KitchenInventoryMapper.transactions(body);
+  });
 
   Future<Result<KitchenInventoryLot>> importInventory({
     required String ingredientId,

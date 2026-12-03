@@ -10,12 +10,14 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import '../bloc/principal_operations_bloc.dart';
 import '../widgets/approval_vice_principal_section.dart';
 import '../widgets/ops_classes_section.dart';
 import '../widgets/ops_classroom_sheets.dart';
+import '../widgets/ops_module_drilldown_strip.dart';
 import '../widgets/ops_security_section.dart';
 import '../widgets/ops_student_sheets.dart';
 
@@ -133,10 +135,19 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
     }
   }
 
+  bool _isVicePrincipal(BuildContext context) {
+    try {
+      return context.read<AuthBloc>().state.session?.user.isVicePrincipal ?? false;
+    } on ProviderNotFoundException {
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final isVp = _isVicePrincipal(context);
 
     return BlocConsumer<PrincipalOperationsBloc, PrincipalOperationsState>(
       listenWhen: (a, b) => a.actionTick != b.actionTick,
@@ -192,6 +203,11 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                             title: 'Lớp học, Phụ huynh & Cổng',
                             subtitle: 'Quản lý lớp học, chuyển lớp, phản hồi phụ huynh và giám sát an ninh cổng.',
                           ),
+                          OpsModuleDrilldownStrip(
+                            isVicePrincipal: isVp,
+                            onIncidentMutated: () => bloc.add(const OperationsRefreshed()),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
                           _buildSegmentStats(context, state),
                           const SizedBox(height: AppSpacing.sm),
                           HnSegmentedTabs<PrincipalOpsSegment>(
@@ -319,6 +335,7 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
           onAcknowledgeIncident: (item) => bloc.add(SecurityIncidentAcknowledged(item.id)),
           onCloseIncident: (item) => _closeIncident(context, item),
           onResolveEmergency: (em) => _resolveEmergency(context, em),
+          onIncidentMutated: () => bloc.add(const OperationsRefreshed()),
         ),
       };
 }

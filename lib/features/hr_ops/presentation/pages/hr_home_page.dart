@@ -15,20 +15,24 @@ import '../../../../core/widgets/lucian_bell_button.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../bloc/hr_directory_bloc.dart';
+import '../bloc/hr_today_ops_bloc.dart';
 import '../widgets/hr_accounts_tab.dart';
 import '../widgets/hr_employees_tab.dart';
 import '../widgets/hr_home_overview_section.dart';
 import '../widgets/hr_home_triage_card.dart';
 import '../widgets/hr_shared_widgets.dart';
 
-/// Tab 1 (`/hr/home`) — Hồ sơ nhân sự & Tài khoản nội bộ.
+/// Tab 1 (`/hr/home`) — Trung tâm điều hành HR, Hồ sơ nhân sự & Tài khoản nội bộ (`HR01`).
 class HrHomePage extends StatelessWidget {
   const HrHomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<HrDirectoryBloc>()..add(const HrDirectoryStarted()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<HrDirectoryBloc>()..add(const HrDirectoryStarted())),
+        BlocProvider(create: (_) => sl<HrTodayOpsBloc>()..add(const HrTodayOpsStarted())),
+      ],
       child: const HrHomeView(),
     );
   }
@@ -43,9 +47,61 @@ class HrHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrDirectoryBloc>();
+    final todayOpsBloc = _maybeTodayOpsBloc(context);
     final currentUserId = currentUserIdOverride ?? readCurrentUserId(context);
 
-    return BlocListener<HrDirectoryBloc, HrDirectoryState>(
+    final body = Scaffold(
+      body: Column(
+        children: [
+          HnManagementTopBar(
+            actions: [
+              if (isTenantModuleEnabled(context, TenantModules.notifications))
+                LucianBellButton(
+                  unreadCount: 0,
+                  tooltip: 'Thông báo',
+                  semanticLabel: 'Thông báo nhân sự',
+                  onTap: () => context.push(NotificationsPaths.forRole(UserRole.hr)),
+                ),
+              if (isTenantModuleEnabled(context, TenantModules.timekeeping))
+                HnTopBarIconButton(
+                  icon: Icons.fingerprint_rounded,
+                  tooltip: 'Chấm công cá nhân',
+                  onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.hr)),
+                ),
+              if (isTenantModuleEnabled(context, TenantModules.reports))
+                HnTopBarIconButton(
+                  icon: Icons.assignment_outlined,
+                  tooltip: 'Nhiệm vụ Ban Giám hiệu',
+                  onTap: () => context.push(StaffTasksPaths.forRole(UserRole.hr)),
+                ),
+            ],
+          ),
+          Expanded(
+            child: BlocBuilder<HrDirectoryBloc, HrDirectoryState>(
+              builder: (context, state) {
+                return AsyncContent(
+                  status: state.status,
+                  failure: state.failure,
+                  onRetry: () {
+                    bloc.add(const HrDirectoryStarted());
+                    todayOpsBloc?.add(const HrTodayOpsStarted());
+                  },
+                  onRefresh: () async {
+                    bloc.add(const HrDirectoryRefreshed());
+                    todayOpsBloc?.add(const HrTodayOpsRefreshed());
+                    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                  },
+                  builder: (context) =>
+                      _HrDirectoryBody(state: state, currentUserId: currentUserId, todayOpsBloc: todayOpsBloc),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final withDirListener = BlocListener<HrDirectoryBloc, HrDirectoryState>(
       listenWhen: (prev, curr) => prev.actionMessage != curr.actionMessage || prev.actionFailure != curr.actionFailure,
       listener: (context, state) {
         if (state.actionMessage != null || state.actionFailure != null) {
@@ -53,60 +109,38 @@ class HrHomeView extends StatelessWidget {
           bloc.add(const HrDirectoryFeedbackCleared());
         }
       },
-      child: Scaffold(
-        body: Column(
-          children: [
-            HnManagementTopBar(
-              actions: [
-                if (isTenantModuleEnabled(context, TenantModules.notifications))
-                  LucianBellButton(
-                    unreadCount: 0,
-                    tooltip: 'Thông báo',
-                    semanticLabel: 'Thông báo nhân sự',
-                    onTap: () => context.push(NotificationsPaths.forRole(UserRole.hr)),
-                  ),
-                if (isTenantModuleEnabled(context, TenantModules.timekeeping))
-                  HnTopBarIconButton(
-                    icon: Icons.fingerprint_rounded,
-                    tooltip: 'Chấm công cá nhân',
-                    onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.hr)),
-                  ),
-                if (isTenantModuleEnabled(context, TenantModules.reports))
-                  HnTopBarIconButton(
-                    icon: Icons.assignment_outlined,
-                    tooltip: 'Nhiệm vụ Ban Giám hiệu',
-                    onTap: () => context.push(StaffTasksPaths.forRole(UserRole.hr)),
-                  ),
-              ],
-            ),
-            Expanded(
-              child: BlocBuilder<HrDirectoryBloc, HrDirectoryState>(
-                builder: (context, state) {
-                  return AsyncContent(
-                    status: state.status,
-                    failure: state.failure,
-                    onRetry: () => bloc.add(const HrDirectoryStarted()),
-                    onRefresh: () async {
-                      bloc.add(const HrDirectoryRefreshed());
-                      await awaitBlocIdle(bloc, (s) => s.status.isBusy);
-                    },
-                    builder: (context) => _HrDirectoryBody(state: state, currentUserId: currentUserId),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: body,
     );
+
+    if (todayOpsBloc == null) return withDirListener;
+    return BlocListener<HrTodayOpsBloc, HrTodayOpsState>(
+      bloc: todayOpsBloc,
+      listenWhen: (p, c) => p.actionMessage != c.actionMessage || p.actionFailure != c.actionFailure,
+      listener: (context, opsState) {
+        if (opsState.actionMessage != null || opsState.actionFailure != null) {
+          showHrFeedbackToast(context, message: opsState.actionMessage, failure: opsState.actionFailure);
+          todayOpsBloc.add(const HrTodayOpsFeedbackCleared());
+        }
+      },
+      child: withDirListener,
+    );
+  }
+
+  HrTodayOpsBloc? _maybeTodayOpsBloc(BuildContext context) {
+    try {
+      return context.read<HrTodayOpsBloc>();
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 }
 
 class _HrDirectoryBody extends StatelessWidget {
-  const _HrDirectoryBody({required this.state, required this.currentUserId});
+  const _HrDirectoryBody({required this.state, required this.currentUserId, this.todayOpsBloc});
 
   final HrDirectoryState state;
   final String? currentUserId;
+  final HrTodayOpsBloc? todayOpsBloc;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +176,27 @@ class _HrDirectoryBody extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              HrTodayTriageCard(state: state),
+              if (todayOpsBloc != null)
+                BlocBuilder<HrTodayOpsBloc, HrTodayOpsState>(
+                  bloc: todayOpsBloc,
+                  builder: (context, opsState) => HrTodayTriageCard(
+                    state: state,
+                    todayOpsState: opsState,
+                    onCreateReplacement: (draft) => todayOpsBloc!.add(
+                      HrTodayOpsReplacementCreated(
+                        date: opsState.snapshot?.dateKey ?? '',
+                        kind: draft.kind,
+                        absentEmployeeId: draft.absentEmployeeId,
+                        replacementEmployeeId: draft.replacementEmployeeId,
+                        classroomId: draft.classroomId,
+                        shiftId: draft.shiftId,
+                        note: draft.note,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                HrTodayTriageCard(state: state),
               const SizedBox(height: AppSpacing.sm),
               HnSegmentedTabs<HrDirectorySegment>(
                 selected: state.segment,

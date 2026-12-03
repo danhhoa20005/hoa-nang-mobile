@@ -8,6 +8,8 @@ class ChefDailyState extends Equatable {
     this.operationsByClass = const {},
     this.reconciliation,
     this.allergyByClass = const {},
+    this.failedAllergyClassroomIds = const [],
+    this.failedAllergyClassroomNames = const [],
     this.activeMenu,
     this.todayMenuDay,
     this.failure,
@@ -23,6 +25,8 @@ class ChefDailyState extends Equatable {
   final Map<String, MealServingOperation> operationsByClass;
   final KitchenReconciliationReport? reconciliation;
   final Map<String, ClassroomAllergySummary> allergyByClass;
+  final List<String> failedAllergyClassroomIds;
+  final List<String> failedAllergyClassroomNames;
   final KitchenWeeklyMenu? activeMenu;
   final KitchenMenuDay? todayMenuDay;
   final Failure? failure;
@@ -39,7 +43,20 @@ class ChefDailyState extends Equatable {
   int get totalReceived =>
       reconciliation?.totalReceived ?? operationsByClass.values.fold(0, (sum, op) => sum + (op.receivedCount ?? 0));
   int get totalAllergyStudents => allergyByClass.values.fold(0, (sum, item) => sum + item.count);
+  int get confirmedServings => servingPlan?.confirmedServings ?? 0;
+  int get projectedServings => servingPlan?.projectedServings ?? 0;
   bool get isClosed => reconciliation?.isClosed ?? false;
+  bool get allergyLoadFailed => failedAllergyClassroomIds.isNotEmpty;
+
+  bool isAllergyLoadFailedFor(String classroomId) => failedAllergyClassroomIds.contains(classroomId);
+
+  /// Số suất đặc biệt (dị ứng có mặt) của lớp; trả `null` nếu lớp đó chưa tải được dữ liệu dị ứng.
+  int? presentSpecialDietCountFor(ClassroomServingPlan plan) {
+    if (isAllergyLoadFailedFor(plan.classroomId)) return null;
+    final summary = allergyByClass[plan.classroomId];
+    if (summary == null) return null;
+    return plan.presentSpecialDietCount(summary);
+  }
 
   ChefDailyState copyWith({
     LoadStatus? status,
@@ -48,6 +65,8 @@ class ChefDailyState extends Equatable {
     Map<String, MealServingOperation>? operationsByClass,
     KitchenReconciliationReport? reconciliation,
     Map<String, ClassroomAllergySummary>? allergyByClass,
+    List<String>? failedAllergyClassroomIds,
+    List<String>? failedAllergyClassroomNames,
     KitchenWeeklyMenu? activeMenu,
     KitchenMenuDay? todayMenuDay,
     bool clearTodayMenu = false,
@@ -66,6 +85,8 @@ class ChefDailyState extends Equatable {
     operationsByClass: operationsByClass ?? this.operationsByClass,
     reconciliation: reconciliation ?? this.reconciliation,
     allergyByClass: allergyByClass ?? this.allergyByClass,
+    failedAllergyClassroomIds: failedAllergyClassroomIds ?? this.failedAllergyClassroomIds,
+    failedAllergyClassroomNames: failedAllergyClassroomNames ?? this.failedAllergyClassroomNames,
     activeMenu: clearTodayMenu ? null : (activeMenu ?? this.activeMenu),
     todayMenuDay: clearTodayMenu ? null : (todayMenuDay ?? this.todayMenuDay),
     failure: clearFailure ? null : (failure ?? this.failure),
@@ -83,6 +104,8 @@ class ChefDailyState extends Equatable {
     operationsByClass,
     reconciliation,
     allergyByClass,
+    failedAllergyClassroomIds,
+    failedAllergyClassroomNames,
     activeMenu,
     todayMenuDay,
     failure,

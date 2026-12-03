@@ -60,6 +60,37 @@ class DepartmentStaffOption extends Equatable {
   List<Object?> get props => [id, name, role];
 }
 
+/// Một mốc lịch sử chuyển trạng thái nhiệm vụ trong `PrincipalTask.history[]`.
+class PrincipalTaskHistoryItem extends Equatable {
+  const PrincipalTaskHistoryItem({
+    required this.action,
+    required this.actorName,
+    this.actorRole = '',
+    this.note = '',
+    this.at,
+  });
+
+  final String action;
+  final String actorName;
+  final String actorRole;
+  final String note;
+  final DateTime? at;
+
+  String get actionLabel => switch (action) {
+    'created' => 'Tạo nhiệm vụ',
+    'assigned' => 'Phân công',
+    'accepted' => 'Tiếp nhận',
+    'progress_updated' => 'Cập nhật tiến độ',
+    'completed' => 'Hoàn tất',
+    'reviewed' => 'Yêu cầu xem lại',
+    'reopened' => 'Mở lại',
+    _ => action,
+  };
+
+  @override
+  List<Object?> get props => [action, actorName, actorRole, note, at];
+}
+
 /// Công việc do Hiệu trưởng / Ban Giám hiệu giao xuống các bộ phận.
 class PrincipalTask extends Equatable {
   const PrincipalTask({
@@ -69,6 +100,7 @@ class PrincipalTask extends Equatable {
     required this.department,
     required this.status,
     required this.priority,
+    this.sourceType = 'general',
     this.assignedTo = '',
     this.assignedToName = '',
     this.assignedByName = '',
@@ -76,6 +108,7 @@ class PrincipalTask extends Equatable {
     this.dueDate,
     this.createdAt,
     this.isOverdue = false,
+    this.history = const [],
   });
 
   final String id;
@@ -84,6 +117,7 @@ class PrincipalTask extends Equatable {
   final String department;
   final PrincipalTaskStatus status;
   final PrincipalTaskPriority priority;
+  final String sourceType;
   final String assignedTo;
   final String assignedToName;
   final String assignedByName;
@@ -91,6 +125,7 @@ class PrincipalTask extends Equatable {
   final DateTime? dueDate;
   final DateTime? createdAt;
   final bool isOverdue;
+  final List<PrincipalTaskHistoryItem> history;
 
   static String departmentLabel(String code) => switch (code) {
     'hr' => 'Nhân sự (HR)',
@@ -98,6 +133,18 @@ class PrincipalTask extends Equatable {
     'chef' => 'Bếp / Dinh dưỡng',
     'guard' => 'Bảo vệ cổng',
     'teacher' => 'Giáo viên',
+    _ => code,
+  };
+
+  static String sourceTypeLabel(String code) => switch (code) {
+    'refund' => 'Hoàn học phí',
+    'operating_expense' => 'Chi vận hành',
+    'leave' => 'Nghỉ phép',
+    'payroll' => 'Bảng lương',
+    'recruitment' => 'Tuyển dụng',
+    'profile_change' => 'Cập nhật hồ sơ',
+    'incident' => 'Sự cố',
+    'general' => 'Nhiệm vụ chung',
     _ => code,
   };
 
@@ -109,6 +156,7 @@ class PrincipalTask extends Equatable {
     department,
     status,
     priority,
+    sourceType,
     assignedTo,
     assignedToName,
     assignedByName,
@@ -116,5 +164,6 @@ class PrincipalTask extends Equatable {
     dueDate,
     createdAt,
     isOverdue,
+    history,
   ];
 }

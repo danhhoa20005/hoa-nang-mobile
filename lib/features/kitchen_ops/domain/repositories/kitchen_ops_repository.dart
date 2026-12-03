@@ -101,6 +101,7 @@ abstract interface class KitchenOpsRepository {
 
   // ── ATTP 3 bước & Lưu mẫu 24h ──────────────────────────────────────────────
   Future<Result<KitchenSafetyDayReport>> getSafetyDay({required String dateKey, Cancellation? cancellation});
+  Future<Result<List<KitchenFoodInspection>>> getFoodInspections({Cancellation? cancellation});
   Future<Result<KitchenFoodInspection>> recordSafetyStep({
     required String dateKey,
     required KitchenMealSlot mealType,
@@ -138,7 +139,12 @@ abstract interface class KitchenOpsRepository {
   });
   Future<Result<List<KitchenInventoryLot>>> getInventory({Cancellation? cancellation});
   Future<Result<KitchenInventoryAlerts>> getInventoryAlerts({Cancellation? cancellation});
-  Future<Result<List<KitchenInventoryTransaction>>> getInventoryTransactions({Cancellation? cancellation});
+  Future<Result<List<KitchenInventoryTransaction>>> getInventoryTransactions({
+    String? type,
+    String? startDate,
+    String? endDate,
+    Cancellation? cancellation,
+  });
   Future<Result<KitchenInventoryLot>> importInventory({
     required String ingredientId,
     required double quantity,

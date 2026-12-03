@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+export 'kitchen_reconciliation_entities.dart';
+
 /// Lớp học rút gọn lấy từ `GET /nutrition/classrooms` (bếp không gọi `GET /classrooms`).
 class KitchenClassroomSummary extends Equatable {
   const KitchenClassroomSummary({
@@ -32,6 +34,7 @@ class ClassroomServingPlan extends Equatable {
     this.unmarkedCount = 0,
     this.recommendedServings = 0,
     this.attendanceComplete = true,
+    this.presentStudentIds = const [],
   });
 
   final String classroomId;
@@ -43,6 +46,21 @@ class ClassroomServingPlan extends Equatable {
   final int unmarkedCount;
   final int recommendedServings;
   final bool attendanceComplete;
+  final List<String> presentStudentIds;
+
+  /// Đếm chính xác số học sinh có mặt hôm nay thuộc diện dị ứng/chế độ ăn riêng.
+  int presentSpecialDietCount(ClassroomAllergySummary summary) {
+    if (presentStudentIds.isEmpty || summary.alerts.isEmpty) return 0;
+    final presentSet = presentStudentIds.toSet();
+    return summary.alerts.where((alert) => presentSet.contains(alert.studentId)).length;
+  }
+
+  /// Danh sách học sinh dị ứng/bệnh lý thực sự có mặt hôm nay.
+  List<KitchenDietaryAlert> presentSpecialDietAlerts(ClassroomAllergySummary summary) {
+    if (presentStudentIds.isEmpty || summary.alerts.isEmpty) return const [];
+    final presentSet = presentStudentIds.toSet();
+    return summary.alerts.where((alert) => presentSet.contains(alert.studentId)).toList(growable: false);
+  }
 
   @override
   List<Object?> get props => [
@@ -55,6 +73,7 @@ class ClassroomServingPlan extends Equatable {
     unmarkedCount,
     recommendedServings,
     attendanceComplete,
+    presentStudentIds,
   ];
 }
 
@@ -81,6 +100,19 @@ class DailyServingPlan extends Equatable {
   List<ClassroomServingPlan> get missingAttendanceClasses =>
       classBreakdown.where((c) => !c.attendanceComplete || c.unmarkedCount > 0).toList(growable: false);
 
+  /// Tổng suất của các lớp đã hoàn tất điểm danh (`attendanceComplete == true`).
+  int get confirmedServings => classBreakdown
+      .where((c) => c.attendanceComplete && c.unmarkedCount == 0)
+      .fold(0, (s, c) => s + c.recommendedServings);
+
+  /// Tổng suất dự kiến của các lớp còn học sinh chưa điểm danh.
+  int get projectedServings => classBreakdown
+      .where((c) => !c.attendanceComplete || c.unmarkedCount > 0)
+      .fold(0, (s, c) => s + c.recommendedServings);
+
+  int get confirmedClassCount => classBreakdown.where((c) => c.attendanceComplete && c.unmarkedCount == 0).length;
+  int get projectedClassCount => missingAttendanceClasses.length;
+
   @override
   List<Object?> get props => [
     dateKey,
@@ -101,6 +133,13 @@ class MealServingHistoryItem extends Equatable {
   final int count;
   final String note;
   final DateTime? at;
+
+  String get actionLabel => switch (action) {
+    'cooked' => 'Nấu suất',
+    'delivered' => 'Giao lớp',
+    'received' => 'Lớp nhận',
+    _ => action,
+  };
 
   @override
   List<Object?> get props => [action, count, note, at];
@@ -150,115 +189,6 @@ class MealServingOperation extends Equatable {
   ];
 }
 
-/// Một dòng đối chiếu suất ăn cuối ngày theo lớp.
-class ReconciliationRow extends Equatable {
-  const ReconciliationRow({
-    required this.classroomId,
-    required this.className,
-    this.planned = 0,
-    this.unmarked = 0,
-    this.cooked,
-    this.delivered,
-    this.received,
-  });
-
-  final String classroomId;
-  final String className;
-  final int planned;
-  final int unmarked;
-  final int? cooked;
-  final int? delivered;
-  final int? received;
-
-  @override
-  List<Object?> get props => [classroomId, className, planned, unmarked, cooked, delivered, received];
-}
-
-/// Tổng hợp tiến độ kiểm thực bữa ăn trong báo cáo đối chiếu.
-class ReconciliationSafetyStatus extends Equatable {
-  const ReconciliationSafetyStatus({
-    required this.mealType,
-    this.dishes = 0,
-    this.ready = false,
-    this.allergyConflicts = 0,
-  });
-
-  final String mealType;
-  final int dishes;
-  final bool ready;
-  final int allergyConflicts;
-
-  @override
-  List<Object?> get props => [mealType, dishes, ready, allergyConflicts];
-}
-
-/// Bản ghi đã chốt sổ bếp cuối ngày (`KitchenDayClosing`).
-class KitchenDayClosing extends Equatable {
-  const KitchenDayClosing({
-    required this.id,
-    required this.dateKey,
-    this.note = '',
-    this.leftoverCookedCount = 0,
-    this.disposedCookedCount = 0,
-    this.closedAt,
-  });
-
-  final String id;
-  final String dateKey;
-  final String note;
-  final int leftoverCookedCount;
-  final int disposedCookedCount;
-  final DateTime? closedAt;
-
-  @override
-  List<Object?> get props => [id, dateKey, note, leftoverCookedCount, disposedCookedCount, closedAt];
-}
-
-/// Báo cáo đối soát suất ăn cuối ngày (`GET /nutrition/servings/reconciliation`).
-class KitchenReconciliationReport extends Equatable {
-  const KitchenReconciliationReport({
-    required this.dateKey,
-    this.rows = const [],
-    this.safety = const [],
-    this.blockers = const [],
-    this.hasVariance = false,
-    this.totalPlanned = 0,
-    this.totalCooked = 0,
-    this.totalDelivered = 0,
-    this.totalReceived = 0,
-    this.closing,
-  });
-
-  final String dateKey;
-  final List<ReconciliationRow> rows;
-  final List<ReconciliationSafetyStatus> safety;
-  final List<String> blockers;
-  final bool hasVariance;
-  final int totalPlanned;
-  final int totalCooked;
-  final int totalDelivered;
-  final int totalReceived;
-  final KitchenDayClosing? closing;
-
-  bool get isClosed => closing != null;
-  bool get canClose => !isClosed && blockers.isEmpty;
-  int get undeliveredCookedCount => (totalCooked - totalDelivered).clamp(0, 1000000);
-
-  @override
-  List<Object?> get props => [
-    dateKey,
-    rows,
-    safety,
-    blockers,
-    hasVariance,
-    totalPlanned,
-    totalCooked,
-    totalDelivered,
-    totalReceived,
-    closing,
-  ];
-}
-
 /// Một dị ứng thực phẩm của học sinh trong lớp.
 class KitchenAllergyItem extends Equatable {
   const KitchenAllergyItem({required this.allergen, this.severity = 'moderate', this.note = ''});
@@ -266,6 +196,17 @@ class KitchenAllergyItem extends Equatable {
   final String allergen;
   final String severity;
   final String note;
+
+  /// Việt hóa mức độ nghiêm trọng dị ứng (không để lọt mã tiếng Anh ra UI).
+  static String labelForSeverity(String raw) => switch (raw.toLowerCase().trim()) {
+    'mild' || 'low' => 'Nhẹ',
+    'moderate' || 'medium' => 'Trung bình',
+    'severe' || 'high' => 'Nghiêm trọng',
+    '' => 'Trung bình',
+    _ => raw,
+  };
+
+  String get severityLabel => labelForSeverity(severity);
 
   @override
   List<Object?> get props => [allergen, severity, note];

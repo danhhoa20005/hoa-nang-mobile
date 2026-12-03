@@ -5,12 +5,12 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_checklist_card.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
@@ -18,9 +18,54 @@ import '../bloc/guard_dashboard_bloc.dart';
 
 export 'guard_home_visitors_scans.dart';
 
-/// Cụm thao tác 1 chạm ưu tiên ngay đầu trang trực cổng (JTBD: tìm trẻ/người đón & báo cáo sự cố).
+/// Huy hiệu ca trực đang hoạt động và cơ sở công tác tại phần đầu **G01**.
+class GuardShiftHeaderBadges extends StatelessWidget {
+  const GuardShiftHeaderBadges({super.key, required this.state, this.user, this.now});
+
+  final GuardDashboardState state;
+  final AuthUser? user;
+  final DateTime? now;
+
+  String _activeShiftLabel() {
+    final latest = state.latestHandover;
+    if (latest != null) {
+      return latest.isPending ? '${latest.shiftName.label} · Chờ nhận ca' : '${latest.shiftName.label} · Đang trực';
+    }
+    final hour = SchoolTime.now(now).hour;
+    if (hour < 12) return 'Ca sáng · Đang trực';
+    if (hour < 18) return 'Ca chiều · Đang trực';
+    return 'Ca tối · Đang trực';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final campus = user?.campus.trim() ?? '';
+    final hasPendingHandover = state.pendingHandoversCount > 0;
+    return Wrap(
+      spacing: AppSpacing.xs,
+      runSpacing: 4,
+      children: [
+        AppStatusChip(
+          label: _activeShiftLabel(),
+          tone: hasPendingHandover ? StatusTone.warning : StatusTone.primary,
+          icon: Icons.schedule_rounded,
+          dense: true,
+        ),
+        if (campus.isNotEmpty)
+          AppStatusChip(label: campus, tone: StatusTone.info, icon: Icons.location_on_outlined, dense: true),
+      ],
+    );
+  }
+}
+
+/// Cụm thao tác 1 chạm ưu tiên ngay đầu trang trực cổng (JTBD: G10 tra cứu nhanh & G09 báo cáo sự cố).
+///
+/// SECURITY: Tuyệt đối KHÔNG có nút xác nhận bàn giao trực tiếp từ G01 Home.
 class GuardPrimaryActionsBar extends StatelessWidget {
-  const GuardPrimaryActionsBar({super.key});
+  const GuardPrimaryActionsBar({super.key, this.onQuickSearch, this.onReportIncident});
+
+  final VoidCallback? onQuickSearch;
+  final VoidCallback? onReportIncident;
 
   @override
   Widget build(BuildContext context) {
@@ -32,13 +77,13 @@ class GuardPrimaryActionsBar extends StatelessWidget {
       label: 'Tìm trẻ / người đón',
       icon: Icons.person_search_rounded,
       variant: AppButtonVariant.primary,
-      onPressed: () => context.go(AppPaths.guardGate),
+      onPressed: onQuickSearch ?? () => context.go(AppPaths.guardGate),
     );
     final incidentBtn = AppButton(
       label: 'Báo cáo sự cố',
       icon: Icons.report_problem_outlined,
       variant: AppButtonVariant.outlined,
-      onPressed: () => context.go(AppPaths.guardSafety),
+      onPressed: onReportIncident ?? () => context.go(AppPaths.guardSafety),
     );
 
     if (canGate && !canSafety) return lookupBtn;
@@ -69,11 +114,12 @@ class GuardPrimaryActionsBar extends StatelessWidget {
   }
 }
 
-/// Khối tổng quan an ninh cổng (`HnStatusHeroCard` mint + `HnStatStrip` **Lucian #098**) cho Bảo vệ.
+/// Khối tổng quan an ninh cổng (`HnStatusHeroCard` + 2 dải `HnStatStrip`: đón trẻ/xác minh **G11** & vận hành cổng).
 class GuardKpiGrid extends StatelessWidget {
-  const GuardKpiGrid({super.key, required this.state});
+  const GuardKpiGrid({super.key, required this.state, this.onOpenVerificationQueue});
 
   final GuardDashboardState state;
+  final VoidCallback? onOpenVerificationQueue;
 
   @override
   Widget build(BuildContext context) {
@@ -106,16 +152,35 @@ class GuardKpiGrid extends StatelessWidget {
             ),
           ),
           subtitle:
-              '${state.openIncidentsCount} sự cố đang mở · ${state.todayDeliveriesCount} xe giao hàng · '
-              '${state.pendingHandoversCount} bàn giao chờ nhận',
+              '${state.waitingPickupsCount} chờ đón · ${state.verificationQueueCount} cần xác minh · '
+              '${state.openIncidentsCount} sự cố mở · ${state.pendingHandoversCount} bàn giao chờ nhận',
           badge: AppStatusChip(
-            label: state.openIncidentsCount > 0 ? 'Cần chú ý' : 'Ổn định',
-            tone: state.openIncidentsCount > 0 ? StatusTone.warning : StatusTone.success,
+            label: state.openIncidentsCount > 0 || state.verificationQueueCount > 0 ? 'Cần chú ý' : 'Ổn định',
+            tone: state.openIncidentsCount > 0 || state.verificationQueueCount > 0
+                ? StatusTone.warning
+                : StatusTone.success,
             dense: true,
           ),
           mascotAsset: HoaNangKitAssets.mascotSearching,
         ),
         const SizedBox(height: AppSpacing.sm),
+        HnStatStrip(
+          items: [
+            HnStatItem(
+              label: 'Chờ đón hôm nay',
+              value: '${state.waitingPickupsCount}',
+              accentColor: state.waitingPickupsCount > 0 ? sem.info : theme.colorScheme.onSurface,
+              onTap: () => context.go(AppPaths.guardGate),
+            ),
+            HnStatItem(
+              label: 'Cần xác minh',
+              value: '${state.verificationQueueCount}',
+              accentColor: state.verificationQueueCount > 0 ? sem.warning : sem.success,
+              onTap: onOpenVerificationQueue,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
         HnStatStrip(
           items: [
             HnStatItem(
@@ -209,100 +274,6 @@ class _GuardShiftChecklistCardState extends State<GuardShiftChecklistCard> {
           tagColor: sem.success,
           onTap: () => _toggle('handover'),
         ),
-      ],
-    );
-  }
-}
-
-/// Lưới tác vụ trực cổng 3 cột (`HnQuickTileGrid`) + nhóm lối tắt cá nhân (`HnGroupedCard`).
-class GuardQuickShortcutsStrip extends StatelessWidget {
-  const GuardQuickShortcutsStrip({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
-    final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
-    final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
-    final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
-
-    final tiles = <HnQuickTileItem>[
-      if (isAnyTenantModuleEnabled(context, const [TenantModules.guard, TenantModules.pickups]))
-        HnQuickTileItem(
-          label: 'Đón trẻ & QR',
-          icon: Icons.qr_code_scanner_rounded,
-          imageAsset: HoaNangKitAssets.moduleAttendance,
-          tintContainer: sBg,
-          tintForeground: sFg,
-          onTap: () => context.go(AppPaths.guardGate),
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.guard)) ...[
-        HnQuickTileItem(
-          label: 'Khách & Hàng',
-          icon: Icons.badge_rounded,
-          imageAsset: HoaNangKitAssets.moduleSchool,
-          tintContainer: iBg,
-          tintForeground: iFg,
-          onTap: () => context.go(AppPaths.guardLogs),
-        ),
-        HnQuickTileItem(
-          label: 'Sự cố & Ca',
-          icon: Icons.report_problem_rounded,
-          imageAsset: HoaNangKitAssets.moduleHealth,
-          tintContainer: wBg,
-          tintForeground: wFg,
-          onTap: () => context.go(AppPaths.guardSafety),
-        ),
-      ],
-      if (isTenantModuleEnabled(context, TenantModules.timekeeping))
-        HnQuickTileItem(
-          label: 'Chấm công',
-          icon: Icons.fingerprint_rounded,
-          imageAsset: HoaNangKitAssets.moduleGrowth,
-          tintContainer: pBg,
-          tintForeground: pFg,
-          onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.guard)),
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.hr))
-        HnQuickTileItem(
-          label: 'Lịch trực',
-          icon: Icons.calendar_month_rounded,
-          imageAsset: HoaNangKitAssets.moduleCalendar,
-          tintContainer: iBg,
-          tintForeground: iFg,
-          onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.guard)),
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.notifications))
-        HnQuickTileItem(
-          label: 'Thông báo',
-          icon: Icons.notifications_rounded,
-          imageAsset: HoaNangKitAssets.moduleNotifications,
-          tintContainer: wBg,
-          tintForeground: wFg,
-          onTap: () => context.push(NotificationsPaths.forRole(UserRole.guard)),
-        ),
-    ];
-    final hasTasks = isTenantModuleEnabled(context, TenantModules.reports);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (tiles.isNotEmpty) HnQuickTileGrid(items: tiles),
-        if (hasTasks) ...[
-          const SizedBox(height: AppSpacing.sm),
-          HnGroupedCard(
-            children: [
-              HnGroupedRow(
-                title: 'Nhiệm vụ Ban Giám hiệu',
-                subtitle: 'Xem công việc phân công cho tổ bảo vệ trong ngày',
-                icon: Icons.assignment_turned_in_outlined,
-                tintContainer: pBg,
-                tintForeground: pFg,
-                showChevron: true,
-                onTap: () => context.push(StaffTasksPaths.forRole(UserRole.guard)),
-              ),
-            ],
-          ),
-        ],
       ],
     );
   }

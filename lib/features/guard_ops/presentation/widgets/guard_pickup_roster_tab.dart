@@ -2,22 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/formatting/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
+import 'guard_pickup_roster_cards.dart';
 import 'guard_pickup_sheets.dart';
 
-/// Phân đoạn 1 của Tab 2: Chọn lớp (`GET /pickups/classrooms`), xem roster đón trả
-/// (`GET /pickups/class-roster/:classroomId`), lịch đón (`GET /pickups`), xác nhận giao trẻ,
-/// bàn giao trực tiếp và hoàn tác bàn giao.
+enum _RosterStatusFilter { all, waiting, scheduled, departed, absent }
+
+/// Phân đoạn 1 của Tab 2 (**G02**): Chọn lớp (`GET /pickups/classrooms`), xem roster đón trả
+/// (`GET /pickups/class-roster/:classroomId`), lọc trạng thái, mở chi tiết **G03** trước khi vào **G04**.
 class GuardPickupRosterTab extends StatefulWidget {
   const GuardPickupRosterTab({super.key, required this.state});
 
@@ -30,6 +29,7 @@ class GuardPickupRosterTab extends StatefulWidget {
 class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
   final _searchCtrl = TextEditingController();
   String _query = '';
+  _RosterStatusFilter _statusFilter = _RosterStatusFilter.all;
 
   @override
   void dispose() {
@@ -37,12 +37,24 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
     super.dispose();
   }
 
-  void _clearSearch() {
+  void _clearFilters() {
     _searchCtrl.clear();
-    setState(() => _query = '');
+    setState(() {
+      _query = '';
+      _statusFilter = _RosterStatusFilter.all;
+    });
   }
 
+  bool _matchesStatus(GuardPickupRosterItem item) => switch (_statusFilter) {
+    _RosterStatusFilter.all => true,
+    _RosterStatusFilter.waiting => !item.departed && !item.isAbsent,
+    _RosterStatusFilter.scheduled => !item.departed && item.hasScheduledPickup,
+    _RosterStatusFilter.departed => item.departed,
+    _RosterStatusFilter.absent => !item.departed && item.isAbsent,
+  };
+
   bool _matchesRosterItem(GuardPickupRosterItem item, String needle) {
+    if (!_matchesStatus(item)) return false;
     if (needle.isEmpty) return true;
     return item.fullName.toLowerCase().contains(needle) ||
         item.className.toLowerCase().contains(needle) ||
@@ -51,10 +63,23 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
   }
 
   bool _matchesScheduled(GuardPickupRecord rec, String needle) {
+    if (_statusFilter != _RosterStatusFilter.all &&
+        _statusFilter != _RosterStatusFilter.scheduled &&
+        _statusFilter != _RosterStatusFilter.waiting) {
+      return false;
+    }
     if (needle.isEmpty) return true;
     return rec.studentName.toLowerCase().contains(needle) ||
         rec.className.toLowerCase().contains(needle) ||
         rec.picker.fullName.toLowerCase().contains(needle);
+  }
+
+  GuardPickupRosterItem? _findRosterItem(GuardPickupRoster? roster, String studentId) {
+    if (roster == null) return null;
+    for (final item in roster.items) {
+      if (item.studentId == studentId) return item;
+    }
+    return null;
   }
 
   @override
@@ -67,9 +92,13 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
     final scheduledOnly = state.scheduledPickups
         .where((p) => p.isScheduled && _matchesScheduled(p, needle))
         .toList(growable: false);
-    final filteredItems = roster == null
-        ? const <GuardPickupRosterItem>[]
-        : roster.items.where((item) => _matchesRosterItem(item, needle)).toList(growable: false);
+    final items = roster?.items ?? const <GuardPickupRosterItem>[];
+    final filteredItems = items.where((item) => _matchesRosterItem(item, needle)).toList(growable: false);
+
+    final waitingCount = items.where((i) => !i.departed && !i.isAbsent).length;
+    final scheduledCount = items.where((i) => !i.departed && i.hasScheduledPickup).length;
+    final departedCount = items.where((i) => i.departed).length;
+    final absentCount = items.where((i) => !i.departed && i.isAbsent).length;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -105,17 +134,65 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
               const SizedBox(height: AppSpacing.sm),
               AppSearchBar(
                 controller: _searchCtrl,
-                hint: 'Tìm tên bé, mã học sinh hoặc lớp...',
+                hint: 'Tìm tên bé, mã học sinh hoặc người đón...',
                 onChanged: (value) => setState(() => _query = value),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    AppFilterChip(
+                      label: 'Tất cả',
+                      count: items.length,
+                      selected: _statusFilter == _RosterStatusFilter.all,
+                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.all),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AppFilterChip(
+                      label: 'Chờ đón',
+                      count: waitingCount,
+                      selected: _statusFilter == _RosterStatusFilter.waiting,
+                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.waiting),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AppFilterChip(
+                      label: 'Đã đăng ký',
+                      count: scheduledCount,
+                      selected: _statusFilter == _RosterStatusFilter.scheduled,
+                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.scheduled),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AppFilterChip(
+                      label: 'Đã bàn giao',
+                      count: departedCount,
+                      selected: _statusFilter == _RosterStatusFilter.departed,
+                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.departed),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    AppFilterChip(
+                      label: 'Vắng mặt',
+                      count: absentCount,
+                      selected: _statusFilter == _RosterStatusFilter.absent,
+                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.absent),
+                    ),
+                  ],
+                ),
               ),
             ],
             if (scheduledOnly.isNotEmpty) ...[
               const AppSectionHeader(title: 'Lịch đón đăng ký trước'),
               for (final rec in scheduledOnly) ...[
-                _ScheduledPickupCard(
+                GuardScheduledPickupCard(
                   record: rec,
                   busy: state.isSubmitting,
-                  onConfirm: () => showGuardConfirmPickupSheet(context, bloc: bloc, record: rec),
+                  onOpenDetail: () => showGuardPickupDetailSheet(
+                    context,
+                    bloc: bloc,
+                    item: _findRosterItem(roster, rec.studentId),
+                    scheduledRecord: rec,
+                    busy: state.isSubmitting,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
               ],
@@ -128,11 +205,11 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
                 title: 'Không tìm thấy học sinh phù hợp',
                 message: 'Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh sách lớp.',
                 clearLabel: 'Xóa bộ lọc',
-                onClearFilter: _clearSearch,
+                onClearFilter: _clearFilters,
               )
             else
               for (final item in filteredItems) ...[
-                _RosterStudentCard(item: item, busy: state.isSubmitting, bloc: bloc),
+                GuardRosterStudentCard(item: item, busy: state.isSubmitting, bloc: bloc),
                 const SizedBox(height: AppSpacing.xs),
               ],
           ] else
@@ -157,155 +234,6 @@ class _RosterSummaryCard extends StatelessWidget {
         HnStatItem(label: 'Đã bàn giao', value: '${roster.departedCount}', accentColor: sem.success),
         HnStatItem(label: 'Chờ đón', value: '${roster.waitingCount}', accentColor: sem.warning),
       ],
-    );
-  }
-}
-
-class _ScheduledPickupCard extends StatelessWidget {
-  const _ScheduledPickupCard({required this.record, required this.busy, required this.onConfirm});
-
-  final GuardPickupRecord record;
-  final bool busy;
-  final VoidCallback onConfirm;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppCardHeader(
-            title: Text(record.studentName, style: theme.textTheme.titleSmall),
-            subtitle: Text(
-              'Người đón: ${record.picker.fullName}'
-              '${record.picker.relationship.isEmpty ? '' : ' (${record.picker.relationship})'}',
-              style: theme.textTheme.bodySmall,
-            ),
-            trailing: AppStatusChip(
-              label: record.expectedPickupTime.isNotEmpty ? record.expectedPickupTime : 'Chờ giao',
-              tone: record.isOtp ? StatusTone.warning : StatusTone.info,
-              dense: true,
-            ),
-          ),
-          if (record.picker.vehiclePlate.isNotEmpty || record.picker.identityCardLast4.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              [
-                if (record.picker.identityCardLast4.isNotEmpty) 'CCCD: ****${record.picker.identityCardLast4}',
-                if (record.picker.vehiclePlate.isNotEmpty) 'Biển số: ${record.picker.vehiclePlate}',
-              ].join(' · '),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: 'Xác nhận giao trẻ',
-            icon: Icons.verified_user_outlined,
-            loading: busy,
-            onPressed: busy ? null : onConfirm,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RosterStudentCard extends StatelessWidget {
-  const _RosterStudentCard({required this.item, required this.busy, required this.bloc});
-
-  final GuardPickupRosterItem item;
-  final bool busy;
-  final GuardGatePickupBloc bloc;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final statusChip = item.departed
-        ? const AppStatusChip(label: 'Đã bàn giao', tone: StatusTone.success, dense: true)
-        : item.hasScheduledPickup
-        ? const AppStatusChip(label: 'Đã đăng ký', tone: StatusTone.info, dense: true)
-        : item.isAbsent
-        ? const AppStatusChip(label: 'Vắng mặt', tone: StatusTone.neutral, dense: true)
-        : const AppStatusChip(label: 'Đang ở trường', tone: StatusTone.warning, dense: true);
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppCardHeader(
-            title: Text(item.fullName, style: theme.textTheme.titleSmall),
-            subtitle: Text(
-              item.studentCode.isEmpty ? item.className : '${item.studentCode} · ${item.className}',
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            trailing: statusChip,
-          ),
-          if (item.departed) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Đã giao cho ${item.departedPickerName.isEmpty ? 'phụ huynh' : item.departedPickerName}'
-              '${item.departedAt == null ? '' : ' lúc ${Formatters.time(item.departedAt)}'}',
-              style: theme.textTheme.bodySmall,
-            ),
-            if (item.canUndo) ...[
-              const SizedBox(height: AppSpacing.sm),
-              AppButton(
-                label: 'Hoàn tác bàn giao',
-                icon: Icons.undo_rounded,
-                variant: AppButtonVariant.outlined,
-                loading: busy,
-                onPressed: busy
-                    ? null
-                    : () async {
-                        final reason = await showAppReasonDialog(
-                          context,
-                          title: 'Hoàn tác bàn giao trẻ',
-                          label: 'Lý do hoàn tác *',
-                          message: 'Hệ thống sẽ gửi thông báo đính chính tới phụ huynh của bé ${item.fullName}.',
-                          confirmLabel: 'Hoàn tác',
-                          required: true,
-                        );
-                        if (reason != null && reason.trim().isNotEmpty && context.mounted) {
-                          bloc.add(GuardGateUndoHandoverSubmitted(pickupId: item.confirmedPickupId!, reason: reason));
-                        }
-                      },
-              ),
-            ],
-          ] else ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                if (item.hasScheduledPickup)
-                  AppButton(
-                    label: 'Xác nhận giao trẻ',
-                    icon: Icons.verified_user_outlined,
-                    expand: false,
-                    loading: busy,
-                    onPressed: busy
-                        ? null
-                        : () => showGuardConfirmPickupSheet(
-                            context,
-                            bloc: bloc,
-                            record: item.scheduledPickup!,
-                            isStudentAbsent: item.isAbsent,
-                          ),
-                  ),
-                AppButton(
-                  label: 'Bàn giao trực tiếp',
-                  icon: Icons.how_to_reg_rounded,
-                  variant: item.hasScheduledPickup ? AppButtonVariant.outlined : AppButtonVariant.primary,
-                  expand: false,
-                  loading: busy,
-                  onPressed: busy ? null : () => showGuardDirectHandoverSheet(context, bloc: bloc, item: item),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

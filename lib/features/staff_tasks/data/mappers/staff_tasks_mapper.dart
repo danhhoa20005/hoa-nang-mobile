@@ -10,6 +10,7 @@ abstract final class StaffTasksMapper {
     department: json.strOr('department'),
     status: PrincipalTaskStatus.fromApi(json.str('status')),
     priority: PrincipalTaskPriority.fromApi(json.str('priority')),
+    sourceType: json.strOr('sourceType', 'general'),
     assignedTo: json.id('assignedTo') ?? '',
     assignedToName: json.strOr('assignedToName'),
     assignedByName: json.strOr('assignedByName'),
@@ -17,6 +18,15 @@ abstract final class StaffTasksMapper {
     dueDate: json.dateTime('dueDate'),
     createdAt: json.dateTime('createdAt'),
     isOverdue: json.boolOr('isOverdue'),
+    history: json.objList('history').map(historyItem).toList(growable: false),
+  );
+
+  static PrincipalTaskHistoryItem historyItem(JsonMap json) => PrincipalTaskHistoryItem(
+    action: json.strOr('action'),
+    actorName: json.strOr('actorName'),
+    actorRole: json.strOr('actorRole'),
+    note: json.strOr('note'),
+    at: json.dateTime('at'),
   );
 
   static DepartmentStaffOption staffOption(JsonMap json) => DepartmentStaffOption(

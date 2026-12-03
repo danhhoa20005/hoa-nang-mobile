@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
@@ -14,6 +16,7 @@ import '../../../../core/widgets/lucian_morph_bar_chart.dart';
 import '../../../../core/widgets/lucian_period_control.dart';
 import '../../domain/entities/principal_report_entities.dart';
 import 'principal_kpi_widgets.dart';
+import 'principal_report_detail_sheet.dart';
 
 /// Báo cáo chất lượng lớp học (dùng cho cả Hiệu trưởng & Phó Hiệu trưởng) kết hợp **Lucian #047, #095, #044**.
 class ReportsClassQualitySection extends StatelessWidget {
@@ -99,6 +102,31 @@ class ReportsClassQualitySection extends StatelessWidget {
                       label: 'Phản hồi phụ huynh',
                       value: '${cls.feedbackTotal} (${cls.feedbackPending} chờ xử lý)',
                     ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: AppButton(
+                        label: 'Xem chi tiết lớp',
+                        icon: Icons.visibility_outlined,
+                        variant: AppButtonVariant.outlined,
+                        expand: false,
+                        onPressed: () => showPrincipalReportDetailSheet(
+                          context,
+                          title: 'Chất lượng lớp ${cls.className}',
+                          subtitle:
+                              'Kỳ ${Formatters.dateKeyDisplay(report!.startDate)} – ${Formatters.dateKeyDisplay(report!.endDate)}',
+                          badge: AppStatusChip(label: cls.attendanceRateLabel, tone: StatusTone.primary, dense: true),
+                          rows: [
+                            ('Sĩ số lớp', '${cls.totalEnrolled} bé'),
+                            ('Số ngày điểm danh', '${cls.schoolDaysCount} ngày'),
+                            ('Có mặt / Đi muộn / Vắng', '${cls.presentCount} / ${cls.lateCount} / ${cls.totalAbsent}'),
+                            ('Sổ chăm sóc đã ghi', '${cls.totalCareReports} ngày'),
+                            ('Lưu ý chăm sóc', '${cls.flaggedNotesCount} mục'),
+                            ('Phản hồi phụ huynh', '${cls.feedbackTotal} (${cls.feedbackPending} chờ xử lý)'),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -178,6 +206,12 @@ class ReportsDailyServingsSection extends StatelessWidget {
           title: 'Suất ăn ngày ${Formatters.dateKeyDisplay(report!.dateKey)}',
           topPadding: AppSpacing.xs,
         ),
+        AppNoticeBanner(
+          tone: StatusTone.info,
+          message:
+              'Đang hiển thị số liệu suất ăn ngày hôm nay (${Formatters.dateKeyDisplay(report!.dateKey)}) — độc lập với tháng báo cáo đang chọn.',
+        ),
+        const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
             HnStatItem(label: 'Suất đề xuất', value: '${report!.totalRecommendedServings}', accentColor: sem.success),

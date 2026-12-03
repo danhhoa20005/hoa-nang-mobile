@@ -64,10 +64,23 @@ Future<ReplacementCreateDraft?> showHrCreateReplacementSheet(
   required List<HrEmployee> employees,
   required List<ClassroomStaffingItem> classrooms,
   required List<StaffShiftItem> shifts,
+  String? initialKind,
+  String? initialClassroomId,
+  String? initialShiftId,
+  String? initialAbsentEmployeeId,
 }) {
   return showAppBottomSheet<ReplacementCreateDraft>(
     context,
-    builder: (_) => _CreateReplacementSheet(date: date, employees: employees, classrooms: classrooms, shifts: shifts),
+    builder: (_) => _CreateReplacementSheet(
+      date: date,
+      employees: employees,
+      classrooms: classrooms,
+      shifts: shifts,
+      initialKind: initialKind,
+      initialClassroomId: initialClassroomId,
+      initialShiftId: initialShiftId,
+      initialAbsentEmployeeId: initialAbsentEmployeeId,
+    ),
   );
 }
 
@@ -184,12 +197,20 @@ class _CreateReplacementSheet extends StatefulWidget {
     required this.employees,
     required this.classrooms,
     required this.shifts,
+    this.initialKind,
+    this.initialClassroomId,
+    this.initialShiftId,
+    this.initialAbsentEmployeeId,
   });
 
   final String date;
   final List<HrEmployee> employees;
   final List<ClassroomStaffingItem> classrooms;
   final List<StaffShiftItem> shifts;
+  final String? initialKind;
+  final String? initialClassroomId;
+  final String? initialShiftId;
+  final String? initialAbsentEmployeeId;
 
   @override
   State<_CreateReplacementSheet> createState() => _CreateReplacementSheetState();
@@ -207,10 +228,18 @@ class _CreateReplacementSheetState extends State<_CreateReplacementSheet> {
   @override
   void initState() {
     super.initState();
-    _classroomId = widget.classrooms.isNotEmpty ? widget.classrooms.first.id : null;
-    _shiftId = widget.shifts.isNotEmpty ? widget.shifts.first.id : null;
-    _absentId = widget.employees.isNotEmpty ? widget.employees.first.id : null;
-    _replacementId = widget.employees.length > 1 ? widget.employees[1].id : null;
+    _kind = widget.initialKind == 'shift' ? 'shift' : 'classroom';
+    final hasClass = widget.classrooms.any((c) => c.id == widget.initialClassroomId);
+    _classroomId = hasClass
+        ? widget.initialClassroomId
+        : (widget.classrooms.isNotEmpty ? widget.classrooms.first.id : null);
+    final hasShift = widget.shifts.any((s) => s.id == widget.initialShiftId);
+    _shiftId = hasShift ? widget.initialShiftId : (widget.shifts.isNotEmpty ? widget.shifts.first.id : null);
+    final hasAbsent = widget.employees.any((e) => e.id == widget.initialAbsentEmployeeId);
+    _absentId = hasAbsent
+        ? widget.initialAbsentEmployeeId
+        : (widget.employees.isNotEmpty ? widget.employees.first.id : null);
+    _replacementId = widget.employees.where((e) => e.id != _absentId).map((e) => e.id).firstOrNull;
   }
 
   @override

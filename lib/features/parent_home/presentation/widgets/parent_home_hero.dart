@@ -4,27 +4,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/app_assets.dart';
 import '../../../../core/assets/app_svg.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
-import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
-import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../../domain/entities/parent_home_entities.dart';
 import '../bloc/parent_home_bloc.dart';
 import 'parent_hero_quick_pills.dart';
+import 'parent_home_status_hero.dart';
 
 export 'parent_home_quick_access.dart';
 
@@ -184,7 +179,7 @@ class ParentHomeStoryHero extends StatelessWidget {
                 HnStaggerReveal(
                   index: 0,
                   slideY: 10,
-                  child: _TodayStatusHero(
+                  child: ParentTodayStatusHero(
                     attendance: attendance,
                     onTap: onAttendanceTap ?? () => onNavigate('/parent/attendance'),
                     onRetry: onRetryAttendance,
@@ -270,67 +265,6 @@ class _ChildContextCard extends StatelessWidget {
               : Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
         );
       },
-    );
-  }
-}
-
-class _TodayStatusHero extends StatelessWidget {
-  const _TodayStatusHero({required this.attendance, required this.onTap, this.onRetry});
-
-  final HomeSectionState<TodayAttendance>? attendance;
-  final VoidCallback onTap;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final locale = Localizations.localeOf(context).languageCode;
-    final status = attendance?.status ?? LoadStatus.initial;
-
-    if (status == LoadStatus.loading || status == LoadStatus.initial) {
-      return const AppCard(child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 1));
-    }
-    if (status == LoadStatus.failure && attendance?.failure != null) {
-      return AppCard(
-        child: AppErrorState(failure: attendance!.failure!, onRetry: onRetry ?? onTap, compact: true),
-      );
-    }
-
-    final data = attendance?.data;
-    final pres = StatusPresentation.attendance(context, data?.status);
-    final checkIn = data?.checkInTime != null ? Formatters.time(data!.checkInTime, locale) : null;
-    final checkOut = data?.checkOutTime != null ? Formatters.time(data!.checkOutTime, locale) : null;
-
-    final subtitle = switch ((checkIn, checkOut)) {
-      (final String ci, final String co) => '${l10n.parentHomeCheckIn(ci)} · ${l10n.parentHomeCheckOut(co)}',
-      (final String ci, null) => l10n.parentHomeCheckIn(ci),
-      (null, final String co) => l10n.parentHomeCheckOut(co),
-      (null, null) => data != null && data.note.isNotEmpty ? data.note : l10n.parentHomeAttendanceEmpty,
-    };
-
-    final heroTone = switch (data?.status) {
-      'absent' => HnHeroTone.danger,
-      'late' || 'absent_permission' => HnHeroTone.warm,
-      null => HnHeroTone.info,
-      _ => HnHeroTone.mint,
-    };
-
-    return HnStatusHeroCard(
-      eyebrow: l10n.parentHomeAttendanceTitle,
-      badge: AppSvg(asset: AppAssets.featureAttendance, size: 16, fallbackIcon: pres.icon),
-      headline: pres.label,
-      subtitle: subtitle,
-      tone: heroTone,
-      mascotAsset: HoaNangKitAssets.glassFullBody,
-      onTap: onTap,
-      footer: (data != null && data.note.isNotEmpty && (checkIn != null || checkOut != null))
-          ? Text(
-              data.note,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            )
-          : null,
     );
   }
 }

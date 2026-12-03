@@ -1,36 +1,74 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
-import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
+import '../../domain/entities/hr_directory_entities.dart';
+import '../../domain/entities/hr_guards.dart';
 import '../../domain/entities/hr_staffing_entities.dart';
 import '../bloc/hr_staffing_bloc.dart';
 import 'hr_classroom_assign_sheets.dart';
-import 'hr_shared_widgets.dart';
+import 'hr_classroom_staffing_cards.dart';
+import 'hr_employee_profile_sheet.dart';
+import 'hr_shortage_sheet.dart';
+import 'hr_timetable_sheet.dart';
 
-/// Phân đoạn 1 của Tab 2 — Danh sách lớp học, định biên giáo viên, gán GVCN & phân công GV lớp.
-class HrClassroomStaffingTab extends StatelessWidget {
+/// Phân đoạn 1 của Tab 2 (`HR02`) — Phân công lớp học ưu tiên thiếu định biên lên đầu,
+/// tìm kiếm nhanh, ca trực hỗ trợ (`overview.duties`), cùng lối tắt `HR09` / `HR10` / `HR03`.
+class HrClassroomStaffingTab extends StatefulWidget {
   const HrClassroomStaffingTab({super.key, required this.state});
 
   final HrStaffingState state;
 
   @override
+  State<HrClassroomStaffingTab> createState() => _HrClassroomStaffingTabState();
+}
+
+class _HrClassroomStaffingTabState extends State<HrClassroomStaffingTab> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _searchCtrl.clear();
+    setState(() => _query = '');
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrStaffingBloc>();
+    final state = widget.state;
     final overview = state.overview;
-    final items = overview?.classrooms ?? const <ClassroomStaffingItem>[];
+    final q = _query.trim().toLowerCase();
+    final hasQuery = q.isNotEmpty;
+
+    final sortedClasses = [...(overview?.classrooms ?? const <ClassroomStaffingItem>[])]..sort(_compareClassrooms);
+    final classrooms = hasQuery
+        ? sortedClasses.where((c) => _matchesClassroom(c, q)).toList(growable: false)
+        : sortedClasses;
+
+    final sortedDuties = [...(overview?.duties ?? const <StaffShiftItem>[])]
+      ..sort((a, b) => (b.uncovered ? 1 : 0).compareTo(a.uncovered ? 1 : 0));
+    final duties = hasQuery ? sortedDuties.where((d) => _matchesDuty(d, q)).toList(growable: false) : sortedDuties;
+    final dateKey = SchoolTime.dateKey(state.date);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppDateSelector(date: state.date, onChanged: (d) => bloc.add(HrStaffingDateChanged(d))),
         const SizedBox(height: AppSpacing.sm),
-        if (overview != null)
+        if (overview != null) ...[
           HnStatStrip(
             items: [
               HnStatItem(
@@ -42,39 +80,174 @@ class HrClassroomStaffingTab extends StatelessWidget {
                 label: 'Thiếu GV',
                 value: '${overview.missingTeacherTotal}',
                 accentColor: overview.missingTeacherTotal > 0 ? context.semantic.danger : context.semantic.success,
+                onTap: () => _openShortages(context, bloc: bloc, dateKey: dateKey, overview: overview),
               ),
               HnStatItem(
-                label: 'Dạy thay',
-                value: '${overview.activeReplacements}',
-                accentColor: context.semantic.info,
+                label: 'Ca trống',
+                value: '${overview.uncoveredShifts}',
+                accentColor: overview.uncoveredShifts > 0 ? context.semantic.warning : context.semantic.info,
+                onTap: () => _openShortages(context, bloc: bloc, dateKey: dateKey, overview: overview),
               ),
             ],
           ),
-        const AppSectionHeader(title: 'Phân công giáo viên theo lớp'),
-        if (items.isEmpty)
-          const AppEmptyState(icon: Icons.school_outlined, title: 'Chưa có lớp học đang hoạt động')
-        else
-          for (final cls in items) ...[
-            _ClassroomStaffingCard(
-              item: cls,
-              onAssignHomeroom: () => _openHomeroom(context, bloc, cls),
-              onAssignStaff: () => _openClassroomStaff(context, bloc, cls),
-            ),
-            const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: 'Thiếu nhân sự',
+                  icon: Icons.warning_amber_rounded,
+                  variant: overview.missingTeacherTotal > 0 || overview.uncoveredShifts > 0
+                      ? AppButtonVariant.primary
+                      : AppButtonVariant.outlined,
+                  onPressed: () => _openShortages(context, bloc: bloc, dateKey: dateKey, overview: overview),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: AppButton(
+                  label: 'Lịch 7 ngày',
+                  icon: Icons.calendar_month_rounded,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: () => showHrTimetableSheet(context, initialDate: state.date),
+                ),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: AppSpacing.sm),
+        AppSearchBar(
+          controller: _searchCtrl,
+          hint: 'Tìm lớp học, giáo viên hoặc ca trực hỗ trợ...',
+          onChanged: (v) => setState(() => _query = v),
+        ),
+        if (hasQuery && classrooms.isEmpty && duties.isEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          AppFilterEmptyState(
+            title: 'Không tìm thấy lớp học hoặc nhân sự phù hợp',
+            message: 'Thử nhập tên lớp, giáo viên khác hoặc xóa từ khóa tìm kiếm.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: _clearSearch,
+          ),
+        ] else ...[
+          const AppSectionHeader(title: 'Phân công giáo viên theo lớp'),
+          if (classrooms.isEmpty)
+            const AppEmptyState(icon: Icons.school_outlined, title: 'Chưa có lớp học đang hoạt động')
+          else
+            for (final cls in classrooms) ...[
+              HrClassroomStaffingCard(
+                item: cls,
+                onAssignHomeroom: () => _openHomeroom(context, bloc, cls),
+                onAssignStaff: () => _openClassroomStaff(context, bloc, cls),
+                onTapStaff: (ref) => _openEmployeeProfile(context, employeeId: ref.employeeId, fallbackName: ref.name),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+          if (duties.isNotEmpty) ...[
+            AppSectionHeader(title: 'Ca trực hỗ trợ hôm nay (${duties.length})', topPadding: AppSpacing.md),
+            for (final duty in duties) ...[
+              HrSupportDutyCard(
+                duty: duty,
+                onTap: () => _openEmployeeProfile(
+                  context,
+                  employeeId: duty.employeeId,
+                  fallbackName: duty.employeeName,
+                  fallbackRole: duty.role,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
           ],
+        ],
       ],
     );
   }
 
+  static int _compareClassrooms(ClassroomStaffingItem a, ClassroomStaffingItem b) {
+    final shortageCmp = (b.hasShortage ? 1 : 0).compareTo(a.hasShortage ? 1 : 0);
+    if (shortageCmp != 0) return shortageCmp;
+    final missingCmp = b.missingTeachers.compareTo(a.missingTeachers);
+    if (missingCmp != 0) return missingCmp;
+    return a.name.compareTo(b.name);
+  }
+
+  static bool _matchesClassroom(ClassroomStaffingItem cls, String q) {
+    return cls.name.toLowerCase().contains(q) ||
+        cls.assigned.any((t) => t.name.toLowerCase().contains(q)) ||
+        cls.replacements.any((t) => t.name.toLowerCase().contains(q));
+  }
+
+  static bool _matchesDuty(StaffShiftItem duty, String q) {
+    return duty.name.toLowerCase().contains(q) ||
+        duty.employeeName.toLowerCase().contains(q) ||
+        HrHierarchyGuard.roleLabel(duty.role).toLowerCase().contains(q) ||
+        (duty.replacementName?.toLowerCase().contains(q) ?? false);
+  }
+
+  void _openShortages(
+    BuildContext context, {
+    required HrStaffingBloc bloc,
+    required String dateKey,
+    required StaffingOverview overview,
+  }) {
+    showHrShortageSheet(
+      context,
+      dateKey: dateKey,
+      overview: overview,
+      employees: widget.state.activeEmployees,
+      onCreateReplacement: (draft) => bloc.add(
+        HrReplacementCreated(
+          date: dateKey,
+          kind: draft.kind,
+          absentEmployeeId: draft.absentEmployeeId,
+          replacementEmployeeId: draft.replacementEmployeeId,
+          classroomId: draft.classroomId,
+          shiftId: draft.shiftId,
+          note: draft.note,
+        ),
+      ),
+    );
+  }
+
+  void _openEmployeeProfile(
+    BuildContext context, {
+    required String employeeId,
+    required String fallbackName,
+    String fallbackRole = 'teacher',
+  }) {
+    final matched = widget.state.activeEmployees.where((e) => e.id == employeeId).firstOrNull;
+    final emp =
+        matched ??
+        HrEmployee(
+          id: employeeId,
+          employeeCode: '',
+          fullName: fallbackName,
+          position: fallbackRole,
+          payrollRole: fallbackRole,
+          status: 'active',
+        );
+    final ov = widget.state.overview;
+    showHrEmployeeProfileSheet(
+      context,
+      employee: emp,
+      classrooms: ov?.classrooms ?? const [],
+      shifts: ov?.duties.isNotEmpty == true ? ov!.duties : (ov?.shifts ?? const []),
+    );
+  }
+
   Future<void> _openHomeroom(BuildContext context, HrStaffingBloc bloc, ClassroomStaffingItem cls) async {
-    final result = await showHrAssignHomeroomSheet(context, classroom: cls, candidates: state.teacherCandidates);
+    final result = await showHrAssignHomeroomSheet(context, classroom: cls, candidates: widget.state.teacherCandidates);
     if (result != null && context.mounted) {
       bloc.add(HrHomeroomAssigned(classroomId: cls.id, teacherId: result.teacherId));
     }
   }
 
   Future<void> _openClassroomStaff(BuildContext context, HrStaffingBloc bloc, ClassroomStaffingItem cls) async {
-    final result = await showHrAssignClassroomStaffSheet(context, classroom: cls, candidates: state.teacherCandidates);
+    final result = await showHrAssignClassroomStaffSheet(
+      context,
+      classroom: cls,
+      candidates: widget.state.teacherCandidates,
+    );
     if (result != null && context.mounted) {
       bloc.add(
         HrClassroomStaffAssigned(
@@ -86,68 +259,5 @@ class HrClassroomStaffingTab extends StatelessWidget {
         ),
       );
     }
-  }
-}
-
-class _ClassroomStaffingCard extends StatelessWidget {
-  const _ClassroomStaffingCard({required this.item, required this.onAssignHomeroom, required this.onAssignStaff});
-
-  final ClassroomStaffingItem item;
-  final VoidCallback onAssignHomeroom;
-  final VoidCallback onAssignStaff;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final (quotaLabel, quotaTone) = switch (item.quotaStatus) {
-      'shortage' => ('Thiếu ${item.missingTeachers} GV', StatusTone.danger),
-      'off' => ('Ngày nghỉ lớp', StatusTone.neutral),
-      'surplus' => ('Dư định biên', StatusTone.info),
-      _ => ('Đủ định biên', StatusTone.success),
-    };
-    final assignedNames = item.assigned.map((t) => t.absent ? '${t.name} (vắng)' : t.name).join(', ');
-    final replNames = item.replacements.map((t) => t.name).join(', ');
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppCardHeader(
-            title: Text(
-              '${item.name} (${item.schoolYear})',
-              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            subtitle: Text(
-              'Hiện diện ${item.presentTeachers}/${item.requiredTeachers} GV',
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            trailing: AppStatusChip(label: quotaLabel, tone: quotaTone, dense: true),
-          ),
-          HrInfoLine(
-            icon: Icons.person_outline,
-            label: 'GV phân công',
-            value: assignedNames.isEmpty ? 'Chưa phân công' : assignedNames,
-          ),
-          if (replNames.isNotEmpty) HrInfoLine(icon: Icons.swap_horiz_rounded, label: 'GV dạy thay', value: replNames),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xxs,
-            children: [
-              OutlinedButton.icon(
-                onPressed: onAssignHomeroom,
-                icon: const Icon(Icons.star_outline_rounded, size: 16),
-                label: const Text('Gán GV chủ nhiệm'),
-              ),
-              OutlinedButton.icon(
-                onPressed: onAssignStaff,
-                icon: const Icon(Icons.group_add_outlined, size: 16),
-                label: const Text('Phân công GV lớp'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
   }
 }

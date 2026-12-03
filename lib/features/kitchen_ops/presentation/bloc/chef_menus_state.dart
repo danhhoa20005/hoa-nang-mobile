@@ -7,6 +7,8 @@ class ChefMenusState extends Equatable {
     this.selectedClassroomId,
     this.menus = const [],
     this.dietaryAlerts,
+    this.failedAllergyClassroomIds = const [],
+    this.failedAllergyClassroomNames = const [],
     this.dishes = const [],
     this.dishSearch = '',
     this.dishCategory,
@@ -24,6 +26,8 @@ class ChefMenusState extends Equatable {
   final String? selectedClassroomId;
   final List<KitchenWeeklyMenu> menus;
   final ClassroomAllergySummary? dietaryAlerts;
+  final List<String> failedAllergyClassroomIds;
+  final List<String> failedAllergyClassroomNames;
   final List<KitchenDish> dishes;
   final String dishSearch;
   final String? dishCategory;
@@ -34,6 +38,8 @@ class ChefMenusState extends Equatable {
   final Failure? submitFailure;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
+
+  bool get allergyLoadFailed => failedAllergyClassroomIds.isNotEmpty;
 
   KitchenClassroomSummary? get selectedClassroom {
     for (final c in classrooms) {
@@ -49,6 +55,8 @@ class ChefMenusState extends Equatable {
     List<KitchenWeeklyMenu>? menus,
     ClassroomAllergySummary? dietaryAlerts,
     bool clearDietaryAlerts = false,
+    List<String>? failedAllergyClassroomIds,
+    List<String>? failedAllergyClassroomNames,
     List<KitchenDish>? dishes,
     String? dishSearch,
     String? dishCategory,
@@ -69,6 +77,8 @@ class ChefMenusState extends Equatable {
     selectedClassroomId: selectedClassroomId ?? this.selectedClassroomId,
     menus: menus ?? this.menus,
     dietaryAlerts: clearDietaryAlerts ? null : (dietaryAlerts ?? this.dietaryAlerts),
+    failedAllergyClassroomIds: failedAllergyClassroomIds ?? this.failedAllergyClassroomIds,
+    failedAllergyClassroomNames: failedAllergyClassroomNames ?? this.failedAllergyClassroomNames,
     dishes: dishes ?? this.dishes,
     dishSearch: dishSearch ?? this.dishSearch,
     dishCategory: clearDishCategory ? null : (dishCategory ?? this.dishCategory),
@@ -88,6 +98,8 @@ class ChefMenusState extends Equatable {
     selectedClassroomId,
     menus,
     dietaryAlerts,
+    failedAllergyClassroomIds,
+    failedAllergyClassroomNames,
     dishes,
     dishSearch,
     dishCategory,

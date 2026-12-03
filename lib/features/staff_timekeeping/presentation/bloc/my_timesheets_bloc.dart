@@ -135,11 +135,15 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
       version: event.version,
     );
 
-    result.fold(
-      (failure) {
+    await result.fold(
+      (failure) async {
+        if (failure is ConflictFailure) {
+          await _reloadAfterConflict(failure, emit);
+          return;
+        }
         emit(state.copyWith(respondStatus: SubmitStatus.failure, clearRespondingId: true, respondFailure: failure));
       },
-      (updated) {
+      (updated) async {
         final nextItems = state.items.map((item) => item.id == updated.id ? updated : item).toList(growable: false);
         emit(
           state.copyWith(
@@ -151,6 +155,41 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
           ),
         );
       },
+    );
+  }
+
+  /// Khi phản hồi bảng công gặp HTTP 409 (phiên bản `__v` cũ), tự động tải lại danh sách
+  /// để đồng bộ revision mới nhất từ server trước khi cho phép người dùng thao tác lại (S03).
+  Future<void> _reloadAfterConflict(ConflictFailure failure, Emitter<MyTimesheetsState> emit) async {
+    _activeCancellation?.cancel();
+    _loadMoreCancellation?.cancel();
+    final cancellation = _activeCancellation = Cancellation();
+    final generation = ++_generation;
+    const conflictPrompt =
+        'Bảng công vừa được cập nhật phiên bản mới. Dữ liệu đã được tải lại — vui lòng kiểm tra lại trước khi phản hồi.';
+    final conflictError = ConflictFailure(code: failure.code ?? 'TIMESHEET_CONFLICT', message: conflictPrompt);
+
+    final reloaded = await _getMyTimesheets(page: 1, cancellation: cancellation);
+    if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
+
+    reloaded.fold(
+      (_) => emit(
+        state.copyWith(respondStatus: SubmitStatus.failure, clearRespondingId: true, respondFailure: conflictError),
+      ),
+      (pageData) => emit(
+        state.copyWith(
+          status: pageData.items.isEmpty ? LoadStatus.empty : LoadStatus.success,
+          items: pageData.items,
+          page: pageData.page,
+          hasMore: pageData.hasMore,
+          loadingMore: false,
+          clearFailure: true,
+          respondStatus: SubmitStatus.failure,
+          clearRespondingId: true,
+          respondFailure: conflictError,
+          lastUpdated: _clock(),
+        ),
+      ),
     );
   }
 

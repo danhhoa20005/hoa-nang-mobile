@@ -81,12 +81,17 @@ abstract final class StaffTimekeepingMapper {
   }
 
   static InternalNotice notice(JsonMap json) {
+    final rawRoles = json['targetRoles'];
+    final targetRoles = rawRoles is List<Object?>
+        ? rawRoles.whereType<String>().map((e) => e.trim()).where((e) => e.isNotEmpty).toList(growable: false)
+        : const <String>[];
     return InternalNotice(
       id: json.id('_id') ?? '',
       title: json.strOr('title'),
       message: json.strOr('message'),
       category: json.strOr('category', 'general'),
       priority: json.strOr('priority', 'normal'),
+      targetRoles: targetRoles,
       eventAt: json.dateTime('eventAt'),
       location: json.strOr('location'),
       createdAt: json.dateTime('createdAt'),

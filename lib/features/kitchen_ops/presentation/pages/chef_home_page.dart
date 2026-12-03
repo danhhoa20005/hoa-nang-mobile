@@ -13,6 +13,8 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
@@ -20,11 +22,15 @@ import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../bloc/chef_daily_bloc.dart';
+import '../widgets/chef_allergy_directory_sheet.dart';
 import '../widgets/chef_classroom_serving_card.dart';
 import '../widgets/chef_daily_kpi_banner.dart';
 import '../widgets/chef_home_sections.dart';
 import '../widgets/chef_serving_action_sheets.dart';
+import '../widgets/chef_servings_breakdown_sheet.dart';
 import '../widgets/chef_today_menu_card.dart';
+
+enum _ChefServingFilter { all, missingAttendance, hasAllergy, notCooked, notDelivered }
 
 /// Tab 1 (`/chef/home`) — **Bếp hôm nay**: kế hoạch suất ăn, khay dị ứng, nấu/giao lớp & chốt đối soát.
 class ChefHomePage extends StatelessWidget {
@@ -123,7 +129,7 @@ class ChefHomeView extends StatelessWidget {
   }
 }
 
-class _DailyBody extends StatelessWidget {
+class _DailyBody extends StatefulWidget {
   const _DailyBody({
     required this.state,
     required this.selectedDate,
@@ -139,12 +145,41 @@ class _DailyBody extends StatelessWidget {
   final bool canOperateToday;
 
   @override
+  State<_DailyBody> createState() => _DailyBodyState();
+}
+
+class _DailyBodyState extends State<_DailyBody> {
+  _ChefServingFilter _filter = _ChefServingFilter.all;
+
+  List<ClassroomServingPlan> _filteredClasses(List<ClassroomServingPlan> classes) {
+    final state = widget.state;
+    return classes
+        .where((cls) {
+          final op = state.operationsByClass[cls.classroomId];
+          final allergyCount = state.allergyByClass[cls.classroomId]?.count ?? 0;
+          return switch (_filter) {
+            _ChefServingFilter.all => true,
+            _ChefServingFilter.missingAttendance => !cls.attendanceComplete || cls.unmarkedCount > 0,
+            _ChefServingFilter.hasAllergy => allergyCount > 0 || state.isAllergyLoadFailedFor(cls.classroomId),
+            _ChefServingFilter.notCooked => op == null,
+            _ChefServingFilter.notDelivered => op == null || !op.isDelivered,
+          };
+        })
+        .toList(growable: false);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
     final bloc = context.read<ChefDailyBloc>();
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final classes = state.servingPlan?.classBreakdown ?? const <ClassroomServingPlan>[];
+    final filtered = _filteredClasses(classes);
     final rec = state.reconciliation;
     final busy = state.submitStatus == SubmitStatus.submitting;
+    void retryAllergies() => bloc.add(const ChefDailyAllergiesRetried());
+    void openAllergySheet() => showChefAllergyDirectorySheet(context, state: state, onRetryAllergies: retryAllergies);
+    void openBreakdownSheet() => showChefServingsBreakdownSheet(context, state: state);
 
     return Center(
       child: ConstrainedBox(
@@ -157,17 +192,22 @@ class _DailyBody extends StatelessWidget {
             children: [
               HnPageHeading(
                 eyebrow: 'BẾP & DINH DƯỠNG',
-                title: isKitchenHelper ? 'Ca phụ bếp hôm nay' : 'Điều phối nhà bếp hôm nay',
-                subtitle: isKitchenHelper
+                title: widget.isKitchenHelper ? 'Ca phụ bếp hôm nay' : 'Điều phối nhà bếp hôm nay',
+                subtitle: widget.isKitchenHelper
                     ? 'Tập trung số suất theo lớp, khay dị ứng và xác nhận nấu/giao lớp.'
                     : 'Theo dõi điểm danh, nấu & giao suất từng lớp và chốt đối soát cuối ngày.',
               ),
               AppDateSelector(
-                date: selectedDate,
+                date: widget.selectedDate,
                 onChanged: (d) => bloc.add(ChefDailyLoaded(dateKey: SchoolTime.dateKey(d))),
               ),
               const SizedBox(height: AppSpacing.sm),
-              ChefDailyKpiBanner(state: state),
+              ChefDailyKpiBanner(
+                state: state,
+                onRetryAllergies: retryAllergies,
+                onOpenAllergyDirectory: openAllergySheet,
+                onOpenServingsBreakdown: openBreakdownSheet,
+              ),
               if (state.todayMenuDay != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 ChefTodayMenuCard(
@@ -177,45 +217,68 @@ class _DailyBody extends StatelessWidget {
                 ),
               ],
               const AppSectionHeader(title: 'Tác vụ nhà bếp nhanh', topPadding: AppSpacing.md),
-              const ChefQuickActionsGrid(),
+              ChefQuickActionsGrid(onOpenAllergyDirectory: openAllergySheet),
               const SizedBox(height: AppSpacing.sm),
-              ChefHomeChecklistSection(state: state),
-              const AppSectionHeader(title: 'Suất ăn theo lớp'),
-              for (final cls in classes) ...[
-                ChefClassroomServingCard(
-                  plan: cls,
-                  operation: state.operationsByClass[cls.classroomId],
-                  allergySummary: state.allergyByClass[cls.classroomId],
-                  canOperateToday: canOperateToday,
-                  busy: busy,
-                  onRecordCooked: () => showChefServingCountSheet(
-                    context,
-                    bloc: bloc,
+              ChefHomeChecklistSection(state: state, onOpenServingsBreakdown: openBreakdownSheet),
+              AppSectionHeader(title: 'Suất ăn theo lớp', actionLabel: 'Bảng chi tiết', onAction: openBreakdownSheet),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final entry in _filterChips)
+                    AppFilterChip(
+                      label: entry.$2,
+                      selected: _filter == entry.$1,
+                      onSelected: (_) => setState(() => _filter = entry.$1),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (filtered.isEmpty && classes.isNotEmpty)
+                AppFilterEmptyState(
+                  title: 'Không có lớp phù hợp bộ lọc',
+                  message: 'Thử chọn lại toàn bộ lớp để xem đủ danh sách suất ăn.',
+                  clearLabel: 'Xóa bộ lọc',
+                  onClearFilter: () => setState(() => _filter = _ChefServingFilter.all),
+                )
+              else
+                for (final cls in filtered) ...[
+                  ChefClassroomServingCard(
                     plan: cls,
-                    isDelivery: false,
-                    expectedCount: cls.recommendedServings,
-                    initialCount: state.operationsByClass[cls.classroomId]?.cookedCount ?? cls.recommendedServings,
-                  ),
-                  onRecordDelivered: () {
-                    final op = state.operationsByClass[cls.classroomId];
-                    if (op == null) return;
-                    showChefServingCountSheet(
+                    operation: state.operationsByClass[cls.classroomId],
+                    allergySummary: state.allergyByClass[cls.classroomId],
+                    allergyLoadFailed: state.isAllergyLoadFailedFor(cls.classroomId),
+                    canOperateToday: widget.canOperateToday,
+                    busy: busy,
+                    onRetryAllergies: retryAllergies,
+                    onRecordCooked: () => showChefServingCountSheet(
                       context,
                       bloc: bloc,
                       plan: cls,
-                      isDelivery: true,
-                      expectedCount: op.cookedCount,
-                      initialCount: op.deliveredCount ?? op.cookedCount,
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
+                      isDelivery: false,
+                      expectedCount: cls.recommendedServings,
+                      initialCount: state.operationsByClass[cls.classroomId]?.cookedCount ?? cls.recommendedServings,
+                    ),
+                    onRecordDelivered: () {
+                      final op = state.operationsByClass[cls.classroomId];
+                      if (op == null) return;
+                      showChefServingCountSheet(
+                        context,
+                        bloc: bloc,
+                        plan: cls,
+                        isDelivery: true,
+                        expectedCount: op.cookedCount,
+                        initialCount: op.deliveredCount ?? op.cookedCount,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
               if (rec != null)
                 ChefReconciliationFooterCard(
                   report: rec,
-                  isKitchenHelper: isKitchenHelper,
-                  isToday: isToday,
+                  isKitchenHelper: widget.isKitchenHelper,
+                  isToday: widget.isToday,
                   busy: busy,
                 ),
               const AppSectionHeader(title: 'Lối tắt nhanh'),
@@ -226,4 +289,12 @@ class _DailyBody extends StatelessWidget {
       ),
     );
   }
+
+  static const _filterChips = [
+    (_ChefServingFilter.all, 'Tất cả'),
+    (_ChefServingFilter.missingAttendance, 'Chưa đủ ĐD'),
+    (_ChefServingFilter.hasAllergy, 'Có dị ứng'),
+    (_ChefServingFilter.notCooked, 'Chưa nấu'),
+    (_ChefServingFilter.notDelivered, 'Chưa giao'),
+  ];
 }

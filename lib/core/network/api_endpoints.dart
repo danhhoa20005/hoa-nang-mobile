@@ -79,6 +79,7 @@ abstract final class ApiEndpoints {
   static const nutritionStaff = '/nutrition/staff';
   static const nutritionFoodSamples = '/nutrition/food-samples';
   static String nutritionFoodSampleDispose(String id) => '/nutrition/food-samples/$id/dispose';
+  static const nutritionFoodInspections = '/nutrition/food-inspections';
   static const nutritionSafetyDay = '/nutrition/safety/day';
   static String nutritionSafetyStep(String mealType, int step) => '/nutrition/safety/$mealType/steps/$step';
   static const mealServingsDaily = '/nutrition/servings/daily';
@@ -162,6 +163,7 @@ abstract final class ApiEndpoints {
   static const accountingSummary = '/reports/accounting-summary';
   static const financeReport = '/reports/finance';
   static const reports = '/reports';
+  static String report(String id) => '/reports/$id';
   static String reportPublish(String id) => '/reports/publish/$id';
   static String classReport(String classroomId) => '/reports/class/$classroomId';
 
@@ -213,12 +215,14 @@ abstract final class ApiEndpoints {
   static const myStaffLeaveRequests = '/hr/my-leave-requests';
   static const hrInternal = '/hr/internal';
   static const hrInternalAnnouncements = '/hr/internal/announcements';
+  static String hrInternalAnnouncementReceipts(String id) => '/hr/internal/announcements/$id/receipts';
   static const hrInternalTimesheets = '/hr/internal/timesheets';
   static const myInternalAnnouncements = '/hr/internal/my-announcements';
   static const myTimesheets = '/hr/internal/my-timesheets';
   static String timesheetRespond(String id) => '/hr/internal/timesheets/$id/respond';
   static const hrAudit = '/hr/audit';
   static const hrAuditOptions = '/hr/audit/options';
+  static String hrAuditDetail(String source, String id) => '/hr/audit/$source/$id';
 
   // ── Guard & Gate Operations ─────────────────────────────────────────────────
   static const guardDashboard = '/guard/dashboard';
@@ -230,6 +234,7 @@ abstract final class ApiEndpoints {
   static const guardIncidents = '/guard/incidents';
   static String guardIncident(String id) => '/guard/incidents/$id';
   static String guardIncidentAcknowledge(String id) => '/guard/incidents/$id/acknowledge';
+  static String guardIncidentInstruction(String id) => '/guard/incidents/$id/management-instruction';
   static const guardHandovers = '/guard/handovers';
   static const guardReceivers = '/guard/receivers';
   static String guardHandoverAccept(String id) => '/guard/handovers/$id/accept';

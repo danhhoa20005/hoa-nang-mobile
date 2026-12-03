@@ -222,8 +222,21 @@ class _NotificationsList extends StatelessWidget {
     _ => Icons.notifications_none_rounded,
   };
 
+  static String _dateGroupLabel(DateTime? createdAt, {required String todayKey, required String yesterdayKey}) {
+    if (createdAt == null) return 'Khác';
+    final key = SchoolTime.dateKey(createdAt);
+    if (key == todayKey) return 'Hôm nay';
+    if (key == yesterdayKey) return 'Hôm qua';
+    return Formatters.date(createdAt);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final now = SchoolTime.now();
+    final todayKey = SchoolTime.dateKey(now);
+    final yesterdayKey = SchoolTime.dateKey(now.subtract(const Duration(days: 1)));
+
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
         if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 &&
@@ -254,8 +267,13 @@ class _NotificationsList extends StatelessWidget {
             );
           }
           final item = state.items[itemIndex];
+          final currKey = item.createdAt == null ? '' : SchoolTime.dateKey(item.createdAt!);
+          final prevKey = itemIndex > 0 && state.items[itemIndex - 1].createdAt != null
+              ? SchoolTime.dateKey(state.items[itemIndex - 1].createdAt!)
+              : null;
+          final showDateHeader = itemIndex == 0 || currKey != prevKey;
           final marking = state.markingIds.contains(item.id);
-          return HnStaggerReveal(
+          final tile = HnStaggerReveal(
             index: itemIndex.clamp(0, 6),
             child: Opacity(
               opacity: marking ? 0.65 : 1,
@@ -268,6 +286,26 @@ class _NotificationsList extends StatelessWidget {
                 onTap: marking ? null : () => onTapItem(item),
               ),
             ),
+          );
+          if (!showDateHeader) return tile;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(top: itemIndex == 0 ? AppSpacing.xxs : AppSpacing.sm, bottom: AppSpacing.xs),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    _dateGroupLabel(item.createdAt, todayKey: todayKey, yesterdayKey: yesterdayKey),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+              tile,
+            ],
           );
         },
       ),

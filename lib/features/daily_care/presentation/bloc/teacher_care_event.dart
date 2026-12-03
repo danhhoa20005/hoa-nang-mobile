@@ -9,12 +9,13 @@ sealed class TeacherCareEvent extends Equatable {
 
 /// Mở trang hoặc giáo viên đổi lớp (ClassSelectorBloc).
 final class TeacherCareClassChanged extends TeacherCareEvent {
-  const TeacherCareClassChanged(this.classroomId);
+  const TeacherCareClassChanged(this.classroomId, {this.loadDietaryAlerts = true});
 
   final String classroomId;
+  final bool loadDietaryAlerts;
 
   @override
-  List<Object?> get props => [classroomId];
+  List<Object?> get props => [classroomId, loadDietaryAlerts];
 }
 
 final class TeacherCareRefreshed extends TeacherCareEvent {

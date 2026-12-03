@@ -50,6 +50,10 @@ class NutritionMenuContent extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: LastUpdatedLabel(time: state.lastUpdated),
           ),
+        if (isTeacher && (state.dietaryAlerts != null || state.dietaryAlertsFailure != null)) ...[
+          DietaryAlertsCard(alerts: state.dietaryAlerts, failure: state.dietaryAlertsFailure, onRetry: onRetryAlerts),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (showServing) ...[
           MealServingCard(
             servingStatus: state.servingStatus,
@@ -58,10 +62,6 @@ class NutritionMenuContent extends StatelessWidget {
             todayKey: state.servingDateKey ?? todayKey,
             onRetry: onRetryServing,
           ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        if (isTeacher && (state.dietaryAlerts != null || state.dietaryAlertsFailure != null)) ...[
-          DietaryAlertsCard(alerts: state.dietaryAlerts, failure: state.dietaryAlertsFailure, onRetry: onRetryAlerts),
           const SizedBox(height: AppSpacing.sm),
         ],
         if (state.menus.length > 1) ...[

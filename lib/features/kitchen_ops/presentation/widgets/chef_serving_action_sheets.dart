@@ -8,6 +8,7 @@ import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../../../core/widgets/lucian_slide_confirm.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../bloc/chef_daily_bloc.dart';
+import 'chef_reconciliation_review_section.dart';
 
 /// Mở bottom sheet ghi nhận số suất đã nấu hoặc đã giao cho một lớp.
 Future<void> showChefServingCountSheet(
@@ -241,6 +242,12 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
             message:
                 'Sau khi chốt sổ ngày ${widget.report.dateKey}, bếp sẽ không thể chỉnh sửa số suất nấu/giao của ngày này.',
           ),
+          if (widget.report.rows.isNotEmpty ||
+              widget.report.safety.isNotEmpty ||
+              widget.report.stockMovements.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.md),
+            ChefReconciliationReviewSection(report: widget.report),
+          ],
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [

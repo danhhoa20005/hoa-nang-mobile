@@ -90,12 +90,12 @@ class AccountingCashbookDatasource {
   }
 
   /// SECURITY: Kế toán CHỈ được gọi `GET /hr/audit` với `category: 'payroll'` (nhóm khác trả 403).
-  Future<List<PayrollAuditLogEntry>> getPayrollAuditLogs({int page = 1, Cancellation? cancellation}) async {
+  Future<PayrollAuditPageData> getPayrollAuditLogs({int page = 1, Cancellation? cancellation}) async {
     final body = await _client.get(
       ApiEndpoints.hrAudit,
       query: {'category': 'payroll', 'page': page},
       cancellation: cancellation,
     );
-    return CashbookAuditMapper.auditListFromJson(requireDataMap(body));
+    return CashbookAuditMapper.auditPageFromJson(requireDataMap(body));
   }
 }

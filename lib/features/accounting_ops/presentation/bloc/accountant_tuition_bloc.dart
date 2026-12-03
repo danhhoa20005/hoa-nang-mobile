@@ -77,6 +77,12 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   }
 
   Future<void> _onRefreshed(AccountantTuitionRefreshed event, Emitter<AccountantTuitionState> emit) async {
+    if (event.loadMoreInvoices) {
+      if (state.loadingMoreInvoices || !state.hasMoreInvoices) return;
+      emit(state.copyWith(loadingMoreInvoices: true, clearSubmitFailure: true));
+      await _loadInvoicesOnly(emit, page: state.invoicePage + 1, append: true);
+      return;
+    }
     emit(
       state.copyWith(
         status: state.status.hasContent ? LoadStatus.refreshing : state.status,
@@ -156,7 +162,8 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       return;
     }
 
-    final rawInvoices = invRes.valueOrNull ?? state.invoices;
+    final pageData = invRes.valueOrNull;
+    final rawInvoices = pageData?.items ?? state.invoices;
     final filtered = state.statusFilter == 'overdue'
         ? rawInvoices.where((inv) => inv.isOverdue()).toList(growable: false)
         : rawInvoices;
@@ -167,6 +174,10 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         periodInfo: periodRes.valueOrNull ?? state.periodInfo,
         classrooms: classRes.valueOrNull ?? state.classrooms,
         invoices: filtered,
+        invoicePage: pageData?.page ?? 1,
+        invoiceTotalPages: pageData?.totalPages ?? 1,
+        invoiceTotal: pageData?.total ?? filtered.length,
+        loadingMoreInvoices: false,
         debtReport: debtRes.valueOrNull ?? state.debtReport,
         feeSchedules: schedRes.valueOrNull ?? state.feeSchedules,
         refundRequests: refundRes.valueOrNull ?? state.refundRequests,
@@ -176,7 +187,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     );
   }
 
-  Future<void> _loadInvoicesOnly(Emitter<AccountantTuitionState> emit) async {
+  Future<void> _loadInvoicesOnly(Emitter<AccountantTuitionState> emit, {int page = 1, bool append = false}) async {
     final c = Cancellation();
     final apiStatus = state.statusFilter == 'overdue' ? null : state.statusFilter;
     final res = await _repo.getInvoices(
@@ -184,18 +195,42 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       classroomId: state.classroomFilter,
       status: apiStatus,
       search: state.searchQuery,
+      page: page,
       cancellation: c,
     );
     res.fold(
       (f) {
         if (f is CancelledFailure) return;
-        emit(state.copyWith(status: LoadStatus.success, submitStatus: SubmitStatus.failure, submitFailure: f));
+        emit(
+          state.copyWith(
+            status: LoadStatus.success,
+            loadingMoreInvoices: false,
+            submitStatus: SubmitStatus.failure,
+            submitFailure: f,
+          ),
+        );
       },
-      (items) {
-        final filtered = state.statusFilter == 'overdue'
-            ? items.where((inv) => inv.isOverdue()).toList(growable: false)
-            : items;
-        emit(state.copyWith(status: LoadStatus.success, invoices: filtered, lastUpdated: DateTime.now()));
+      (pageData) {
+        final incoming = state.statusFilter == 'overdue'
+            ? pageData.items.where((inv) => inv.isOverdue()).toList(growable: false)
+            : pageData.items;
+        final merged = append
+            ? <AccountantInvoice>[
+                ...state.invoices,
+                ...incoming.where((inv) => !state.invoices.any((old) => old.id == inv.id)),
+              ]
+            : incoming;
+        emit(
+          state.copyWith(
+            status: LoadStatus.success,
+            invoices: List.unmodifiable(merged),
+            invoicePage: pageData.page,
+            invoiceTotalPages: pageData.totalPages,
+            invoiceTotal: pageData.total,
+            loadingMoreInvoices: false,
+            lastUpdated: DateTime.now(),
+          ),
+        );
       },
     );
   }

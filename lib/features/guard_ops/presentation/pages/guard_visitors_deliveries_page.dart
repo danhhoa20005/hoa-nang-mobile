@@ -13,6 +13,7 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../bloc/guard_logs_bloc.dart';
 import '../widgets/guard_deliveries_tab.dart';
+import '../widgets/guard_gate_log_sheet.dart';
 import '../widgets/guard_security_access_gate.dart';
 import '../widgets/guard_visitors_tab.dart';
 
@@ -73,7 +74,18 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
 
             return Column(
               children: [
-                const HnManagementTopBar(title: 'Khách & Giao nhận hàng', showBrandLogo: false),
+                HnManagementTopBar(
+                  title: 'Khách & Giao nhận hàng',
+                  showBrandLogo: false,
+                  actions: [
+                    HnTopBarIconButton(
+                      icon: Icons.history_rounded,
+                      tooltip: 'Nhật ký cổng',
+                      semanticLabel: 'Nhật ký cổng',
+                      onTap: () => showGuardGateLogSheet(context, initialDateKey: state.dateKey),
+                    ),
+                  ],
+                ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
                   child: Column(

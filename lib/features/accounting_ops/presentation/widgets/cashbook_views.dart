@@ -15,13 +15,24 @@ import '../../domain/entities/cashbook_audit_entities.dart';
 import '../bloc/accountant_cashbook_bloc.dart';
 import 'accounting_shared_widgets.dart';
 import 'accounting_status_helpers.dart';
+import 'reconciliation_history_sheet.dart';
 
-/// Giao diện Sổ quỹ & Đối soát quỹ cuối ngày cho Tab 4 kết hợp **Lucian #072, #472, #044**.
+export 'cashbook_audit_view.dart';
+
+/// Giao diện Sổ quỹ & Đối soát quỹ cuối ngày cho Tab 4 (`AC09`) kết hợp **Lucian #072, #472, #044**.
 class CashbookLedgerView extends StatelessWidget {
-  const CashbookLedgerView({super.key, required this.state, required this.onReconcileDay});
+  const CashbookLedgerView({
+    super.key,
+    required this.state,
+    required this.onReconcileDay,
+    this.onTapEntry,
+    this.onLoadMoreEntries,
+  });
 
   final AccountantCashbookState state;
   final ValueChanged<CashbookDaySummary> onReconcileDay;
+  final ValueChanged<CashbookLedgerEntry>? onTapEntry;
+  final VoidCallback? onLoadMoreEntries;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +46,7 @@ class CashbookLedgerView extends StatelessWidget {
     final todayKey = SchoolTime.todayKey();
     final activeDays = daily
         .where((d) => d.totals.count > 0 || d.reconciliation != null || d.workDate == todayKey)
-        .take(10)
-        .toList();
+        .toList(growable: false);
     final issueCount = entries.where((e) => e.issue.isNotEmpty).length;
     final unreconciledCount = activeDays.where((d) => d.reconciliation == null).length;
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
@@ -151,7 +161,7 @@ class CashbookLedgerView extends StatelessWidget {
             message: 'Các khoản thu học phí, hoàn tiền, chi mua sắm, chi vận hành và chi lương sẽ tự động lên sổ.',
             icon: Icons.account_balance_wallet_outlined,
           )
-        else
+        else ...[
           HnGroupedCard(
             children: [
               for (final entry in entries)
@@ -166,6 +176,8 @@ class CashbookLedgerView extends StatelessWidget {
                       icon: entry.isInflow ? Icons.south_west_rounded : Icons.north_east_rounded,
                       tintContainer: entry.isInflow ? sBg : dBg,
                       tintForeground: entry.isInflow ? sFg : dFg,
+                      showChevron: onTapEntry != null,
+                      onTap: onTapEntry == null ? null : () => onTapEntry!(entry),
                       trailing: Text(
                         '${entry.isInflow ? '+' : '-'}${Formatters.money(entry.amount)}',
                         style: theme.textTheme.titleSmall?.copyWith(
@@ -184,6 +196,33 @@ class CashbookLedgerView extends StatelessWidget {
                 ),
             ],
           ),
+          if (state.hasMoreEntries || state.loadingMoreEntries) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppCard(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Đang hiển thị ${entries.length}/${state.cashbook?.totalEntries ?? entries.length} bút toán '
+                      '(Trang ${state.cashbookPage}/${state.cashbookTotalPages})',
+                      style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  AppButton(
+                    label: 'Tải thêm',
+                    icon: Icons.expand_more_rounded,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    loading: state.loadingMoreEntries,
+                    onPressed: state.loadingMoreEntries ? null : onLoadMoreEntries,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
       ],
     );
   }
@@ -202,6 +241,7 @@ class _DailyReconciliationRow extends StatelessWidget {
     final semantic = context.semantic;
     final (label, tone, icon) = AccountingStatusHelpers.reconciliationStatus(day.reconciliationStatus);
     final canEdit = !isPeriodClosed && day.workDate.compareTo(SchoolTime.todayKey()) <= 0;
+    final recon = day.reconciliation;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,83 +254,35 @@ class _DailyReconciliationRow extends StatelessWidget {
           ),
           trailing: AppStatusChip(dense: true, label: label, tone: tone, icon: icon),
         ),
-        if (day.reconciliation != null)
+        if (recon != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xxs),
             child: Text(
-              'Chứng từ: ${day.reconciliation!.evidenceReference} · Bởi ${day.reconciliation!.recordedByName}',
+              'Chứng từ: ${recon.evidenceReference} · Bởi ${recon.recordedByName} (Lần ${recon.revision})',
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
           ),
         const SizedBox(height: AppSpacing.xs),
-        Align(
-          alignment: Alignment.centerRight,
-          child: AppButton(
-            label: day.reconciliation == null ? 'Đối soát quỹ' : 'Cập nhật đối soát',
-            icon: Icons.fact_check_outlined,
-            variant: AppButtonVariant.outlined,
-            expand: false,
-            onPressed: canEdit ? onReconcile : null,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Nhật ký kiểm toán lương (`GET /hr/audit?category=payroll`) dùng **Lucian #072 & #044**.
-class PayrollAuditTrailView extends StatelessWidget {
-  const PayrollAuditTrailView({super.key, required this.logs});
-
-  final List<PayrollAuditLogEntry> logs;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final semantic = context.semantic;
-    if (logs.isEmpty) {
-      return const AppEmptyState(
-        title: 'Chưa có nhật ký kiểm toán lương',
-        message: 'Lịch sử điều chỉnh, đối soát và chi trả bảng lương sẽ được ghi nhận đầy đủ tại đây.',
-        icon: Icons.history_rounded,
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const LucianInlineAlert(
-          tone: LucianAlertTone.info,
-          icon: Icons.verified_user_outlined,
-          title: 'Nhật ký kiểm toán lương bất biến',
-          message: 'Mọi thao tác điều chỉnh BHXH, chuyển duyệt và chi trả bảng lương đều được lưu vết đầy đủ.',
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        LucianAccordion(
-          initialOpenIndex: 0,
-          items: [
-            for (final log in logs)
-              LucianAccordionItem(
-                title: log.action,
-                subtitle: '${log.actorName} (${log.actorRole}) · ${Formatters.dateTime(log.occurredAt)}',
-                trailingBadge: AppStatusChip(
-                  dense: true,
-                  label: log.operation.isEmpty ? 'Lương' : log.operation,
-                  tone: StatusTone.info,
-                ),
-                body: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (log.reason.isNotEmpty) Text('Ghi chú: ${log.reason}', style: theme.textTheme.bodyMedium),
-                    if (log.changes.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        'Trường thay đổi: ${log.changes.join(', ')}',
-                        style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
-                      ),
-                    ],
-                  ],
-                ),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            if (recon != null && recon.history.isNotEmpty)
+              AppButton(
+                label: 'Lịch sử (${recon.history.length})',
+                icon: Icons.history_rounded,
+                variant: AppButtonVariant.tonal,
+                expand: false,
+                onPressed: () => showReconciliationHistorySheet(context, day: day, history: recon.history),
               ),
+            AppButton(
+              label: recon == null ? 'Đối soát quỹ' : 'Cập nhật đối soát',
+              icon: Icons.fact_check_outlined,
+              variant: AppButtonVariant.outlined,
+              expand: false,
+              onPressed: canEdit ? onReconcile : null,
+            ),
           ],
         ),
       ],

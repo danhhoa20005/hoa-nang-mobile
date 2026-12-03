@@ -1,6 +1,6 @@
 part of 'guard_dashboard_bloc.dart';
 
-/// Trạng thái màn hình Tab 1 — Trực cổng hôm nay (`GuardHomePage`).
+/// Trạng thái màn hình Tab 1 — Trực cổng hôm nay (`GuardHomePage` — G01 + G11).
 class GuardDashboardState extends Equatable {
   const GuardDashboardState({
     this.status = LoadStatus.initial,
@@ -12,6 +12,8 @@ class GuardDashboardState extends Equatable {
     this.openIncidents = const [],
     this.todayDeliveries = const [],
     this.liveEvents = const [],
+    this.scheduledPickups = const [],
+    this.handovers = const [],
     this.failure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
@@ -28,6 +30,8 @@ class GuardDashboardState extends Equatable {
   final List<GuardIncident> openIncidents;
   final List<GuardSupplierDelivery> todayDeliveries;
   final List<GuardLiveScanEvent> liveEvents;
+  final List<GuardPickupRecord> scheduledPickups;
+  final List<GuardShiftHandover> handovers;
   final Failure? failure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
@@ -43,7 +47,25 @@ class GuardDashboardState extends Equatable {
 
   int get insideDeliveriesCount => todayDeliveries.where((d) => d.isInside).length;
 
-  int get pendingHandoversCount => summary?.pendingHandoversCount ?? 0;
+  List<GuardShiftHandover> get effectiveHandovers =>
+      handovers.isNotEmpty ? handovers : (summary?.handovers ?? const <GuardShiftHandover>[]);
+
+  int get pendingHandoversCount => effectiveHandovers.where((h) => h.isPending).length;
+
+  GuardShiftHandover? get latestHandover => effectiveHandovers.isEmpty ? null : effectiveHandovers.first;
+
+  List<GuardPickupRecord> get pendingScheduledPickups =>
+      scheduledPickups.where((p) => p.isScheduled).toList(growable: false);
+
+  int get waitingPickupsCount => pendingScheduledPickups.length;
+
+  List<GuardPickupRecord> get verificationPickups =>
+      pendingScheduledPickups.where((p) => p.requiresExtraVerification).toList(growable: false);
+
+  List<GuardIncident> get verificationIncidents =>
+      openIncidents.where((inc) => inc.isVerificationAlert).toList(growable: false);
+
+  int get verificationQueueCount => verificationPickups.length + verificationIncidents.length;
 
   GuardDashboardState copyWith({
     LoadStatus? status,
@@ -56,6 +78,8 @@ class GuardDashboardState extends Equatable {
     List<GuardIncident>? openIncidents,
     List<GuardSupplierDelivery>? todayDeliveries,
     List<GuardLiveScanEvent>? liveEvents,
+    List<GuardPickupRecord>? scheduledPickups,
+    List<GuardShiftHandover>? handovers,
     Failure? failure,
     bool clearFailure = false,
     SubmitStatus? submitStatus,
@@ -74,6 +98,8 @@ class GuardDashboardState extends Equatable {
     openIncidents: openIncidents ?? this.openIncidents,
     todayDeliveries: todayDeliveries ?? this.todayDeliveries,
     liveEvents: liveEvents ?? this.liveEvents,
+    scheduledPickups: scheduledPickups ?? this.scheduledPickups,
+    handovers: handovers ?? this.handovers,
     failure: clearFailure ? null : (failure ?? this.failure),
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
@@ -92,6 +118,8 @@ class GuardDashboardState extends Equatable {
     openIncidents,
     todayDeliveries,
     liveEvents,
+    scheduledPickups,
+    handovers,
     failure,
     submitStatus,
     submitFailure,

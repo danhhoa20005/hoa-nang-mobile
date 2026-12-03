@@ -138,7 +138,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
           icon: Icons.verified_user_outlined,
           title: 'Bảo vệ dữ liệu & phân cấp HR',
           message:
-              'SĐT, CCCD, STK và lương mặc định được che bằng PrivacyMask. '
+              'SĐT và Email mặc định được che bằng PrivacyMask; CCCD, STK và lương chỉ hiển thị trong biểu mẫu hồ sơ. '
               'Hồ sơ Hiệu trưởng và Admin được khóa chỉnh sửa theo phân quyền.',
         ),
         const AppSectionHeader(title: 'Tác vụ nhân sự nhanh', topPadding: AppSpacing.md),

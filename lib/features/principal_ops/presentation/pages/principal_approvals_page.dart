@@ -6,7 +6,6 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_dialogs.dart';
-import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -14,14 +13,11 @@ import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/principal_approvals_bloc.dart';
-import '../widgets/approval_action_dialogs.dart';
-import '../widgets/approval_finance_section.dart';
-import '../widgets/approval_hr_section.dart';
-import '../widgets/approval_kitchen_section.dart';
-import '../widgets/approval_vice_principal_section.dart';
+import '../widgets/principal_approvals_body.dart';
 import '../widgets/principal_approvals_recovery_and_filter.dart';
+import '../widgets/principal_decision_history_sheet.dart';
 
-/// Tab 2 (`/principal/approvals`) — Trung tâm Phê duyệt hợp nhất cho Hiệu trưởng & Phó Hiệu trưởng.
+/// Tab 2 (`/principal/approvals`) — Trung tâm Phê duyệt hợp nhất cho Hiệu trưởng & Phó Hiệu trưởng (`PR02`).
 class PrincipalApprovalsPage extends StatelessWidget {
   const PrincipalApprovalsPage({super.key});
 
@@ -67,6 +63,7 @@ class PrincipalApprovalsView extends StatefulWidget {
 class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
   final TextEditingController _searchCtrl = TextEditingController();
   String _query = '';
+  String _subFilter = 'all';
 
   @override
   void dispose() {
@@ -76,14 +73,19 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
 
   void _clearSearch() {
     _searchCtrl.clear();
-    setState(() => _query = '');
+    setState(() {
+      _query = '';
+      _subFilter = 'all';
+    });
   }
+
+  String _badgeLabel(String base, int count) => count > 0 ? '$base ($count)' : base;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-    final isVicePrincipal = widget.isVicePrincipal;
+    final isVp = widget.isVicePrincipal;
 
     return BlocConsumer<PrincipalApprovalsBloc, PrincipalApprovalsState>(
       listenWhen: (a, b) => a.actionTick != b.actionTick,
@@ -103,20 +105,41 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
       builder: (context, state) {
         final bloc = context.read<PrincipalApprovalsBloc>();
         final busy = state.submitStatus == SubmitStatus.submitting;
+        final financeCount =
+            state.payrolls.where((p) => p.status == 'reviewed').length +
+            state.operatingExpenses.where((e) => e.status == 'pending').length +
+            state.refunds.where((r) => r.status == 'pending').length;
+        final hrCount = state.staffLeaves.length + state.timekeepingCorrections.length;
+        final kitchenCount = state.menus.length + state.kitchenRequests.length + state.procurementRequests.length;
+        final vpLeavesCount = state.staffLeaves.length + state.studentLeaves.where((e) => e.status == 'pending').length;
+        final vpParentsCount =
+            state.parentFeedbacks.where((e) => e.status != 'closed').length +
+            state.profileChanges.where((e) => e.status == 'pending').length;
 
         return Scaffold(
           body: Column(
             children: [
               HnManagementTopBar(
-                title: isVicePrincipal ? 'Phê duyệt chuyên môn' : 'Trung tâm Phê duyệt',
+                title: isVp ? 'Phê duyệt chuyên môn' : 'Trung tâm Phê duyệt',
                 showBrandLogo: false,
+                actions: [
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                    ),
+                    onPressed: () => showPrincipalDecisionHistorySheet(context, isVicePrincipal: isVp),
+                    icon: const Icon(Icons.history_rounded, size: 18),
+                    label: const Text('Lịch sử duyệt', style: TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                ],
               ),
               Expanded(
                 child: AsyncContent(
                   status: state.status,
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
-                  onRetry: () => bloc.add(ApprovalsStarted(isVicePrincipal: isVicePrincipal, month: state.month)),
+                  onRetry: () => bloc.add(ApprovalsStarted(isVicePrincipal: isVp, month: state.month)),
                   onRefresh: () async {
                     bloc.add(const ApprovalsRefreshed());
                     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
@@ -124,53 +147,96 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                   builder: (context) => Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
-                      child: ListView(
+                      child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, AppSpacing.xl),
-                        children: [
-                          if (state.writeRecoveryFailure != null)
-                            PrincipalWriteRecoveryBanner(
-                              failure: state.writeRecoveryFailure,
-                              onReload: () => bloc.add(const ApprovalsRefreshed()),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (state.writeRecoveryFailure != null)
+                              PrincipalWriteRecoveryBanner(
+                                failure: state.writeRecoveryFailure,
+                                onReload: () => bloc.add(const ApprovalsRefreshed()),
+                              ),
+                            HnPageHeading(
+                              eyebrow: isVp ? 'PHÓ HIỆU TRƯỞNG · CHUYÊN MÔN' : 'BAN GIÁM ĐỐC · PHÊ DUYỆT',
+                              title: isVp ? 'Phê duyệt Chuyên môn & Bán trú' : 'Phê duyệt toàn trường',
+                              subtitle: isVp
+                                  ? 'Duyệt thực đơn tuần, đơn nghỉ phép và phản hồi hồ sơ phụ huynh.'
+                                  : 'Xác nhận bảng lương, chi vận hành, hoàn học phí, nhân sự và bếp ăn.',
                             ),
-                          HnPageHeading(
-                            eyebrow: isVicePrincipal ? 'PHÓ HIỆU TRƯỞNG · CHUYÊN MÔN' : 'BAN GIÁM ĐỐC · PHÊ DUYỆT',
-                            title: isVicePrincipal ? 'Phê duyệt Chuyên môn & Bán trú' : 'Phê duyệt toàn trường',
-                            subtitle: isVicePrincipal
-                                ? 'Duyệt thực đơn tuần, đơn nghỉ phép và phản hồi hồ sơ phụ huynh.'
-                                : 'Xác nhận bảng lương, chi vận hành, hoàn học phí, nhân sự và bếp ăn.',
-                          ),
-                          PrincipalApprovalsStatStrip(isVicePrincipal: isVicePrincipal, state: state),
-                          const SizedBox(height: AppSpacing.sm),
-                          if (isVicePrincipal)
-                            HnSegmentedTabs<VicePrincipalApprovalSegment>(
-                              selected: state.vpSegment,
-                              onChanged: (seg) => bloc.add(VicePrincipalSegmentChanged(seg)),
-                              options: const [
-                                HnSegmentOption(value: VicePrincipalApprovalSegment.menus, label: 'Thực đơn'),
-                                HnSegmentOption(value: VicePrincipalApprovalSegment.leaves, label: 'Nghỉ phép'),
-                                HnSegmentOption(value: VicePrincipalApprovalSegment.parents, label: 'PH & HS'),
-                              ],
-                            )
-                          else
-                            HnSegmentedTabs<PrincipalApprovalSegment>(
-                              selected: state.principalSegment,
-                              onChanged: (seg) => bloc.add(PrincipalSegmentChanged(seg)),
-                              options: const [
-                                HnSegmentOption(value: PrincipalApprovalSegment.finance, label: 'Tài chính'),
-                                HnSegmentOption(value: PrincipalApprovalSegment.hr, label: 'Nhân sự'),
-                                HnSegmentOption(value: PrincipalApprovalSegment.kitchen, label: 'Bếp & Mua'),
-                              ],
+                            PrincipalApprovalsStatStrip(isVicePrincipal: isVp, state: state),
+                            const SizedBox(height: AppSpacing.sm),
+                            if (isVp)
+                              HnSegmentedTabs<VicePrincipalApprovalSegment>(
+                                selected: state.vpSegment,
+                                onChanged: (seg) {
+                                  setState(() => _subFilter = 'all');
+                                  bloc.add(VicePrincipalSegmentChanged(seg));
+                                },
+                                options: [
+                                  HnSegmentOption(
+                                    value: VicePrincipalApprovalSegment.menus,
+                                    label: _badgeLabel('Thực đơn', state.menus.length),
+                                  ),
+                                  HnSegmentOption(
+                                    value: VicePrincipalApprovalSegment.leaves,
+                                    label: _badgeLabel('Nghỉ phép', vpLeavesCount),
+                                  ),
+                                  HnSegmentOption(
+                                    value: VicePrincipalApprovalSegment.parents,
+                                    label: _badgeLabel('PH & HS', vpParentsCount),
+                                  ),
+                                ],
+                              )
+                            else
+                              HnSegmentedTabs<PrincipalApprovalSegment>(
+                                selected: state.principalSegment,
+                                onChanged: (seg) {
+                                  setState(() => _subFilter = 'all');
+                                  bloc.add(PrincipalSegmentChanged(seg));
+                                },
+                                options: [
+                                  HnSegmentOption(
+                                    value: PrincipalApprovalSegment.finance,
+                                    label: _badgeLabel('Tài chính', financeCount),
+                                  ),
+                                  HnSegmentOption(
+                                    value: PrincipalApprovalSegment.hr,
+                                    label: _badgeLabel('Nhân sự', hrCount),
+                                  ),
+                                  HnSegmentOption(
+                                    value: PrincipalApprovalSegment.kitchen,
+                                    label: _badgeLabel('Bếp & Mua', kitchenCount),
+                                  ),
+                                ],
+                              ),
+                            const SizedBox(height: AppSpacing.xs),
+                            PrincipalApprovalsSubFilterBar(
+                              isVicePrincipal: isVp,
+                              state: state,
+                              selected: _subFilter,
+                              onChanged: (next) => setState(() => _subFilter = next),
                             ),
-                          const SizedBox(height: AppSpacing.sm),
-                          AppSearchBar(
-                            controller: _searchCtrl,
-                            hint: 'Tìm theo tên nhân sự, học sinh, lớp hoặc nội dung...',
-                            onChanged: (q) => setState(() => _query = q),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          _buildBody(context, state, busy),
-                        ],
+                            const SizedBox(height: AppSpacing.xs),
+                            AppSearchBar(
+                              controller: _searchCtrl,
+                              hint: 'Tìm theo tên nhân sự, học sinh, lớp hoặc nội dung...',
+                              onChanged: (q) => setState(() => _query = q),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            PrincipalApprovalsBody(
+                              isVicePrincipal: isVp,
+                              currentUserId: widget.currentUserId,
+                              currentEmployeeCode: widget.currentEmployeeCode,
+                              state: state,
+                              busy: busy,
+                              query: _query,
+                              subFilter: _subFilter,
+                              onClearSearch: _clearSearch,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -180,166 +246,6 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildSearchEmptyState() => AppFilterEmptyState(
-    title: 'Không tìm thấy hồ sơ phù hợp',
-    message: 'Thử nhập từ khóa khác hoặc xóa bộ lọc tìm kiếm hiện tại.',
-    clearLabel: 'Xóa bộ lọc',
-    onClearFilter: _clearSearch,
-  );
-
-  Widget _buildBody(BuildContext context, PrincipalApprovalsState state, bool busy) {
-    final hasQuery = _query.trim().isNotEmpty;
-    if (widget.isVicePrincipal) {
-      return switch (state.vpSegment) {
-        VicePrincipalApprovalSegment.menus => _buildVpMenus(context, state, busy: busy, hasQuery: hasQuery),
-        VicePrincipalApprovalSegment.leaves => _buildVpLeaves(context, state, busy: busy, hasQuery: hasQuery),
-        VicePrincipalApprovalSegment.parents => _buildVpParents(context, state, busy: busy, hasQuery: hasQuery),
-      };
-    }
-
-    return switch (state.principalSegment) {
-      PrincipalApprovalSegment.finance => _buildFinance(context, state, busy: busy, hasQuery: hasQuery),
-      PrincipalApprovalSegment.hr => _buildHr(context, state, busy: busy, hasQuery: hasQuery),
-      PrincipalApprovalSegment.kitchen => _buildKitchen(context, state, busy: busy, hasQuery: hasQuery),
-    };
-  }
-
-  Widget _buildVpMenus(
-    BuildContext context,
-    PrincipalApprovalsState state, {
-    required bool busy,
-    required bool hasQuery,
-  }) {
-    final menus = PrincipalApprovalsFilter.menus(state.menus, _query);
-    if (hasQuery && menus.isEmpty) return _buildSearchEmptyState();
-    return ApprovalKitchenProcurementSection(
-      currentUserId: widget.currentUserId,
-      busy: busy,
-      menus: menus,
-      showRequests: false,
-      onReviewMenu: (item, ok) => ApprovalActionDialogs.reviewMenu(context, item, ok),
-    );
-  }
-
-  Widget _buildVpLeaves(
-    BuildContext context,
-    PrincipalApprovalsState state, {
-    required bool busy,
-    required bool hasQuery,
-  }) {
-    final staffLeaves = PrincipalApprovalsFilter.staffLeaves(state.staffLeaves, _query);
-    final studentLeaves = PrincipalApprovalsFilter.studentLeaves(state.studentLeaves, _query);
-    if (hasQuery && staffLeaves.isEmpty && studentLeaves.isEmpty) return _buildSearchEmptyState();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ApprovalHrSection(
-          currentUserId: widget.currentUserId,
-          busy: busy,
-          staffLeaves: staffLeaves,
-          corrections: const [],
-          showCorrections: false,
-          onReviewLeave: (item, ok) => ApprovalActionDialogs.reviewStaffLeave(context, item, ok),
-        ),
-        StudentLeaveListSection(
-          items: studentLeaves,
-          busy: busy,
-          onReview: (item, ok) => ApprovalActionDialogs.reviewVpStudentLeave(context, item, ok),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildVpParents(
-    BuildContext context,
-    PrincipalApprovalsState state, {
-    required bool busy,
-    required bool hasQuery,
-  }) {
-    final feedbacks = PrincipalApprovalsFilter.parentFeedbacks(state.parentFeedbacks, _query);
-    final profiles = PrincipalApprovalsFilter.profileChanges(state.profileChanges, _query);
-    if (hasQuery && feedbacks.isEmpty && profiles.isEmpty) return _buildSearchEmptyState();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ParentFeedbackListSection(
-          items: feedbacks,
-          busy: busy,
-          onRespond: (item) => ApprovalActionDialogs.respondVpFeedback(context, item),
-        ),
-        ProfileChangeListSection(
-          items: profiles,
-          busy: busy,
-          onReview: (item, ok) => ApprovalActionDialogs.reviewVpProfile(context, item, ok),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFinance(
-    BuildContext context,
-    PrincipalApprovalsState state, {
-    required bool busy,
-    required bool hasQuery,
-  }) {
-    final payrolls = PrincipalApprovalsFilter.payrolls(state.payrolls, _query);
-    final expenses = PrincipalApprovalsFilter.expenses(state.operatingExpenses, _query);
-    final refunds = PrincipalApprovalsFilter.refunds(state.refunds, _query);
-    if (hasQuery && payrolls.isEmpty && expenses.isEmpty && refunds.isEmpty) return _buildSearchEmptyState();
-    return ApprovalFinanceSection(
-      month: state.month,
-      currentUserId: widget.currentUserId,
-      currentEmployeeCode: widget.currentEmployeeCode,
-      busy: busy,
-      payrolls: payrolls,
-      operatingExpenses: expenses,
-      refunds: refunds,
-      periodInfo: state.accountingPeriod,
-      onMonthChanged: (m) => context.read<PrincipalApprovalsBloc>().add(ApprovalsMonthChanged(m)),
-      onTogglePeriod: (close) => ApprovalActionDialogs.togglePeriod(context, close),
-      onConfirmPayroll: (item) => ApprovalActionDialogs.confirmPayroll(context, item),
-      onReopenPayroll: (item) => ApprovalActionDialogs.reopenPayroll(context, item),
-      onReviewExpense: (item, ok) => ApprovalActionDialogs.reviewExpense(context, item, ok),
-      onReviewRefund: (item, ok) => ApprovalActionDialogs.reviewRefund(context, item, ok),
-    );
-  }
-
-  Widget _buildHr(BuildContext context, PrincipalApprovalsState state, {required bool busy, required bool hasQuery}) {
-    final leaves = PrincipalApprovalsFilter.staffLeaves(state.staffLeaves, _query);
-    final corrections = PrincipalApprovalsFilter.corrections(state.timekeepingCorrections, _query);
-    if (hasQuery && leaves.isEmpty && corrections.isEmpty) return _buildSearchEmptyState();
-    return ApprovalHrSection(
-      currentUserId: widget.currentUserId,
-      busy: busy,
-      staffLeaves: leaves,
-      corrections: corrections,
-      onReviewLeave: (item, ok) => ApprovalActionDialogs.reviewStaffLeave(context, item, ok),
-      onReviewCorrection: (item, ok) => ApprovalActionDialogs.reviewCorrection(context, item, ok),
-    );
-  }
-
-  Widget _buildKitchen(
-    BuildContext context,
-    PrincipalApprovalsState state, {
-    required bool busy,
-    required bool hasQuery,
-  }) {
-    final menus = PrincipalApprovalsFilter.menus(state.menus, _query);
-    final kitchenReqs = PrincipalApprovalsFilter.kitchenRequests(state.kitchenRequests, _query);
-    final procurements = PrincipalApprovalsFilter.procurements(state.procurementRequests, _query);
-    if (hasQuery && menus.isEmpty && kitchenReqs.isEmpty && procurements.isEmpty) return _buildSearchEmptyState();
-    return ApprovalKitchenProcurementSection(
-      currentUserId: widget.currentUserId,
-      busy: busy,
-      menus: menus,
-      kitchenRequests: kitchenReqs,
-      procurementRequests: procurements,
-      onReviewMenu: (item, ok) => ApprovalActionDialogs.reviewMenu(context, item, ok),
-      onReviewKitchenRequest: (item, ok) => ApprovalActionDialogs.reviewKitchenReq(context, item, ok),
-      onReviewProcurementRequest: (item, ok) => ApprovalActionDialogs.reviewProcurementReq(context, item, ok),
     );
   }
 }

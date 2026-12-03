@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/errors/failure.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../domain/entities/principal_approval_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
@@ -199,5 +201,71 @@ class PrincipalApprovalsStatStrip extends StatelessWidget {
         ],
       ),
     };
+  }
+}
+
+/// Dải chip lọc danh mục/độ ưu tiên trong từng phân mục của Trung tâm Phê duyệt (`PR02`).
+class PrincipalApprovalsSubFilterBar extends StatelessWidget {
+  const PrincipalApprovalsSubFilterBar({
+    super.key,
+    required this.isVicePrincipal,
+    required this.state,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final bool isVicePrincipal;
+  final PrincipalApprovalsState state;
+  final String selected;
+  final ValueChanged<String> onChanged;
+
+  List<(String, String)> _options() {
+    if (isVicePrincipal) {
+      return switch (state.vpSegment) {
+        VicePrincipalApprovalSegment.menus => const [('all', 'Tất cả'), ('urgent', 'Có dị ứng')],
+        VicePrincipalApprovalSegment.leaves => const [
+          ('all', 'Tất cả'),
+          ('leave', 'Giáo viên'),
+          ('student', 'Học sinh'),
+        ],
+        VicePrincipalApprovalSegment.parents => const [
+          ('all', 'Tất cả'),
+          ('feedback', 'Góp ý'),
+          ('profile', 'Sửa hồ sơ'),
+        ],
+      };
+    }
+    return switch (state.principalSegment) {
+      PrincipalApprovalSegment.finance => const [
+        ('all', 'Tất cả'),
+        ('payroll', 'Bảng lương'),
+        ('expense', 'Chi vận hành'),
+        ('refund', 'Hoàn phí'),
+      ],
+      PrincipalApprovalSegment.hr => const [('all', 'Tất cả'), ('leave', 'Nghỉ phép'), ('correction', 'Chấm công')],
+      PrincipalApprovalSegment.kitchen => const [
+        ('all', 'Tất cả'),
+        ('menu', 'Thực đơn'),
+        ('kitchen', 'Đề xuất bếp'),
+        ('procurement', 'Mua sắm'),
+        ('urgent', 'Ưu tiên / Dị ứng'),
+      ],
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final opts = _options();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final (key, label) in opts) ...[
+            AppFilterChip(label: label, selected: selected == key, onSelected: (_) => onChanged(key)),
+            const SizedBox(width: AppSpacing.xs),
+          ],
+        ],
+      ),
+    );
   }
 }

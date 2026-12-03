@@ -12,6 +12,8 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
 import '../bloc/accountant_tuition_bloc.dart';
+import '../widgets/accountant_invoice_detail_sheet.dart';
+import '../widgets/accountant_tx_detail_sheet.dart';
 import '../widgets/accounting_shared_widgets.dart';
 import '../widgets/accounting_write_recovery_banner.dart';
 import '../widgets/tuition_bulk_sheet.dart';
@@ -23,7 +25,7 @@ import '../widgets/tuition_receipt_sheet.dart';
 import '../widgets/tuition_refund_sheets.dart';
 import '../widgets/tuition_refunds_tab.dart';
 
-/// Tab 2 (`/accountant/tuition`) — Quản lý Học phí, Thu tiền, Công nợ, Biểu phí & Hoàn phí.
+/// Tab 2 (`/accountant/tuition`) — Quản lý Học phí, Thu tiền, Công nợ, Biểu phí & Hoàn phí (`AC02`–`AC04`).
 class AccountantTuitionPage extends StatelessWidget {
   const AccountantTuitionPage({super.key});
 
@@ -53,20 +55,26 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
     super.dispose();
   }
 
-  Future<void> _handleInvoiceActions(BuildContext context, AccountantTuitionState state, AccountantInvoice inv) async {
+  /// Mở `AC04` Chi tiết hóa đơn hợp nhất (tích hợp đường dẫn `AC03`, nhật ký điều chỉnh, lịch sử thu và thao tác hợp quyền).
+  Future<void> _openInvoiceDetail(BuildContext context, AccountantTuitionState state, AccountantInvoice inv) async {
     final bloc = context.read<AccountantTuitionBloc>();
-    final choice = await showInvoiceActionsSheet(context, invoice: inv, isPeriodClosed: state.isPeriodClosed);
-    if (!context.mounted || choice == null) return;
-    switch (choice) {
-      case InvoiceActionChoice.collect:
+    await showAccountantInvoiceDetailSheet(
+      context,
+      invoice: inv,
+      isPeriodClosed: state.isPeriodClosed,
+      onCollect: () async {
         final input = await showRecordPaymentSheet(context, invoice: inv);
         if (input != null && context.mounted) bloc.add(AccountantTuitionPaymentRecorded(input));
-      case InvoiceActionChoice.adjust:
+      },
+      onAdjust: () async {
         final input = await showAdjustInvoiceSheet(context, invoice: inv);
         if (input != null && context.mounted) bloc.add(AccountantTuitionAdjusted(input));
-      case InvoiceActionChoice.receipt:
+      },
+      onOpenReceipt: (payment) async {
+        bloc.add(AccountantTuitionReceiptLoaded(payment.id));
         await showInvoiceReceiptSheet(context, bloc: bloc, invoice: inv);
-    }
+      },
+    );
   }
 
   Future<void> _handleRemindDebts(BuildContext context, AccountantTuitionState state, bool overdueOnly) async {
@@ -110,6 +118,13 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
     );
     if (ok && context.mounted) {
       context.read<AccountantTuitionBloc>().add(AccountantTuitionFeeScheduleDeleted(schedule.id));
+    }
+  }
+
+  Future<void> _handlePayRefund(BuildContext context, TuitionRefundEntry refund) async {
+    final input = await showPayRefundSheet(context, refund: refund);
+    if (input != null && context.mounted) {
+      context.read<AccountantTuitionBloc>().add(AccountantTuitionRefundPaid(input));
     }
   }
 
@@ -174,7 +189,11 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                           const SizedBox(height: AppSpacing.sm),
                           HnStatStrip(
                             items: [
-                              HnStatItem(label: 'Hóa đơn', value: '${state.invoices.length}', accentColor: sem.info),
+                              HnStatItem(
+                                label: 'Hóa đơn',
+                                value: '${state.invoiceTotal > 0 ? state.invoiceTotal : state.invoices.length}',
+                                accentColor: sem.info,
+                              ),
                               HnStatItem(
                                 label: 'Còn nợ',
                                 value: '${state.debtReport?.totalInvoices ?? 0}',
@@ -215,14 +234,16 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                                 month: state.month,
                                 classrooms: state.classrooms,
                               ),
-                              onOpenInvoiceActions: (inv) => _handleInvoiceActions(context, state, inv),
+                              onOpenInvoiceActions: (inv) => _openInvoiceDetail(context, state, inv),
+                              onLoadMoreInvoices: () =>
+                                  bloc.add(const AccountantTuitionRefreshed(loadMoreInvoices: true)),
                             ),
                             TuitionSegment.debtsSchedules => TuitionDebtsSchedulesTab(
                               state: state,
                               onRemindDebts: (overdueOnly) => _handleRemindDebts(context, state, overdueOnly),
                               onAddOrEditSchedule: (sched) => _handleSaveSchedule(context, state, sched),
                               onDeleteSchedule: (sched) => _handleDeleteSchedule(context, sched),
-                              onCollectDebt: (inv) => _handleInvoiceActions(context, state, inv),
+                              onCollectDebt: (inv) => _openInvoiceDetail(context, state, inv),
                             ),
                             TuitionSegment.refunds => TuitionRefundsTab(
                               state: state,
@@ -233,10 +254,14 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                                 );
                                 if (input != null && context.mounted) bloc.add(AccountantTuitionRefundCreated(input));
                               },
-                              onPayRefund: (refund) async {
-                                final input = await showPayRefundSheet(context, refund: refund);
-                                if (input != null && context.mounted) bloc.add(AccountantTuitionRefundPaid(input));
-                              },
+                              onPayRefund: (refund) => _handlePayRefund(context, refund),
+                              onTapRefund: (refund) => showAccountantTransactionDetailSheet(
+                                context,
+                                item: transactionItemFromRefund(refund),
+                                isPeriodClosed: state.isPeriodClosed,
+                                primaryActionLabel: refund.canPay ? 'Chi trả hoàn phí' : null,
+                                onPrimaryAction: refund.canPay ? () => _handlePayRefund(context, refund) : null,
+                              ),
                             ),
                           },
                         ],

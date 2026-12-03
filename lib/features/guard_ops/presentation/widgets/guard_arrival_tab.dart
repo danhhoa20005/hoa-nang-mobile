@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -11,10 +12,11 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
+import 'guard_gate_log_sheet.dart';
 
-/// Phân đoạn 2 của Tab 2: Tìm kiếm học sinh (`GET /guard/students` với SĐT/CCCD
-/// chỉ hiển thị 4 số cuối), ghi nhận 1 chạm bé **đến cổng** (`direction: 'arrival'` cứng)
-/// và nhật ký lượt qua cổng trong ngày (`GET /guard/gate-events`).
+/// Phân đoạn 2 của Tab 2 (**G10** + **G12** entry): Tìm kiếm học sinh (`GET /guard/students` với SĐT/CCCD
+/// chỉ hiển thị 4 số cuối + phân trang `"Tải thêm"`), ghi nhận 1 chạm bé **đến cổng** (`direction: 'arrival'` cứng)
+/// và lối mở **G12 Nhật ký cổng** đầy đủ.
 class GuardArrivalTab extends StatefulWidget {
   const GuardArrivalTab({super.key, required this.state});
 
@@ -72,7 +74,7 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
           )
         else if (state.students.isEmpty)
           const AppCard(child: Text('Chưa có danh sách học sinh để tra cứu.'))
-        else
+        else ...[
           for (final student in state.students) ...[
             _StudentArrivalCard(
               student: student,
@@ -82,17 +84,35 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-        AppSectionHeader(title: 'Nhật ký cổng hôm nay (${state.gateEvents.length})'),
+          if (state.studentsHasMore) ...[
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              label: 'Tải thêm',
+              icon: Icons.expand_more_rounded,
+              variant: AppButtonVariant.outlined,
+              loading: state.studentsLoadingMore,
+              onPressed: state.studentsLoadingMore
+                  ? null
+                  : () => bloc.add(GuardGateStudentSearchChanged(state.searchQuery, loadMore: true)),
+            ),
+          ],
+        ],
+        AppSectionHeader(
+          title: 'Nhật ký cổng hôm nay (${state.gateEvents.length})',
+          actionLabel: 'Nhật ký cổng',
+          onAction: () => showGuardGateLogSheet(context, initialDateKey: state.dateKey),
+        ),
         if (state.gateEvents.isEmpty)
           const AppCard(child: Text('Chưa có lượt qua cổng nào trong ngày hôm nay.'))
         else
-          for (final evt in state.gateEvents.take(20)) ...[
+          for (final evt in state.gateEvents) ...[
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: AppCardHeader(
                 title: Text(evt.studentName, style: theme.textTheme.titleSmall),
                 subtitle: Text(
                   [
+                    if (evt.studentCode.isNotEmpty) evt.studentCode,
                     if (evt.className.isNotEmpty) evt.className,
                     if (evt.occurredAt != null) Formatters.time(evt.occurredAt),
                     if (evt.recordedByName.isNotEmpty) evt.recordedByName,
@@ -100,7 +120,7 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 trailing: AppStatusChip(
-                  label: evt.isArrival ? 'Đến cổng' : 'Đã bàn giao',
+                  label: evt.isArrival ? 'Đến cổng' : 'Ra cổng',
                   tone: evt.isArrival ? StatusTone.info : StatusTone.success,
                   dense: true,
                 ),

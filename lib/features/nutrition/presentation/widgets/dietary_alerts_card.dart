@@ -6,6 +6,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/nutrition_entities.dart';
 
 /// Thẻ cảnh báo dị ứng & chế độ y tế của lớp (chỉ hiển thị cho giáo viên).
@@ -32,6 +33,23 @@ class DietaryAlertsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (failure != null) ...[
+            LucianInlineAlert(
+              tone: LucianAlertTone.danger,
+              icon: Icons.sync_problem_rounded,
+              title: 'Không cập nhật được cảnh báo dị ứng',
+              message:
+                  '${failureMessage(l10n, failure!)} — Đang hiển thị dữ liệu cũ, vui lòng thử lại trước khi chia suất.',
+              action: onRetry != null
+                  ? TextButton.icon(
+                      onPressed: onRetry,
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: Text(l10n.commonRetry),
+                    )
+                  : null,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           Row(
             children: [
               Icon(

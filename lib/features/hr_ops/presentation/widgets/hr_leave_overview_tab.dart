@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -11,6 +12,8 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/hr_guards.dart';
 import '../bloc/hr_attendance_bloc.dart';
+import 'hr_audit_detail_sheet.dart';
+import 'hr_leave_correction_sheets.dart';
 import 'hr_shared_widgets.dart';
 
 /// Phân đoạn 2 của Tab 3 — Tổng hợp nghỉ phép & thiếu hụt phân công (CHỈ XEM với HR).
@@ -77,6 +80,13 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
           title: 'Hiệu trưởng phê duyệt đơn nghỉ phép',
           message:
               'HR theo dõi tổng hợp ngày nghỉ và ảnh hưởng thiếu giáo viên/ca trực để sắp xếp người thay thế kịp thời.',
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        AppButton(
+          label: 'Lịch sử duyệt nghỉ & công',
+          icon: Icons.fact_check_outlined,
+          variant: AppButtonVariant.outlined,
+          onPressed: () => showHrApprovalHistorySheet(context, initialCategory: 'leave'),
         ),
         const SizedBox(height: AppSpacing.sm),
         if (overview != null) ...[
@@ -146,6 +156,13 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
                 reason: req.reason,
                 status: req.status,
                 approvedByName: req.approvedByName,
+                rejectionReason: req.rejectionReason,
+                onTap: () => showHrLeaveDetailSheet(
+                  context,
+                  request: req,
+                  overview: overview,
+                  fallbackDateKey: SchoolTime.dateKey(state.date),
+                ),
               ),
               const SizedBox(height: AppSpacing.xs),
             ],
@@ -187,6 +204,8 @@ class _LeaveReadOnlyCard extends StatelessWidget {
     required this.reason,
     required this.status,
     required this.approvedByName,
+    required this.rejectionReason,
+    required this.onTap,
   });
 
   final String employeeName;
@@ -198,6 +217,8 @@ class _LeaveReadOnlyCard extends StatelessWidget {
   final String reason;
   final String status;
   final String approvedByName;
+  final String rejectionReason;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +227,7 @@ class _LeaveReadOnlyCard extends StatelessWidget {
     final daysStr = totalDays == totalDays.roundToDouble() ? '${totalDays.round()}' : '$totalDays';
 
     return AppCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,6 +254,13 @@ class _LeaveReadOnlyCard extends StatelessWidget {
             Text(
               'Người xử lý: $approvedByName',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+          if (rejectionReason.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              'Lý do từ chối: $rejectionReason',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
             ),
           ],
         ],

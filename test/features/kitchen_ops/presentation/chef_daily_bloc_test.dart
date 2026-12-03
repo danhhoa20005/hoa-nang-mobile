@@ -208,4 +208,66 @@ void main() {
           .having((s) => s.todayMenuDay, 'todayMenuDay', isNull),
     ],
   );
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'KHÔNG âm thầm bỏ qua lỗi getClassroomDietaryAlerts: ghi nhận failedAllergyClassroomIds/Names và cho phép thử lại',
+    setUp: () {
+      const twoClassPlan = DailyServingPlan(
+        dateKey: _dateKey,
+        totalRecommendedServings: 40,
+        classBreakdown: [
+          ClassroomServingPlan(
+            classroomId: 'c1',
+            className: 'Lớp Mầm 1',
+            actualPresentStudents: 22,
+            recommendedServings: 22,
+            presentStudentIds: ['s1'],
+          ),
+          ClassroomServingPlan(
+            classroomId: 'c2',
+            className: 'Lớp Chồi 1',
+            actualPresentStudents: 18,
+            recommendedServings: 18,
+            presentStudentIds: ['s2'],
+          ),
+        ],
+      );
+      when(
+        () => repo.getDailyServingPlan(
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(twoClassPlan));
+      var c2Calls = 0;
+      when(
+        () => repo.getClassroomDietaryAlerts(
+          classroomId: 'c2',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async {
+        c2Calls++;
+        if (c2Calls == 1) return const Result.failure(NetworkFailure(message: 'Timeout dị ứng'));
+        return const Result.success(ClassroomAllergySummary(classroomId: 'c2', classroomName: 'Lớp Chồi 1', count: 0));
+      });
+    },
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    act: (bloc) async {
+      bloc.add(const ChefDailyLoaded(dateKey: _dateKey));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc.add(const ChefDailyAllergiesRetried());
+    },
+    expect: () => [
+      isA<ChefDailyState>().having((s) => s.status, 'loading', LoadStatus.loading),
+      isA<ChefDailyState>()
+          .having((s) => s.status, 'success', LoadStatus.success)
+          .having((s) => s.allergyLoadFailed, 'allergyLoadFailed', isTrue)
+          .having((s) => s.failedAllergyClassroomIds, 'failedIds', ['c2'])
+          .having((s) => s.failedAllergyClassroomNames, 'failedNames', ['Lớp Chồi 1'])
+          .having((s) => s.allergyByClass.containsKey('c1'), 'c1 loaded', isTrue),
+      isA<ChefDailyState>()
+          .having((s) => s.allergyLoadFailed, 'retried ok', isFalse)
+          .having((s) => s.failedAllergyClassroomIds, 'cleared', isEmpty)
+          .having((s) => s.allergyByClass.containsKey('c2'), 'c2 loaded', isTrue),
+    ],
+  );
 }

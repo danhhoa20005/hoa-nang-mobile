@@ -9,11 +9,13 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/staff_payroll_entities.dart';
 import '../bloc/staff_leave_form_bloc.dart';
 import 'staff_leave_list_page.dart';
@@ -44,6 +46,14 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
   DateTime _startDate = SchoolTime.now();
   DateTime _endDate = SchoolTime.now();
   final _reason = TextEditingController();
+  String? _localReasonError;
+
+  int get _totalDays {
+    final s = DateTime(_startDate.year, _startDate.month, _startDate.day);
+    final e = DateTime(_endDate.year, _endDate.month, _endDate.day);
+    final diff = e.difference(s).inDays + 1;
+    return diff < 1 ? 1 : diff;
+  }
 
   @override
   void initState() {
@@ -52,7 +62,12 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
   }
 
   void _onChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {
+      if (_localReasonError != null && _reason.text.trim().length >= 5) {
+        _localReasonError = null;
+      }
+    });
   }
 
   @override
@@ -85,6 +100,34 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
       last: _startDate.add(const Duration(days: 365)),
     );
     if (picked != null && mounted) setState(() => _endDate = picked);
+  }
+
+  Future<void> _reviewAndSubmit(String locale) async {
+    final l10n = context.l10n;
+    final cleanReason = _reason.text.trim();
+    if (cleanReason.length < 5 || cleanReason.length > 500) {
+      setState(() => _localReasonError = l10n.staffLeaveReasonLengthError);
+      return;
+    }
+    if (_endDate.isBefore(_startDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.staffLeaveDateOrderError)));
+      return;
+    }
+    final confirmed = await showLucianBottomSheet<bool>(
+      context,
+      expandable: false,
+      builder: (ctx) => _StaffLeaveReviewSheet(
+        leaveTypeLabel: staffLeaveTypeLabel(ctx, _leaveType),
+        dateRange: '${Formatters.date(_startDate, locale)} – ${Formatters.date(_endDate, locale)}',
+        totalDays: _totalDays,
+        reason: cleanReason,
+      ),
+    );
+    if (confirmed == true && mounted) {
+      context.read<StaffLeaveFormBloc>().add(
+        StaffLeaveFormSubmitted(leaveType: _leaveType, startDate: _startDate, endDate: _endDate, reason: _reason.text),
+      );
+    }
   }
 
   String _errorMessage(BuildContext context, Failure failure) {
@@ -132,11 +175,12 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                 }
                 final busy = state.submitStatus == SubmitStatus.submitting;
                 final reasonError =
-                    state.submitStatus == SubmitStatus.failure &&
-                        state.submitFailure is ValidationFailure &&
-                        state.submitFailure?.code == 'INVALID_REASON_LENGTH'
-                    ? l10n.staffLeaveReasonLengthError
-                    : null;
+                    _localReasonError ??
+                    (state.submitStatus == SubmitStatus.failure &&
+                            state.submitFailure is ValidationFailure &&
+                            state.submitFailure?.code == 'INVALID_REASON_LENGTH'
+                        ? l10n.staffLeaveReasonLengthError
+                        : null);
 
                 return ListView(
                   padding: AppSpacing.page,
@@ -193,20 +237,87 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                       label: l10n.staffLeaveSubmit,
                       icon: Icons.send_outlined,
                       loading: busy,
-                      onPressed: () => context.read<StaffLeaveFormBloc>().add(
-                        StaffLeaveFormSubmitted(
-                          leaveType: _leaveType,
-                          startDate: _startDate,
-                          endDate: _endDate,
-                          reason: _reason.text,
-                        ),
-                      ),
+                      onPressed: () => _reviewAndSubmit(locale),
                     ),
                   ],
                 );
               },
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bảng rà soát đơn xin nghỉ phép nhân sự trước khi xác nhận gửi (S07).
+class _StaffLeaveReviewSheet extends StatelessWidget {
+  const _StaffLeaveReviewSheet({
+    required this.leaveTypeLabel,
+    required this.dateRange,
+    required this.totalDays,
+    required this.reason,
+  });
+
+  final String leaveTypeLabel;
+  final String dateRange;
+  final int totalDays;
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Kiểm tra đơn xin nghỉ phép',
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              'Vui lòng xác nhận lại loại nghỉ, thời gian và lý do trước khi gửi duyệt.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppCard(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  InfoRow(icon: Icons.category_outlined, label: l10n.staffLeaveTypeLabel, value: leaveTypeLabel),
+                  InfoRow(icon: Icons.date_range_outlined, label: 'Thời gian nghỉ', value: dateRange),
+                  InfoRow(icon: Icons.timelapse_outlined, label: 'Tổng số ngày', value: '$totalDays ngày'),
+                  InfoRow(icon: Icons.notes_outlined, label: l10n.staffLeaveReason, value: reason),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: 'Chỉnh sửa',
+                    variant: AppButtonVariant.outlined,
+                    onPressed: () => Navigator.of(context).pop(false),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: AppButton(
+                    label: 'Xác nhận gửi',
+                    icon: Icons.send_outlined,
+                    onPressed: () => Navigator.of(context).pop(true),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

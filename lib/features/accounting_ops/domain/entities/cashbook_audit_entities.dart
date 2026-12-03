@@ -1,41 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-/// Tổng thu/chi theo kênh thanh toán (tiền mặt, chuyển khoản, ví điện tử).
-class CashMethodTotals extends Equatable {
-  const CashMethodTotals({
-    required this.cashIn,
-    required this.cashOut,
-    required this.bankIn,
-    required this.bankOut,
-    required this.walletIn,
-    required this.walletOut,
-    this.unknownAmount = 0,
-    this.issues = 0,
-    this.count = 0,
-  });
+import 'cashbook_history_entities.dart';
 
-  static const empty = CashMethodTotals(cashIn: 0, cashOut: 0, bankIn: 0, bankOut: 0, walletIn: 0, walletOut: 0);
-
-  final int cashIn;
-  final int cashOut;
-  final int bankIn;
-  final int bankOut;
-  final int walletIn;
-  final int walletOut;
-  final int unknownAmount;
-  final int issues;
-  final int count;
-
-  int get totalIn => cashIn + bankIn + walletIn;
-  int get totalOut => cashOut + bankOut + walletOut;
-  int get netCash => cashIn - cashOut;
-  int get netBank => bankIn - bankOut;
-  int get netWallet => walletIn - walletOut;
-  int get netTotal => totalIn - totalOut;
-
-  @override
-  List<Object?> get props => [cashIn, cashOut, bankIn, bankOut, walletIn, walletOut, unknownAmount, issues, count];
-}
+export 'cashbook_history_entities.dart';
 
 /// Một dòng giao dịch trên sổ quỹ (`GET /finance/cashbook` -> `data[]`).
 class CashbookLedgerEntry extends Equatable {
@@ -98,6 +65,7 @@ class DailyReconciliationInfo extends Equatable {
     required this.status,
     this.note = '',
     this.updatedAt,
+    this.history = const [],
   });
 
   final String id;
@@ -109,6 +77,7 @@ class DailyReconciliationInfo extends Equatable {
   final String recordedByName;
   final DateTime? updatedAt;
   final String status;
+  final List<DailyReconciliationHistoryEntry> history;
 
   @override
   List<Object?> get props => [
@@ -121,6 +90,7 @@ class DailyReconciliationInfo extends Equatable {
     recordedByName,
     updatedAt,
     status,
+    history,
   ];
 }
 
@@ -138,22 +108,28 @@ class CashbookDaySummary extends Equatable {
   List<Object?> get props => [workDate, totals, reconciliation];
 }
 
-/// Ảnh chụp sổ quỹ trong khoảng ngày (`GET /finance/cashbook`).
+/// Ảnh chụp sổ quỹ trong khoảng ngày kèm siêu dữ liệu phân trang (`GET /finance/cashbook`).
 class CashbookSnapshot extends Equatable {
   const CashbookSnapshot({
     required this.entries,
     required this.daily,
     required this.overall,
     required this.totalEntries,
+    this.page = 1,
+    this.totalPages = 1,
   });
 
   final List<CashbookLedgerEntry> entries;
   final List<CashbookDaySummary> daily;
   final CashMethodTotals overall;
   final int totalEntries;
+  final int page;
+  final int totalPages;
+
+  bool get hasMore => page < totalPages;
 
   @override
-  List<Object?> get props => [entries, daily, overall, totalEntries];
+  List<Object?> get props => [entries, daily, overall, totalEntries, page, totalPages];
 }
 
 /// Báo cáo tổng hợp kế toán tháng (`GET /reports/accounting-summary?month=YYYY-MM`).
@@ -217,55 +193,5 @@ class AccountingSummaryReport extends Equatable {
     reconciliationMatched,
     reconciliationDifference,
     reconciliationNotRecorded,
-  ];
-}
-
-/// Dòng nhật ký kiểm toán lương (`GET /hr/audit?category=payroll`).
-class PayrollAuditLogEntry extends Equatable {
-  const PayrollAuditLogEntry({
-    required this.id,
-    required this.source,
-    required this.category,
-    required this.operation,
-    required this.actorName,
-    required this.actorRole,
-    required this.action,
-    this.occurredAt,
-    this.targetType = '',
-    this.targetId = '',
-    this.reason = '',
-    this.result = 'allowed',
-    this.changes = const [],
-  });
-
-  final String id;
-  final String source;
-  final DateTime? occurredAt;
-  final String category;
-  final String operation;
-  final String actorName;
-  final String actorRole;
-  final String action;
-  final String targetType;
-  final String targetId;
-  final String reason;
-  final String result;
-  final List<String> changes;
-
-  @override
-  List<Object?> get props => [
-    id,
-    source,
-    occurredAt,
-    category,
-    operation,
-    actorName,
-    actorRole,
-    action,
-    targetType,
-    targetId,
-    reason,
-    result,
-    changes,
   ];
 }

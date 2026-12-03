@@ -15,6 +15,7 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/kitchen_safety_entities.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
 import 'chef_food_sample_sheets.dart';
+import 'chef_kitchen_history_sheet.dart';
 import 'chef_safety_step_sheet.dart';
 
 /// Nhánh 1 của Tab 3: Kiểm thực 3 bước (**Lucian #014**), cảnh báo khóa 24h (**Lucian #072**) & Sổ lưu mẫu.
@@ -64,6 +65,32 @@ class ChefSafetyTab extends StatelessWidget {
                 accentColor: lockedSamples > 0 ? sem.warning : theme.colorScheme.onSurface,
               ),
             ],
+          ),
+          if (state.hasPartialLoadErrors) ...[
+            const SizedBox(height: AppSpacing.sm),
+            LucianInlineAlert(
+              tone: LucianAlertTone.warning,
+              title: 'Một phần dữ liệu ATTP/kho chưa tải đủ',
+              message: 'Không tải được: ${state.partialLoadErrors.join(', ')}.',
+              action: AppButton(
+                label: 'Thử lại',
+                icon: Icons.refresh_rounded,
+                variant: AppButtonVariant.outlined,
+                expand: false,
+                onPressed: () => bloc.add(const ChefSafetyInventoryRefreshed()),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: 'Lịch sử bếp (kiểm thực · mẫu 24h · kho · đối soát)',
+            icon: Icons.history_rounded,
+            variant: AppButtonVariant.outlined,
+            onPressed: () => showChefKitchenHistorySheet(
+              context,
+              initialTab: KitchenHistoryTab.inspections,
+              initialDateKey: state.dateKey,
+            ),
           ),
           if ((safetyDay?.missingMenus ?? 0) > 0) ...[
             const SizedBox(height: AppSpacing.sm),

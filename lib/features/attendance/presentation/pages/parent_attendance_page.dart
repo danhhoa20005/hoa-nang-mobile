@@ -157,17 +157,32 @@ class _MonthBar extends StatelessWidget {
   }
 }
 
-class _Body extends StatelessWidget {
+class _Body extends StatefulWidget {
   const _Body({required this.state, required this.month});
 
   final ParentAttendanceState state;
   final DateTime month;
 
   @override
+  State<_Body> createState() => _BodyState();
+}
+
+class _BodyState extends State<_Body> {
+  String? _selectedDateKey;
+
+  Future<void> _onDayTap(DateTime day) async {
+    final key = SchoolTime.dateKey(day);
+    setState(() => _selectedDateKey = key);
+    await showAttendanceDayDetailSheet(context, day: day, record: widget.state.byDateKey[key]);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sem = context.semantic;
     final locale = Localizations.localeOf(context).languageCode;
+    final state = widget.state;
+    final month = widget.month;
     final tally = state.tally;
     final total = tally.present + tally.late + tally.absent + tally.absentPermission;
     final attended = tally.present + tally.late;
@@ -189,10 +204,11 @@ class _Body extends StatelessWidget {
           items: [
             HnStatItem(label: l10n.statusPresent, value: '${tally.present}', accentColor: sem.success),
             HnStatItem(label: l10n.statusLate, value: '${tally.late}', accentColor: sem.warning),
+            HnStatItem(label: l10n.statusAbsentPermission, value: '${tally.absentPermission}', accentColor: sem.info),
             HnStatItem(
-              label: l10n.statusAbsentPermission,
-              value: '${tally.absentPermission + tally.absent}',
-              accentColor: tally.absent > 0 ? sem.danger : sem.info,
+              label: l10n.statusAbsent,
+              value: '${tally.absent}',
+              accentColor: tally.absent > 0 ? sem.danger : sem.neutral,
             ),
           ],
         ),
@@ -235,7 +251,13 @@ class _Body extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AttendanceCalendar(month: month, byDateKey: state.byDateKey, todayKey: SchoolTime.todayKey()),
+              AttendanceCalendar(
+                month: month,
+                byDateKey: state.byDateKey,
+                todayKey: SchoolTime.todayKey(),
+                selectedDateKey: _selectedDateKey,
+                onDayTap: _onDayTap,
+              ),
               const SizedBox(height: AppSpacing.sm),
               const AttendanceLegend(),
             ],

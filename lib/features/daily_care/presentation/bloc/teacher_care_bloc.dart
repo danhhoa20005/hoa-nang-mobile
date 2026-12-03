@@ -9,6 +9,8 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../nutrition/domain/entities/nutrition_entities.dart';
+import '../../../nutrition/domain/usecases/nutrition_usecases.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/domain/usecases/student_usecases.dart';
 import '../../domain/entities/care_entities.dart';
@@ -28,11 +30,13 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
     required GetClassCareReports getReports,
     required SaveClassCareReport saveReport,
     required GetClassStudents getStudents,
+    GetClassroomDietaryAlerts? getDietaryAlerts,
     String Function()? today,
     DateTime Function()? now,
   }) : _getReports = getReports,
        _saveReport = saveReport,
        _getStudents = getStudents,
+       _getDietaryAlerts = getDietaryAlerts,
        _today = today ?? SchoolTime.todayKey,
        _now = now ?? DateTime.now,
        super(const TeacherCareState()) {
@@ -48,9 +52,11 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   final GetClassCareReports _getReports;
   final SaveClassCareReport _saveReport;
   final GetClassStudents _getStudents;
+  final GetClassroomDietaryAlerts? _getDietaryAlerts;
   final String Function() _today;
   final DateTime Function() _now;
   Cancellation? _cancellation;
+  bool _loadDietaryAlerts = true;
   int _classGeneration = 0;
   int _scopeGeneration = 0;
   int _loadGeneration = 0;
@@ -59,6 +65,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
 
   Future<void> _onClassChanged(TeacherCareClassChanged event, Emitter<TeacherCareState> emit) async {
     if (event.classroomId == state.classroomId && state.status.hasContent) return;
+    _loadDietaryAlerts = event.loadDietaryAlerts;
     _classGeneration++;
     _scopeGeneration++;
     _cancellation?.cancel();
@@ -90,13 +97,22 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
     final loadGen = ++_loadGeneration;
     final reportsFuture = _getReports(classroomId, cancellation: cancellation);
     final studentsFuture = _loadStudents(classroomId, cancellation);
+    final alertsFuture = _loadDietaryAlertsForClass(classroomId, cancellation);
     final reports = await reportsFuture;
     final students = await studentsFuture;
-    // NOTE: bỏ response cũ khi giáo viên đã đổi lớp, có lần tải mới hơn hoặc BLoC đã đóng.
+    final alertsState = await alertsFuture;
     final scopeChanged = state.classroomId != classroomId || _classGeneration != classGen || _loadGeneration != loadGen;
     if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
     if (reports.failureOrNull is CancelledFailure) return;
+    _emitLoadedState(emit: emit, reports: reports, students: students, alertsState: alertsState);
+  }
 
+  void _emitLoadedState({
+    required Emitter<TeacherCareState> emit,
+    required Result<List<ClassCareReport>> reports,
+    required Result<List<StudentSummary>> students,
+    required (ClassroomDietaryAlerts?, Failure?) alertsState,
+  }) {
     final studentsState = students.fold(
       (f) => (state.students, f is CancelledFailure ? null : f),
       (list) => (list, null as Failure?),
@@ -108,6 +124,8 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
           failure: () => failure,
           students: studentsState.$1,
           studentsFailure: () => studentsState.$2,
+          dietaryAlerts: () => alertsState.$1,
+          dietaryAlertsFailure: () => alertsState.$2,
         ),
       ),
       (list) {
@@ -117,11 +135,29 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
           failure: () => null,
           students: studentsState.$1,
           studentsFailure: () => studentsState.$2,
+          dietaryAlerts: () => alertsState.$1,
+          dietaryAlertsFailure: () => alertsState.$2,
           lastUpdated: _now(),
         );
         emit(next.withDraftFor(next.dateKey!, keepDirty: true));
       },
     );
+  }
+
+  Future<(ClassroomDietaryAlerts?, Failure?)> _loadDietaryAlertsForClass(
+    String classroomId,
+    Cancellation cancellation,
+  ) async {
+    final getAlerts = _getDietaryAlerts;
+    if (getAlerts == null || !_loadDietaryAlerts) return (null, null);
+    final result = await getAlerts(classroomId, cancellation: cancellation);
+    return result.fold((failure) {
+      if (failure is CancelledFailure) return (state.dietaryAlerts, null);
+      if (failure is ForbiddenFailure && failure.code == 'MODULE_DISABLED_BY_SUPERADMIN') {
+        return (null, null);
+      }
+      return (state.dietaryAlerts, failure);
+    }, (data) => (data, null));
   }
 
   Future<Result<List<StudentSummary>>> _loadStudents(String classroomId, Cancellation cancellation) async {

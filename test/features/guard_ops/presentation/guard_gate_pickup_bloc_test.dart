@@ -329,4 +329,36 @@ void main() {
       expect(bloc.state.unknownOutcomeMessage, contains('hoàn tác'));
     },
   );
+
+  blocTest<GuardGatePickupBloc, GuardGatePickupState>(
+    'G10 GuardGateStudentSearchChanged hỗ trợ phân trang Tải thêm (page 1 -> page 2) và chống trùng lặp',
+    setUp: () {
+      final page1 = List<GuardStudentSummary>.generate(
+        10,
+        (i) => GuardStudentSummary(id: 's$i', fullName: 'Bé $i', studentCode: 'HS0$i', className: 'Mầm 1'),
+      );
+      const page2 = [
+        GuardStudentSummary(id: 's9', fullName: 'Bé 9', studentCode: 'HS09', className: 'Mầm 1'),
+        GuardStudentSummary(id: 's10', fullName: 'Bé 10', studentCode: 'HS10', className: 'Mầm 2'),
+      ];
+      when(() => repo.searchGuardStudents(search: 'Bé', page: 1)).thenAnswer((_) async => Result.success(page1));
+      when(() => repo.searchGuardStudents(search: 'Bé', page: 2)).thenAnswer((_) async => const Result.success(page2));
+    },
+    build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
+    act: (bloc) async {
+      bloc.add(const GuardGateStudentSearchChanged('Bé'));
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      expect(bloc.state.students.length, 10);
+      expect(bloc.state.studentsHasMore, isTrue);
+      bloc.add(const GuardGateStudentSearchChanged('Bé', loadMore: true));
+    },
+    wait: const Duration(milliseconds: 40),
+    verify: (bloc) {
+      expect(bloc.state.students.length, 11);
+      expect(bloc.state.studentsPage, 2);
+      expect(bloc.state.studentsHasMore, isFalse);
+      verify(() => repo.searchGuardStudents(search: 'Bé', page: 1)).called(1);
+      verify(() => repo.searchGuardStudents(search: 'Bé', page: 2)).called(1);
+    },
+  );
 }

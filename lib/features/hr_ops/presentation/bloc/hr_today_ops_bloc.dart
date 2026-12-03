@@ -1,0 +1,145 @@
+import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/result.dart';
+import '../../domain/entities/hr_attendance_entities.dart';
+import '../../domain/entities/hr_drilldown_entities.dart';
+import '../../domain/entities/hr_payroll_comms_entities.dart';
+import '../../domain/entities/hr_staffing_entities.dart';
+import '../../domain/repositories/hr_ops_repository.dart';
+import 'hr_today_ops_event.dart';
+import 'hr_today_ops_state.dart';
+
+export 'hr_today_ops_event.dart';
+export 'hr_today_ops_state.dart';
+
+typedef _TodayOpsBatch = (
+  Result<DailyTimekeepingReport>,
+  Result<StaffingOverview>,
+  Result<LeaveOverviewReport>,
+  Result<List<HrLeaveRequestItem>>,
+  Result<List<PendingCorrectionItem>>,
+  Result<HrPayrollReport>,
+);
+
+/// BLoC tải ảnh chụp vận hành trong ngày cho Trung tâm HR (`HR01`).
+class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
+  HrTodayOpsBloc(this._repo, {DateTime Function()? clock})
+    : _clock = clock ?? SchoolTime.now,
+      super(const HrTodayOpsState()) {
+    on<HrTodayOpsStarted>(_onStarted, transformer: restartable());
+    on<HrTodayOpsRefreshed>(_onRefreshed, transformer: restartable());
+    on<HrTodayOpsReplacementCreated>(_onReplacementCreated, transformer: sequential());
+    on<HrTodayOpsFeedbackCleared>(
+      (_, emit) =>
+          emit(state.copyWith(submitStatus: SubmitStatus.idle, clearActionFailure: true, clearActionMessage: true)),
+    );
+  }
+
+  final HrOpsRepository _repo;
+  final DateTime Function() _clock;
+
+  Future<void> _onStarted(HrTodayOpsStarted event, Emitter<HrTodayOpsState> emit) => _load(emit, refreshing: false);
+
+  Future<void> _onRefreshed(HrTodayOpsRefreshed event, Emitter<HrTodayOpsState> emit) => _load(emit, refreshing: true);
+
+  Future<void> _load(Emitter<HrTodayOpsState> emit, {required bool refreshing}) async {
+    emit(state.copyWith(status: refreshing ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true));
+    final today = _clock();
+    final todayKey = SchoolTime.dateKey(today);
+    final month = HrPayrollMonth.fromDate(today);
+
+    final batch = await (
+      _repo.getDailyTimekeeping(todayKey),
+      _repo.getStaffing(date: todayKey),
+      _repo.getLeaveOverview(year: today.year, date: todayKey),
+      _repo.getLeaveRequests(year: today.year),
+      _repo.getPendingCorrections(),
+      _repo.getPayroll(month: month.month, year: month.year),
+    ).wait;
+
+    final failures = [
+      batch.$1.failureOrNull,
+      batch.$2.failureOrNull,
+      batch.$3.failureOrNull,
+      batch.$4.failureOrNull,
+      batch.$5.failureOrNull,
+      batch.$6.failureOrNull,
+    ];
+    if (failures.every((f) => f != null)) {
+      emit(state.copyWith(status: LoadStatus.failure, failure: failures.first));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: LoadStatus.success,
+        snapshot: _buildSnapshot(todayKey, month, batch),
+        lastUpdated: DateTime.now(),
+        clearFailure: true,
+      ),
+    );
+  }
+
+  HrTodayOpsSnapshot _buildSnapshot(String todayKey, HrPayrollMonth month, _TodayOpsBatch batch) {
+    final (dailyRes, staffingRes, leaveOvRes, leaveReqRes, corrRes, payrollRes) = batch;
+    final daily = dailyRes.valueOrNull;
+    final leaves = leaveReqRes.valueOrNull ?? const <HrLeaveRequestItem>[];
+    return HrTodayOpsSnapshot(
+      dateKey: todayKey,
+      payrollMonth: month,
+      attendanceLoaded: daily != null,
+      checkedInCount: daily?.checkedInCount ?? 0,
+      totalAttendanceRows: daily?.rows.length ?? 0,
+      missingPunchCount: daily?.missingCount ?? 0,
+      lateCount: daily?.lateCount ?? 0,
+      staffingLoaded: staffingRes.isSuccess,
+      staffingOverview: staffingRes.valueOrNull,
+      leaveLoaded: leaveOvRes.isSuccess || leaveReqRes.isSuccess,
+      leaveOverview: leaveOvRes.valueOrNull,
+      approvedLeaveTodayCount: leaves.where((r) => _isApprovedOnDate(r, todayKey)).length,
+      pendingLeaveCount: leaves.where((r) => r.status == 'pending').length,
+      correctionsLoaded: corrRes.isSuccess,
+      pendingCorrectionsCount: corrRes.valueOrNull?.length ?? 0,
+      payrollLoaded: payrollRes.isSuccess,
+      payrollReport: payrollRes.valueOrNull,
+      partialFailureLabels: _collectPartialFailures(batch),
+    );
+  }
+
+  static List<String> _collectPartialFailures(_TodayOpsBatch batch) => [
+    if (batch.$1 is Err<DailyTimekeepingReport>) 'Chấm công ngày',
+    if (batch.$2 is Err<StaffingOverview>) 'Phân công lớp',
+    if (batch.$3 is Err<LeaveOverviewReport> && batch.$4 is Err<List<HrLeaveRequestItem>>) 'Nghỉ phép',
+    if (batch.$5 is Err<List<PendingCorrectionItem>>) 'Đơn bổ sung công',
+    if (batch.$6 is Err<HrPayrollReport>) 'Bảng lương tháng',
+  ];
+
+  static bool _isApprovedOnDate(HrLeaveRequestItem req, String dateKey) {
+    if (req.status != 'approved') return false;
+    if (req.workDates.isNotEmpty) return req.workDates.contains(dateKey);
+    if (req.startDate == null || req.endDate == null) return false;
+    final start = SchoolTime.dateKey(req.startDate!);
+    final end = SchoolTime.dateKey(req.endDate!);
+    return dateKey.compareTo(start) >= 0 && dateKey.compareTo(end) <= 0;
+  }
+
+  Future<void> _onReplacementCreated(HrTodayOpsReplacementCreated e, Emitter<HrTodayOpsState> emit) async {
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
+    final res = await _repo.createReplacement(
+      date: e.date,
+      kind: e.kind,
+      absentEmployeeId: e.absentEmployeeId,
+      replacementEmployeeId: e.replacementEmployeeId,
+      classroomId: e.classroomId,
+      shiftId: e.shiftId,
+      note: e.note,
+    );
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
+      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã phân công người thay thế'));
+      await _load(emit, refreshing: true);
+    });
+  }
+}

@@ -7,17 +7,22 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../bloc/accountant_cashbook_bloc.dart';
+import '../widgets/accountant_alerts_sheet.dart';
+import '../widgets/accountant_pending_tx_sheet.dart';
+import '../widgets/accountant_quick_report_sheet.dart';
+import '../widgets/accountant_tx_detail_sheet.dart';
 import '../widgets/accounting_shared_widgets.dart';
 import '../widgets/accounting_write_recovery_banner.dart';
 import '../widgets/cashbook_views.dart';
 import '../widgets/reconciliation_sheet.dart';
 
-/// Tab 4 (`/accountant/cashbook`) — Sổ quỹ, Đối soát quỹ cuối ngày & Nhật ký kiểm toán lương.
+/// Tab 4 (`/accountant/cashbook`) — Sổ quỹ, Đối soát quỹ cuối ngày & Nhật ký kiểm toán lương (`AC09`, `AC11`).
 class AccountantCashbookPage extends StatelessWidget {
   const AccountantCashbookPage({super.key});
 
@@ -114,10 +119,41 @@ class AccountantCashbookView extends StatelessWidget {
                               ),
                               HnStatItem(
                                 label: 'Nhật ký',
-                                value: '${state.auditLogs.length}',
+                                value: '${state.auditTotal > 0 ? state.auditTotal : state.auditLogs.length}',
                                 accentColor: Theme.of(context).colorScheme.primary,
                               ),
                             ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                AppButton(
+                                  label: 'Giao dịch chờ xử lý',
+                                  icon: Icons.pending_actions_rounded,
+                                  variant: AppButtonVariant.tonal,
+                                  expand: false,
+                                  onPressed: () => showAccountantPendingTransactionsSheet(context, month: state.month),
+                                ),
+                                const SizedBox(width: AppSpacing.xs),
+                                AppButton(
+                                  label: 'Cảnh báo tài chính',
+                                  icon: Icons.warning_amber_rounded,
+                                  variant: AppButtonVariant.outlined,
+                                  expand: false,
+                                  onPressed: () => showAccountantFinancialAlertsSheet(context, month: state.month),
+                                ),
+                                const SizedBox(width: AppSpacing.xs),
+                                AppButton(
+                                  label: 'Báo cáo nhanh',
+                                  icon: Icons.bar_chart_rounded,
+                                  variant: AppButtonVariant.outlined,
+                                  expand: false,
+                                  onPressed: () => showAccountantQuickReportSheet(context, month: state.month),
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           HnSegmentedTabs<CashbookSegment>(
@@ -136,8 +172,21 @@ class AccountantCashbookView extends StatelessWidget {
                                 final input = await showDailyReconciliationSheet(context, day: day);
                                 if (input != null && context.mounted) bloc.add(AccountantReconciliationSaved(input));
                               },
+                              onTapEntry: (entry) => showAccountantTransactionDetailSheet(
+                                context,
+                                item: transactionItemFromCashbook(entry),
+                                isPeriodClosed: state.isPeriodClosed,
+                              ),
+                              onLoadMoreEntries: () => bloc.add(const AccountantCashbookMoreEntriesLoaded()),
                             ),
-                            CashbookSegment.audit => PayrollAuditTrailView(logs: state.auditLogs),
+                            CashbookSegment.audit => PayrollAuditTrailView(
+                              logs: state.auditLogs,
+                              periodInfo: state.periodInfo,
+                              totalCount: state.auditTotal,
+                              hasMore: state.hasMoreAudit,
+                              loadingMore: state.loadingMoreAudit,
+                              onLoadMore: () => bloc.add(const AccountantAuditMoreLoaded()),
+                            ),
                           },
                         ],
                       ),

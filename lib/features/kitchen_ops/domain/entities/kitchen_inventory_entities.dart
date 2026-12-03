@@ -74,6 +74,8 @@ class KitchenInventoryLot extends Equatable {
     this.supplierName = '',
     this.storageLocation = '',
     this.status = 'available',
+    this.createdAt,
+    this.updatedAt,
   });
 
   final String id;
@@ -88,6 +90,8 @@ class KitchenInventoryLot extends Equatable {
   final String supplierName;
   final String storageLocation;
   final String status;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   bool get canDispose => quantity > 0 && status != 'disposed' && status != 'depleted';
   bool get canReturn => status != 'disposed' && status != 'expired';
@@ -115,6 +119,8 @@ class KitchenInventoryLot extends Equatable {
     supplierName,
     storageLocation,
     status,
+    createdAt,
+    updatedAt,
   ];
 }
 

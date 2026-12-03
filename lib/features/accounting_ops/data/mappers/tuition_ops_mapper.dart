@@ -62,6 +62,18 @@ abstract final class TuitionOpsMapper {
     discount: json.optionalMoney('discount'),
   );
 
+  static InvoicePageData invoicePageFromJson(JsonMap root) {
+    final items = root.objList('data').map(invoiceFromJson).toList(growable: false);
+    final pageInfo = PageInfo.fromJson(root.obj('pagination'), fallbackCount: items.length);
+    return InvoicePageData(
+      items: items,
+      page: pageInfo.page < 1 ? 1 : pageInfo.page,
+      limit: pageInfo.limit > 0 ? pageInfo.limit : (items.isEmpty ? 50 : items.length),
+      total: pageInfo.total,
+      totalPages: pageInfo.totalPages < 1 ? 1 : pageInfo.totalPages,
+    );
+  }
+
   static DebtReportData debtReportFromJson(JsonMap root) {
     final summary = root.obj('summary');
     final items = root
@@ -75,11 +87,15 @@ abstract final class TuitionOpsMapper {
           );
         })
         .toList(growable: false);
+    final pageInfo = PageInfo.fromJson(root.obj('pagination'), fallbackCount: items.length);
     return DebtReportData(
       items: items,
-      totalInvoices: summary?.intOr('invoices') ?? items.length,
+      totalInvoices: summary?.intOr('invoices') ?? pageInfo.total,
       totalDebt: summary?.optionalMoney('totalDebt') ?? 0,
       overdueDebt: summary?.optionalMoney('overdueDebt') ?? 0,
+      page: pageInfo.page < 1 ? 1 : pageInfo.page,
+      limit: pageInfo.limit > 0 ? pageInfo.limit : (items.isEmpty ? 50 : items.length),
+      totalPages: pageInfo.totalPages < 1 ? 1 : pageInfo.totalPages,
     );
   }
 

@@ -5,13 +5,15 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_accordion.dart';
 import '../../../../core/widgets/lucian_morph_bar_chart.dart';
 import '../../../../core/widgets/lucian_period_control.dart';
 import '../../domain/entities/principal_report_entities.dart';
 import 'principal_kpi_widgets.dart';
+import 'principal_report_detail_sheet.dart';
+
+export 'reports_security_audit_section.dart';
 
 /// Báo cáo Kế toán tổng hợp & Học phí theo kỳ (chỉ Hiệu trưởng) kết hợp **Lucian #047, #095, #044**.
 class ReportsAccountingFinanceSection extends StatelessWidget {
@@ -133,23 +135,49 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
                   children: [
                     for (var i = 0; i < acc.byClass.length; i++) ...[
                       if (i > 0) const Divider(height: AppSpacing.md),
-                      PrincipalKeyValueRow(
-                        label: '${acc.byClass[i].className} (${acc.byClass[i].invoices} HĐ)',
-                        value:
-                            '${Formatters.money(acc.byClass[i].paidToDate)} / ${Formatters.money(acc.byClass[i].billed)}',
-                      ),
-                      if (acc.byClass[i].remaining > 0)
-                        PrincipalKeyValueRow(
-                          label: 'Còn nợ',
-                          value: Formatters.money(acc.byClass[i].remaining),
-                          valueColor: context.semantic.warning,
+                      InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () => _openClassFinanceDetail(context, acc.month, acc.byClass[i]),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Column(
+                            children: [
+                              PrincipalKeyValueRow(
+                                label: '${acc.byClass[i].className} (${acc.byClass[i].invoices} HĐ)',
+                                value:
+                                    '${Formatters.money(acc.byClass[i].paidToDate)} / ${Formatters.money(acc.byClass[i].billed)}',
+                              ),
+                              if (acc.byClass[i].remaining > 0)
+                                PrincipalKeyValueRow(
+                                  label: 'Còn nợ · Chạm xem chi tiết',
+                                  value: Formatters.money(acc.byClass[i].remaining),
+                                  valueColor: context.semantic.warning,
+                                ),
+                            ],
+                          ),
                         ),
+                      ),
                     ],
                   ],
                 ),
               ),
           ],
         ),
+      ],
+    );
+  }
+
+  static void _openClassFinanceDetail(BuildContext context, String month, ClassFinanceBreakdown cls) {
+    final pct = cls.billed > 0 ? ((cls.paidToDate / cls.billed) * 100).round() : 0;
+    showPrincipalReportDetailSheet(
+      context,
+      title: 'Học phí lớp ${cls.className}',
+      subtitle: 'Kỳ ${Formatters.period(month)} · ${cls.invoices} hóa đơn',
+      badge: AppStatusChip(label: 'Đạt $pct%', tone: pct >= 85 ? StatusTone.success : StatusTone.warning, dense: true),
+      rows: [
+        ('Tổng phải thu', Formatters.money(cls.billed)),
+        ('Đã thu lũy kế', Formatters.money(cls.paidToDate)),
+        ('Còn phải thu', Formatters.money(cls.remaining)),
       ],
     );
   }
@@ -255,88 +283,5 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
         isDown: true,
       ),
     ];
-  }
-}
-
-/// Báo cáo An ninh cổng & Nhật ký kiểm toán nhân sự (chỉ Hiệu trưởng) dùng **Lucian #044**.
-class ReportsSecurityAuditSection extends StatelessWidget {
-  const ReportsSecurityAuditSection({super.key, this.guardReport, required this.hrAudit});
-
-  final GuardSummaryReport? guardReport;
-  final List<HrAuditEntry> hrAudit;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const AppSectionHeader(title: 'Tổng hợp an ninh cổng trường', topPadding: AppSpacing.xs),
-        if (guardReport == null)
-          const PrincipalEmptyQueueCard(message: 'Chưa có số liệu báo cáo an ninh cổng trong tháng.')
-        else
-          PrincipalKpiGrid(
-            items: [
-              PrincipalKpiData(
-                label: 'Lượt qua cổng',
-                value: '${guardReport!.arrivals} vào / ${guardReport!.departures} ra',
-                icon: Icons.door_front_door_rounded,
-                tone: StatusTone.primary,
-              ),
-              PrincipalKpiData(
-                label: 'Bàn giao đón trả',
-                value: '${guardReport!.pickups}',
-                subtitle: 'Qua OTP: ${guardReport!.otpPickups}',
-                icon: Icons.verified_user_outlined,
-                tone: StatusTone.info,
-              ),
-              PrincipalKpiData(
-                label: 'Khách & Giao hàng',
-                value: '${guardReport!.visitors} khách · ${guardReport!.deliveries} xe',
-                subtitle: 'Bàn giao ca: ${guardReport!.handovers}',
-                icon: Icons.local_shipping_outlined,
-                tone: StatusTone.neutral,
-              ),
-              PrincipalKpiData(
-                label: 'Sự cố an ninh',
-                value: '${guardReport!.incidents}',
-                subtitle: 'Khẩn cấp: ${guardReport!.emergencyIncidents}',
-                icon: Icons.warning_amber_rounded,
-                tone: guardReport!.incidents > 0 ? StatusTone.danger : StatusTone.success,
-              ),
-            ],
-          ),
-        AppSectionHeader(title: 'Nhật ký kiểm toán nhân sự (${hrAudit.length})', topPadding: AppSpacing.md),
-        if (hrAudit.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Không có bản ghi nhật ký kiểm toán HR trong khoảng thời gian này.')
-        else
-          LucianAccordion(
-            initialOpenIndex: 0,
-            items: [
-              for (final entry in hrAudit.take(15))
-                LucianAccordionItem(
-                  title: entry.action,
-                  subtitle:
-                      '${entry.actorName} (${entry.actorRole})'
-                      '${entry.occurredAt != null ? ' · ${Formatters.dateTime(entry.occurredAt)}' : ''}',
-                  trailingBadge: AppStatusChip(label: entry.category, tone: StatusTone.neutral, dense: true),
-                  body: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      PrincipalKeyValueRow(
-                        label: 'Nguồn thao tác',
-                        value: entry.source.isEmpty ? 'Hệ thống' : entry.source,
-                      ),
-                      if (entry.reason.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(entry.reason, style: theme.textTheme.bodySmall),
-                      ],
-                    ],
-                  ),
-                ),
-            ],
-          ),
-      ],
-    );
   }
 }

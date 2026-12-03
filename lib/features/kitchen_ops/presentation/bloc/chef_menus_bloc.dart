@@ -102,6 +102,8 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
           status: LoadStatus.success,
           menus: const [],
           clearDietaryAlerts: true,
+          failedAllergyClassroomIds: const [],
+          failedAllergyClassroomNames: const [],
           lastUpdated: DateTime.now(),
         ),
       );
@@ -116,6 +118,9 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
     final alertsFuture = _repo.getClassroomDietaryAlerts(classroomId: classroomId, cancellation: c);
     final menusRes = await menusFuture;
     final alertsRes = await alertsFuture;
+    final className = _classroomNameFor(state.classrooms, classroomId);
+    final alerts = alertsRes.valueOrNull;
+    final allergyFailed = alerts == null && alertsRes.failureOrNull is! CancelledFailure;
 
     menusRes.fold(
       (f) {
@@ -127,8 +132,10 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
           status: LoadStatus.success,
           selectedClassroomId: classroomId,
           menus: menus,
-          dietaryAlerts: alertsRes.valueOrNull,
-          clearDietaryAlerts: alertsRes.valueOrNull == null,
+          dietaryAlerts: alerts,
+          clearDietaryAlerts: alerts == null,
+          failedAllergyClassroomIds: allergyFailed ? List.unmodifiable([classroomId]) : const [],
+          failedAllergyClassroomNames: allergyFailed ? List.unmodifiable([className]) : const [],
           lastUpdated: DateTime.now(),
           clearFailure: true,
         ),
@@ -267,4 +274,11 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
 
   Future<void> _onDishDeleted(ChefDishDeleted e, Emitter<ChefMenusState> emit) =>
       _runMenuWrite(emit, () => _repo.deleteDish(dishId: e.dishId), 'Đã xử lý xóa món ăn.', reloadDishes: true);
+}
+
+String _classroomNameFor(List<KitchenClassroomSummary> classrooms, String classroomId) {
+  for (final cls in classrooms) {
+    if (cls.id == classroomId) return cls.name;
+  }
+  return classroomId;
 }

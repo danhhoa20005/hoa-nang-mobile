@@ -16,12 +16,11 @@ abstract final class HrPayrollCommsMapper {
   }
 
   static HrPayrollEntry payrollEntryFromJson(JsonMap json) {
+    final allowances = json.obj('allowances');
     final deductions = json.obj('deductions');
     final empObj = json.obj('employeeId');
     final rawWorkDays = json['actualWorkDays'];
-    final actualWorkDays = rawWorkDays is num
-        ? rawWorkDays.toDouble()
-        : double.tryParse(rawWorkDays?.toString() ?? '') ?? 0;
+    final actualWorkDays = rawWorkDays is num ? rawWorkDays.toDouble() : double.tryParse('$rawWorkDays') ?? 0;
 
     return HrPayrollEntry(
       id: json.strOr('_id'),
@@ -38,9 +37,22 @@ abstract final class HrPayrollCommsMapper {
       actualWorkDays: actualWorkDays,
       paidLeaveDays: json.intOr('paidLeaveDays', 0),
       unpaidLeaveDays: json.intOr('unpaidLeaveDays', 0),
+      positionAllowance: allowances?.optionalMoney('position', 0) ?? 0,
+      lunchAllowance: allowances?.optionalMoney('lunch', 0) ?? 0,
+      otherAllowance: allowances?.optionalMoney('other', 0) ?? 0,
+      overtimeMinutes: json.intOr('overtimeMinutes', 0),
+      overtimePay: json.optionalMoney('overtimePay', 0),
       grossSalary: json.optionalMoney('grossSalary', 0),
       netSalary: json.requireMoney('netSalary'),
       insuranceDeduction: deductions?.optionalMoney('insurance', 0) ?? 0,
+      advancePayment: deductions?.optionalMoney('advancePayment', 0) ?? 0,
+      otherDeduction: deductions?.optionalMoney('other', 0) ?? 0,
+      insuranceConfirmed: json.boolOr('insuranceConfirmed', false),
+      insuranceBasisNote: json.strOr('insuranceBasisNote'),
+      deductionShortfall: json.optionalMoney('deductionShortfall', 0),
+      reviewedAt: json.dateTime('reviewedAt'),
+      confirmedAt: json.dateTime('confirmedAt'),
+      paidAt: json.dateTime('paidAt'),
       status: json.strOr('status', 'draft'),
       note: json.strOr('note'),
     );

@@ -5,29 +5,33 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
-import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
-import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
 import '../bloc/principal_dashboard_bloc.dart';
 import '../widgets/internal_directive_sheet.dart';
+import '../widgets/principal_alerts_sheet.dart';
+import '../widgets/principal_attendance_drilldown_sheet.dart';
 import '../widgets/principal_dashboard_sections.dart';
+import '../widgets/principal_finance_drilldown_sheet.dart';
+import '../widgets/principal_home_hero_widgets.dart';
+import '../widgets/principal_hr_drilldown_sheet.dart';
+import '../widgets/principal_kitchen_drilldown_sheet.dart';
+import '../widgets/principal_kpi_widgets.dart';
 
-/// Tab 1 (`/principal/home`) — Bảng điều khiển Tổng quan Ban Giám hiệu (Hiệu trưởng / Phó Hiệu trưởng).
+/// Tab 1 (`/principal/home`) — Bảng điều khiển Tổng quan Ban Giám hiệu (`PR01`).
 class PrincipalHomePage extends StatelessWidget {
   const PrincipalHomePage({super.key});
 
@@ -72,6 +76,22 @@ class PrincipalHomeView extends StatelessWidget {
     }
   }
 
+  void _openAlerts(BuildContext context, PrincipalDashboardState state, {required bool isVp}) {
+    final bloc = context.read<PrincipalDashboardBloc>();
+    showPrincipalOperationalAlertsSheet(
+      context,
+      isVicePrincipal: isVp,
+      alerts: state.alerts,
+      alertsFailure: state.alertsFailure,
+      onRetry: () => bloc.add(const PrincipalDashboardRefreshed()),
+      onOpenApprovals: () => context.go(AppPaths.principalApprovals),
+      onOpenAttendance: () => showPrincipalAttendanceDrilldownSheet(context, initialSummary: state.summary),
+      onOpenHr: () => showPrincipalHrDrilldownSheet(context, date: state.summary?.today),
+      onOpenKitchen: () => showPrincipalKitchenDrilldownSheet(context, initialSummary: state.summary),
+      onIncidentMutated: () => bloc.add(const PrincipalDashboardRefreshed()),
+    );
+  }
+
   int _pendingApprovalsCount(PrincipalDashboardState state, bool isVicePrincipal) {
     final counters = isVicePrincipal
         ? (state.summary?.academicCareApprovals ?? const <ApprovalCounterItem>[])
@@ -90,7 +110,6 @@ class PrincipalHomeView extends StatelessWidget {
     final user = _readUser(context);
     final hrInternalEnabled = isAnyTenantModuleEnabled(context, TenantModules.hrInternalAnyOf);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return BlocConsumer<PrincipalDashboardBloc, PrincipalDashboardState>(
       listenWhen: (a, b) => a.actionTick != b.actionTick,
@@ -106,17 +125,23 @@ class PrincipalHomeView extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final isVicePrincipal = (user?.isVicePrincipal ?? false) || (state.summary?.isVicePrincipalMode ?? false);
+        final bloc = context.read<PrincipalDashboardBloc>();
+        final isVp = (user?.isVicePrincipal ?? false) || (state.summary?.isVicePrincipalMode ?? false);
         final actorName = state.summary?.actorName.isNotEmpty == true
             ? state.summary!.actorName
             : (user?.displayName ?? 'Ban Giám hiệu');
-        final pendingTotal = _pendingApprovalsCount(state, isVicePrincipal);
+        final pendingTotal = _pendingApprovalsCount(state, isVp);
         final unreadAlerts = (state.alerts?.openSecurityIncidents ?? 0) + (state.alerts?.overdueItems.length ?? 0);
         final summary = state.summary;
-        final headingSubtitle = isVicePrincipal
+        final headingSubtitle = isVp
             ? 'Không gian Phó Hiệu trưởng — Chuyên môn & Bán trú'
             : '$actorName · ${summary?.campus.isNotEmpty == true ? summary!.campus : 'Hoa Nắng'}'
                   '${summary?.today.isNotEmpty == true ? ' · ${Formatters.dateKeyDisplay(summary!.today)}' : ''}';
+
+        void openAttendance() => showPrincipalAttendanceDrilldownSheet(context, initialSummary: summary);
+        void openHr() => showPrincipalHrDrilldownSheet(context, date: summary?.today);
+        void openFinance() => showPrincipalFinanceDrilldownSheet(context, isVicePrincipal: isVp, month: state.month);
+        void openKitchen() => showPrincipalKitchenDrilldownSheet(context, initialSummary: summary);
 
         return Scaffold(
           body: Column(
@@ -134,7 +159,7 @@ class PrincipalHomeView extends StatelessWidget {
                     HnTopBarIconButton(
                       icon: Icons.campaign_outlined,
                       tooltip: 'Gửi chỉ đạo nội bộ',
-                      onTap: () => showInternalDirectiveSheet(context, bloc: context.read<PrincipalDashboardBloc>()),
+                      onTap: () => showInternalDirectiveSheet(context, bloc: bloc),
                     ),
                 ],
               ),
@@ -143,9 +168,9 @@ class PrincipalHomeView extends StatelessWidget {
                   status: state.status,
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
-                  onRetry: () => context.read<PrincipalDashboardBloc>().add(const PrincipalDashboardLoaded()),
+                  onRetry: () => bloc.add(const PrincipalDashboardLoaded()),
                   onRefresh: () async {
-                    final bloc = context.read<PrincipalDashboardBloc>()..add(const PrincipalDashboardRefreshed());
+                    bloc.add(const PrincipalDashboardRefreshed());
                     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                   },
                   builder: (context) => Center(
@@ -158,12 +183,17 @@ class PrincipalHomeView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             HnPageHeading(
-                              eyebrow: isVicePrincipal
-                                  ? 'BAN GIÁM ĐỐC · PHÓ HIỆU TRƯỞNG'
-                                  : 'BAN GIÁM ĐỐC · HIỆU TRƯỞNG',
-                              title: isVicePrincipal ? 'Chuyên môn & Bán trú' : 'Tổng quan điều hành',
+                              eyebrow: isVp ? 'BAN GIÁM ĐỐC · PHÓ HIỆU TRƯỞNG' : 'BAN GIÁM ĐỐC · HIỆU TRƯỞNG',
+                              title: isVp ? 'Chuyên môn & Bán trú' : 'Tổng quan điều hành',
                               subtitle: headingSubtitle,
                             ),
+                            if (state.month.isNotEmpty) ...[
+                              PrincipalMonthSelector(
+                                month: state.month,
+                                onChanged: (m) => bloc.add(PrincipalDashboardLoaded(month: m)),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
                             if (state.activeEmergency != null && state.activeEmergency!.isActive) ...[
                               EmergencyActiveBanner(
                                 emergency: state.activeEmergency!,
@@ -172,27 +202,49 @@ class PrincipalHomeView extends StatelessWidget {
                               ),
                               const SizedBox(height: AppSpacing.sm),
                             ],
+                            if (state.summaryFailure != null) ...[
+                              AppNoticeBanner(
+                                tone: StatusTone.warning,
+                                title: 'Không thể tải đầy đủ số liệu tổng quan',
+                                message: failureMessage(l10n, state.summaryFailure!),
+                                actionLabel: 'Thử lại',
+                                onAction: () => bloc.add(const PrincipalDashboardRefreshed()),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
                             if (state.alerts != null) ...[
                               PrincipalUrgentRollingBanner(
                                 alerts: state.alerts!,
-                                isVicePrincipal: isVicePrincipal,
-                                onOpenApprovals: () => context.go(AppPaths.principalApprovals),
-                                onOpenOperations: () => context.go(AppPaths.principalOperations),
+                                isVicePrincipal: isVp,
+                                onOpenApprovals: () => _openAlerts(context, state, isVp: isVp),
+                                onOpenOperations: () => _openAlerts(context, state, isVp: isVp),
                               ),
                               const SizedBox(height: AppSpacing.sm),
                             ],
                             if (summary != null) ...[
-                              _buildHeroCard(context, summary, isVicePrincipal, isDark),
+                              PrincipalHomeHeroCard(summary: summary, isVicePrincipal: isVp, onTap: openAttendance),
                               const SizedBox(height: AppSpacing.sm),
-                              _buildStatStrip(context, summary, isVicePrincipal, pendingTotal),
+                              PrincipalHomeStatStrip(
+                                summary: summary,
+                                isVicePrincipal: isVp,
+                                pendingTotal: pendingTotal,
+                                onOpenAttendance: openAttendance,
+                                onOpenApprovals: () => context.go(AppPaths.principalApprovals),
+                                onOpenFinance: openFinance,
+                                onOpenKitchen: openKitchen,
+                              ),
                             ],
                             PrincipalApprovalsAndAlertsSection(
-                              isVicePrincipal: isVicePrincipal,
+                              isVicePrincipal: isVp,
                               summary: summary,
                               workCounts: state.workCounts,
                               alerts: state.alerts,
+                              workFailure: state.workFailure,
+                              alertsFailure: state.alertsFailure,
+                              onRetry: () => bloc.add(const PrincipalDashboardRefreshed()),
                               onOpenApprovals: () => context.go(AppPaths.principalApprovals),
                               onOpenOperations: () => context.go(AppPaths.principalOperations),
+                              onOpenAlertsSheet: () => _openAlerts(context, state, isVp: isVp),
                             ),
                             const AppSectionHeader(title: 'Tác vụ điều hành nhanh', topPadding: AppSpacing.md),
                             PrincipalQuickActionsRow(
@@ -204,45 +256,21 @@ class PrincipalHomeView extends StatelessWidget {
                               onOpenTasks: () => context.push(StaffTasksPaths.forRole(UserRole.principal)),
                               onOpenClassAnnouncements: () => context.push(AnnouncementsPaths.principalList),
                               onOpenNotifications: () => context.push(NotificationsPaths.forRole(UserRole.principal)),
-                              onSendDirective: () =>
-                                  showInternalDirectiveSheet(context, bloc: context.read<PrincipalDashboardBloc>()),
+                              onSendDirective: () => showInternalDirectiveSheet(context, bloc: bloc),
                             ),
                             if (summary != null)
-                              ExecutiveKpiOverviewSection(summary: summary, isVicePrincipal: isVicePrincipal),
-                            if (isTenantModuleEnabled(context, TenantModules.timekeeping) ||
-                                isTenantModuleEnabled(context, TenantModules.hr)) ...[
-                              const AppSectionHeader(title: 'Tiện ích cá nhân', topPadding: AppSpacing.md),
-                              HnGroupedCard(
-                                children: [
-                                  if (isTenantModuleEnabled(context, TenantModules.timekeeping))
-                                    HnGroupedRow(
-                                      title: 'Chấm công cá nhân',
-                                      subtitle: 'Theo dõi lượt chấm công và bù công trong tháng',
-                                      icon: Icons.fingerprint_rounded,
-                                      showChevron: true,
-                                      onTap: () =>
-                                          context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.principal)),
-                                    ),
-                                  if (isTenantModuleEnabled(context, TenantModules.hr)) ...[
-                                    HnGroupedRow(
-                                      title: 'Lịch phân công tuần',
-                                      subtitle: 'Xem lịch công tác và ca trực đã phân công',
-                                      icon: Icons.calendar_month_outlined,
-                                      showChevron: true,
-                                      onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.principal)),
-                                    ),
-                                    HnGroupedRow(
-                                      title: 'Thông báo nội bộ',
-                                      subtitle: 'Đọc bản tin và chỉ đạo nội bộ toàn trường',
-                                      icon: Icons.campaign_outlined,
-                                      showChevron: true,
-                                      onTap: () =>
-                                          context.push(StaffTimekeepingPaths.internalNoticesFor(UserRole.principal)),
-                                    ),
-                                  ],
-                                ],
+                              ExecutiveKpiOverviewSection(
+                                summary: summary,
+                                isVicePrincipal: isVp,
+                                onOpenAttendance: openAttendance,
+                                onOpenHr: openHr,
+                                onOpenFinance: isVp ? null : openFinance,
+                                onOpenKitchen: openKitchen,
                               ),
-                            ],
+                            PrincipalPersonalUtilitiesSection(
+                              showTimekeeping: isTenantModuleEnabled(context, TenantModules.timekeeping),
+                              showHr: isTenantModuleEnabled(context, TenantModules.hr),
+                            ),
                             if (state.lastUpdated != null) ...[
                               const SizedBox(height: AppSpacing.sm),
                               LastUpdatedLabel(time: state.lastUpdated),
@@ -258,70 +286,6 @@ class PrincipalHomeView extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildHeroCard(BuildContext context, ExecutiveSummary summary, bool isVicePrincipal, bool isDark) {
-    final st = summary.students;
-    final boarding = summary.boarding;
-    final headlineText = '${st.todayAttendanceRate}% · ${st.attendedToday}/${st.totalEnrolled} bé';
-    final heroTitleColor = isDark ? const Color(0xFFECFDF3) : const Color(0xFF1D4F2B);
-
-    return HnStatusHeroCard(
-      tone: HnHeroTone.mint,
-      eyebrow: isVicePrincipal ? 'CHUYÊN CẦN & BÁN TRÚ HÔM NAY' : 'VẬN HÀNH TOÀN TRƯỜNG HÔM NAY',
-      headline: headlineText,
-      headlineWidget: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: LucianRollingMetric(
-          value: headlineText,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontSize: 22,
-            height: 1.18,
-            fontWeight: FontWeight.w800,
-            color: heroTitleColor,
-            letterSpacing: -0.45,
-          ),
-        ),
-      ),
-      subtitle: isVicePrincipal
-          ? '${st.classesCompletedAttendance}/${st.totalClassrooms} lớp điểm danh xong · ${boarding.activeMenuName}'
-          : 'Chờ đón: ${st.atSchoolWaitingPickup} bé · ${st.classesCompletedAttendance}/${st.totalClassrooms} lớp điểm danh xong',
-      badge: AppStatusChip(dense: true, label: '${st.totalClassrooms} lớp', tone: StatusTone.success),
-      mascotAsset: isVicePrincipal ? HoaNangKitAssets.mascotReading : HoaNangKitAssets.mascotCelebrate,
-    );
-  }
-
-  Widget _buildStatStrip(BuildContext context, ExecutiveSummary summary, bool isVicePrincipal, int pendingTotal) {
-    final sem = context.semantic;
-    final st = summary.students;
-    final fin = summary.finance;
-    final boarding = summary.boarding;
-
-    return HnStatStrip(
-      items: [
-        HnStatItem(label: 'Chuyên cần', value: '${st.todayAttendanceRate}%', accentColor: sem.success),
-        HnStatItem(
-          label: 'Chờ duyệt',
-          value: '$pendingTotal',
-          accentColor: pendingTotal > 0 ? sem.warning : sem.info,
-          onTap: () => context.go(AppPaths.principalApprovals),
-        ),
-        if (!isVicePrincipal && fin != null)
-          HnStatItem(
-            label: 'Thực thu',
-            value: '${fin.collectionRate}%',
-            accentColor: Theme.of(context).colorScheme.primary,
-            onTap: () => context.go(AppPaths.principalReports),
-          )
-        else
-          HnStatItem(
-            label: 'Suất ăn',
-            value: '${boarding.cookedMealsToday}/${boarding.plannedMealsToday}',
-            accentColor: sem.info,
-          ),
-      ],
     );
   }
 }

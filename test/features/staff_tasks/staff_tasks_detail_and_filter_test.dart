@@ -1,0 +1,133 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/formatting/formatters.dart';
+import 'package:school_mobile/features/staff_tasks/data/mappers/staff_tasks_mapper.dart';
+import 'package:school_mobile/features/staff_tasks/domain/entities/principal_task.dart';
+import 'package:school_mobile/features/staff_tasks/presentation/bloc/staff_tasks_bloc.dart';
+import 'package:school_mobile/features/staff_tasks/presentation/pages/staff_tasks_page.dart';
+import 'package:school_mobile/l10n/gen/app_localizations.dart';
+
+class _MockStaffTasksBloc extends MockBloc<StaffTasksEvent, StaffTasksState> implements StaffTasksBloc {}
+
+void main() {
+  test('S08/CH09: StaffTasksMapper ánh xạ đầy đủ history[] và sourceType', () {
+    final task = StaffTasksMapper.task({
+      '_id': 't1',
+      'title': 'Kiểm kê kho thực phẩm',
+      'description': 'Đối chiếu phiếu nhập kho tuần 49',
+      'department': 'chef',
+      'sourceType': 'incident',
+      'status': 'in_progress',
+      'priority': 'high',
+      'assignedByName': 'Cô Hiệu Trưởng',
+      'assignedToName': 'Cô Bếp',
+      'resultNote': 'Đang đối chiếu chứng từ',
+      'dueDate': '2026-12-03T10:00:00.000Z',
+      'createdAt': '2026-12-01T08:00:00.000Z',
+      'isOverdue': true,
+      'history': [
+        {
+          'action': 'created',
+          'actorName': 'Cô Hiệu Trưởng',
+          'actorRole': 'principal',
+          'note': 'Giao khẩn cuối tuần',
+          'at': '2026-12-01T08:00:00.000Z',
+        },
+        {
+          'action': 'accepted',
+          'actorName': 'Cô Bếp',
+          'actorRole': 'chef',
+          'note': 'Đã nhận việc',
+          'at': '2026-12-01T09:00:00.000Z',
+        },
+      ],
+    });
+
+    expect(task.sourceType, 'incident');
+    expect(task.assignedByName, 'Cô Hiệu Trưởng');
+    expect(task.history, hasLength(2));
+    expect(task.history.first.actionLabel, 'Tạo nhiệm vụ');
+    expect(task.history.last.actorName, 'Cô Bếp');
+  });
+
+  testWidgets('S08/CH09: StaffTasksView có bộ lọc Hôm nay/Quá hạn, hiện Người giao và chạm thẻ mở sheet lịch sử', (
+    tester,
+  ) async {
+    final bloc = _MockStaffTasksBloc();
+    final now = SchoolTime.now();
+    final taskToday = PrincipalTask(
+      id: 't1',
+      title: 'Kiểm tra mẫu lưu thực phẩm',
+      description: 'Lưu đầy đủ mẫu 24h theo quy định',
+      department: 'chef',
+      sourceType: 'incident',
+      status: PrincipalTaskStatus.pendingAcceptance,
+      priority: PrincipalTaskPriority.urgent,
+      assignedByName: 'Hiệu trưởng Lan',
+      assignedToName: 'Bếp trưởng Hùng',
+      dueDate: now,
+      createdAt: now.subtract(const Duration(hours: 2)),
+      history: [
+        PrincipalTaskHistoryItem(
+          action: 'created',
+          actorName: 'Hiệu trưởng Lan',
+          actorRole: 'principal',
+          note: 'Thực hiện trong sáng nay',
+          at: now.subtract(const Duration(hours: 2)),
+        ),
+      ],
+    );
+    final taskOverdue = PrincipalTask(
+      id: 't2',
+      title: 'Gửi báo cáo vật tư',
+      description: 'Chốt số lượng cuối tháng',
+      department: 'chef',
+      status: PrincipalTaskStatus.inProgress,
+      priority: PrincipalTaskPriority.normal,
+      assignedByName: 'Hiệu trưởng Lan',
+      dueDate: now.subtract(const Duration(days: 2)),
+      isOverdue: true,
+    );
+
+    when(() => bloc.state).thenReturn(StaffTasksState(status: LoadStatus.success, tasks: [taskToday, taskOverdue]));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<StaffTasksBloc>.value(value: bloc, child: const StaffTasksView(isExecutive: false)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Người giao: Hiệu trưởng Lan'), findsWidgets);
+
+    // Lọc "Quá hạn" chỉ giữ lại task quá hạn.
+    await tester.tap(find.text('Quá hạn (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gửi báo cáo vật tư'), findsWidgets);
+    expect(find.text('Kiểm tra mẫu lưu thực phẩm'), findsNothing);
+
+    // Quay lại "Tất cả" và chạm thẻ chi tiết để mở bottom sheet lịch sử.
+    await tester.tap(find.text('Tất cả (2)'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Lưu đầy đủ mẫu 24h theo quy định'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Lưu đầy đủ mẫu 24h theo quy định'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lịch sử cập nhật'), findsOneWidget);
+    expect(find.text('Thực hiện trong sáng nay'), findsOneWidget);
+    expect(find.text('Hiệu trưởng Lan'), findsWidgets);
+  });
+}

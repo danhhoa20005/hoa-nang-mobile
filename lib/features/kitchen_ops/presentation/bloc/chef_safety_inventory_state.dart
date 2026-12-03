@@ -16,6 +16,7 @@ class ChefSafetyInventoryState extends Equatable {
     this.procurementAvailable = true,
     this.suppliers = const [],
     this.equipments = const [],
+    this.partialLoadErrors = const [],
     this.failure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
@@ -37,11 +38,14 @@ class ChefSafetyInventoryState extends Equatable {
   final bool procurementAvailable;
   final List<KitchenSupplier> suppliers;
   final List<KitchenEquipment> equipments;
+  final List<String> partialLoadErrors;
   final Failure? failure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
+
+  bool get hasPartialLoadErrors => partialLoadErrors.isNotEmpty;
 
   ChefSafetyInventoryState copyWith({
     LoadStatus? status,
@@ -58,6 +62,7 @@ class ChefSafetyInventoryState extends Equatable {
     bool? procurementAvailable,
     List<KitchenSupplier>? suppliers,
     List<KitchenEquipment>? equipments,
+    List<String>? partialLoadErrors,
     Failure? failure,
     bool clearFailure = false,
     SubmitStatus? submitStatus,
@@ -81,6 +86,7 @@ class ChefSafetyInventoryState extends Equatable {
     procurementAvailable: procurementAvailable ?? this.procurementAvailable,
     suppliers: suppliers ?? this.suppliers,
     equipments: equipments ?? this.equipments,
+    partialLoadErrors: partialLoadErrors ?? this.partialLoadErrors,
     failure: clearFailure ? null : (failure ?? this.failure),
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
@@ -104,6 +110,7 @@ class ChefSafetyInventoryState extends Equatable {
     procurementAvailable,
     suppliers,
     equipments,
+    partialLoadErrors,
     failure,
     submitStatus,
     submitFailure,

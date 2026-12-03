@@ -20,6 +20,10 @@ final class ChefDailyRefreshed extends ChefDailyEvent {
   const ChefDailyRefreshed();
 }
 
+final class ChefDailyAllergiesRetried extends ChefDailyEvent {
+  const ChefDailyAllergiesRetried();
+}
+
 final class ChefDailyCookedRecorded extends ChefDailyEvent {
   const ChefDailyCookedRecorded({required this.classroomId, required this.count, this.note = ''});
 

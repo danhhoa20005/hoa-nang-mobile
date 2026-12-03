@@ -18,17 +18,23 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../domain/entities/guard_logs_entities.dart';
 import '../bloc/guard_dashboard_bloc.dart';
 import '../widgets/guard_emergency_banner.dart';
 import '../widgets/guard_home_sections.dart';
+import '../widgets/guard_incident_detail_sheet.dart';
+import '../widgets/guard_incident_sheet.dart';
+import '../widgets/guard_quick_search_sheet.dart';
 import '../widgets/guard_support_home_view.dart';
+import '../widgets/guard_verification_queue_sheet.dart';
+import '../widgets/guard_visitor_delivery_detail_sheet.dart';
 
-/// Tab 1 (`/guard/home`) — **Trực cổng hôm nay**.
+/// Tab 1 (`/guard/home`) — **G01 Trực cổng hôm nay**.
 ///
 /// Tự thích ứng theo chức danh (`AuthUser.isNonSecuritySupportStaff`):
 /// - Nhân viên hỗ trợ (`nurse`/`cleaner`/`maintenance`/`driver`) hiển thị
 ///   [GuardSupportHomeView] tinh gọn mà không gọi các API an ninh cổng không cần thiết.
-/// - Bảo vệ trực cổng (`security`) hiển thị bảng điều phối trực cổng rút gọn.
+/// - Bảo vệ trực cổng (`security`) hiển thị bảng điều phối trực cổng (KHÔNG có CTA bàn giao trẻ trực tiếp).
 class GuardHomePage extends StatelessWidget {
   const GuardHomePage({super.key});
 
@@ -115,7 +121,7 @@ class GuardHomeView extends StatelessWidget {
                       final bloc = context.read<GuardDashboardBloc>()..add(const GuardDashboardRefreshed());
                       await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                     },
-                    builder: (_) => _SecurityHomeBody(state: state, now: now),
+                    builder: (_) => _SecurityHomeBody(state: state, user: currentUser, now: now),
                   ),
                 ),
               ],
@@ -128,10 +134,59 @@ class GuardHomeView extends StatelessWidget {
 }
 
 class _SecurityHomeBody extends StatelessWidget {
-  const _SecurityHomeBody({required this.state, this.now});
+  const _SecurityHomeBody({required this.state, this.user, this.now});
 
   final GuardDashboardState state;
+  final AuthUser? user;
   final DateTime? now;
+
+  Future<void> _confirmVisitorCheckout(
+    BuildContext context, {
+    required GuardDashboardBloc bloc,
+    required GuardVisitor visitor,
+  }) async {
+    final ok = await showAppConfirmDialog(
+      context,
+      title: 'Xác nhận khách rời trường',
+      message: 'Ghi nhận khách ${visitor.fullName} đã rời khỏi cổng trường?',
+      confirmLabel: 'Xác nhận ra cổng',
+      icon: Icons.logout_rounded,
+    );
+    if (ok && context.mounted) {
+      bloc.add(GuardDashboardVisitorCheckedOut(visitor.id));
+    }
+  }
+
+  void _openIncidentDetail(
+    BuildContext context, {
+    required GuardDashboardBloc bloc,
+    required GuardIncident incident,
+    required bool busy,
+  }) {
+    showGuardIncidentDetailSheet(
+      context,
+      incident: incident,
+      busy: busy,
+      onUpdateStatus: (nextStatus, note) => bloc.add(
+        GuardDashboardIncidentStatusUpdated(
+          incidentId: incident.id,
+          currentStatus: incident.status,
+          nextStatus: nextStatus,
+          resolutionNote: note,
+        ),
+      ),
+    );
+  }
+
+  void _openVerificationQueue(BuildContext context, {required GuardDashboardBloc bloc, required bool busy}) {
+    showGuardVerificationQueueSheet(
+      context,
+      verificationPickups: state.verificationPickups,
+      verificationIncidents: state.verificationIncidents,
+      onOpenGate: () => context.go(AppPaths.guardGate),
+      onOpenIncident: (inc) => _openIncidentDetail(context, bloc: bloc, incident: inc, busy: busy),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,13 +210,24 @@ class _SecurityHomeBody extends StatelessWidget {
                 title: 'Trực cổng · $dateDisplay',
                 subtitle: 'Kiểm soát khách ra vào, đón trả trẻ an toàn, giao nhận hàng và xử lý sự cố.',
               ),
+              GuardShiftHeaderBadges(state: state, user: user, now: now),
+              const SizedBox(height: AppSpacing.sm),
               if (state.activeEmergency != null && state.activeEmergency!.isActive) ...[
                 GuardEmergencyBanner(emergency: state.activeEmergency!),
                 const SizedBox(height: AppSpacing.sm),
               ],
-              const GuardPrimaryActionsBar(),
+              GuardPrimaryActionsBar(
+                onQuickSearch: () => showGuardQuickSearchSheet(context),
+                onReportIncident: () => showGuardCreateIncidentSheet(
+                  context,
+                  onSubmit: (params) => bloc.add(GuardDashboardIncidentCreated(params)),
+                ),
+              ),
               const SizedBox(height: AppSpacing.sm),
-              GuardKpiGrid(state: state),
+              GuardKpiGrid(
+                state: state,
+                onOpenVerificationQueue: () => _openVerificationQueue(context, bloc: bloc, busy: busy),
+              ),
               const AppSectionHeader(title: 'Tác vụ trực cổng nhanh', topPadding: AppSpacing.md),
               const GuardQuickShortcutsStrip(),
               const SizedBox(height: AppSpacing.sm),
@@ -170,23 +236,20 @@ class _SecurityHomeBody extends StatelessWidget {
               GuardInsideVisitorsSection(
                 visitors: state.visitorsInside,
                 busy: busy,
-                onCheckout: (visitor) async {
-                  final ok = await showAppConfirmDialog(
-                    context,
-                    title: 'Xác nhận khách rời trường',
-                    message: 'Ghi nhận khách ${visitor.fullName} đã rời khỏi cổng trường?',
-                    confirmLabel: 'Xác nhận ra cổng',
-                    icon: Icons.logout_rounded,
-                  );
-                  if (ok && context.mounted) {
-                    bloc.add(GuardDashboardVisitorCheckedOut(visitor.id));
-                  }
-                },
+                onCheckout: (visitor) => _confirmVisitorCheckout(context, bloc: bloc, visitor: visitor),
+                onOpenDetail: (visitor) => showGuardVisitorDetailSheet(
+                  context,
+                  visitor: visitor,
+                  busy: busy,
+                  onCheckout: () => _confirmVisitorCheckout(context, bloc: bloc, visitor: visitor),
+                ),
               ),
               if (state.openIncidents.isNotEmpty) ...[
                 const AppSectionHeader(title: 'Sự cố an ninh đang theo dõi'),
                 for (final inc in state.openIncidents.take(3)) ...[
                   AppCard(
+                    onTap: () => _openIncidentDetail(context, bloc: bloc, incident: inc, busy: busy),
+                    semanticLabel: 'Chi tiết sự cố tại ${inc.location}',
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: AppCardHeader(
                       title: Text(inc.location, style: theme.textTheme.titleSmall),

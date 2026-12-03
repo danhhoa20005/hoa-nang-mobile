@@ -58,42 +58,17 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
 
   Future<void> _fetchAll(Emitter<ChefSafetyInventoryState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
-    final c = Cancellation();
-
-    final safetyFuture = _repo.getSafetyDay(dateKey: dateKey, cancellation: c);
-    final samplesFuture = _repo.getFoodSamples(cancellation: c);
-    final alertsFuture = _repo.getInventoryAlerts(cancellation: c);
-    final lotsFuture = _repo.getInventory(cancellation: c);
-    final txFuture = _repo.getInventoryTransactions(cancellation: c);
-    final ingFuture = _repo.getIngredients(cancellation: c);
-    final reqFuture = _repo.getKitchenRequests(cancellation: c);
-    final procItemsFuture = _repo.getProcurementItems(cancellation: c);
-    final procReqFuture = _repo.getProcurementRequests(cancellation: c);
-    final supFuture = _repo.getSuppliers(cancellation: c);
-    final eqFuture = _repo.getEquipments(cancellation: c);
-
-    final safetyRes = await safetyFuture;
-    final samplesRes = await samplesFuture;
-    final alertsRes = await alertsFuture;
-    final lotsRes = await lotsFuture;
-    final txRes = await txFuture;
-    final ingRes = await ingFuture;
-    final reqRes = await reqFuture;
-    final procItemsRes = await procItemsFuture;
-    final procReqRes = await procReqFuture;
-    final supRes = await supFuture;
-    final eqRes = await eqFuture;
-
+    final data = await _fetchSafetyInventoryBundle(_repo, dateKey, Cancellation());
     if (emit.isDone || epoch != _loadEpoch) return;
 
-    final primaryFail = safetyRes.failureOrNull ?? lotsRes.failureOrNull;
-    if (safetyRes.valueOrNull == null && lotsRes.valueOrNull == null) {
+    final primaryFail = data.safetyRes.failureOrNull ?? data.lotsRes.failureOrNull;
+    if (data.safetyRes.valueOrNull == null && data.lotsRes.valueOrNull == null) {
       if (primaryFail is CancelledFailure) return;
       emit(state.copyWith(status: LoadStatus.failure, failure: primaryFail ?? const UnknownFailure()));
       return;
     }
 
-    final procFail = procReqRes.failureOrNull ?? procItemsRes.failureOrNull;
+    final procFail = data.procReqRes.failureOrNull ?? data.procItemsRes.failureOrNull;
     final procurementAvailable =
         procFail == null ||
         (procFail is! ForbiddenFailure && procFail is! ModuleUnavailableFailure && procFail is! NotFoundFailure);
@@ -102,18 +77,19 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
       state.copyWith(
         status: LoadStatus.success,
         dateKey: dateKey,
-        safetyDay: safetyRes.valueOrNull ?? state.safetyDay,
-        foodSamples: samplesRes.valueOrNull ?? state.foodSamples,
-        inventoryAlerts: alertsRes.valueOrNull ?? state.inventoryAlerts,
-        inventoryLots: lotsRes.valueOrNull ?? state.inventoryLots,
-        transactions: txRes.valueOrNull ?? state.transactions,
-        ingredients: ingRes.valueOrNull ?? state.ingredients,
-        kitchenRequests: reqRes.valueOrNull ?? state.kitchenRequests,
-        procurementItems: procItemsRes.valueOrNull ?? const [],
-        procurementRequests: procReqRes.valueOrNull ?? const [],
+        safetyDay: data.safetyRes.valueOrNull ?? state.safetyDay,
+        foodSamples: data.samplesRes.valueOrNull ?? state.foodSamples,
+        inventoryAlerts: data.alertsRes.valueOrNull ?? state.inventoryAlerts,
+        inventoryLots: data.lotsRes.valueOrNull ?? state.inventoryLots,
+        transactions: data.txRes.valueOrNull ?? state.transactions,
+        ingredients: data.ingRes.valueOrNull ?? state.ingredients,
+        kitchenRequests: data.reqRes.valueOrNull ?? state.kitchenRequests,
+        procurementItems: data.procItemsRes.valueOrNull ?? const [],
+        procurementRequests: data.procReqRes.valueOrNull ?? const [],
         procurementAvailable: procurementAvailable,
-        suppliers: supRes.valueOrNull ?? state.suppliers,
-        equipments: eqRes.valueOrNull ?? state.equipments,
+        suppliers: data.supRes.valueOrNull ?? state.suppliers,
+        equipments: data.eqRes.valueOrNull ?? state.equipments,
+        partialLoadErrors: List.unmodifiable(_collectInventoryPartialErrors(data)),
         lastUpdated: _clock(),
         clearFailure: true,
       ),
@@ -293,4 +269,67 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
     ),
     'Đã ghi nhận nhật ký bảo dưỡng thiết bị.',
   );
+}
+
+typedef _SafetyInventoryBundle = ({
+  Result<KitchenSafetyDayReport> safetyRes,
+  Result<List<KitchenFoodSample>> samplesRes,
+  Result<KitchenInventoryAlerts> alertsRes,
+  Result<List<KitchenInventoryLot>> lotsRes,
+  Result<List<KitchenInventoryTransaction>> txRes,
+  Result<List<KitchenIngredient>> ingRes,
+  Result<List<KitchenRequest>> reqRes,
+  Result<List<ProcurementCatalogItem>> procItemsRes,
+  Result<List<KitchenProcurementRequest>> procReqRes,
+  Result<List<KitchenSupplier>> supRes,
+  Result<List<KitchenEquipment>> eqRes,
+});
+
+Future<_SafetyInventoryBundle> _fetchSafetyInventoryBundle(
+  KitchenOpsRepository repo,
+  String dateKey,
+  Cancellation c,
+) async {
+  final safetyF = repo.getSafetyDay(dateKey: dateKey, cancellation: c);
+  final samplesF = repo.getFoodSamples(cancellation: c);
+  final alertsF = repo.getInventoryAlerts(cancellation: c);
+  final lotsF = repo.getInventory(cancellation: c);
+  final txF = repo.getInventoryTransactions(cancellation: c);
+  final ingF = repo.getIngredients(cancellation: c);
+  final reqF = repo.getKitchenRequests(cancellation: c);
+  final procItemsF = repo.getProcurementItems(cancellation: c);
+  final procReqF = repo.getProcurementRequests(cancellation: c);
+  final supF = repo.getSuppliers(cancellation: c);
+  final eqF = repo.getEquipments(cancellation: c);
+  return (
+    safetyRes: await safetyF,
+    samplesRes: await samplesF,
+    alertsRes: await alertsF,
+    lotsRes: await lotsF,
+    txRes: await txF,
+    ingRes: await ingF,
+    reqRes: await reqF,
+    procItemsRes: await procItemsF,
+    procReqRes: await procReqF,
+    supRes: await supF,
+    eqRes: await eqF,
+  );
+}
+
+List<String> _collectInventoryPartialErrors(_SafetyInventoryBundle data) {
+  final checks = <(String, Failure?)>[
+    ('Kiểm thực 3 bước', data.safetyRes.failureOrNull),
+    ('Sổ lưu mẫu 24h', data.samplesRes.failureOrNull),
+    ('Cảnh báo kho FEFO', data.alertsRes.failureOrNull),
+    ('Danh sách lô kho', data.lotsRes.failureOrNull),
+    ('Giao dịch kho', data.txRes.failureOrNull),
+    ('Danh mục nguyên liệu', data.ingRes.failureOrNull),
+    ('Đề xuất bếp', data.reqRes.failureOrNull),
+    ('Nhà cung cấp', data.supRes.failureOrNull),
+    ('Thiết bị bếp', data.eqRes.failureOrNull),
+  ];
+  return [
+    for (final (label, failure) in checks)
+      if (failure != null && failure is! CancelledFailure) label,
+  ];
 }

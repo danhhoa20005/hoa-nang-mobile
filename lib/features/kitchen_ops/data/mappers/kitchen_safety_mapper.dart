@@ -30,6 +30,9 @@ abstract final class KitchenSafetyMapper {
     );
   }
 
+  static List<KitchenFoodInspection> inspections(Object? body) =>
+      requireDataList(body).map(inspection).toList(growable: false);
+
   static KitchenFoodInspection inspection(JsonMap json) {
     final s1 = json.obj('step1Check');
     final s2 = json.obj('step2Check');
@@ -40,6 +43,9 @@ abstract final class KitchenSafetyMapper {
       mealType: json.strOr('mealType'),
       stage: json.strOr('stage', 'held'),
       inspectorName: json.strOr('inspectorName'),
+      mealDate: json.dateTime('mealDate'),
+      notes: json.strOr('notes'),
+      updatedAt: json.dateTime('updatedAt') ?? json.dateTime('inspectionDate'),
       step1: s1 == null
           ? null
           : SafetyStep1Check(

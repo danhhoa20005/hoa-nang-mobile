@@ -1,94 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// Danh mục mã dị nguyên chuẩn hóa khớp `nutritionService.js` (`ALLERGEN_CODES`).
-abstract final class KitchenAllergenCatalog {
-  static const List<String> codes = [
-    'gluten',
-    'crustacean',
-    'fish',
-    'egg',
-    'milk',
-    'peanut',
-    'soy',
-    'sesame',
-    'tree_nut',
-    'mollusc',
-  ];
-
-  static String label(String code) => switch (code.toLowerCase().trim()) {
-    'gluten' => 'Gluten / Lúa mì',
-    'crustacean' => 'Tôm / Cua / Giáp xác',
-    'fish' => 'Cá',
-    'egg' => 'Trứng',
-    'milk' => 'Sữa bò / Lactose',
-    'peanut' => 'Đậu phộng / Lạc',
-    'soy' => 'Đậu nành',
-    'sesame' => 'Mè / Vừng',
-    'tree_nut' => 'Hạt cây',
-    'mollusc' => 'Nhuyễn thể (nghêu/sò/mực)',
-    _ => code,
-  };
-}
-
-/// Danh mục nhóm món ăn khớp `Dish.js`.
-abstract final class KitchenDishCategoryCatalog {
-  static const List<String> codes = ['main_course', 'stir_fry', 'soup', 'snack', 'dessert', 'beverage', 'side_dish'];
-
-  static String label(String code) => switch (code) {
-    'main_course' => 'Món mặn chính',
-    'stir_fry' => 'Món xào / Rau',
-    'soup' => 'Món canh',
-    'snack' => 'Bữa phụ / Cháo / Súp',
-    'dessert' => 'Tráng miệng',
-    'beverage' => 'Đồ uống / Sữa',
-    'side_dish' => 'Món ăn kèm',
-    _ => code,
-  };
-}
-
-/// Một món ăn trong danh mục nhà bếp (`GET /nutrition/dishes`).
-class KitchenDish extends Equatable {
-  const KitchenDish({
-    required this.id,
-    required this.name,
-    required this.category,
-    this.calories = 0,
-    this.servingSizeGram = 100,
-    this.protein = 0,
-    this.fat = 0,
-    this.carbs = 0,
-    this.allergens = const [],
-    this.recipe = '',
-    this.status = 'active',
-  });
-
-  final String id;
-  final String name;
-  final String category;
-  final double calories;
-  final double servingSizeGram;
-  final double protein;
-  final double fat;
-  final double carbs;
-  final List<String> allergens;
-  final String recipe;
-  final String status;
-
-  @override
-  List<Object?> get props => [
-    id,
-    name,
-    category,
-    calories,
-    servingSizeGram,
-    protein,
-    fat,
-    carbs,
-    allergens,
-    recipe,
-    status,
-  ];
-}
+export 'kitchen_dish_entities.dart';
 
 /// Tham chiếu một món ăn trong từng bữa của thực đơn tuần.
 class KitchenMenuMealItem extends Equatable {
@@ -256,6 +168,14 @@ class KitchenWeeklyMenu extends Equatable {
   bool get isPendingApproval => status == 'pending_approval';
   bool get isPublished => status == 'published';
   bool get hasUnresolvedWarnings => allergyWarnings.any((w) => !w.resolved);
+
+  String get dietaryTypeLabel => switch (dietaryType) {
+    'standard' => 'Tiêu chuẩn',
+    'allergy_free' => 'Loại trừ dị ứng',
+    'medical' => 'Chế độ bệnh lý',
+    'vegetarian' => 'Ăn chay',
+    _ => dietaryType,
+  };
 
   String get statusLabel => switch (status) {
     'draft' => 'Bản nháp',

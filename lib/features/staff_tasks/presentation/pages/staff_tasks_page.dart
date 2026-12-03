@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -16,6 +18,7 @@ import '../../domain/entities/principal_task.dart';
 import '../bloc/staff_tasks_bloc.dart';
 import '../widgets/create_task_sheet.dart';
 import '../widgets/staff_task_cards.dart';
+import '../widgets/staff_task_detail_sheet.dart';
 
 /// Màn hình danh sách nhiệm vụ giao việc từ Ban Giám hiệu (`/<role>/tasks`).
 class StaffTasksPage extends StatelessWidget {
@@ -43,12 +46,39 @@ class StaffTasksView extends StatefulWidget {
   State<StaffTasksView> createState() => _StaffTasksViewState();
 }
 
+enum _TaskQuickFilter { all, today, overdue }
+
 class _StaffTasksViewState extends State<StaffTasksView> {
   PrincipalTaskStatus? _filter;
+  _TaskQuickFilter _quickFilter = _TaskQuickFilter.all;
 
   void _selectFilter(PrincipalTaskStatus? next) {
     setState(() => _filter = next);
     context.read<StaffTasksBloc>().add(StaffTasksLoaded(statusFilter: next));
+  }
+
+  List<PrincipalTask> _applyQuickFilter(List<PrincipalTask> tasks) {
+    final todayKey = SchoolTime.todayKey();
+    return switch (_quickFilter) {
+      _TaskQuickFilter.all => tasks,
+      _TaskQuickFilter.today =>
+        tasks.where((t) => t.dueDate != null && SchoolTime.dateKey(t.dueDate!) == todayKey).toList(growable: false),
+      _TaskQuickFilter.overdue => tasks.where((t) => t.isOverdue).toList(growable: false),
+    };
+  }
+
+  void _openTaskDetail(BuildContext context, PrincipalTask task, bool busy) {
+    showStaffTaskDetailSheet(
+      context,
+      task: task,
+      isExecutive: widget.isExecutive,
+      busy: busy,
+      onAccept: () => context.read<StaffTasksBloc>().add(
+        StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.inProgress),
+      ),
+      onComplete: () => _completeTask(context, task),
+      onRequestReview: () => _requestReview(context, task),
+    );
   }
 
   Future<void> _completeTask(BuildContext context, PrincipalTask task) async {
@@ -133,6 +163,12 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                   },
                   builder: (_) {
                     final busy = state.submitStatus == SubmitStatus.submitting;
+                    final visibleTasks = _applyQuickFilter(state.tasks);
+                    final todayKey = SchoolTime.todayKey();
+                    final todayCount = state.tasks
+                        .where((t) => t.dueDate != null && SchoolTime.dateKey(t.dueDate!) == todayKey)
+                        .length;
+                    final overdueCount = state.tasks.where((t) => t.isOverdue).length;
                     return Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
@@ -160,8 +196,29 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                 scrollDirection: Axis.horizontal,
                                 child: Row(
                                   children: [
+                                    for (final (qf, label) in [
+                                      (_TaskQuickFilter.all, 'Tất cả (${state.tasks.length})'),
+                                      (_TaskQuickFilter.today, 'Hôm nay ($todayCount)'),
+                                      (_TaskQuickFilter.overdue, 'Quá hạn ($overdueCount)'),
+                                    ])
+                                      Padding(
+                                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                                        child: AppFilterChip(
+                                          label: label,
+                                          selected: _quickFilter == qf,
+                                          onSelected: (_) => setState(() => _quickFilter = qf),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
                                     AppFilterChip(
-                                      label: 'Tất cả',
+                                      label: 'Mọi trạng thái',
                                       selected: _filter == null,
                                       onSelected: (_) => _selectFilter(null),
                                     ),
@@ -177,34 +234,44 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                   ],
                                 ),
                               ),
-                              if (state.tasks.isNotEmpty) ...[
+                              if (visibleTasks.isEmpty) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                AppFilterEmptyState(
+                                  title: 'Không có nhiệm vụ phù hợp bộ lọc',
+                                  message: 'Thử chọn mốc thời gian khác hoặc xóa bộ lọc để xem toàn bộ nhiệm vụ.',
+                                  clearLabel: 'Xóa bộ lọc',
+                                  onClearFilter: () => setState(() => _quickFilter = _TaskQuickFilter.all),
+                                ),
+                              ] else ...[
                                 const SizedBox(height: AppSpacing.sm),
                                 StaffTasksChecklistCard(
-                                  tasks: state.tasks,
+                                  tasks: visibleTasks,
                                   isExecutive: widget.isExecutive,
                                   busy: busy,
+                                  onOpenDetail: (t) => _openTaskDetail(context, t, busy),
                                   onAccept: (t) => context.read<StaffTasksBloc>().add(
                                     StaffTaskStatusUpdated(taskId: t.id, status: PrincipalTaskStatus.inProgress),
                                   ),
                                   onComplete: (t) => _completeTask(context, t),
                                 ),
-                              ],
-                              AppSectionHeader(
-                                title: 'Chi tiết công việc (${state.tasks.length})',
-                                topPadding: AppSpacing.md,
-                              ),
-                              for (final task in state.tasks) ...[
-                                StaffTaskDetailCard(
-                                  task: task,
-                                  isExecutive: widget.isExecutive,
-                                  busy: busy,
-                                  onAccept: () => context.read<StaffTasksBloc>().add(
-                                    StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.inProgress),
-                                  ),
-                                  onComplete: () => _completeTask(context, task),
-                                  onRequestReview: () => _requestReview(context, task),
+                                AppSectionHeader(
+                                  title: 'Chi tiết công việc (${visibleTasks.length})',
+                                  topPadding: AppSpacing.md,
                                 ),
-                                const SizedBox(height: AppSpacing.sm),
+                                for (final task in visibleTasks) ...[
+                                  StaffTaskDetailCard(
+                                    task: task,
+                                    isExecutive: widget.isExecutive,
+                                    busy: busy,
+                                    onTap: () => _openTaskDetail(context, task, busy),
+                                    onAccept: () => context.read<StaffTasksBloc>().add(
+                                      StaffTaskStatusUpdated(taskId: task.id, status: PrincipalTaskStatus.inProgress),
+                                    ),
+                                    onComplete: () => _completeTask(context, task),
+                                    onRequestReview: () => _requestReview(context, task),
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                ],
                               ],
                             ],
                           ),

@@ -91,6 +91,7 @@ class StaffTasksChecklistCard extends StatelessWidget {
     required this.busy,
     required this.onAccept,
     required this.onComplete,
+    this.onOpenDetail,
   });
 
   final List<PrincipalTask> tasks;
@@ -98,6 +99,7 @@ class StaffTasksChecklistCard extends StatelessWidget {
   final bool busy;
   final ValueChanged<PrincipalTask> onAccept;
   final ValueChanged<PrincipalTask> onComplete;
+  final ValueChanged<PrincipalTask>? onOpenDetail;
 
   @override
   Widget build(BuildContext context) {
@@ -107,9 +109,11 @@ class StaffTasksChecklistCard extends StatelessWidget {
 
     return LucianChecklistCard(
       title: 'Danh sách đầu việc ưu tiên',
-      subtitle: isExecutive
-          ? 'Theo dõi trạng thái hoàn tất của các bộ phận'
-          : 'Chạm đầu việc đang xử lý để tiếp nhận hoặc báo cáo hoàn tất',
+      subtitle: onOpenDetail != null
+          ? 'Chạm vào đầu việc bất kỳ để xem chi tiết, lịch sử xử lý và cập nhật tiến độ'
+          : (isExecutive
+                ? 'Theo dõi trạng thái hoàn tất của các bộ phận'
+                : 'Chạm đầu việc đang xử lý để tiếp nhận hoặc báo cáo hoàn tất'),
       allDoneSubtitle: 'Tất cả đầu việc trong danh sách đã hoàn thành',
       items: [
         for (final task in preview)
@@ -129,16 +133,18 @@ class StaffTasksChecklistCard extends StatelessWidget {
               PrincipalTaskStatus.needsReview => sem.danger,
               PrincipalTaskStatus.pendingAcceptance => sem.warning,
             },
-            onTap: (busy || isExecutive)
-                ? null
-                : () {
-                    if (task.status == PrincipalTaskStatus.pendingAcceptance) {
-                      onAccept(task);
-                    } else if (task.status == PrincipalTaskStatus.inProgress ||
-                        task.status == PrincipalTaskStatus.needsReview) {
-                      onComplete(task);
-                    }
-                  },
+            onTap: onOpenDetail != null
+                ? () => onOpenDetail!(task)
+                : ((busy || isExecutive)
+                      ? null
+                      : () {
+                          if (task.status == PrincipalTaskStatus.pendingAcceptance) {
+                            onAccept(task);
+                          } else if (task.status == PrincipalTaskStatus.inProgress ||
+                              task.status == PrincipalTaskStatus.needsReview) {
+                            onComplete(task);
+                          }
+                        }),
           ),
       ],
     );
@@ -155,6 +161,7 @@ class StaffTaskDetailCard extends StatelessWidget {
     required this.onAccept,
     required this.onComplete,
     required this.onRequestReview,
+    this.onTap,
   });
 
   final PrincipalTask task;
@@ -163,6 +170,7 @@ class StaffTaskDetailCard extends StatelessWidget {
   final VoidCallback onAccept;
   final VoidCallback onComplete;
   final VoidCallback onRequestReview;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -180,14 +188,18 @@ class StaffTaskDetailCard extends StatelessWidget {
     };
 
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
             title: Text(task.title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
             subtitle: Text(
-              'Bộ phận: ${PrincipalTask.departmentLabel(task.department)}'
-              '${task.assignedToName.isNotEmpty ? ' · ${task.assignedToName}' : ''}',
+              [
+                'Bộ phận: ${PrincipalTask.departmentLabel(task.department)}',
+                if (task.assignedToName.isNotEmpty) task.assignedToName,
+                if (task.assignedByName.isNotEmpty) 'Người giao: ${task.assignedByName}',
+              ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(label: task.status.label, tone: statusTone, dense: true),

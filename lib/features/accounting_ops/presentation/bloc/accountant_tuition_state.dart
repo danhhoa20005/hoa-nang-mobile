@@ -1,6 +1,6 @@
 part of 'accountant_tuition_bloc.dart';
 
-/// Trạng thái màn hình Quản lý Học phí & Thu tiền của Kế toán.
+/// Trạng thái màn hình Quản lý Học phí & Thu tiền của Kế toán (`AC02`).
 class AccountantTuitionState extends Equatable {
   AccountantTuitionState({
     AccountingMonth? month,
@@ -12,6 +12,10 @@ class AccountantTuitionState extends Equatable {
     this.statusFilter,
     this.searchQuery = '',
     this.invoices = const [],
+    this.invoicePage = 1,
+    this.invoiceTotalPages = 1,
+    this.invoiceTotal = 0,
+    this.loadingMoreInvoices = false,
     this.debtReport,
     this.feeSchedules = const [],
     this.refundRequests = const [],
@@ -38,6 +42,10 @@ class AccountantTuitionState extends Equatable {
   final String? statusFilter;
   final String searchQuery;
   final List<AccountantInvoice> invoices;
+  final int invoicePage;
+  final int invoiceTotalPages;
+  final int invoiceTotal;
+  final bool loadingMoreInvoices;
   final DebtReportData? debtReport;
   final List<FeeScheduleEntry> feeSchedules;
   final List<TuitionRefundEntry> refundRequests;
@@ -56,6 +64,7 @@ class AccountantTuitionState extends Equatable {
 
   bool get isPeriodClosed => periodInfo?.isClosed ?? false;
   bool get hasActiveFilters => classroomFilter != null || statusFilter != null || searchQuery.trim().isNotEmpty;
+  bool get hasMoreInvoices => invoicePage < invoiceTotalPages;
 
   /// Danh sách hóa đơn đã thu ít nhất 1 phần để lập đề nghị hoàn phí.
   List<AccountantInvoice> get refundableInvoices =>
@@ -73,6 +82,10 @@ class AccountantTuitionState extends Equatable {
     bool clearStatusFilter = false,
     String? searchQuery,
     List<AccountantInvoice>? invoices,
+    int? invoicePage,
+    int? invoiceTotalPages,
+    int? invoiceTotal,
+    bool? loadingMoreInvoices,
     DebtReportData? debtReport,
     List<FeeScheduleEntry>? feeSchedules,
     List<TuitionRefundEntry>? refundRequests,
@@ -105,6 +118,10 @@ class AccountantTuitionState extends Equatable {
       statusFilter: clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
       searchQuery: searchQuery ?? this.searchQuery,
       invoices: invoices ?? this.invoices,
+      invoicePage: invoicePage ?? this.invoicePage,
+      invoiceTotalPages: invoiceTotalPages ?? this.invoiceTotalPages,
+      invoiceTotal: invoiceTotal ?? this.invoiceTotal,
+      loadingMoreInvoices: loadingMoreInvoices ?? this.loadingMoreInvoices,
       debtReport: debtReport ?? this.debtReport,
       feeSchedules: feeSchedules ?? this.feeSchedules,
       refundRequests: refundRequests ?? this.refundRequests,
@@ -134,6 +151,10 @@ class AccountantTuitionState extends Equatable {
     statusFilter,
     searchQuery,
     invoices,
+    invoicePage,
+    invoiceTotalPages,
+    invoiceTotal,
+    loadingMoreInvoices,
     debtReport,
     feeSchedules,
     refundRequests,

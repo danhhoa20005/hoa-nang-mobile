@@ -4,6 +4,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/guard_params.dart';
 import '../bloc/guard_safety_bloc.dart';
 
@@ -20,15 +21,30 @@ const Map<String, String> guardIncidentCategories = {
   'other': 'Sự cố khác',
 };
 
-/// Bottom sheet báo cáo sự cố an ninh mới (`POST /guard/incidents`).
-Future<void> showGuardCreateIncidentSheet(BuildContext context, {required GuardSafetyBloc bloc}) {
-  return showAppBottomSheet<void>(context, builder: (_) => _CreateIncidentSheetBody(bloc: bloc));
+/// Cảnh báo ứng cứu tại chỗ bắt buộc hiển thị trên G09 và thẻ kích hoạt khẩn cấp.
+const String kGuardOnSiteEmergencyNotice =
+    'Khẩn cấp hãy thực hiện ngay quy trình an toàn tại chỗ (liên hệ Ban giám hiệu / 114 / 115) — ứng dụng không phải kênh ứng cứu duy nhất.';
+
+/// **G09 — Bottom sheet báo cáo sự cố an ninh mới** (`POST /guard/incidents`).
+///
+/// Hỗ trợ mở từ cả Tab 4 ([bloc]) lẫn Tab 1 G01 Home ([onSubmit]).
+Future<void> showGuardCreateIncidentSheet(
+  BuildContext context, {
+  GuardSafetyBloc? bloc,
+  ValueChanged<CreateGuardIncidentParams>? onSubmit,
+}) {
+  assert(bloc != null || onSubmit != null, 'Cần truyền bloc hoặc onSubmit cho G09');
+  return showAppBottomSheet<void>(
+    context,
+    builder: (_) => _CreateIncidentSheetBody(bloc: bloc, onSubmit: onSubmit),
+  );
 }
 
 class _CreateIncidentSheetBody extends StatefulWidget {
-  const _CreateIncidentSheetBody({required this.bloc});
+  const _CreateIncidentSheetBody({this.bloc, this.onSubmit});
 
-  final GuardSafetyBloc bloc;
+  final GuardSafetyBloc? bloc;
+  final ValueChanged<CreateGuardIncidentParams>? onSubmit;
 
   @override
   State<_CreateIncidentSheetBody> createState() => _CreateIncidentSheetBodyState();
@@ -67,6 +83,13 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('Báo cáo sự cố an ninh', style: theme.textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.xs),
+          const LucianInlineAlert(
+            tone: LucianAlertTone.danger,
+            icon: Icons.local_hospital_outlined,
+            title: 'Lưu ý quy trình khẩn cấp tại chỗ',
+            message: kGuardOnSiteEmergencyNotice,
+          ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<String>(
             initialValue: _category,
@@ -112,17 +135,18 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
             onPressed: !_canSubmit
                 ? null
                 : () {
-                    widget.bloc.add(
-                      GuardIncidentCreated(
-                        CreateGuardIncidentParams(
-                          category: _category,
-                          severity: _severity,
-                          location: _locationCtrl.text,
-                          description: _descCtrl.text,
-                          actionTaken: _actionCtrl.text,
-                        ),
-                      ),
+                    final params = CreateGuardIncidentParams(
+                      category: _category,
+                      severity: _severity,
+                      location: _locationCtrl.text,
+                      description: _descCtrl.text,
+                      actionTaken: _actionCtrl.text,
                     );
+                    if (widget.onSubmit != null) {
+                      widget.onSubmit!(params);
+                    } else {
+                      widget.bloc?.add(GuardIncidentCreated(params));
+                    }
                     Navigator.of(context).pop();
                   },
           ),

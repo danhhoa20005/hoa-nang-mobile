@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -188,6 +189,10 @@ class _ThreadBody extends StatelessWidget {
     }
 
     final totalCount = state.items.length + (state.hasMore ? 1 : 0);
+    final now = SchoolTime.now();
+    final todayKey = SchoolTime.dateKey(now);
+    final yesterdayKey = SchoolTime.dateKey(now.subtract(const Duration(days: 1)));
+
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
         // NOTE: ListView reverse=true nên cuộn lên đầu là tiến tới maxScrollExtent.
@@ -211,10 +216,16 @@ class _ThreadBody extends StatelessWidget {
               ),
             );
           }
-          final item = state.items[state.items.length - 1 - index];
+          final chronoIndex = state.items.length - 1 - index;
+          final item = state.items[chronoIndex];
+          final currAt = item.message.createdAt;
+          final currKey = currAt == null ? null : SchoolTime.dateKey(currAt);
+          final prevAt = chronoIndex > 0 ? state.items[chronoIndex - 1].message.createdAt : null;
+          final prevKey = prevAt == null ? null : SchoolTime.dateKey(prevAt);
+          final showDateChip = currKey != null && (chronoIndex == 0 || currKey != prevKey);
           final isMine = state.isMine(item.message);
           final canEditOrDelete = !item.isLocal && isMine && !item.message.deleted;
-          return ChatMessageItem(
+          final messageWidget = ChatMessageItem(
             item: item,
             isMine: isMine,
             onLongPress: canEditOrDelete ? () => onLongPress(item) : null,
@@ -222,7 +233,46 @@ class _ThreadBody extends StatelessWidget {
             onRetry: item.isFailedOrUnknown ? () => onRetrySend(item.key) : null,
             onDiscard: item.isFailedOrUnknown ? () => onDiscardFailed(item.key) : null,
           );
+          if (!showDateChip) return messageWidget;
+          final label = currKey == todayKey
+              ? 'Hôm nay'
+              : (currKey == yesterdayKey ? 'Hôm qua' : Formatters.date(currAt));
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ChatDateSeparator(label: label),
+              messageWidget,
+            ],
+          );
         },
+      ),
+    );
+  }
+}
+
+/// Nhãn ngăn cách ngày nằm giữa các tin nhắn khác ngày trong cuộc trò chuyện (P21/T15).
+class _ChatDateSeparator extends StatelessWidget {
+  const _ChatDateSeparator({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xxs + 1),
+          decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, borderRadius: AppRadius.chip),
+          child: Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
       ),
     );
   }

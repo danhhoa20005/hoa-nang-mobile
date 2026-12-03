@@ -6,67 +6,32 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../../core/widgets/lucian_copy_button.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/personal_profile_entities.dart';
+import 'personal_profile_header_card.dart';
 
 /// Các thẻ hiển thị hồ sơ cá nhân theo nhóm thông tin, hỗ trợ che dữ liệu nhạy cảm.
-///
-/// NOTE: File > 250 dòng (dưới ngưỡng cứng 350) do gộp đầy đủ các nhóm thông tin
-/// cơ bản, gia đình, công tác, ngân hàng, pháp lý HR và liên kết lớp/con trong một
-/// thành phần hiển thị thống nhất theo hợp đồng `GET /auth/me/profile`.
 class PersonalProfileSections extends StatelessWidget {
-  const PersonalProfileSections({super.key, required this.profile, required this.revealed});
+  const PersonalProfileSections({super.key, required this.profile, required this.revealed, this.schoolName});
 
   final PersonalProfile profile;
   final bool revealed;
+  final String? schoolName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final emp = profile.employee;
-    final roleTitle = emp != null && emp.position.isNotEmpty
-        ? PreschoolEnums.positionLabel(emp.position)
-        : (profile.role == 'teacher' ? l10n.settingsRoleTeacher : l10n.settingsRoleParent);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HnStaggerReveal(
           index: 0,
-          child: AppCard(
-            child: Row(
-              children: [
-                AppAvatar(
-                  name: profile.fullName.isEmpty ? profile.username : profile.fullName,
-                  size: AppSizes.avatarLg,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        profile.fullName.isEmpty ? profile.username : profile.fullName,
-                        style: theme.textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      AppStatusChip(label: roleTitle, tone: StatusTone.primary, dense: true),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        '@${profile.username}',
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: PersonalProfileHeaderCard(profile: profile, schoolName: schoolName),
         ),
         AppSectionHeader(title: l10n.personalProfileSectionBasic),
         HnStaggerReveal(

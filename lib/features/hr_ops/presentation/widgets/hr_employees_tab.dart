@@ -17,6 +17,7 @@ import '../../domain/entities/hr_guards.dart';
 import '../bloc/hr_directory_bloc.dart';
 import 'hr_employee_form_sheet.dart';
 import 'hr_employee_history_sheet.dart';
+import 'hr_employee_profile_sheet.dart';
 import 'hr_shared_widgets.dart';
 
 /// Phân đoạn 1 của Tab 1 — Danh bạ hồ sơ nhân sự kèm PrivacyMask và bảo vệ phân cấp HR (**Lucian #072**).
@@ -146,6 +147,12 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
               employee: emp,
               revealed: state.privacyRevealed,
               currentUserId: widget.currentUserId,
+              onTap: () => showHrEmployeeProfileSheet(
+                context,
+                employee: emp,
+                revealed: state.privacyRevealed,
+                onOpenHistory: () => _openHistory(context, bloc, emp),
+              ),
               onEdit: () => _openEmployeeForm(context, bloc, state.departments, initial: emp),
               onResign: () => _confirmResign(context, bloc, emp),
               onHistory: () => _openHistory(context, bloc, emp),
@@ -193,6 +200,7 @@ class _EmployeeCard extends StatelessWidget {
     required this.employee,
     required this.revealed,
     required this.currentUserId,
+    required this.onTap,
     required this.onEdit,
     required this.onResign,
     required this.onHistory,
@@ -201,6 +209,7 @@ class _EmployeeCard extends StatelessWidget {
   final HrEmployee employee;
   final bool revealed;
   final String? currentUserId;
+  final VoidCallback onTap;
   final VoidCallback onEdit;
   final VoidCallback onResign;
   final VoidCallback onHistory;
@@ -226,6 +235,7 @@ class _EmployeeCard extends StatelessWidget {
     );
 
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -239,6 +249,8 @@ class _EmployeeCard extends StatelessWidget {
             trailing: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
           ),
           const SizedBox(height: AppSpacing.xs),
+          // SECURITY (HR03): Chỉ hiện liên hệ công việc tối thiểu trên danh sách;
+          // CCCD, STK ngân hàng và lương cơ bản giữ chặt trong biểu mẫu hồ sơ.
           _InfoLine(
             label: 'SĐT',
             value: PrivacyMask.phone(employee.phone, revealed: revealed),
@@ -246,20 +258,6 @@ class _EmployeeCard extends StatelessWidget {
           _InfoLine(
             label: 'Email',
             value: PrivacyMask.email(employee.email, revealed: revealed),
-          ),
-          _InfoLine(
-            label: 'CCCD',
-            value: PrivacyMask.code(employee.idCard, revealed: revealed),
-          ),
-          if (employee.bankAccountNumber.isNotEmpty)
-            _InfoLine(
-              label: 'Ngân hàng',
-              value:
-                  '${PreschoolEnums.bankLabel(employee.bankName)} · ${PrivacyMask.code(employee.bankAccountNumber, revealed: revealed)}',
-            ),
-          _InfoLine(
-            label: 'Lương cơ bản',
-            value: PrivacyMask.money(employee.baseSalary, revealed: revealed),
           ),
           if (employee.contractType.isNotEmpty)
             _InfoLine(label: 'Hợp đồng', value: PreschoolEnums.contractTypeLabel(employee.contractType)),

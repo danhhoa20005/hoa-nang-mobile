@@ -19,10 +19,13 @@ import '../../../../core/widgets/lucian_bell_button.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../bloc/accountant_overview_bloc.dart';
+import '../widgets/accountant_alerts_sheet.dart';
 import '../widgets/accountant_overview_sections.dart';
+import '../widgets/accountant_pending_tx_sheet.dart';
+import '../widgets/accountant_quick_report_sheet.dart';
 import '../widgets/accounting_shared_widgets.dart';
 
-/// Tab 1 (`/accountant/home`) — Tổng quan tài chính theo tháng dành cho Kế toán.
+/// Tab 1 (`/accountant/home`) — Tổng quan tài chính theo tháng dành cho Kế toán (`AC01`).
 class AccountantHomePage extends StatelessWidget {
   const AccountantHomePage({super.key});
 
@@ -89,18 +92,57 @@ class _OverviewBody extends StatelessWidget {
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final finance = state.financeReport;
-    final summary = state.accountingSummary;
 
-    final totalBilled = finance?.totalAmount ?? summary?.billed ?? 0;
-    final totalPaid = finance?.totalPaid ?? summary?.paidToDate ?? 0;
-    final totalRemaining = finance?.totalRemaining ?? state.debtReport?.totalDebt ?? 0;
-    final totalOutflow = state.totalOutflowAndPayroll;
+    final totalBilled = state.resolvedTotalBilled;
+    final totalPaid = state.resolvedTotalPaid;
+    final totalRemaining = state.resolvedTotalRemaining;
+    final totalOutflow = state.resolvedTotalOutflow;
     final heroTitleColor = isDark ? const Color(0xFFFEF3C7) : const Color(0xFF714908);
 
     final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
     final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
+    final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
+
+    final drilldownRows = <Widget>[
+      HnGroupedRow(
+        title: 'Giao dịch cần xử lý',
+        subtitle: 'Hoàn phí, mua sắm, vận hành, lương đã duyệt chờ giải ngân & bút toán cần rà',
+        icon: Icons.pending_actions_rounded,
+        tintContainer: wBg,
+        tintForeground: wFg,
+        showChevron: true,
+        onTap: () => showAccountantPendingTransactionsSheet(context, month: state.month),
+      ),
+      HnGroupedRow(
+        title: 'Cảnh báo tài chính',
+        subtitle: 'Rà soát nợ quá hạn, chứng từ thiếu, chênh lệch đối soát và phiếu lương cần kiểm tra',
+        icon: Icons.warning_amber_rounded,
+        tintContainer: dBg,
+        tintForeground: dFg,
+        showChevron: true,
+        onTap: () => showAccountantFinancialAlertsSheet(context, month: state.month),
+      ),
+      HnGroupedRow(
+        title: 'Báo cáo nhanh',
+        subtitle: 'So sánh thu chi 3 tháng gần nhất và xem kho báo cáo định kỳ đã lưu',
+        icon: Icons.bar_chart_rounded,
+        tintContainer: iBg,
+        tintForeground: iFg,
+        showChevron: true,
+        onTap: () => showAccountantQuickReportSheet(context, month: state.month),
+      ),
+      HnGroupedRow(
+        title: 'Tra cứu học phí trẻ',
+        subtitle: 'Mở danh sách hóa đơn kỳ này để xem hồ sơ học phí nhiều kỳ của từng bé',
+        icon: Icons.person_search_outlined,
+        tintContainer: sBg,
+        tintForeground: sFg,
+        showChevron: true,
+        onTap: () => context.go(AppPaths.accountantTuition),
+      ),
+    ];
 
     final shortcutRows = <Widget>[
       if (isTenantModuleEnabled(context, TenantModules.notifications))
@@ -145,16 +187,20 @@ class _OverviewBody extends StatelessWidget {
                 onChanged: (m) => bloc.add(AccountantOverviewMonthChanged(m)),
               ),
               if (state.isPeriodClosed) PeriodClosedBanner(monthLabel: state.month.displayLabel),
+              AccountantPartialFailureBanner(
+                state: state,
+                onRetry: () => bloc.add(const AccountantOverviewRefreshed()),
+              ),
               const SizedBox(height: AppSpacing.sm),
               HnStatusHeroCard(
                 tone: HnHeroTone.warm,
                 eyebrow: 'TỔNG THỰC THU KỲ NÀY',
-                headline: Formatters.money(totalPaid),
+                headline: totalPaid == null ? 'Chưa tải được' : Formatters.money(totalPaid),
                 headlineWidget: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: LucianRollingMetric(
-                    value: Formatters.money(totalPaid),
+                    value: totalPaid == null ? 'Chưa tải được' : Formatters.money(totalPaid),
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontSize: 23,
                       height: 1.18,
@@ -166,8 +212,14 @@ class _OverviewBody extends StatelessWidget {
                 ),
                 subtitle: finance != null
                     ? '${finance.paidCount}/${finance.totalInvoices} hóa đơn thu đủ · ${finance.partialCount} thu một phần'
-                    : 'Cân đối thu học phí, công nợ và quỹ chi tiêu tháng',
-                badge: AppStatusChip(dense: true, label: 'Kỳ ${state.month.periodKey}', tone: StatusTone.warning),
+                    : (state.financeReportFailure != null
+                          ? 'Chưa tải được báo cáo học phí kỳ ${state.month.periodKey}'
+                          : 'Cân đối thu học phí, công nợ và quỹ chi tiêu tháng'),
+                badge: AppStatusChip(
+                  dense: true,
+                  label: totalPaid == null ? 'Chưa tải được' : 'Kỳ ${state.month.periodKey}',
+                  tone: StatusTone.warning,
+                ),
                 mascotAsset: HoaNangKitAssets.mascotWave,
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -181,30 +233,34 @@ class _OverviewBody extends StatelessWidget {
                 items: [
                   FinanceKpiItem(
                     label: 'Tổng phải thu',
-                    value: Formatters.money(totalBilled),
+                    value: totalBilled == null ? 'Chưa tải được' : Formatters.money(totalBilled),
                     icon: Icons.receipt_long_outlined,
-                    tone: StatusTone.primary,
+                    tone: totalBilled == null ? StatusTone.warning : StatusTone.primary,
                   ),
                   FinanceKpiItem(
                     label: 'Đã thu học phí',
-                    value: Formatters.money(totalPaid),
+                    value: totalPaid == null ? 'Chưa tải được' : Formatters.money(totalPaid),
                     icon: Icons.check_circle_outline_rounded,
-                    tone: StatusTone.success,
+                    tone: totalPaid == null ? StatusTone.warning : StatusTone.success,
                   ),
                   FinanceKpiItem(
                     label: 'Công nợ còn lại',
-                    value: Formatters.money(totalRemaining),
+                    value: totalRemaining == null ? 'Chưa tải được' : Formatters.money(totalRemaining),
                     icon: Icons.account_balance_wallet_outlined,
-                    tone: totalRemaining > 0 ? StatusTone.danger : StatusTone.neutral,
+                    tone: totalRemaining == null
+                        ? StatusTone.warning
+                        : (totalRemaining > 0 ? StatusTone.danger : StatusTone.neutral),
                   ),
                   FinanceKpiItem(
                     label: 'Tổng chi & Lương',
-                    value: Formatters.money(totalOutflow),
+                    value: totalOutflow == null ? 'Chưa tải được' : Formatters.money(totalOutflow),
                     icon: Icons.payments_outlined,
                     tone: StatusTone.warning,
                   ),
                 ],
               ),
+              const AppSectionHeader(title: 'Điều hành & Kiểm soát nhanh', topPadding: AppSpacing.md),
+              HnGroupedCard(children: drilldownRows),
               const AppSectionHeader(title: 'Tác vụ kế toán nhanh', topPadding: AppSpacing.md),
               HnQuickTileGrid(
                 items: [

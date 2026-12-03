@@ -12,6 +12,8 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -100,7 +102,9 @@ class _ParentLeaveRequestsView extends StatelessWidget {
                   context,
                 ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
                 builder: (context, state) => AsyncContent(
-                  status: state.status,
+                  status: (state.status == LoadStatus.empty && state.allItems.isNotEmpty)
+                      ? LoadStatus.success
+                      : state.status,
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
                   onRetry: () => context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed()),
@@ -158,8 +162,38 @@ class _LeaveRequestList extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         LastUpdatedLabel(time: state.lastUpdated),
+        const SizedBox(height: AppSpacing.xs),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final (String? key, String label) in [
+                (null, 'Tất cả (${state.allItems.length})'),
+                ('pending', 'Chờ duyệt (${state.countFor('pending')})'),
+                ('approved', 'Đã duyệt (${state.countFor('approved')})'),
+                ('rejected', 'Từ chối (${state.countFor('rejected')})'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: AppFilterChip(
+                    label: label,
+                    selected: state.statusFilter == key,
+                    onSelected: (_) => context.read<LeaveRequestListBloc>().add(LeaveRequestStatusFilterChanged(key)),
+                  ),
+                ),
+            ],
+          ),
+        ),
         const AppSectionHeader(title: 'Danh sách đơn đã gửi', topPadding: AppSpacing.sm),
-        HnGroupedCard(children: [for (final item in items) _LeaveRequestGroupedRow(item: item)]),
+        if (items.isEmpty)
+          AppFilterEmptyState(
+            title: 'Không có đơn phù hợp bộ lọc',
+            message: 'Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: () => context.read<LeaveRequestListBloc>().add(const LeaveRequestStatusFilterChanged(null)),
+          )
+        else
+          HnGroupedCard(children: [for (final item in items) _LeaveRequestGroupedRow(item: item)]),
       ],
     );
   }

@@ -17,7 +17,7 @@ class AccountingTuitionDatasource {
 
   Map<String, String> _idempotencyHeader() => {'Idempotency-Key': _nextKey()};
 
-  Future<List<AccountantInvoice>> getInvoices({
+  Future<InvoicePageData> getInvoices({
     required String periodKey,
     String? classroomId,
     String? status,
@@ -39,7 +39,7 @@ class AccountingTuitionDatasource {
       },
       cancellation: cancellation,
     );
-    return requireDataList(body).map(TuitionOpsMapper.invoiceFromJson).toList(growable: false);
+    return TuitionOpsMapper.invoicePageFromJson(requireMap(body));
   }
 
   /// SECURITY: Luôn gửi header `Idempotency-Key` trên `POST /finance/payment`.

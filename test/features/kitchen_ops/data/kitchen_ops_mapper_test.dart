@@ -3,6 +3,7 @@ import 'package:school_mobile/features/kitchen_ops/data/mappers/kitchen_daily_ma
 import 'package:school_mobile/features/kitchen_ops/data/mappers/kitchen_inventory_mapper.dart';
 import 'package:school_mobile/features/kitchen_ops/data/mappers/kitchen_menu_mapper.dart';
 import 'package:school_mobile/features/kitchen_ops/data/mappers/kitchen_safety_mapper.dart';
+import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_daily_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_menu_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_safety_entities.dart';
 
@@ -284,6 +285,152 @@ void main() {
       });
       expect(dishes.single.allergens, ['egg']);
       expect(KitchenAllergenCatalog.label('egg'), 'Trứng');
+    });
+
+    test('đọc presentStudentIds, suất đặc biệt có mặt, mức độ dị ứng Việt hóa và đối soát đầy đủ (CH04/CH10)', () {
+      final plan = KitchenDailyMapper.dailyServingPlan({
+        'success': true,
+        'data': {
+          'dateKey': '2026-12-03',
+          'totalRecommendedServings': 30,
+          'classBreakdown': [
+            {
+              'classroomId': 'c1',
+              'className': 'Lớp Mầm 1',
+              'actualPresentStudents': 20,
+              'unmarkedCount': 0,
+              'recommendedServings': 20,
+              'attendanceComplete': true,
+              'presentStudentIds': ['s1', 's2', 's3'],
+            },
+            {
+              'classroomId': 'c2',
+              'className': 'Lớp Chồi 1',
+              'actualPresentStudents': 10,
+              'unmarkedCount': 2,
+              'recommendedServings': 10,
+              'attendanceComplete': false,
+              'presentStudentIds': ['s4'],
+            },
+          ],
+        },
+      });
+      expect(plan.confirmedServings, 20);
+      expect(plan.projectedServings, 10);
+      expect(plan.classBreakdown.first.presentStudentIds, ['s1', 's2', 's3']);
+
+      const allergy = ClassroomAllergySummary(
+        classroomId: 'c1',
+        classroomName: 'Lớp Mầm 1',
+        count: 2,
+        alerts: [
+          KitchenDietaryAlert(
+            studentId: 's1',
+            studentName: 'Bé A',
+            allergies: [KitchenAllergyItem(allergen: 'egg', severity: 'severe', note: 'Không ăn trứng')],
+          ),
+          KitchenDietaryAlert(
+            studentId: 's99',
+            studentName: 'Bé B (nghỉ)',
+            allergies: [KitchenAllergyItem(allergen: 'milk', severity: 'mild')],
+          ),
+        ],
+      );
+      expect(plan.classBreakdown.first.presentSpecialDietCount(allergy), 1);
+      expect(KitchenAllergyItem.labelForSeverity('mild'), 'Nhẹ');
+      expect(KitchenAllergyItem.labelForSeverity('moderate'), 'Trung bình');
+      expect(KitchenAllergyItem.labelForSeverity('severe'), 'Nghiêm trọng');
+
+      final rec = KitchenDailyMapper.reconciliation({
+        'success': true,
+        'data': {
+          'dateKey': '2026-12-03',
+          'rows': [
+            {
+              'classroomId': 'c1',
+              'className': 'Lớp Mầm 1',
+              'planned': 20,
+              'cooked': 20,
+              'delivered': 19,
+              'received': 19,
+              'cookedAt': '2026-12-03T03:00:00.000Z',
+              'deliveredAt': '2026-12-03T04:00:00.000Z',
+              'receivedAt': '2026-12-03T04:15:00.000Z',
+              'notes': [
+                {'action': 'delivered', 'note': '1 bé về sớm'},
+              ],
+            },
+          ],
+          'stockMovements': [
+            {
+              'ingredientId': 'ing1',
+              'ingredientName': 'Gạo ST25',
+              'unit': 'kg',
+              'exported': 5,
+              'returned': 0.5,
+              'spoiled': 0,
+              'adjusted': 0,
+            },
+          ],
+          'safety': [
+            {'mealType': 'lunch', 'dishes': 3, 'ready': true, 'allergyConflicts': 0},
+          ],
+          'totals': {'planned': 20, 'cooked': 20, 'delivered': 19, 'received': 19},
+        },
+      });
+      expect(rec.rows.single.hasVariance, isTrue);
+      expect(rec.rows.single.cookedAt, isNotNull);
+      expect(rec.rows.single.notes.single.note, '1 bé về sớm');
+      expect(rec.stockMovements.single.exported, 5);
+      expect(rec.stockMovements.single.returned, 0.5);
+    });
+
+    test('đọc Dish.ingredients/ageGroup, InventoryLot.updatedAt và danh sách food-inspections (CH03/CH07/CH11)', () {
+      final dish = KitchenMenuMapper.dish({
+        '_id': 'd10',
+        'name': 'Canh bí đỏ thịt bằm',
+        'category': 'soup',
+        'ageGroup': ['2-3', '3-4'],
+        'calories': 0,
+        'protein': 0,
+        'fat': 0,
+        'carbs': 0,
+        'ingredients': [
+          {'ingredientId': 'ing1', 'ingredientName': 'Bí đỏ', 'quantity': 50, 'unit': 'g'},
+        ],
+        'recipe': 'Nấu nhừ bí đỏ cùng thịt bằm.',
+      });
+      expect(dish.hasNutritionData, isFalse);
+      expect(dish.ageGroup, ['2-3', '3-4']);
+      expect(dish.ingredients.single.ingredientName, 'Bí đỏ');
+      expect(dish.ingredients.single.quantity, 50);
+
+      final lot = KitchenInventoryMapper.inventoryLot({
+        '_id': 'lot2',
+        'ingredientId': 'ing1',
+        'ingredientName': 'Bí đỏ',
+        'batchNumber': 'LOT-02',
+        'quantity': 4,
+        'unit': 'kg',
+        'updatedAt': '2026-12-03T05:00:00.000Z',
+      });
+      expect(lot.updatedAt, DateTime.utc(2026, 12, 3, 5, 0));
+
+      final inspections = KitchenSafetyMapper.inspections({
+        'success': true,
+        'data': [
+          {
+            '_id': 'fi1',
+            'mealDateKey': '2026-12-03',
+            'mealType': 'lunch',
+            'stage': 'ready',
+            'inspectorName': 'Bếp trưởng Lan',
+            'notes': 'Đạt vệ sinh an toàn thực phẩm',
+          },
+        ],
+      });
+      expect(inspections.single.isReady, isTrue);
+      expect(inspections.single.notes, contains('an toàn'));
     });
   });
 }

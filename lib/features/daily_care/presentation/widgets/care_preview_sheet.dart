@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/care_entities.dart';
+import 'care_allergy_callout.dart';
 import 'care_content_card.dart';
 
 /// Mở bottom sheet xem lại sổ lớp trước khi xác nhận gửi tới phụ huynh.
@@ -19,20 +23,36 @@ Future<bool> showCarePreviewSheet(
   required String className,
   required CareReportDraft draft,
   required List<StudentSummary> students,
+  ClassroomDietaryAlerts? dietaryAlerts,
+  Failure? dietaryAlertsFailure,
 }) async {
   final result = await showAppBottomSheet<bool>(
     context,
-    builder: (ctx) => _CarePreviewSheet(className: className, draft: draft, students: students),
+    builder: (ctx) => _CarePreviewSheet(
+      className: className,
+      draft: draft,
+      students: students,
+      dietaryAlerts: dietaryAlerts,
+      dietaryAlertsFailure: dietaryAlertsFailure,
+    ),
   );
   return result ?? false;
 }
 
 class _CarePreviewSheet extends StatelessWidget {
-  const _CarePreviewSheet({required this.className, required this.draft, required this.students});
+  const _CarePreviewSheet({
+    required this.className,
+    required this.draft,
+    required this.students,
+    this.dietaryAlerts,
+    this.dietaryAlertsFailure,
+  });
 
   final String className;
   final CareReportDraft draft;
   final List<StudentSummary> students;
+  final ClassroomDietaryAlerts? dietaryAlerts;
+  final Failure? dietaryAlertsFailure;
 
   String _nameFor(String studentId) {
     for (final s in students) {
@@ -58,6 +78,7 @@ class _CarePreviewSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final date = SchoolTime.parseDateKey(draft.dateKey);
     final notes = draft.nonEmptyNotes;
+    final alertByStudent = {for (final a in dietaryAlerts?.alerts ?? const <StudentDietaryAlert>[]) a.studentId: a};
 
     return DraggableScrollableSheet(
       expand: false,
@@ -97,6 +118,23 @@ class _CarePreviewSheet extends StatelessWidget {
                 controller: controller,
                 padding: AppSpacing.page,
                 children: [
+                  if (dietaryAlertsFailure != null) ...[
+                    const LucianInlineAlert(
+                      tone: LucianAlertTone.danger,
+                      icon: Icons.warning_amber_rounded,
+                      title: 'Chưa xác minh cảnh báo dị ứng lớp',
+                      message: 'Không tải được dữ liệu dị ứng — vui lòng kiểm tra lại hồ sơ trẻ trước khi gửi sổ.',
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ] else if (dietaryAlerts != null && dietaryAlerts!.alerts.isNotEmpty) ...[
+                    LucianInlineAlert(
+                      tone: LucianAlertTone.warning,
+                      icon: Icons.warning_amber_rounded,
+                      title: 'Lớp có ${dietaryAlerts!.alerts.length} trẻ cần lưu ý dị ứng/y tế',
+                      message: dietaryAlerts!.alerts.map((a) => a.studentName).join(', '),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
                   CareContentCard(
                     title: l10n.dailyCareClassReport,
                     subtitle: className,
@@ -129,7 +167,15 @@ class _CarePreviewSheet extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(_nameFor(item.studentId), style: theme.textTheme.labelLarge),
+                            Wrap(
+                              spacing: AppSpacing.xs,
+                              runSpacing: AppSpacing.xxs,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(_nameFor(item.studentId), style: theme.textTheme.labelLarge),
+                                if (alertByStudent[item.studentId] case final alert?) buildStudentAllergyBadge(alert),
+                              ],
+                            ),
                             const SizedBox(height: AppSpacing.xxs),
                             Text(item.note, style: theme.textTheme.bodyMedium),
                           ],

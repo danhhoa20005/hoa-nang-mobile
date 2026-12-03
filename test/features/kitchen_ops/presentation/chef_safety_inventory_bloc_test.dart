@@ -156,4 +156,25 @@ void main() {
           .having((s) => s.submitFailure?.message, 'msg', contains('24 giờ')),
     ],
   );
+
+  blocTest<ChefSafetyInventoryBloc, ChefSafetyInventoryState>(
+    'ghi nhận trung thực partialLoadErrors khi cảnh báo kho hoặc danh mục nguyên liệu tải lỗi',
+    setUp: () {
+      when(
+        () => repo.getInventoryAlerts(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
+      when(
+        () => repo.getIngredients(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.failure(ServerFailure(message: '500')));
+    },
+    build: () => ChefSafetyInventoryBloc(repo, clock: () => _fixedClock),
+    act: (bloc) => bloc.add(const ChefSafetyInventoryLoaded(dateKey: _dateKey)),
+    expect: () => [
+      isA<ChefSafetyInventoryState>().having((s) => s.status, 'loading', LoadStatus.loading),
+      isA<ChefSafetyInventoryState>()
+          .having((s) => s.status, 'success', LoadStatus.success)
+          .having((s) => s.hasPartialLoadErrors, 'hasPartialLoadErrors', isTrue)
+          .having((s) => s.partialLoadErrors, 'errors', containsAll(['Cảnh báo kho FEFO', 'Danh mục nguyên liệu'])),
+    ],
+  );
 }

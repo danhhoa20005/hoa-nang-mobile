@@ -17,53 +17,58 @@ import '../../../../core/widgets/lucian_checklist_card.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../bloc/chef_daily_bloc.dart';
+import 'chef_reconciliation_review_section.dart';
 import 'chef_serving_action_sheets.dart';
 
-/// Khối checklist kiểm thực 3 bước (**Lucian #014**), lưới tác vụ nhanh 3 cột & đối soát cuối ngày cho Tab 1 Bếp.
+/// Khối checklist tiến độ phục vụ suất ăn ngày (**Lucian #014**), tách bạch với kiểm thực ATTP 3 bước.
 class ChefHomeChecklistSection extends StatelessWidget {
-  const ChefHomeChecklistSection({super.key, required this.state});
+  const ChefHomeChecklistSection({super.key, required this.state, this.onOpenServingsBreakdown});
 
   final ChefDailyState state;
+  final VoidCallback? onOpenServingsBreakdown;
 
   @override
   Widget build(BuildContext context) {
     final sem = context.semantic;
     final classes = state.servingPlan?.classBreakdown ?? const <ClassroomServingPlan>[];
+    final confirmedClasses = state.servingPlan?.confirmedClassCount ?? 0;
     final attendanceDone = classes.isNotEmpty && (state.servingPlan?.missingAttendanceClasses.isEmpty ?? true);
     final cookedDone = state.totalPlanned > 0 && state.totalCooked >= state.totalPlanned;
     final deliveredDone = state.totalPlanned > 0 && state.totalDelivered >= state.totalPlanned;
 
     return LucianChecklistCard(
-      title: 'Kiểm thực & vận hành 3 bước',
-      subtitle: 'Bám sát quy trình ATTP và chia suất chuẩn từng lớp',
-      allDoneSubtitle: 'Hoàn tất đủ 3 bước vận hành bếp hôm nay',
+      title: 'Tiến độ phục vụ suất ăn hôm nay',
+      subtitle: 'Theo dõi điểm danh, nấu suất và bàn giao từng lớp',
+      allDoneSubtitle: 'Hoàn tất đủ 3 chặng phục vụ suất ăn hôm nay',
       items: [
         LucianChecklistItem(
           id: 'step-1',
-          title: 'Bước 1 · Rà soát điểm danh & khay dị ứng',
-          subtitle: attendanceDone ? 'Toàn bộ lớp đã chốt sĩ số hôm nay' : 'Còn lớp chưa hoàn tất điểm danh sáng',
+          title: 'Bước 1 · Đủ điểm danh các lớp',
+          subtitle: attendanceDone
+              ? 'Toàn bộ ${classes.length} lớp đã chốt điểm danh hôm nay'
+              : '$confirmedClasses/${classes.length} lớp đã chốt · còn lớp chưa hoàn tất điểm danh',
           completed: attendanceDone,
-          tag: 'ATTP B1',
+          tag: 'Đủ điểm danh',
           tagColor: sem.info,
-          onTap: () => context.go(AppPaths.chefInventory),
+          onTap: onOpenServingsBreakdown,
         ),
         LucianChecklistItem(
           id: 'step-2',
-          title: 'Bước 2 · Chế biến & lưu mẫu 24 giờ',
+          title: 'Bước 2 · Đã nấu suất ăn theo lớp',
           subtitle: 'Đã nấu ${state.totalCooked}/${state.totalPlanned} suất theo kế hoạch',
           completed: cookedDone,
-          tag: 'ATTP B2',
+          tag: 'Đã nấu suất',
           tagColor: sem.warning,
-          onTap: () => context.go(AppPaths.chefInventory),
+          onTap: onOpenServingsBreakdown,
         ),
         LucianChecklistItem(
           id: 'step-3',
-          title: 'Bước 3 · Chia suất giao lớp & đối soát',
-          subtitle: 'Đã giao ${state.totalDelivered}/${state.totalPlanned} suất tới lớp',
+          title: 'Bước 3 · Đã giao suất tới lớp & đối soát',
+          subtitle: 'Đã giao ${state.totalDelivered}/${state.totalPlanned} suất · Lớp nhận: ${state.totalReceived}',
           completed: deliveredDone || state.isClosed,
-          tag: 'ATTP B3',
+          tag: 'Giao lớp',
           tagColor: sem.success,
-          onTap: () => context.go(AppPaths.chefInventory),
+          onTap: onOpenServingsBreakdown,
         ),
       ],
     );
@@ -72,7 +77,9 @@ class ChefHomeChecklistSection extends StatelessWidget {
 
 /// Lưới tác vụ nhà bếp 3 cột chuẩn Hoa Nắng.
 class ChefQuickActionsGrid extends StatelessWidget {
-  const ChefQuickActionsGrid({super.key});
+  const ChefQuickActionsGrid({super.key, this.onOpenAllergyDirectory});
+
+  final VoidCallback? onOpenAllergyDirectory;
 
   @override
   Widget build(BuildContext context) {
@@ -80,8 +87,17 @@ class ChefQuickActionsGrid extends StatelessWidget {
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
     final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
+    final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
 
     final items = <HnQuickTileItem>[
+      if (onOpenAllergyDirectory != null)
+        HnQuickTileItem(
+          label: 'Sổ dị ứng',
+          icon: Icons.no_meals_rounded,
+          tintContainer: dBg,
+          tintForeground: dFg,
+          onTap: onOpenAllergyDirectory!,
+        ),
       if (isTenantModuleEnabled(context, TenantModules.nutrition))
         HnQuickTileItem(
           label: 'Thực đơn',
@@ -127,22 +143,13 @@ class ChefQuickActionsGrid extends StatelessWidget {
           tintForeground: iFg,
           onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.chef)),
         ),
-      if (isTenantModuleEnabled(context, TenantModules.notifications))
-        HnQuickTileItem(
-          label: 'Thông báo',
-          icon: Icons.notifications_rounded,
-          imageAsset: HoaNangKitAssets.moduleNotifications,
-          tintContainer: wBg,
-          tintForeground: wFg,
-          onTap: () => context.push(NotificationsPaths.forRole(UserRole.chef)),
-        ),
     ];
     if (items.isEmpty) return const SizedBox.shrink();
     return HnQuickTileGrid(items: items);
   }
 }
 
-/// Thẻ chốt đối soát suất ăn cuối ngày (giữ nguyên khóa RBAC cho phụ bếp `isKitchenHelper`).
+/// Thẻ chốt đối soát suất ăn cuối ngày (kèm bảng rà soát chênh lệch `CH10` & giữ nguyên khóa RBAC cho phụ bếp).
 class ChefReconciliationFooterCard extends StatelessWidget {
   const ChefReconciliationFooterCard({
     super.key,
@@ -162,6 +169,7 @@ class ChefReconciliationFooterCard extends StatelessWidget {
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final bloc = context.read<ChefDailyBloc>();
+    final closing = report.closing;
 
     return AppCard(
       child: Column(
@@ -192,10 +200,15 @@ class ChefReconciliationFooterCard extends StatelessWidget {
                 ),
               ),
           ],
+          if (report.rows.isNotEmpty || report.safety.isNotEmpty || report.stockMovements.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            ChefReconciliationReviewSection(report: report),
+          ],
           const SizedBox(height: AppSpacing.sm),
           if (report.isClosed)
             Text(
-              'Ngày ${Formatters.dateKeyDisplay(report.dateKey)} đã được chốt sổ an toàn.',
+              'Ngày ${Formatters.dateKeyDisplay(report.dateKey)} đã được chốt sổ an toàn'
+              '${closing?.closedAt != null ? ' lúc ${Formatters.dateTime(closing!.closedAt)}' : ''}.',
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.success),
             )
           else if (isKitchenHelper)

@@ -11,10 +11,13 @@ import '../../domain/entities/principal_dashboard_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import 'principal_approval_labels.dart';
 import 'principal_dashboard_sections.dart';
+import 'principal_incident_detail_sheet.dart';
 import 'principal_kpi_widgets.dart';
 
-/// Mục An ninh cổng & Sự cố trong tab Điều hành trường (`/principal/operations`).
-class OpsSecuritySection extends StatelessWidget {
+enum _IncidentStatusFilter { open, closed, all }
+
+/// Mục An ninh cổng & Sự cố trong tab Điều hành trường (`/principal/operations`, `PR04` & `PR07`).
+class OpsSecuritySection extends StatefulWidget {
   const OpsSecuritySection({
     super.key,
     required this.busy,
@@ -24,6 +27,7 @@ class OpsSecuritySection extends StatelessWidget {
     required this.onAcknowledgeIncident,
     required this.onCloseIncident,
     required this.onResolveEmergency,
+    this.onIncidentMutated,
   });
 
   final bool busy;
@@ -33,22 +37,44 @@ class OpsSecuritySection extends StatelessWidget {
   final ValueChanged<SecurityIncidentItem> onAcknowledgeIncident;
   final ValueChanged<SecurityIncidentItem> onCloseIncident;
   final ValueChanged<EmergencyModeInfo> onResolveEmergency;
+  final VoidCallback? onIncidentMutated;
+
+  @override
+  State<OpsSecuritySection> createState() => _OpsSecuritySectionState();
+}
+
+class _OpsSecuritySectionState extends State<OpsSecuritySection> {
+  _IncidentStatusFilter _filter = _IncidentStatusFilter.open;
+
+  List<SecurityIncidentItem> get _filteredIncidents => switch (_filter) {
+    _IncidentStatusFilter.open => widget.incidents.where((i) => i.status != 'closed').toList(growable: false),
+    _IncidentStatusFilter.closed => widget.incidents.where((i) => i.status == 'closed').toList(growable: false),
+    _IncidentStatusFilter.all => widget.incidents,
+  };
+
+  Future<void> _openDetail(SecurityIncidentItem item) async {
+    final mutated = await showPrincipalIncidentDetailSheet(context, incident: item);
+    if (mutated) widget.onIncidentMutated?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final openIncidents = incidents.where((i) => i.status != 'closed').toList();
+    final openIncidents = widget.incidents.where((i) => i.status != 'closed').toList(growable: false);
+    final closedCount = widget.incidents.length - openIncidents.length;
+    final visible = _filteredIncidents;
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
     final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
+    final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (activeEmergency != null && activeEmergency!.isActive) ...[
+        if (widget.activeEmergency != null && widget.activeEmergency!.isActive) ...[
           EmergencyActiveBanner(
-            emergency: activeEmergency!,
-            busy: busy,
-            onResolve: () => onResolveEmergency(activeEmergency!),
+            emergency: widget.activeEmergency!,
+            busy: widget.busy,
+            onResolve: () => widget.onResolveEmergency(widget.activeEmergency!),
           ),
           const SizedBox(height: AppSpacing.sm),
         ] else if (openIncidents.isNotEmpty) ...[
@@ -58,53 +84,82 @@ class OpsSecuritySection extends StatelessWidget {
                 : LucianAlertTone.warning,
             icon: Icons.shield_outlined,
             title: 'Có ${openIncidents.length} sự cố an ninh cổng chưa đóng',
-            message: 'Ban Giám hiệu cần tiếp nhận cảnh báo và xác nhận kết quả xử lý cùng tổ bảo vệ.',
+            message: 'Chạm vào sự cố để xem đầy đủ diễn biến, ghi chỉ đạo quản lý hoặc đóng sự cố.',
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        if (dashboard != null) ...[
+        if (widget.dashboard != null) ...[
           AppSectionHeader(
-            title: 'Trực cổng trực tiếp (${Formatters.dateKeyDisplay(dashboard!.date)})',
+            title: 'Trực cổng trực tiếp (${Formatters.dateKeyDisplay(widget.dashboard!.date)})',
             topPadding: AppSpacing.xs,
           ),
           PrincipalKpiGrid(
             items: [
               PrincipalKpiData(
                 label: 'Học sinh qua cổng',
-                value: '${dashboard!.arrived}/${dashboard!.enrolled}',
-                subtitle: 'Đang trong trường: ${dashboard!.remaining} · Đã về: ${dashboard!.departed}',
+                value: '${widget.dashboard!.arrived}/${widget.dashboard!.enrolled}',
+                subtitle: 'Đang trong trường: ${widget.dashboard!.remaining} · Đã về: ${widget.dashboard!.departed}',
                 icon: Icons.door_front_door_rounded,
                 tone: StatusTone.primary,
               ),
               PrincipalKpiData(
                 label: 'Lịch đón trả',
-                value: '${dashboard!.pickupCompleted} xong',
-                subtitle: 'Đang chờ đón: ${dashboard!.pickupPending}',
+                value: '${widget.dashboard!.pickupCompleted} xong',
+                subtitle: 'Đang chờ đón: ${widget.dashboard!.pickupPending}',
                 icon: Icons.family_restroom_rounded,
                 tone: StatusTone.info,
               ),
               PrincipalKpiData(
                 label: 'Khách trong trường',
-                value: '${dashboard!.visitorsInside}',
+                value: '${widget.dashboard!.visitorsInside}',
                 icon: Icons.badge_outlined,
                 tone: StatusTone.neutral,
               ),
               PrincipalKpiData(
                 label: 'Sự cố đang mở',
-                value: '${dashboard!.openIncidents}',
+                value: '${widget.dashboard!.openIncidents}',
                 icon: Icons.shield_outlined,
-                tone: dashboard!.openIncidents > 0 ? StatusTone.danger : StatusTone.success,
+                tone: widget.dashboard!.openIncidents > 0 ? StatusTone.danger : StatusTone.success,
               ),
             ],
           ),
         ],
-        AppSectionHeader(title: 'Sự cố an ninh chưa đóng (${openIncidents.length})', topPadding: AppSpacing.md),
-        if (openIncidents.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Hiện không có sự cố an ninh nào đang mở.')
+        AppSectionHeader(title: 'Sự cố an ninh cổng (${visible.length})', topPadding: AppSpacing.md),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            AppFilterChip(
+              label: 'Đang mở',
+              count: openIncidents.length,
+              selected: _filter == _IncidentStatusFilter.open,
+              onSelected: (_) => setState(() => _filter = _IncidentStatusFilter.open),
+            ),
+            AppFilterChip(
+              label: 'Đã đóng',
+              count: closedCount,
+              selected: _filter == _IncidentStatusFilter.closed,
+              onSelected: (_) => setState(() => _filter = _IncidentStatusFilter.closed),
+            ),
+            AppFilterChip(
+              label: 'Tất cả',
+              count: widget.incidents.length,
+              selected: _filter == _IncidentStatusFilter.all,
+              onSelected: (_) => setState(() => _filter = _IncidentStatusFilter.all),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (visible.isEmpty)
+          PrincipalEmptyQueueCard(
+            message: _filter == _IncidentStatusFilter.closed
+                ? 'Chưa có sự cố an ninh đã đóng trong danh sách.'
+                : 'Hiện không có sự cố an ninh nào đang mở.',
+          )
         else
           HnGroupedCard(
             children: [
-              for (final item in openIncidents)
+              for (final item in visible)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                   child: Column(
@@ -115,9 +170,11 @@ class OpsSecuritySection extends StatelessWidget {
                         subtitle:
                             'Báo cáo bởi: ${item.reportedByName} · ${Formatters.dateKeyDisplay(item.incidentDate)}',
                         icon: Icons.report_problem_outlined,
-                        tintContainer: item.severity == 'emergency' ? dBg : wBg,
-                        tintForeground: item.severity == 'emergency' ? dFg : wFg,
+                        tintContainer: item.status == 'closed' ? sBg : (item.severity == 'emergency' ? dBg : wBg),
+                        tintForeground: item.status == 'closed' ? sFg : (item.severity == 'emergency' ? dFg : wFg),
                         trailing: _severityChip(item.severity),
+                        showChevron: true,
+                        onTap: () => _openDetail(item),
                       ),
                       const SizedBox(height: 6),
                       Wrap(
@@ -131,6 +188,12 @@ class OpsSecuritySection extends StatelessWidget {
                               tone: StatusTone.info,
                               dense: true,
                             ),
+                          if (item.managementNotes.isNotEmpty)
+                            AppStatusChip(
+                              label: '${item.managementNotes.length} chỉ đạo',
+                              tone: StatusTone.primary,
+                              dense: true,
+                            ),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -140,21 +203,29 @@ class OpsSecuritySection extends StatelessWidget {
                         spacing: AppSpacing.xs,
                         runSpacing: AppSpacing.xs,
                         children: [
+                          AppButton(
+                            label: 'Xem & Chỉ đạo',
+                            icon: Icons.visibility_outlined,
+                            variant: AppButtonVariant.outlined,
+                            expand: false,
+                            onPressed: () => _openDetail(item),
+                          ),
                           if (item.needsAcknowledgement)
                             AppButton(
                               label: 'Tiếp nhận cảnh báo',
                               icon: Icons.check_circle_outline_rounded,
                               variant: AppButtonVariant.tonal,
                               expand: false,
-                              onPressed: busy ? null : () => onAcknowledgeIncident(item),
+                              onPressed: widget.busy ? null : () => widget.onAcknowledgeIncident(item),
                             ),
-                          AppButton(
-                            label: 'Đóng sự cố',
-                            icon: Icons.task_alt_rounded,
-                            variant: AppButtonVariant.outlined,
-                            expand: false,
-                            onPressed: (busy || !item.canClose) ? null : () => onCloseIncident(item),
-                          ),
+                          if (item.status != 'closed')
+                            AppButton(
+                              label: 'Đóng sự cố',
+                              icon: Icons.task_alt_rounded,
+                              variant: AppButtonVariant.outlined,
+                              expand: false,
+                              onPressed: (widget.busy || !item.canClose) ? null : () => widget.onCloseIncident(item),
+                            ),
                         ],
                       ),
                     ],

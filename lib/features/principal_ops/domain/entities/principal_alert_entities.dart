@@ -1,5 +1,10 @@
 import 'package:equatable/equatable.dart';
 
+import 'principal_alert_detail_entities.dart';
+import 'principal_security_entities.dart';
+
+export 'principal_alert_detail_entities.dart';
+
 /// Một mục đếm hàng đợi phê duyệt trên bảng điều khiển.
 class ApprovalCounterItem extends Equatable {
   const ApprovalCounterItem({
@@ -61,6 +66,15 @@ class PrincipalAlerts extends Equatable {
     this.heldInspectionsCount = 0,
     this.pendingKitchenRequestsCount = 0,
     this.overdueItems = const [],
+    this.teacherShortages = const [],
+    this.uncoveredDuties = const [],
+    this.pickupClasses = const [],
+    this.securityIncidents = const [],
+    this.nearExpiryItems = const [],
+    this.mealDiscrepancies = const [],
+    this.heldInspections = const [],
+    this.pendingKitchenRequests = const [],
+    this.menuWarnings = const [],
   });
 
   final String date;
@@ -76,6 +90,15 @@ class PrincipalAlerts extends Equatable {
   final int heldInspectionsCount;
   final int pendingKitchenRequestsCount;
   final List<OverdueAlertItem> overdueItems;
+  final List<TeacherShortageAlert> teacherShortages;
+  final List<UncoveredDutyAlert> uncoveredDuties;
+  final List<PickupClassAlert> pickupClasses;
+  final List<SecurityIncidentItem> securityIncidents;
+  final List<KitchenNearExpiryAlert> nearExpiryItems;
+  final List<KitchenDiscrepancyAlert> mealDiscrepancies;
+  final List<KitchenHeldInspectionAlert> heldInspections;
+  final List<KitchenPendingRequestAlert> pendingKitchenRequests;
+  final List<MenuAllergyWarningAlert> menuWarnings;
 
   @override
   List<Object?> get props => [
@@ -92,6 +115,15 @@ class PrincipalAlerts extends Equatable {
     heldInspectionsCount,
     pendingKitchenRequestsCount,
     overdueItems,
+    teacherShortages,
+    uncoveredDuties,
+    pickupClasses,
+    securityIncidents,
+    nearExpiryItems,
+    mealDiscrepancies,
+    heldInspections,
+    pendingKitchenRequests,
+    menuWarnings,
   ];
 }
 
@@ -103,6 +135,8 @@ class OverdueAlertItem extends Equatable {
     required this.typeLabel,
     required this.title,
     required this.daysOverdue,
+    this.createdAt,
+    this.dueDate,
   });
 
   final String id;
@@ -110,9 +144,11 @@ class OverdueAlertItem extends Equatable {
   final String typeLabel;
   final String title;
   final int daysOverdue;
+  final DateTime? createdAt;
+  final DateTime? dueDate;
 
   @override
-  List<Object?> get props => [id, type, typeLabel, title, daysOverdue];
+  List<Object?> get props => [id, type, typeLabel, title, daysOverdue, createdAt, dueDate];
 }
 
 /// Trạng thái chế độ khẩn cấp tại cổng trường (`GET /guard/emergency-mode`).

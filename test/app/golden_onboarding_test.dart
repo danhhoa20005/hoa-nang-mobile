@@ -40,14 +40,14 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('OnboardingPage duyệt đủ 3 trang chuẩn bộ ảnh png với nút Tiếp tục', (tester) async {
+  testWidgets('OnboardingPage duyệt đủ 3 trang chuẩn C02 với nút Bỏ qua và Bắt đầu', (tester) async {
     var done = false;
     await tester.pumpWidget(_wrap(OnboardingPage(onCompleted: () => done = true), Brightness.light));
     await tester.pumpAndSettle();
 
     expect(find.text('Khám phá'), findsWidgets);
     expect(find.text('ngôi trường'), findsWidgets);
-    expect(find.text('Bỏ qua'), findsNothing);
+    expect(find.text('Bỏ qua'), findsOneWidget);
     expect(find.textContaining('Theo dõi lớp học'), findsNothing);
     expect(find.text('Tiếp tục'), findsOneWidget);
 
@@ -56,14 +56,16 @@ void main() {
     expect(find.text('Học mà'), findsWidgets);
     expect(find.text('chơi'), findsWidgets);
     expect(find.textContaining('Bài học sinh động'), findsNothing);
+    expect(find.text('Bỏ qua'), findsOneWidget);
 
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
     expect(find.text('Kết nối'), findsWidgets);
     expect(find.text('yêu thương'), findsWidgets);
     expect(find.textContaining('Cùng cô giáo và bạn bè'), findsNothing);
+    expect(find.text('Bắt đầu'), findsOneWidget);
 
-    await tester.tap(find.text('Tiếp tục'));
+    await tester.tap(find.text('Bắt đầu'));
     await tester.pumpAndSettle();
     expect(done, isTrue);
   });

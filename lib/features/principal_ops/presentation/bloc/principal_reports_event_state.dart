@@ -4,8 +4,8 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../domain/entities/principal_report_entities.dart';
 
-/// Các tab báo cáo cho Hiệu trưởng.
-enum ExecutiveReportSegment { finance, quality, securityAudit }
+/// Các tab báo cáo cho Hiệu trưởng (đầy đủ 5 nhóm, gồm cả Vắng mặt & Suất ăn).
+enum ExecutiveReportSegment { finance, quality, absence, servings, securityAudit }
 
 /// Các tab báo cáo cho Phó Hiệu trưởng (ẩn hoàn toàn Tài chính/Kế toán/Nhật ký HR).
 enum VicePrincipalReportSegment { quality, absence, servings }
@@ -49,7 +49,7 @@ final class VpReportSegmentChanged extends PrincipalReportsEvent {
   List<Object?> get props => [segment];
 }
 
-/// Trạng thái màn hình Báo cáo Ban Giám hiệu.
+/// Trạng thái màn hình Báo cáo Ban Giám hiệu (`PR05`), ghi nhận lỗi tải từng phần trung thực.
 class PrincipalReportsState extends Equatable {
   const PrincipalReportsState({
     this.status = LoadStatus.initial,
@@ -65,6 +65,7 @@ class PrincipalReportsState extends Equatable {
     this.absenceReport,
     this.dailyServings,
     this.failure,
+    this.partialFailure,
     this.lastUpdated,
   });
 
@@ -81,7 +82,12 @@ class PrincipalReportsState extends Equatable {
   final AbsenceReport? absenceReport;
   final DailyServingsReport? dailyServings;
   final Failure? failure;
+  final Failure? partialFailure;
   final DateTime? lastUpdated;
+
+  bool get isDailyServingsActive =>
+      (isVicePrincipal && vpSegment == VicePrincipalReportSegment.servings) ||
+      (!isVicePrincipal && executiveSegment == ExecutiveReportSegment.servings);
 
   PrincipalReportsState copyWith({
     LoadStatus? status,
@@ -98,6 +104,8 @@ class PrincipalReportsState extends Equatable {
     DailyServingsReport? dailyServings,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     DateTime? lastUpdated,
   }) => PrincipalReportsState(
     status: status ?? this.status,
@@ -113,6 +121,7 @@ class PrincipalReportsState extends Equatable {
     absenceReport: absenceReport ?? this.absenceReport,
     dailyServings: dailyServings ?? this.dailyServings,
     failure: clearFailure ? null : (failure ?? this.failure),
+    partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     lastUpdated: lastUpdated ?? this.lastUpdated,
   );
 
@@ -131,6 +140,7 @@ class PrincipalReportsState extends Equatable {
     absenceReport,
     dailyServings,
     failure,
+    partialFailure,
     lastUpdated,
   ];
 }

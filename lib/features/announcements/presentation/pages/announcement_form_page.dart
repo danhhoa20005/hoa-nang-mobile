@@ -15,6 +15,7 @@ import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../domain/usecases/announcements_usecases.dart';
 import '../bloc/announcement_form_bloc.dart';
+import '../widgets/announcement_preview_sheet.dart';
 
 /// Màn hình soạn và gửi thông báo lớp mới (`/teacher/announcements/new`).
 class AnnouncementFormPage extends StatelessWidget {
@@ -76,13 +77,8 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
     });
     if (!titleOk || !contentOk || classroomId.isEmpty) return;
 
-    // SECURITY/UX: Xác nhận trước khi gửi vì thông báo sẽ phát tới toàn bộ phụ huynh lớp.
-    final confirmed = await showAppConfirmDialog(
-      context,
-      title: l10n.announcementsConfirmTitle,
-      message: l10n.announcementsConfirmMessage(className),
-      confirmLabel: l10n.commonSend,
-    );
+    // SECURITY/UX: Xem trước đầy đủ nội dung & xác nhận trước khi gửi tới toàn bộ phụ huynh lớp (T13).
+    final confirmed = await showAnnouncementPreviewSheet(context, className: className, title: title, content: content);
     if (!confirmed || !context.mounted) return;
     context.read<AnnouncementFormBloc>().add(
       AnnouncementSubmitted(classroomId: classroomId, title: title, content: content),

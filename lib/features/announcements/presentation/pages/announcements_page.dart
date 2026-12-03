@@ -26,8 +26,11 @@ class AnnouncementsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final role = context.read<AuthBloc>().state.role ?? UserRole.parent;
-    final canManage = role == UserRole.teacher || role == UserRole.principal;
-    final initialClassroomId = canManage ? context.read<ClassSelectorBloc>().state.selectedId : null;
+    final isPrincipal = role == UserRole.principal;
+    final canManage = role == UserRole.teacher || isPrincipal;
+    final initialClassroomId = isPrincipal
+        ? null
+        : (canManage ? context.read<ClassSelectorBloc>().state.selectedId : null);
     return BlocProvider(
       create: (_) => sl<AnnouncementsBloc>()..add(AnnouncementsStarted(classroomId: initialClassroomId)),
       child: canManage
@@ -35,7 +38,11 @@ class AnnouncementsPage extends StatelessWidget {
               listenWhen: (a, b) => a.selectedId != b.selectedId,
               listener: (context, classState) =>
                   context.read<AnnouncementsBloc>().add(AnnouncementsClassroomChanged(classState.selectedId)),
-              child: AnnouncementsView(isTeacher: true, createPath: AnnouncementsPaths.newForRole(role)),
+              child: AnnouncementsView(
+                isTeacher: true,
+                allowAllClasses: isPrincipal,
+                createPath: AnnouncementsPaths.newForRole(role),
+              ),
             )
           : const AnnouncementsView(isTeacher: false),
     );
@@ -44,9 +51,15 @@ class AnnouncementsPage extends StatelessWidget {
 
 /// Nội dung danh sách thông báo lớp (tách riêng cho kiểm thử widget).
 class AnnouncementsView extends StatelessWidget {
-  const AnnouncementsView({super.key, required this.isTeacher, this.createPath = AnnouncementsPaths.teacherNew});
+  const AnnouncementsView({
+    super.key,
+    required this.isTeacher,
+    this.allowAllClasses = false,
+    this.createPath = AnnouncementsPaths.teacherNew,
+  });
 
   final bool isTeacher;
+  final bool allowAllClasses;
   final String createPath;
 
   Future<void> _refresh(BuildContext context) async {
@@ -91,7 +104,7 @@ class AnnouncementsView extends StatelessWidget {
         },
         builder: (context, state) {
           final bloc = context.read<AnnouncementsBloc>();
-          return AsyncContent(
+          final content = AsyncContent(
             status: state.status,
             failure: state.failure,
             emptyTitle: l10n.announcementsEmptyTitle,
@@ -118,8 +131,57 @@ class AnnouncementsView extends StatelessWidget {
               },
             ),
           );
+          if (!allowAllClasses) return content;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _PrincipalScopeBar(selectedClassroomId: state.classroomId),
+              Expanded(child: content),
+            ],
+          );
         },
       ),
+    );
+  }
+}
+
+/// Thanh lọc phạm vi lớp cho Hiệu trưởng: hỗ trợ "Tất cả lớp" (`classroomId: null`) hoặc từng lớp (PR14).
+class _PrincipalScopeBar extends StatelessWidget {
+  const _PrincipalScopeBar({required this.selectedClassroomId});
+
+  final String? selectedClassroomId;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<AnnouncementsBloc>();
+    return BlocBuilder<ClassSelectorBloc, ClassSelectorState>(
+      builder: (context, classState) {
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: AppFilterChip(
+                  label: 'Tất cả lớp',
+                  selected: selectedClassroomId == null,
+                  onSelected: (_) => bloc.add(const AnnouncementsClassroomChanged(null)),
+                ),
+              ),
+              for (final room in classState.classrooms)
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: AppFilterChip(
+                    label: room.name,
+                    selected: selectedClassroomId == room.id,
+                    onSelected: (_) => bloc.add(AnnouncementsClassroomChanged(room.id)),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

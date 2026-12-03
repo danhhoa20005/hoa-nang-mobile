@@ -52,6 +52,37 @@ abstract final class AccountingStatusHelpers {
     _ => 'Giao dịch khác',
   };
 
+  static (String, StatusTone, IconData) adjustmentType(String type) => switch (type) {
+    'discount' => ('Miễn giảm', StatusTone.success, Icons.discount_outlined),
+    'surcharge' => ('Phụ thu', StatusTone.warning, Icons.add_circle_outline_rounded),
+    'refund' => ('Hoàn phí', StatusTone.danger, Icons.currency_exchange_rounded),
+    _ => ('Điều chỉnh', StatusTone.info, Icons.tune_rounded),
+  };
+
+  static String reportTypeLabel(String type) => switch (type) {
+    'finance' => 'Tài chính',
+    'hr' => 'Nhân sự & Lương',
+    'attendance' => 'Chuyên cần',
+    'student' => 'Học sinh',
+    'class' => 'Lớp học',
+    _ => type,
+  };
+
+  static String reportPeriodLabel(String period) => switch (period) {
+    'daily' => 'Theo ngày',
+    'weekly' => 'Theo tuần',
+    'monthly' => 'Theo tháng',
+    'quarterly' => 'Theo quý',
+    'yearly' => 'Theo năm',
+    _ => period,
+  };
+
+  static (String, StatusTone) periodActionLabel(String action) => switch (action) {
+    'close' => ('Chốt khóa kỳ', StatusTone.danger),
+    'reopen' => ('Mở lại kỳ', StatusTone.warning),
+    _ => (action.isEmpty ? 'Cập nhật kỳ' : action, StatusTone.info),
+  };
+
   /// Parse chuỗi tiền VND (bỏ dấu chấm/phẩy/khoảng trắng) thành số nguyên không âm.
   static int? parseVnd(String raw) {
     final digits = raw.replaceAll(RegExp(r'[\s.,₫đ]'), '').trim();

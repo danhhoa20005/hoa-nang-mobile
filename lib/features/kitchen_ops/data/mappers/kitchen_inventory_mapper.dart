@@ -37,6 +37,8 @@ abstract final class KitchenInventoryMapper {
       supplierName: json.strOr('supplierName'),
       storageLocation: json.strOr('storageLocation'),
       status: json.strOr('status', 'available'),
+      createdAt: json.dateTime('createdAt'),
+      updatedAt: json.dateTime('updatedAt'),
     );
   }
 

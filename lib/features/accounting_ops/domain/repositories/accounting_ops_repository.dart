@@ -22,7 +22,7 @@ abstract interface class AccountingOpsRepository {
   Future<Result<List<FinanceClassroom>>> getFinanceClassrooms({Cancellation? cancellation});
 
   // ── Học phí, Hóa đơn, Biểu phí, Công nợ & Hoàn phí ─────────────────────────
-  Future<Result<List<AccountantInvoice>>> getInvoices({
+  Future<Result<InvoicePageData>> getInvoices({
     required String periodKey,
     String? classroomId,
     String? status,
@@ -99,5 +99,5 @@ abstract interface class AccountingOpsRepository {
     Cancellation? cancellation,
   });
   Future<Result<String>> saveDailyReconciliation(DailyReconciliationInput input);
-  Future<Result<List<PayrollAuditLogEntry>>> getPayrollAuditLogs({int page = 1, Cancellation? cancellation});
+  Future<Result<PayrollAuditPageData>> getPayrollAuditLogs({int page = 1, Cancellation? cancellation});
 }
