@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../assets/app_kit_image.dart';
+import '../assets/hoa_nang_kit_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_button.dart';
@@ -34,6 +36,15 @@ class AppNoticeBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final isAlert = tone == StatusTone.danger || tone == StatusTone.warning;
 
+    final isDark = theme.brightness == Brightness.dark;
+    final accentBorder = switch (tone) {
+      StatusTone.success || StatusTone.primary => AppPalette.featherGreen,
+      StatusTone.warning => AppPalette.beeGold,
+      StatusTone.danger => AppPalette.cardinalRed,
+      StatusTone.info => AppPalette.macawBlue,
+      StatusTone.neutral => context.tactile.outlineSubtle,
+    };
+
     return Semantics(
       liveRegion: isAlert,
       container: true,
@@ -42,8 +53,17 @@ class AppNoticeBanner extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.sm + 2),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: AppRadius.row,
-          border: Border.all(color: fg.withValues(alpha: 0.28)),
+          borderRadius: AppRadius.card,
+          border: Border.all(
+            color: accentBorder.withValues(alpha: isDark ? 0.72 : 0.88),
+            width: AppSizes.borderWidth,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: accentBorder.withValues(alpha: isDark ? 0.38 : 0.55),
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,10 +133,10 @@ class AppFilterEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(color: context.semantic.neutralContainer, shape: BoxShape.circle),
-              child: Icon(Icons.filter_alt_off_outlined, size: 28, color: context.semantic.neutral),
+            const AppKitImage(
+              asset: HoaNangKitAssets.stateNoResults,
+              size: 112,
+              fallbackIcon: Icons.filter_alt_off_outlined,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
@@ -236,10 +256,10 @@ class AppSuccessState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(color: semantic.successContainer, shape: BoxShape.circle),
-                child: Icon(Icons.check_circle_outline_rounded, size: 32, color: semantic.success),
+              const AppKitImage(
+                asset: HoaNangKitAssets.stateSuccess,
+                size: 112,
+                fallbackIcon: Icons.check_circle_outline_rounded,
               ),
               const SizedBox(height: AppSpacing.md),
               Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../assets/app_assets.dart';
 import '../assets/app_svg.dart';
+import '../assets/hoa_nang_kit_assets.dart';
 import '../errors/failure.dart';
 import '../localization/l10n.dart';
 import '../theme/app_tokens.dart';
 import 'app_button.dart';
+import 'lucian_state_motion.dart';
 
 export 'app_feedback_states.dart';
 
@@ -35,14 +37,12 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (illustrationAsset != null)
-              AppStateIllustration(asset: illustrationAsset!, fallbackIcon: icon)
-            else
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, shape: BoxShape.circle),
-                child: Icon(icon, size: 32, color: theme.colorScheme.onPrimaryContainer),
+            LucianEmptyFloatMotion(
+              child: AppStateIllustration(
+                asset: illustrationAsset ?? AppAssets.illustrationEmptyChat,
+                fallbackIcon: icon,
               ),
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
             if (message != null) ...[
@@ -111,8 +111,13 @@ class AppErrorState extends StatelessWidget {
       );
     }
     final isOffline = failure is NetworkFailure || failure is TimeoutFailure;
+    final isNotFound = failure is NotFoundFailure;
     final isAuthBlocked = failure is ForbiddenFailure || failure is UnauthorizedFailure;
-    final errorIllustration = isOffline ? AppAssets.illustrationOffline : AppAssets.illustrationError;
+    final errorIllustration = isOffline
+        ? AppAssets.illustrationOffline
+        : isNotFound
+        ? HoaNangKitAssets.stateNoResults
+        : AppAssets.illustrationError;
     return Semantics(
       liveRegion: true,
       child: Center(
@@ -122,9 +127,11 @@ class AppErrorState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isAuthBlocked)
-                Icon(_icon, size: 40, color: theme.colorScheme.error)
+                LucianErrorPlugMotion(child: Icon(_icon, size: 40, color: theme.colorScheme.error))
               else
-                AppStateIllustration(asset: errorIllustration, fallbackIcon: _icon),
+                LucianErrorPlugMotion(
+                  child: AppStateIllustration(asset: errorIllustration, fallbackIcon: _icon),
+                ),
               const SizedBox(height: AppSpacing.sm),
               Text(message, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
               if (retry != null) ...[const SizedBox(height: AppSpacing.md), retry],

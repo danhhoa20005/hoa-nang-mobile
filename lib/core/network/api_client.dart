@@ -38,20 +38,36 @@ class ApiClient {
   /// Đăng ký handler hiển thị thông báo bảo trì toàn cục khi nhận `503 MAINTENANCE_MODE`.
   set onMaintenance(UnauthorizedHandler? handler) => _onMaintenance = handler;
 
-  Future<Object?> get(String path, {Map<String, Object?>? query, Cancellation? cancellation}) =>
-      _send('GET', path, query: query, cancellation: cancellation);
+  Future<Object?> get(
+    String path, {
+    Map<String, Object?>? query,
+    Map<String, String>? headers,
+    Cancellation? cancellation,
+  }) => _send('GET', path, query: query, headers: headers, cancellation: cancellation);
 
-  Future<Object?> post(String path, {Object? body, Cancellation? cancellation, bool skipAuth = false}) =>
-      _send('POST', path, body: body ?? const <String, Object?>{}, cancellation: cancellation, skipAuth: skipAuth);
+  Future<Object?> post(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+    Cancellation? cancellation,
+    bool skipAuth = false,
+  }) => _send(
+    'POST',
+    path,
+    body: body ?? const <String, Object?>{},
+    headers: headers,
+    cancellation: cancellation,
+    skipAuth: skipAuth,
+  );
 
-  Future<Object?> put(String path, {Object? body, Cancellation? cancellation}) =>
-      _send('PUT', path, body: body ?? const <String, Object?>{}, cancellation: cancellation);
+  Future<Object?> put(String path, {Object? body, Map<String, String>? headers, Cancellation? cancellation}) =>
+      _send('PUT', path, body: body ?? const <String, Object?>{}, headers: headers, cancellation: cancellation);
 
-  Future<Object?> patch(String path, {Object? body, Cancellation? cancellation}) =>
-      _send('PATCH', path, body: body ?? const <String, Object?>{}, cancellation: cancellation);
+  Future<Object?> patch(String path, {Object? body, Map<String, String>? headers, Cancellation? cancellation}) =>
+      _send('PATCH', path, body: body ?? const <String, Object?>{}, headers: headers, cancellation: cancellation);
 
-  Future<Object?> delete(String path, {Cancellation? cancellation}) =>
-      _send('DELETE', path, cancellation: cancellation);
+  Future<Object?> delete(String path, {Map<String, String>? headers, Cancellation? cancellation}) =>
+      _send('DELETE', path, headers: headers, cancellation: cancellation);
 
   /// Hủy toàn bộ request đang chạy và tăng thế hệ phiên (đăng xuất, đổi tài khoản, hết phiên).
   void cancelAll() {
@@ -67,6 +83,7 @@ class ApiClient {
     String path, {
     Map<String, Object?>? query,
     Object? body,
+    Map<String, String>? headers,
     Cancellation? cancellation,
     bool skipAuth = false,
   }) async {
@@ -81,7 +98,7 @@ class ApiClient {
         data: body,
         queryParameters: _cleanQuery(query),
         cancelToken: token,
-        options: Options(method: method, extra: {'skipAuth': skipAuth}),
+        options: Options(method: method, headers: headers, extra: {'skipAuth': skipAuth}),
       );
       // SECURITY (HN-R03): Kiểm tra thế hệ phiên kể cả với skipAuth (ví dụ login)
       // để phản hồi login cũ đến sau khi cancelAll() không thể ghi đè phiên mới.

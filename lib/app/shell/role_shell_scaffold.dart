@@ -2,39 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/network/network_info.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_tokens.dart';
 import '../../core/utils/app_haptics.dart';
 import '../../core/widgets/app_offline_banner.dart';
+import '../../core/widgets/lucian_notched_nav_bar.dart';
 import '../di/injector.dart';
 
 /// Một mục điều hướng của shell.
 class ShellDestination {
-  const ShellDestination({required this.label, required this.icon, required this.selectedIcon});
+  const ShellDestination({required this.label, required this.icon, required this.selectedIcon, this.badgeCount = 0});
 
   final String label;
   final IconData icon;
   final IconData selectedIcon;
+  final int badgeCount;
 }
 
-/// Khung shell dùng chung cho Parent/Teacher: thanh điều hướng bo tròn nổi trên điện thoại,
-/// NavigationRail trên màn hình rộng (≥ 840dp), giữ state từng tab
-/// (StatefulShellRoute.indexedStack giữ vị trí cuộn khi quay lại).
+/// Khung shell chuẩn di động hiện đại (Facebook + Hoa Nắng):
+/// giữ nguyên 5 tab theo từng vai trò qua `StatefulShellRoute.indexedStack`, sử dụng thanh đáy
+/// sát cạnh có thanh chỉ báo đỉnh trượt mượt ([LucianNotchedNavBar]) trên điện thoại và tự chuyển
+/// sang `NavigationRail` trên màn hình rộng (≥ 840dp).
 class RoleShellScaffold extends StatelessWidget {
   const RoleShellScaffold({super.key, required this.shell, required this.destinations});
 
   final StatefulNavigationShell shell;
   final List<ShellDestination> destinations;
 
-  void _onSelect(int index) {
-    AppHaptics.selection();
+  void _onSelect(int index, {bool haptic = true}) {
+    if (haptic) AppHaptics.selection();
     shell.goBranch(index, initialLocation: index == shell.currentIndex);
   }
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 840;
-    // NOTE: SafeArea(bottom: false) nằm bên trong nhánh offline của
-    // AppOfflineBanner để tránh tạo khoảng trống status bar kép khi đang online.
+    final wide = MediaQuery.sizeOf(context).width >= AppBreakpoints.expandedMin;
     final body = Column(
       children: [
         AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
@@ -53,45 +54,30 @@ class RoleShellScaffold extends StatelessWidget {
                 destinations: [
                   for (final d in destinations)
                     NavigationRailDestination(
-                      icon: Icon(d.icon),
-                      selectedIcon: Icon(d.selectedIcon),
+                      icon: d.badgeCount > 0 ? Badge.count(count: d.badgeCount, child: Icon(d.icon)) : Icon(d.icon),
+                      selectedIcon: d.badgeCount > 0
+                          ? Badge.count(count: d.badgeCount, child: Icon(d.selectedIcon))
+                          : Icon(d.selectedIcon),
                       label: Text(d.label),
                     ),
                 ],
               ),
             ),
-            const VerticalDivider(width: 1),
+            const VerticalDivider(width: 1, thickness: 1),
             Expanded(child: body),
           ],
         ),
       );
     }
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       body: body,
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(
-            top: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: isDark ? 0.85 : 0.75)),
-          ),
-          boxShadow: isDark
-              ? null
-              : const [BoxShadow(color: AppPalette.dockShadow, blurRadius: 20, offset: Offset(0, -6))],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: _onSelect,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          destinations: [
-            for (final d in destinations)
-              NavigationDestination(icon: Icon(d.icon), selectedIcon: Icon(d.selectedIcon), label: d.label),
-          ],
-        ),
+      bottomNavigationBar: LucianNotchedNavBar(
+        selectedIndex: shell.currentIndex,
+        onSelected: (index) => _onSelect(index, haptic: false),
+        items: [
+          for (final d in destinations)
+            LucianNotchedNavItem(label: d.label, icon: d.icon, selectedIcon: d.selectedIcon, badgeCount: d.badgeCount),
+        ],
       ),
     );
   }

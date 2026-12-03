@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <!-- Logo Mam Non chinh thuc Hoa Nang School (Hoa_Nang_Logo_Kit), can giua trong vung tron an toan 160dp Android 12+ -->
+    <group
+        android:translateX="75.8"
+        android:translateY="76.9"
+        android:scaleX="0.22"
+        android:scaleY="0.22">
+        <!-- La trai -->
+        <path android:pathData="M 314 254 C 304 234 315 209 296 168 C 267 108 206 71 144 78 C 116 80 109 88 111 113 C 111 173 160 222 220 241 C 245 249 273 248 286 243 L 290 254 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="155"
+                    android:startY="76"
+                    android:endX="270"
+                    android:endY="254">
+                    <item android:offset="0.0" android:color="#FFF6FFD0" />
+                    <item android:offset="0.18" android:color="#FFC6F342" />
+                    <item android:offset="0.50" android:color="#FF8AE321" />
+                    <item android:offset="1.0" android:color="#FF24BB2D" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- La phai -->
+        <path android:pathData="M 330 254 C 323 185 364 122 430 92 C 471 74 508 70 540 76 C 560 80 557 98 556 119 C 552 171 521 218 471 244 C 433 265 387 269 353 259 L 335 257 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="352"
+                    android:startY="72"
+                    android:endX="502"
+                    android:endY="264">
+                    <item android:offset="0.0" android:color="#FFF4FFD2" />
+                    <item android:offset="0.18" android:color="#FFC4F33C" />
+                    <item android:offset="0.48" android:color="#FF79DD1A" />
+                    <item android:offset="1.0" android:color="#FF1DB92F" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Gan la trai & phai -->
+        <path
+            android:fillColor="#9915AD31"
+            android:pathData="M 153 110 C 222 148 283 199 309 253 L 295 253 C 280 211 231 161 153 110 Z" />
+        <path
+            android:fillColor="#AD079F2B"
+            android:pathData="M 520 110 C 446 141 378 199 334 254 L 351 255 C 393 200 450 152 520 110 Z" />
+        <!-- Than mam xanh tron -->
+        <path android:pathData="M 64 478 C 64 349 171 252 308 252 C 445 252 552 349 552 478 C 552 517 509 539 308 539 C 107 539 64 517 64 478 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="176"
+                    android:centerY="289"
+                    android:gradientRadius="390">
+                    <item android:offset="0.0" android:color="#FFF8FFD3" />
+                    <item android:offset="0.15" android:color="#FFE5FA63" />
+                    <item android:offset="0.38" android:color="#FFB6EF25" />
+                    <item android:offset="0.70" android:color="#FF59D922" />
+                    <item android:offset="1.0" android:color="#FF0EB533" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Doi mat trang -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M238,373 a27,40 0 1,0 54,0 a27,40 0 1,0 -54,0 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M334,373 a27,40 0 1,0 54,0 a27,40 0 1,0 -54,0 Z" />
+    </group>
+</vector>

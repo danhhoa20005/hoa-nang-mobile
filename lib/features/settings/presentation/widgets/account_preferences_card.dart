@@ -3,8 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/lucian_day_night_toggle.dart';
+import '../../../../core/widgets/lucian_stretchy_switch.dart';
 import '../bloc/settings_bloc.dart';
 
 /// Khối cài đặt giao diện, ngôn ngữ và rung phản hồi trên màn hình Tài khoản.
@@ -24,34 +27,69 @@ class AccountPreferencesCard extends StatelessWidget {
     };
     final langLabel = settings.locale.languageCode == 'en' ? l10n.settingsLanguageEn : l10n.settingsLanguageVi;
 
+    final theme = Theme.of(context);
+    final isDarkEffective =
+        settings.themeMode == ThemeMode.dark ||
+        (settings.themeMode == ThemeMode.system && theme.brightness == Brightness.dark);
+    final act = context.activityColors;
+    Widget badge(IconData icon, ActivityTone tone) => ExcludeSemantics(
+      child: Container(
+        width: 38,
+        height: 38,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, size: 20, color: tone.foreground),
+      ),
+    );
+
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
         children: [
           ListTile(
-            minTileHeight: AppSizes.minTouch + 4,
-            leading: Icon(Icons.palette_outlined, color: Theme.of(context).colorScheme.primary),
-            title: Text(l10n.settingsTheme),
+            minTileHeight: AppSizes.minTouch + 8,
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+            leading: badge(Icons.palette_outlined, act.learning),
+            title: Text(l10n.settingsTheme, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
             subtitle: Text(themeLabel),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: LucianDayNightToggle(
+              isDark: isDarkEffective,
+              semanticLabel: '${l10n.settingsTheme}: $themeLabel',
+              onChanged: (nextDark) {
+                final nextMode = nextDark ? ThemeMode.dark : ThemeMode.light;
+                final nextLabel = nextDark ? l10n.settingsThemeDark : l10n.settingsThemeLight;
+                bloc.add(SettingsThemeModeChanged(nextMode));
+                showLucianPopupToast(context, message: '${l10n.settingsTheme}: $nextLabel', tone: LucianToastTone.info);
+              },
+            ),
             onTap: () => _pickTheme(context, bloc),
           ),
-          const Divider(height: 1, indent: 56),
+          const Divider(height: 1, indent: 66),
           ListTile(
-            minTileHeight: AppSizes.minTouch + 4,
-            leading: Icon(Icons.language_rounded, color: Theme.of(context).colorScheme.primary),
-            title: Text(l10n.settingsLanguage),
+            minTileHeight: AppSizes.minTouch + 8,
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+            leading: badge(Icons.language_rounded, act.care),
+            title: Text(
+              l10n.settingsLanguage,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
             subtitle: Text(langLabel),
-            trailing: const Icon(Icons.chevron_right_rounded),
+            trailing: Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
             onTap: () => _pickLanguage(context, bloc),
           ),
-          const Divider(height: 1, indent: 56),
-          SwitchListTile(
-            secondary: Icon(Icons.vibration_rounded, color: Theme.of(context).colorScheme.primary),
-            title: Text(l10n.settingsHaptics),
+          const Divider(height: 1, indent: 66),
+          ListTile(
+            minTileHeight: AppSizes.minTouch + 8,
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+            leading: badge(Icons.vibration_rounded, act.sleep),
+            title: Text(l10n.settingsHaptics, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
             subtitle: Text(l10n.settingsHapticsSubtitle),
-            value: settings.hapticsEnabled,
-            onChanged: (enabled) => bloc.add(SettingsHapticsToggled(enabled)),
+            trailing: LucianStretchySwitch(
+              value: settings.hapticsEnabled,
+              semanticLabel: l10n.settingsHaptics,
+              onChanged: (enabled) => bloc.add(SettingsHapticsToggled(enabled)),
+            ),
+            onTap: () => bloc.add(SettingsHapticsToggled(!settings.hapticsEnabled)),
           ),
         ],
       ),
@@ -86,6 +124,11 @@ class AccountPreferencesCard extends StatelessWidget {
                 onTap: () {
                   bloc.add(SettingsThemeModeChanged(opt.$1));
                   Navigator.of(sheetCtx).pop();
+                  showLucianPopupToast(
+                    context,
+                    message: '${l10n.settingsTheme}: ${opt.$2}',
+                    tone: LucianToastTone.info,
+                  );
                 },
               ),
             const SizedBox(height: AppSpacing.md),
@@ -119,6 +162,11 @@ class AccountPreferencesCard extends StatelessWidget {
                 onTap: () {
                   bloc.add(SettingsLocaleChanged(opt.$1));
                   Navigator.of(sheetCtx).pop();
+                  showLucianPopupToast(
+                    context,
+                    message: '${l10n.settingsLanguage}: ${opt.$2}',
+                    tone: LucianToastTone.info,
+                  );
                 },
               ),
             const SizedBox(height: AppSpacing.md),

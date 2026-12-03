@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
+import 'hn_tactile_button.dart';
 
 enum AppButtonVariant { primary, tonal, outlined, text, danger }
 
-/// Nút bấm chuẩn của design system.
+/// Nút bấm chuẩn của Hoa Nắng Green & Sunshine v3.0.0.
 ///
-/// NOTE: Khi [loading] = true nút tự vô hiệu hóa để chống bấm đúp
-/// (kết hợp `droppable()` trong BLoC).
+/// Các biến thể chính (`primary`, `tonal`, `outlined`, `danger`) dùng cơ chế nút tactile
+/// đáy cứng 4dp (`HnTactileButton`); biến thể `text` dùng `TextButton` chuẩn với vùng chạm ≥ 48dp.
+/// Khi [loading] = true nút tự khóa chống bấm đúp (kết hợp `droppable()` trong BLoC).
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -28,30 +30,37 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final callback = loading ? null : onPressed;
-    final child = loading
-        ? SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.2, semanticsLabel: label))
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[Icon(icon, size: AppSizes.iconSm), const SizedBox(width: AppSpacing.xs)],
-              Flexible(
-                child: Text(label, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-              ),
-            ],
-          );
-    final button = switch (variant) {
-      AppButtonVariant.primary => FilledButton(onPressed: callback, child: child),
-      AppButtonVariant.tonal => FilledButton.tonal(onPressed: callback, child: child),
-      AppButtonVariant.outlined => OutlinedButton(onPressed: callback, child: child),
-      AppButtonVariant.text => TextButton(onPressed: callback, child: child),
-      AppButtonVariant.danger => FilledButton(
-        style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
-        onPressed: callback,
-        child: child,
-      ),
+    if (variant == AppButtonVariant.text) {
+      final child = loading
+          ? SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.2, semanticsLabel: label))
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[Icon(icon, size: AppSizes.iconSm), const SizedBox(width: AppSpacing.xs)],
+                Flexible(
+                  child: Text(label, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+                ),
+              ],
+            );
+      final btn = TextButton(onPressed: loading ? null : onPressed, child: child);
+      return expand ? SizedBox(width: double.infinity, child: btn) : btn;
+    }
+
+    final kind = switch (variant) {
+      AppButtonVariant.primary => HnButtonKind.primary,
+      AppButtonVariant.tonal => HnButtonKind.strong,
+      AppButtonVariant.outlined => HnButtonKind.secondary,
+      AppButtonVariant.danger => HnButtonKind.danger,
+      AppButtonVariant.text => HnButtonKind.secondary,
     };
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+
+    return HnTactileButton(
+      label: label,
+      onPressed: onPressed,
+      icon: icon,
+      kind: kind,
+      loading: loading,
+      expand: expand,
+    );
   }
 }

@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../bloc/my_timekeeping_bloc.dart';
 
@@ -118,18 +119,17 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
               children: [
                 Text(l10n.timekeepingCorrectionTitle, style: theme.textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.md),
-                SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment<String>(value: 'MISSING_CHECK_IN', label: Text(l10n.timekeepingMissingCheckIn)),
-                    ButtonSegment<String>(value: 'MISSING_CHECK_OUT', label: Text(l10n.timekeepingMissingCheckOut)),
+                HnSegmentedTabs<String>(
+                  options: [
+                    HnSegmentOption<String>(value: 'MISSING_CHECK_IN', label: l10n.timekeepingMissingCheckIn),
+                    HnSegmentOption<String>(value: 'MISSING_CHECK_OUT', label: l10n.timekeepingMissingCheckOut),
                   ],
-                  selected: {_adjustmentType},
-                  onSelectionChanged: submitting
+                  selected: _adjustmentType,
+                  onChanged: submitting
                       ? null
-                      : (v) {
-                          if (v.isEmpty) return;
+                      : (next) {
                           setState(() {
-                            _adjustmentType = v.first;
+                            _adjustmentType = next;
                             _requestedTime = _adjustmentType == 'MISSING_CHECK_OUT'
                                 ? const TimeOfDay(hour: 17, minute: 0)
                                 : const TimeOfDay(hour: 7, minute: 30);

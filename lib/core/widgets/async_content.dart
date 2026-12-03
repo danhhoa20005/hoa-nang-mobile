@@ -1,3 +1,5 @@
+// Lucian UX/UI Prompt #079 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#079
+
 import 'package:flutter/material.dart';
 
 import '../bloc/load_status.dart';
@@ -56,8 +58,19 @@ class AsyncContent extends StatelessWidget {
       LoadStatus.failure when failure != null => _scrollable(AppErrorState(failure: failure!, onRetry: onRetry)),
       _ => builder(context),
     };
+    final reduced = MediaQuery.disableAnimationsOf(context);
     final content = AnimatedSwitcher(
-      duration: MediaQuery.of(context).disableAnimations ? Duration.zero : AppDurations.medium,
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 420),
+      switchInCurve: const Cubic(0.34, 1.32, 0.64, 1.0),
+      switchOutCurve: const Cubic(0.2, 0.8, 0.2, 1.0),
+      transitionBuilder: (child, animation) {
+        if (reduced) return child;
+        final slide = Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero).animate(animation);
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(position: slide, child: child),
+        );
+      },
       child: KeyedSubtree(key: ValueKey(status == LoadStatus.refreshing ? LoadStatus.success : status), child: body),
     );
     if (onRefresh == null) return content;

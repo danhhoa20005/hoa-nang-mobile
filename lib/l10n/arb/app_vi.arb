@@ -266,7 +266,7 @@
   "authSplashConnecting": "Đang kiểm tra phiên đăng nhập…",
   "authSplashOffline": "Không kết nối được máy chủ để kiểm tra phiên đăng nhập.",
   "authUnsupportedRoleTitle": "Vai trò chưa được hỗ trợ",
-  "authUnsupportedRoleMessage": "Ứng dụng di động hiện dành cho Phụ huynh và Giáo viên. Vai trò \"{role}\" vui lòng sử dụng phiên bản web của nhà trường.",
+  "authUnsupportedRoleMessage": "Ứng dụng di động hỗ trợ Phụ huynh, Ban Giám đốc, Giáo viên, Bếp, Kế toán, Nhân sự và Bảo vệ. Vai trò quản trị \"{role}\" vui lòng sử dụng phiên bản web của nhà trường.",
   "@authUnsupportedRoleMessage": {
     "placeholders": {
       "role": {

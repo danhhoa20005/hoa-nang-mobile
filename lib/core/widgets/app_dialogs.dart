@@ -1,41 +1,59 @@
 import 'package:flutter/material.dart';
 
 import '../localization/l10n.dart';
-import '../theme/app_tokens.dart';
+import 'lucian_bottom_sheet.dart';
+import 'lucian_confirm_dialog.dart';
+import 'lucian_unsaved_bar.dart';
 
-/// Hộp thoại xác nhận chuẩn. Trả true khi người dùng xác nhận.
+export 'lucian_account_popup.dart' show LucianAccountMenuItem, showLucianAccountMenu;
+export 'lucian_bottom_sheet.dart' show showLucianBottomSheet;
+export 'lucian_confirm_dialog.dart' show LucianConfirmDialog, LucianReasonDialog, showLucianDialog;
+export 'lucian_popup_toast.dart' show LucianToastTone, clearLucianPopupToasts, showLucianPopupToast;
+export 'lucian_unsaved_bar.dart' show LucianUnsavedBar;
+
+/// Hộp thoại xác nhận chuẩn Lucian #436 (đồng bộ Sunlit Meadow v4.0). Trả true khi người dùng xác nhận.
 Future<bool> showAppConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
   String? confirmLabel,
   bool destructive = false,
+  IconData? icon,
 }) async {
-  final l10n = context.l10n;
-  final result = await showDialog<bool>(
+  final result = await showLucianDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.commonCancel)),
-        FilledButton(
-          style: destructive
-              ? FilledButton.styleFrom(
-                  backgroundColor: Theme.of(ctx).colorScheme.error,
-                  foregroundColor: Theme.of(ctx).colorScheme.onError,
-                )
-              : null,
-          onPressed: () => Navigator.of(ctx).pop(true),
-          child: Text(confirmLabel ?? l10n.commonConfirm),
-        ),
-      ],
+    builder: (_) => LucianConfirmDialog(
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      destructive: destructive,
+      icon: icon,
     ),
   );
   return result ?? false;
 }
 
-/// Hộp thoại nhập lý do (bắt buộc), dùng cho hoàn tác bàn giao, hủy lịch...
+/// Hộp thoại thông tin 1 nút chuẩn Lucian #436 (dùng cho Quên mật khẩu, hướng dẫn tài khoản...).
+Future<void> showAppInfoDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String? actionLabel,
+  IconData icon = Icons.info_outline_rounded,
+}) async {
+  await showLucianDialog<bool>(
+    context: context,
+    builder: (_) => LucianConfirmDialog(
+      title: title,
+      message: message,
+      confirmLabel: actionLabel ?? context.l10n.commonClose,
+      showCancel: false,
+      icon: icon,
+    ),
+  );
+}
+
+/// Hộp thoại nhập lý do (bắt buộc) chuẩn Lucian #436, dùng cho hoàn tác bàn giao, hủy lịch...
 Future<String?> showAppReasonDialog(
   BuildContext context, {
   required String title,
@@ -45,9 +63,9 @@ Future<String?> showAppReasonDialog(
   bool required = true,
   int maxLength = 500,
 }) {
-  return showDialog<String>(
+  return showLucianDialog<String>(
     context: context,
-    builder: (ctx) => _ReasonDialog(
+    builder: (_) => LucianReasonDialog(
       title: title,
       label: label,
       message: message,
@@ -58,104 +76,40 @@ Future<String?> showAppReasonDialog(
   );
 }
 
-class _ReasonDialog extends StatefulWidget {
-  const _ReasonDialog({
-    required this.title,
-    required this.label,
-    required this.required,
-    required this.maxLength,
-    this.message,
-    this.confirmLabel,
-  });
-
-  final String title;
-  final String label;
-  final String? message;
-  final String? confirmLabel;
-  final bool required;
-  final int maxLength;
-
-  @override
-  State<_ReasonDialog> createState() => _ReasonDialogState();
-}
-
-class _ReasonDialogState extends State<_ReasonDialog> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.message != null) ...[Text(widget.message!), const SizedBox(height: AppSpacing.sm)],
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              maxLength: widget.maxLength,
-              maxLines: 3,
-              minLines: 1,
-              decoration: InputDecoration(labelText: widget.label),
-              onChanged: (_) => setState(() {}),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.commonCancel)),
-        FilledButton(
-          onPressed: widget.required && _controller.text.trim().isEmpty
-              ? null
-              : () => Navigator.of(context).pop(_controller.text.trim()),
-          child: Text(widget.confirmLabel ?? l10n.commonConfirm),
-        ),
-      ],
-    );
-  }
-}
-
-/// Bottom sheet chuẩn (bo góc trên 24, có drag handle, an toàn bàn phím & 200% font).
+/// Bottom sheet chuẩn Lucian #336 (bo góc 26dp, tay cầm chạm đổi nấc gọn/mở rộng, an toàn bàn phím & 200% font).
 Future<T?> showAppBottomSheet<T>(BuildContext context, {required WidgetBuilder builder, bool scrollControlled = true}) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: scrollControlled,
-    useSafeArea: true,
-    builder: (ctx) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.9),
-        child: builder(ctx),
-      ),
-    ),
-  );
+  return showLucianBottomSheet<T>(context, builder: builder, scrollControlled: scrollControlled);
 }
 
-/// Bảo vệ biểu mẫu khi người dùng quay lại lúc có thay đổi chưa lưu.
+/// Bảo vệ biểu mẫu khi người dùng quay lại lúc có thay đổi chưa lưu;
+/// tùy chọn hiển thị thanh nổi Lucian #250 ([showUnsavedBar]) kèm nút Lưu nhanh.
 class FormGuardScope extends StatelessWidget {
-  const FormGuardScope({super.key, required this.isDirty, required this.child, this.title, this.message});
+  const FormGuardScope({
+    super.key,
+    required this.isDirty,
+    required this.child,
+    this.title,
+    this.message,
+    this.showUnsavedBar = false,
+    this.onSave,
+    this.saving = false,
+  });
 
   final bool isDirty;
   final Widget child;
   final String? title;
   final String? message;
+  final bool showUnsavedBar;
+  final VoidCallback? onSave;
+  final bool saving;
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
+    final l10n = context.l10n;
+    final guarded = PopScope(
       canPop: !isDirty,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop || !isDirty) return;
-        final l10n = context.l10n;
         final discard = await showAppConfirmDialog(
           context,
           title: title ?? l10n.commonDiscardTitle,
@@ -168,6 +122,25 @@ class FormGuardScope extends StatelessWidget {
         }
       },
       child: child,
+    );
+
+    if (!showUnsavedBar) return guarded;
+    return Stack(
+      children: [
+        guarded,
+        Positioned(
+          left: 0,
+          right: 0,
+          top: MediaQuery.paddingOf(context).top + 56,
+          child: LucianUnsavedBar(
+            visible: isDirty,
+            label: title ?? l10n.commonDiscardTitle,
+            saveLabel: onSave != null ? l10n.commonSave : null,
+            onSave: onSave,
+            saving: saving,
+          ),
+        ),
+      ],
     );
   }
 }

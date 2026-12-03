@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../assets/app_svg.dart';
 import '../localization/l10n.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_status_chip.dart';
+import 'lucian_rolling_metric.dart';
 
 /// Ánh xạ mã trạng thái từ API sang nhãn + tông màu + icon hiển thị.
 ///
@@ -105,7 +108,7 @@ class InfoRow extends StatelessWidget {
   }
 }
 
-/// Ô thống kê nhỏ (số lượng + nhãn) dùng ở dashboard.
+/// Ô thống kê phẳng chuẩn Green & Sunshine (Spec §6: viền 2dp, không bóng mờ, lip 3dp khi nhấn được).
 class StatTile extends StatelessWidget {
   const StatTile({
     super.key,
@@ -126,26 +129,31 @@ class StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg) = AppStatusChip.toneColors(context, tone);
     final theme = Theme.of(context);
-    return Semantics(
-      label: '$label: $value',
-      button: onTap != null,
-      excludeSemantics: true,
-      child: Material(
+    final tactile = context.tactile;
+
+    final tile = Container(
+      decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.card,
-          side: BorderSide(color: theme.colorScheme.outlineVariant),
-        ),
+        borderRadius: AppRadius.card,
+        border: Border.all(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
+        boxShadow: [BoxShadow(color: tactile.secondaryDepth, offset: Offset(0, onTap != null ? 3 : 2))],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: AppRadius.card,
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: AppRadius.card,
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
+            padding: const EdgeInsets.all(AppSpacing.sm + 2),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(AppSpacing.xs),
-                  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: bg, borderRadius: AppRadius.input),
                   child: Icon(icon, color: fg, size: AppSizes.icon),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -153,8 +161,16 @@ class StatTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(value, style: theme.textTheme.titleLarge),
-                      Text(label, style: theme.textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      LucianRollingMetric(
+                        value: value,
+                        style: theme.textTheme.titleLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                      ),
+                      Text(
+                        label,
+                        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -163,6 +179,13 @@ class StatTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    return Semantics(
+      label: '$label: $value',
+      button: onTap != null,
+      excludeSemantics: true,
+      child: onTap == null ? tile : AppPressScale(onTap: onTap, pressedScale: 0.975, child: tile),
     );
   }
 }

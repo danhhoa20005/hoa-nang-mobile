@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_motion.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../bloc/conversations_bloc.dart';
@@ -184,7 +185,10 @@ class _ConversationList extends StatelessWidget {
             );
           }
           final conversation = visible[itemIndex];
-          return ConversationTile(conversation: conversation, onTap: () => onOpenThread(conversation.id));
+          return HnStaggerReveal(
+            index: itemIndex.clamp(0, 6),
+            child: ConversationTile(conversation: conversation, onTap: () => onOpenThread(conversation.id)),
+          );
         },
       ),
     );

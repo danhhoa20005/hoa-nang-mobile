@@ -8,9 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
-import 'package:school_mobile/core/assets/app_assets.dart';
+import 'package:school_mobile/core/assets/hoa_nang_kit_assets.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
-import 'package:school_mobile/core/theme/app_colors.dart';
+import 'package:school_mobile/core/widgets/lucian_notched_nav_bar.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
@@ -62,21 +62,15 @@ Future<void> _loadBundledNunito() async {
   }
 }
 
-Future<void> _precacheAllRasters(BuildContext ctx, List<String> paths) async {
-  for (final p in paths) {
-    await precacheImage(AssetImage(p), ctx);
-  }
-}
-
-/// Bọc màn Home kèm thanh điều hướng đáy bo tròn nổi để kiểm tra trực quan toàn khung hình.
+/// Bọc màn Home kèm thanh điều hướng đáy nổi hốc lõm trượt mượt (Lucian #041).
 Widget _dockedFrame({
   required Widget child,
   required RoleTheme role,
   required Brightness brightness,
-  required List<NavigationDestination> destinations,
+  required List<LucianNotchedNavItem> destinations,
+  int selectedIndex = 0,
 }) {
   final theme = AppTheme.build(role, brightness);
-  final isDark = brightness == Brightness.dark;
   return MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: theme,
@@ -85,26 +79,7 @@ Widget _dockedFrame({
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: child,
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(
-            top: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: isDark ? 0.85 : 0.75)),
-          ),
-          boxShadow: isDark
-              ? null
-              : const [BoxShadow(color: AppPalette.dockShadow, blurRadius: 20, offset: Offset(0, -6))],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: NavigationBar(
-          selectedIndex: 0,
-          onDestinationSelected: (_) {},
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          destinations: destinations,
-        ),
-      ),
+      bottomNavigationBar: LucianNotchedNavBar(items: destinations, selectedIndex: selectedIndex, onSelected: (_) {}),
     ),
   );
 }
@@ -181,7 +156,7 @@ void main() {
           data: ClassOverview(
             className: 'Lớp Mầm 1',
             totalStudents: 24,
-            present: 22,
+            present: 20,
             late: 1,
             absent: 1,
             absentPermission: 0,
@@ -189,7 +164,7 @@ void main() {
         ),
         pickup: const SectionSlice(
           status: LoadStatus.success,
-          data: PickupOverview(totalStudents: 24, presentCount: 22, departedCount: 4, waitingCount: 18),
+          data: PickupOverview(totalStudents: 24, presentCount: 21, departedCount: 4, waitingCount: 17),
         ),
         pendingLeaves: const SectionSlice(
           status: LoadStatus.success,
@@ -212,7 +187,17 @@ void main() {
             ),
           ],
         ),
-        dietaryAlerts: const SectionSlice(status: LoadStatus.empty),
+        dietaryAlerts: const SectionSlice(
+          status: LoadStatus.success,
+          data: DietaryAlertsOverview(
+            classroomName: 'Lớp Mầm 1',
+            count: 1,
+            blockedAllergens: ['Đậu phộng'],
+            alerts: [
+              StudentDietaryAlert(studentId: 's1', studentName: 'Bé Gia Huy', allergens: ['Đậu phộng']),
+            ],
+          ),
+        ),
         operationalAlerts: const SectionSlice(status: LoadStatus.empty),
         lastUpdated: DateTime.utc(2026, 12, 1, 4),
       ),
@@ -222,73 +207,59 @@ void main() {
   tearDown(sl.reset);
 
   const parentDestinations = [
-    NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Trang chủ'),
-    NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Sổ bé'),
-    NavigationDestination(
-      icon: Icon(Icons.directions_walk_outlined),
-      selectedIcon: Icon(Icons.directions_walk),
-      label: 'Đón trẻ',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.chat_bubble_outline),
-      selectedIcon: Icon(Icons.chat_bubble),
-      label: 'Tin nhắn',
-    ),
-    NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Tài khoản'),
+    LucianNotchedNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Trang chủ'),
+    LucianNotchedNavItem(icon: Icons.menu_book_outlined, selectedIcon: Icons.menu_book, label: 'Sổ bé'),
+    LucianNotchedNavItem(icon: Icons.directions_walk_outlined, selectedIcon: Icons.directions_walk, label: 'Đón trẻ'),
+    LucianNotchedNavItem(icon: Icons.chat_bubble_outline, selectedIcon: Icons.chat_bubble, label: 'Tin nhắn'),
+    LucianNotchedNavItem(icon: Icons.menu_rounded, selectedIcon: Icons.menu_open_rounded, label: 'Menu'),
   ];
 
   const teacherDestinations = [
-    NavigationDestination(icon: Icon(Icons.today_outlined), selectedIcon: Icon(Icons.today_rounded), label: 'Hôm nay'),
-    NavigationDestination(
-      icon: Icon(Icons.groups_outlined),
-      selectedIcon: Icon(Icons.groups_rounded),
-      label: 'Lớp học',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.volunteer_activism_outlined),
-      selectedIcon: Icon(Icons.volunteer_activism),
+    LucianNotchedNavItem(icon: Icons.today_outlined, selectedIcon: Icons.today_rounded, label: 'Hôm nay'),
+    LucianNotchedNavItem(icon: Icons.groups_outlined, selectedIcon: Icons.groups_rounded, label: 'Lớp học'),
+    LucianNotchedNavItem(
+      icon: Icons.volunteer_activism_outlined,
+      selectedIcon: Icons.volunteer_activism,
       label: 'Chăm sóc',
     ),
-    NavigationDestination(
-      icon: Icon(Icons.chat_bubble_outline),
-      selectedIcon: Icon(Icons.chat_bubble),
-      label: 'Tin nhắn',
-    ),
-    NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Cá nhân'),
-  ];
-
-  const parentRasters = [
-    AppAssets.heroParentClay,
-    AppAssets.clayBrandDaisy,
-    AppAssets.childDayMascot,
-    AppAssets.clayBentoMeal,
-    AppAssets.clayBentoSleep,
-    AppAssets.clayBentoHealth,
-    AppAssets.clayBentoActivity,
-    AppAssets.clayIconCareBook,
-    AppAssets.clayIconAttendance,
-    AppAssets.clayIconPickup,
-    AppAssets.clayIconTuition,
-    AppAssets.clayIconMenu,
-    AppAssets.clayIconLeave,
-    AppAssets.clayIconFeedback,
-  ];
-
-  const teacherRasters = [
-    AppAssets.heroTeacherClay,
-    AppAssets.clayBrandDaisy,
-    AppAssets.clayIconAttendance,
-    AppAssets.clayIconCareBook,
-    AppAssets.clayIconPickup,
-    AppAssets.clayIconLeave,
-    AppAssets.clayIconAnnouncement,
-    AppAssets.clayIconMenu,
-    AppAssets.clayIconTimekeeping,
+    LucianNotchedNavItem(icon: Icons.chat_bubble_outline, selectedIcon: Icons.chat_bubble, label: 'Tin nhắn'),
+    LucianNotchedNavItem(icon: Icons.menu_rounded, selectedIcon: Icons.menu_open_rounded, label: 'Menu'),
   ];
 
   DateTime morningClock() => DateTime.utc(2026, 12, 1, 1, 30);
 
-  testWidgets('Golden: ParentHome 3D Clay Light mode (390x844 @2x, Nunito)', (tester) async {
+  Future<void> precacheHomePngs(WidgetTester tester) async {
+    final ctx = tester.element(find.byType(Scaffold).first);
+    await tester.runAsync(() async {
+      for (final asset in const [
+        HoaNangKitAssets.appIconRounded,
+        HoaNangKitAssets.glassAppIconTransparent,
+        HoaNangKitAssets.bgLightCartoon,
+        HoaNangKitAssets.bgDarkCartoon,
+        HoaNangKitAssets.mascotGlass,
+        HoaNangKitAssets.glassFullBody,
+        HoaNangKitAssets.stickerHills,
+        HoaNangKitAssets.patternFlower,
+        HoaNangKitAssets.patternSprout,
+        HoaNangKitAssets.moduleSchool,
+        HoaNangKitAssets.moduleAttendance,
+        HoaNangKitAssets.moduleCalendar,
+        HoaNangKitAssets.moduleFees,
+        HoaNangKitAssets.moduleGrowth,
+        HoaNangKitAssets.moduleHealth,
+        HoaNangKitAssets.moduleLearning,
+        HoaNangKitAssets.moduleMeal,
+        HoaNangKitAssets.moduleMessages,
+        HoaNangKitAssets.moduleNotifications,
+        HoaNangKitAssets.stickerBook,
+        HoaNangKitAssets.expSleep,
+      ]) {
+        await precacheImage(AssetImage(asset), ctx);
+      }
+    });
+  }
+
+  testWidgets('Golden: ParentHome Green & Sunshine Light mode (390x844 @2x, Nunito)', (tester) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -309,12 +280,12 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(() => _precacheAllRasters(tester.element(find.byType(ParentHomePage)), parentRasters));
+    await precacheHomePngs(tester);
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/parent_home_light.png'));
   });
 
-  testWidgets('Golden: ParentHome 3D Clay Dark mode (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: ParentHome Green & Sunshine Dark mode (390x844 @2x, Nunito)', (tester) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -335,12 +306,12 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(() => _precacheAllRasters(tester.element(find.byType(ParentHomePage)), parentRasters));
+    await precacheHomePngs(tester);
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/parent_home_dark.png'));
   });
 
-  testWidgets('Golden: TeacherHome 3D Clay Light mode (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: TeacherHome Green & Sunshine Light mode (390x844 @2x, Nunito)', (tester) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -362,8 +333,35 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(() => _precacheAllRasters(tester.element(find.byType(TeacherHomeView)), teacherRasters));
+    await precacheHomePngs(tester);
     await tester.pumpAndSettle();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/teacher_home_light.png'));
+  });
+
+  testWidgets('Golden: TeacherHome Green & Sunshine Dark mode (390x844 @2x, Nunito)', (tester) async {
+    tester.view.devicePixelRatio = 2.0;
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+          BlocProvider<TeacherHomeBloc>.value(value: teacherHomeBloc),
+        ],
+        child: _dockedFrame(
+          child: TeacherHomeView(now: DateTime(2026, 12, 1, 8, 30)),
+          role: RoleTheme.teacher,
+          brightness: Brightness.dark,
+          destinations: teacherDestinations,
+        ),
+      ),
+    );
+    await precacheHomePngs(tester);
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/teacher_home_dark.png'));
   });
 }

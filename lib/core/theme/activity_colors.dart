@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Cặp màu nền – chữ/icon cho từng nhóm hoạt động mầm non đồng bộ bảng màu pastel Web Khoa.
+/// Cặp màu nền – chữ/icon cho 6 nhóm hoạt động mầm non Sunlit Meadow v4.0.
 ///
-/// NOTE: Màu pastel chỉ hỗ trợ nhận diện nhóm hoạt động; mọi cảnh báo an toàn
-/// (dị ứng, bàn giao, mất quyền) BẮT BUỘC dùng [SemanticColors] từ `app_colors.dart`.
+/// NOTE: Màu hoạt động không đồng nhất với trạng thái nghiệp vụ; mọi cảnh báo an toàn
+/// (dị ứng, bàn giao, mất quyền) BẮT BUỘC dùng `SemanticColors` từ `app_colors.dart`.
 @immutable
 class ActivityTone {
   const ActivityTone({required this.container, required this.foreground});
@@ -17,7 +17,8 @@ class ActivityTone {
   );
 }
 
-/// ThemeExtension chứa 6 cặp màu hoạt động mầm non đạt chuẩn WCAG 2.2 AA trên Light/Dark.
+/// ThemeExtension chứa 6 cặp màu hoạt động mầm non đạt chuẩn WCAG 2.2 AA trên Light/Dark
+/// (đối soát 1:1 với `design-system/tokens.json` v4.0.0).
 @immutable
 class ActivityColors extends ThemeExtension<ActivityColors> {
   const ActivityColors({
@@ -30,21 +31,21 @@ class ActivityColors extends ThemeExtension<ActivityColors> {
   });
 
   static const light = ActivityColors(
-    meal: ActivityTone(container: Color(0xFFFFF1E3), foreground: Color(0xFF9A460E)),
-    sleep: ActivityTone(container: Color(0xFFF1ECFE), foreground: Color(0xFF5C3DA8)),
-    care: ActivityTone(container: Color(0xFFE5F7EE), foreground: Color(0xFF1D6E4C)),
-    learning: ActivityTone(container: Color(0xFFE8F0FF), foreground: Color(0xFF2B4DB8)),
-    attendance: ActivityTone(container: Color(0xFFFFF6DC), foreground: Color(0xFF85500A)),
-    emotion: ActivityTone(container: Color(0xFFFDEBF0), foreground: Color(0xFFA33155)),
+    meal: ActivityTone(container: Color(0xFFFFECD2), foreground: Color(0xFF9C4100)),
+    sleep: ActivityTone(container: Color(0xFFF3E4FF), foreground: Color(0xFF6B21A8)),
+    care: ActivityTone(container: Color(0xFFD7FFB8), foreground: Color(0xFF225200)),
+    learning: ActivityTone(container: Color(0xFFDDF4FF), foreground: Color(0xFF005F91)),
+    attendance: ActivityTone(container: Color(0xFFFFF3B8), foreground: Color(0xFF7A4D00)),
+    emotion: ActivityTone(container: Color(0xFFFFE3EA), foreground: Color(0xFFA81C48)),
   );
 
   static const dark = ActivityColors(
-    meal: ActivityTone(container: Color(0xFF4D3122), foreground: Color(0xFFFFE1C9)),
-    sleep: ActivityTone(container: Color(0xFF392F59), foreground: Color(0xFFEAE1FF)),
-    care: ActivityTone(container: Color(0xFF1D4235), foreground: Color(0xFFD6F6E7)),
-    learning: ActivityTone(container: Color(0xFF253761), foreground: Color(0xFFDCE8FF)),
-    attendance: ActivityTone(container: Color(0xFF4A3C1E), foreground: Color(0xFFFFF0C2)),
-    emotion: ActivityTone(container: Color(0xFF4D2939), foreground: Color(0xFFFFD9E6)),
+    meal: ActivityTone(container: Color(0xFF3F2612), foreground: Color(0xFFFFB86B)),
+    sleep: ActivityTone(container: Color(0xFF2F1D45), foreground: Color(0xFFE0B8FF)),
+    care: ActivityTone(container: Color(0xFF1C3A16), foreground: Color(0xFFA5ED6E)),
+    learning: ActivityTone(container: Color(0xFF122F42), foreground: Color(0xFF7CE0FF)),
+    attendance: ActivityTone(container: Color(0xFF3B2D0E), foreground: Color(0xFFFFD94A)),
+    emotion: ActivityTone(container: Color(0xFF421928), foreground: Color(0xFFFFA3BE)),
   );
 
   final ActivityTone meal;

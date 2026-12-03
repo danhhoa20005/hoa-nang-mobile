@@ -9,9 +9,16 @@ import '../../core/widgets/app_states.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/pages/change_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/onboarding_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/pages/unsupported_role_page.dart';
+import '../../features/settings/presentation/pages/brand_kit_page.dart';
+import '../shell/accountant_shell.dart';
+import '../shell/chef_shell.dart';
+import '../shell/guard_shell.dart';
+import '../shell/hr_shell.dart';
 import '../shell/parent_shell.dart';
+import '../shell/principal_shell.dart';
 import '../shell/teacher_shell.dart';
 import 'app_paths.dart';
 import 'feature_routes.dart';
@@ -23,12 +30,18 @@ final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 ///
 /// NOTE: Truyền [refreshListenable] từ widget chủ sở hữu (ví dụ `SchoolApp`)
 /// để chủ sở hữu giải phóng stream subscription trong `dispose()`.
-GoRouter createRouter(AuthBloc authBloc, {Listenable? refreshListenable}) {
+GoRouter createRouter(
+  AuthBloc authBloc, {
+  Listenable? refreshListenable,
+  bool Function()? needsOnboarding,
+  VoidCallback? onOnboardingCompleted,
+}) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: AppPaths.splash,
     refreshListenable: refreshListenable ?? StreamListenable(authBloc.stream),
-    redirect: (context, state) => resolveRedirect(authBloc.state, state.matchedLocation),
+    redirect: (context, state) =>
+        resolveRedirect(authBloc.state, state.matchedLocation, needsOnboarding: needsOnboarding?.call() ?? false),
     errorBuilder: (context, state) {
       final l10n = context.l10n;
       final role = authBloc.state.role;
@@ -44,11 +57,30 @@ GoRouter createRouter(AuthBloc authBloc, {Listenable? refreshListenable}) {
     },
     routes: [
       GoRoute(path: AppPaths.splash, builder: (_, _) => const SplashPage()),
+      GoRoute(
+        path: AppPaths.onboarding,
+        builder: (context, _) => OnboardingPage(
+          onCompleted: () {
+            onOnboardingCompleted?.call();
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppPaths.login);
+            }
+          },
+        ),
+      ),
+      GoRoute(path: AppPaths.brandKit, builder: (_, _) => const BrandKitPage()),
       GoRoute(path: AppPaths.login, builder: (_, _) => const LoginPage()),
       GoRoute(path: AppPaths.unsupportedRole, builder: (_, _) => const UnsupportedRolePage()),
       GoRoute(path: AppPaths.changePassword, builder: (_, _) => const ChangePasswordPage()),
       parentShellRoute(),
       teacherShellRoute(),
+      principalShellRoute(),
+      chefShellRoute(),
+      accountantShellRoute(),
+      hrShellRoute(),
+      guardShellRoute(),
       ...featureRoutes(),
     ],
   );

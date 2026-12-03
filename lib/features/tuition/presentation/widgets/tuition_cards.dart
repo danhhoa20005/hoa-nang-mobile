@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/app_assets.dart';
+import '../../../../core/assets/app_svg.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -47,35 +49,51 @@ class TuitionSummaryCard extends StatelessWidget {
 
     return AppCard(
       color: scheme.primaryContainer,
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.tuitionSummaryDueLabel,
-            style: theme.textTheme.labelLarge?.copyWith(color: scheme.onPrimaryContainer),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            Formatters.money(totalRemaining, locale),
-            style: theme.textTheme.headlineSmall?.copyWith(color: scheme.onPrimaryContainer),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          if (hasDue)
-            Text(
-              l10n.tuitionSummaryUnpaidCount(unpaidCount),
-              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onPrimaryContainer),
-            )
-          else
-            AppStatusChip(
-              label: l10n.tuitionSummaryAllPaid,
-              tone: StatusTone.success,
-              icon: Icons.check_circle_outline,
-              dense: true,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.tuitionSummaryDueLabel,
+                  style: theme.textTheme.labelLarge?.copyWith(color: scheme.onPrimaryContainer),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  Formatters.money(totalRemaining, locale),
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    fontSize: 26,
+                    height: 34 / 26,
+                    color: scheme.onPrimaryContainer,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                if (hasDue)
+                  Text(
+                    l10n.tuitionSummaryUnpaidCount(unpaidCount),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onPrimaryContainer),
+                  )
+                else
+                  AppStatusChip(
+                    label: l10n.tuitionSummaryAllPaid,
+                    tone: StatusTone.success,
+                    icon: Icons.check_circle_outline,
+                    dense: true,
+                  ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.tuitionReadOnlyNotice,
+                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onPrimaryContainer.withValues(alpha: 0.88)),
+                ),
+              ],
             ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l10n.tuitionReadOnlyNotice,
-            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onPrimaryContainer.withValues(alpha: 0.85)),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          const ExcludeSemantics(
+            child: AppSvg(asset: AppAssets.featureTuition, size: 44, fallbackIcon: Icons.receipt_long_rounded),
           ),
         ],
       ),

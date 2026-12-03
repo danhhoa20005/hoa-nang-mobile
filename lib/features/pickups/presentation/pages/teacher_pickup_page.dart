@@ -2,13 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/app_kit_image.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_dialogs.dart';
-import '../../../../core/widgets/app_skeleton.dart';
+import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../core/widgets/lucian_morph_action_button.dart';
+import '../../../classrooms/domain/entities/classroom.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../domain/entities/pickup_entities.dart';
@@ -16,19 +26,19 @@ import '../bloc/teacher_pickup_bloc.dart';
 import '../widgets/handover_verification_sheet.dart';
 import '../widgets/pickup_record_card.dart';
 import '../widgets/teacher_pickup_otp_sheet.dart';
-import '../widgets/teacher_roster_list.dart';
+import '../widgets/teacher_roster_tile.dart';
 
-/// Màn bàn giao trả trẻ của giáo viên (`/teacher/pickups`).
+/// Màn bàn giao trả trẻ giáo viên (`/teacher/pickups`, T06) chuẩn bố cục quản lý Hoa Nắng:
+/// [HnPageHeading] + [HnContextSelectorCard] + [LucianInlineAlert] (#072) + [HnStatStrip] (#098)
+/// + danh sách bàn giao an toàn + [LucianMorphActionButton] (#438).
 ///
-/// SECURITY: TUYỆT ĐỐI KHÔNG optimistic update; chỉ đổi trạng thái trẻ sau khi
-/// server xác nhận thành công và tải lại roster.
+/// SECURITY: TUYỆT ĐỐI KHÔNG optimistic update; chỉ đổi trạng thái trẻ sau khi server xác nhận.
 class TeacherPickupPage extends StatelessWidget {
   const TeacherPickupPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(create: (_) => sl<TeacherPickupBloc>(), child: const TeacherPickupView());
-  }
+  Widget build(BuildContext context) =>
+      BlocProvider(create: (_) => sl<TeacherPickupBloc>(), child: const TeacherPickupView());
 }
 
 /// Nội dung màn trả trẻ của giáo viên (tách riêng để kiểm thử bằng MockBloc).
@@ -44,48 +54,48 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final selected = context.read<ClassSelectorBloc>().state.selectedId;
-      if (selected != null) context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(selected));
+      final id = mounted ? readSelectedClassroomId(context) : null;
+      if (id != null) context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(id));
     });
   }
 
+  void _snack(BuildContext ctx, String msg, {bool error = false, SnackBarAction? action}) =>
+      ScaffoldMessenger.of(ctx).showSnackBar(
+        SnackBar(content: Text(msg), backgroundColor: error ? Theme.of(ctx).colorScheme.error : null, action: action),
+      );
+
   Future<void> _refresh() async {
-    final bloc = context.read<TeacherPickupBloc>();
-    bloc.add(const TeacherPickupRefreshed());
+    final bloc = context.read<TeacherPickupBloc>()..add(const TeacherPickupRefreshed());
     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
   Future<void> _startHandover(PickupRosterItem item) async {
-    final request = await showHandoverVerificationSheet(context, item: item);
-    if (request != null && mounted) {
-      context.read<TeacherPickupBloc>().add(TeacherPickupHandoverSubmitted(request));
-    }
+    final req = await showHandoverVerificationSheet(context, item: item);
+    if (req != null && mounted) context.read<TeacherPickupBloc>().add(TeacherPickupHandoverSubmitted(req));
   }
 
-  Future<void> _confirmAbsentException(TeacherHandoverRequest req, String? serverMessage) async {
+  Future<void> _confirmAbsentException(TeacherHandoverRequest req, String? serverMsg) async {
     final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
       title: l10n.pickupsAbsentConfirmTitle,
-      message: (serverMessage != null && serverMessage.trim().isNotEmpty)
-          ? serverMessage
+      message: (serverMsg != null && serverMsg.trim().isNotEmpty)
+          ? serverMsg
           : l10n.pickupsAbsentConfirmMessage(req.studentName),
       confirmLabel: l10n.pickupsAbsentConfirmAction,
       destructive: true,
     );
     if (!mounted) return;
-    final bloc = context.read<TeacherPickupBloc>();
-    if (ok) {
-      bloc.add(TeacherPickupHandoverSubmitted(req.copyWith(forceAbsentHandover: true)));
-    } else {
-      bloc.add(const TeacherPickupAbsentConfirmationDismissed());
-    }
+    context.read<TeacherPickupBloc>().add(
+      ok
+          ? TeacherPickupHandoverSubmitted(req.copyWith(forceAbsentHandover: true))
+          : const TeacherPickupAbsentConfirmationDismissed(),
+    );
   }
 
   Future<void> _startUndo(PickupRosterItem item) async {
-    final pickupId = item.confirmedPickupId;
-    if (pickupId == null || pickupId.isEmpty) return;
+    final id = item.confirmedPickupId;
+    if (id == null || id.isEmpty) return;
     final l10n = context.l10n;
     final reason = await showAppReasonDialog(
       context,
@@ -96,16 +106,40 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
       required: true,
     );
     if (reason != null && mounted) {
-      context.read<TeacherPickupBloc>().add(TeacherPickupUndoRequested(pickupId: pickupId, reason: reason));
+      context.read<TeacherPickupBloc>().add(TeacherPickupUndoRequested(pickupId: id, reason: reason));
     }
   }
 
   Future<void> _openOtpVerification() async {
-    final verified = await showTeacherPickupOtpSheet(context);
-    if (verified != null && mounted) {
+    if (await showTeacherPickupOtpSheet(context) != null && mounted) {
       context.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed());
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.pickupsOtpVerifiedSuccess)));
+      _snack(context, context.l10n.pickupsOtpVerifiedSuccess);
     }
+  }
+
+  void _onActionChanged(BuildContext ctx, TeacherPickupState state) {
+    if (state.actionStatus == SubmitStatus.success) {
+      return _snack(ctx, state.actionMessage ?? ctx.l10n.pickupsHandoverSuccess);
+    }
+    if (state.actionStatus != SubmitStatus.failure || state.actionFailure == null) return;
+    final serverMsg = state.actionFailure!.message?.trim() ?? '';
+    final msg = state.needsVerificationReload
+        ? ctx.l10n.pickupsUnknownOutcomeMessage
+        : state.conflictReloaded
+        ? (serverMsg.isNotEmpty ? '$serverMsg\n${ctx.l10n.pickupsConflictReloaded}' : ctx.l10n.pickupsConflictReloaded)
+        : pickupFailureMessage(ctx.l10n, state.actionFailure!);
+    _snack(
+      ctx,
+      msg,
+      error: true,
+      action: state.needsVerificationReload
+          ? SnackBarAction(
+              label: ctx.l10n.pickupsReloadCheck,
+              textColor: Theme.of(ctx).colorScheme.onError,
+              onPressed: () => ctx.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed()),
+            )
+          : null,
+    );
   }
 
   @override
@@ -113,59 +147,19 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
     final l10n = context.l10n;
     return MultiBlocListener(
       listeners: [
-        BlocListener<ClassSelectorBloc, ClassSelectorState>(
-          listenWhen: (a, b) => a.selectedId != b.selectedId,
-          listener: (_, state) {
-            if (state.selectedId != null) {
-              context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(state.selectedId!));
-            }
-          },
-        ),
         BlocListener<TeacherPickupBloc, TeacherPickupState>(
           listenWhen: (a, b) => a.pendingAbsentRequest != b.pendingAbsentRequest && b.pendingAbsentRequest != null,
-          listener: (_, state) => _confirmAbsentException(state.pendingAbsentRequest!, state.absentConflictMessage),
+          listener: (_, s) => _confirmAbsentException(s.pendingAbsentRequest!, s.absentConflictMessage),
         ),
         BlocListener<TeacherPickupBloc, TeacherPickupState>(
           listenWhen: (a, b) =>
-              a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
-          listener: (ctx, state) {
-            ScaffoldMessenger.of(ctx).showSnackBar(
-              SnackBar(
-                content: Text(pickupFailureMessage(ctx.l10n, state.failure!)),
-                backgroundColor: Theme.of(ctx).colorScheme.error,
-              ),
-            );
-          },
-        ),
-        BlocListener<TeacherPickupBloc, TeacherPickupState>(
-          listenWhen: (a, b) => a.actionStatus != b.actionStatus,
-          listener: (ctx, state) {
-            if (state.actionStatus == SubmitStatus.success) {
-              ScaffoldMessenger.of(
-                ctx,
-              ).showSnackBar(SnackBar(content: Text(state.actionMessage ?? ctx.l10n.pickupsHandoverSuccess)));
-            } else if (state.actionStatus == SubmitStatus.failure && state.actionFailure != null) {
-              final serverMsg = state.actionFailure!.message?.trim() ?? '';
-              final msg = state.needsVerificationReload
-                  ? ctx.l10n.pickupsUnknownOutcomeMessage
-                  : state.conflictReloaded
-                  ? (serverMsg.isNotEmpty
-                        ? '$serverMsg\n${ctx.l10n.pickupsConflictReloaded}'
-                        : ctx.l10n.pickupsConflictReloaded)
-                  : pickupFailureMessage(ctx.l10n, state.actionFailure!);
-              ScaffoldMessenger.of(ctx).showSnackBar(
-                SnackBar(
-                  content: Text(msg),
-                  backgroundColor: Theme.of(ctx).colorScheme.error,
-                  action: state.needsVerificationReload
-                      ? SnackBarAction(
-                          label: ctx.l10n.pickupsReloadCheck,
-                          textColor: Theme.of(ctx).colorScheme.onError,
-                          onPressed: () => ctx.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed()),
-                        )
-                      : null,
-                ),
-              );
+              (a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null) ||
+              a.actionStatus != b.actionStatus,
+          listener: (ctx, s) {
+            if (s.failure != null && s.status == LoadStatus.success) {
+              _snack(ctx, pickupFailureMessage(ctx.l10n, s.failure!), error: true);
+            } else {
+              _onActionChanged(ctx, s);
             }
           },
         ),
@@ -181,32 +175,20 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
             ),
           ],
         ),
-        body: BlocBuilder<ClassSelectorBloc, ClassSelectorState>(
-          builder: (context, classState) {
-            final classroom = classState.selected;
-            if (classState.status == LoadStatus.loading && classroom == null) {
-              return const Padding(padding: AppSpacing.page, child: AppSkeleton());
-            }
-            if (classState.status == LoadStatus.failure && classroom == null && classState.failure != null) {
-              return AppErrorState(
-                failure: classState.failure!,
-                onRetry: () => context.read<ClassSelectorBloc>().add(const ClassSelectorRefreshed()),
-              );
-            }
-            if (classroom == null) {
-              return AppEmptyState(title: l10n.pickupsNoClassAssigned, icon: Icons.groups_outlined);
-            }
+        body: ClassScope(
+          onChanged: (room) => context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(room.id)),
+          builder: (context, room) {
+            final multi = context.select<ClassSelectorBloc, bool>((b) => b.state.hasMultiple);
             return BlocBuilder<TeacherPickupBloc, TeacherPickupState>(
               builder: (context, state) {
                 final busy = state.actionStatus == SubmitStatus.submitting;
+                final phase = busy
+                    ? LucianActionButtonPhase.busy
+                    : state.actionStatus == SubmitStatus.success
+                    ? LucianActionButtonPhase.done
+                    : LucianActionButtonPhase.idle;
                 return Column(
                   children: [
-                    // UX (HN-KI04): Tách bộ chọn lớp xuống thanh riêng dưới AppBar để tiêu đề
-                    // "Bàn giao trả trẻ" và nút OTP không bị ép cắt chữ ở 320dp / font 200%.
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-                      child: Align(alignment: Alignment.centerLeft, child: ClassSwitcher(maxWidth: null)),
-                    ),
                     if (busy) const LinearProgressIndicator(minHeight: 3),
                     Expanded(
                       child: AsyncContent(
@@ -217,10 +199,25 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                         emptyTitle: l10n.pickupsRosterEmpty,
                         emptyIcon: Icons.directions_walk_outlined,
                         lastUpdated: state.lastUpdated,
-                        builder: (_) =>
-                            TeacherRosterList(state: state, busy: busy, onHandover: _startHandover, onUndo: _startUndo),
+                        builder: (_) => _buildRosterBody(context, room, multi, state, busy),
                       ),
                     ),
+                    if (state.status.hasContent)
+                      SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                          child: SizedBox(
+                            height: 48,
+                            child: LucianMorphActionButton(
+                              label: l10n.pickupsOtpTitle,
+                              icon: Icons.pin_outlined,
+                              phase: phase,
+                              onPressed: busy ? null : _openOtpVerification,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 );
               },
@@ -228,6 +225,118 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
           },
         ),
       ),
+    );
+  }
+
+  Widget _buildRosterBody(BuildContext ctx, Classroom room, bool multi, TeacherPickupState state, bool busy) {
+    final l10n = ctx.l10n;
+    final sem = ctx.semantic;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
+    final items = state.visibleRoster;
+    final isToday = (state.classRoster?.pickupDate ?? '') == SchoolTime.todayKey();
+    final scheduledCount = state.roster.where((i) => !i.departed && i.hasActiveSchedule).length;
+    Widget chip(PickupRosterFilter f, String label, int count) => Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.xs),
+      child: AppFilterChip(
+        label: label,
+        count: count,
+        selected: state.filter == f,
+        onSelected: (_) => ctx.read<TeacherPickupBloc>().add(TeacherPickupFilterChanged(f)),
+      ),
+    );
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.sm, gutter, AppSpacing.lg),
+      children: [
+        if (state.lastUpdated != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: LastUpdatedLabel(time: state.lastUpdated),
+            ),
+          ),
+        HnContextSelectorCard(
+          leading: const ExcludeSemantics(
+            child: AppKitImage(asset: HoaNangKitAssets.moduleSchool, size: 34, fallbackIcon: Icons.groups_rounded),
+          ),
+          title: room.name,
+          subtitle: room.studentCount > 0 ? l10n.classroomsStudentCount(room.studentCount) : null,
+          semanticLabel: multi ? l10n.classroomsSwitchClass : room.name,
+          onTap: multi ? () => showClassPicker(ctx) : null,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        _buildSafetyAlert(ctx, state),
+        const SizedBox(height: AppSpacing.xs),
+        HnStatStrip(
+          items: [
+            HnStatItem(label: 'Ở trường', value: '${state.waitingCount}', accentColor: sem.warning),
+            HnStatItem(label: 'Đã trả', value: '${state.departedCount}', accentColor: sem.success),
+            HnStatItem(label: 'Đón hộ', value: '$scheduledCount', accentColor: sem.info),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              chip(PickupRosterFilter.waiting, l10n.pickupsFilterWaiting, state.waitingCount),
+              chip(PickupRosterFilter.unmarked, l10n.pickupsFilterUnmarked, state.unmarkedCount),
+              chip(PickupRosterFilter.departed, l10n.pickupsFilterDeparted, state.departedCount),
+              chip(PickupRosterFilter.absent, l10n.pickupsFilterAbsent, state.absentCount),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        AppSearchBar(
+          hint: l10n.pickupsSearchHint,
+          onChanged: (q) => ctx.read<TeacherPickupBloc>().add(TeacherPickupSearchChanged(q)),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (items.isEmpty)
+          AppEmptyState(title: l10n.pickupsRosterEmpty, icon: Icons.person_search_outlined)
+        else
+          for (final item in items) ...[
+            TeacherRosterTile(
+              item: item,
+              busy: busy,
+              allowUndo: isToday && item.canUndo,
+              onHandover: () => _startHandover(item),
+              onUndo: () => _startUndo(item),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+      ],
+    );
+  }
+
+  Widget _buildSafetyAlert(BuildContext ctx, TeacherPickupState state) {
+    final l10n = ctx.l10n;
+    final unmarked = state.unmarkedCount > 0 && state.filter != PickupRosterFilter.unmarked;
+    return LucianInlineAlert(
+      tone: state.needsVerificationReload
+          ? LucianAlertTone.danger
+          : (unmarked ? LucianAlertTone.warning : LucianAlertTone.info),
+      icon: state.needsVerificationReload
+          ? Icons.error_outline_rounded
+          : (unmarked ? Icons.pending_actions_outlined : Icons.verified_user_outlined),
+      title: state.needsVerificationReload
+          ? 'Cần kiểm tra lại danh sách bàn giao'
+          : (unmarked ? l10n.pickupsFilterUnmarked : 'Đối chiếu danh tính trước khi bàn giao'),
+      message: state.needsVerificationReload
+          ? l10n.pickupsUnknownOutcomeMessage
+          : (unmarked
+                ? l10n.pickupsUnmarkedNotice(state.unmarkedCount)
+                : 'Kiểm tra trực tiếp người đón, ảnh hồ sơ hoặc mã OTP đón hộ.'),
+      dismissible: !state.needsVerificationReload && !unmarked,
+      action: state.needsVerificationReload
+          ? TextButton.icon(
+              onPressed: () => ctx.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed()),
+              icon: const Icon(Icons.refresh, size: 16),
+              label: Text(l10n.pickupsReloadCheck),
+            )
+          : null,
     );
   }
 }

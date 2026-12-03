@@ -1,0 +1,64 @@
+part of 'staff_tasks_bloc.dart';
+
+sealed class StaffTasksEvent extends Equatable {
+  const StaffTasksEvent();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+final class StaffTasksLoaded extends StaffTasksEvent {
+  const StaffTasksLoaded({this.statusFilter, this.departmentFilter});
+
+  final PrincipalTaskStatus? statusFilter;
+  final String? departmentFilter;
+
+  @override
+  List<Object?> get props => [statusFilter, departmentFilter];
+}
+
+final class StaffTasksRefreshed extends StaffTasksEvent {
+  const StaffTasksRefreshed();
+}
+
+final class StaffTasksDepartmentStaffLoaded extends StaffTasksEvent {
+  const StaffTasksDepartmentStaffLoaded({this.department});
+
+  final String? department;
+
+  @override
+  List<Object?> get props => [department];
+}
+
+final class StaffTaskCreated extends StaffTasksEvent {
+  const StaffTaskCreated({
+    required this.title,
+    required this.department,
+    this.description = '',
+    this.assignedTo,
+    this.dueDate,
+    this.priority = PrincipalTaskPriority.normal,
+  });
+
+  final String title;
+  final String department;
+  final String description;
+  final String? assignedTo;
+  final DateTime? dueDate;
+  final PrincipalTaskPriority priority;
+
+  @override
+  List<Object?> get props => [title, department, description, assignedTo, dueDate, priority];
+}
+
+final class StaffTaskStatusUpdated extends StaffTasksEvent {
+  const StaffTaskStatusUpdated({required this.taskId, required this.status, this.note = '', this.resultNote = ''});
+
+  final String taskId;
+  final PrincipalTaskStatus status;
+  final String note;
+  final String resultNote;
+
+  @override
+  List<Object?> get props => [taskId, status, note, resultNote];
+}

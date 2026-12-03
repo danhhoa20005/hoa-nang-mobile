@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../../app/router/app_paths.dart';
 import '../auth/domain/entities/auth_entities.dart';
 import 'presentation/pages/privacy_page.dart';
 
@@ -8,11 +9,11 @@ abstract final class SettingsPaths {
   static const parentPrivacy = '/parent/privacy';
   static const teacherPrivacy = '/teacher/privacy';
 
-  static String privacyFor(UserRole role) => role == UserRole.teacher ? teacherPrivacy : parentPrivacy;
+  static String privacyFor(UserRole role) => AppPaths.forRole(role, '/privacy');
 }
 
-/// Route toàn màn hình của feature `settings`.
+/// Route toàn màn hình của feature `settings` cho tất cả 7 vai trò được hỗ trợ.
 List<RouteBase> settingsRoutes() => [
-  GoRoute(path: SettingsPaths.parentPrivacy, builder: (_, _) => const PrivacyPage()),
-  GoRoute(path: SettingsPaths.teacherPrivacy, builder: (_, _) => const PrivacyPage()),
+  for (final role in AppPaths.supportedRoles)
+    GoRoute(path: SettingsPaths.privacyFor(role), builder: (_, _) => const PrivacyPage()),
 ];

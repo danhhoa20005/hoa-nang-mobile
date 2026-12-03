@@ -8,6 +8,10 @@ abstract final class AppHaptics {
     if (enabled) HapticFeedback.lightImpact();
   }
 
+  static void medium() {
+    if (enabled) HapticFeedback.mediumImpact();
+  }
+
   static void selection() {
     if (enabled) HapticFeedback.selectionClick();
   }

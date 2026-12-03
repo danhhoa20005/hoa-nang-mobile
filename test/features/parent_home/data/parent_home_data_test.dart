@@ -12,9 +12,9 @@ class _MockApiClient extends Mock implements ApiClient {}
 void main() {
   group('ParentHomeMapper', () {
     test('unreadCount đọc trường unread top-level và giới hạn không âm', () {
-      expect(ParentHomeMapper.unreadCount({'success': true, 'data': [], 'unread': 5}), 5);
+      expect(ParentHomeMapper.unreadCount({'success': true, 'data': <Object?>[], 'unread': 5}), 5);
       expect(ParentHomeMapper.unreadCount({'unread': -2}), 0);
-      expect(ParentHomeMapper.unreadCount({'data': []}), 0);
+      expect(ParentHomeMapper.unreadCount({'data': <Object?>[]}), 0);
     });
 
     test('todayAttendance tìm đúng bản ghi attendanceDateKey và đọc giờ đến/về', () {
@@ -173,7 +173,7 @@ void main() {
           query: {'limit': 1},
           cancellation: any(named: 'cancellation'),
         ),
-      ).thenAnswer((_) async => {'success': true, 'data': [], 'unread': 3});
+      ).thenAnswer((_) async => {'success': true, 'data': <Object?>[], 'unread': 3});
 
       final res = await repository.getUnreadNotifications();
       expect(res.valueOrNull, 3);

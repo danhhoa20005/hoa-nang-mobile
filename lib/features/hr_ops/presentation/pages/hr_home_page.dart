@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/session/tenant_modules.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../../core/widgets/lucian_bell_button.dart';
+import '../../../../core/widgets/privacy_mask_widgets.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
+import '../bloc/hr_directory_bloc.dart';
+import '../widgets/hr_accounts_tab.dart';
+import '../widgets/hr_employees_tab.dart';
+import '../widgets/hr_home_overview_section.dart';
+import '../widgets/hr_shared_widgets.dart';
+
+/// Tab 1 (`/hr/home`) — Hồ sơ nhân sự & Tài khoản nội bộ.
+class HrHomePage extends StatelessWidget {
+  const HrHomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<HrDirectoryBloc>()..add(const HrDirectoryStarted()),
+      child: const HrHomeView(),
+    );
+  }
+}
+
+/// Nội dung màn Tab 1 Nhân sự (tách riêng để thuận tiện widget test).
+class HrHomeView extends StatelessWidget {
+  const HrHomeView({super.key, this.currentUserIdOverride});
+
+  final String? currentUserIdOverride;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<HrDirectoryBloc>();
+    final currentUserId = currentUserIdOverride ?? readCurrentUserId(context);
+
+    return BlocListener<HrDirectoryBloc, HrDirectoryState>(
+      listenWhen: (prev, curr) => prev.actionMessage != curr.actionMessage || prev.actionFailure != curr.actionFailure,
+      listener: (context, state) {
+        if (state.actionMessage != null || state.actionFailure != null) {
+          showHrFeedbackToast(context, message: state.actionMessage, failure: state.actionFailure);
+          bloc.add(const HrDirectoryFeedbackCleared());
+        }
+      },
+      child: Scaffold(
+        body: Column(
+          children: [
+            HnManagementTopBar(
+              actions: [
+                if (isTenantModuleEnabled(context, TenantModules.notifications))
+                  LucianBellButton(
+                    unreadCount: 0,
+                    tooltip: 'Thông báo',
+                    semanticLabel: 'Thông báo nhân sự',
+                    onTap: () => context.push(NotificationsPaths.forRole(UserRole.hr)),
+                  ),
+                if (isTenantModuleEnabled(context, TenantModules.timekeeping))
+                  HnTopBarIconButton(
+                    icon: Icons.fingerprint_rounded,
+                    tooltip: 'Chấm công cá nhân',
+                    onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.hr)),
+                  ),
+                if (isTenantModuleEnabled(context, TenantModules.reports))
+                  HnTopBarIconButton(
+                    icon: Icons.assignment_outlined,
+                    tooltip: 'Nhiệm vụ Ban Giám hiệu',
+                    onTap: () => context.push(StaffTasksPaths.forRole(UserRole.hr)),
+                  ),
+              ],
+            ),
+            Expanded(
+              child: BlocBuilder<HrDirectoryBloc, HrDirectoryState>(
+                builder: (context, state) {
+                  return AsyncContent(
+                    status: state.status,
+                    failure: state.failure,
+                    onRetry: () => bloc.add(const HrDirectoryStarted()),
+                    onRefresh: () async {
+                      bloc.add(const HrDirectoryRefreshed());
+                      await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                    },
+                    builder: (context) => _HrDirectoryBody(state: state, currentUserId: currentUserId),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HrDirectoryBody extends StatelessWidget {
+  const _HrDirectoryBody({required this.state, required this.currentUserId});
+
+  final HrDirectoryState state;
+  final String? currentUserId;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<HrDirectoryBloc>();
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, AppSpacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const HnPageHeading(
+                eyebrow: 'NHÂN SỰ & LƯƠNG',
+                title: 'Quản trị Nhân sự & Tài khoản',
+                subtitle: 'Hồ sơ hợp đồng, phân bổ bộ phận, tài khoản nội bộ và lịch sử biến động.',
+              ),
+              HrHomeHeroStrip(state: state),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(child: LastUpdatedLabel(time: state.lastUpdated)),
+                  PrivacyRevealButton(
+                    revealed: state.privacyRevealed,
+                    onToggle: () => bloc.add(const HrDirectoryPrivacyToggled()),
+                    onAutoHide: () => bloc.add(const HrDirectoryPrivacyHidden()),
+                    showLabel: 'Hiện thông tin nhạy cảm',
+                    hideLabel: 'Ẩn thông tin nhạy cảm',
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              HnSegmentedTabs<HrDirectorySegment>(
+                selected: state.segment,
+                onChanged: (seg) => bloc.add(HrDirectorySegmentChanged(seg)),
+                options: const [
+                  HnSegmentOption(
+                    value: HrDirectorySegment.employees,
+                    label: 'Hồ sơ nhân sự',
+                    icon: Icons.badge_outlined,
+                  ),
+                  HnSegmentOption(
+                    value: HrDirectorySegment.accounts,
+                    label: 'Tài khoản nội bộ',
+                    icon: Icons.manage_accounts_outlined,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (state.segment == HrDirectorySegment.employees)
+                HrEmployeesTab(state: state, currentUserId: currentUserId)
+              else
+                HrAccountsTab(state: state, currentUserId: currentUserId),
+              const SizedBox(height: AppSpacing.md),
+              HrHomeAnalyticsSection(state: state),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/domain_cards.dart';
+import '../../../../core/widgets/hn_motion.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/notification_item.dart';
@@ -232,15 +233,18 @@ class _NotificationsList extends StatelessWidget {
           }
           final item = state.items[itemIndex];
           final marking = state.markingIds.contains(item.id);
-          return Opacity(
-            opacity: marking ? 0.65 : 1,
-            child: NotificationTile(
-              title: item.title,
-              message: item.message,
-              time: item.createdAt,
-              isRead: item.isRead,
-              icon: _iconFor(item.type),
-              onTap: marking ? null : () => onTapItem(item),
+          return HnStaggerReveal(
+            index: itemIndex.clamp(0, 6),
+            child: Opacity(
+              opacity: marking ? 0.65 : 1,
+              child: NotificationTile(
+                title: item.title,
+                message: item.message,
+                time: item.createdAt,
+                isRead: item.isRead,
+                icon: _iconFor(item.type),
+                onTap: marking ? null : () => onTapItem(item),
+              ),
             ),
           );
         },

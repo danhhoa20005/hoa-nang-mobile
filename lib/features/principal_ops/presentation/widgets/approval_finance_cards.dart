@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/lucian_approval_card.dart';
+import '../../domain/entities/principal_approval_entities.dart';
+
+/// Thẻ duyệt Đề xuất chi vận hành chuẩn **Lucian #455** (kèm chặn tự duyệt).
+class ExpenseApprovalCard extends StatelessWidget {
+  const ExpenseApprovalCard({
+    super.key,
+    required this.item,
+    required this.isSelf,
+    required this.busy,
+    required this.onApprove,
+    required this.onReject,
+  });
+
+  final OperatingExpenseApprovalItem item;
+  final bool isSelf;
+  final bool busy;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = switch (item.status) {
+      'approved' => LucianApprovalPhase.approved,
+      'rejected' => LucianApprovalPhase.rejected,
+      _ => LucianApprovalPhase.pending,
+    };
+
+    return LucianApprovalCard(
+      title: item.payee,
+      subtitle: 'Người lập: ${item.requestedByName} · Nhóm: ${item.category}',
+      highlightText: '${Formatters.money(item.amount)} — ${item.description}',
+      icon: Icons.receipt_long_outlined,
+      phase: phase,
+      approveLabel: 'Phê duyệt',
+      rejectLabel: 'Từ chối',
+      onApprove: (busy || isSelf) ? null : onApprove,
+      onReject: (busy || isSelf) ? null : onReject,
+      metaChip: AppStatusChip(
+        label: isSelf ? 'Tự lập' : Formatters.money(item.amount),
+        tone: isSelf ? StatusTone.danger : StatusTone.warning,
+        dense: true,
+      ),
+      footerNote: isSelf ? 'Người lập không được tự duyệt đề xuất của mình.' : null,
+    );
+  }
+}
+
+/// Thẻ duyệt Yêu cầu hoàn học phí / tiền ăn chuẩn **Lucian #455** (kèm chặn tự duyệt).
+class RefundApprovalCard extends StatelessWidget {
+  const RefundApprovalCard({
+    super.key,
+    required this.item,
+    required this.isSelf,
+    required this.busy,
+    required this.onApprove,
+    required this.onReject,
+  });
+
+  final RefundApprovalItem item;
+  final bool isSelf;
+  final bool busy;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = switch (item.status) {
+      'approved' => LucianApprovalPhase.approved,
+      'rejected' => LucianApprovalPhase.rejected,
+      _ => LucianApprovalPhase.pending,
+    };
+
+    return LucianApprovalCard(
+      title: '${item.studentName} · ${item.className}',
+      subtitle: 'Kỳ ${item.period} · Đề nghị bởi: ${item.requestedByName}',
+      highlightText: 'Hoàn ${Formatters.money(item.amount)} — ${item.reason}',
+      icon: Icons.currency_exchange_rounded,
+      phase: phase,
+      approveLabel: 'Duyệt hoàn phí',
+      rejectLabel: 'Từ chối',
+      onApprove: (busy || isSelf) ? null : onApprove,
+      onReject: (busy || isSelf) ? null : onReject,
+      metaChip: AppStatusChip(
+        label: isSelf ? 'Tự lập' : Formatters.money(item.amount),
+        tone: isSelf ? StatusTone.danger : StatusTone.info,
+        dense: true,
+      ),
+      footerNote: isSelf ? 'Người lập không được tự duyệt yêu cầu của mình.' : null,
+    );
+  }
+}

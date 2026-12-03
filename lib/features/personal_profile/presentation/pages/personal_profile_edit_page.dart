@@ -171,6 +171,9 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
         final saving = state.submitStatus == SubmitStatus.submitting;
         return FormGuardScope(
           isDirty: _dirty && !saving,
+          showUnsavedBar: true,
+          onSave: _submit,
+          saving: saving,
           child: Scaffold(
             appBar: AppBar(title: Text(l10n.personalProfileEditTitle)),
             body: ListView(

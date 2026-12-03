@@ -1,0 +1,215 @@
+import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/network/api_response.dart';
+import '../../../../core/result/guard.dart';
+import '../../../../core/result/result.dart';
+import '../../../../core/utils/idempotency.dart';
+import '../../domain/entities/principal_operations_entities.dart';
+import '../../domain/entities/principal_report_entities.dart';
+import '../mappers/principal_operations_mapper.dart';
+import '../mappers/principal_report_mapper.dart';
+import 'principal_core_remote_source.dart';
+
+/// Nguồn dữ liệu từ xa cho Điều hành trường (Tab 3) và Báo cáo (Tab 4).
+class PrincipalModulesRemoteSource {
+  PrincipalModulesRemoteSource(this._client);
+
+  final ApiClient _client;
+
+  Future<Result<List<PrincipalClassroom>>> getClassrooms() => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.classrooms);
+    return requireDataList(body).map(PrincipalOperationsMapper.classroomFromJson).toList(growable: false);
+  });
+
+  Future<Result<String>> createClassroom({
+    required String name,
+    required String ageGroup,
+    required int maxSize,
+    required String schoolYear,
+    String fullName = '',
+    String campus = '',
+  }) => guardResult(() async {
+    final body = await _client.post(
+      ApiEndpoints.classrooms,
+      body: {
+        'name': name,
+        'ageGroup': ageGroup,
+        'maxSize': maxSize,
+        'schoolYear': schoolYear,
+        if (fullName.isNotEmpty) 'fullName': fullName,
+        if (campus.isNotEmpty) 'campus': campus,
+      },
+    );
+    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã tạo lớp học mới');
+  });
+
+  Future<Result<List<TeacherCandidate>>> getTeacherCandidates() => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.classroomTeacherCandidates);
+    return requireDataList(body).map(PrincipalOperationsMapper.teacherCandidateFromJson).toList(growable: false);
+  });
+
+  Future<Result<String>> assignHomeroomTeacher({required String classroomId, String? teacherId}) =>
+      guardResult(() async {
+        final body = await _client.put(
+          ApiEndpoints.classroomHomeroomTeacher(classroomId),
+          body: {'teacherId': teacherId},
+        );
+        return PrincipalCoreRemoteSource.extractMsg(
+          body,
+          teacherId == null ? 'Đã bỏ phân công GVCN' : 'Đã phân công giáo viên chủ nhiệm',
+        );
+      });
+
+  Future<Result<List<PrincipalStudent>>> getStudents({String? classroomId, String? search}) => guardResult(() async {
+    final body = await _client.get(
+      ApiEndpoints.students,
+      query: {'classroomId': classroomId, 'search': search, 'status': 'all', 'limit': 60},
+    );
+    return requireDataList(body).map(PrincipalOperationsMapper.studentFromJson).toList(growable: false);
+  });
+
+  Future<Result<String>> changeStudentStatus({required String studentId, required String status, String reason = ''}) =>
+      guardResult(() async {
+        final body = await _client.patch(
+          ApiEndpoints.studentStatus(studentId),
+          body: {'status': status, 'reason': reason},
+        );
+        return PrincipalCoreRemoteSource.extractMsg(body, 'Đã cập nhật trạng thái học sinh');
+      });
+
+  Future<Result<String>> transferStudent({
+    required String studentId,
+    required String toClassroomId,
+    required String reason,
+  }) => guardResult(() async {
+    final body = await _client.post(
+      ApiEndpoints.studentTransfer(studentId),
+      headers: {'Idempotency-Key': generateIdempotencyKey()},
+      body: {'toClassroomId': toClassroomId, 'reason': reason},
+    );
+    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã chuyển lớp học sinh');
+  });
+
+  Future<Result<List<StudentLeaveItem>>> getStudentLeaveRequests({String? status}) => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.leaveRequests, query: {'status': status});
+    return requireDataList(body).map(PrincipalOperationsMapper.studentLeaveFromJson).toList(growable: false);
+  });
+
+  Future<Result<String>> reviewStudentLeave({required String id, required String decision, String reviewNote = ''}) =>
+      guardResult(() async {
+        final body = await _client.patch(
+          ApiEndpoints.leaveRequestReview(id),
+          body: {'decision': decision, 'reviewNote': reviewNote},
+        );
+        return PrincipalCoreRemoteSource.extractMsg(
+          body,
+          decision == 'approved' ? 'Đã duyệt đơn nghỉ học sinh' : 'Đã từ chối đơn nghỉ học sinh',
+        );
+      });
+
+  Future<Result<List<ParentFeedbackItem>>> getParentFeedback({String? status}) => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.parentFeedback, query: {'status': status});
+    return requireDataList(body).map(PrincipalOperationsMapper.parentFeedbackFromJson).toList(growable: false);
+  });
+
+  Future<Result<String>> respondParentFeedback({
+    required String id,
+    required String response,
+    String status = 'responded',
+  }) => guardResult(() async {
+    final body = await _client.patch(
+      ApiEndpoints.parentFeedbackRespond(id),
+      body: {'response': response, 'status': status},
+    );
+    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã gửi phản hồi tới phụ huynh');
+  });
+
+  Future<Result<List<ProfileChangeRequestItem>>> getProfileChangeRequests({String? status}) => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.profileChangeRequests, query: {'status': status});
+    return requireDataList(body).map(PrincipalOperationsMapper.profileChangeFromJson).toList(growable: false);
+  });
+
+  Future<Result<String>> reviewProfileChangeRequest({
+    required String id,
+    required String decision,
+    String reviewNote = '',
+  }) => guardResult(() async {
+    final body = await _client.patch(
+      ApiEndpoints.profileChangeRequestReview(id),
+      body: {'decision': decision, 'reviewNote': reviewNote},
+    );
+    return PrincipalCoreRemoteSource.extractMsg(
+      body,
+      decision == 'approved' ? 'Đã duyệt cập nhật hồ sơ' : 'Đã từ chối cập nhật hồ sơ',
+    );
+  });
+
+  Future<Result<GuardLiveDashboard>> getGuardDashboard() => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.guardDashboard);
+    return PrincipalOperationsMapper.guardDashboardFromJson(requireDataMap(body));
+  });
+
+  Future<Result<List<SecurityIncidentItem>>> getSecurityIncidents() => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.guardIncidents);
+    return requireDataList(body).map(PrincipalOperationsMapper.securityIncidentFromJson).toList(growable: false);
+  });
+
+  Future<Result<String>> acknowledgeIncident(String id) => guardResult(() async {
+    final body = await _client.patch(ApiEndpoints.guardIncidentAcknowledge(id));
+    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã tiếp nhận cảnh báo sự cố');
+  });
+
+  Future<Result<String>> closeIncident({required String id, required String resolutionNote}) => guardResult(() async {
+    final body = await _client.patch(
+      ApiEndpoints.guardIncident(id),
+      body: {'status': 'closed', 'resolutionNote': resolutionNote},
+    );
+    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã đóng sự cố an ninh');
+  });
+
+  Future<Result<AccountingSummaryReport>> getAccountingSummary(String month) => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.accountingSummary, query: {'month': month});
+    return PrincipalReportMapper.accountingSummaryFromJson(requireDataMap(body));
+  });
+
+  Future<Result<FinancePeriodReport>> getFinanceReport(String period) => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.financeReport, query: {'period': period});
+    return PrincipalReportMapper.financePeriodFromJson(requireDataMap(body));
+  });
+
+  Future<Result<ClassQualityReport>> getClassQualityReport({required String startDate, required String endDate}) =>
+      guardResult(() async {
+        final body = await _client.get(
+          ApiEndpoints.classQualityReport,
+          query: {'startDate': startDate, 'endDate': endDate},
+        );
+        return PrincipalReportMapper.classQualityFromJson(requireDataMap(body));
+      });
+
+  Future<Result<GuardSummaryReport>> getGuardReport({required String startDate, required String endDate}) =>
+      guardResult(() async {
+        final body = await _client.get(ApiEndpoints.guardReports, query: {'startDate': startDate, 'endDate': endDate});
+        return PrincipalReportMapper.guardReportFromJson(requireDataMap(body));
+      });
+
+  Future<Result<List<HrAuditEntry>>> getHrAudit({required String fromDate, required String toDate}) => guardResult(
+    () async {
+      final body = await _client.get(ApiEndpoints.hrAudit, query: {'fromDate': fromDate, 'toDate': toDate, 'page': 1});
+      return PrincipalReportMapper.hrAuditListFromJson(requireDataMap(body));
+    },
+  );
+
+  Future<Result<AbsenceReport>> getAbsenceReport({required String startDate, required String endDate}) =>
+      guardResult(() async {
+        final body = await _client.get(
+          ApiEndpoints.attendanceAbsenceReport,
+          query: {'startDate': startDate, 'endDate': endDate},
+        );
+        return PrincipalReportMapper.absenceReportFromJson(requireDataMap(body));
+      });
+
+  Future<Result<DailyServingsReport>> getDailyServings(String date) => guardResult(() async {
+    final body = await _client.get(ApiEndpoints.mealServingsDaily, query: {'date': date});
+    return PrincipalReportMapper.dailyServingsFromJson(requireDataMap(body));
+  });
+}

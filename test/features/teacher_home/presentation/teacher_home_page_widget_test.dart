@@ -130,4 +130,61 @@ void main() {
     await tester.scrollUntilVisible(find.text('Còn 1 bé chưa điểm danh'), 250);
     expect(find.text('Còn 1 bé chưa điểm danh'), findsOneWidget);
   });
+
+  testWidgets('Chạm nút tài khoản trên TeacherHomeTopBar mở menu an toàn không lỗi context.select', (tester) async {
+    final authBloc = _MockAuthBloc();
+    final classBloc = _MockClassSelectorBloc();
+    final homeBloc = _MockTeacherHomeBloc();
+
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(
+          user: AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
+          tenant: Tenant(id: 'tn1', code: 'HOANANG-A', name: 'Hoa Nắng', status: 'active'),
+        ),
+      ),
+    );
+    when(() => classBloc.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 20)],
+        selectedId: 'c1',
+      ),
+    );
+    when(() => homeBloc.state).thenReturn(
+      const TeacherHomeState(
+        classroomId: 'c1',
+        classOverview: SectionSlice(status: LoadStatus.empty),
+        pickup: SectionSlice(status: LoadStatus.empty),
+        pendingLeaves: SectionSlice(status: LoadStatus.empty),
+        dietaryAlerts: SectionSlice(status: LoadStatus.empty),
+        operationalAlerts: SectionSlice(status: LoadStatus.empty),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+            BlocProvider<TeacherHomeBloc>.value(value: homeBloc),
+          ],
+          child: const TeacherHomeView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Tài khoản'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
+    expect(find.text('Chấm công'), findsAtLeastNWidgets(1));
+  });
 }

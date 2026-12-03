@@ -11,25 +11,37 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/status_presentation.dart';
+import '../../../auth/domain/entities/auth_entities.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/staff_payroll_entities.dart';
 import '../bloc/staff_leave_list_bloc.dart';
 
-/// Màn hình lịch sử đơn xin nghỉ phép giáo viên (`/teacher/staff-leave`).
+/// Màn hình lịch sử đơn xin nghỉ phép nhân sự (`/<role>/staff-leave`).
+///
+/// SECURITY: Backend (`hrController.js:1250`) chặn `principal` tự tạo đơn xin nghỉ
+/// (403) — ẩn FAB tạo đơn khi vai trò là Hiệu trưởng/Phó Hiệu trưởng.
 class StaffLeaveListPage extends StatelessWidget {
   const StaffLeaveListPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.teacher);
     return BlocProvider(
       create: (_) => sl<StaffLeaveListBloc>()..add(const StaffLeaveListLoaded()),
-      child: const StaffLeaveListView(),
+      child: StaffLeaveListView(
+        canCreate: role.canSubmitStaffLeave,
+        createPath: StaffPayrollPaths.staffLeaveNewFor(role),
+      ),
     );
   }
 }
 
-/// Nội dung danh sách đơn nghỉ phép giáo viên (tách riêng cho widget test).
+/// Nội dung danh sách đơn nghỉ phép nhân sự (tách riêng cho widget test).
 class StaffLeaveListView extends StatelessWidget {
-  const StaffLeaveListView({super.key});
+  const StaffLeaveListView({super.key, this.canCreate = true, this.createPath = StaffPayrollPaths.staffLeaveNew});
+
+  final bool canCreate;
+  final String createPath;
 
   @override
   Widget build(BuildContext context) {
@@ -41,11 +53,13 @@ class StaffLeaveListView extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.staffLeaveTitle)),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _openCreate(context),
-          icon: const Icon(Icons.add),
-          label: Text(l10n.staffLeaveNewButton),
-        ),
+        floatingActionButton: canCreate
+            ? FloatingActionButton.extended(
+                onPressed: () => _openCreate(context),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.staffLeaveNewButton),
+              )
+            : null,
         body: SafeArea(
           child: BlocBuilder<StaffLeaveListBloc, StaffLeaveListState>(
             builder: (context, state) {
@@ -72,7 +86,7 @@ class StaffLeaveListView extends StatelessWidget {
 
   Future<void> _openCreate(BuildContext context) async {
     final bloc = context.read<StaffLeaveListBloc>();
-    final created = await context.push<bool>(StaffPayrollPaths.staffLeaveNew);
+    final created = await context.push<bool>(createPath);
     if (created == true && context.mounted) {
       bloc.add(const StaffLeaveListRefreshed());
     }

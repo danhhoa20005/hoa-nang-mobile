@@ -1,0 +1,165 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../domain/entities/guard_dashboard_entities.dart';
+import '../bloc/guard_safety_bloc.dart';
+import 'guard_safety_sheets.dart';
+
+/// Phân đoạn 2 của Tab 4: Bàn giao ca trực (`GET /guard/handovers`, `POST /guard/handovers`,
+/// `PATCH /guard/handovers/:id/accept`) xử lý an toàn DTO rút gọn không có `childrenSnapshot`.
+class GuardHandoversTab extends StatelessWidget {
+  const GuardHandoversTab({super.key, required this.state, required this.currentUserId});
+
+  final GuardSafetyState state;
+  final String currentUserId;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<GuardSafetyBloc>();
+    final sem = context.semantic;
+    final pendingCount = state.handovers.where((h) => !h.isAccepted).length;
+    final acceptedCount = state.handovers.where((h) => h.isAccepted).length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HnStatStrip(
+          items: [
+            HnStatItem(
+              label: 'Biên bản',
+              value: '${state.handovers.length}',
+              accentColor: Theme.of(context).colorScheme.primary,
+            ),
+            HnStatItem(
+              label: 'Chờ nhận',
+              value: '$pendingCount',
+              accentColor: pendingCount > 0 ? sem.warning : sem.success,
+            ),
+            HnStatItem(label: 'Đã nhận', value: '$acceptedCount', accentColor: sem.success),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        const LucianInlineAlert(
+          tone: LucianAlertTone.info,
+          title: 'Quy trình bàn giao ca an toàn',
+          message: 'Chỉ người được chỉ định nhận ca mới hiển thị nút xác nhận tiếp nhận bàn giao.',
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(
+          label: 'Tạo bàn giao ca',
+          icon: Icons.swap_horiz_rounded,
+          loading: state.isSubmitting,
+          onPressed: state.isSubmitting
+              ? null
+              : () => showGuardCreateHandoverSheet(context, bloc: bloc, receivers: state.receivers),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (state.handovers.isEmpty)
+          const AppCard(child: Text('Chưa có biên bản bàn giao ca nào trong ngày.'))
+        else
+          for (final handover in state.handovers) ...[
+            _HandoverCard(
+              handover: handover,
+              canAccept: handover.canAcceptBy(currentUserId),
+              busy: state.isSubmitting,
+              onAccept: () => showGuardAcceptHandoverSheet(context, bloc: bloc, handover: handover),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+      ],
+    );
+  }
+}
+
+class _HandoverCard extends StatelessWidget {
+  const _HandoverCard({required this.handover, required this.canAccept, required this.busy, required this.onAccept});
+
+  final GuardShiftHandover handover;
+  final bool canAccept;
+  final bool busy;
+  final VoidCallback onAccept;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppCardHeader(
+            title: Text(
+              '${handover.shiftName.label} · ${Formatters.dateKeyDisplay(handover.handoverDate)}',
+              style: theme.textTheme.titleSmall,
+            ),
+            subtitle: Text(
+              'Giao: ${handover.handedOverByName} → Nhận: ${handover.receiverName}',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            trailing: AppStatusChip(
+              label: handover.isAccepted ? 'Đã nhận ca' : 'Chờ xác nhận',
+              tone: handover.isAccepted ? StatusTone.success : StatusTone.warning,
+              dense: true,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: 4,
+            children: [
+              AppStatusChip(
+                label: 'Khách còn lại: ${handover.visitorsRemaining}',
+                tone: handover.visitorsRemaining > 0 ? StatusTone.info : StatusTone.neutral,
+                dense: true,
+              ),
+              AppStatusChip(
+                label: 'Sự cố đang mở: ${handover.openIncidents}',
+                tone: handover.openIncidents > 0 ? StatusTone.danger : StatusTone.neutral,
+                dense: true,
+              ),
+            ],
+          ),
+          if (handover.keysAndEquipment.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text('Trang thiết bị & chìa khóa: ${handover.keysAndEquipment}', style: theme.textTheme.bodySmall),
+          ],
+          if (handover.notes.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text('Ghi chú: ${handover.notes}', style: theme.textTheme.bodyMedium),
+          ],
+          if (handover.acceptanceNote.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Ghi chú nhận ca: ${handover.acceptanceNote}',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+          if (handover.handedOverAt != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Lập lúc ${Formatters.time(handover.handedOverAt)}'
+              '${handover.acceptedAt == null ? '' : ' · Nhận lúc ${Formatters.time(handover.acceptedAt)}'}',
+              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+          if (canAccept) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: 'Xác nhận nhận ca',
+              icon: Icons.check_circle_outline_rounded,
+              loading: busy,
+              onPressed: busy ? null : onAccept,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

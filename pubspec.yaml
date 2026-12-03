@@ -43,8 +43,17 @@ flutter:
     - assets/icons/care/
     - assets/icons/features/
     - assets/illustrations/
+    - assets/illustrations/mascot/
     - assets/branding/
-    - assets/images/
+    - assets/mascot/
+    - assets/graphics/
+    - assets/backgrounds/
+    - assets/patterns/
+    - assets/kit/logos/
+    - assets/kit/illustrations/
+    - assets/kit/mascot/
+    - assets/kit/graphics/
+    - assets/kit/patterns/
   fonts:
     - family: Nunito
       fonts:

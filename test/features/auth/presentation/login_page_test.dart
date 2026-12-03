@@ -53,6 +53,8 @@ void main() {
     expect(find.text('Tên đăng nhập'), findsOneWidget);
     expect(find.text('Mật khẩu'), findsOneWidget);
     expect(find.textContaining('không hỗ trợ tự đăng ký'), findsOneWidget);
+    expect(find.text('Bộ nhận diện'), findsNothing);
+    expect(find.text('Giới thiệu'), findsNothing);
   });
 
   testWidgets('hiển thị ô mã trường khi SCHOOL_CODE_REQUIRED', (tester) async {

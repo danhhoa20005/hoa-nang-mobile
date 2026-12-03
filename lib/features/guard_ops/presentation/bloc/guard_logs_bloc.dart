@@ -1,0 +1,158 @@
+import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../domain/entities/guard_logs_entities.dart';
+import '../../domain/entities/guard_params.dart';
+import '../../domain/repositories/guard_ops_repository.dart';
+
+part 'guard_logs_event.dart';
+part 'guard_logs_state.dart';
+
+/// BLoC điều phối Tab 3 — **Khách ra vào & Giao nhận hàng NCC** (`/guard/logs`).
+class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
+  GuardLogsBloc(this._repo, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const GuardLogsState()) {
+    on<GuardLogsLoaded>(_onLoaded, transformer: restartable());
+    on<GuardLogsRefreshed>(_onRefreshed, transformer: droppable());
+    on<GuardLogsSegmentChanged>((e, emit) => emit(state.copyWith(segment: e.segment)));
+    on<GuardVisitorCreated>(_onCreateVisitor, transformer: droppable());
+    on<GuardVisitorCheckedOut>(_onCheckoutVisitor, transformer: droppable());
+    on<GuardDeliveryCreated>(_onCreateDelivery, transformer: droppable());
+    on<GuardDeliveryCheckedOut>(_onCheckoutDelivery, transformer: droppable());
+    on<GuardLogsFeedbackCleared>(
+      (_, emit) => emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true, clearFeedback: true)),
+    );
+  }
+
+  final GuardOpsRepository _repo;
+  final DateTime Function() _clock;
+  int _loadEpoch = 0;
+
+  Future<void> _onLoaded(GuardLogsLoaded event, Emitter<GuardLogsState> emit) async {
+    final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
+    emit(state.copyWith(status: LoadStatus.loading, dateKey: targetDate, clearFailure: true));
+    await _fetchAll(emit, targetDate);
+  }
+
+  Future<void> _onRefreshed(GuardLogsRefreshed event, Emitter<GuardLogsState> emit) async {
+    final targetDate = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    if (state.status.hasContent) emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    await _fetchAll(emit, targetDate);
+  }
+
+  Future<void> _fetchAll(Emitter<GuardLogsState> emit, String dateKey) async {
+    final epoch = ++_loadEpoch;
+    final cancellation = Cancellation();
+
+    final visitorsFuture = _repo.getVisitors(dateKey: dateKey, cancellation: cancellation);
+    final ordersFuture = _repo.getExpectedOrders(cancellation: cancellation);
+    final deliveriesFuture = _repo.getDeliveries(dateKey: dateKey, cancellation: cancellation);
+
+    final visitorsRes = await visitorsFuture;
+    final ordersRes = await ordersFuture;
+    final deliveriesRes = await deliveriesFuture;
+    if (emit.isDone || epoch != _loadEpoch) return;
+
+    final visitors = visitorsRes.valueOrNull;
+    final deliveries = deliveriesRes.valueOrNull;
+    if (visitors == null && deliveries == null) {
+      final failure =
+          visitorsRes.failureOrNull ??
+          deliveriesRes.failureOrNull ??
+          const UnknownFailure(message: 'Không thể tải sổ khách và giao nhận hàng');
+      if (failure is CancelledFailure) return;
+      emit(state.copyWith(status: LoadStatus.failure, failure: failure));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        status: LoadStatus.success,
+        dateKey: dateKey,
+        visitors: visitors ?? state.visitors,
+        expectedOrders: ordersRes.valueOrNull ?? state.expectedOrders,
+        deliveries: deliveries ?? state.deliveries,
+        lastUpdated: _clock(),
+        clearFailure: true,
+      ),
+    );
+  }
+
+  Future<void> _onCreateVisitor(GuardVisitorCreated event, Emitter<GuardLogsState> emit) async {
+    final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    final res = await _repo.createVisitor(event.params);
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
+      visitor,
+    ) async {
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          feedbackMessage: 'Đã ghi nhận khách ${visitor.fullName} vào trường.',
+        ),
+      );
+      await _fetchAll(emit, dateKey);
+      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    });
+  }
+
+  Future<void> _onCheckoutVisitor(GuardVisitorCheckedOut event, Emitter<GuardLogsState> emit) async {
+    final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    final res = await _repo.checkoutVisitor(event.visitorId);
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
+      visitor,
+    ) async {
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          feedbackMessage: 'Đã ghi nhận khách ${visitor.fullName} rời trường.',
+        ),
+      );
+      await _fetchAll(emit, dateKey);
+      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    });
+  }
+
+  Future<void> _onCreateDelivery(GuardDeliveryCreated event, Emitter<GuardLogsState> emit) async {
+    final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    final res = await _repo.createDelivery(event.params);
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
+      delivery,
+    ) async {
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          feedbackMessage: 'Đã ghi nhận xe giao hàng từ ${delivery.supplierName}.',
+        ),
+      );
+      await _fetchAll(emit, dateKey);
+      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    });
+  }
+
+  Future<void> _onCheckoutDelivery(GuardDeliveryCheckedOut event, Emitter<GuardLogsState> emit) async {
+    final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    final res = await _repo.checkoutDelivery(event.deliveryId);
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
+      delivery,
+    ) async {
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          feedbackMessage: 'Đã ghi nhận xe giao hàng ${delivery.supplierName} rời trường.',
+        ),
+      );
+      await _fetchAll(emit, dateKey);
+      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    });
+  }
+}

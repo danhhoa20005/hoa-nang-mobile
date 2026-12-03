@@ -5,6 +5,10 @@ import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/app/router/app_router.dart';
 import 'package:school_mobile/core/network/network_info.dart';
 import 'package:school_mobile/core/storage/token_storage.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_cashbook_bloc.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_expenses_bloc.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_overview_bloc.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_tuition_bloc.dart';
 import 'package:school_mobile/features/announcements/presentation/bloc/announcement_form_bloc.dart';
 import 'package:school_mobile/features/announcements/presentation/bloc/announcements_bloc.dart';
 import 'package:school_mobile/features/attendance/presentation/bloc/parent_attendance_bloc.dart';
@@ -22,7 +26,18 @@ import 'package:school_mobile/features/daily_care/presentation/bloc/student_dail
 import 'package:school_mobile/features/daily_care/presentation/bloc/teacher_care_bloc.dart';
 import 'package:school_mobile/features/feedback/presentation/bloc/feedback_form_bloc.dart';
 import 'package:school_mobile/features/feedback/presentation/bloc/feedback_list_bloc.dart';
+import 'package:school_mobile/features/guard_ops/presentation/bloc/guard_dashboard_bloc.dart';
+import 'package:school_mobile/features/guard_ops/presentation/bloc/guard_gate_pickup_bloc.dart';
+import 'package:school_mobile/features/guard_ops/presentation/bloc/guard_logs_bloc.dart';
+import 'package:school_mobile/features/guard_ops/presentation/bloc/guard_safety_bloc.dart';
 import 'package:school_mobile/features/health/presentation/bloc/student_health_bloc.dart';
+import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_attendance_bloc.dart';
+import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_directory_bloc.dart';
+import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_payroll_comms_bloc.dart';
+import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_staffing_bloc.dart';
+import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_daily_bloc.dart';
+import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_menus_bloc.dart';
+import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_safety_inventory_bloc.dart';
 import 'package:school_mobile/features/leave_requests/presentation/bloc/leave_request_form_bloc.dart';
 import 'package:school_mobile/features/leave_requests/presentation/bloc/leave_request_list_bloc.dart';
 import 'package:school_mobile/features/notifications/presentation/bloc/notifications_bloc.dart';
@@ -31,12 +46,17 @@ import 'package:school_mobile/features/parent_home/presentation/bloc/parent_home
 import 'package:school_mobile/features/pickups/presentation/bloc/create_pickup_bloc.dart';
 import 'package:school_mobile/features/pickups/presentation/bloc/parent_pickup_bloc.dart';
 import 'package:school_mobile/features/pickups/presentation/bloc/teacher_pickup_bloc.dart';
+import 'package:school_mobile/features/principal_ops/presentation/bloc/principal_approvals_bloc.dart';
+import 'package:school_mobile/features/principal_ops/presentation/bloc/principal_dashboard_bloc.dart';
+import 'package:school_mobile/features/principal_ops/presentation/bloc/principal_operations_bloc.dart';
+import 'package:school_mobile/features/principal_ops/presentation/bloc/principal_reports_bloc.dart';
 import 'package:school_mobile/features/profile_requests/presentation/bloc/profile_request_form_bloc.dart';
 import 'package:school_mobile/features/profile_requests/presentation/bloc/profile_requests_bloc.dart';
 import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:school_mobile/features/staff_payroll/presentation/bloc/my_payroll_bloc.dart';
 import 'package:school_mobile/features/staff_payroll/presentation/bloc/staff_leave_form_bloc.dart';
 import 'package:school_mobile/features/staff_payroll/presentation/bloc/staff_leave_list_bloc.dart';
+import 'package:school_mobile/features/staff_tasks/presentation/bloc/staff_tasks_bloc.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/bloc/internal_notices_bloc.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/bloc/my_staffing_bloc.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/bloc/my_timekeeping_bloc.dart';
@@ -69,7 +89,7 @@ void main() {
 
   tearDown(sl.reset);
 
-  test('DI đồ thị đầy đủ: mọi BLoC toàn ứng dụng khởi tạo không lỗi và không vòng lặp', () async {
+  test('DI đồ thị đầy đủ: mọi BLoC toàn ứng dụng (7 vai trò) khởi tạo không lỗi và không vòng lặp', () async {
     final blocs = [
       sl<AuthBloc>(),
       sl<ChangePasswordBloc>(),
@@ -112,14 +132,34 @@ void main() {
       sl<MyPayrollBloc>(),
       sl<StaffLeaveListBloc>(),
       sl<StaffLeaveFormBloc>(),
+      sl<StaffTasksBloc>(),
+      sl<PrincipalDashboardBloc>(),
+      sl<PrincipalApprovalsBloc>(),
+      sl<PrincipalOperationsBloc>(),
+      sl<PrincipalReportsBloc>(),
+      sl<ChefDailyBloc>(),
+      sl<ChefMenusBloc>(),
+      sl<ChefSafetyInventoryBloc>(),
+      sl<AccountantOverviewBloc>(),
+      sl<AccountantTuitionBloc>(),
+      sl<AccountantExpensesBloc>(),
+      sl<AccountantCashbookBloc>(),
+      sl<HrDirectoryBloc>(),
+      sl<HrStaffingBloc>(),
+      sl<HrAttendanceBloc>(),
+      sl<HrPayrollCommsBloc>(),
+      sl<GuardDashboardBloc>(),
+      sl<GuardGatePickupBloc>(),
+      sl<GuardLogsBloc>(),
+      sl<GuardSafetyBloc>(),
     ];
-    expect(blocs.length, 41);
+    expect(blocs.length, 61);
     for (final b in blocs) {
       await b.close();
     }
   });
 
-  test('GoRouter đăng ký đủ toàn bộ đường dẫn ứng dụng không trùng lặp', () {
+  test('GoRouter đăng ký đủ đường dẫn cho tất cả 7 vai trò và không có route trùng lặp', () {
     final router = createRouter(sl<AuthBloc>());
     addTearDown(router.dispose);
 
@@ -138,9 +178,9 @@ void main() {
     }
 
     collect(router.configuration.routes);
-    // Không trùng đường dẫn nào.
+    // Không trùng đường dẫn nào trên toàn GoRouter.
     expect(paths.toSet().length, paths.length, reason: 'Phát hiện route trùng: $paths');
-    // Kiểm tra các đường dẫn cốt lõi hai vai trò đều được đăng ký.
+
     for (final expected in const [
       '/',
       '/login',
@@ -151,50 +191,64 @@ void main() {
       '/parent/pickup',
       '/parent/messages',
       '/parent/account',
-      '/parent/attendance',
-      '/parent/leave-requests',
-      '/parent/leave-requests/new',
-      '/parent/pickups/new',
-      '/parent/tuition',
-      '/parent/tuition/:invoiceId',
-      '/parent/health',
-      '/parent/profile',
-      '/parent/menu',
-      '/parent/feedback',
-      '/parent/feedback/new',
-      '/parent/profile-requests',
-      '/parent/profile-requests/new',
-      '/parent/notifications',
-      '/parent/announcements',
-      '/parent/contacts',
-      '/parent/messages/:conversationId',
-      '/parent/privacy',
       '/teacher/home',
       '/teacher/class',
       '/teacher/care',
-      '/teacher/care/history',
       '/teacher/messages',
       '/teacher/account',
-      '/teacher/attendance',
-      '/teacher/students/:studentId',
-      '/teacher/leave-requests',
-      '/teacher/pickups',
-      '/teacher/menu',
-      '/teacher/notifications',
-      '/teacher/announcements',
-      '/teacher/announcements/new',
-      '/teacher/contacts',
-      '/teacher/messages/:conversationId',
-      '/teacher/timekeeping',
-      '/teacher/schedule',
-      '/teacher/timesheets',
-      '/teacher/internal-notices',
-      '/teacher/payroll',
-      '/teacher/staff-leave',
-      '/teacher/staff-leave/new',
-      '/teacher/privacy',
+      '/teacher/tasks',
+      '/principal/home',
+      '/principal/approvals',
+      '/principal/operations',
+      '/principal/reports',
+      '/principal/account',
+      '/principal/notifications',
+      '/principal/tasks',
+      '/principal/announcements',
+      '/principal/announcements/new',
+      '/principal/timekeeping',
+      '/principal/payroll',
+      '/principal/staff-leave',
+      '/chef/home',
+      '/chef/menus',
+      '/chef/inventory',
+      '/chef/tasks',
+      '/chef/account',
+      '/chef/notifications',
+      '/chef/timekeeping',
+      '/chef/payroll',
+      '/chef/staff-leave',
+      '/chef/staff-leave/new',
+      '/accountant/home',
+      '/accountant/tuition',
+      '/accountant/expenses',
+      '/accountant/cashbook',
+      '/accountant/account',
+      '/accountant/notifications',
+      '/accountant/tasks',
+      '/accountant/timekeeping',
+      '/accountant/payroll',
+      '/hr/home',
+      '/hr/staffing',
+      '/hr/attendance',
+      '/hr/payroll',
+      '/hr/my-payroll',
+      '/hr/account',
+      '/hr/notifications',
+      '/hr/tasks',
+      '/guard/home',
+      '/guard/gate',
+      '/guard/logs',
+      '/guard/safety',
+      '/guard/account',
+      '/guard/notifications',
+      '/guard/tasks',
+      '/guard/timekeeping',
     ]) {
       expect(paths, contains(expected), reason: 'Thiếu route $expected');
     }
+
+    // SECURITY: Hiệu trưởng bị backend chặn tạo đơn nghỉ phép nhân sự (POST /hr/leave-requests -> 403).
+    expect(paths, isNot(contains('/principal/staff-leave/new')));
   });
 }

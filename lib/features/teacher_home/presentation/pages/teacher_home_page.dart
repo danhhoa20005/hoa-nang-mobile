@@ -9,9 +9,9 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/storybook_sections.dart';
+import '../../../../core/widgets/hn_motion.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../teacher_home_routes.dart';
 import '../bloc/teacher_home_bloc.dart';
@@ -20,8 +20,9 @@ import '../widgets/teacher_home_header.dart';
 import '../widgets/teacher_home_sections.dart';
 import '../widgets/teacher_today_bento_grid.dart';
 
-/// Tab `/teacher/home` — màn hình Hôm nay của giáo viên phong cách 3D Clay Cartoon × Web Khoa:
-/// Hero cô giáo 3D + thẻ chọn lớp nổi, lưới 2×2 Bento trạng thái, Tác vụ nhanh 3D và chi tiết lớp.
+/// Tab `/teacher/home` — màn hình Hôm nay giáo viên chuẩn bố cục quản lý Hoa Nắng (T01):
+/// thanh đầu trang gọn -> tiêu đề -> chọn lớp -> cảnh báo dị ứng -> thẻ sĩ số pastel + thanh đo
+/// Lucian #472 -> việc cần làm Lucian #014 -> lưới thao tác nhanh 3×2 -> các khối nhóm sạch.
 class TeacherHomePage extends StatelessWidget {
   const TeacherHomePage({super.key});
 
@@ -62,7 +63,14 @@ class TeacherHomeView extends StatelessWidget {
           );
         }
         return Scaffold(
-          body: _DashboardBody(state: state, now: now),
+          body: Column(
+            children: [
+              TeacherHomeTopBar(unreadCount: state.unreadCount),
+              Expanded(
+                child: _DashboardBody(state: state, now: now),
+              ),
+            ],
+          ),
         );
       },
     );
@@ -79,6 +87,10 @@ class _DashboardBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final bloc = context.read<TeacherHomeBloc>();
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
+    final hasUrgentDietaryAlerts = nutritionEnabled && (state.dietaryAlerts.data?.count ?? 0) > 0;
+
     return RefreshIndicator(
       onRefresh: () async {
         try {
@@ -89,89 +101,97 @@ class _DashboardBody extends StatelessWidget {
         bloc.add(const TeacherHomeRefreshed());
         await awaitBlocIdle(bloc, (s) => s.isBusy);
       },
-      child: ListView(
+      child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        children: [
-          TeacherHomeHeader(unreadCount: state.unreadCount, lastUpdated: state.lastUpdated, now: now),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xl),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TeacherTodayBentoGrid(state: state),
-                const TeacherQuickActionsSection(),
-                if (isTenantModuleEnabled(context, TenantModules.reports)) ...[
-                  StorybookSectionHeader(
-                    title: l10n.teacherHomeClassOverviewTitle,
-                    icon: Icons.groups_rounded,
-                    iconColor: AppPalette.teacherPrimary,
-                    actionLabel: l10n.teacherHomeOpenAttendance,
-                    onAction: () => context.push(TeacherHomePaths.attendance),
+                TeacherHomeHeader(
+                  unreadCount: state.unreadCount,
+                  lastUpdated: state.lastUpdated,
+                  now: now,
+                  showTopBar: false,
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // SAFETY (Spec §11.3): Cảnh báo dị ứng luôn đặt trên cùng ngay dưới thẻ chọn lớp.
+                      if (hasUrgentDietaryAlerts) ...[
+                        HnStaggerReveal(
+                          index: 1,
+                          child: DietaryAlertsSection(
+                            slice: state.dietaryAlerts,
+                            onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts)),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      HnStaggerReveal(
+                        index: 2,
+                        child: TeacherTodayBentoGrid(
+                          state: state,
+                          onRetryOverview: () =>
+                              bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.classOverview)),
+                        ),
+                      ),
+                      const HnStaggerReveal(index: 3, child: TeacherQuickActionsSection()),
+                      if (isTenantModuleEnabled(context, TenantModules.pickups)) ...[
+                        AppSectionHeader(
+                          title: l10n.teacherHomePickupTitle,
+                          actionLabel: l10n.commonSeeAll,
+                          onAction: () => context.push(TeacherHomePaths.pickups),
+                        ),
+                        PickupOverviewSection(
+                          slice: state.pickup,
+                          onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup)),
+                        ),
+                      ],
+                      if (isTenantModuleEnabled(context, TenantModules.attendance)) ...[
+                        AppSectionHeader(
+                          title: l10n.teacherHomePendingLeavesTitle,
+                          actionLabel: l10n.commonSeeAll,
+                          onAction: () => context.push(TeacherHomePaths.leaveRequests),
+                        ),
+                        PendingLeavesSection(
+                          slice: state.pendingLeaves,
+                          onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pendingLeaves)),
+                        ),
+                      ],
+                      if (nutritionEnabled && !hasUrgentDietaryAlerts) ...[
+                        AppSectionHeader(
+                          title: l10n.teacherHomeDietaryAlertsTitle,
+                          actionLabel: l10n.teacherHomeOpenMenu,
+                          onAction: () => context.push(TeacherHomePaths.menu),
+                        ),
+                        DietaryAlertsSection(
+                          slice: state.dietaryAlerts,
+                          onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts)),
+                        ),
+                      ],
+                      if (isTenantModuleEnabled(context, TenantModules.reports)) ...[
+                        AppSectionHeader(title: l10n.teacherHomeTasksTitle),
+                        OperationalAlertsSection(
+                          slice: state.operationalAlerts,
+                          onRetry: () =>
+                              bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.operationalAlerts)),
+                        ),
+                      ],
+                      if (state.lastUpdated != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        LastUpdatedLabel(time: state.lastUpdated),
+                      ],
+                    ],
                   ),
-                  ClassOverviewSection(
-                    slice: state.classOverview,
-                    onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.classOverview)),
-                  ),
-                ],
-                if (isTenantModuleEnabled(context, TenantModules.pickups)) ...[
-                  StorybookSectionHeader(
-                    title: l10n.teacherHomePickupTitle,
-                    icon: Icons.directions_walk_rounded,
-                    iconColor: AppPalette.calendarGreen,
-                    actionLabel: l10n.commonSeeAll,
-                    onAction: () => context.push(TeacherHomePaths.pickups),
-                  ),
-                  PickupOverviewSection(
-                    slice: state.pickup,
-                    onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup)),
-                  ),
-                ],
-                if (isTenantModuleEnabled(context, TenantModules.attendance)) ...[
-                  StorybookSectionHeader(
-                    title: l10n.teacherHomePendingLeavesTitle,
-                    icon: Icons.event_note_rounded,
-                    iconColor: AppPalette.calendarAmber,
-                    actionLabel: l10n.commonSeeAll,
-                    onAction: () => context.push(TeacherHomePaths.leaveRequests),
-                  ),
-                  PendingLeavesSection(
-                    slice: state.pendingLeaves,
-                    onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pendingLeaves)),
-                  ),
-                ],
-                if (isTenantModuleEnabled(context, TenantModules.nutrition)) ...[
-                  StorybookSectionHeader(
-                    title: l10n.teacherHomeDietaryAlertsTitle,
-                    icon: Icons.health_and_safety_rounded,
-                    iconColor: AppPalette.calendarCoral,
-                    actionLabel: l10n.teacherHomeOpenMenu,
-                    onAction: () => context.push(TeacherHomePaths.menu),
-                  ),
-                  DietaryAlertsSection(
-                    slice: state.dietaryAlerts,
-                    onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts)),
-                  ),
-                ],
-                if (isTenantModuleEnabled(context, TenantModules.reports)) ...[
-                  StorybookSectionHeader(
-                    title: l10n.teacherHomeTasksTitle,
-                    icon: Icons.checklist_rounded,
-                    iconColor: AppPalette.calendarBlue,
-                  ),
-                  OperationalAlertsSection(
-                    slice: state.operationalAlerts,
-                    onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.operationalAlerts)),
-                  ),
-                ],
-                if (state.lastUpdated != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  LastUpdatedLabel(time: state.lastUpdated),
-                ],
+                ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

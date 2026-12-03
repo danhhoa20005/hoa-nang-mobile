@@ -56,7 +56,7 @@ class StudentCard extends StatelessWidget {
             children: [
               infoRow,
               const SizedBox(height: AppSpacing.xs),
-              Align(alignment: Alignment.centerRight, child: trailing!),
+              Align(alignment: Alignment.centerRight, child: trailing),
             ],
           );
         },

@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../core/widgets/lucian_morph_action_button.dart';
+import '../../domain/entities/guard_gate_entities.dart';
+import '../bloc/guard_gate_pickup_bloc.dart';
+
+/// Bottom sheet xác nhận giao trẻ theo lịch đón đã đăng ký (`PATCH /pickups/:id/confirm`).
+///
+/// SECURITY (`pickupController.js:764-766`):
+/// Khóa nút xác nhận cho đến khi bảo vệ tích đủ:
+/// - `identityVerified` (bắt buộc luôn luôn)
+/// - `photoCompared` (bắt buộc khi người đón có `photoURL`)
+/// - `vehicleCompared` (bắt buộc khi người đón có `vehiclePlate`)
+Future<void> showGuardConfirmPickupSheet(
+  BuildContext context, {
+  required GuardGatePickupBloc bloc,
+  required GuardPickupRecord record,
+  bool isStudentAbsent = false,
+}) {
+  return showAppBottomSheet<void>(
+    context,
+    builder: (_) => _ConfirmPickupSheetBody(bloc: bloc, record: record, isStudentAbsent: isStudentAbsent),
+  );
+}
+
+class _ConfirmPickupSheetBody extends StatefulWidget {
+  const _ConfirmPickupSheetBody({required this.bloc, required this.record, required this.isStudentAbsent});
+
+  final GuardGatePickupBloc bloc;
+  final GuardPickupRecord record;
+  final bool isStudentAbsent;
+
+  @override
+  State<_ConfirmPickupSheetBody> createState() => _ConfirmPickupSheetBodyState();
+}
+
+class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
+  final _noteCtrl = TextEditingController();
+  bool _identityVerified = false;
+  bool _photoCompared = false;
+  bool _vehicleCompared = false;
+  bool _forceAbsent = false;
+
+  bool get _requiresPhoto => widget.record.picker.requiresPhotoComparison;
+  bool get _requiresVehicle => widget.record.picker.requiresVehicleComparison;
+
+  bool get _canSubmit =>
+      _identityVerified && (!_requiresPhoto || _photoCompared) && (!_requiresVehicle || _vehicleCompared);
+
+  @override
+  void dispose() {
+    _noteCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final picker = widget.record.picker;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('Xác nhận đối chiếu & giao trẻ', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 4),
+          Text(
+            'Bé ${widget.record.studentName}'
+            '${widget.record.className.isEmpty ? '' : ' · ${widget.record.className}'}',
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          _PickerSummaryBox(picker: picker, isOtp: widget.record.isOtp),
+          const SizedBox(height: AppSpacing.sm),
+          const LucianInlineAlert(
+            tone: LucianAlertTone.warning,
+            icon: Icons.badge_outlined,
+            title: 'Bắt buộc đối chiếu trước khi bàn giao',
+            message: 'Chỉ mở khóa xác nhận khi bảo vệ đã kiểm tra đủ giấy tờ, ảnh và biển số (nếu có).',
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _identityVerified,
+            onChanged: (v) => setState(() => _identityVerified = v ?? false),
+            title: const Text('Đã đối chiếu danh tính & giấy tờ người đón (Bắt buộc)'),
+          ),
+          if (_requiresPhoto)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _photoCompared,
+              onChanged: (v) => setState(() => _photoCompared = v ?? false),
+              title: const Text('Đã đối chiếu ảnh chân dung người đón (Bắt buộc)'),
+            ),
+          if (_requiresVehicle)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _vehicleCompared,
+              onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
+              title: Text('Đã đối chiếu phương tiện & biển số ${picker.vehiclePlate} (Bắt buộc)'),
+            ),
+          if (widget.isStudentAbsent)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _forceAbsent,
+              onChanged: (v) => setState(() => _forceAbsent = v ?? false),
+              title: const Text('Bé có mặt thực tế hôm nay (bàn giao ngoại lệ)'),
+            ),
+          const SizedBox(height: AppSpacing.xs),
+          AppTextField(label: 'Ghi chú bàn giao (tùy chọn)', controller: _noteCtrl, maxLength: 500, maxLines: 2),
+          const SizedBox(height: AppSpacing.md),
+          LucianMorphActionButton(
+            label: 'Xác nhận giao trẻ',
+            icon: Icons.verified_user_rounded,
+            onPressed: !_canSubmit
+                ? null
+                : () {
+                    widget.bloc.add(
+                      GuardGatePickupConfirmed(
+                        pickupId: widget.record.id,
+                        identityVerified: _identityVerified,
+                        requiresPhoto: _requiresPhoto,
+                        photoCompared: _photoCompared,
+                        requiresVehicle: _requiresVehicle,
+                        vehicleCompared: _vehicleCompared,
+                        confirmationNote: _noteCtrl.text,
+                        forceAbsentHandover: _forceAbsent,
+                      ),
+                    );
+                    Navigator.of(context).pop();
+                  },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PickerSummaryBox extends StatelessWidget {
+  const _PickerSummaryBox({required this.picker, required this.isOtp});
+
+  final GuardPickupPicker picker;
+  final bool isOtp;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
+        borderRadius: AppRadius.input,
+        border: Border.all(color: context.tactile.outlineSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(picker.fullName, style: theme.textTheme.titleSmall),
+              if (picker.relationship.isNotEmpty)
+                AppStatusChip(label: picker.relationship, tone: StatusTone.info, dense: true),
+              if (isOtp) const AppStatusChip(label: 'OTP đón hộ', tone: StatusTone.warning, dense: true),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (picker.phone.isNotEmpty) Text('SĐT: ${picker.phone}', style: theme.textTheme.bodySmall),
+          if (picker.identityCardLast4.isNotEmpty)
+            Text('CCCD 4 số cuối: ****${picker.identityCardLast4}', style: theme.textTheme.bodySmall),
+          if (picker.vehiclePlate.isNotEmpty)
+            Text(
+              'Phương tiện: ${picker.vehicleType.isEmpty ? 'Xe' : picker.vehicleType} · ${picker.vehiclePlate}',
+              style: theme.textTheme.bodySmall,
+            ),
+          if (picker.requiresPhotoComparison)
+            Text(
+              'Hồ sơ có ảnh nhận diện người đón — cần đối chiếu trực tiếp.',
+              style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.info),
+            ),
+        ],
+      ),
+    );
+  }
+}

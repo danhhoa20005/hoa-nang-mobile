@@ -9,6 +9,8 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/lucian_copy_button.dart';
+import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/tuition_entities.dart';
 import '../bloc/tuition_receipt_bloc.dart';
@@ -79,17 +81,24 @@ class _ReceiptContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Center(
-          child: Text(
-            Formatters.money(receipt.amount, locale),
+          child: LucianRollingMetric(
+            value: Formatters.money(receipt.amount, locale),
             style: theme.textTheme.headlineSmall?.copyWith(color: theme.colorScheme.primary),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (receipt.receiptNumber.isNotEmpty)
-          InfoRow(
-            icon: Icons.confirmation_number_outlined,
-            label: l10n.tuitionReceiptNumber,
-            value: receipt.receiptNumber,
+          Row(
+            children: [
+              Expanded(
+                child: InfoRow(
+                  icon: Icons.confirmation_number_outlined,
+                  label: l10n.tuitionReceiptNumber,
+                  value: receipt.receiptNumber,
+                ),
+              ),
+              LucianCopyButton(text: receipt.receiptNumber, tooltip: 'Sao chép số biên lai'),
+            ],
           ),
         InfoRow(
           icon: Icons.access_time_rounded,
@@ -102,7 +111,14 @@ class _ReceiptContent extends StatelessWidget {
           value: paymentMethodLabel(context, receipt.method),
         ),
         if (receipt.txnRef.isNotEmpty)
-          InfoRow(icon: Icons.tag_rounded, label: l10n.tuitionReceiptTxnRef, value: receipt.txnRef),
+          Row(
+            children: [
+              Expanded(
+                child: InfoRow(icon: Icons.tag_rounded, label: l10n.tuitionReceiptTxnRef, value: receipt.txnRef),
+              ),
+              LucianCopyButton(text: receipt.txnRef, tooltip: 'Sao chép mã giao dịch'),
+            ],
+          ),
         const Divider(height: AppSpacing.lg),
         if (receipt.studentName.isNotEmpty)
           InfoRow(icon: Icons.person_outline, label: l10n.tuitionReceiptStudent, value: receipt.studentName),

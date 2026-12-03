@@ -1,0 +1,241 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/errors/failure.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/hn_card_grid.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../domain/entities/hr_payroll_comms_entities.dart';
+
+/// Đọc ID tài khoản đang đăng nhập một cách an toàn (trả `null` trong widget test độc lập).
+String? readCurrentUserId(BuildContext context) {
+  try {
+    return context.select<AuthBloc, String?>((b) => b.state.session?.user.id);
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+/// Hiển thị popup toast chuẩn Lucian khi BLoC phát thông điệp thành công hoặc lỗi thao tác.
+void showHrFeedbackToast(BuildContext context, {String? message, Failure? failure}) {
+  if (failure != null) {
+    showLucianPopupToast(context, message: failureMessage(context.l10n, failure), tone: LucianToastTone.error);
+  } else if (message != null && message.isNotEmpty) {
+    showLucianPopupToast(context, message: message, tone: LucianToastTone.success);
+  }
+}
+
+/// Dữ liệu 1 ô KPI ngắn gọn dùng trên các màn hình HR.
+class HrKpiItem {
+  const HrKpiItem({required this.label, required this.value, required this.icon, this.tone = StatusTone.primary});
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final StatusTone tone;
+}
+
+/// Lưới KPI đồng đều chiều cao chuẩn Facebook trên [HnCardGrid] (tự gập 1 cột ở 320dp/200%).
+class HrKpiGrid extends StatelessWidget {
+  const HrKpiGrid({super.key, required this.items});
+
+  final List<HrKpiItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+    return HnCardGrid(
+      columns: isWide ? items.length.clamp(2, 4) : 2,
+      compactColumns: 1,
+      compactWidth: 290,
+      compactTextScale: 1.65,
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      expandLastOrphan: true,
+      children: [for (final item in items) _HrKpiTile(item: item)],
+    );
+  }
+}
+
+class _HrKpiTile extends StatelessWidget {
+  const _HrKpiTile({required this.item});
+
+  final HrKpiItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = AppStatusChip.toneColors(context, item.tone);
+    final theme = Theme.of(context);
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: bg, borderRadius: AppRadius.input),
+            child: Icon(item.icon, size: 20, color: fg),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  item.value,
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  item.label,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bộ chọn kỳ tháng/năm cho bảng lương & bảng công HR.
+class HrMonthSelector extends StatelessWidget {
+  const HrMonthSelector({super.key, required this.month, required this.onChanged});
+
+  final HrPayrollMonth month;
+  final ValueChanged<HrPayrollMonth> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'Tháng trước',
+            onPressed: () => onChanged(month.previous()),
+            icon: const Icon(Icons.chevron_left_rounded),
+          ),
+          Expanded(
+            child: Text(
+              month.displayLabel,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Tháng sau',
+            onPressed: () => onChanged(month.next()),
+            icon: const Icon(Icons.chevron_right_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dòng thông tin gọn kèm biểu tượng dùng chung trong các thẻ nghiệp vụ HR.
+class HrInfoLine extends StatelessWidget {
+  const HrInfoLine({super.key, required this.label, required this.value, this.icon});
+
+  final String label;
+  final String value;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (icon != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(width: 6),
+          ],
+          SizedBox(
+            width: 108,
+            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
+          Expanded(
+            child: Text(value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ánh xạ trạng thái nghiệp vụ HR sang nhãn tiếng Việt & sắc độ WCAG AA.
+abstract final class HrStatusDisplay {
+  static (String, StatusTone) employeeStatus(String status) => switch (status) {
+    'active' => ('Đang làm việc', StatusTone.success),
+    'on_leave' => ('Tạm nghỉ', StatusTone.warning),
+    'resigned' => ('Đã nghỉ việc', StatusTone.neutral),
+    _ => (status, StatusTone.neutral),
+  };
+
+  static (String, StatusTone) accountStatus(String status) => switch (status) {
+    'active' => ('Hoạt động', StatusTone.success),
+    'suspended' => ('Tạm ngưng', StatusTone.warning),
+    'inactive' => ('Đã vô hiệu hóa', StatusTone.danger),
+    _ => (status, StatusTone.neutral),
+  };
+
+  static (String, StatusTone) payrollStatus(String status) => switch (status) {
+    'draft' => ('Nháp (chờ Kế toán)', StatusTone.info),
+    'reviewed' => ('Kế toán đã đối soát', StatusTone.warning),
+    'confirmed' => ('Hiệu trưởng đã duyệt', StatusTone.primary),
+    'paid' => ('Đã chi trả', StatusTone.success),
+    _ => (status, StatusTone.neutral),
+  };
+
+  static (String, StatusTone) leaveStatus(String status) => switch (status) {
+    'pending' => ('Chờ HT duyệt', StatusTone.warning),
+    'approved' => ('Đã duyệt', StatusTone.success),
+    'rejected' => ('Từ chối', StatusTone.danger),
+    _ => (status, StatusTone.neutral),
+  };
+
+  static String leaveTypeLabel(String type) => switch (type) {
+    'annual' => 'Nghỉ phép năm',
+    'sick' => 'Nghỉ ốm',
+    'maternity' => 'Nghỉ thai sản',
+    'personal' => 'Việc riêng',
+    'unpaid' => 'Không lương',
+    'compensatory' => 'Nghỉ bù',
+    _ => type,
+  };
+
+  static (String, StatusTone) deviceStatus(String status) => switch (status) {
+    'ONLINE' => ('Trực tuyến', StatusTone.success),
+    'OFFLINE' => ('Ngoại tuyến', StatusTone.danger),
+    'AUTH_FAILED' => ('Lỗi xác thực', StatusTone.danger),
+    'ERROR' => ('Lỗi kết nối', StatusTone.warning),
+    _ => ('Chưa kiểm tra', StatusTone.neutral),
+  };
+
+  static (String, StatusTone) timesheetStatus(String status) => switch (status) {
+    'confirmed' => ('Đã xác nhận', StatusTone.success),
+    'disputed' => ('Cần điều chỉnh', StatusTone.danger),
+    _ => ('Chờ NV xác nhận', StatusTone.warning),
+  };
+}
+
+/// Alias ngắn đồng bộ tên cho helper nhãn trạng thái HR.
+typedef HrStatusLabels = HrStatusDisplay;

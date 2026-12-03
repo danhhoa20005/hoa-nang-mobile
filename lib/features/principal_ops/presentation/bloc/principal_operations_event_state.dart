@@ -1,0 +1,274 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../domain/entities/principal_dashboard_entities.dart';
+import '../../domain/entities/principal_operations_entities.dart';
+
+/// Các phân hệ con của tab Điều hành trường (`/principal/operations`).
+enum PrincipalOpsSegment { classes, parents, security }
+
+/// Sự kiện tab Điều hành trường.
+sealed class PrincipalOperationsEvent extends Equatable {
+  const PrincipalOperationsEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+final class OperationsStarted extends PrincipalOperationsEvent {
+  const OperationsStarted();
+}
+
+final class OperationsRefreshed extends PrincipalOperationsEvent {
+  const OperationsRefreshed();
+}
+
+final class OperationsSegmentChanged extends PrincipalOperationsEvent {
+  const OperationsSegmentChanged(this.segment);
+
+  final PrincipalOpsSegment segment;
+
+  @override
+  List<Object?> get props => [segment];
+}
+
+final class OperationsStudentFilterChanged extends PrincipalOperationsEvent {
+  const OperationsStudentFilterChanged({this.classroomId, this.clearClassroom = false, this.search});
+
+  final String? classroomId;
+  final bool clearClassroom;
+  final String? search;
+
+  @override
+  List<Object?> get props => [classroomId, clearClassroom, search];
+}
+
+final class ClassroomCreated extends PrincipalOperationsEvent {
+  const ClassroomCreated({
+    required this.name,
+    required this.ageGroup,
+    required this.maxSize,
+    required this.schoolYear,
+    this.fullName = '',
+    this.campus = '',
+  });
+
+  final String name;
+  final String ageGroup;
+  final int maxSize;
+  final String schoolYear;
+  final String fullName;
+  final String campus;
+
+  @override
+  List<Object?> get props => [name, ageGroup, maxSize, schoolYear, fullName, campus];
+}
+
+final class HomeroomTeacherAssigned extends PrincipalOperationsEvent {
+  const HomeroomTeacherAssigned({required this.classroomId, this.teacherId});
+
+  final String classroomId;
+  final String? teacherId;
+
+  @override
+  List<Object?> get props => [classroomId, teacherId];
+}
+
+final class StudentStatusChanged extends PrincipalOperationsEvent {
+  const StudentStatusChanged({required this.studentId, required this.status, this.reason = ''});
+
+  final String studentId;
+  final String status;
+  final String reason;
+
+  @override
+  List<Object?> get props => [studentId, status, reason];
+}
+
+final class StudentTransferred extends PrincipalOperationsEvent {
+  const StudentTransferred({required this.studentId, required this.toClassroomId, required this.reason});
+
+  final String studentId;
+  final String toClassroomId;
+  final String reason;
+
+  @override
+  List<Object?> get props => [studentId, toClassroomId, reason];
+}
+
+final class OpsStudentLeaveReviewed extends PrincipalOperationsEvent {
+  const OpsStudentLeaveReviewed({required this.id, required this.decision, this.reviewNote = ''});
+
+  final String id;
+  final String decision;
+  final String reviewNote;
+
+  @override
+  List<Object?> get props => [id, decision, reviewNote];
+}
+
+final class OpsFeedbackResponded extends PrincipalOperationsEvent {
+  const OpsFeedbackResponded({required this.id, required this.response, this.status = 'responded'});
+
+  final String id;
+  final String response;
+  final String status;
+
+  @override
+  List<Object?> get props => [id, response, status];
+}
+
+final class OpsProfileChangeReviewed extends PrincipalOperationsEvent {
+  const OpsProfileChangeReviewed({required this.id, required this.decision, this.reviewNote = ''});
+
+  final String id;
+  final String decision;
+  final String reviewNote;
+
+  @override
+  List<Object?> get props => [id, decision, reviewNote];
+}
+
+final class SecurityIncidentAcknowledged extends PrincipalOperationsEvent {
+  const SecurityIncidentAcknowledged(this.id);
+
+  final String id;
+
+  @override
+  List<Object?> get props => [id];
+}
+
+final class SecurityIncidentClosed extends PrincipalOperationsEvent {
+  const SecurityIncidentClosed({required this.id, required this.resolutionNote});
+
+  final String id;
+  final String resolutionNote;
+
+  @override
+  List<Object?> get props => [id, resolutionNote];
+}
+
+final class OpsEmergencyResolved extends PrincipalOperationsEvent {
+  const OpsEmergencyResolved({required this.id, required this.resolutionNote});
+
+  final String id;
+  final String resolutionNote;
+
+  @override
+  List<Object?> get props => [id, resolutionNote];
+}
+
+/// Trạng thái tab Điều hành trường.
+class PrincipalOperationsState extends Equatable {
+  const PrincipalOperationsState({
+    this.status = LoadStatus.initial,
+    this.segment = PrincipalOpsSegment.classes,
+    this.classrooms = const [],
+    this.teacherCandidates = const [],
+    this.students = const [],
+    this.selectedClassroomId,
+    this.searchQuery = '',
+    this.studentLeaves = const [],
+    this.parentFeedbacks = const [],
+    this.profileChanges = const [],
+    this.guardDashboard,
+    this.incidents = const [],
+    this.activeEmergency,
+    this.failure,
+    this.lastUpdated,
+    this.submitStatus = SubmitStatus.idle,
+    this.submitFailure,
+    this.feedbackMessage,
+    this.actionTick = 0,
+  });
+
+  final LoadStatus status;
+  final PrincipalOpsSegment segment;
+  final List<PrincipalClassroom> classrooms;
+  final List<TeacherCandidate> teacherCandidates;
+  final List<PrincipalStudent> students;
+  final String? selectedClassroomId;
+  final String searchQuery;
+  final List<StudentLeaveItem> studentLeaves;
+  final List<ParentFeedbackItem> parentFeedbacks;
+  final List<ProfileChangeRequestItem> profileChanges;
+  final GuardLiveDashboard? guardDashboard;
+  final List<SecurityIncidentItem> incidents;
+  final EmergencyModeInfo? activeEmergency;
+  final Failure? failure;
+  final DateTime? lastUpdated;
+  final SubmitStatus submitStatus;
+  final Failure? submitFailure;
+  final String? feedbackMessage;
+  final int actionTick;
+
+  PrincipalOperationsState copyWith({
+    LoadStatus? status,
+    PrincipalOpsSegment? segment,
+    List<PrincipalClassroom>? classrooms,
+    List<TeacherCandidate>? teacherCandidates,
+    List<PrincipalStudent>? students,
+    String? selectedClassroomId,
+    bool clearSelectedClassroom = false,
+    String? searchQuery,
+    List<StudentLeaveItem>? studentLeaves,
+    List<ParentFeedbackItem>? parentFeedbacks,
+    List<ProfileChangeRequestItem>? profileChanges,
+    GuardLiveDashboard? guardDashboard,
+    List<SecurityIncidentItem>? incidents,
+    EmergencyModeInfo? activeEmergency,
+    bool clearEmergency = false,
+    Failure? failure,
+    bool clearFailure = false,
+    DateTime? lastUpdated,
+    SubmitStatus? submitStatus,
+    Failure? submitFailure,
+    bool clearSubmitFailure = false,
+    String? feedbackMessage,
+    int? actionTick,
+  }) => PrincipalOperationsState(
+    status: status ?? this.status,
+    segment: segment ?? this.segment,
+    classrooms: classrooms ?? this.classrooms,
+    teacherCandidates: teacherCandidates ?? this.teacherCandidates,
+    students: students ?? this.students,
+    selectedClassroomId: clearSelectedClassroom ? null : (selectedClassroomId ?? this.selectedClassroomId),
+    searchQuery: searchQuery ?? this.searchQuery,
+    studentLeaves: studentLeaves ?? this.studentLeaves,
+    parentFeedbacks: parentFeedbacks ?? this.parentFeedbacks,
+    profileChanges: profileChanges ?? this.profileChanges,
+    guardDashboard: guardDashboard ?? this.guardDashboard,
+    incidents: incidents ?? this.incidents,
+    activeEmergency: clearEmergency ? null : (activeEmergency ?? this.activeEmergency),
+    failure: clearFailure ? null : (failure ?? this.failure),
+    lastUpdated: lastUpdated ?? this.lastUpdated,
+    submitStatus: submitStatus ?? this.submitStatus,
+    submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+    feedbackMessage: feedbackMessage ?? this.feedbackMessage,
+    actionTick: actionTick ?? this.actionTick,
+  );
+
+  @override
+  List<Object?> get props => [
+    status,
+    segment,
+    classrooms,
+    teacherCandidates,
+    students,
+    selectedClassroomId,
+    searchQuery,
+    studentLeaves,
+    parentFeedbacks,
+    profileChanges,
+    guardDashboard,
+    incidents,
+    activeEmergency,
+    failure,
+    lastUpdated,
+    submitStatus,
+    submitFailure,
+    feedbackMessage,
+    actionTick,
+  ];
+}

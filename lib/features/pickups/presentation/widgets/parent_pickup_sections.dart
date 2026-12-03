@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/app_kit_image.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -159,54 +161,63 @@ class _AuthorizedPickersCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (failure != null)
-            AppErrorState(failure: failure!, compact: true, onRetry: onRetry)
-          else if (pickers.isEmpty)
-            Text(
-              l10n.pickupsAuthorizedEmpty,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            )
-          else
-            for (var i = 0; i < pickers.length; i++) ...[
-              if (i > 0) const Divider(height: AppSpacing.md),
-              Row(
-                children: [
-                  AppAvatar(name: pickers[i].fullName, size: AppSizes.avatarSm),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(pickers[i].fullName, style: theme.textTheme.titleSmall),
-                        Text(
-                          [
-                            if (pickers[i].relationship.isNotEmpty) pickers[i].relationship,
-                            if (pickers[i].phone.isNotEmpty) pickers[i].phone,
-                          ].join(' · '),
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      padding: EdgeInsets.zero,
+      child: AppPatternOverlay(
+        patternAsset: HoaNangKitAssets.patternCloud,
+        opacity: 0.14,
+        scale: 3.6,
+        child: Padding(
+          padding: AppSpacing.card,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (failure != null)
+                AppErrorState(failure: failure!, compact: true, onRetry: onRetry)
+              else if (pickers.isEmpty)
+                Text(
+                  l10n.pickupsAuthorizedEmpty,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                )
+              else
+                for (var i = 0; i < pickers.length; i++) ...[
+                  if (i > 0) const Divider(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      AppAvatar(name: pickers[i].fullName, size: AppSizes.avatarSm),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(pickers[i].fullName, style: theme.textTheme.titleSmall),
+                            Text(
+                              [
+                                if (pickers[i].relationship.isNotEmpty) pickers[i].relationship,
+                                if (pickers[i].phone.isNotEmpty) pickers[i].phone,
+                              ].join(' · '),
+                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
+              const Divider(height: AppSpacing.lg),
+              Text(
+                l10n.pickupsAuthorizedGuide,
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              AppButton(
+                label: l10n.pickupsRequestChangePickers,
+                icon: Icons.edit_note_rounded,
+                variant: AppButtonVariant.tonal,
+                onPressed: onRequestChange,
               ),
             ],
-          const Divider(height: AppSpacing.lg),
-          Text(
-            l10n.pickupsAuthorizedGuide,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          AppButton(
-            label: l10n.pickupsRequestChangePickers,
-            icon: Icons.edit_note_rounded,
-            variant: AppButtonVariant.tonal,
-            onPressed: onRequestChange,
-          ),
-        ],
+        ),
       ),
     );
   }

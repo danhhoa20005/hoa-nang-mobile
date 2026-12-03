@@ -600,7 +600,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String authUnsupportedRoleMessage(String role) {
-    return 'Ứng dụng di động hiện dành cho Phụ huynh và Giáo viên. Vai trò \"$role\" vui lòng sử dụng phiên bản web của nhà trường.';
+    return 'Ứng dụng di động hỗ trợ Phụ huynh, Ban Giám đốc, Giáo viên, Bếp, Kế toán, Nhân sự và Bảo vệ. Vai trò quản trị \"$role\" vui lòng sử dụng phiên bản web của nhà trường.';
   }
 
   @override

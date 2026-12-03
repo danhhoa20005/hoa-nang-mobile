@@ -1217,7 +1217,7 @@ abstract class AppLocalizations {
   /// No description provided for @authUnsupportedRoleMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Ứng dụng di động hiện dành cho Phụ huynh và Giáo viên. Vai trò \"{role}\" vui lòng sử dụng phiên bản web của nhà trường.'**
+  /// **'Ứng dụng di động hỗ trợ Phụ huynh, Ban Giám đốc, Giáo viên, Bếp, Kế toán, Nhân sự và Bảo vệ. Vai trò quản trị \"{role}\" vui lòng sử dụng phiên bản web của nhà trường.'**
   String authUnsupportedRoleMessage(String role);
 
   /// No description provided for @authLogout.

@@ -79,6 +79,8 @@ void main() {
     expect(find.text('Ăn hết bát'), findsOneWidget);
     expect(find.text('Con rất ngoan'), findsOneWidget);
     expect(find.text('Không tải được nhật ký riêng của bé'), findsOneWidget);
-    expect(find.byType(Image), findsNothing);
+    // Cho phép icon UI PNG nội bộ (AssetImage), tuyệt đối KHÔNG hiển thị ảnh chụp/mạng (NetworkImage).
+    final nonAssetImages = tester.widgetList<Image>(find.byType(Image)).where((img) => img.image is! AssetImage);
+    expect(nonAssetImages, isEmpty);
   });
 }

@@ -599,7 +599,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authUnsupportedRoleMessage(String role) {
-    return 'The mobile app is for parents and teachers. Role \"$role\" should use the school\'s web portal.';
+    return 'The mobile app supports parents, principals, teachers, kitchen, accounting, HR, and guard roles. Admin role \"$role\" should use the school\'s web portal.';
   }
 
   @override

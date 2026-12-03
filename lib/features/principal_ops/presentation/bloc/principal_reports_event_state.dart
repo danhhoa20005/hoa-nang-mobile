@@ -1,0 +1,136 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../domain/entities/principal_report_entities.dart';
+
+/// Các tab báo cáo cho Hiệu trưởng.
+enum ExecutiveReportSegment { finance, quality, securityAudit }
+
+/// Các tab báo cáo cho Phó Hiệu trưởng (ẩn hoàn toàn Tài chính/Kế toán/Nhật ký HR).
+enum VicePrincipalReportSegment { quality, absence, servings }
+
+sealed class PrincipalReportsEvent extends Equatable {
+  const PrincipalReportsEvent();
+  @override
+  List<Object?> get props => [];
+}
+
+final class ReportsStarted extends PrincipalReportsEvent {
+  const ReportsStarted({required this.isVicePrincipal, this.month});
+  final bool isVicePrincipal;
+  final String? month;
+  @override
+  List<Object?> get props => [isVicePrincipal, month];
+}
+
+final class ReportsRefreshed extends PrincipalReportsEvent {
+  const ReportsRefreshed();
+}
+
+final class ReportsMonthChanged extends PrincipalReportsEvent {
+  const ReportsMonthChanged(this.month);
+  final String month;
+  @override
+  List<Object?> get props => [month];
+}
+
+final class ExecutiveReportSegmentChanged extends PrincipalReportsEvent {
+  const ExecutiveReportSegmentChanged(this.segment);
+  final ExecutiveReportSegment segment;
+  @override
+  List<Object?> get props => [segment];
+}
+
+final class VpReportSegmentChanged extends PrincipalReportsEvent {
+  const VpReportSegmentChanged(this.segment);
+  final VicePrincipalReportSegment segment;
+  @override
+  List<Object?> get props => [segment];
+}
+
+/// Trạng thái màn hình Báo cáo Ban Giám hiệu.
+class PrincipalReportsState extends Equatable {
+  const PrincipalReportsState({
+    this.status = LoadStatus.initial,
+    this.isVicePrincipal = false,
+    this.month = '',
+    this.executiveSegment = ExecutiveReportSegment.finance,
+    this.vpSegment = VicePrincipalReportSegment.quality,
+    this.accountingSummary,
+    this.financeReport,
+    this.classQuality,
+    this.guardReport,
+    this.hrAudit = const [],
+    this.absenceReport,
+    this.dailyServings,
+    this.failure,
+    this.lastUpdated,
+  });
+
+  final LoadStatus status;
+  final bool isVicePrincipal;
+  final String month;
+  final ExecutiveReportSegment executiveSegment;
+  final VicePrincipalReportSegment vpSegment;
+  final AccountingSummaryReport? accountingSummary;
+  final FinancePeriodReport? financeReport;
+  final ClassQualityReport? classQuality;
+  final GuardSummaryReport? guardReport;
+  final List<HrAuditEntry> hrAudit;
+  final AbsenceReport? absenceReport;
+  final DailyServingsReport? dailyServings;
+  final Failure? failure;
+  final DateTime? lastUpdated;
+
+  PrincipalReportsState copyWith({
+    LoadStatus? status,
+    bool? isVicePrincipal,
+    String? month,
+    ExecutiveReportSegment? executiveSegment,
+    VicePrincipalReportSegment? vpSegment,
+    AccountingSummaryReport? accountingSummary,
+    FinancePeriodReport? financeReport,
+    ClassQualityReport? classQuality,
+    GuardSummaryReport? guardReport,
+    List<HrAuditEntry>? hrAudit,
+    AbsenceReport? absenceReport,
+    DailyServingsReport? dailyServings,
+    Failure? failure,
+    bool clearFailure = false,
+    DateTime? lastUpdated,
+  }) => PrincipalReportsState(
+    status: status ?? this.status,
+    isVicePrincipal: isVicePrincipal ?? this.isVicePrincipal,
+    month: month ?? this.month,
+    executiveSegment: executiveSegment ?? this.executiveSegment,
+    vpSegment: vpSegment ?? this.vpSegment,
+    accountingSummary: accountingSummary ?? this.accountingSummary,
+    financeReport: financeReport ?? this.financeReport,
+    classQuality: classQuality ?? this.classQuality,
+    guardReport: guardReport ?? this.guardReport,
+    hrAudit: hrAudit ?? this.hrAudit,
+    absenceReport: absenceReport ?? this.absenceReport,
+    dailyServings: dailyServings ?? this.dailyServings,
+    failure: clearFailure ? null : (failure ?? this.failure),
+    lastUpdated: lastUpdated ?? this.lastUpdated,
+  );
+
+  @override
+  List<Object?> get props => [
+    status,
+    isVicePrincipal,
+    month,
+    executiveSegment,
+    vpSegment,
+    accountingSummary,
+    financeReport,
+    classQuality,
+    guardReport,
+    hrAudit,
+    absenceReport,
+    dailyServings,
+    failure,
+    lastUpdated,
+  ];
+}

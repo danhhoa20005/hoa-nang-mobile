@@ -1,22 +1,19 @@
 import 'package:go_router/go_router.dart';
 
+import '../../app/router/app_paths.dart';
 import 'presentation/pages/internal_notices_page.dart';
 import 'presentation/pages/schedule_page.dart';
 import 'presentation/pages/timekeeping_page.dart';
 import 'presentation/pages/timesheets_page.dart';
 
-/// Đường dẫn tuyệt đối của feature `staff_timekeeping`.
-abstract final class StaffTimekeepingPaths {
-  static const timekeeping = '/teacher/timekeeping';
-  static const schedule = '/teacher/schedule';
-  static const timesheets = '/teacher/timesheets';
-  static const internalNotices = '/teacher/internal-notices';
-}
+export '../../app/router/app_paths.dart' show StaffTimekeepingPaths;
 
-/// Route toàn màn hình của feature `staff_timekeeping`.
+/// Route toàn màn hình của feature `staff_timekeeping` cho mọi vai trò nhân sự.
 List<RouteBase> staffTimekeepingRoutes() => [
-  GoRoute(path: StaffTimekeepingPaths.timekeeping, builder: (_, _) => const TimekeepingPage()),
-  GoRoute(path: StaffTimekeepingPaths.schedule, builder: (_, _) => const SchedulePage()),
-  GoRoute(path: StaffTimekeepingPaths.timesheets, builder: (_, _) => const TimesheetsPage()),
-  GoRoute(path: StaffTimekeepingPaths.internalNotices, builder: (_, _) => const InternalNoticesPage()),
+  for (final role in AppPaths.staffRoles) ...[
+    GoRoute(path: StaffTimekeepingPaths.timekeepingFor(role), builder: (_, _) => const TimekeepingPage()),
+    GoRoute(path: StaffTimekeepingPaths.scheduleFor(role), builder: (_, _) => const SchedulePage()),
+    GoRoute(path: StaffTimekeepingPaths.timesheetsFor(role), builder: (_, _) => const TimesheetsPage()),
+    GoRoute(path: StaffTimekeepingPaths.internalNoticesFor(role), builder: (_, _) => const InternalNoticesPage()),
+  ],
 ];

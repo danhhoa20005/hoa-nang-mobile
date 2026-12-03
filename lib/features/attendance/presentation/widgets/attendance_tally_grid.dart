@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/attendance_entities.dart';
 
@@ -23,22 +24,18 @@ class AttendanceTallyGrid extends StatelessWidget {
       (l10n.statusAbsent, tally.absent, StatusTone.danger, Icons.cancel_outlined),
       (l10n.statusAbsentPermission, tally.absentPermission, StatusTone.info, Icons.event_busy_outlined),
     ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 560 ? 4 : 2;
-        final width = (constraints.maxWidth - AppSpacing.xs * (columns - 1)) / columns;
-        return Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            for (final (label, value, tone, icon) in items)
-              SizedBox(
-                width: width,
-                child: StatTile(label: label, value: '$value', icon: icon, tone: tone, onTap: onTap),
-              ),
-          ],
-        );
-      },
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+    return HnCardGrid(
+      columns: isWide ? 4 : 2,
+      compactColumns: 1,
+      compactWidth: 290,
+      compactTextScale: 1.65,
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
+      children: [
+        for (final (label, value, tone, icon) in items)
+          StatTile(label: label, value: '$value', icon: icon, tone: tone, onTap: onTap),
+      ],
     );
   }
 }

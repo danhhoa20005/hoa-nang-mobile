@@ -7,6 +7,8 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/hn_motion.dart';
+import '../../../../core/widgets/lucian_copy_button.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/personal_profile_entities.dart';
 
@@ -34,69 +36,78 @@ class PersonalProfileSections extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppCard(
-          child: Row(
-            children: [
-              AppAvatar(name: profile.fullName.isEmpty ? profile.username : profile.fullName, size: AppSizes.avatarLg),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      profile.fullName.isEmpty ? profile.username : profile.fullName,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    AppStatusChip(label: roleTitle, tone: StatusTone.primary, dense: true),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      '@${profile.username}',
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ],
+        HnStaggerReveal(
+          index: 0,
+          child: AppCard(
+            child: Row(
+              children: [
+                AppAvatar(
+                  name: profile.fullName.isEmpty ? profile.username : profile.fullName,
+                  size: AppSizes.avatarLg,
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        profile.fullName.isEmpty ? profile.username : profile.fullName,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      AppStatusChip(label: roleTitle, tone: StatusTone.primary, dense: true),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        '@${profile.username}',
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         AppSectionHeader(title: l10n.personalProfileSectionBasic),
-        AppCard(
-          child: Column(
-            children: [
-              InfoRow(
-                icon: Icons.phone_outlined,
-                label: l10n.settingsPhoneLabel,
-                value: PrivacyMask.phone(profile.phone, revealed: revealed),
-              ),
-              InfoRow(
-                icon: Icons.mail_outline_rounded,
-                label: l10n.settingsEmailLabel,
-                value: PrivacyMask.email(profile.email, revealed: revealed),
-              ),
-              if (profile.gender.isNotEmpty)
-                InfoRow(icon: Icons.wc_outlined, label: l10n.personalProfileGender, value: _genderLabel(context)),
-              if (profile.birthDate != null)
+        HnStaggerReveal(
+          index: 1,
+          child: AppCard(
+            child: Column(
+              children: [
                 InfoRow(
-                  icon: Icons.cake_outlined,
-                  label: l10n.personalProfileBirthDate,
-                  value: Formatters.date(profile.birthDate, locale),
+                  icon: Icons.phone_outlined,
+                  label: l10n.settingsPhoneLabel,
+                  value: PrivacyMask.phone(profile.phone, revealed: revealed),
                 ),
-              if (profile.ethnicity.isNotEmpty)
                 InfoRow(
-                  icon: Icons.diversity_3_outlined,
-                  label: l10n.personalProfileEthnicity,
-                  value: profile.ethnicity,
+                  icon: Icons.mail_outline_rounded,
+                  label: l10n.settingsEmailLabel,
+                  value: PrivacyMask.email(profile.email, revealed: revealed),
                 ),
-              if (profile.address.isNotEmpty)
-                InfoRow(icon: Icons.home_outlined, label: l10n.personalProfileAddress, value: profile.address),
-              if (profile.hometown.isNotEmpty)
-                InfoRow(
-                  icon: Icons.location_city_outlined,
-                  label: l10n.personalProfileHometown,
-                  value: profile.hometown,
-                ),
-            ],
+                if (profile.gender.isNotEmpty)
+                  InfoRow(icon: Icons.wc_outlined, label: l10n.personalProfileGender, value: _genderLabel(context)),
+                if (profile.birthDate != null)
+                  InfoRow(
+                    icon: Icons.cake_outlined,
+                    label: l10n.personalProfileBirthDate,
+                    value: Formatters.date(profile.birthDate, locale),
+                  ),
+                if (profile.ethnicity.isNotEmpty)
+                  InfoRow(
+                    icon: Icons.diversity_3_outlined,
+                    label: l10n.personalProfileEthnicity,
+                    value: profile.ethnicity,
+                  ),
+                if (profile.address.isNotEmpty)
+                  InfoRow(icon: Icons.home_outlined, label: l10n.personalProfileAddress, value: profile.address),
+                if (profile.hometown.isNotEmpty)
+                  InfoRow(
+                    icon: Icons.location_city_outlined,
+                    label: l10n.personalProfileHometown,
+                    value: profile.hometown,
+                  ),
+              ],
+            ),
           ),
         ),
         if (profile.familyInfo.hasAny) ...[
@@ -165,7 +176,18 @@ class PersonalProfileSections extends StatelessWidget {
         child: Column(
           children: [
             if (emp.employeeCode.isNotEmpty)
-              InfoRow(icon: Icons.badge_outlined, label: l10n.personalProfileEmployeeCode, value: emp.employeeCode),
+              Row(
+                children: [
+                  Expanded(
+                    child: InfoRow(
+                      icon: Icons.badge_outlined,
+                      label: l10n.personalProfileEmployeeCode,
+                      value: emp.employeeCode,
+                    ),
+                  ),
+                  LucianCopyButton(text: emp.employeeCode, tooltip: 'Sao chép mã nhân sự'),
+                ],
+              ),
             if (emp.departmentName.isNotEmpty)
               InfoRow(
                 icon: Icons.account_tree_outlined,

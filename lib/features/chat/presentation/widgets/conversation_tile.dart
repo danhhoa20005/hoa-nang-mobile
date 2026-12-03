@@ -25,7 +25,8 @@ class ConversationTile extends StatelessWidget {
 
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      color: hasUnread ? theme.colorScheme.primaryContainer.withValues(alpha: 0.24) : null,
+      padding: const EdgeInsets.all(AppSpacing.sm + 2),
       semanticLabel: hasUnread
           ? '${conversation.otherName}, $subtitle, ${l10n.chatUnreadSemantic(conversation.unreadCount)}'
           : '${conversation.otherName}, $subtitle',

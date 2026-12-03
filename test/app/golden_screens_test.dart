@@ -8,16 +8,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
-import 'package:school_mobile/core/assets/app_assets.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/storage/preferences_storage.dart';
 import 'package:school_mobile/core/theme/app_colors.dart';
 import 'package:school_mobile/core/widgets/app_button.dart';
 import 'package:school_mobile/core/widgets/app_states.dart';
 import 'package:school_mobile/core/widgets/app_status_chip.dart';
+import 'package:school_mobile/core/widgets/hn_progress.dart';
 import 'package:school_mobile/core/widgets/status_presentation.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:school_mobile/features/auth/presentation/pages/splash_page.dart';
+import 'package:school_mobile/features/auth/presentation/widgets/brand_mark.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -72,7 +74,7 @@ void main() {
 
   tearDown(sl.reset);
 
-  testWidgets('Golden (UI-T26): LoginPage Sunny Garden light mode (390x844, Nunito)', (tester) async {
+  testWidgets('Golden (UI-T26): LoginPage Green & Sunshine light mode (390x844, Nunito)', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -81,14 +83,14 @@ void main() {
     await tester.pumpWidget(_frame(BlocProvider<AuthBloc>.value(value: authBloc, child: const LoginPage())));
     await tester.runAsync(() async {
       final ctx = tester.element(find.byType(LoginPage));
-      await precacheImage(const AssetImage(AppAssets.heroSchoolScene), ctx);
-      await precacheImage(const AssetImage(AppAssets.clayBrandDaisy), ctx);
+      await precacheImage(const AssetImage(HoaNangBrandAssets.bgLightSoft), ctx);
+      await precacheImage(const AssetImage(HoaNangBrandAssets.glassAppIconTransparent), ctx);
     });
     await tester.pumpAndSettle();
     await expectLater(find.byType(LoginPage), matchesGoldenFile('goldens/login_light.png'));
   });
 
-  testWidgets('Golden (UI-T26): LoginPage Sunny Garden dark mode (390x844, Nunito)', (tester) async {
+  testWidgets('Golden (UI-T26): LoginPage Green & Sunshine dark mode (390x844, Nunito)', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -102,15 +104,15 @@ void main() {
     );
     await tester.runAsync(() async {
       final ctx = tester.element(find.byType(LoginPage));
-      await precacheImage(const AssetImage(AppAssets.heroSchoolScene), ctx);
-      await precacheImage(const AssetImage(AppAssets.clayBrandDaisy), ctx);
+      await precacheImage(const AssetImage(HoaNangBrandAssets.bgDarkSoft), ctx);
+      await precacheImage(const AssetImage(HoaNangBrandAssets.glassAppIconTransparent), ctx);
     });
     await tester.pumpAndSettle();
     await expectLater(find.byType(LoginPage), matchesGoldenFile('goldens/login_dark.png'));
   });
 
-  testWidgets('Golden (UI-T26): Design System components (Teacher Sunny Garden light, Nunito)', (tester) async {
-    tester.view.physicalSize = const Size(420, 560);
+  testWidgets('Golden (UI-T26): Design System components (Green & Sunshine light, Nunito)', (tester) async {
+    tester.view.physicalSize = const Size(420, 620);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -134,6 +136,8 @@ void main() {
               ],
             ),
             const SizedBox(height: 16),
+            const HnProgressBar(value: 0.85, semanticLabel: 'Tiến độ điểm danh'),
+            const SizedBox(height: 16),
             const Row(
               children: [
                 Expanded(
@@ -151,6 +155,10 @@ void main() {
               title: 'Cảnh báo dị ứng',
               message: 'Bé dị ứng đậu phộng — kiểm tra suất ăn trước giờ trưa.',
             ),
+            const SizedBox(height: 16),
+            AppButton(label: 'Lưu điểm danh', onPressed: () {}),
+            const SizedBox(height: 10),
+            AppButton(label: 'Xem hóa đơn', variant: AppButtonVariant.outlined, onPressed: () {}),
             const SizedBox(height: 12),
             const AppErrorState(failure: NetworkFailure(), compact: true),
           ],
@@ -162,8 +170,10 @@ void main() {
     await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/components_teacher.png'));
   });
 
-  testWidgets('Golden (UI-T26): Sunny Garden Parent Dark gallery (tokens, activity chips & buttons)', (tester) async {
-    tester.view.physicalSize = const Size(420, 560);
+  testWidgets('Golden (UI-T26): Green & Sunshine Dark gallery (tokens, activity chips & tactile buttons)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(420, 620);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -187,7 +197,7 @@ void main() {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Sunny Garden — Chế độ tối', style: Theme.of(context).textTheme.titleLarge),
+                Text('Green & Sunshine — Chế độ tối', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -202,6 +212,8 @@ void main() {
                   ],
                 ),
                 const SizedBox(height: 16),
+                const HnProgressBar(value: 0.72),
+                const SizedBox(height: 16),
                 const AppNoticeBanner(
                   tone: StatusTone.success,
                   title: 'Đã đến trường · 07:35',
@@ -211,6 +223,8 @@ void main() {
                 AppButton(label: 'Xác nhận bàn giao', onPressed: () {}),
                 const SizedBox(height: 10),
                 AppButton(label: 'Xem hóa đơn', variant: AppButtonVariant.outlined, onPressed: () {}),
+                const SizedBox(height: 10),
+                AppButton(label: 'Hủy yêu cầu', variant: AppButtonVariant.danger, onPressed: () {}),
               ],
             ),
           );
@@ -220,5 +234,42 @@ void main() {
     await tester.pumpWidget(_frame(gallery, role: RoleTheme.parent, mode: ThemeMode.dark));
     await tester.pumpAndSettle();
     await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/sunny_garden_gallery_dark.png'));
+  });
+
+  testWidgets('Golden (S01): SplashPage xanh da trời Light mode (390x844, Nunito)', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.unknown));
+    await tester.pumpWidget(_frame(BlocProvider<AuthBloc>.value(value: authBloc, child: const SplashPage())));
+    await tester.runAsync(
+      () =>
+          precacheImage(const AssetImage(HoaNangBrandAssets.splashWelcomeArt), tester.element(find.byType(SplashPage))),
+    );
+    await tester.pump(const Duration(milliseconds: 900));
+    await expectLater(find.byType(SplashPage), matchesGoldenFile('goldens/splash_light.png'));
+  });
+
+  testWidgets('Golden (S01): SplashPage xanh da trời Dark mode (390x844, Nunito)', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.unknown));
+    await tester.pumpWidget(
+      _frame(
+        BlocProvider<AuthBloc>.value(value: authBloc, child: const SplashPage()),
+        mode: ThemeMode.dark,
+      ),
+    );
+    await tester.runAsync(
+      () =>
+          precacheImage(const AssetImage(HoaNangBrandAssets.splashWelcomeArt), tester.element(find.byType(SplashPage))),
+    );
+    await tester.pump(const Duration(milliseconds: 900));
+    await expectLater(find.byType(SplashPage), matchesGoldenFile('goldens/splash_dark.png'));
   });
 }

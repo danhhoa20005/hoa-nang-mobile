@@ -63,50 +63,136 @@ NotificationNavTarget? resolveNotificationLink(AppNotification notification, Use
       ? normalized.substring(0, normalized.length - 1)
       : normalized;
   final tab = uri.queryParameters['tab']?.toLowerCase();
+  final rolePrefix = switch (role) {
+    UserRole.parent => '/parent',
+    UserRole.teacher => '/teacher',
+    UserRole.principal => '/principal',
+    UserRole.chef => '/chef',
+    UserRole.accountant => '/accountant',
+    UserRole.hr => '/hr',
+    UserRole.guard => '/guard',
+    UserRole.unsupported => '',
+  };
 
   if (clean == '/pickups' || clean.startsWith('/pickups/')) {
-    return role == UserRole.parent
-        ? const NotificationNavTarget(path: '/parent/pickup', action: NotificationNavAction.go)
-        : const NotificationNavTarget(path: '/teacher/pickups', action: NotificationNavAction.push);
+    return switch (role) {
+      UserRole.parent => const NotificationNavTarget(path: '/parent/pickup', action: NotificationNavAction.go),
+      UserRole.teacher => const NotificationNavTarget(path: '/teacher/pickups', action: NotificationNavAction.push),
+      UserRole.guard => const NotificationNavTarget(path: '/guard/gate', action: NotificationNavAction.go),
+      UserRole.principal => const NotificationNavTarget(
+        path: '/principal/operations',
+        action: NotificationNavAction.go,
+      ),
+      _ => null,
+    };
   }
   if (clean == '/attendance/leave-requests' || clean == '/attendance/leaves') {
-    return NotificationNavTarget(
-      path: role == UserRole.teacher ? '/teacher/leave-requests' : '/parent/leave-requests',
-      action: NotificationNavAction.push,
-    );
+    return switch (role) {
+      UserRole.parent => const NotificationNavTarget(
+        path: '/parent/leave-requests',
+        action: NotificationNavAction.push,
+      ),
+      UserRole.teacher => const NotificationNavTarget(
+        path: '/teacher/leave-requests',
+        action: NotificationNavAction.push,
+      ),
+      UserRole.principal => const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go),
+      _ => null,
+    };
   }
-  if (clean == '/chat' || clean.startsWith('/chat/')) {
+  if ((clean == '/chat' || clean.startsWith('/chat/')) && role.canUseChat) {
     return NotificationNavTarget(
       path: role == UserRole.teacher ? '/teacher/messages' : '/parent/messages',
       action: NotificationNavAction.go,
     );
   }
   if (clean == '/attendance') {
-    return NotificationNavTarget(
-      path: role == UserRole.teacher ? '/teacher/attendance' : '/parent/attendance',
-      action: NotificationNavAction.push,
-    );
+    return switch (role) {
+      UserRole.parent => const NotificationNavTarget(path: '/parent/attendance', action: NotificationNavAction.push),
+      UserRole.teacher => const NotificationNavTarget(path: '/teacher/attendance', action: NotificationNavAction.push),
+      UserRole.principal => const NotificationNavTarget(
+        path: '/principal/operations',
+        action: NotificationNavAction.go,
+      ),
+      UserRole.hr => const NotificationNavTarget(path: '/hr/attendance', action: NotificationNavAction.go),
+      _ => null,
+    };
   }
-  if (clean == '/nutrition') {
-    return NotificationNavTarget(
-      path: role == UserRole.teacher ? '/teacher/menu' : '/parent/menu',
-      action: NotificationNavAction.push,
-    );
+  if (clean == '/nutrition' || clean.startsWith('/nutrition/')) {
+    return switch (role) {
+      UserRole.parent => const NotificationNavTarget(path: '/parent/menu', action: NotificationNavAction.push),
+      UserRole.teacher => const NotificationNavTarget(path: '/teacher/menu', action: NotificationNavAction.push),
+      UserRole.chef => const NotificationNavTarget(path: '/chef/home', action: NotificationNavAction.go),
+      UserRole.principal => const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go),
+      _ => null,
+    };
   }
-  if (clean == '/parent-feedback' && role == UserRole.parent) {
-    return const NotificationNavTarget(path: '/parent/feedback', action: NotificationNavAction.push);
-  }
-  if (clean == '/student-profile-change-requests' && role == UserRole.parent) {
-    return const NotificationNavTarget(path: '/parent/profile-requests', action: NotificationNavAction.push);
-  }
-  if (clean == '/internal-notices' && role == UserRole.teacher) {
-    if (tab == 'timesheets' || (notification.metadata['timesheetId']?.isNotEmpty ?? false)) {
-      return const NotificationNavTarget(path: '/teacher/timesheets', action: NotificationNavAction.push);
+  if (clean == '/parent-feedback') {
+    if (role == UserRole.parent) {
+      return const NotificationNavTarget(path: '/parent/feedback', action: NotificationNavAction.push);
     }
-    return const NotificationNavTarget(path: '/teacher/internal-notices', action: NotificationNavAction.push);
+    if (role == UserRole.principal) {
+      return const NotificationNavTarget(path: '/principal/operations', action: NotificationNavAction.go);
+    }
+    return null;
   }
-  if (clean == '/my-staffing' && role == UserRole.teacher) {
-    return const NotificationNavTarget(path: '/teacher/schedule', action: NotificationNavAction.push);
+  if (clean == '/student-profile-change-requests') {
+    if (role == UserRole.parent) {
+      return const NotificationNavTarget(path: '/parent/profile-requests', action: NotificationNavAction.push);
+    }
+    if (role == UserRole.principal) {
+      return const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go);
+    }
+    return null;
+  }
+  if (clean == '/internal-notices' && role.isInternalStaff) {
+    if (tab == 'timesheets' || (notification.metadata['timesheetId']?.isNotEmpty ?? false)) {
+      return NotificationNavTarget(path: '$rolePrefix/timesheets', action: NotificationNavAction.push);
+    }
+    return NotificationNavTarget(path: '$rolePrefix/internal-notices', action: NotificationNavAction.push);
+  }
+  if (clean == '/my-staffing' && role.isInternalStaff) {
+    return NotificationNavTarget(path: '$rolePrefix/schedule', action: NotificationNavAction.push);
+  }
+  if ((clean == '/principal' || clean == '/principal/tasks') && role.isInternalStaff) {
+    final taskAction = role == UserRole.chef ? NotificationNavAction.go : NotificationNavAction.push;
+    if (notification.metadata['taskId']?.isNotEmpty ?? false) {
+      return NotificationNavTarget(path: '$rolePrefix/tasks', action: taskAction);
+    }
+    if (role == UserRole.principal) {
+      return const NotificationNavTarget(path: '/principal/home', action: NotificationNavAction.go);
+    }
+    return NotificationNavTarget(path: '$rolePrefix/tasks', action: taskAction);
+  }
+  if (clean == '/guard' || clean.startsWith('/guard/')) {
+    if (role == UserRole.guard) {
+      return const NotificationNavTarget(path: '/guard/safety', action: NotificationNavAction.go);
+    }
+    if (role == UserRole.principal) {
+      return const NotificationNavTarget(path: '/principal/operations', action: NotificationNavAction.go);
+    }
+    return null;
+  }
+  if (clean == '/finance' || clean.startsWith('/finance/')) {
+    if (role == UserRole.accountant) {
+      return const NotificationNavTarget(path: '/accountant/home', action: NotificationNavAction.go);
+    }
+    if (role == UserRole.principal) {
+      return const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go);
+    }
+    return null;
+  }
+  if (clean == '/hr' || clean.startsWith('/hr/')) {
+    if (role == UserRole.hr) {
+      return const NotificationNavTarget(path: '/hr/home', action: NotificationNavAction.go);
+    }
+    if (role == UserRole.principal) {
+      return const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go);
+    }
+    if (role == UserRole.accountant && tab == 'payroll') {
+      return const NotificationNavTarget(path: '/accountant/expenses', action: NotificationNavAction.go);
+    }
+    return null;
   }
   if (clean == '/parent-portal' && role == UserRole.parent) {
     return _resolveParentPortal(notification.metadata, uri.queryParameters);

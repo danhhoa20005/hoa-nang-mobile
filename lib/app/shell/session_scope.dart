@@ -49,7 +49,8 @@ class _SessionScopeState extends State<SessionScope> {
     if (session == null) return;
     if (session.user.role == UserRole.parent) {
       _childBloc.add(const ChildSelectorStarted());
-    } else if (session.user.role == UserRole.teacher) {
+    } else if (session.user.role.canReadAllClassrooms) {
+      // SECURITY: chỉ teacher, principal, hr được gọi GET /classrooms (chef/accountant/guard dùng API riêng).
       _classBloc.add(const ClassSelectorStarted());
     }
   }

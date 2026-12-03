@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/app_kit_image.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -115,22 +117,34 @@ class _ParentPickupViewState extends State<ParentPickupView> {
           listenWhen: (a, b) => a.cancelStatus != b.cancelStatus,
           listener: (ctx, state) {
             if (state.cancelStatus == SubmitStatus.success) {
-              ScaffoldMessenger.of(
-                ctx,
-              ).showSnackBar(SnackBar(content: Text(state.cancelMessage ?? ctx.l10n.pickupsCancelSuccess)));
+              showLucianPopupToast(ctx, message: state.cancelMessage ?? ctx.l10n.pickupsCancelSuccess);
             } else if (state.cancelStatus == SubmitStatus.failure && state.cancelFailure != null) {
-              ScaffoldMessenger.of(ctx).showSnackBar(
-                SnackBar(
-                  content: Text(pickupFailureMessage(ctx.l10n, state.cancelFailure!)),
-                  backgroundColor: Theme.of(ctx).colorScheme.error,
-                ),
+              showLucianPopupToast(
+                ctx,
+                message: pickupFailureMessage(ctx.l10n, state.cancelFailure!),
+                tone: LucianToastTone.error,
               );
             }
           },
         ),
       ],
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.pickupsParentTitle)),
+        appBar: AppBar(
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ExcludeSemantics(child: AppKitImage(asset: HoaNangKitAssets.moduleSchool, size: 24)),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(child: Text(l10n.pickupsParentTitle, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: AppSpacing.md),
+              child: ExcludeSemantics(child: AppKitImage(asset: HoaNangKitAssets.mascotWave, size: 34)),
+            ),
+          ],
+        ),
         floatingActionButton: BlocSelector<ChildSelectorBloc, ChildSelectorState, bool>(
           selector: (s) => s.selected != null,
           builder: (ctx, hasChild) => hasChild

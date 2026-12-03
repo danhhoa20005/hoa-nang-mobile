@@ -7,6 +7,7 @@ import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/hn_tactile_button.dart';
 import 'package:school_mobile/features/feedback/domain/entities/parent_feedback.dart';
 import 'package:school_mobile/features/feedback/presentation/bloc/feedback_form_bloc.dart';
 import 'package:school_mobile/features/feedback/presentation/bloc/feedback_list_bloc.dart';
@@ -115,7 +116,7 @@ void main() {
     await tester.pumpWidget(_wrap(const FeedbackFormPage(), childBloc: childBloc));
     await tester.pumpAndSettle();
 
-    final submitButton = find.widgetWithText(FilledButton, 'Gửi góp ý');
+    final submitButton = find.widgetWithText(HnTactileButton, 'Gửi góp ý');
 
     // Bấm gửi khi chưa nhập → hiện lỗi validate, không gọi bloc.
     await tester.tap(submitButton);

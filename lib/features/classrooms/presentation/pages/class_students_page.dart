@@ -1,20 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/app_kit_image.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../core/widgets/status_presentation.dart';
+import '../bloc/class_selector_bloc.dart';
 import '../bloc/class_students_bloc.dart';
 import '../widgets/class_students_list.dart';
+import '../widgets/class_switcher.dart';
 
-/// Tab `/teacher/class` — danh sách học sinh lớp kèm tìm kiếm, lọc trạng thái
-/// điểm danh hôm nay và phân trang.
+/// Tab `/teacher/class` (T02) — danh sách học sinh lớp chuẩn bố cục quản lý Hoa Nắng:
+/// [HnPageHeading], [HnContextSelectorCard], [HnStatStrip] (#098), [LucianInlineAlert] (#072) và [HnGroupedCard].
 class ClassStudentsPage extends StatelessWidget {
   const ClassStudentsPage({super.key});
 
@@ -73,7 +86,6 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.classroomsTitle)),
       body: MultiBlocListener(
         listeners: [
           BlocListener<ClassStudentsBloc, ClassStudentsState>(
@@ -86,77 +98,230 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.failure!)))),
           ),
         ],
-        child: BlocBuilder<ClassStudentsBloc, ClassStudentsState>(
-          builder: (context, state) {
-            if (state.classroomId == null) return const ClassScopeFallback();
-            return _Content(state: state, searchController: _searchController, scrollController: _scrollController);
-          },
+        child: Column(
+          children: [
+            HnManagementTopBar(title: l10n.classroomsTitle, showBrandLogo: false),
+            Expanded(
+              child: BlocBuilder<ClassStudentsBloc, ClassStudentsState>(
+                builder: (context, state) =>
+                    state.classroomId == null ? const ClassScopeFallback() : _buildBody(context, state),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
 
-class _Content extends StatelessWidget {
-  const _Content({required this.state, required this.searchController, required this.scrollController});
-
-  final ClassStudentsState state;
-  final TextEditingController searchController;
-  final ScrollController scrollController;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildBody(BuildContext context, ClassStudentsState state) {
     final l10n = context.l10n;
     final bloc = context.read<ClassStudentsBloc>();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-          child: Row(
-            children: [
-              const Expanded(child: ClassSwitcher()),
-              LastUpdatedLabel(time: state.lastUpdated),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: AppSearchBar(
-            controller: searchController,
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final header = Padding(
+      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildClassPicker(context),
+          const SizedBox(height: AppSpacing.xs),
+          AppSearchBar(
+            controller: _searchController,
             hint: l10n.classroomsSearchHint,
             onChanged: (q) => bloc.add(ClassStudentsSearchChanged(q)),
           ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        ClassStudentsFilterBar(state: state),
-        if (state.attendanceFailure != null && state.status.hasContent)
+          if (state.lastUpdated != null) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerRight,
+              child: LastUpdatedLabel(time: state.lastUpdated),
+            ),
+          ],
+        ],
+      ),
+    );
+
+    Future<void> refresh() async {
+      bloc.add(const ClassStudentsRefreshed());
+      await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+    }
+
+    if (!state.status.hasContent) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          ClassStudentsFilterBar(state: state),
+          Expanded(
+            child: AsyncContent(
+              status: state.status,
+              failure: state.failure,
+              lastUpdated: state.lastUpdated,
+              emptyTitle: state.search.isEmpty ? l10n.classroomsEmptyStudents : l10n.classroomsEmptySearch,
+              emptyIcon: Icons.person_search_outlined,
+              onRetry: () => bloc.add(const ClassStudentsRefreshed()),
+              onRefresh: refresh,
+              builder: (_) => const SizedBox.shrink(),
+            ),
+          ),
+        ],
+      );
+    }
+
+    final semantic = context.semantic;
+    final total = state.total > 0 ? state.total : state.students.length;
+    final present = state.countFor(AttendanceStatusFilter.present) + state.countFor(AttendanceStatusFilter.late);
+    final absent =
+        state.countFor(AttendanceStatusFilter.absent) + state.countFor(AttendanceStatusFilter.absentPermission);
+    final notRecorded = state.countFor(AttendanceStatusFilter.notRecorded);
+
+    return RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+        children: [
+          header,
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-            child: AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-              child: AppErrorState(
-                failure: state.attendanceFailure!,
-                compact: true,
-                onRetry: () => bloc.add(const ClassStudentsRefreshed()),
+            padding: EdgeInsets.symmetric(horizontal: gutter),
+            child: HnStatStrip(
+              items: [
+                HnStatItem(label: 'Sĩ số', value: '$total'),
+                HnStatItem(label: 'Có mặt', value: '$present', accentColor: semantic.success),
+                HnStatItem(
+                  label: notRecorded > 0 ? 'Chưa ĐD' : 'Vắng',
+                  value: notRecorded > 0 ? '$notRecorded' : '$absent',
+                  accentColor: notRecorded > 0 ? semantic.warning : semantic.danger,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          ClassStudentsFilterBar(state: state),
+          Padding(
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+            child: _buildAlertsAndRoster(context, state),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildClassPicker(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return BlocBuilder<ClassSelectorBloc, ClassSelectorState>(
+      buildWhen: (a, b) => a.selectedId != b.selectedId || a.classrooms != b.classrooms,
+      builder: (context, state) {
+        final selected = state.selected;
+        if (selected == null) return const SizedBox.shrink();
+        return HnContextSelectorCard(
+          leading: ExcludeSemantics(
+            child: Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(11)),
+              child: const AppKitImage(
+                asset: HoaNangKitAssets.moduleSchool,
+                size: 22,
+                fallbackIcon: Icons.groups_rounded,
               ),
             ),
           ),
-        Expanded(
-          child: AsyncContent(
-            status: state.status,
-            failure: state.failure,
-            lastUpdated: state.lastUpdated,
-            emptyTitle: state.search.isEmpty ? l10n.classroomsEmptyStudents : l10n.classroomsEmptySearch,
-            emptyIcon: Icons.person_search_outlined,
-            onRetry: () => bloc.add(const ClassStudentsRefreshed()),
-            onRefresh: () async {
-              bloc.add(const ClassStudentsRefreshed());
-              await awaitBlocIdle(bloc, (s) => s.status.isBusy);
-            },
-            builder: (context) => ClassStudentsList(state: state, controller: scrollController),
+          title: selected.name,
+          subtitle: selected.studentCount > 0 ? l10n.classroomsStudentCount(selected.studentCount) : null,
+          semanticLabel: state.hasMultiple ? l10n.classroomsSwitchClass : selected.name,
+          onTap: state.hasMultiple ? () => showClassPicker(context) : null,
+        );
+      },
+    );
+  }
+
+  Widget _buildAlertsAndRoster(BuildContext context, ClassStudentsState state) {
+    final l10n = context.l10n;
+    final bloc = context.read<ClassStudentsBloc>();
+    final visible = state.visibleStudents;
+    final showFooter = state.hasMore || state.isLoadingMore || state.loadMoreFailure != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.attendanceFailure != null)
+          LucianInlineAlert(
+            tone: LucianAlertTone.warning,
+            title: 'Chưa tải được điểm danh hôm nay',
+            message: failureMessage(l10n, state.attendanceFailure!),
+            action: TextButton(
+              onPressed: () => bloc.add(const ClassStudentsRefreshed()),
+              child: Text(l10n.commonRetry),
+            ),
+          )
+        else
+          const LucianInlineAlert(
+            tone: LucianAlertTone.warning,
+            icon: Icons.medical_information_outlined,
+            title: 'Lưu ý dị ứng & hồ sơ sức khỏe',
+            message: 'Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón.',
+            dismissible: true,
           ),
-        ),
+        const SizedBox(height: AppSpacing.xs),
+        if (visible.isEmpty)
+          AppEmptyState(
+            title: l10n.classroomsEmptyFilter,
+            icon: Icons.filter_list_off_rounded,
+            action: AppButton(
+              label: state.hasMore ? l10n.classroomsLoadMore : l10n.classroomsClearFilter,
+              variant: AppButtonVariant.tonal,
+              expand: false,
+              loading: state.hasMore && state.isLoadingMore,
+              onPressed: () => bloc.add(
+                state.hasMore
+                    ? const ClassStudentsNextPageRequested()
+                    : const ClassStudentsFilterChanged(AttendanceStatusFilter.all),
+              ),
+            ),
+          )
+        else
+          HnGroupedCard(
+            children: [
+              for (final student in visible)
+                HnGroupedRow(
+                  leading: AppAvatar(name: student.fullName, size: 40),
+                  title: student.fullName,
+                  subtitle: [
+                    if (student.studentCode.isNotEmpty) student.studentCode,
+                    if (student.birthDate != null) Formatters.date(student.birthDate),
+                  ].join(' · '),
+                  trailing: StatusPresentation.attendance(
+                    context,
+                    state.attendanceFor(student.id)?.rawStatus,
+                  ).chip(dense: true),
+                  showChevron: true,
+                  onTap: () => context.push(ClassroomsPaths.studentDetail(student.id)),
+                ),
+            ],
+          ),
+        if (showFooter) ...[
+          const SizedBox(height: AppSpacing.xs),
+          if (state.isLoadingMore)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (state.loadMoreFailure != null)
+            AppErrorState(
+              failure: state.loadMoreFailure!,
+              compact: true,
+              onRetry: () => bloc.add(const ClassStudentsNextPageRequested()),
+            )
+          else
+            AppButton(
+              label: l10n.classroomsLoadMore,
+              variant: AppButtonVariant.outlined,
+              onPressed: () => bloc.add(const ClassStudentsNextPageRequested()),
+            ),
+        ],
       ],
     );
   }

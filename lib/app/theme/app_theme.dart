@@ -1,29 +1,33 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../core/widgets/lucian_push_transition.dart';
 import 'app_colors.dart';
 import 'app_tokens.dart';
 
-/// Ngữ cảnh vai trò quyết định cặp màu chủ đạo trong cùng hệ Sunny Garden.
+/// Ngữ cảnh vai trò người dùng. Sunlit Meadow v4.0 giữ thống nhất bảng màu thiên nhiên ấm áp
+/// và tạo sắc thái nhận diện dịu giữa Phụ huynh (xanh lục bảo nắng ấm) và Giáo viên (lục bảo ngọc).
 enum RoleTheme { neutral, parent, teacher }
 
-/// Xây dựng ThemeData Material 3 chuẩn Sunny Garden / Vườn Hoa Nắng (Manifesto §4, §5, §16.2).
+/// Xây dựng [ThemeData] Material 3 chuẩn **Hoa Nắng Sunlit Meadow v4.0**.
 ///
-/// NOTE: Định nghĩa tường minh mọi cặp ColorScheme (không để default ngẫu nhiên từ seed),
-/// gắn font `Nunito` bundle nội bộ (offline-safe, SIL OFL 1.1) và hai ThemeExtension
-/// (`SemanticColors`, `ActivityColors`).
+/// Nền kem-lá dịu (`#F4F8F2`) tách lớp tự nhiên với thẻ trắng nổi bóng mềm, ô nhập liệu bo tròn
+/// mềm mại (viền mảnh thanh lịch 1.25dp + hào quang focus xanh 2dp), nút tactile lục bảo rạng rỡ
+/// chữ trắng sắc nét (`5.02:1`), Dark Mode Botanical Twilight (`#0B1410`) và font `Nunito`.
 abstract final class AppTheme {
   static const String brandFontFamily = 'Nunito';
 
   static ThemeData build(RoleTheme role, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final isTeacher = role == RoleTheme.teacher;
-    final scheme = isDark ? _darkScheme(isTeacher: isTeacher) : _lightScheme(isTeacher: isTeacher);
+    final scheme = isDark ? _darkScheme(role) : _lightScheme(role);
+    final tactile = isDark ? TactileTheme.dark : TactileTheme.light;
+    final semantic = isDark ? SemanticColors.dark : SemanticColors.light;
+    final activity = isDark ? ActivityColors.dark : ActivityColors.light;
     final background = isDark ? AppPalette.darkBackground : AppPalette.background;
     final focusRing = isDark ? AppPalette.darkFocusRing : AppPalette.focusRing;
-    final disabledBg = isDark ? AppPalette.darkDisabledContainer : AppPalette.disabledContainer;
-    final disabledFg = isDark ? AppPalette.darkDisabledText : AppPalette.disabledText;
     final text = _textTheme(scheme.onSurface);
+    const duoBorderWidth = AppSizes.borderWidth;
 
     return ThemeData(
       useMaterial3: true,
@@ -32,20 +36,21 @@ abstract final class AppTheme {
       brightness: brightness,
       scaffoldBackgroundColor: background,
       textTheme: text,
-      extensions: [
-        isDark ? SemanticColors.dark : SemanticColors.light,
-        isDark ? ActivityColors.dark : ActivityColors.light,
-      ],
+      extensions: [semantic, activity, tactile],
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0.5,
+        scrolledUnderElevation: 0,
+        toolbarHeight: AppSizes.headerMinHeight,
         centerTitle: false,
-        titleTextStyle: text.titleLarge,
+        titleSpacing: AppSpacing.md,
+        titleTextStyle: text.titleMedium?.copyWith(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.35),
         foregroundColor: scheme.onSurface,
+        systemOverlayStyle: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        shape: Border(bottom: BorderSide(color: tactile.outlineSubtle, width: 1.5)),
       ),
       cardTheme: CardThemeData(
         color: scheme.surface,
@@ -53,188 +58,225 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadius.card,
-          side: BorderSide(color: scheme.outlineVariant),
+          side: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md - 2),
-        // SECURITY/A11Y (§4.4): dùng outlineInteractive (contrast >= 3.1:1) thay vì outlineSubtle.
+        fillColor: isDark ? AppPalette.darkSurfaceSubtle : AppPalette.surfaceSubtle,
+        constraints: const BoxConstraints(minHeight: AppSizes.inputMinHeight),
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 3),
+        floatingLabelStyle: text.labelLarge?.copyWith(color: focusRing, fontWeight: FontWeight.w800),
+        hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+        prefixIconColor: scheme.onSurfaceVariant,
+        suffixIconColor: scheme.onSurfaceVariant,
+        // Viền 2dp phong cách Duolingo: sắc nét trên nền Polar/Night và bật sáng Macaw/Bee khi focus.
         border: OutlineInputBorder(
-          borderRadius: AppRadius.input,
-          borderSide: BorderSide(color: scheme.outline),
+          borderRadius: AppRadius.buttonRadius,
+          borderSide: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.input,
-          borderSide: BorderSide(color: scheme.outline),
+          borderRadius: AppRadius.buttonRadius,
+          borderSide: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: AppRadius.input,
-          borderSide: BorderSide(color: focusRing, width: 2),
+          borderRadius: AppRadius.buttonRadius,
+          borderSide: BorderSide(color: focusRing, width: duoBorderWidth),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.input,
-          borderSide: BorderSide(color: scheme.error),
+          borderRadius: AppRadius.buttonRadius,
+          borderSide: BorderSide(color: scheme.error, width: duoBorderWidth),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: AppRadius.input,
-          borderSide: BorderSide(color: scheme.error, width: 2),
+          borderRadius: AppRadius.buttonRadius,
+          borderSide: BorderSide(color: scheme.error, width: duoBorderWidth),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(AppSizes.minTouch, AppSizes.buttonMinHeight),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
-          textStyle: text.labelLarge,
-          disabledBackgroundColor: disabledBg,
-          disabledForegroundColor: disabledFg,
+          minimumSize: const Size(AppSizes.minTouch, AppSizes.buttonFaceMinHeight),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
+          backgroundColor: tactile.brandFace,
+          foregroundColor: tactile.onBrandFace,
+          disabledBackgroundColor: tactile.disabledFace,
+          disabledForegroundColor: tactile.onDisabledFace,
+          elevation: 0,
+          textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.3),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(AppSizes.minTouch, AppSizes.buttonMinHeight),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
-          side: BorderSide(color: scheme.outline),
-          textStyle: text.labelLarge,
-          disabledForegroundColor: disabledFg,
+          minimumSize: const Size(AppSizes.minTouch, AppSizes.buttonFaceMinHeight),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.buttonRadius),
+          foregroundColor: tactile.linkText,
+          side: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+          textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.25),
+          disabledForegroundColor: tactile.onDisabledFace,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-          textStyle: text.labelLarge,
+          foregroundColor: tactile.linkText,
+          textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
       ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: tactile.brandFace,
+        foregroundColor: tactile.onBrandFace,
+        elevation: 0,
+        highlightElevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.buttonRadius,
+          side: BorderSide(color: tactile.brandDepth, width: duoBorderWidth),
+        ),
+        extendedTextStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: scheme.onSurface,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.row),
+      ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surface,
+        backgroundColor: Colors.transparent,
         indicatorColor: scheme.primaryContainer,
+        indicatorShape: const StadiumBorder(),
         surfaceTintColor: Colors.transparent,
+        elevation: 0,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return IconThemeData(color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant, size: 24);
+          return IconThemeData(
+            color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+            size: selected ? AppSizes.icon + 1 : AppSizes.icon,
+          );
         }),
-        // NOTE: không khóa cứng height để font scaling 200% không cắt nhãn tab.
+        // NOTE: Không khóa cứng height để font scaling 200% không cắt nhãn tab.
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return text.labelSmall?.copyWith(
-            color: selected ? scheme.primary : scheme.onSurfaceVariant,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
           );
         }),
       ),
       chipTheme: ChipThemeData(
-        shape: const StadiumBorder(),
-        side: BorderSide(color: scheme.outline),
-        selectedColor: scheme.primaryContainer,
-        checkmarkColor: scheme.onPrimaryContainer,
-        labelStyle: text.labelMedium,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.input),
+        side: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+        selectedColor: scheme.secondaryContainer,
+        checkmarkColor: scheme.onSecondaryContainer,
+        labelStyle: text.labelMedium?.copyWith(fontWeight: FontWeight.w800),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
+        elevation: 0,
         showDragHandle: true,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet))),
+        dragHandleColor: tactile.outlineSubtle,
+        dragHandleSize: const Size(44, 5),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+          side: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+        ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.hero),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.dialog,
+          side: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+        ),
       ),
-      snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-      dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.buttonRadius,
+          side: BorderSide(color: tactile.outlineSubtle, width: duoBorderWidth),
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: tactile.outlineSubtle, thickness: 2, space: 2),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.android: LucianPushPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),
     );
   }
 
-  static ColorScheme _lightScheme({required bool isTeacher}) {
-    final primary = isTeacher ? AppPalette.teacherPrimary : AppPalette.parentPrimary;
-    final primaryContainer = isTeacher ? AppPalette.teacherContainer : AppPalette.parentContainer;
-    final onPrimaryContainer = isTeacher ? AppPalette.teacherDeep : AppPalette.parentDeep;
-    final secondary = isTeacher ? AppPalette.parentPrimary : AppPalette.teacherPrimary;
-    final secondaryContainer = isTeacher ? AppPalette.parentContainer : AppPalette.teacherContainer;
-    final onSecondaryContainer = isTeacher ? AppPalette.parentDeep : AppPalette.teacherDeep;
-
+  static ColorScheme _lightScheme(RoleTheme role) {
+    final isTeacher = role == RoleTheme.teacher;
+    final primaryContainer = isTeacher ? const Color(0xFFDDF4FF) : AppPalette.brandContainer;
+    final onPrimaryContainer = isTeacher ? const Color(0xFF005F91) : AppPalette.onBrandContainer;
     return ColorScheme.light(
-      primary: primary,
-      onPrimary: Colors.white,
+      primary: AppPalette.brandGreen,
+      onPrimary: AppPalette.onBrand,
       primaryContainer: primaryContainer,
       onPrimaryContainer: onPrimaryContainer,
-      secondary: secondary,
-      onSecondary: Colors.white,
-      secondaryContainer: secondaryContainer,
-      onSecondaryContainer: onSecondaryContainer,
+      secondary: AppPalette.actionStrong,
+      onSecondary: AppPalette.onActionStrong,
+      secondaryContainer: const Color(0xFFDDF4FF),
+      onSecondaryContainer: const Color(0xFF005F91),
       tertiary: AppPalette.focusRing,
       onTertiary: Colors.white,
       tertiaryContainer: SemanticColors.light.infoContainer,
       onTertiaryContainer: SemanticColors.light.info,
-      error: SemanticColors.light.danger,
+      error: AppPalette.danger,
       onError: Colors.white,
       errorContainer: SemanticColors.light.dangerContainer,
-      onErrorContainer: SemanticColors.light.danger,
+      onErrorContainer: AppPalette.danger,
       surface: AppPalette.surface,
       onSurface: AppPalette.textPrimary,
-      onSurfaceVariant: AppPalette.textMuted,
+      onSurfaceVariant: AppPalette.textSecondary,
       surfaceContainerLowest: AppPalette.surface,
       surfaceContainerLow: AppPalette.background,
-      surfaceContainer: SemanticColors.light.neutralContainer,
+      surfaceContainer: AppPalette.surfaceSubtle,
       surfaceContainerHigh: AppPalette.surfaceSubtle,
-      surfaceContainerHighest: SemanticColors.light.neutralContainer,
+      surfaceContainerHighest: AppPalette.outlineSubtle,
       outline: AppPalette.outlineInteractive,
-      outlineVariant: AppPalette.border,
+      outlineVariant: AppPalette.outlineSubtle,
       scrim: AppPalette.scrimLight,
-      shadow: AppPalette.cardShadow,
+      shadow: TactileTheme.light.cardShadow,
       surfaceTint: Colors.transparent,
     );
   }
 
-  static ColorScheme _darkScheme({required bool isTeacher}) {
-    final primary = isTeacher ? AppPalette.darkTeacherPrimary : AppPalette.darkParentPrimary;
-    final onPrimary = isTeacher ? AppPalette.darkTeacherOnPrimary : AppPalette.darkParentOnPrimary;
-    final primaryContainer = isTeacher ? AppPalette.darkTeacherContainer : AppPalette.darkParentContainer;
-    final onPrimaryContainer = isTeacher ? AppPalette.darkTeacherOnContainer : AppPalette.darkParentOnContainer;
-    final secondary = isTeacher ? AppPalette.darkParentPrimary : AppPalette.darkTeacherPrimary;
-    final onSecondary = isTeacher ? AppPalette.darkParentOnPrimary : AppPalette.darkTeacherOnPrimary;
-    final secondaryContainer = isTeacher ? AppPalette.darkParentContainer : AppPalette.darkTeacherContainer;
-    final onSecondaryContainer = isTeacher ? AppPalette.darkParentOnContainer : AppPalette.darkTeacherOnContainer;
-
+  static ColorScheme _darkScheme(RoleTheme role) {
+    final isTeacher = role == RoleTheme.teacher;
+    final primaryContainer = isTeacher ? const Color(0xFF122F42) : AppPalette.darkBrandContainer;
+    final onPrimaryContainer = isTeacher ? const Color(0xFF7CE0FF) : AppPalette.darkOnBrandContainer;
     return ColorScheme.dark(
-      primary: primary,
-      onPrimary: onPrimary,
+      primary: AppPalette.darkBrandGreen,
+      onPrimary: AppPalette.darkOnBrand,
       primaryContainer: primaryContainer,
       onPrimaryContainer: onPrimaryContainer,
-      secondary: secondary,
-      onSecondary: onSecondary,
-      secondaryContainer: secondaryContainer,
-      onSecondaryContainer: onSecondaryContainer,
+      secondary: AppPalette.darkActionStrong,
+      onSecondary: AppPalette.darkOnActionStrong,
+      secondaryContainer: const Color(0xFF122F42),
+      onSecondaryContainer: const Color(0xFF7CE0FF),
       tertiary: AppPalette.darkFocusRing,
       onTertiary: AppPalette.darkBackground,
       tertiaryContainer: SemanticColors.dark.infoContainer,
       onTertiaryContainer: SemanticColors.dark.info,
-      error: SemanticColors.dark.danger,
-      onError: SemanticColors.dark.dangerContainer,
+      error: AppPalette.darkDanger,
+      onError: AppPalette.darkOnDangerAction,
       errorContainer: SemanticColors.dark.dangerContainer,
-      onErrorContainer: SemanticColors.dark.danger,
+      onErrorContainer: AppPalette.darkDanger,
       surface: AppPalette.darkSurface,
       onSurface: AppPalette.darkText,
-      onSurfaceVariant: AppPalette.darkMuted,
+      onSurfaceVariant: AppPalette.darkTextSecondary,
       surfaceContainerLowest: AppPalette.darkBackground,
-      surfaceContainerLow: const Color(0xFF1A2238),
+      surfaceContainerLow: AppPalette.darkBackground,
       surfaceContainer: AppPalette.darkSurface,
-      surfaceContainerHigh: AppPalette.darkSurfaceHigh,
-      surfaceContainerHighest: SemanticColors.dark.neutralContainer,
+      surfaceContainerHigh: AppPalette.darkSurfaceSubtle,
+      surfaceContainerHighest: AppPalette.darkOutlineSubtle,
       outline: AppPalette.darkOutlineInteractive,
-      outlineVariant: AppPalette.darkBorder,
+      outlineVariant: AppPalette.darkOutlineSubtle,
       scrim: AppPalette.scrimDark,
-      shadow: Colors.black,
+      shadow: TactileTheme.dark.cardShadow,
       surfaceTint: Colors.transparent,
     );
   }
 
-  /// Thang chữ Sunny Garden §5.1 với font `Nunito` bundle nội bộ (hỗ trợ đầy đủ dấu tiếng Việt).
+  /// Thang chữ chuẩn Sunlit Meadow v4.0 với font `Nunito` (400–800) giữ trọn dấu tiếng Việt.
   static TextTheme _textTheme(Color color) {
     final base = Typography.material2021().black.apply(
       fontFamily: brandFontFamily,
@@ -243,26 +285,27 @@ abstract final class AppTheme {
     );
     return base.copyWith(
       displaySmall: base.displaySmall?.copyWith(fontSize: 32, height: 40 / 32, fontWeight: FontWeight.w800),
+      headlineMedium: base.headlineMedium?.copyWith(
+        fontSize: 28,
+        height: 36 / 28,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.3,
+      ),
       headlineSmall: base.headlineSmall?.copyWith(
-        fontSize: 26,
-        height: 34 / 26,
+        fontSize: 21,
+        height: 28 / 21,
         fontWeight: FontWeight.w800,
-        letterSpacing: -0.4,
+        letterSpacing: -0.15,
       ),
-      titleLarge: base.titleLarge?.copyWith(
-        fontSize: 20,
-        height: 28 / 20,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.25,
-      ),
-      titleMedium: base.titleMedium?.copyWith(fontSize: 17, height: 24 / 17, fontWeight: FontWeight.w700),
-      titleSmall: base.titleSmall?.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w700),
-      bodyLarge: base.bodyLarge?.copyWith(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w400),
+      titleLarge: base.titleLarge?.copyWith(fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w800),
+      titleMedium: base.titleMedium?.copyWith(fontSize: 18, height: 25 / 18, fontWeight: FontWeight.w800),
+      titleSmall: base.titleSmall?.copyWith(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w700),
+      bodyLarge: base.bodyLarge?.copyWith(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w500),
       bodyMedium: base.bodyMedium?.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500),
-      bodySmall: base.bodySmall?.copyWith(fontSize: 12, height: 18 / 12, fontWeight: FontWeight.w500),
-      labelLarge: base.labelLarge?.copyWith(fontSize: 15, height: 22 / 15, fontWeight: FontWeight.w700),
-      labelMedium: base.labelMedium?.copyWith(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600),
-      labelSmall: base.labelSmall?.copyWith(fontSize: 12, height: 18 / 12, fontWeight: FontWeight.w600),
+      bodySmall: base.bodySmall?.copyWith(fontSize: 12, height: 18 / 12, fontWeight: FontWeight.w600),
+      labelLarge: base.labelLarge?.copyWith(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w800),
+      labelMedium: base.labelMedium?.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600),
+      labelSmall: base.labelSmall?.copyWith(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700),
     );
   }
 }

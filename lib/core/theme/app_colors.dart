@@ -1,139 +1,120 @@
 import 'package:flutter/material.dart';
 
-import 'activity_colors.dart';
+import 'tactile_theme.dart';
 
 export 'activity_colors.dart';
+export 'tactile_theme.dart';
 
-/// Tông pastel cho các ô truy cập nhanh theo bảng màu hoạt động Hoa Nắng × Web Khoa.
-enum QuickTileTone { mint, peach, lavender, rose, sky, aqua, pink, periwinkle }
-
-/// Bộ ba màu (nền ô pastel, nền huy hiệu biểu tượng, màu biểu tượng) theo sáng/tối.
-typedef PastelTileStyle = ({Color tileBg, Color iconBg, Color iconFg});
-
-/// Bảng màu Hoa Nắng School đồng bộ trực tiếp với Web Frontend nhánh Khoa (`frontend/src/index.css`)
-/// kết hợp sắc pastel 3D Clay Cartoon thân thiện mầm non (`design-system/tokens.json`).
-///
-/// NOTE: Phụ huynh dùng điểm nhấn Xanh Hoàng Gia Web Khoa (`#3F59D1` / `#9BB3FF`);
-/// Giáo viên dùng Xanh Ngọc Mầm Non (`#1E6F54` / `#7FDDB4`). Toàn bộ 39 cặp màu được
-/// kiểm chứng độ tương phản WCAG 2.2 AA trong `sunny_garden_tokens_test.dart`.
+/// Bảng màu chuẩn **Duolingo × Hoa Nắng v7.0** (đồng bộ 1:1 với `design-system/tokens.json`):
+/// - Nền **Snow (`#FFFFFF`)** / **Polar (`#F7F7F7`)** tinh khiết, viền **Swan (`#E5E5E5`)** dày `2dp`
+///   cùng đáy nổi tactile cứng không bóng mờ; Dark Mode dùng nền **Duolingo Night (`#131F24`)**
+///   và thẻ **Slate (`#1B2A32`)** viền `#37464F`.
+/// - Mực chữ **Eel (`#3C3C3C`, `11.03:1` AAA)** + phụ **Wolf (`#636363`, `5.61:1` AA+)**.
+/// - Bộ 6 sắc màu đặc trưng Duolingo: **Feather Green (`#58CC02`)** / **Mask Green (`#89E219`)**
+///   (nút Light Mode đạt `5.14:1` AA+ với `#357D00` + chữ trắng; Dark Mode dùng trực tiếp `#58CC02`
+///   với chữ `#131F24` đạt `8.05:1` AAA), **Macaw Blue (`#1CB0F6` / `#0073B1`)**, **Bee Gold (`#FFC800`)**,
+///   **Fox Orange (`#FF9600`)**, **Beetle Purple (`#CE82FF`)** và **Cardinal Red (`#FF4B4B` / `#CC2222`)**.
 abstract final class AppPalette {
-  // Primary (Parent — xanh hoàng gia đồng bộ Web Khoa) & Secondary (Teacher — xanh ngọc mầm non)
-  static const parentPrimary = Color(0xFF3F59D1);
-  static const parentContainer = Color(0xFFE8EDFF);
-  static const parentDeep = Color(0xFF2A41AC);
-  static const teacherPrimary = Color(0xFF1E6F54);
-  static const teacherContainer = Color(0xFFE5F7EE);
-  static const teacherDeep = Color(0xFF165942);
+  // Primitives Duolingo × Hoa Nắng (1:1 với design-system/tokens.json v7.0.0)
+  static const sproutLime = Color(0xFF89E219);
+  static const sproutGreen = Color(0xFF58CC02);
+  static const sproutVivid = Color(0xFF58CC02);
+  static const green = Color(0xFF357D00);
+  static const greenHighlight = Color(0xFF89E219);
+  static const greenDepth = Color(0xFF255900);
+  static const sun = Color(0xFFFFC800);
+  static const sunFace = Color(0xFFFFDF59);
+  static const sunGlow = Color(0xFFFFF8D6);
+  static const blush = Color(0xFFFFA5B4);
+  static const orange = Color(0xFFFF9600);
+  static const sky = Color(0xFF1CB0F6);
+  static const red = Color(0xFFFF4B4B);
+  static const purple = Color(0xFFCE82FF);
+  static const ink = Color(0xFF3C3C3C);
 
-  // Dark role primaries (đêm chàm sâu dịu mắt — đồng bộ Web Khoa)
-  static const darkParentPrimary = Color(0xFF9BB3FF);
-  static const darkParentOnPrimary = Color(0xFF131B3E);
-  static const darkParentContainer = Color(0xFF2A3768);
-  static const darkParentOnContainer = Color(0xFFE5ECFF);
-  static const darkTeacherPrimary = Color(0xFF7FDDB4);
-  static const darkTeacherOnPrimary = Color(0xFF0E2B1F);
-  static const darkTeacherContainer = Color(0xFF1C4436);
-  static const darkTeacherOnContainer = Color(0xFFD7F7E8);
+  // Tông viền & đáy nổi 3D chuẩn Duolingo (Feather, Macaw, Bee, Cardinal)
+  static const featherGreen = Color(0xFF58CC02);
+  static const featherDepth = Color(0xFF46A302);
+  static const macawBlue = Color(0xFF1CB0F6);
+  static const macawDepth = Color(0xFF1899D6);
+  static const beeGold = Color(0xFFFFC800);
+  static const beeDepth = Color(0xFFE5A800);
+  static const cardinalRed = Color(0xFFFF4B4B);
+  static const cardinalDepth = Color(0xFFEA2B2B);
 
-  // Light surfaces & ink (nền mây xanh nhẹ Web Khoa `#F6F8FF`, chữ chàm `#1F2A48`)
-  static const background = Color(0xFFF6F8FF);
+  // Light semantic tokens — Snow & Swan (1:1 với design-system/tokens.json v7.0.0)
+  static const background = Color(0xFFFFFFFF);
   static const surface = Color(0xFFFFFFFF);
-  static const surfaceSubtle = Color(0xFFEDF1FF);
-  static const textPrimary = Color(0xFF1F2A48);
-  static const textMuted = Color(0xFF52607D);
-  static const border = Color(0xFFE4EBF8);
-  static const outlineInteractive = Color(0xFF7C8AA8);
-  static const focusRing = Color(0xFF3F59D1);
-  static const disabledContainer = Color(0xFFEAEEF7);
-  static const disabledText = Color(0xFF52607D);
-  static const scrimLight = Color(0x66000000);
-  static const cardShadow = Color(0x12304A85);
-  static const dockShadow = Color(0x18304A85);
+  static const surfaceSubtle = Color(0xFFF7F7F7);
+  static const textPrimary = Color(0xFF3C3C3C);
+  static const textSecondary = Color(0xFF636363);
+  static const brandGreen = Color(0xFF357D00);
+  static const onBrand = Color(0xFFFFFFFF);
+  static const brandContainer = Color(0xFFD7FFB8);
+  static const onBrandContainer = Color(0xFF225200);
+  static const buttonDepth = Color(0xFF255900);
+  static const actionStrong = Color(0xFF0073B1);
+  static const onActionStrong = Color(0xFFFFFFFF);
+  static const outlineSubtle = Color(0xFFE5E5E5);
+  static const outlineInteractive = Color(0xFF777777);
+  static const focusRing = Color(0xFF1291CE);
+  static const linkText = Color(0xFF0073B1);
+  static const danger = Color(0xFFC62020);
+  static const dangerAction = Color(0xFFCC2222);
+  static const dangerDepth = Color(0xFF9E1616);
+  static const onDangerAction = Color(0xFFFFFFFF);
+  static const disabledContainer = Color(0xFFE5E5E5);
+  static const disabledText = Color(0xFF636363);
+  static const scrimLight = Color(0x66131F24);
 
-  // Semantic status (Light — WCAG 2.2 AA)
-  static const success = Color(0xFF1D6E4C);
-  static const warning = Color(0xFF8A530D);
-  static const error = Color(0xFFB83242);
-  static const info = Color(0xFF2B4DB8);
+  // Dark semantic tokens — Duolingo Night #131F24 (1:1 với design-system/tokens.json v7.0.0)
+  static const darkBackground = Color(0xFF131F24);
+  static const darkSurface = Color(0xFF1B2A32);
+  static const darkSurfaceSubtle = Color(0xFF202F36);
+  static const darkText = Color(0xFFFFFFFF);
+  static const darkTextSecondary = Color(0xFFB4C5CE);
+  static const darkBrandGreen = Color(0xFF58CC02);
+  static const darkOnBrand = Color(0xFF131F24);
+  static const darkBrandContainer = Color(0xFF1C3A16);
+  static const darkOnBrandContainer = Color(0xFFD7FFB8);
+  static const darkButtonDepth = Color(0xFF46A302);
+  static const darkActionStrong = Color(0xFF49C0F8);
+  static const darkOnActionStrong = Color(0xFF131F24);
+  static const darkOutlineSubtle = Color(0xFF37464F);
+  static const darkOutlineInteractive = Color(0xFF7C929E);
+  static const darkFocusRing = Color(0xFFFFC800);
+  static const darkLinkText = Color(0xFF49C0F8);
+  static const darkDanger = Color(0xFFFF7B7B);
+  static const darkDangerAction = Color(0xFFFF6B6B);
+  static const darkDangerDepth = Color(0xFFD93636);
+  static const darkOnDangerAction = Color(0xFF2B0606);
+  static const darkDisabledContainer = Color(0xFF263740);
+  static const darkDisabledText = Color(0xFF9EB3BF);
+  static const scrimDark = Color(0xA6000000);
 
-  // Dark surfaces & ink (twilight indigo)
-  static const darkBackground = Color(0xFF151B2E);
-  static const darkSurface = Color(0xFF1F2740);
-  static const darkSurfaceHigh = Color(0xFF283354);
-  static const darkText = Color(0xFFF4F7FF);
-  static const darkMuted = Color(0xFFBAC6E4);
-  static const darkBorder = Color(0xFF344064);
-  static const darkOutlineInteractive = Color(0xFF8A99BF);
-  static const darkFocusRing = Color(0xFF9BB3FF);
-  static const darkDisabledContainer = Color(0xFF29324E);
-  static const darkDisabledText = Color(0xFFAEBBD9);
-  static const scrimDark = Color(0x99000000);
+  static const badgeRed = Color(0xFFFF4B4B);
 
-  /// Màu nhấn trang trí Hoa Nắng (chỉ trang trí, không đặt chữ trắng trực tiếp lên `#F7B93E`).
-  static const brandSun = Color(0xFFF7B93E);
-  static const badgeRed = Color(0xFFDC3B4C);
-  static const heartRose = Color(0xFFE0577B);
-  static const linkBlue = Color(0xFF3F59D1);
-
-  // Hero gradients bầu trời nhẹ chuyển mềm vào nền mây `#F6F8FF`
-  static const parentHeroGradientLight = [Color(0xFFEAF1FF), Color(0xFFF3F6FF), Color(0xFFF6F8FF)];
-  static const parentHeroGradientDark = [Color(0xFF1D2747), Color(0xFF19213B), Color(0xFF151B2E)];
-  static const teacherHeroGradientLight = [Color(0xFFE5F6EF), Color(0xFFF1FBF6), Color(0xFFF6F8FF)];
-  static const teacherHeroGradientDark = [Color(0xFF18302B), Color(0xFF17272B), Color(0xFF151B2E)];
-
-  static const todayRibbonLight = [Color(0xFFFFFFFF), Color(0xFFF3F6FF)];
-  static const todayRibbonDark = [Color(0xFF232C48), Color(0xFF1E263F)];
-  static const todayRibbonBorderLight = Color(0xFFE4EBF8);
-  static const todayRibbonBorderDark = Color(0xFF344064);
-
-  static const exploreBannerTextLight = Color(0xFF1F2A48);
-  static const exploreBannerTextDark = Color(0xFFF4F7FF);
-  static const exploreBannerScrimLight = Color(0xEBF6F8FF);
-  static const exploreBannerScrimDark = Color(0xE6151B2E);
-
-  static const calendarCoral = Color(0xFFB83242);
-  static const calendarGreen = Color(0xFF1E6F54);
-  static const calendarBlue = Color(0xFF3F59D1);
-  static const calendarAmber = Color(0xFF8A530D);
-
+  // Bảng tông avatar 5 sắc Duolingo (đạt >= 5.7:1 trên cả Light và Dark)
   static const avatarLightTones = [
-    (Color(0xFFE8EDFF), Color(0xFF2A41AC)),
-    (Color(0xFFE5F7EE), Color(0xFF1D6E4C)),
-    (Color(0xFFF1ECFE), Color(0xFF5C3DA8)),
-    (Color(0xFFFFF1E3), Color(0xFF9A460E)),
-    (Color(0xFFFDEBF0), Color(0xFFA33155)),
+    (Color(0xFFD7FFB8), Color(0xFF225200)),
+    (Color(0xFFDDF4FF), Color(0xFF005F91)),
+    (Color(0xFFFFECD2), Color(0xFF9C4100)),
+    (Color(0xFFF3E4FF), Color(0xFF6B21A8)),
+    (Color(0xFFFFE3EA), Color(0xFFA81C48)),
   ];
 
   static const avatarDarkTones = [
-    (Color(0xFF2A3768), Color(0xFFE5ECFF)),
-    (Color(0xFF1D4235), Color(0xFFD6F6E7)),
-    (Color(0xFF392F59), Color(0xFFEAE1FF)),
-    (Color(0xFF4D3122), Color(0xFFFFE1C9)),
-    (Color(0xFF4D2939), Color(0xFFFFD9E6)),
+    (Color(0xFF1C3A16), Color(0xFFA5ED6E)),
+    (Color(0xFF122F42), Color(0xFF7CE0FF)),
+    (Color(0xFF3F2612), Color(0xFFFFB86B)),
+    (Color(0xFF2F1D45), Color(0xFFE0B8FF)),
+    (Color(0xFF421928), Color(0xFFFFA3BE)),
   ];
-
-  /// Trả về bộ màu pastel đồng nhất sáng/tối ánh xạ trực tiếp từ bảng hoạt động Web Khoa.
-  static PastelTileStyle quickTile(QuickTileTone tone, {required bool isDark}) {
-    final activities = isDark ? ActivityColors.dark : ActivityColors.light;
-    final status = isDark ? SemanticColors.dark : SemanticColors.light;
-    final pair = switch (tone) {
-      QuickTileTone.mint => activities.care,
-      QuickTileTone.peach => activities.meal,
-      QuickTileTone.lavender => activities.sleep,
-      QuickTileTone.rose => activities.emotion,
-      QuickTileTone.sky => activities.learning,
-      QuickTileTone.aqua => ActivityTone(container: status.successContainer, foreground: status.success),
-      QuickTileTone.pink => activities.emotion,
-      QuickTileTone.periwinkle => activities.attendance,
-    };
-    return (tileBg: pair.container, iconBg: isDark ? darkSurface : surface, iconFg: pair.foreground);
-  }
 }
 
-/// Màu ngữ nghĩa (success/warning/error/info/neutral) đạt chuẩn WCAG 2.2 AA trên Light/Dark.
+/// Màu ngữ nghĩa (success/info/warning/danger/neutral) chuẩn Duolingo đạt WCAG 2.2 AA/AAA Light & Dark.
 ///
-/// NOTE: Trạng thái không bao giờ chỉ biểu diễn bằng màu — luôn kèm icon và
-/// nhãn chữ (`AppStatusChip`).
+/// NOTE: Trạng thái không bao giờ chỉ biểu diễn bằng màu — luôn kèm icon và nhãn chữ (`AppStatusChip`).
 @immutable
 class SemanticColors extends ThemeExtension<SemanticColors> {
   const SemanticColors({
@@ -152,33 +133,33 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
   });
 
   static const light = SemanticColors(
-    success: Color(0xFF1D6E4C),
-    successContainer: Color(0xFFE5F7EE),
-    warning: Color(0xFF8A530D),
-    warningContainer: Color(0xFFFFF5D6),
-    danger: Color(0xFFB83242),
-    dangerContainer: Color(0xFFFDECEF),
-    info: Color(0xFF2B4DB8),
-    infoContainer: Color(0xFFE8F0FF),
-    neutral: Color(0xFF52607D),
-    neutralContainer: Color(0xFFEDF1FA),
-    muted: AppPalette.textMuted,
-    border: AppPalette.border,
+    success: Color(0xFF225200),
+    successContainer: Color(0xFFD7FFB8),
+    warning: Color(0xFF7A4D00),
+    warningContainer: Color(0xFFFFF3B8),
+    danger: Color(0xFFA61C1C),
+    dangerContainer: Color(0xFFFFDFE0),
+    info: Color(0xFF005F91),
+    infoContainer: Color(0xFFDDF4FF),
+    neutral: Color(0xFF3C3C3C),
+    neutralContainer: Color(0xFFF7F7F7),
+    muted: AppPalette.textSecondary,
+    border: AppPalette.outlineSubtle,
   );
 
   static const dark = SemanticColors(
-    success: Color(0xFFC2F2DC),
-    successContainer: Color(0xFF1E4436),
-    warning: Color(0xFFFFF0C2),
-    warningContainer: Color(0xFF4A3C1E),
-    danger: Color(0xFFFFD6DC),
-    dangerContainer: Color(0xFF522731),
-    info: Color(0xFFDCE8FF),
-    infoContainer: Color(0xFF253761),
-    neutral: Color(0xFFCED8F2),
-    neutralContainer: Color(0xFF2B3554),
-    muted: AppPalette.darkMuted,
-    border: AppPalette.darkBorder,
+    success: Color(0xFFA5ED6E),
+    successContainer: Color(0xFF1C3A16),
+    warning: Color(0xFFFFD94A),
+    warningContainer: Color(0xFF3B2D0E),
+    danger: Color(0xFFFFA3A6),
+    dangerContainer: Color(0xFF42191D),
+    info: Color(0xFF7CE0FF),
+    infoContainer: Color(0xFF122F42),
+    neutral: Color(0xFFFFFFFF),
+    neutralContainer: Color(0xFF202F36),
+    muted: AppPalette.darkTextSecondary,
+    border: AppPalette.darkOutlineSubtle,
   );
 
   final Color success;
@@ -246,4 +227,5 @@ class SemanticColors extends ThemeExtension<SemanticColors> {
 
 extension SemanticColorsX on BuildContext {
   SemanticColors get semantic => Theme.of(this).extension<SemanticColors>() ?? SemanticColors.light;
+  TactileTheme get tactile => Theme.of(this).extension<TactileTheme>() ?? TactileTheme.light;
 }

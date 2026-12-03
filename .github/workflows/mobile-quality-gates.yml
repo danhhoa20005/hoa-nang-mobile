@@ -1,0 +1,171 @@
+name: Mobile Engineering Quality Gates
+
+# Cổng kiểm định chất lượng tự động bổ trợ cho mobile-asset-pipeline-ci.yml:
+# kiểm tra chuẩn hóa .agents/, định dạng, phân tích tĩnh VGA 10.3.0 + strict modes,
+# Clean Architecture / Zero-Cubit / BLoC / Bảo mật, Baseline Ratchet, test + coverage và kích thước PR.
+
+on:
+  push:
+    paths:
+      - 'AGENTS.md'
+      - '.agents/**'
+      - '.githooks/**'
+      - 'tools/install_git_hooks.sh'
+      - '**'
+      - '.github/workflows/mobile-quality-gates.yml'
+  pull_request:
+    paths:
+      - 'AGENTS.md'
+      - '.agents/**'
+      - '.githooks/**'
+      - 'tools/install_git_hooks.sh'
+      - '**'
+      - '.github/workflows/mobile-quality-gates.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-quality-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  standards-and-static-gates:
+    name: Standards, Static Analysis, Architecture & Ratchet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate .agents/ rules & skills frontmatter and progressive disclosure
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+
+          errors = []
+          root = pathlib.Path('.')
+          for md in sorted((root / '.agents/rules').glob('*.md')):
+              text = md.read_text(encoding='utf-8')
+              if not text.startswith('---\n') or 'trigger:' not in text.split('---', 2)[1]:
+                  errors.append(f'Rule missing trigger frontmatter: {md}')
+          for skill in sorted((root / '.agents/skills').glob('*/SKILL.md')):
+              text = skill.read_text(encoding='utf-8')
+              fm = text.split('---', 2)[1] if text.startswith('---\n') else ''
+              if 'name:' not in fm or 'description:' not in fm:
+                  errors.append(f'Skill missing name/description frontmatter: {skill}')
+          if not (root / 'AGENTS.md').is_file() or not (root / 'mobile/AGENTS.md').is_file():
+              errors.append('Missing root AGENTS.md or mobile/AGENTS.md')
+          if errors:
+              print('\n'.join(errors), file=sys.stderr)
+              sys.exit(1)
+          print('OK: .agents/ rules, skills and AGENTS.md structure valid.')
+          PY
+
+      - name: Check bash syntax of hooks and gate scripts
+        run: |
+          bash -n .githooks/pre-commit
+          bash -n tools/install_git_hooks.sh
+          bash -n mobile/tools/check_file_length.sh
+          bash -n mobile/tools/run_quality_gates.sh
+
+      - name: Setup Flutter 3.44.4 (pinned)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies & verify l10n synchronization
+        working-directory: .
+        run: |
+          flutter pub get
+          dart run tools/merge_arb.dart
+          flutter gen-l10n
+          git diff --exit-code lib/l10n/arb/app_vi.arb lib/l10n/arb/app_en.arb
+
+      - name: Verify Dart formatting (page_width=120)
+        working-directory: .
+        run: dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
+
+      - name: Run Flutter strict static analysis
+        working-directory: .
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Run Architecture, Zero-Cubit, BLoC, Security & Metrics Ratchet gates
+        working-directory: .
+        run: |
+          bash tools/check_file_length.sh
+          dart run tools/check_architecture.dart --graph
+          dart run tools/check_quality_metrics.dart
+
+  tests-and-coverage:
+    name: Unit, BLoC, Widget, Gate & Golden Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [standards-and-static-gates]
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter 3.44.4 (pinned)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Run full Flutter test suite with coverage
+        run: |
+          flutter pub get
+          flutter test --coverage -r compact
+
+      - name: Summarize LCOV line coverage
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          lcov = pathlib.Path('coverage/lcov.info')
+          lf = lh = 0
+          for line in lcov.read_text(encoding='utf-8').splitlines():
+              if line.startswith('LF:'):
+                  lf += int(line[3:])
+              elif line.startswith('LH:'):
+                  lh += int(line[3:])
+          pct = (lh / lf * 100.0) if lf else 0.0
+          print(f'Line coverage: {lh}/{lf} ({pct:.2f}%)')
+          PY
+
+      - name: Upload LCOV coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-quality-gates-lcov
+          path: mobile/coverage/lcov.info
+          retention-days: 14
+
+  pr-size-hygiene:
+    name: PR Diff Size Advisory (Google Eng Practices)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository with base history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Measure handwritten diff size (advisory)
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          STATS="$(git diff --numstat "$BASE_SHA" "$HEAD_SHA" -- \
+            'mobile/lib/**' 'mobile/test/**' 'mobile/tools/**' \
+            ':!mobile/lib/l10n/gen/**' ':!*.g.dart' ':!*.png')"
+          TOTAL="$(echo "$STATS" | awk '{a+=$1; d+=$2} END {print a+d+0}')"
+          echo "Handwritten Dart diff size: ${TOTAL} lines changed (additions + deletions)."
+          if [[ "$TOTAL" -gt 600 ]]; then
+            echo "::warning::PR thay đổi ${TOTAL} dòng viết tay (>600). Theo Google Eng Practices, cân nhắc tách nhỏ PR để duyệt kỹ hơn."
+          fi

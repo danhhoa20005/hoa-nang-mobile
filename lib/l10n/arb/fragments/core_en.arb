@@ -71,7 +71,7 @@
   "authSplashConnecting": "Checking your session…",
   "authSplashOffline": "Cannot reach the server to verify your session.",
   "authUnsupportedRoleTitle": "Role not supported",
-  "authUnsupportedRoleMessage": "The mobile app is for parents and teachers. Role \"{role}\" should use the school's web portal.",
+  "authUnsupportedRoleMessage": "The mobile app supports parents, principals, teachers, kitchen, accounting, HR, and guard roles. Admin role \"{role}\" should use the school's web portal.",
   "@authUnsupportedRoleMessage": {"placeholders": {"role": {"type": "String"}}},
   "authLogout": "Sign out",
   "authLogoutConfirm": "Sign out from this device?",

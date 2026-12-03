@@ -1,0 +1,144 @@
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../domain/entities/principal_approval_entities.dart';
+import '../../domain/entities/principal_operations_entities.dart';
+
+/// Phân nhóm hàng đợi phê duyệt cho Hiệu trưởng.
+enum PrincipalApprovalSegment { finance, hr, kitchen }
+
+/// Phân nhóm hàng đợi phê duyệt cho Phó Hiệu trưởng (ẩn hoàn toàn Tài chính/Lương/Chi vận hành/Kỳ KT).
+enum VicePrincipalApprovalSegment { menus, leaves, parents }
+
+/// Trạng thái Trung tâm Phê duyệt Ban Giám hiệu.
+class PrincipalApprovalsState extends Equatable {
+  const PrincipalApprovalsState({
+    this.status = LoadStatus.initial,
+    this.isVicePrincipal = false,
+    this.month = '',
+    this.principalSegment = PrincipalApprovalSegment.finance,
+    this.vpSegment = VicePrincipalApprovalSegment.menus,
+    this.payrolls = const [],
+    this.operatingExpenses = const [],
+    this.refunds = const [],
+    this.accountingPeriod,
+    this.staffLeaves = const [],
+    this.timekeepingCorrections = const [],
+    this.menus = const [],
+    this.kitchenRequests = const [],
+    this.procurementRequests = const [],
+    this.studentLeaves = const [],
+    this.parentFeedbacks = const [],
+    this.profileChanges = const [],
+    this.failure,
+    this.lastUpdated,
+    this.submitStatus = SubmitStatus.idle,
+    this.submitFailure,
+    this.feedbackMessage,
+    this.actionTick = 0,
+  });
+
+  final LoadStatus status;
+  final bool isVicePrincipal;
+  final String month;
+  final PrincipalApprovalSegment principalSegment;
+  final VicePrincipalApprovalSegment vpSegment;
+  final List<PayrollApprovalItem> payrolls;
+  final List<OperatingExpenseApprovalItem> operatingExpenses;
+  final List<RefundApprovalItem> refunds;
+  final AccountingPeriodInfo? accountingPeriod;
+  final List<StaffLeaveApprovalItem> staffLeaves;
+  final List<TimekeepingCorrectionItem> timekeepingCorrections;
+  final List<WeeklyMenuApprovalItem> menus;
+  final List<KitchenRequestApprovalItem> kitchenRequests;
+  final List<ProcurementRequestApprovalItem> procurementRequests;
+  final List<StudentLeaveItem> studentLeaves;
+  final List<ParentFeedbackItem> parentFeedbacks;
+  final List<ProfileChangeRequestItem> profileChanges;
+  final Failure? failure;
+  final DateTime? lastUpdated;
+  final SubmitStatus submitStatus;
+  final Failure? submitFailure;
+  final String? feedbackMessage;
+  final int actionTick;
+
+  PrincipalApprovalsState copyWith({
+    LoadStatus? status,
+    bool? isVicePrincipal,
+    String? month,
+    PrincipalApprovalSegment? principalSegment,
+    VicePrincipalApprovalSegment? vpSegment,
+    List<PayrollApprovalItem>? payrolls,
+    List<OperatingExpenseApprovalItem>? operatingExpenses,
+    List<RefundApprovalItem>? refunds,
+    AccountingPeriodInfo? accountingPeriod,
+    List<StaffLeaveApprovalItem>? staffLeaves,
+    List<TimekeepingCorrectionItem>? timekeepingCorrections,
+    List<WeeklyMenuApprovalItem>? menus,
+    List<KitchenRequestApprovalItem>? kitchenRequests,
+    List<ProcurementRequestApprovalItem>? procurementRequests,
+    List<StudentLeaveItem>? studentLeaves,
+    List<ParentFeedbackItem>? parentFeedbacks,
+    List<ProfileChangeRequestItem>? profileChanges,
+    Failure? failure,
+    bool clearFailure = false,
+    DateTime? lastUpdated,
+    SubmitStatus? submitStatus,
+    Failure? submitFailure,
+    bool clearSubmitFailure = false,
+    String? feedbackMessage,
+    int? actionTick,
+  }) => PrincipalApprovalsState(
+    status: status ?? this.status,
+    isVicePrincipal: isVicePrincipal ?? this.isVicePrincipal,
+    month: month ?? this.month,
+    principalSegment: principalSegment ?? this.principalSegment,
+    vpSegment: vpSegment ?? this.vpSegment,
+    payrolls: payrolls ?? this.payrolls,
+    operatingExpenses: operatingExpenses ?? this.operatingExpenses,
+    refunds: refunds ?? this.refunds,
+    accountingPeriod: accountingPeriod ?? this.accountingPeriod,
+    staffLeaves: staffLeaves ?? this.staffLeaves,
+    timekeepingCorrections: timekeepingCorrections ?? this.timekeepingCorrections,
+    menus: menus ?? this.menus,
+    kitchenRequests: kitchenRequests ?? this.kitchenRequests,
+    procurementRequests: procurementRequests ?? this.procurementRequests,
+    studentLeaves: studentLeaves ?? this.studentLeaves,
+    parentFeedbacks: parentFeedbacks ?? this.parentFeedbacks,
+    profileChanges: profileChanges ?? this.profileChanges,
+    failure: clearFailure ? null : (failure ?? this.failure),
+    lastUpdated: lastUpdated ?? this.lastUpdated,
+    submitStatus: submitStatus ?? this.submitStatus,
+    submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+    feedbackMessage: feedbackMessage ?? this.feedbackMessage,
+    actionTick: actionTick ?? this.actionTick,
+  );
+
+  @override
+  List<Object?> get props => [
+    status,
+    isVicePrincipal,
+    month,
+    principalSegment,
+    vpSegment,
+    payrolls,
+    operatingExpenses,
+    refunds,
+    accountingPeriod,
+    staffLeaves,
+    timekeepingCorrections,
+    menus,
+    kitchenRequests,
+    procurementRequests,
+    studentLeaves,
+    parentFeedbacks,
+    profileChanges,
+    failure,
+    lastUpdated,
+    submitStatus,
+    submitFailure,
+    feedbackMessage,
+    actionTick,
+  ];
+}

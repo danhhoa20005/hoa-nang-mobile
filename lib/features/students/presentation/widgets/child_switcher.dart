@@ -5,10 +5,11 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/hn_progress.dart';
 import '../bloc/child_selector_bloc.dart';
 
-/// Nút chọn con (hiện tên con đang chọn + lớp). Chạm để mở bottom sheet khi
-/// phụ huynh có nhiều con. Dùng chung cho mọi màn phụ huynh.
+/// Nút chọn con phẳng chuẩn Green & Sunshine (P02 — Spec §12: viền 2dp, không đổ bóng mờ).
+/// Chạm mở bottom sheet khi phụ huynh có nhiều con; dùng chung cho mọi màn phụ huynh.
 class ChildSwitcher extends StatelessWidget {
   const ChildSwitcher({super.key, this.compact = false});
 
@@ -25,75 +26,98 @@ class ChildSwitcher extends StatelessWidget {
         final content = Row(
           mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
           children: [
-            AppAvatar(name: child.fullName, size: compact ? AppSizes.avatarSm : AppSizes.avatarMd),
+            AppAvatar(name: child.fullName, size: compact ? AppSizes.avatarSm : AppSizes.avatarMd - 4),
             const SizedBox(width: AppSpacing.sm),
             Flexible(
+              fit: compact ? FlexFit.loose : FlexFit.tight,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(child.fullName, style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
+                  Text(
+                    child.fullName,
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   if (child.className.isNotEmpty)
-                    Text(child.className, style: theme.textTheme.bodySmall, overflow: TextOverflow.ellipsis),
+                    Text(
+                      child.className,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                 ],
               ),
             ),
             if (state.hasMultiple) ...[
-              const SizedBox(width: AppSpacing.xxs),
-              Icon(Icons.keyboard_arrow_down_rounded, color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(width: AppSpacing.xs),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, borderRadius: AppRadius.input),
+                child: Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: theme.colorScheme.onPrimaryContainer),
+              ),
             ],
           ],
         );
-        if (!state.hasMultiple) return Semantics(label: child.fullName, child: content);
-        return Semantics(
-          button: true,
-          label: context.l10n.studentsSwitchChild,
-          child: InkWell(
-            borderRadius: AppRadius.input,
-            onTap: () => showChildPicker(context),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-                child: content,
+
+        if (compact) {
+          if (!state.hasMultiple) return Semantics(label: child.fullName, child: content);
+          return Semantics(
+            button: true,
+            label: context.l10n.studentsSwitchChild,
+            child: InkWell(
+              borderRadius: AppRadius.input,
+              onTap: () => showChildPicker(context),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                  child: content,
+                ),
               ),
             ),
-          ),
+          );
+        }
+
+        return AppCard(
+          onTap: state.hasMultiple ? () => showChildPicker(context) : null,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2, vertical: AppSpacing.xs + 2),
+          semanticLabel: state.hasMultiple ? context.l10n.studentsSwitchChild : child.fullName,
+          child: content,
         );
       },
     );
   }
 }
 
-/// Bottom sheet chọn con.
+/// Bottom sheet chọn con (P02) dùng [HnSelectionCard] phẳng chuẩn Green & Sunshine.
 Future<void> showChildPicker(BuildContext context) {
   final bloc = context.read<ChildSelectorBloc>();
   return showAppBottomSheet<void>(
     context,
     builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-            child: Text(context.l10n.studentsSwitchChild, style: Theme.of(context).textTheme.titleMedium),
-          ),
-          for (final child in bloc.state.children)
-            ListTile(
-              minTileHeight: AppSizes.minTouch + 8,
-              leading: AppAvatar(name: child.fullName, size: AppSizes.avatarSm),
-              title: Text(child.fullName),
-              subtitle: Text(child.className),
-              trailing: child.id == bloc.state.selectedId ? const Icon(Icons.check_circle_rounded) : null,
-              selected: child.id == bloc.state.selectedId,
-              onTap: () {
-                bloc.add(ChildSelected(child.id));
-                Navigator.of(sheetContext).pop();
-              },
-            ),
-          const SizedBox(height: AppSpacing.md),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.l10n.studentsSwitchChild, style: Theme.of(sheetContext).textTheme.headlineSmall),
+            const SizedBox(height: AppSpacing.md),
+            for (var i = 0; i < bloc.state.children.length; i++) ...[
+              if (i > 0) const SizedBox(height: AppSpacing.xs),
+              HnSelectionCard(
+                title: bloc.state.children[i].fullName,
+                subtitle: bloc.state.children[i].className,
+                leading: AppAvatar(name: bloc.state.children[i].fullName, size: AppSizes.avatarSm),
+                selected: bloc.state.children[i].id == bloc.state.selectedId,
+                onTap: () {
+                  bloc.add(ChildSelected(bloc.state.children[i].id));
+                  Navigator.of(sheetContext).pop();
+                },
+              ),
+            ],
+          ],
+        ),
       ),
     ),
   );

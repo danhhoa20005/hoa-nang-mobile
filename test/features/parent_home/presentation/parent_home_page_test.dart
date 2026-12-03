@@ -109,27 +109,27 @@ void main() {
     expect(find.text('Mầm non Hoa Nắng A'), findsOneWidget);
     expect(find.text('Bé Gia Hân'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
-    // Mục Hôm nay của bé (lưới 2×2 Bento 3D Clay) + trạng thái điểm danh hiển thị ngay đầu trang.
+    // Mục Hôm nay của bé (Timeline phẳng 2D) + trạng thái điểm danh hiển thị ngay đầu trang.
     expect(find.text('Hôm nay của bé'), findsOneWidget);
-    expect(find.text('Có mặt'), findsWidgets);
+    expect(find.textContaining('Có mặt'), findsWidgets);
     expect(find.textContaining('Vẽ tranh'), findsOneWidget);
-    // Cuộn nhẹ xuống lưới Truy cập nhanh 3D Clay ngay bên dưới Bento.
+    // Cuộn nhẹ xuống lưới Truy cập nhanh phẳng 2D ngay bên dưới Timeline.
     final mainScroll = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(find.text('Xin nghỉ'), 180, scrollable: mainScroll);
     await tester.pumpAndSettle();
     expect(find.text('Xin nghỉ'), findsOneWidget);
     expect(find.text('Điểm danh'), findsOneWidget);
     expect(find.text('Học phí'), findsOneWidget);
-    // Cuộn xuống kiểm tra thông báo, section menu lỗi có nút Thử lại, học phí KHÔNG có nút thanh toán và banner cuối trang.
+    // Cuộn xuống kiểm tra thông báo, section menu lỗi có nút Thử lại và học phí KHÔNG có nút thanh toán.
     await tester.scrollUntilVisible(find.text('Lịch dã ngoại tháng 12'), 180, scrollable: mainScroll);
     await tester.pumpAndSettle();
     expect(find.text('Lịch dã ngoại tháng 12'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Thử lại'), 180, scrollable: mainScroll);
     await tester.pumpAndSettle();
     expect(find.text('Thử lại'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Cùng bé khám phá'), 180, scrollable: mainScroll);
+    await tester.scrollUntilVisible(find.textContaining('2.500.000'), 180, scrollable: mainScroll);
     await tester.pumpAndSettle();
-    expect(find.text('Cùng bé khám phá'), findsOneWidget);
+    expect(find.textContaining('2.500.000'), findsOneWidget);
     expect(find.text('Thanh toán'), findsNothing);
   });
 

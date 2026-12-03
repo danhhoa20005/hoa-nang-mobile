@@ -10,7 +10,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
-import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_otp_input.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/teacher_pickup_otp_bloc.dart';
 
@@ -147,12 +147,12 @@ class _TeacherPickupOtpVerifyStepState extends State<TeacherPickupOtpVerifyStep>
           AppNoticeBanner(message: l10n.pickupsOtpExpired, tone: StatusTone.danger, icon: Icons.timer_off_outlined),
         ],
         const SizedBox(height: AppSpacing.sm),
-        AppTextField(
+        LucianOtpInput(
           label: l10n.pickupsOtpCodeLabel,
           controller: widget.otpController,
-          keyboardType: TextInputType.number,
-          maxLength: 6,
           enabled: !widget.verifying && !expired,
+          verifying: widget.verifying,
+          hasError: expired,
         ),
         const SizedBox(height: AppSpacing.md),
         AppButton(

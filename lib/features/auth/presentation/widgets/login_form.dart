@@ -6,15 +6,17 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_auth_motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../bloc/auth_bloc.dart';
 
-/// Form đăng nhập. Ô mã trường hiện khi server trả `SCHOOL_CODE_REQUIRED`
-/// hoặc khi người dùng chủ động mở.
-///
-/// NOTE: TextEditingController/FocusNode là UI state cục bộ → StatefulWidget.
+/// Form đăng nhập chuẩn Green & Sunshine (Spec §6.2 & §11.1).
+/// Ô mã trường hiện khi server trả `SCHOOL_CODE_REQUIRED` hoặc người dùng chủ động mở;
+/// không clear dữ liệu khi thất bại, không shake mạnh gây khó chịu (inline text + haptic nhẹ).
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key, this.initialSchoolCode});
 
@@ -30,6 +32,7 @@ class _LoginFormState extends State<LoginForm> {
   late final _schoolCode = TextEditingController(text: widget.initialSchoolCode ?? '');
   final _passwordFocus = FocusNode();
   bool _showSchoolCode = false;
+  int _shakeTick = 0;
 
   @override
   void dispose() {
@@ -54,9 +57,13 @@ class _LoginFormState extends State<LoginForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return BlocConsumer<AuthBloc, AuthState>(
       listenWhen: (a, b) => a.loginStatus != b.loginStatus && b.loginStatus == SubmitStatus.failure,
-      listener: (context, state) => HapticFeedback.lightImpact(),
+      listener: (context, state) {
+        HapticFeedback.lightImpact();
+        setState(() => _shakeTick++);
+      },
       buildWhen: (a, b) =>
           a.loginStatus != b.loginStatus ||
           a.loginFailure != b.loginFailure ||
@@ -64,65 +71,72 @@ class _LoginFormState extends State<LoginForm> {
       builder: (context, state) {
         final needsCode = state.requiresSchoolCode || _showSchoolCode;
         final submitting = state.loginStatus == SubmitStatus.submitting;
-        return AutofillGroup(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppTextField(
-                label: l10n.authUsername,
-                controller: _username,
-                prefixIcon: Icons.person_outline,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.username],
-                onSubmitted: (_) => _passwordFocus.requestFocus(),
-                enabled: !submitting,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.authPassword,
-                controller: _password,
-                focusNode: _passwordFocus,
-                obscure: true,
-                prefixIcon: Icons.lock_outline,
-                textInputAction: needsCode ? TextInputAction.next : TextInputAction.done,
-                autofillHints: const [AutofillHints.password],
-                onSubmitted: (_) => needsCode ? null : _submit(),
-                enabled: !submitting,
-              ),
-              AnimatedSize(
-                duration: AppDurations.medium,
-                child: needsCode
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        child: AppTextField(
-                          label: l10n.authSchoolCode,
-                          hint: l10n.authSchoolCodeHint,
-                          controller: _schoolCode,
-                          prefixIcon: Icons.school_outlined,
-                          textCapitalization: TextCapitalization.characters,
-                          helperText: state.requiresSchoolCode ? l10n.authSchoolCodeRequired : null,
-                          onSubmitted: (_) => _submit(),
-                          enabled: !submitting,
-                        ),
-                      )
-                    : const SizedBox(width: double.infinity),
-              ),
-              if (state.loginFailure != null) _ErrorText(message: _loginError(l10n, state.loginFailure!)),
-              const SizedBox(height: AppSpacing.lg),
-              AppButton(label: l10n.authSubmit, onPressed: _submit, loading: submitting),
-              const SizedBox(height: AppSpacing.xs),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                children: [
-                  TextButton(onPressed: () => _showForgotPassword(context, l10n), child: Text(l10n.authForgotPassword)),
-                  if (!needsCode)
+        return LucianErrorShake(
+          shakeTrigger: _shakeTick,
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppTextField(
+                  label: l10n.authUsername,
+                  controller: _username,
+                  prefixIcon: Icons.person_outline_rounded,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.username],
+                  onSubmitted: (_) => _passwordFocus.requestFocus(),
+                  enabled: !submitting,
+                ),
+                const SizedBox(height: AppSpacing.sm + 2),
+                AppTextField(
+                  label: l10n.authPassword,
+                  controller: _password,
+                  focusNode: _passwordFocus,
+                  obscure: true,
+                  prefixIcon: Icons.lock_outline_rounded,
+                  textInputAction: needsCode ? TextInputAction.next : TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  onSubmitted: (_) => needsCode ? null : _submit(),
+                  enabled: !submitting,
+                ),
+                AnimatedSize(
+                  duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
+                  curve: Curves.easeOut,
+                  child: needsCode
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm + 2),
+                          child: AppTextField(
+                            label: l10n.authSchoolCode,
+                            hint: l10n.authSchoolCodeHint,
+                            controller: _schoolCode,
+                            prefixIcon: Icons.school_outlined,
+                            textCapitalization: TextCapitalization.characters,
+                            helperText: state.requiresSchoolCode ? l10n.authSchoolCodeRequired : null,
+                            onSubmitted: (_) => _submit(),
+                            enabled: !submitting,
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity),
+                ),
+                if (state.loginFailure != null) _ErrorBanner(message: _loginError(l10n, state.loginFailure!)),
+                const SizedBox(height: AppSpacing.lg),
+                AppButton(label: l10n.authSubmit, onPressed: _submit, loading: submitting),
+                const SizedBox(height: AppSpacing.xxs + 2),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
                     TextButton(
-                      onPressed: () => setState(() => _showSchoolCode = true),
-                      child: Text(l10n.authSchoolCode),
+                      onPressed: () => _showForgotPassword(context, l10n),
+                      child: Text(l10n.authForgotPassword),
                     ),
-                ],
-              ),
-            ],
+                    if (!needsCode)
+                      TextButton(
+                        onPressed: () => setState(() => _showSchoolCode = true),
+                        child: Text(l10n.authSchoolCode),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -142,38 +156,50 @@ class _LoginFormState extends State<LoginForm> {
   };
 
   void _showForgotPassword(BuildContext context, AppLocalizations l10n) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.authForgotPassword),
-        content: Text(l10n.authForgotPasswordMessage),
-        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l10n.commonClose))],
-      ),
+    showAppInfoDialog(
+      context,
+      title: l10n.authForgotPassword,
+      message: l10n.authForgotPasswordMessage,
+      actionLabel: l10n.commonClose,
+      icon: Icons.lock_reset_rounded,
     );
   }
 }
 
-class _ErrorText extends StatelessWidget {
-  const _ErrorText({required this.message});
+class _ErrorBanner extends StatelessWidget {
+  const _ErrorBanner({required this.message});
 
   final String message;
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.error;
+    final semantic = context.semantic;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Semantics(
         liveRegion: true,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.error_outline, color: color, size: AppSizes.iconSm),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: Text(message, style: TextStyle(color: color)),
-            ),
-          ],
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs + 2),
+          decoration: BoxDecoration(
+            color: semantic.dangerContainer,
+            borderRadius: AppRadius.input,
+            border: Border.all(color: semantic.danger.withValues(alpha: 0.45), width: AppSizes.borderWidth),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.error_outline_rounded, color: semantic.danger, size: 20),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  message,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: semantic.danger, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,0 +1,183 @@
+import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../domain/entities/guard_gate_entities.dart';
+import '../../domain/entities/guard_params.dart';
+import '../../domain/repositories/guard_ops_repository.dart';
+
+part 'guard_gate_pickup_event.dart';
+part 'guard_gate_pickup_handlers.dart';
+part 'guard_gate_pickup_state.dart';
+
+/// BLoC điều phối Tab 2 — **Cổng đón trẻ, QR & OTP** (`/guard/gate`).
+///
+/// SECURITY:
+/// - Ghi nhận qua cổng (`/guard/gate-events`) CHỈ gọi `recordStudentArrival` (`direction: 'arrival'`).
+/// - Cả `confirmPickup` và `directHandover` đều kiểm tra bắt buộc `identityVerified`,
+///   `photoCompared` (khi có ảnh) và `vehicleCompared` (khi có biển số) trước khi gọi API.
+/// - Không bao giờ cập nhật lạc quan khi bàn giao trẻ — chờ server xác nhận rồi tải lại roster.
+class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupState> {
+  GuardGatePickupBloc(this._repo, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now,
+      super(const GuardGatePickupState()) {
+    on<GuardGateStarted>(_onStarted, transformer: restartable());
+    on<GuardGateRefreshed>(_onRefreshed, transformer: droppable());
+    on<GuardGateSegmentChanged>((e, emit) => emit(state.copyWith(segment: e.segment)));
+    on<GuardGateClassroomSelected>(_onClassroomSelected, transformer: restartable());
+    on<GuardGateStudentSearchChanged>(_onSearchChanged, transformer: restartable());
+    on<GuardGateArrivalRecorded>(_onArrivalRecorded, transformer: droppable());
+    on<GuardGatePickupConfirmed>(_handlePickupConfirmed, transformer: droppable());
+    on<GuardGateDirectHandoverSubmitted>(_handleDirectHandover, transformer: droppable());
+    on<GuardGateUndoHandoverSubmitted>(_handleUndoHandover, transformer: droppable());
+    on<GuardGateQrResolved>(_handleQrResolved, transformer: droppable());
+    on<GuardGateQrCleared>((_, emit) => emit(state.copyWith(clearQrResult: true)));
+    on<GuardGateOtpRequested>(_handleOtpRequested, transformer: droppable());
+    on<GuardGateOtpVerified>(_handleOtpVerified, transformer: droppable());
+    on<GuardGateOtpReset>((_, emit) => emit(state.copyWith(clearOtpChallenge: true, clearVerifiedOtpPickup: true)));
+    on<GuardGateFeedbackCleared>(
+      (_, emit) => emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true, clearFeedback: true)),
+    );
+  }
+
+  final GuardOpsRepository _repo;
+  final DateTime Function() _clock;
+  int _loadEpoch = 0;
+
+  String _effectiveDateKey() => state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
+
+  Future<void> _onStarted(GuardGateStarted event, Emitter<GuardGatePickupState> emit) async {
+    final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
+    emit(state.copyWith(status: LoadStatus.loading, dateKey: targetDate, clearFailure: true));
+    await _loadInitial(emit, targetDate);
+  }
+
+  Future<void> _onRefreshed(GuardGateRefreshed event, Emitter<GuardGatePickupState> emit) async {
+    final targetDate = _effectiveDateKey();
+    if (state.status.hasContent) emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    await _loadInitial(emit, targetDate);
+  }
+
+  Future<void> _loadInitial(Emitter<GuardGatePickupState> emit, String dateKey) async {
+    final epoch = ++_loadEpoch;
+    final cancellation = Cancellation();
+
+    final classroomsFuture = _repo.getPickupClassrooms(cancellation: cancellation);
+    final gateEventsFuture = _repo.getGateEvents(dateKey: dateKey, cancellation: cancellation);
+    final studentsFuture = _repo.searchGuardStudents(search: state.searchQuery, cancellation: cancellation);
+
+    final classroomsRes = await classroomsFuture;
+    final gateEventsRes = await gateEventsFuture;
+    final studentsRes = await studentsFuture;
+    if (emit.isDone || epoch != _loadEpoch) return;
+
+    final classrooms = classroomsRes.valueOrNull;
+    if (classrooms == null) {
+      final failure = classroomsRes.failureOrNull ?? const UnknownFailure(message: 'Không thể tải danh sách lớp');
+      if (failure is CancelledFailure) return;
+      emit(state.copyWith(status: LoadStatus.failure, failure: failure));
+      return;
+    }
+
+    final selectedId = classrooms.any((c) => c.id == state.selectedClassroomId)
+        ? state.selectedClassroomId
+        : (classrooms.isNotEmpty ? classrooms.first.id : '');
+
+    GuardPickupRoster? roster;
+    List<GuardPickupRecord> pickups = const [];
+    if (selectedId.isNotEmpty) {
+      final rosterFuture = _repo.getPickupRoster(
+        classroomId: selectedId,
+        pickupDate: dateKey,
+        cancellation: cancellation,
+      );
+      final pickupsFuture = _repo.getScheduledPickups(
+        pickupDate: dateKey,
+        classroomId: selectedId,
+        cancellation: cancellation,
+      );
+      final rosterRes = await rosterFuture;
+      final pickupsRes = await pickupsFuture;
+      if (emit.isDone || epoch != _loadEpoch) return;
+      roster = rosterRes.valueOrNull;
+      pickups = pickupsRes.valueOrNull ?? const [];
+    }
+
+    emit(
+      state.copyWith(
+        status: LoadStatus.success,
+        dateKey: dateKey,
+        classrooms: classrooms,
+        selectedClassroomId: selectedId,
+        roster: roster,
+        clearRoster: roster == null,
+        rosterLoading: false,
+        scheduledPickups: pickups,
+        students: studentsRes.valueOrNull ?? state.students,
+        gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
+        lastUpdated: _clock(),
+        clearFailure: true,
+      ),
+    );
+  }
+
+  Future<void> _onClassroomSelected(GuardGateClassroomSelected event, Emitter<GuardGatePickupState> emit) async {
+    final dateKey = _effectiveDateKey();
+    emit(state.copyWith(selectedClassroomId: event.classroomId, rosterLoading: true));
+    await _reloadRosterAndPickups(emit, classroomId: event.classroomId, dateKey: dateKey);
+  }
+
+  Future<void> _reloadRosterAndPickups(
+    Emitter<GuardGatePickupState> emit, {
+    required String classroomId,
+    required String dateKey,
+  }) async {
+    if (classroomId.isEmpty) return;
+    final rosterFuture = _repo.getPickupRoster(classroomId: classroomId, pickupDate: dateKey);
+    final pickupsFuture = _repo.getScheduledPickups(pickupDate: dateKey, classroomId: classroomId);
+    final rosterRes = await rosterFuture;
+    final pickupsRes = await pickupsFuture;
+    if (emit.isDone) return;
+    emit(
+      state.copyWith(
+        roster: rosterRes.valueOrNull ?? state.roster,
+        scheduledPickups: pickupsRes.valueOrNull ?? state.scheduledPickups,
+        rosterLoading: false,
+        lastUpdated: _clock(),
+      ),
+    );
+  }
+
+  Future<void> _onSearchChanged(GuardGateStudentSearchChanged event, Emitter<GuardGatePickupState> emit) async {
+    emit(state.copyWith(searchQuery: event.query, studentsLoading: true));
+    final res = await _repo.searchGuardStudents(search: event.query);
+    if (emit.isDone) return;
+    res.fold(
+      (_) => emit(state.copyWith(studentsLoading: false)),
+      (items) => emit(state.copyWith(students: items, studentsLoading: false)),
+    );
+  }
+
+  Future<void> _onArrivalRecorded(GuardGateArrivalRecorded event, Emitter<GuardGatePickupState> emit) async {
+    final dateKey = _effectiveDateKey();
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    final res = await _repo.recordStudentArrival(studentId: event.studentId, method: event.method, note: event.note);
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+      final gateEventsRes = await _repo.getGateEvents(dateKey: dateKey);
+      if (emit.isDone) return;
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          feedbackMessage: 'Đã ghi nhận bé ${event.studentName} đến cổng trường.',
+          gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
+          clearQrResult: true,
+        ),
+      );
+      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    });
+  }
+}

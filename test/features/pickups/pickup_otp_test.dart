@@ -7,6 +7,7 @@ import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/network/api_client.dart';
 import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/core/widgets/hn_tactile_button.dart';
 import 'package:school_mobile/features/pickups/data/mappers/pickup_otp_mapper.dart';
 import 'package:school_mobile/features/pickups/data/repositories/pickup_repository_impl.dart';
 import 'package:school_mobile/features/pickups/domain/entities/pickup_entities.dart';
@@ -386,8 +387,8 @@ void main() {
       await tester.pump();
 
       expect(find.textContaining('Mã OTP đã hết hạn'), findsOneWidget);
-      final verifyBtn = tester.widget<FilledButton>(
-        find.ancestor(of: find.text('Xác minh OTP'), matching: find.byType(FilledButton)),
+      final verifyBtn = tester.widget<HnTactileButton>(
+        find.ancestor(of: find.text('Xác minh OTP'), matching: find.byType(HnTactileButton)),
       );
       expect(verifyBtn.onPressed, isNull);
     });

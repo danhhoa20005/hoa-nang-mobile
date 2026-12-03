@@ -1,0 +1,144 @@
+import '../../../../core/network/api_response.dart';
+import '../../domain/entities/hr_payroll_comms_entities.dart';
+
+/// Chuyển đổi JSON từ `hrController.js` (lương), `internalCommunicationController.js` & `hrAuditController.js`.
+abstract final class HrPayrollCommsMapper {
+  static HrPayrollReport payrollReportFromJson(JsonMap data) {
+    final summary = data.obj('summary');
+    final payrolls = data.objList('payrolls').map(payrollEntryFromJson).toList(growable: false);
+    final computedNet = payrolls.fold<int>(0, (sum, e) => sum + e.netSalary);
+    return HrPayrollReport(
+      totalEmployees: summary?.intOr('totalEmployees', payrolls.length) ?? payrolls.length,
+      totalNet: summary?.optionalMoney('totalNet', computedNet) ?? computedNet,
+      salaryReviewCount: summary?.intOr('salaryReviewCount', 0) ?? 0,
+      payrolls: payrolls,
+    );
+  }
+
+  static HrPayrollEntry payrollEntryFromJson(JsonMap json) {
+    final deductions = json.obj('deductions');
+    final empObj = json.obj('employeeId');
+    final rawWorkDays = json['actualWorkDays'];
+    final actualWorkDays = rawWorkDays is num
+        ? rawWorkDays.toDouble()
+        : double.tryParse(rawWorkDays?.toString() ?? '') ?? 0;
+
+    return HrPayrollEntry(
+      id: json.strOr('_id'),
+      employeeId: json.id('employeeId') ?? '',
+      employeeCode: json.str('employeeCode') ?? empObj?.strOr('employeeCode') ?? '',
+      employeeName: json.str('employeeName') ?? empObj?.strOr('fullName') ?? '',
+      departmentName: json.strOr('departmentName'),
+      position: json.str('position') ?? empObj?.strOr('position') ?? 'teacher',
+      payrollRole: json.strOr('payrollRole', 'teacher'),
+      month: json.intOr('month', 1),
+      year: json.intOr('year', DateTime.now().year),
+      baseSalary: json.optionalMoney('baseSalary', 0),
+      standardWorkDays: json.intOr('standardWorkDays', 26),
+      actualWorkDays: actualWorkDays,
+      paidLeaveDays: json.intOr('paidLeaveDays', 0),
+      unpaidLeaveDays: json.intOr('unpaidLeaveDays', 0),
+      grossSalary: json.optionalMoney('grossSalary', 0),
+      netSalary: json.requireMoney('netSalary'),
+      insuranceDeduction: deductions?.optionalMoney('insurance', 0) ?? 0,
+      status: json.strOr('status', 'draft'),
+      note: json.strOr('note'),
+    );
+  }
+
+  static HrPayrollGenerateResult payrollGenerateFromJson(JsonMap envelope) {
+    final data = envelope.obj('data') ?? const <String, Object?>{};
+    return HrPayrollGenerateResult(
+      processedCount: data.objList('results').length,
+      skippedCount: data.objList('errors').length,
+      unlinkedCount: data.intOr('unlinkedCount', 0),
+      message: envelope.strOr('message', 'Đã tạo bảng lương nháp'),
+    );
+  }
+
+  static HrInternalOverview internalOverviewFromJson(JsonMap data) {
+    return HrInternalOverview(
+      announcements: data.objList('announcements').map(_announcementFromJson).toList(growable: false),
+      timesheets: data.objList('timesheets').map(_timesheetFromJson).toList(growable: false),
+      activeEmployees: data.objList('employees').map(_activeStaffFromJson).toList(growable: false),
+    );
+  }
+
+  static HrInternalAnnouncement _announcementFromJson(JsonMap json) {
+    final recipients = json['recipientIds'];
+    final recipientCount = recipients is List<Object?> ? recipients.length : json.intOr('recipientCount', 0);
+    return HrInternalAnnouncement(
+      id: json.strOr('_id'),
+      category: json.strOr('category', 'general'),
+      priority: json.strOr('priority', 'normal'),
+      title: json.strOr('title'),
+      message: json.strOr('message'),
+      targetRoles: json.strList('targetRoles'),
+      recipientCount: recipientCount,
+      location: json.strOr('location'),
+      eventAt: json.dateTime('eventAt'),
+      createdAt: json.dateTime('createdAt'),
+    );
+  }
+
+  static HrMonthlyTimesheet _timesheetFromJson(JsonMap json) {
+    final empObj = json.obj('employeeId');
+    final rawTotal = json['totalWorkdays'];
+    final totalWorkdays = rawTotal is num ? rawTotal.toDouble() : double.tryParse(rawTotal?.toString() ?? '') ?? 0;
+    return HrMonthlyTimesheet(
+      id: json.strOr('_id'),
+      employeeId: json.id('employeeId') ?? '',
+      employeeName: empObj?.strOr('fullName') ?? '',
+      employeeCode: empObj?.strOr('employeeCode') ?? '',
+      period: json.strOr('period'),
+      totalWorkdays: totalWorkdays,
+      status: json.strOr('status', 'pending'),
+      employeeNote: json.strOr('employeeNote'),
+      revision: json.intOr('revision', 1),
+      publishedAt: json.dateTime('publishedAt') ?? json.dateTime('createdAt'),
+    );
+  }
+
+  static HrActiveStaffRef _activeStaffFromJson(JsonMap json) {
+    final userObj = json.obj('userId');
+    return HrActiveStaffRef(
+      employeeId: json.strOr('_id'),
+      employeeCode: json.strOr('employeeCode'),
+      fullName: json.strOr('fullName'),
+      position: json.strOr('position', 'teacher'),
+      role: userObj?.strOr('role') ?? '',
+    );
+  }
+
+  static List<HrAuditCategoryOption> auditOptionsFromJson(JsonMap data) {
+    return data
+        .objList('categories')
+        .map((c) => HrAuditCategoryOption(value: c.strOr('value'), label: c.strOr('label')))
+        .toList(growable: false);
+  }
+
+  static HrAuditPage auditPageFromJson(JsonMap data) {
+    return HrAuditPage(
+      total: data.intOr('total', 0),
+      page: data.intOr('page', 1),
+      pageSize: data.intOr('pageSize', 10),
+      rows: data.objList('rows').map(_auditEntryFromJson).toList(growable: false),
+    );
+  }
+
+  static HrAuditEntry _auditEntryFromJson(JsonMap json) => HrAuditEntry(
+    id: json.strOr('_id'),
+    source: json.strOr('source'),
+    category: json.strOr('category'),
+    operation: json.strOr('operation'),
+    action: json.strOr('action'),
+    actorName: json.strOr('actorName', 'Hệ thống'),
+    actorRole: json.strOr('actorRole'),
+    targetType: json.strOr('targetType'),
+    targetLabel: json.strOr('targetLabel'),
+    reason: json.strOr('reason'),
+    result: json.strOr('result', 'allowed'),
+    changes: json.strList('changes'),
+    occurredAt: json.dateTime('occurredAt'),
+  );
+}

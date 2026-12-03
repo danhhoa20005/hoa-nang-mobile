@@ -120,7 +120,14 @@ class _CareFieldRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final act = context.activityColors;
     final (icon, label) = careFieldMeta(l10n, field);
+    final tone = switch (field) {
+      CareField.activities => act.learning,
+      CareField.meals => act.meal,
+      CareField.sleep => act.sleep,
+      CareField.health => act.care,
+    };
     final trimmed = value.trim();
     final isEmpty = trimmed.isEmpty;
     return Semantics(
@@ -132,19 +139,18 @@ class _CareFieldRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppRadius.xs),
-              ),
-              child: AppSvg(asset: careFieldSvgAsset(field), size: AppSizes.iconSm + 2, fallbackIcon: icon),
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(12)),
+              child: AppSvg(asset: careFieldSvgAsset(field), size: AppSizes.iconSm + 4, fallbackIcon: icon),
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: theme.textTheme.labelLarge),
+                  Text(label, style: theme.textTheme.labelLarge?.copyWith(color: tone.foreground)),
                   const SizedBox(height: AppSpacing.xxs),
                   Text(
                     isEmpty ? l10n.dailyCareNotRecorded : trimmed,

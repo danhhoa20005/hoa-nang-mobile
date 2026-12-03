@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/lucian_send_button.dart';
 import '../../domain/usecases/chat_usecases.dart';
 
 /// Ô nhập và gửi tin nhắn ở đáy luồng trò chuyện.
@@ -69,15 +70,11 @@ class _ChatComposerState extends State<ChatComposer> {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xxs),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                  child: IconButton.filled(
-                    tooltip: l10n.commonSend,
-                    onPressed: canSend ? _send : null,
-                    icon: widget.sending
-                        ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(Icons.send_rounded),
-                  ),
+                LucianSendButton(
+                  tooltip: l10n.commonSend,
+                  enabled: canSend,
+                  sending: widget.sending,
+                  onPressed: canSend ? _send : null,
                 ),
               ],
             ),

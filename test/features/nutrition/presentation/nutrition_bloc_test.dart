@@ -382,7 +382,7 @@ void main() {
         expect(b.state.lastUpdated, isNotNull);
         expect(b.state.lastUpdated!.difference(realNow).abs().inSeconds, lessThan(10));
         expect(SchoolTime.toSchool(b.state.lastUpdated!).hour, SchoolTime.toSchool(realNow).hour);
-        expect(SchoolTime.todayKey(b.state.lastUpdated!), SchoolTime.todayKey(realNow));
+        expect(SchoolTime.todayKey(b.state.lastUpdated), SchoolTime.todayKey(realNow));
       },
     );
 

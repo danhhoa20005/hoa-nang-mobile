@@ -1,73 +1,241 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/hn_mascot.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/brand_mark.dart';
+import '../widgets/onboarding_typography.dart';
 
-/// Màn khởi động: khôi phục phiên. Nếu mất mạng, cho thử lại thay vì đăng xuất.
-class SplashPage extends StatelessWidget {
+/// Màn khởi động (S01) chuẩn ảnh 1 (`Chào mừng đến Hoa Nắng`):
+/// sử dụng ảnh gốc chính thức (`splash_welcome.webp`) với lá xanh non, icon Mầm Non tỏa sáng
+/// ở chính giữa và đồi cỏ xanh dưới chân; phủ chữ nhãn dán **"Chào mừng đến Hoa Nắng"**
+/// phía trên icon, giữ nền sạch thoáng (không hiển thị khung chữ kiểm tra đăng nhập làm rối UI/UX).
+class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
+
+  @override
+  State<SplashPage> createState() => _SplashPageState();
+}
+
+class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _titleFade;
+  late final Animation<double> _titleSlide;
+  late final Animation<double> _artScale;
+  bool _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 680));
+    _artScale = Tween<double>(
+      begin: 1.03,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _titleFade = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.10, 0.85, curve: Curves.easeOut),
+    );
+    _titleSlide = Tween<double>(begin: -10.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.10, 0.90, curve: Curves.easeOutCubic),
+      ),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    // Giải mã trước ảnh Splash và 3 trang Onboarding để chuyển cảnh mượt, không chớp nền.
+    for (final asset in const [
+      HoaNangBrandAssets.splashWelcomeArt,
+      HoaNangBrandAssets.onboardingArt1,
+      HoaNangBrandAssets.onboardingArt2,
+      HoaNangBrandAssets.onboardingArt3,
+    ]) {
+      unawaited(precacheImage(AssetImage(asset), context).catchError((Object _) {}));
+    }
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1.0;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: BlocBuilder<AuthBloc, AuthState>(
-              buildWhen: (a, b) => a.restoreFailure != b.restoreFailure || a.status != b.status,
-              builder: (context, state) {
-                final offline = state.restoreFailure != null;
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const BrandMark(size: 72),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(l10n.appName, style: Theme.of(context).textTheme.headlineSmall),
-                    const SizedBox(height: AppSpacing.md),
-                    if (!offline) ...[
-                      const SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(l10n.authSplashConnecting),
-                    ] else ...[
-                      Text(
-                        state.restoreFailure is NetworkFailure
-                            ? l10n.authSplashOffline
-                            : failureMessage(l10n, state.restoreFailure!),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        alignment: WrapAlignment.center,
-                        children: [
-                          AppButton(
-                            label: l10n.commonRetry,
-                            icon: Icons.refresh,
-                            expand: false,
-                            onPressed: () => context.read<AuthBloc>().add(const AuthStarted()),
-                          ),
-                          AppButton(
-                            label: l10n.authSwitchAccount,
-                            variant: AppButtonVariant.outlined,
-                            expand: false,
-                            onPressed: () => context.read<AuthBloc>().add(const AuthSwitchAccountRequested()),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                );
-              },
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final size = MediaQuery.sizeOf(context);
+    final safeTop = MediaQuery.paddingOf(context).top;
+    final compact = size.width < AppBreakpoints.compactMax;
+    // Đặt khối tiêu đề "Chào mừng đến Hoa Nắng" cân đối trong khoảng sáng giữa tán lá và icon Mầm Non.
+    final headerTopGap = (size.height * 0.135 - safeTop * 0.55).clamp(48.0, 114.0);
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: isDark ? AppPalette.darkBackground : const Color(0xFFEEFDE7),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  if (reducedMotion) return child!;
+                  return Transform.scale(scale: _artScale.value, child: child);
+                },
+                child: Image.asset(
+                  HoaNangBrandAssets.splashWelcomeArt,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) => ColoredBox(
+                    color: isDark ? AppPalette.darkBackground : const Color(0xFFEEFDE7),
+                    child: const Center(child: BrandMark(size: 148, variant: BrandMarkVariant.appIcon)),
+                  ),
+                ),
+              ),
             ),
-          ),
+            if (isDark) ExcludeSemantics(child: ColoredBox(color: AppPalette.darkBackground.withValues(alpha: 0.28))),
+            SafeArea(
+              child: BlocBuilder<AuthBloc, AuthState>(
+                buildWhen: (a, b) => a.restoreFailure != b.restoreFailure || a.status != b.status,
+                builder: (context, state) {
+                  final offline = state.restoreFailure != null;
+                  if (offline) {
+                    return ColoredBox(
+                      color: (isDark ? AppPalette.darkBackground : AppPalette.ink).withValues(alpha: 0.56),
+                      child: Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xl),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 400),
+                            child: AppCard(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const Center(
+                                    child: HnMascot(
+                                      pose: HnMascotPose.patient,
+                                      size: 112,
+                                      animateEntrance: false,
+                                      interactive: true,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                  Text(
+                                    state.restoreFailure is NetworkFailure
+                                        ? l10n.authSplashOffline
+                                        : failureMessage(l10n, state.restoreFailure!),
+                                    style: theme.textTheme.bodyLarge,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: AppSpacing.lg),
+                                  AppButton(
+                                    label: l10n.commonRetry,
+                                    icon: Icons.refresh_rounded,
+                                    onPressed: () => context.read<AuthBloc>().add(const AuthStarted()),
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  AppButton(
+                                    label: l10n.authSwitchAccount,
+                                    variant: AppButtonVariant.outlined,
+                                    onPressed: () => context.read<AuthBloc>().add(const AuthSwitchAccountRequested()),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: Column(
+                      children: [
+                        SizedBox(height: headerTopGap),
+                        AnimatedBuilder(
+                          animation: _controller,
+                          builder: (context, child) {
+                            if (reducedMotion) return child!;
+                            return Opacity(
+                              opacity: _titleFade.value.clamp(0.0, 1.0),
+                              child: Transform.translate(offset: Offset(0, _titleSlide.value), child: child),
+                            );
+                          },
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const StickerSparkleRays(width: 58, height: 22),
+                              const SizedBox(height: 2),
+                              StickerText(
+                                'Chào mừng đến',
+                                color: const Color(0xFF1C8E3A),
+                                topColor: const Color(0xFF39C152),
+                                fontSize: compact ? 27 : 30,
+                                strokeWidth: 9.5,
+                              ),
+                              StickerText(
+                                'Hoa Nắng',
+                                color: const Color(0xFFF37000),
+                                topColor: const Color(0xFFFFB41F),
+                                fontSize: compact ? 44 : 50,
+                                strokeWidth: 11.8,
+                                lineHeight: 1.04,
+                              ),
+                              const SizedBox(height: 2),
+                              const StickerSmileArc(width: 118, height: 11),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Nơi bé bắt đầu hành trình\nhọc tập vui vẻ.',
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontSize: compact ? 14.5 : 15.5,
+                                  height: 1.32,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark ? Colors.white : const Color(0xFF1B522D),
+                                  shadows: isDark
+                                      ? const [Shadow(color: Color(0x88000000), blurRadius: 8)]
+                                      : const [Shadow(color: Color(0xE6FFFFFF), blurRadius: 8)],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

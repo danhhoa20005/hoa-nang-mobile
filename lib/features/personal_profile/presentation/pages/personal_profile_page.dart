@@ -8,6 +8,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -74,7 +75,7 @@ class _PersonalProfileViewState extends State<PersonalProfileView> {
           ),
         );
       }
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.personalProfileSaveSuccess)));
+      showLucianPopupToast(context, message: context.l10n.personalProfileSaveSuccess);
     }
   }
 

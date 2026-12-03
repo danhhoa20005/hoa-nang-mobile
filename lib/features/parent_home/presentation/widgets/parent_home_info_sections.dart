@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -10,13 +10,12 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
-import '../../../../core/widgets/pastel_quick_tile.dart';
-import '../../../../core/widgets/storybook_sections.dart';
+import '../../../../core/widgets/lucian_rolling_banner.dart';
 import '../../domain/entities/parent_home_entities.dart';
 import '../bloc/parent_home_bloc.dart';
 import 'parent_home_daily_sections.dart';
 
-/// (d) Học phí cần đóng — CHỈ ĐỌC, tuyệt đối không có nút thanh toán.
+/// (d) Học phí cần đóng — CHỈ ĐỌC, tuyệt đối không có nút thanh toán hay mascot cạnh tiền nợ (Spec §11.5).
 class TuitionHomeSection extends StatelessWidget {
   const TuitionHomeSection({super.key, required this.section, required this.onTap, required this.onRetry});
 
@@ -32,7 +31,8 @@ class TuitionHomeSection extends StatelessWidget {
     return HomeSectionCard<TuitionDueSummary>(
       title: l10n.parentHomeTuitionTitle,
       icon: Icons.receipt_long_rounded,
-      iconTone: QuickTileTone.sky,
+      imageAsset: HoaNangKitAssets.moduleFees,
+      tone: context.activityColors.learning,
       section: section,
       emptyText: l10n.parentHomeTuitionEmpty,
       onTap: onTap,
@@ -50,7 +50,13 @@ class TuitionHomeSection extends StatelessWidget {
           children: [
             Text(
               Formatters.money(data.totalRemaining, locale),
-              style: theme.textTheme.headlineSmall?.copyWith(color: theme.colorScheme.primary),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontSize: 25,
+                height: 32 / 25,
+                fontWeight: FontWeight.w800,
+                color: context.tactile.actionStrong,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(l10n.parentHomeTuitionUnpaidCount(data.unpaidCount), style: theme.textTheme.bodyMedium),
@@ -66,7 +72,7 @@ class TuitionHomeSection extends StatelessWidget {
   }
 }
 
-/// (e) Thông báo lớp mới nhất theo kiểu thẻ sự kiện kèm huy hiệu tờ lịch xé Hoa Nắng.
+/// (e) Thông báo lớp/trường nổi bật dùng dải cuộn **Lucian #073** (`autoRotate: false`, an toàn `pumpAndSettle`).
 class AnnouncementsHomeSection extends StatelessWidget {
   const AnnouncementsHomeSection({super.key, required this.section, required this.onTap, required this.onRetry});
 
@@ -74,14 +80,15 @@ class AnnouncementsHomeSection extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onRetry;
 
-  static const _badgeColors = [AppPalette.calendarCoral, AppPalette.calendarGreen, AppPalette.calendarBlue];
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+
+    final mq = MediaQuery.of(context);
+    final layoutKey =
+        '${mq.size.width.round()}-${mq.textScaler.scale(1).toStringAsFixed(1)}-${Localizations.localeOf(context).languageCode}';
 
     final Widget body = switch (section.status) {
       LoadStatus.initial || LoadStatus.loading => const AppCard(child: AppSkeleton(lines: 2, showAvatar: false)),
@@ -92,10 +99,20 @@ class AnnouncementsHomeSection extends StatelessWidget {
         onTap: onTap,
         child: Text(l10n.parentHomeAnnouncementsEmpty, style: muted),
       ),
-      _ when section.data != null && section.data!.isNotEmpty => _AnnouncementCardsList(
-        items: section.data!,
-        locale: locale,
-        onTap: onTap,
+      _ when section.data != null && section.data!.isNotEmpty => LucianRollingBanner(
+        key: ValueKey('hn-banner-$layoutKey'),
+        autoRotate: false,
+        dismissible: true,
+        onTapAll: onTap,
+        messages: [
+          for (final item in section.data!)
+            LucianBannerMessage(
+              title: item.title,
+              subtitle: item.content,
+              tag: item.className.isNotEmpty ? item.className : 'MỚI',
+              onTap: onTap,
+            ),
+        ],
       ),
       _ => AppCard(
         onTap: onTap,
@@ -106,98 +123,14 @@ class AnnouncementsHomeSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        StorybookSectionHeader(
+        AppSectionHeader(
           title: l10n.parentHomeAnnouncementsTitle,
-          icon: Icons.campaign_rounded,
-          iconColor: AppPalette.calendarCoral,
           actionLabel: l10n.commonSeeAll,
           onAction: onTap,
+          topPadding: AppSpacing.md,
         ),
         body,
       ],
-    );
-  }
-}
-
-class _AnnouncementCardsList extends StatelessWidget {
-  const _AnnouncementCardsList({required this.items, required this.locale, required this.onTap});
-
-  final List<HomeAnnouncementItem> items;
-  final String locale;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final stackVertically = items.length == 1 || textScale >= 1.35;
-
-    Widget buildCard(HomeAnnouncementItem item, int index) {
-      final dt = item.publishedAt != null ? SchoolTime.toSchool(item.publishedAt!) : SchoolTime.now();
-      final weekday = DateFormat('EEE', locale).format(dt);
-      final dayMonth = DateFormat('dd/MM', locale).format(dt);
-      final accent = AnnouncementsHomeSection._badgeColors[index % AnnouncementsHomeSection._badgeColors.length];
-      return AppCard(
-        onTap: onTap,
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
-          children: [
-            StorybookCalendarBadge(topLabel: weekday, dayLabel: dayMonth, accentColor: accent),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    item.title,
-                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (item.content.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      item.content,
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (stackVertically) {
-      return Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: AppSpacing.xs),
-            buildCard(items[i], i),
-          ],
-        ],
-      );
-    }
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth * 0.78).clamp(240.0, 320.0);
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.xs + 2),
-                SizedBox(width: cardWidth, child: buildCard(items[i], i)),
-              ],
-            ],
-          ),
-        );
-      },
     );
   }
 }

@@ -1,0 +1,156 @@
+// Lucian UX/UI Prompt #414 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#414
+
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
+import '../utils/app_haptics.dart';
+
+/// Thanh viên thuốc thông báo nổi có thể gấp gọn thành nút ánh sao theo Lucian #414:
+/// huy hiệu sao lấp lánh bên trái, dòng tin mới kèm mũi tên hành động và nút × thu gọn mượt
+/// (`600ms cubic-bezier(.3,1.25,.45,1)`). Nhấn lại huy hiệu sao để mở rộng.
+class LucianAnnouncementPill extends StatefulWidget {
+  const LucianAnnouncementPill({
+    super.key,
+    required this.title,
+    required this.actionLabel,
+    required this.onTap,
+    this.dismissTooltip,
+    this.expandTooltip,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onTap;
+  final String? dismissTooltip;
+  final String? expandTooltip;
+
+  @override
+  State<LucianAnnouncementPill> createState() => _LucianAnnouncementPillState();
+}
+
+class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
+  bool _minimized = false;
+
+  void _setMinimized(bool value) {
+    if (_minimized == value) return;
+    AppHaptics.selection();
+    setState(() => _minimized = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final tactile = context.tactile;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: AnimatedSize(
+        duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 420),
+        curve: const Cubic(0.3, 1.18, 0.45, 1.0),
+        alignment: Alignment.centerLeft,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 46),
+          padding: EdgeInsets.fromLTRB(7, 6, _minimized ? 7 : 6, 6),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: AppRadius.chip,
+            border: Border.all(color: tactile.outlineSubtle, width: 1.15),
+            boxShadow: [
+              BoxShadow(color: tactile.cardShadow, blurRadius: 16, offset: const Offset(0, 6), spreadRadius: -4),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: _minimized ? MainAxisSize.min : MainAxisSize.max,
+            children: [
+              Semantics(
+                button: _minimized,
+                label: _minimized ? (widget.expandTooltip ?? widget.title) : null,
+                child: InkWell(
+                  borderRadius: AppRadius.chip,
+                  onTap: _minimized ? () => _setMinimized(false) : widget.onTap,
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [tactile.brandFaceTop, tactile.actionStrong],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: tactile.brandFace.withValues(alpha: 0.35),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.auto_awesome_rounded, size: 16, color: Colors.white),
+                  ),
+                ),
+              ),
+              if (!_minimized) ...[
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: '${widget.title} — ${widget.actionLabel}',
+                    child: InkWell(
+                      borderRadius: AppRadius.input,
+                      onTap: widget.onTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                widget.title,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: scheme.onSurface,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${widget.actionLabel} →',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: tactile.linkText,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Semantics(
+                  button: true,
+                  label: widget.dismissTooltip ?? 'Thu gọn',
+                  child: InkWell(
+                    borderRadius: AppRadius.chip,
+                    onTap: () => _setMinimized(true),
+                    child: SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: Icon(Icons.close_rounded, size: 16, color: scheme.onSurfaceVariant),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,11 +1,15 @@
+// Lucian UX/UI Prompt #019 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#019
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import '../utils/app_haptics.dart';
 
 enum StatusTone { success, warning, danger, info, neutral, primary }
 
-/// Chip trạng thái: luôn có icon + chữ, không chỉ dựa vào màu (WCAG).
+/// Chip trạng thái phẳng chuẩn Green & Sunshine (Spec §6: radius8, padding 8×4, icon 16–18 + chữ).
+/// Luôn kết hợp biểu tượng và chữ (WCAG AA — không chỉ dựa vào màu sắc).
 class AppStatusChip extends StatelessWidget {
   const AppStatusChip({super.key, required this.label, required this.tone, this.icon, this.dense = false});
 
@@ -18,22 +22,27 @@ class AppStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg) = toneColors(context, tone);
     final resolvedIcon = icon ?? defaultIcon(tone);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       label: label,
       excludeSemantics: true,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: dense ? 8 : 10, vertical: dense ? 4 : 6),
-        decoration: BoxDecoration(color: bg, borderRadius: AppRadius.chip),
+        padding: EdgeInsets.symmetric(horizontal: dense ? 9 : 11, vertical: dense ? 4 : 5),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: AppRadius.chip,
+          border: Border.all(color: fg.withValues(alpha: isDark ? 0.42 : 0.28), width: 1.5),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(resolvedIcon, size: dense ? 13 : 15, color: fg),
+            Icon(resolvedIcon, size: dense ? 14 : 16, color: fg),
             const SizedBox(width: 5),
             Flexible(
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w800),
               ),
             ),
           ],
@@ -65,8 +74,10 @@ class AppStatusChip extends StatelessWidget {
   }
 }
 
-/// Chip lọc chuẩn với touch target ≥ 48dp.
-class AppFilterChip extends StatelessWidget {
+/// Chip lọc chuẩn Duolingo × **Lucian #019** (`Interest chips multi-select`):
+/// giữ `FilterChip(showCheckmark: true)` chuẩn WCAG (`>= 48dp`), bổ sung nhún đàn hồi `0.94` khi chạm
+/// và nhịp bật nảy nhẹ (`400ms spring`) mỗi khi chuyển trạng thái chọn.
+class AppFilterChip extends StatefulWidget {
   const AppFilterChip({super.key, required this.label, required this.selected, required this.onSelected, this.count});
 
   final String label;
@@ -75,14 +86,34 @@ class AppFilterChip extends StatelessWidget {
   final int? count;
 
   @override
+  State<AppFilterChip> createState() => _AppFilterChipState();
+}
+
+class _AppFilterChipState extends State<AppFilterChip> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return FilterChip(
-      label: Text(count == null ? label : '$label ($count)'),
-      selected: selected,
-      onSelected: onSelected,
-      // A11Y (UX-07): Luôn hiện dấu kiểm khi chọn để không chỉ dựa vào màu sắc.
-      showCheckmark: true,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return Listener(
+      onPointerDown: (_) => setState(() => _pressed = true),
+      onPointerUp: (_) => setState(() => _pressed = false),
+      onPointerCancel: (_) => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.94 : 1.0,
+        duration: reduced ? Duration.zero : const Duration(milliseconds: 220),
+        curve: const Cubic(0.34, 1.45, 0.64, 1.0),
+        child: FilterChip(
+          label: Text(widget.count == null ? widget.label : '${widget.label} (${widget.count})'),
+          selected: widget.selected,
+          onSelected: (next) {
+            AppHaptics.selection();
+            widget.onSelected(next);
+          },
+          showCheckmark: true,
+          materialTapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      ),
     );
   }
 }

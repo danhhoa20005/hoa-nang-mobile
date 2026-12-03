@@ -1,62 +1,87 @@
-# AGENTS.md — School Mobile (Flutter)
+# AGENTS.md — School Mobile (Flutter `3.44.4` / Dart `3.12.2`)
 
-Quy tắc BẮT BUỘC cho mọi Developer/Agent làm việc trong `mobile/`. Đọc kèm `docs/02_API_CONTRACT.md`, `docs/BLOC_GUIDELINE.md`, `docs/CODING_STANDARD.md`.
+Quy tắc vận hành **BẮT BUỘC** cho mọi Developer và AI Coding Agent làm việc trong `mobile/`. Kế thừa thứ tự ưu tiên từ [AGENTS.md](../AGENTS.md) ở gốc repo và giữ ngữ cảnh gọn nhẹ — chỉ đọc sổ tay chuyên sâu hoặc kích hoạt skill trong `.agents/skills/` khi tác vụ thực sự cần.
 
-## 1. Kiến trúc
+---
 
-- Feature-first Clean Architecture: `lib/features/<feature>/{domain,data,presentation}` + `<feature>_module.dart` (đăng ký DI) + `<feature>_routes.dart` (route toàn màn hình).
-- Luồng: `UI → Event → BLoC → UseCase → Repository (interface, domain) → RepositoryImpl/DataSource (data) → ApiClient`.
-- `domain/` là Dart thuần: KHÔNG import `package:flutter`, `dio`, `data/`, DTO. Dùng `core/result` (`Result`, `Cancellation`) và `core/errors/failure.dart`.
-- `presentation/` KHÔNG import `data/` hay `ApiClient`. Lấy BLoC qua `sl<T>()` trong `BlocProvider(create:)`.
-- Không tạo lớp hình thức rỗng. Feature nhỏ có thể gộp usecase vào một file `<feature>_usecases.dart`.
-- Cross-feature: không import BLoC của feature khác vào BLoC. Trang lắng nghe `ChildSelectorBloc` / `ClassSelectorBloc` (ngữ cảnh phiên, cung cấp bởi `SessionScope`) rồi phát event cho BLoC của mình.
-- Không import ngược `core → app`: design tokens và bảng màu đặt tại `lib/core/theme/` (`app_colors.dart`, `app_tokens.dart`).
-- Route: khai báo tập trung tại `lib/app/router/app_paths.dart` để tránh chu trình `*_routes.dart ↔ *_page.dart`. Đường dẫn bắt đầu bằng `/parent/...`, `/teacher/...` hoặc `/account/...` (router chặn trái vai trò). Tab gốc do `app/shell/*` quản lý.
+## 1. Kiến trúc Feature-first Clean Architecture
 
-## 2. State management
+- Cấu trúc chuẩn: `lib/features/<feature>/{domain,data,presentation}` + `<feature>_module.dart` (DI `get_it`) + `<feature>_routes.dart` (route toàn màn hình).
+- Chiều phụ thuộc **hướng vào trong tuyệt đối**: `UI → Event → BLoC → [UseCase nếu có giá trị thật] → Repository (interface, domain) ← RepositoryImpl/Mapper (data) → ApiClient`.
+- **`domain/` là Dart thuần**: Cấm import `package:flutter/*`, `package:dio/*`, `package:flutter_bloc/*`, `data/`, `presentation/`, `app/`. Dùng `core/result` (`Result`, `Cancellation`) và `core/errors/failure.dart`.
+- **`presentation/`**: Cấm import `data/` hoặc `ApiClient`. Lấy BLoC bằng `sl<T>()` qua `BlocProvider(create:)`. Không import BLoC của feature khác vào BLoC; lắng nghe `ChildSelectorBloc` / `ClassSelectorBloc` (từ `SessionScope`) ở tầng trang rồi phát event.
+- **`core/`**: Cấm import ngược lên `app/` hoặc `features/`. Design tokens đặt tại `lib/core/theme/` (`app_colors.dart`, `app_tokens.dart`).
+- **Router (`go_router`)**: Khai báo đường dẫn tập trung tại `lib/app/router/app_paths.dart` (tránh chu trình `*_routes.dart ↔ *_page.dart`). Tiền tố theo vai trò (`/parent/...`, `/teacher/...`, `/principal/...`, `/accountant/...`, `/chef/...`, `/hr/...`, `/guard/...`, `/account/...`), luôn có `errorBuilder` và guard chặn trái vai trò. Tab gốc do `app/shell/*` quản lý (`StatefulShellRoute.indexedStack`).
+- **Chống trừu tượng hóa thừa (APoSD / YAGNI)**: Không tạo UseCase pass-through 1-1 rỗng hoặc nhiều tầng wrapper phản hồi (dùng duy nhất `Result<T>`). Chỉ tạo UseCase khi điều phối nhiều repository, đóng gói quy tắc nghiệp vụ phức tạp hoặc dùng chung nhiều BLoC. Feature nhỏ có thể gom usecase vào `<feature>_usecases.dart`.
 
-- Chỉ `Bloc<Event, State>` (`bloc`, `flutter_bloc`, `bloc_concurrency`). **Cấm Cubit**, GetX, Provider/Riverpod thay BLoC, singleton chứa state, gọi API trong Widget.
-- `setState`/`StatefulWidget` chỉ cho UI thuần (controller, focus, animation, mở rộng).
-- Mỗi BLoC: `x_bloc.dart` + `part 'x_event.dart'` + `part 'x_state.dart'`; event `sealed`, state `final class ... extends Equatable`, immutable, `copyWith`.
-- State đọc dùng `LoadStatus {initial, loading, success, empty, failure, refreshing}`; ghi dùng `SubmitStatus {idle, submitting, success, failure}` (`core/bloc/load_status.dart`). Luôn có `Failure? failure` và `DateTime? lastUpdated` khi phù hợp.
-- Transformer: `restartable()` cho tải/đổi ngày/đổi lớp/đổi trẻ/tìm kiếm; `droppable()` cho submit; `sequential()` cho ghi cần thứ tự. Truyền `Cancellation` xuống repository và hủy khi scope đổi.
-- Refresh lỗi khi đã có dữ liệu: giữ dữ liệu, `status = success`, đặt `failure` để trang hiện SnackBar qua `BlocListener` (không thay màn bằng lỗi).
-- Không navigation/dialog/snackbar trong BLoC. Dùng `BlocListener`/`BlocConsumer` với `listenWhen`; `BlocSelector`/`buildWhen` để giảm rebuild.
+---
 
-## 3. Mạng & bảo mật
+## 2. Quản lý trạng thái: Full BLoC (CẤM Cubit)
 
-- Chỉ dùng `ApiClient` (`core/network`). Endpoint khai báo trong `core/network/api_endpoints.dart` (Lead sở hữu; worker thêm endpoint mới thì báo Lead hoặc thêm cuối nhóm phù hợp).
-- Repository bọc bằng `guardResult` → `Result<T>`. Không quy lỗi thành list rỗng; không trả dữ liệu giả.
-- Không retry POST/PUT/PATCH/DELETE. Timeout của mutation = "chưa rõ" → reload để xác minh.
-- Không optimistic update cho đón trả trẻ, điểm danh, thanh toán. Chỉ đổi UI sau khi server xác nhận.
-- Không log token, mật khẩu, dữ liệu trẻ, sức khỏe, tin nhắn, tài chính. Không `print`.
-- Không lưu dữ liệu trẻ/sức khỏe/tài chính/hồ sơ cá nhân xuống đĩa. Token chỉ trong `TokenStorage` (secure storage).
-- Che thông tin nhạy cảm mặc định (`PrivacyMask`: `***` cho lương, SĐT, email, CCCD, BHXH, MST, BHYT, STK ngân hàng) kèm nút mắt bật/tắt cục bộ (đồng bộ Khoa `0d45b0d`); che màn hình ứng dụng gần đây (`_PrivacyShieldOverlay`).
-- Phiên & phân hệ (đồng bộ Khoa `74ca36e`): thu hồi phiên ngay trên cả `401` lẫn `403` (`TENANT_SUSPENDED`, `TENANT_AUTH_REVOKED`, `TENANT_MISMATCH`, `INVALID_TOKEN_PURPOSE`); xác thực lại `/auth/me` khi quay lại từ nền (throttle 30s) và tự đồng bộ lại `enabledModules` khi nhận `403 MODULE_DISABLED_BY_SUPERADMIN` (throttle 5s); hiển thị banner bảo trì khi nhận `503 MAINTENANCE_MODE`; tuân thủ chính xác `TenantModules` + `anyOf` (`daily_care`, `announcementsAnyOf`, `hrInternalAnyOf`, `profileRequestsAnyOf`).
-- Hợp đồng đón trả trẻ (Khoa `011f72c`): hỗ trợ đầy đủ `GET /pickups/class-roster/:classroomId`, `POST /pickups/direct-handover`, `POST /pickups/:id/undo-handover`, `GET /pickups/students-search?search=`, `POST /pickups/pickup-otp`, `POST /pickups/pickup-otp/:id/verify` và `GET/PUT /auth/me/profile`. Tuyệt đối không tạo thanh toán online, push notification, refresh token hay upload ảnh học sinh khi backend chưa có hợp đồng.
-- Teacher KHÔNG có duyệt đơn nghỉ học sinh; Teacher CÓ quyền xác nhận nhận suất ăn tại lớp (`PUT /nutrition/servings/operations/:classroomId/received`). Parent KHÔNG có nút thanh toán.
+- Chỉ dùng `Bloc<Event, State>` (`bloc`, `flutter_bloc`, `bloc_concurrency`, `equatable`). **CẤM tuyệt đối `Cubit`**, GetX, Riverpod/Provider thay BLoC, singleton giữ state, gọi API trực tiếp trong Widget.
+- **Tách file chuẩn**: `x_bloc.dart` + `part 'x_event.dart'` + `part 'x_state.dart'`. Event dùng `sealed class XEvent extends Equatable` (thì quá khứ/yêu cầu: `XStarted`, `XSubmitted`); State dùng `final class XState extends Equatable` bất biến có `copyWith` hỗ trợ xóa trường nullable (hoặc `sealed` subclass cho trạng thái loại trừ). Tập hợp trong state phải bất biến/sao chép mới (`List.unmodifiable` / `[...items]`).
+- **BLoC thuần sạch (`bloc_lint` + `check_architecture.dart`)**:
+  - Không đặt `BuildContext`, `TextEditingController`, `FocusNode`, `ScrollController`, `AnimationController`, navigation, dialog, snackbar trong BLoC (UI controller sống trong `StatefulWidget` với `initState`/`dispose`).
+  - Không tạo public method ngoài API của `Bloc`, không tạo public field ngoài `state`; tên file khớp `snake_case` của class (`<feature>_bloc.dart`).
+- **Trạng thái & Concurrency**:
+  - Đọc: `LoadStatus {initial, loading, success, empty, failure, refreshing}`; Ghi: `SubmitStatus {idle, submitting, success, failure}` (`core/bloc/load_status.dart`). Refresh lỗi khi đã có dữ liệu → giữ dữ liệu, giữ `status = success`, gán `failure` để hiện SnackBar qua `BlocListener`.
+  - Transformer: `restartable()` cho tải/đổi scope (lưu ý: `restartable()` hủy tác vụ trước, **không phải** debounce — cần debounce thực phải tách timer/transformer); `droppable()` cho submit/thanh toán/bàn giao; `sequential()` cho ghi cần thứ tự. Truyền `Cancellation` xuống repository và hủy khi scope đổi hoặc `close()`.
+- **UI**: `setState` chỉ cho trạng thái giao diện thuần. Dùng `BlocSelector`/`buildWhen` giảm rebuild, `BlocListener`/`BlocConsumer` với `listenWhen` cho side-effect 1 lần. Tách widget con lớn thành `const StatelessWidget` thay vì hàm `_buildX()`.
 
-## 4. UI/UX
+---
 
-- Chuẩn thiết kế giao diện Sunny Garden / Vườn Hoa Nắng: tham chiếu [`design-system/HOA_NANG_UI_UX_MANIFESTO.md`](design-system/HOA_NANG_UI_UX_MANIFESTO.md) và nguồn token [`design-system/tokens.json`](design-system/tokens.json) (font Nunito bundle nội bộ tại `assets/fonts/`, bảo toàn Clean Architecture + Full BLoC, thứ tự ưu tiên: an toàn trẻ → tính đúng dữ liệu/quyền → trợ năng → hoàn thành tác vụ → nhất quán → thẩm mỹ).
-- Dùng component trong `core/widgets/` (AppButton, AppTextField, AppCard, AppCardHeader, AppAvatar, AppStatusChip, AppFilterChip, AppNoticeBanner, AppSearchBar, AppDateSelector, AppSkeleton, AppEmptyState, AppFilterEmptyState, AppErrorState, AppConflictState, AppUnknownWriteState, AppSuccessState, AsyncContent, FormGuardScope, PrivacyRevealButton, StudentCard, NotificationTile, MessageBubble, InfoRow, StatTile, StatusPresentation, showAppConfirmDialog, showAppReasonDialog, showAppBottomSheet). Không sao chép widget tương tự giữa feature.
-- Không hard-code màu/kích thước/chuỗi: dùng `Theme.of(context)`, `context.semantic`, `context.activityColors`, `AppSpacing`, `AppRadius`, `AppSizes`, `AppDurations`, `context.l10n`.
-- Chuỗi: thêm vào `lib/l10n/arb/fragments/<feature>_vi.arb` và `<feature>_en.arb` (khóa có tiền tố feature, ví dụ `attendanceTitle`), rồi chạy `dart run tools/merge_arb.dart && flutter gen-l10n`.
-- Mọi màn có loading (skeleton), empty, error (AppErrorState), success; pull-to-refresh; touch ≥ 48dp; Semantics; không chỉ dùng màu cho trạng thái; hỗ trợ text scale 200%, dark mode, màn 320dp.
+## 3. Bảo mật, Mạng & Ràng buộc Nghiệp vụ (Bất biến)
 
-## 5. Code style
+- Mọi lời gọi HTTP đi qua `ApiClient` (`core/network`) và khai báo endpoint tại `core/network/api_endpoints.dart`. Repository bọc `guardResult` → `Result<T>`; không quy lỗi thành danh sách rỗng, không trả dữ liệu giả.
+- **Không retry** `POST`/`PUT`/`PATCH`/`DELETE`. Timeout mutation = trạng thái chưa rõ (`AppUnknownWriteState`) → tải lại để xác minh.
+- **Không optimistic update** cho đón trả trẻ, điểm danh, xác nhận suất ăn, tài chính — chỉ đổi UI sau khi server xác nhận.
+- **Bảo vệ dữ liệu trẻ em & PII**: Không lưu dữ liệu trẻ/sức khỏe/tài chính/lương/hồ sơ cá nhân xuống đĩa. Token chỉ lưu trong `TokenStorage` (`FlutterSecureStorage`). Che mặc định bằng `PrivacyMask` (`***`) + `_PrivacyShieldOverlay`. Cấm `print()`, `debugPrint()`, `badCertificateCallback`, hardcoded IP/secret.
+- **Phiên & phân quyền**: Thu hồi phiên ngay trên `401` & `403` (`TENANT_SUSPENDED`, `TENANT_AUTH_REVOKED`, `TENANT_MISMATCH`, `INVALID_TOKEN_PURPOSE`); đồng bộ `enabledModules` trên `403 MODULE_DISABLED_BY_SUPERADMIN`; banner bảo trì `503 MAINTENANCE_MODE`; giữ nguyên ranh giới 7 vai trò non-admin (`admin`/`superadmin` → `UserRole.unsupported`). Teacher không duyệt đơn nghỉ học sinh; Parent không có nút thanh toán; không tạo hợp đồng chưa tồn tại ở backend.
 
-- File viết tay mục tiêu ≤ 250 dòng, tối đa 350 (ghi lý do nếu vượt). Hàm ≤ 40 dòng.
-- Tên tiếng Anh; DartDoc/comment tiếng Việt giải thích WHY, nhãn `NOTE:`, `SECURITY:`, `PERFORMANCE:`, `TODO(<ticket>):`, `FIXME:`.
-- Không `dynamic` ngoài decode JSON (`core/network/api_response.dart` cung cấp `JsonMap` readers). Không `catch` rỗng.
-- `dart format -l 120`, `flutter analyze` phải sạch (0 issue).
+---
 
-## 6. Kiểm thử
+## 4. Dart `3.12.2`, UI/UX & Giới hạn Mã nguồn
 
-- Unit test mapper (dữ liệu giả, đủ dạng null/populate/sai kiểu), usecase, repository (mock `ApiClient` bằng mocktail), `bloc_test` cho mọi BLoC (loading/success/empty/failure, double submit, stale response), widget test cho trang chính.
-- Test mirror `lib/` trong `test/`. Không dùng dữ liệu thật. Không xóa/skip test để pass.
-- Lệnh: `dart format --output=none --set-exit-if-changed lib test integration_test tools`, `flutter analyze --fatal-infos --fatal-warnings`, `bash tools/check_file_length.sh` (bao gồm `dart run tools/check_architecture.dart`), `flutter test`, `flutter test integration_test` (cần thiết bị).
+- **Dart `3.12.2` an toàn**: Không bật thử nghiệm `primary-constructors` (chỉ mặc định từ Dart 3.13+); dùng `l10n.yaml` hiện đại (không `synthetic-package: true` / `package:flutter_gen`); cẩn trọng map pattern JSON (`{'k': String? v}` kiểm tra `containsKey`, chỉ destructure key bắt buộc).
+- **UI/UX**: Tuân thủ [design-system/HOA_NANG_UI_UX_MANIFESTO.md](design-system/HOA_NANG_UI_UX_MANIFESTO.md), [design-system/tokens.json](design-system/tokens.json), component dùng chung tại `lib/core/widgets/`. Không hard-code màu/spacing/chuỗi; l10n qua `lib/l10n/arb/fragments/<feature>_{vi,en}.arb` → `dart run tools/merge_arb.dart && flutter gen-l10n`. Đủ 4 trạng thái (loading/empty/error/success), vùng chạm ≥ `48dp`, `Semantics`, hỗ trợ `320dp + 200%` phóng chữ và Light/Dark Mode.
+- **Giới hạn kích thước & độ phức tạp** (kiểm soát bằng baseline ratchet):
+  - File Dart viết tay: cảnh báo `> 250` dòng, **lỗi cứng `> 350` dòng** (trừ `lib/l10n/gen/**`).
+  - Hàm logic (`domain/`, `data/`, `bloc/`, `core/`): mục tiêu `≤ 40` dòng hiệu dụng, độ lồng khối `≤ 4`, `≤ 3` tham số vị trí. Không chia nhỏ hàm máy móc thành wrapper 1 dòng.
+  - Định danh tiếng Anh, DartDoc `///` tiếng Việt cho public API/contract/invariant (không dùng `@param`/`@return`, không comment lặp code).
+- **Cấm che lỗi**: Cấm thêm `// ignore:` / `// ignore_for_file:` không lý do, cấm `catch (_) {}` rỗng, cấm skip/xóa test để làm xanh build.
 
-## 7. Git
+---
 
-- Commit tiếng Việt có dấu, bắt đầu bằng động từ, không emoji. Không push/force-push/rebase nhánh chung. Không sửa nhánh `Khoa`.
+## 5. Cổng chất lượng tự động (Bắt buộc exit `0` trước bàn giao)
+
+```bash
+# 1. Định dạng (120 ký tự, chỉ trên file liên quan khi sửa nhỏ hoặc kiểm tra toàn bộ)
+dart format -l 120 --output=none --set-exit-if-changed lib test integration_test tools
+
+# 2. Phân tích tĩnh nghiêm ngặt (VGA 10.3.0 chọn lọc + flutter_lints)
+flutter analyze --fatal-infos --fatal-warnings
+
+# 3. Cổng kiến trúc, Zero-Cubit, BLoC, Bảo mật & Metrics Ratchet
+bash tools/check_file_length.sh
+dart run tools/check_quality_metrics.dart
+
+# 4. Kiểm thử đầy đủ (Unit + BLoC + Widget + Golden)
+flutter test -r compact
+
+# Hoặc chạy trọn gói 1 lệnh:
+bash tools/run_quality_gates.sh --full
+```
+
+---
+
+## 6. Tài liệu & Skills nạp theo nhu cầu (KHÔNG đọc trước khi cần)
+
+| Khi làm việc với... | Đọc / Kích hoạt |
+|---|---|
+| Tạo/sửa tính năng mới trong `mobile/` | Skill `flutter-bloc-feature` + rule `02-flutter-bloc-architecture.md` |
+| Review PR / tự kiểm tra diff trước commit | Skill `flutter-code-review` + [docs/engineering/CODE_REVIEW_CHECKLIST.md](docs/engineering/CODE_REVIEW_CHECKLIST.md) |
+| Tái cấu trúc mã nguồn / giảm nợ kỹ thuật | Skill `flutter-safe-refactoring` + [docs/engineering/REFACTORING_GUIDELINES.md](docs/engineering/REFACTORING_GUIDELINES.md) |
+| Viết test / sửa test / đánh giá coverage | Skill `flutter-testing-verification` + [docs/engineering/TESTING_GUIDELINES.md](docs/engineering/TESTING_GUIDELINES.md) |
+| Xác thực, mạng, PII, đón trả trẻ, phát hành | Skill `flutter-security-audit` + [docs/engineering/SECURITY_GUIDELINES.md](docs/engineering/SECURITY_GUIDELINES.md) |
+| Chạy cổng chất lượng / quản lý baseline ratchet | Skill `flutter-quality-gates` |
+| Tra cứu nguồn upstream & lý do chọn/bỏ quy tắc | [docs/engineering/UPSTREAM_RESEARCH_AND_CONFLICTS.md](docs/engineering/UPSTREAM_RESEARCH_AND_CONFLICTS.md) |

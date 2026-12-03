@@ -12,7 +12,7 @@ import '../router/app_paths.dart';
 import 'role_shell_scaffold.dart';
 import 'tenant_module_gate.dart';
 
-/// Shell phụ huynh: Trang chủ / Sổ bé / Đón trẻ / Tin nhắn / Tài khoản.
+/// Shell phụ huynh: Trang chủ / Sổ bé / Đón trẻ / Tin nhắn / Menu.
 StatefulShellRoute parentShellRoute() {
   return StatefulShellRoute.indexedStack(
     builder: (context, state, shell) {
@@ -36,11 +36,7 @@ StatefulShellRoute parentShellRoute() {
             icon: Icons.chat_bubble_outline_rounded,
             selectedIcon: Icons.chat_bubble_rounded,
           ),
-          ShellDestination(
-            label: l10n.navAccount,
-            icon: Icons.person_outline_rounded,
-            selectedIcon: Icons.person_rounded,
-          ),
+          const ShellDestination(label: 'Menu', icon: Icons.menu_rounded, selectedIcon: Icons.menu_open_rounded),
         ],
       );
     },

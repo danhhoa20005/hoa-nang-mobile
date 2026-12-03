@@ -1,0 +1,139 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_daily_entities.dart';
+import 'package:school_mobile/features/kitchen_ops/domain/repositories/kitchen_ops_repository.dart';
+import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_daily_bloc.dart';
+
+class _MockKitchenOpsRepository extends Mock implements KitchenOpsRepository {}
+
+const _dateKey = '2026-12-03';
+final _fixedClock = DateTime.utc(2026, 12, 3, 2, 0);
+
+const _samplePlan = DailyServingPlan(
+  dateKey: _dateKey,
+  totalEnrolledStudents: 25,
+  totalStudentsPresent: 22,
+  totalRecommendedServings: 22,
+  classBreakdown: [
+    ClassroomServingPlan(
+      classroomId: 'c1',
+      className: 'Lớp Mầm 1',
+      totalEnrolledStudents: 25,
+      actualPresentStudents: 22,
+      recommendedServings: 22,
+    ),
+  ],
+);
+
+const _sampleOp = MealServingOperation(
+  id: 'op1',
+  dateKey: _dateKey,
+  classroomId: 'c1',
+  plannedAtCook: 22,
+  cookedCount: 22,
+);
+
+const _sampleRec = KitchenReconciliationReport(
+  dateKey: _dateKey,
+  totalPlanned: 22,
+  totalCooked: 22,
+  totalDelivered: 22,
+  totalReceived: 22,
+);
+
+const _sampleAllergy = ClassroomAllergySummary(
+  classroomId: 'c1',
+  classroomName: 'Lớp Mầm 1',
+  count: 2,
+  blockedAllergens: ['crustacean'],
+);
+
+void main() {
+  late _MockKitchenOpsRepository repo;
+
+  setUp(() {
+    repo = _MockKitchenOpsRepository();
+    when(
+      () => repo.getDailyServingPlan(
+        dateKey: any(named: 'dateKey'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => const Result.success(_samplePlan));
+    when(
+      () => repo.getServingOperations(
+        dateKey: any(named: 'dateKey'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => const Result.success([_sampleOp]));
+    when(
+      () => repo.getReconciliation(
+        dateKey: any(named: 'dateKey'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => const Result.success(_sampleRec));
+    when(
+      () => repo.getClassroomDietaryAlerts(
+        classroomId: any(named: 'classroomId'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => const Result.success(_sampleAllergy));
+  });
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'ChefDailyLoaded tải song song kế hoạch, vận hành, đối soát và cảnh báo dị ứng lớp',
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    act: (bloc) => bloc.add(const ChefDailyLoaded(dateKey: _dateKey)),
+    expect: () => [
+      isA<ChefDailyState>()
+          .having((s) => s.status, 'status', LoadStatus.loading)
+          .having((s) => s.dateKey, 'dateKey', _dateKey),
+      isA<ChefDailyState>()
+          .having((s) => s.status, 'status', LoadStatus.success)
+          .having((s) => s.totalPlanned, 'planned', 22)
+          .having((s) => s.totalCooked, 'cooked', 22)
+          .having((s) => s.totalAllergyStudents, 'allergyCount', 2),
+    ],
+  );
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'ChefDailyCookedRecorded gọi PUT cooked thành công và tải lại dữ liệu ngày',
+    setUp: () {
+      when(
+        () => repo.recordCooked(classroomId: 'c1', dateKey: _dateKey, count: 22, note: ''),
+      ).thenAnswer((_) async => const Result.success(_sampleOp));
+    },
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    seed: () => const ChefDailyState(status: LoadStatus.success, dateKey: _dateKey, servingPlan: _samplePlan),
+    act: (bloc) => bloc.add(const ChefDailyCookedRecorded(classroomId: 'c1', count: 22)),
+    expect: () => [
+      isA<ChefDailyState>().having((s) => s.submitStatus, 'submitting', SubmitStatus.submitting),
+      isA<ChefDailyState>()
+          .having((s) => s.submitStatus, 'success', SubmitStatus.success)
+          .having((s) => s.feedbackMessage, 'msg', contains('22 suất')),
+      isA<ChefDailyState>().having((s) => s.status, 'reloaded', LoadStatus.success),
+      isA<ChefDailyState>().having((s) => s.submitStatus, 'idle', SubmitStatus.idle),
+    ],
+  );
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'ChefDailyReconciliationClosed báo lỗi rõ khi backend trả 409 ConflictFailure',
+    setUp: () {
+      when(
+        () => repo.closeReconciliation(dateKey: _dateKey, leftoverCookedCount: 0, disposedCookedCount: 0, note: ''),
+      ).thenAnswer((_) async => const Result.failure(ConflictFailure(message: 'Còn bữa ăn chưa hoàn tất kiểm thực')));
+    },
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    seed: () => const ChefDailyState(status: LoadStatus.success, dateKey: _dateKey, servingPlan: _samplePlan),
+    act: (bloc) => bloc.add(const ChefDailyReconciliationClosed(leftoverCookedCount: 0, disposedCookedCount: 0)),
+    expect: () => [
+      isA<ChefDailyState>().having((s) => s.submitStatus, 'submitting', SubmitStatus.submitting),
+      isA<ChefDailyState>()
+          .having((s) => s.submitStatus, 'failure', SubmitStatus.failure)
+          .having((s) => s.submitFailure?.message, 'message', contains('kiểm thực')),
+    ],
+  );
+}

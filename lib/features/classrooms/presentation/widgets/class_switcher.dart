@@ -3,12 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/hn_progress.dart';
 import '../bloc/class_selector_bloc.dart';
 
-/// Nút chọn lớp cho giáo viên phụ trách nhiều lớp. Dùng chung cho mọi màn giáo viên.
+/// Nút chọn lớp phẳng viền 2dp cho giáo viên phụ trách nhiều lớp. Dùng chung cho mọi màn giáo viên.
 class ClassSwitcher extends StatelessWidget {
-  const ClassSwitcher({super.key, this.maxWidth = 176});
+  const ClassSwitcher({super.key, this.maxWidth = 184});
 
   /// Giới hạn chiều rộng tối đa khi đặt trong `AppBar.actions` tránh tràn ở 320dp/200% font.
   final double? maxWidth;
@@ -21,73 +23,105 @@ class ClassSwitcher extends StatelessWidget {
         final selected = state.selected;
         if (selected == null) return const SizedBox.shrink();
         final theme = Theme.of(context);
+        final tactile = context.tactile;
         final label = Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.groups_rounded, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+            Icon(Icons.groups_rounded, size: AppSizes.iconSm, color: theme.colorScheme.onPrimaryContainer),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
-              child: Text(selected.name, style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
+              child: Text(
+                selected.name,
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            if (state.hasMultiple) const Icon(Icons.arrow_drop_down_rounded),
+            if (state.hasMultiple)
+              Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
           ],
         );
-        final constrained = ConstrainedBox(
-          constraints: BoxConstraints(minHeight: AppSizes.minTouch, maxWidth: maxWidth ?? double.infinity),
+        final isDark = theme.brightness == Brightness.dark;
+        final pill = Container(
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: isDark ? AppPalette.darkSurfaceSubtle : AppPalette.surfaceSubtle,
+            borderRadius: AppRadius.chip,
+            border: Border.all(color: tactile.outlineSubtle, width: 1.5),
+          ),
+          child: label,
+        );
+        final constrained = Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-            child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: label),
+            padding: const EdgeInsets.only(right: AppSpacing.xs),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: AppSizes.minTouch, maxWidth: maxWidth ?? double.infinity),
+              child: Center(widthFactor: 1, child: pill),
+            ),
           ),
         );
         if (!state.hasMultiple) return constrained;
         return Semantics(
           button: true,
           label: context.l10n.classroomsSwitchClass,
-          child: InkWell(borderRadius: AppRadius.input, onTap: () => showClassPicker(context), child: constrained),
+          child: InkWell(borderRadius: AppRadius.chip, onTap: () => showClassPicker(context), child: constrained),
         );
       },
     );
   }
 }
 
-/// Bottom sheet chọn lớp (hỗ trợ cuộn khi danh sách lớp dài hoặc font 200%).
+/// Bottom sheet chọn lớp chuẩn Green & Sunshine dùng [HnSelectionCard] (hỗ trợ cuộn khi danh sách dài hoặc font 200%).
 Future<void> showClassPicker(BuildContext context) {
   final bloc = context.read<ClassSelectorBloc>();
   return showAppBottomSheet<void>(
     context,
     builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-            child: Text(context.l10n.classroomsSwitchClass, style: Theme.of(context).textTheme.titleMedium),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final c in bloc.state.classrooms)
-                    ListTile(
-                      minTileHeight: AppSizes.minTouch + 8,
-                      leading: const Icon(Icons.groups_outlined),
-                      title: Text(c.name),
-                      subtitle: Text(context.l10n.classroomsStudentCount(c.studentCount)),
-                      trailing: c.id == bloc.state.selectedId ? const Icon(Icons.check_circle_rounded) : null,
-                      selected: c.id == bloc.state.selectedId,
-                      onTap: () {
-                        bloc.add(ClassSelected(c.id));
-                        Navigator.of(sheetContext).pop();
-                      },
-                    ),
-                ],
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.l10n.classroomsSwitchClass, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final c in bloc.state.classrooms)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: HnSelectionCard(
+                          title: c.name,
+                          subtitle: context.l10n.classroomsStudentCount(c.studentCount),
+                          leading: Container(
+                            width: 40,
+                            height: 40,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Theme.of(sheetContext).colorScheme.primaryContainer,
+                              borderRadius: AppRadius.input,
+                            ),
+                            child: Icon(
+                              Icons.groups_rounded,
+                              color: Theme.of(sheetContext).colorScheme.onPrimaryContainer,
+                            ),
+                          ),
+                          selected: c.id == bloc.state.selectedId,
+                          onTap: () {
+                            bloc.add(ClassSelected(c.id));
+                            Navigator.of(sheetContext).pop();
+                          },
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
+          ],
+        ),
       ),
     ),
   );

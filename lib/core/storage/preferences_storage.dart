@@ -9,10 +9,12 @@ abstract interface class PreferencesStorage {
   String? get localeCode;
   bool get hapticsEnabled;
   String? get lastSchoolCode;
+  bool get onboardingSeen;
   Future<void> setThemeMode(String value);
   Future<void> setLocaleCode(String value);
   Future<void> setHapticsEnabled(bool value);
   Future<void> setLastSchoolCode(String? value);
+  Future<void> setOnboardingSeen(bool value);
 }
 
 class SharedPreferencesStorage implements PreferencesStorage {
@@ -24,6 +26,7 @@ class SharedPreferencesStorage implements PreferencesStorage {
   static const _locale = 'settings.locale';
   static const _haptics = 'settings.haptics';
   static const _schoolCode = 'auth.lastSchoolCode';
+  static const _onboardingSeen = 'app.onboardingSeen';
 
   @override
   String? get themeMode => _prefs.getString(_theme);
@@ -33,6 +36,8 @@ class SharedPreferencesStorage implements PreferencesStorage {
   bool get hapticsEnabled => _prefs.getBool(_haptics) ?? true;
   @override
   String? get lastSchoolCode => _prefs.getString(_schoolCode);
+  @override
+  bool get onboardingSeen => _prefs.getBool(_onboardingSeen) ?? false;
 
   @override
   Future<void> setThemeMode(String value) => _prefs.setString(_theme, value);
@@ -40,6 +45,8 @@ class SharedPreferencesStorage implements PreferencesStorage {
   Future<void> setLocaleCode(String value) => _prefs.setString(_locale, value);
   @override
   Future<void> setHapticsEnabled(bool value) => _prefs.setBool(_haptics, value);
+  @override
+  Future<void> setOnboardingSeen(bool value) => _prefs.setBool(_onboardingSeen, value);
   @override
   Future<void> setLastSchoolCode(String? value) async {
     if (value == null || value.isEmpty) {

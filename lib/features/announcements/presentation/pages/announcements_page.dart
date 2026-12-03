@@ -11,6 +11,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_motion.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
@@ -25,15 +26,16 @@ class AnnouncementsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final role = context.read<AuthBloc>().state.role ?? UserRole.parent;
-    final initialClassroomId = role == UserRole.teacher ? context.read<ClassSelectorBloc>().state.selectedId : null;
+    final canManage = role == UserRole.teacher || role == UserRole.principal;
+    final initialClassroomId = canManage ? context.read<ClassSelectorBloc>().state.selectedId : null;
     return BlocProvider(
       create: (_) => sl<AnnouncementsBloc>()..add(AnnouncementsStarted(classroomId: initialClassroomId)),
-      child: role == UserRole.teacher
+      child: canManage
           ? BlocListener<ClassSelectorBloc, ClassSelectorState>(
               listenWhen: (a, b) => a.selectedId != b.selectedId,
               listener: (context, classState) =>
                   context.read<AnnouncementsBloc>().add(AnnouncementsClassroomChanged(classState.selectedId)),
-              child: const AnnouncementsView(isTeacher: true),
+              child: AnnouncementsView(isTeacher: true, createPath: AnnouncementsPaths.newForRole(role)),
             )
           : const AnnouncementsView(isTeacher: false),
     );
@@ -42,9 +44,10 @@ class AnnouncementsPage extends StatelessWidget {
 
 /// Nội dung danh sách thông báo lớp (tách riêng cho kiểm thử widget).
 class AnnouncementsView extends StatelessWidget {
-  const AnnouncementsView({super.key, required this.isTeacher});
+  const AnnouncementsView({super.key, required this.isTeacher, this.createPath = AnnouncementsPaths.teacherNew});
 
   final bool isTeacher;
+  final String createPath;
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<AnnouncementsBloc>()..add(const AnnouncementsRefreshed());
@@ -52,7 +55,7 @@ class AnnouncementsView extends StatelessWidget {
   }
 
   Future<void> _openCreate(BuildContext context) async {
-    final created = await context.push<bool>(AnnouncementsPaths.teacherNew);
+    final created = await context.push<bool>(createPath);
     if (created == true && context.mounted) {
       context.read<AnnouncementsBloc>().add(const AnnouncementsRefreshed());
     }
@@ -108,7 +111,10 @@ class AnnouncementsView extends StatelessWidget {
                     child: LastUpdatedLabel(time: state.lastUpdated),
                   );
                 }
-                return _AnnouncementCard(item: state.items[index - 1]);
+                return HnStaggerReveal(
+                  index: (index - 1).clamp(0, 6),
+                  child: _AnnouncementCard(item: state.items[index - 1]),
+                );
               },
             ),
           );

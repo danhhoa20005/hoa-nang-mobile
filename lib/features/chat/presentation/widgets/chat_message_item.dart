@@ -4,6 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/domain_cards.dart';
+import '../../../../core/widgets/lucian_send_button.dart';
 import '../bloc/chat_thread_bloc.dart';
 
 /// Một dòng tin nhắn kèm trạng thái gửi (đang gửi / chưa rõ kết quả / gửi lỗi + nút hành động).
@@ -32,16 +33,20 @@ class ChatMessageItem extends StatelessWidget {
     return Column(
       crossAxisAlignment: isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        MessageBubble(
-          text: item.message.body,
+        LucianMessagePop(
           isMine: isMine,
-          time: item.message.createdAt,
-          edited: item.message.edited,
-          deleted: item.message.deleted,
-          failed: item.isFailedOrUnknown,
-          editedLabel: l10n.chatEdited,
-          deletedLabel: l10n.chatDeleted,
-          onLongPress: onLongPress,
+          animate: item.delivery == DeliveryState.sending,
+          child: MessageBubble(
+            text: item.message.body,
+            isMine: isMine,
+            time: item.message.createdAt,
+            edited: item.message.edited,
+            deleted: item.message.deleted,
+            failed: item.isFailedOrUnknown,
+            editedLabel: l10n.chatEdited,
+            deletedLabel: l10n.chatDeleted,
+            onLongPress: onLongPress,
+          ),
         ),
         if (item.delivery == DeliveryState.sending)
           Padding(

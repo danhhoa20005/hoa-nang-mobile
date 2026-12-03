@@ -1,0 +1,102 @@
+part of 'chef_menus_bloc.dart';
+
+class ChefMenusState extends Equatable {
+  const ChefMenusState({
+    this.status = LoadStatus.initial,
+    this.classrooms = const [],
+    this.selectedClassroomId,
+    this.menus = const [],
+    this.dietaryAlerts,
+    this.dishes = const [],
+    this.dishSearch = '',
+    this.dishCategory,
+    this.checkedWarnings = const [],
+    this.hasCheckedAllergies = false,
+    this.failure,
+    this.submitStatus = SubmitStatus.idle,
+    this.submitFailure,
+    this.feedbackMessage,
+    this.lastUpdated,
+  });
+
+  final LoadStatus status;
+  final List<KitchenClassroomSummary> classrooms;
+  final String? selectedClassroomId;
+  final List<KitchenWeeklyMenu> menus;
+  final ClassroomAllergySummary? dietaryAlerts;
+  final List<KitchenDish> dishes;
+  final String dishSearch;
+  final String? dishCategory;
+  final List<KitchenMenuAllergyWarning> checkedWarnings;
+  final bool hasCheckedAllergies;
+  final Failure? failure;
+  final SubmitStatus submitStatus;
+  final Failure? submitFailure;
+  final String? feedbackMessage;
+  final DateTime? lastUpdated;
+
+  KitchenClassroomSummary? get selectedClassroom {
+    for (final c in classrooms) {
+      if (c.id == selectedClassroomId) return c;
+    }
+    return classrooms.isNotEmpty ? classrooms.first : null;
+  }
+
+  ChefMenusState copyWith({
+    LoadStatus? status,
+    List<KitchenClassroomSummary>? classrooms,
+    String? selectedClassroomId,
+    List<KitchenWeeklyMenu>? menus,
+    ClassroomAllergySummary? dietaryAlerts,
+    bool clearDietaryAlerts = false,
+    List<KitchenDish>? dishes,
+    String? dishSearch,
+    String? dishCategory,
+    bool clearDishCategory = false,
+    List<KitchenMenuAllergyWarning>? checkedWarnings,
+    bool? hasCheckedAllergies,
+    Failure? failure,
+    bool clearFailure = false,
+    SubmitStatus? submitStatus,
+    Failure? submitFailure,
+    bool clearSubmitFailure = false,
+    String? feedbackMessage,
+    bool clearFeedback = false,
+    DateTime? lastUpdated,
+  }) => ChefMenusState(
+    status: status ?? this.status,
+    classrooms: classrooms ?? this.classrooms,
+    selectedClassroomId: selectedClassroomId ?? this.selectedClassroomId,
+    menus: menus ?? this.menus,
+    dietaryAlerts: clearDietaryAlerts ? null : (dietaryAlerts ?? this.dietaryAlerts),
+    dishes: dishes ?? this.dishes,
+    dishSearch: dishSearch ?? this.dishSearch,
+    dishCategory: clearDishCategory ? null : (dishCategory ?? this.dishCategory),
+    checkedWarnings: checkedWarnings ?? this.checkedWarnings,
+    hasCheckedAllergies: hasCheckedAllergies ?? this.hasCheckedAllergies,
+    failure: clearFailure ? null : (failure ?? this.failure),
+    submitStatus: submitStatus ?? this.submitStatus,
+    submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+    feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
+    lastUpdated: lastUpdated ?? this.lastUpdated,
+  );
+
+  @override
+  List<Object?> get props => [
+    status,
+    classrooms,
+    selectedClassroomId,
+    menus,
+    dietaryAlerts,
+    dishes,
+    dishSearch,
+    dishCategory,
+    checkedWarnings,
+    hasCheckedAllergies,
+    failure,
+    submitStatus,
+    submitFailure,
+    feedbackMessage,
+    lastUpdated,
+  ];
+}

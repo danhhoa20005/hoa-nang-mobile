@@ -6,15 +6,25 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_icon_pod.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
+import '../../domain/entities/leave_request.dart';
 import '../bloc/leave_request_list_bloc.dart';
-import '../widgets/leave_request_card.dart';
 
-/// `/parent/leave-requests` — danh sách đơn xin nghỉ của con đang chọn.
+/// `/parent/leave-requests` (P12) — danh sách đơn xin nghỉ của con đang chọn:
+/// [HnPageHeading], lưu ý thời gian duyệt (**Lucian #072**), dải chỉ số (**Lucian #098**) và thẻ nhóm trắng.
 class ParentLeaveRequestsPage extends StatelessWidget {
   const ParentLeaveRequestsPage({super.key});
 
@@ -51,6 +61,7 @@ class _ParentLeaveRequestsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final hasChild = context.select<ChildSelectorBloc, bool>((b) => b.state.selected != null);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.leaveRequestsTitle)),
@@ -65,9 +76,22 @@ class _ParentLeaveRequestsView extends StatelessWidget {
         onChanged: (child) => context.read<LeaveRequestListBloc>().add(LeaveRequestListStarted(studentId: child.id)),
         builder: (context, _) => Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-              child: ChildSwitcher(),
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+              child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
+                builder: (ctx, childState) {
+                  final child = childState.selected;
+                  if (child == null) return const SizedBox.shrink();
+                  return HnContextSelectorCard(
+                    leading: AppAvatar(name: child.fullName, size: 38),
+                    title: child.fullName,
+                    subtitle: child.className.isNotEmpty ? child.className : null,
+                    semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                    onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
+                  );
+                },
+              ),
             ),
             Expanded(
               child: BlocConsumer<LeaveRequestListBloc, LeaveRequestListState>(
@@ -102,16 +126,129 @@ class _LeaveRequestList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final sem = context.semantic;
     final items = state.visibleItems;
-    return ListView.separated(
+    final approved = state.countFor('approved');
+    final pending = state.countFor('pending');
+
+    return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page.copyWith(bottom: AppSpacing.xxl * 3),
-      itemCount: items.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        if (index == 0) return LastUpdatedLabel(time: state.lastUpdated);
-        return LeaveRequestCard(item: items[index - 1]);
-      },
+      children: [
+        const HnPageHeading(
+          eyebrow: 'Xin nghỉ phép',
+          title: 'Đơn xin nghỉ của bé',
+          subtitle: 'Gửi đơn trước 08:00 để cô giáo và nhà bếp chủ động sắp xếp',
+          padding: EdgeInsets.only(bottom: AppSpacing.sm),
+        ),
+        const LucianInlineAlert(
+          title: 'Thời gian tiếp nhận & duyệt đơn',
+          message: 'Đơn gửi trước 08:00 sẽ được cập nhật vào điểm danh và suất ăn ngay sau khi nhà trường duyệt.',
+          tone: LucianAlertTone.info,
+          icon: Icons.schedule_rounded,
+          dismissible: true,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        HnStatStrip(
+          items: [
+            HnStatItem(label: 'Tổng đơn', value: '${state.allItems.length}'),
+            HnStatItem(label: 'Đã duyệt', value: '$approved', accentColor: sem.success),
+            HnStatItem(label: 'Chờ duyệt', value: '$pending', accentColor: sem.warning),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        LastUpdatedLabel(time: state.lastUpdated),
+        const AppSectionHeader(title: 'Danh sách đơn đã gửi', topPadding: AppSpacing.sm),
+        HnGroupedCard(children: [for (final item in items) _LeaveRequestGroupedRow(item: item)]),
+      ],
+    );
+  }
+}
+
+class _LeaveRequestGroupedRow extends StatelessWidget {
+  const _LeaveRequestGroupedRow({required this.item});
+
+  final LeaveRequest item;
+
+  String _dateLabel(BuildContext context) {
+    final locale = Localizations.localeOf(context).languageCode;
+    final start = SchoolTime.parseDateKey(item.startDate);
+    final end = SchoolTime.parseDateKey(item.endDate);
+    final startText = start != null ? Formatters.date(start, locale) : item.startDate;
+    final endText = end != null ? Formatters.date(end, locale) : item.endDate;
+    if (item.startDate == item.endDate || endText.isEmpty) return startText;
+    return context.l10n.leaveRequestsDateRange(startText, endText);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final act = context.activityColors;
+    final l10n = context.l10n;
+    final muted = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HnIconPod.fromTone(
+            asset: HoaNangKitAssets.moduleCalendar,
+            tone: act.attendance,
+            size: 38,
+            iconSize: 22,
+            borderRadius: 12,
+            elevated: false,
+            fallbackIcon: Icons.calendar_today_outlined,
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    Text(_dateLabel(context), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                    StatusPresentation.request(context, item.status).chip(dense: true),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(item.reason, style: theme.textTheme.bodyMedium),
+                if (item.hasReview) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer.withValues(alpha: 0.45),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.leaveRequestsReviewSection, style: theme.textTheme.labelLarge),
+                        if (item.reviewNote.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(item.reviewNote, style: theme.textTheme.bodyMedium),
+                        ],
+                        if (item.reviewerName.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(l10n.leaveRequestsReviewer(item.reviewerName), style: muted),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -7,14 +7,23 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
+import '../../domain/entities/parent_feedback.dart';
 import '../bloc/feedback_list_bloc.dart';
 import '../widgets/feedback_card.dart';
 
-/// `/parent/feedback` — lịch sử góp ý + phản hồi của nhà trường cho con đang chọn.
+/// `/parent/feedback` (P07) — lịch sử góp ý + phản hồi của nhà trường cho con đang chọn:
+/// [HnPageHeading], thông báo cam kết phản hồi (**Lucian #072**), dải chỉ số (**Lucian #098**) và thẻ nhóm trắng.
 class FeedbackListPage extends StatelessWidget {
   const FeedbackListPage({super.key});
 
@@ -53,6 +62,7 @@ class _FeedbackListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final hasChild = context.select<ChildSelectorBloc, bool>((b) => b.state.selected != null);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.feedbackTitle)),
@@ -67,9 +77,22 @@ class _FeedbackListView extends StatelessWidget {
         onChanged: (child) => context.read<FeedbackListBloc>().add(FeedbackListStarted(child.id)),
         builder: (context, _) => Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-              child: ChildSwitcher(),
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+              child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
+                builder: (ctx, childState) {
+                  final child = childState.selected;
+                  if (child == null) return const SizedBox.shrink();
+                  return HnContextSelectorCard(
+                    leading: AppAvatar(name: child.fullName, size: 38),
+                    title: child.fullName,
+                    subtitle: child.className.isNotEmpty ? child.className : null,
+                    semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                    onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
+                  );
+                },
+              ),
             ),
             Expanded(
               child: BlocConsumer<FeedbackListBloc, FeedbackListState>(
@@ -104,16 +127,111 @@ class _FeedbackList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
+    final sem = context.semantic;
+    final respondedCount = state.items.where((e) => e.hasResponse || e.status == 'responded').length;
+    final pendingCount = state.items.length - respondedCount;
+
+    return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       // NOTE: chừa chỗ cho FAB để thẻ cuối không bị che.
       padding: AppSpacing.page.copyWith(bottom: AppSpacing.xxl * 3),
-      itemCount: state.items.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        if (index == 0) return LastUpdatedLabel(time: state.lastUpdated);
-        return FeedbackCard(item: state.items[index - 1]);
-      },
+      children: [
+        const HnPageHeading(
+          eyebrow: 'Kết nối nhà trường',
+          title: 'Góp ý & phản hồi',
+          subtitle: 'Trao đổi riêng tư trực tiếp với Ban quản lý nhà trường',
+          padding: EdgeInsets.only(bottom: AppSpacing.sm),
+        ),
+        const LucianInlineAlert(
+          title: 'Bảo mật & cam kết phản hồi',
+          message: 'Góp ý của phụ huynh được gửi riêng tư tới Ban giám hiệu và phản hồi trong 24 giờ làm việc.',
+          tone: LucianAlertTone.info,
+          icon: Icons.verified_user_outlined,
+          dismissible: true,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        HnStatStrip(
+          items: [
+            HnStatItem(label: 'Tổng góp ý', value: '${state.items.length}'),
+            HnStatItem(label: 'Đã phản hồi', value: '$respondedCount', accentColor: sem.success),
+            HnStatItem(label: 'Đang xử lý', value: '$pendingCount', accentColor: sem.warning),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        LastUpdatedLabel(time: state.lastUpdated),
+        const AppSectionHeader(title: 'Lịch sử góp ý', topPadding: AppSpacing.sm),
+        HnGroupedCard(children: [for (final item in state.items) _FeedbackGroupedRow(item: item)]),
+      ],
+    );
+  }
+}
+
+class _FeedbackGroupedRow extends StatelessWidget {
+  const _FeedbackGroupedRow({required this.item});
+
+  final ParentFeedback item;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final muted = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              feedbackStatus(context, item.status).chip(dense: true),
+              AppStatusChip(
+                label: feedbackCategoryLabel(context, item.category),
+                tone: StatusTone.neutral,
+                icon: Icons.label_outline_rounded,
+                dense: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(item.subject, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 3),
+          Text(item.message, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(l10n.feedbackSentAt(Formatters.dateTime(item.createdAt)), style: muted),
+          if (item.hasResponse) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.feedbackSchoolResponse, style: theme.textTheme.labelLarge),
+                  const SizedBox(height: 3),
+                  Text(item.response, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 3),
+                  Text(
+                    l10n.feedbackResponder(
+                      item.responderName.isEmpty ? l10n.commonNotAvailable : item.responderName,
+                      Formatters.dateTime(item.respondedAt),
+                    ),
+                    style: muted,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

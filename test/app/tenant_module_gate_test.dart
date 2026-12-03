@@ -68,6 +68,17 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
   });
 
+  testWidgets('SplashPage giữ giao diện khởi động sạch thoáng, không hiện dòng chữ kiểm tra phiên đăng nhập', (
+    tester,
+  ) async {
+    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.unknown));
+    await tester.pumpWidget(_app(authBloc, const SplashPage()));
+    await tester.pump();
+    expect(find.text('Hoa Nắng'), findsAtLeastNWidgets(1));
+    expect(find.text('Đang kiểm tra phiên đăng nhập...'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   testWidgets('P1-03: SplashPage hiển thị lỗi và nút Đăng nhập tài khoản khác khi khôi phục lỗi', (tester) async {
     when(() => authBloc.state).thenReturn(
       const AuthState(

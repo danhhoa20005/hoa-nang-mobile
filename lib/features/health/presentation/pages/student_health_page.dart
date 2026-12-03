@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_motion.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
@@ -131,29 +132,32 @@ class _HealthBody extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: LastUpdatedLabel(time: lastUpdated),
           ),
-        Row(
-          children: [
-            Expanded(
-              child: StatTile(
-                label: l10n.healthHeightLabel,
-                value: heightText,
-                icon: Icons.height_rounded,
-                tone: StatusTone.primary,
+        HnStaggerReveal(
+          index: 0,
+          child: Row(
+            children: [
+              Expanded(
+                child: StatTile(
+                  label: l10n.healthHeightLabel,
+                  value: heightText,
+                  icon: Icons.height_rounded,
+                  tone: StatusTone.primary,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: StatTile(
-                label: l10n.healthWeightLabel,
-                value: weightText,
-                icon: Icons.monitor_weight_outlined,
-                tone: StatusTone.info,
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: StatTile(
+                  label: l10n.healthWeightLabel,
+                  value: weightText,
+                  icon: Icons.monitor_weight_outlined,
+                  tone: StatusTone.info,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         AppSectionHeader(title: l10n.healthGrowthSection),
-        GrowthChartCard(records: detail.growthRecords),
+        HnStaggerReveal(index: 1, child: GrowthChartCard(records: detail.growthRecords)),
         AppSectionHeader(title: l10n.healthAllergiesSection),
         AppCard(
           child: detail.resolvedAllergyItems.isEmpty

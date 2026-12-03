@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../core/errors/failure.dart';
 import '../core/localization/l10n.dart';
 import '../core/platform/native_privacy_shield.dart';
+import '../core/storage/preferences_storage.dart';
 import '../features/auth/domain/entities/auth_entities.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/widgets/brand_mark.dart';
@@ -33,16 +34,41 @@ class _SchoolAppState extends State<SchoolApp> {
 
   final AuthBloc _authBloc = sl<AuthBloc>();
   final NativePrivacyShield _privacyShield = NativePrivacyShield();
-  late final StreamListenable _routerRefresh = StreamListenable(_authBloc.stream);
-  late final GoRouter _router = createRouter(_authBloc, refreshListenable: _routerRefresh);
+  late final ValueNotifier<bool> _needsOnboarding = ValueNotifier<bool>(
+    sl.isRegistered<PreferencesStorage>() ? !sl<PreferencesStorage>().onboardingSeen : false,
+  );
+  late final StreamListenable _authRefresh = StreamListenable(_authBloc.stream);
+  late final Listenable _routerRefresh = Listenable.merge([_authRefresh, _needsOnboarding]);
+  late final GoRouter _router = createRouter(
+    _authBloc,
+    refreshListenable: _routerRefresh,
+    needsOnboarding: () => _needsOnboarding.value,
+    onOnboardingCompleted: _completeOnboarding,
+  );
   late final AppLifecycleListener _lifecycle;
   DateTime? _lastRevalidateAt;
+  Timer? _splashHoldTimer;
   bool _obscureForPrivacy = false;
+
+  void _completeOnboarding() {
+    if (!_needsOnboarding.value) return;
+    _needsOnboarding.value = false;
+    if (sl.isRegistered<PreferencesStorage>()) {
+      unawaited(sl<PreferencesStorage>().setOnboardingSeen(true));
+    }
+  }
 
   @override
   void initState() {
     super.initState();
-    _authBloc.add(const AuthStarted());
+    // Chờ khung hình đầu tiên của Flutter vẽ xong màn Splash 1 rồi mới giữ nhịp chào ~1.4s
+    // trước khi khôi phục phiên & chuyển sang Onboarding/Đăng nhập (tránh lướt quá nhanh khi cold start).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _splashHoldTimer = Timer(const Duration(milliseconds: 1400), () {
+        if (mounted) _authBloc.add(const AuthStarted());
+      });
+    });
     unawaited(_privacyShield.setProtected(_authBloc.state.status == AuthStatus.authenticated));
     _lifecycle = AppLifecycleListener(onResume: _onAppResumed, onStateChange: _onLifecycleChanged);
   }
@@ -69,9 +95,11 @@ class _SchoolAppState extends State<SchoolApp> {
 
   @override
   void dispose() {
+    _splashHoldTimer?.cancel();
     _lifecycle.dispose();
     _router.dispose();
-    _routerRefresh.dispose();
+    _authRefresh.dispose();
+    _needsOnboarding.dispose();
     super.dispose();
   }
 
@@ -91,8 +119,8 @@ class _SchoolAppState extends State<SchoolApp> {
             final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
             final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);
             final roleTheme = switch (role) {
-              UserRole.teacher => RoleTheme.teacher,
               UserRole.parent => RoleTheme.parent,
+              final r? when r.isInternalStaff => RoleTheme.teacher,
               _ => RoleTheme.neutral,
             };
             return MaterialApp.router(
@@ -142,7 +170,10 @@ class _MaintenanceOverlayBanner extends StatelessWidget {
       right: 0,
       child: Material(
         color: scheme.errorContainer,
-        elevation: 2,
+        elevation: 0,
+        shape: Border(
+          bottom: BorderSide(color: scheme.error, width: AppSizes.borderWidth),
+        ),
         child: SafeArea(
           bottom: false,
           child: Padding(

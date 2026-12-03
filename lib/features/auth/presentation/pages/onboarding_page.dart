@@ -1,0 +1,308 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/router/app_paths.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_haptics.dart';
+import '../widgets/brand_mark.dart';
+import '../widgets/onboarding_typography.dart';
+
+/// Màn giới thiệu 3 bước chuẩn bộ 4 ảnh `mamnon` kèm nút màu xanh **"Tiếp tục"** dưới đáy:
+/// 1. **Khám phá ngôi trường**
+/// 2. **Học mà chơi**
+/// 3. **Kết nối yêu thương**
+///
+/// Chỉ giữ tiêu đề nhãn dán gọn sạch trên nền trời xanh và tranh minh họa thoáng mắt,
+/// không phủ khung mô tả phụ che bầu trời / đám mây / cầu vồng.
+class OnboardingPage extends StatefulWidget {
+  const OnboardingPage({super.key, this.onCompleted});
+
+  /// Callback khi người dùng hoàn tất 3 bước giới thiệu.
+  final VoidCallback? onCompleted;
+
+  @override
+  State<OnboardingPage> createState() => _OnboardingPageState();
+}
+
+class _OnboardingPageState extends State<OnboardingPage> {
+  final PageController _pageController = PageController();
+  int _page = 0;
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_precached) return;
+    _precached = true;
+    for (final slide in _slides) {
+      unawaited(precacheImage(AssetImage(slide.imageAsset), context).catchError((Object _) {}));
+    }
+  }
+
+  static const _slides = <_OnboardingSlide>[
+    _OnboardingSlide(
+      imageAsset: HoaNangBrandAssets.onboardingArt1,
+      line1: 'Khám phá',
+      line2: 'ngôi trường',
+      sparkleKind: _SlideSparkleKind.flankGold,
+    ),
+    _OnboardingSlide(
+      imageAsset: HoaNangBrandAssets.onboardingArt2,
+      line1: 'Học mà',
+      line2: 'chơi',
+      singleLineMixed: true,
+      sparkleKind: _SlideSparkleKind.topRightGold,
+    ),
+    _OnboardingSlide(
+      imageAsset: HoaNangBrandAssets.onboardingArt3,
+      line1: 'Kết nối',
+      line2: 'yêu thương',
+      sparkleKind: _SlideSparkleKind.flankPink,
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _finish() {
+    AppHaptics.selection();
+    if (widget.onCompleted != null) {
+      widget.onCompleted!();
+      return;
+    }
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppPaths.login);
+    }
+  }
+
+  void _next() {
+    AppHaptics.selection();
+    if (_page >= _slides.length - 1) {
+      _finish();
+      return;
+    }
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(_page + 1);
+    } else {
+      _pageController.nextPage(duration: const Duration(milliseconds: 360), curve: Curves.easeOutCubic);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: isDark ? AppPalette.darkBackground : const Color(0xFF1BB8FE),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: _slides.length,
+              onPageChanged: (index) => setState(() => _page = index),
+              itemBuilder: (context, index) => _OnboardingArtworkSlide(slide: _slides[index], isDark: isDark),
+            ),
+            // Khối điều hướng đáy: 3 chấm trượt + nút màu xanh lá "Tiếp tục" nổi bật trên đồng hoa.
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      const Color(0xFF0E3A1B).withValues(alpha: 0.14),
+                      const Color(0xFF0E3A1B).withValues(alpha: 0.24),
+                    ],
+                    stops: const [0.0, 0.55, 1.0],
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.md + 4),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (var i = 0; i < _slides.length; i++)
+                              AnimatedContainer(
+                                duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
+                                curve: Curves.easeOutCubic,
+                                margin: const EdgeInsets.symmetric(horizontal: 4),
+                                width: i == _page ? 26 : 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  borderRadius: AppRadius.chip,
+                                  color: i == _page ? Colors.white : Colors.white.withValues(alpha: 0.62),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.18),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        OnboardingGreenPillButton(label: 'Tiếp tục', onPressed: _next),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _SlideSparkleKind { flankGold, topRightGold, flankPink }
+
+class _OnboardingSlide {
+  const _OnboardingSlide({
+    required this.imageAsset,
+    required this.line1,
+    required this.line2,
+    required this.sparkleKind,
+    this.singleLineMixed = false,
+  });
+
+  final String imageAsset;
+  final String line1;
+  final String line2;
+  final _SlideSparkleKind sparkleKind;
+  final bool singleLineMixed;
+}
+
+class _OnboardingArtworkSlide extends StatelessWidget {
+  const _OnboardingArtworkSlide({required this.slide, required this.isDark});
+
+  final _OnboardingSlide slide;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final safeTop = MediaQuery.paddingOf(context).top;
+    final compact = size.width < AppBreakpoints.compactMax;
+    final titleSize = compact ? 34.0 : 38.0;
+    // Cân giữa cụm tiêu đề nhãn dán trong vùng trời xanh thoáng phía trên tranh minh họa.
+    final headerTopPad = safeTop > 0 ? (slide.singleLineMixed ? 50.0 : 40.0) : (slide.singleLineMixed ? 58.0 : 48.0);
+    final sparkleColor = slide.sparkleKind == _SlideSparkleKind.flankPink ? const Color(0xFFFF6E9D) : AppPalette.sun;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ExcludeSemantics(
+          child: Image.asset(
+            slide.imageAsset,
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+            gaplessPlayback: true,
+            errorBuilder: (_, _, _) => ColoredBox(color: isDark ? AppPalette.darkBackground : const Color(0xFF1BB8FE)),
+          ),
+        ),
+        if (isDark) ExcludeSemantics(child: ColoredBox(color: AppPalette.darkBackground.withValues(alpha: 0.18))),
+        SafeArea(
+          bottom: false,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.md, headerTopPad, AppSpacing.md, 0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (slide.sparkleKind == _SlideSparkleKind.topRightGold) ...[
+                    // Đặt 3 tia nắng đúng phía trên chữ "chơi" như ảnh mẫu gốc.
+                    Padding(
+                      padding: EdgeInsets.only(left: compact ? 112 : 132),
+                      child: const StickerSparkleRays(width: 54, height: 19),
+                    ),
+                    const SizedBox(height: 1),
+                  ],
+                  if (slide.singleLineMixed)
+                    StickerMixedLine(
+                      firstText: slide.line1,
+                      firstColor: const Color(0xFF1B8F3A),
+                      firstTopColor: const Color(0xFF39C152),
+                      secondText: slide.line2,
+                      secondColor: const Color(0xFFF37000),
+                      secondTopColor: const Color(0xFFFFB41F),
+                      fontSize: titleSize + 2,
+                    )
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 4, bottom: 12),
+                          child: StickerSparkleRays(
+                            color: sparkleColor,
+                            style: StickerSparkleStyle.flankLeft,
+                            width: 26,
+                            height: 22,
+                          ),
+                        ),
+                        Flexible(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              StickerText(
+                                slide.line1,
+                                color: const Color(0xFF1B8F3A),
+                                topColor: const Color(0xFF39C152),
+                                fontSize: titleSize,
+                                lineHeight: 1.02,
+                              ),
+                              StickerText(
+                                slide.line2,
+                                color: const Color(0xFFF37000),
+                                topColor: const Color(0xFFFFB41F),
+                                fontSize: titleSize,
+                                lineHeight: 1.02,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4, bottom: 12),
+                          child: StickerSparkleRays(
+                            color: sparkleColor,
+                            style: StickerSparkleStyle.flankRight,
+                            width: 26,
+                            height: 22,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

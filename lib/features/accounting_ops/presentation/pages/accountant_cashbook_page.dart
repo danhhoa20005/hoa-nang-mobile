@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../bloc/accountant_cashbook_bloc.dart';
+import '../widgets/accounting_shared_widgets.dart';
+import '../widgets/cashbook_views.dart';
+import '../widgets/reconciliation_sheet.dart';
+
+/// Tab 4 (`/accountant/cashbook`) — Sổ quỹ, Đối soát quỹ cuối ngày & Nhật ký kiểm toán lương.
+class AccountantCashbookPage extends StatelessWidget {
+  const AccountantCashbookPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<AccountantCashbookBloc>()..add(const AccountantCashbookStarted()),
+      child: const _AccountantCashbookView(),
+    );
+  }
+}
+
+class _AccountantCashbookView extends StatelessWidget {
+  const _AccountantCashbookView();
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<AccountantCashbookBloc>();
+    final l10n = context.l10n;
+    final sem = context.semantic;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+
+    return Scaffold(
+      body: Column(
+        children: [
+          const HnManagementTopBar(title: 'Sổ quỹ & Đối soát', showBrandLogo: false),
+          Expanded(
+            child: BlocConsumer<AccountantCashbookBloc, AccountantCashbookState>(
+              listenWhen: (a, b) =>
+                  (b.submitStatus == SubmitStatus.success &&
+                      b.feedbackMessage != null &&
+                      a.feedbackMessage != b.feedbackMessage) ||
+                  (b.submitStatus == SubmitStatus.failure &&
+                      b.submitFailure != null &&
+                      a.submitFailure != b.submitFailure),
+              listener: (context, state) {
+                if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
+                  showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
+                } else if (state.submitFailure != null) {
+                  showLucianPopupToast(
+                    context,
+                    message: failureMessage(l10n, state.submitFailure!),
+                    tone: LucianToastTone.error,
+                  );
+                }
+              },
+              builder: (context, state) {
+                final daily = state.cashbook?.daily ?? const [];
+                final todayKey = SchoolTime.todayKey();
+                final activeDays = daily
+                    .where((d) => d.totals.count > 0 || d.reconciliation != null || d.workDate == todayKey)
+                    .toList();
+                final reconciledCount = activeDays.where((d) => d.reconciliation != null).length;
+
+                return AsyncContent(
+                  status: state.status,
+                  failure: state.failure,
+                  onRetry: () => bloc.add(AccountantCashbookStarted(month: state.month)),
+                  onRefresh: () async {
+                    bloc.add(const AccountantCashbookRefreshed());
+                    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                  },
+                  builder: (context) => Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, AppSpacing.xl),
+                        children: [
+                          AccountingMonthSwitcher(
+                            month: state.month,
+                            periodInfo: state.periodInfo,
+                            onChanged: (m) => bloc.add(AccountantCashbookMonthChanged(m)),
+                          ),
+                          if (state.isPeriodClosed) PeriodClosedBanner(monthLabel: state.month.displayLabel),
+                          const SizedBox(height: AppSpacing.sm),
+                          HnStatStrip(
+                            items: [
+                              HnStatItem(
+                                label: 'Bút toán',
+                                value: '${state.cashbook?.totalEntries ?? 0}',
+                                accentColor: sem.info,
+                              ),
+                              HnStatItem(
+                                label: 'Đối soát',
+                                value: '$reconciledCount/${activeDays.length}',
+                                accentColor: reconciledCount == activeDays.length ? sem.success : sem.warning,
+                              ),
+                              HnStatItem(
+                                label: 'Nhật ký',
+                                value: '${state.auditLogs.length}',
+                                accentColor: Theme.of(context).colorScheme.primary,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          HnSegmentedTabs<CashbookSegment>(
+                            selected: state.segment,
+                            onChanged: (seg) => bloc.add(AccountantCashbookSegmentChanged(seg)),
+                            options: const [
+                              HnSegmentOption(value: CashbookSegment.ledger, label: 'Sổ quỹ · Đối soát'),
+                              HnSegmentOption(value: CashbookSegment.audit, label: 'Nhật ký lương'),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          switch (state.segment) {
+                            CashbookSegment.ledger => CashbookLedgerView(
+                              state: state,
+                              onReconcileDay: (day) async {
+                                final input = await showDailyReconciliationSheet(context, day: day);
+                                if (input != null && context.mounted) bloc.add(AccountantReconciliationSaved(input));
+                              },
+                            ),
+                            CashbookSegment.audit => PayrollAuditTrailView(logs: state.auditLogs),
+                          },
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

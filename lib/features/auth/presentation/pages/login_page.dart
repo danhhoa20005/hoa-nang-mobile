@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/assets/app_assets.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/hn_motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/auth_entities.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/login_form.dart';
 
-/// Màn đăng nhập Hoa Nắng School phong cách 3D Clay Cartoon × Web Khoa:
-/// ngôi trường mầm non 3D trên đồi xanh phía trên, thẻ đăng nhập nổi bo tròn mềm ở giữa.
-/// Không có đăng ký công khai (backend đã vô hiệu hóa).
+/// Màn đăng nhập Hoa Nắng School chuẩn **Hoa Nắng Mầm Non v6.0** (`Hoa_Nang_App_Asset_Kit`):
+/// nền đồng cỏ minh họa dịu (`light_soft` / `dark_soft`), logo 3D vòng tròn hoàn chỉnh tương tác,
+/// lockup `Hoa Nắng School` + 3 tia nắng + pill `Mầm Non` và thẻ đăng nhập trắng đặt cân đối
+/// ngay khoảng trời thoáng phía trên đồi xanh (giữ nguyên kỷ luật không tự đăng ký / không OAuth giả).
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
@@ -23,132 +26,164 @@ class LoginPage extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final tactile = context.tactile;
     final lastSchoolCode = context.select<AuthBloc, String?>((b) => b.state.lastSchoolCode);
-    final gradient = isDark ? AppPalette.parentHeroGradientDark : AppPalette.parentHeroGradientLight;
-    final topPad = MediaQuery.paddingOf(context).top;
-    final heroHeight = 276.0 + topPad;
+    final size = MediaQuery.sizeOf(context);
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 80;
+    final compact = size.width < AppBreakpoints.compactMax;
+    final horizontalPad = compact ? AppSpacing.md : AppSpacing.lg;
+    final mascotHaloSize = compact ? 100.0 : 114.0;
+    final bgAsset = isDark ? HoaNangBrandAssets.bgDarkSoft : HoaNangBrandAssets.bgLightSoft;
 
-    return Scaffold(
-      body: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: Stack(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: isDark ? AppPalette.darkBackground : AppPalette.background,
+        body: Stack(
+          fit: StackFit.expand,
           children: [
-            // Cảnh ngôi trường mầm non 3D clay tràn viền trên cùng, bo cong mềm ở đáy.
-            SizedBox(
-              height: heroHeight,
-              width: double.infinity,
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(bottom: Radius.elliptical(420, 44)),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: gradient,
-                        ),
-                      ),
-                    ),
-                    IgnorePointer(
-                      child: Opacity(
-                        opacity: isDark ? 0.42 : 1.0,
-                        child: Image.asset(
-                          AppAssets.heroSchoolScene,
-                          fit: BoxFit.cover,
-                          alignment: const Alignment(0.56, 0.90),
-                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        ),
-                      ),
-                    ),
-                    if (isDark)
-                      IgnorePointer(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                AppPalette.darkBackground.withValues(alpha: 0.22),
-                                AppPalette.darkBackground.withValues(alpha: 0.72),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+            ExcludeSemantics(
+              child: Image.asset(
+                bgAsset,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
-            // Thẻ đăng nhập nổi chồng mềm lên mép đồi cỏ phía dưới ngôi trường.
             SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 232, AppSpacing.lg, AppSpacing.xl),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.surface,
-                            borderRadius: BorderRadius.circular(AppRadius.sheet),
-                            border: Border.all(
-                              color: theme.colorScheme.outlineVariant.withValues(alpha: isDark ? 0.9 : 0.75),
-                            ),
-                            boxShadow: isDark
-                                ? null
-                                : const [
-                                    BoxShadow(color: AppPalette.dockShadow, blurRadius: 28, offset: Offset(0, 12)),
-                                  ],
-                          ),
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.lg,
-                            AppSpacing.lg,
-                            AppSpacing.lg,
-                            AppSpacing.md,
-                          ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Chừa khoảng thở đáy bằng chiều cao dải đồi cỏ + sách dưới nền để toàn khối đăng nhập
+                  // nằm cân tâm quang học trong vùng nền kem sáng, không chạm đồi cỏ phía dưới.
+                  final topPad = keyboardOpen ? AppSpacing.sm : (constraints.maxHeight * 0.03).clamp(16.0, 28.0);
+                  final bottomPad = keyboardOpen ? AppSpacing.md : (constraints.maxHeight * 0.09).clamp(36.0, 76.0);
+                  return SingleChildScrollView(
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(horizontalPad, topPad, horizontalPad, bottomPad),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: (constraints.maxHeight - topPad - bottomPad).clamp(0.0, double.infinity),
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
                           child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const Center(child: BrandMark(size: 62)),
-                              const SizedBox(height: AppSpacing.xs + 2),
-                              Text(
-                                'Hoa Nắng School',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall?.copyWith(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.4,
+                              AnimatedSize(
+                                duration: MediaQuery.disableAnimationsOf(context)
+                                    ? AppDurations.reducedMotion
+                                    : AppDurations.standard,
+                                curve: Curves.easeOutCubic,
+                                child: keyboardOpen
+                                    ? const SizedBox(height: AppSpacing.xs)
+                                    : HnStaggerReveal(
+                                        index: 0,
+                                        slideY: 14,
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+                                          child: Center(
+                                            child: Container(
+                                              width: mascotHaloSize,
+                                              height: mascotHaloSize,
+                                              decoration: BoxDecoration(
+                                                color: isDark ? AppPalette.darkSurface : Colors.white,
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: isDark
+                                                      ? AppPalette.sproutLime.withValues(alpha: 0.45)
+                                                      : Colors.white,
+                                                  width: 4,
+                                                ),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: AppPalette.sproutGreen.withValues(alpha: 0.24),
+                                                    blurRadius: 26,
+                                                    offset: const Offset(0, 6),
+                                                  ),
+                                                  BoxShadow(
+                                                    color: tactile.cardShadow,
+                                                    blurRadius: 16,
+                                                    offset: const Offset(0, 8),
+                                                    spreadRadius: -4,
+                                                  ),
+                                                ],
+                                              ),
+                                              alignment: Alignment.center,
+                                              child: BrandMark(
+                                                size: mascotHaloSize - 8,
+                                                variant: BrandMarkVariant.glass,
+                                                interactive: true,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                              HnStaggerReveal(
+                                index: 1,
+                                slideY: 12,
+                                child: Column(
+                                  children: [
+                                    const HoaNangLogoLockup(),
+                                    const SizedBox(height: AppSpacing.xs + 2),
+                                    Text(
+                                      l10n.authLoginSubtitle,
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodyMedium?.copyWith(
+                                        color: theme.colorScheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.xxs),
-                              Text(
-                                l10n.authLoginSubtitle,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  fontWeight: FontWeight.w500,
+                              const SizedBox(height: AppSpacing.lg + 4),
+                              HnStaggerReveal(
+                                index: 2,
+                                slideY: 18,
+                                child: AppCard(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    AppSpacing.lg,
+                                    AppSpacing.lg,
+                                    AppSpacing.lg,
+                                    AppSpacing.sm + 2,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      const _SignedOutBanner(),
+                                      LoginForm(initialSchoolCode: lastSchoolCode),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.lg),
-                              const _SignedOutBanner(),
-                              LoginForm(initialSchoolCode: lastSchoolCode),
+                              const SizedBox(height: AppSpacing.md + 2),
+                              HnStaggerReveal(
+                                index: 3,
+                                slideY: 10,
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(maxWidth: 292),
+                                    child: Text(
+                                      l10n.authNoRegistration,
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: theme.colorScheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          l10n.authNoRegistration,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ],
@@ -169,7 +204,7 @@ class _SignedOutBanner extends StatelessWidget {
       selector: (s) => (s.signedOutReason, s.sessionExpiredFailure, s.lastLogoutOutcome),
       builder: (context, data) {
         final (reason, expiredFailure, logoutOutcome) = data;
-        final scheme = Theme.of(context).colorScheme;
+        final semantic = context.semantic;
         final (String? text, bool isWarning, bool isError) = switch (reason) {
           SignedOutReason.sessionExpired => (
             expiredFailure != null && expiredFailure is ForbiddenFailure
@@ -184,26 +219,33 @@ class _SignedOutBanner extends StatelessWidget {
         };
         if (text == null) return const SizedBox.shrink();
         final bgColor = isError
-            ? scheme.errorContainer
-            : (isWarning ? scheme.tertiaryContainer : scheme.primaryContainer);
-        final fgColor = isError
-            ? scheme.onErrorContainer
-            : (isWarning ? scheme.onTertiaryContainer : scheme.onPrimaryContainer);
+            ? semantic.dangerContainer
+            : (isWarning ? semantic.warningContainer : semantic.infoContainer);
+        final fgColor = isError ? semantic.danger : (isWarning ? semantic.warning : semantic.info);
         final icon = isError ? Icons.error_outline : (isWarning ? Icons.warning_amber_rounded : Icons.info_outline);
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.md),
           child: Semantics(
             liveRegion: true,
             child: Container(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(color: bgColor, borderRadius: AppRadius.input),
+              padding: const EdgeInsets.all(AppSpacing.sm + 2),
+              decoration: BoxDecoration(
+                color: bgColor,
+                borderRadius: AppRadius.input,
+                border: Border.all(color: fgColor.withValues(alpha: 0.35), width: 1.2),
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(icon, color: fgColor),
+                  Icon(icon, color: fgColor, size: 20),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: Text(text, style: TextStyle(color: fgColor)),
+                    child: Text(
+                      text,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: fgColor, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),

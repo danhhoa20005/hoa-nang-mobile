@@ -1,0 +1,129 @@
+import 'package:equatable/equatable.dart';
+
+export 'hr_internal_audit_entities.dart';
+
+/// Kỳ tháng/năm của bảng lương & bảng công HR.
+class HrPayrollMonth extends Equatable {
+  const HrPayrollMonth({required this.year, required this.month});
+
+  factory HrPayrollMonth.fromDate(DateTime date) => HrPayrollMonth(year: date.year, month: date.month);
+
+  final int year;
+  final int month;
+
+  String get periodKey => '$year-${month.toString().padLeft(2, '0')}';
+  String get displayLabel => 'Tháng ${month.toString().padLeft(2, '0')}/$year';
+
+  HrPayrollMonth previous() =>
+      month == 1 ? HrPayrollMonth(year: year - 1, month: 12) : HrPayrollMonth(year: year, month: month - 1);
+
+  HrPayrollMonth next() =>
+      month == 12 ? HrPayrollMonth(year: year + 1, month: 1) : HrPayrollMonth(year: year, month: month + 1);
+
+  @override
+  List<Object?> get props => [year, month];
+}
+
+/// Một phiếu lương tháng trong chế độ theo dõi của HR (`GET /hr/payroll`).
+class HrPayrollEntry extends Equatable {
+  const HrPayrollEntry({
+    required this.id,
+    required this.employeeId,
+    required this.employeeCode,
+    required this.employeeName,
+    required this.position,
+    required this.payrollRole,
+    required this.month,
+    required this.year,
+    required this.baseSalary,
+    required this.standardWorkDays,
+    required this.actualWorkDays,
+    required this.paidLeaveDays,
+    required this.unpaidLeaveDays,
+    required this.grossSalary,
+    required this.netSalary,
+    required this.insuranceDeduction,
+    required this.status,
+    this.departmentName = '',
+    this.note = '',
+  });
+
+  final String id;
+  final String employeeId;
+  final String employeeCode;
+  final String employeeName;
+  final String departmentName;
+  final String position;
+  final String payrollRole;
+  final int month;
+  final int year;
+  final int baseSalary;
+  final int standardWorkDays;
+  final double actualWorkDays;
+  final int paidLeaveDays;
+  final int unpaidLeaveDays;
+  final int grossSalary;
+  final int netSalary;
+  final int insuranceDeduction;
+  final String status;
+  final String note;
+
+  @override
+  List<Object?> get props => [
+    id,
+    employeeId,
+    employeeCode,
+    employeeName,
+    departmentName,
+    position,
+    payrollRole,
+    month,
+    year,
+    baseSalary,
+    standardWorkDays,
+    actualWorkDays,
+    paidLeaveDays,
+    unpaidLeaveDays,
+    grossSalary,
+    netSalary,
+    insuranceDeduction,
+    status,
+    note,
+  ];
+}
+
+/// Tổng hợp bảng lương tháng (`GET /hr/payroll?month=&year=`).
+class HrPayrollReport extends Equatable {
+  const HrPayrollReport({
+    required this.totalEmployees,
+    required this.totalNet,
+    this.salaryReviewCount = 0,
+    this.payrolls = const [],
+  });
+
+  final int totalEmployees;
+  final int totalNet;
+  final int salaryReviewCount;
+  final List<HrPayrollEntry> payrolls;
+
+  @override
+  List<Object?> get props => [totalEmployees, totalNet, salaryReviewCount, payrolls];
+}
+
+/// Kết quả tạo bảng lương nháp (`POST /hr/payroll/generate`).
+class HrPayrollGenerateResult extends Equatable {
+  const HrPayrollGenerateResult({
+    required this.processedCount,
+    required this.skippedCount,
+    required this.unlinkedCount,
+    required this.message,
+  });
+
+  final int processedCount;
+  final int skippedCount;
+  final int unlinkedCount;
+  final String message;
+
+  @override
+  List<Object?> get props => [processedCount, skippedCount, unlinkedCount, message];
+}

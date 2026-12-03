@@ -1,0 +1,262 @@
+// Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072
+
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
+import '../utils/app_haptics.dart';
+
+/// Mức độ ngữ nghĩa của cảnh báo nội tuyến [LucianInlineAlert] (#072).
+enum LucianAlertTone { info, warning, danger, success }
+
+/// Cảnh báo / thông báo lưu ý nội tuyến chuẩn **Lucian #072**:
+/// dải màu nhấn `3dp` bên trái, ô icon bo góc `28×28`, hỗ trợ mở rộng chi tiết (`400ms ease`),
+/// thanh tiến độ tùy chọn và trượt sang phải + thu gọn chiều cao khi đóng (`450ms ease`).
+class LucianInlineAlert extends StatefulWidget {
+  const LucianInlineAlert({
+    super.key,
+    required this.title,
+    required this.message,
+    this.tone = LucianAlertTone.warning,
+    this.icon,
+    this.details,
+    this.detailsLabel = 'Chi tiết',
+    this.progress,
+    this.dismissible = false,
+    this.onDismissed,
+    this.action,
+  });
+
+  final String title;
+  final String message;
+  final LucianAlertTone tone;
+  final IconData? icon;
+  final String? details;
+  final String detailsLabel;
+  final double? progress;
+  final bool dismissible;
+  final VoidCallback? onDismissed;
+  final Widget? action;
+
+  @override
+  State<LucianInlineAlert> createState() => _LucianInlineAlertState();
+}
+
+class _LucianInlineAlertState extends State<LucianInlineAlert> {
+  static const Curve _ease = Cubic(0.2, 0.8, 0.2, 1.0);
+  static const Curve _spring = Cubic(0.34, 1.45, 0.64, 1.0);
+
+  bool _expanded = false;
+  bool _dismissed = false;
+
+  void _dismiss() {
+    AppHaptics.selection();
+    setState(() => _dismissed = true);
+    widget.onDismissed?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final accent = _accentColor(context);
+    final defaultIcon = switch (widget.tone) {
+      LucianAlertTone.danger => Icons.error_outline_rounded,
+      LucianAlertTone.warning => Icons.warning_amber_rounded,
+      LucianAlertTone.success => Icons.check_circle_outline_rounded,
+      LucianAlertTone.info => Icons.info_outline_rounded,
+    };
+
+    final isDark = theme.brightness == Brightness.dark;
+    final vibrantAccent = _vibrantBorderColor();
+    final bg = _containerColor(context);
+    final border = vibrantAccent.withValues(alpha: isDark ? 0.78 : 0.90);
+    final lip = vibrantAccent.withValues(alpha: isDark ? 0.45 : 0.65);
+
+    final body = _dismissed
+        ? const SizedBox.shrink()
+        : AnimatedSlide(
+            offset: _dismissed ? const Offset(0.14, 0) : Offset.zero,
+            duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 360),
+            curve: _ease,
+            child: Semantics(
+              liveRegion: widget.tone == LucianAlertTone.danger,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: border, width: AppSizes.borderWidth),
+                  boxShadow: [BoxShadow(color: lip, offset: const Offset(0, 3))],
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 0,
+                      top: 14,
+                      bottom: 14,
+                      child: Container(
+                        width: 3.5,
+                        decoration: BoxDecoration(
+                          color: accent,
+                          borderRadius: const BorderRadius.horizontal(right: Radius.circular(3)),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 28,
+                            height: 28,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(9)),
+                            child: Icon(
+                              widget.icon ?? defaultIcon,
+                              size: 16,
+                              color: ThemeData.estimateBrightnessForColor(accent) == Brightness.light
+                                  ? AppPalette.darkBackground
+                                  : Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 11),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  widget.title,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  widget.message,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                if (widget.progress != null) ...[
+                                  const SizedBox(height: 8),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(3),
+                                    child: LinearProgressIndicator(
+                                      value: widget.progress!.clamp(0.0, 1.0),
+                                      minHeight: 5,
+                                      backgroundColor: accent.withValues(alpha: 0.18),
+                                      valueColor: AlwaysStoppedAnimation<Color>(accent),
+                                    ),
+                                  ),
+                                ],
+                                if (widget.details != null && widget.details!.isNotEmpty) ...[
+                                  const SizedBox(height: 6),
+                                  InkWell(
+                                    onTap: () => setState(() => _expanded = !_expanded),
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              _expanded ? 'Thu gọn' : widget.detailsLabel,
+                                              style: theme.textTheme.labelSmall?.copyWith(
+                                                color: accent,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          AnimatedRotation(
+                                            turns: _expanded ? 0.5 : 0.0,
+                                            duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 350),
+                                            curve: _spring,
+                                            child: Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: accent),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  AnimatedCrossFade(
+                                    duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 380),
+                                    sizeCurve: _ease,
+                                    crossFadeState: _expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                                    firstChild: const SizedBox.shrink(),
+                                    secondChild: Container(
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.only(top: 6),
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: scheme.surface,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        widget.details!,
+                                        style: theme.textTheme.bodySmall?.copyWith(
+                                          color: scheme.onSurfaceVariant,
+                                          height: 1.45,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                if (widget.action != null) ...[const SizedBox(height: AppSpacing.xs), widget.action!],
+                              ],
+                            ),
+                          ),
+                          if (widget.dismissible)
+                            IconButton(
+                              tooltip: 'Ẩn thông báo',
+                              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                              padding: EdgeInsets.zero,
+                              onPressed: _dismiss,
+                              icon: Icon(Icons.close_rounded, size: 18, color: scheme.onSurfaceVariant),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+    if (reducedMotion) return body;
+    return AnimatedSize(duration: const Duration(milliseconds: 450), curve: _ease, child: body);
+  }
+
+  Color _accentColor(BuildContext context) {
+    final sem = context.semantic;
+    return switch (widget.tone) {
+      LucianAlertTone.danger => sem.danger,
+      LucianAlertTone.warning => sem.warning,
+      LucianAlertTone.success => sem.success,
+      LucianAlertTone.info => sem.info,
+    };
+  }
+
+  Color _containerColor(BuildContext context) {
+    final sem = context.semantic;
+    return switch (widget.tone) {
+      LucianAlertTone.danger => sem.dangerContainer,
+      LucianAlertTone.warning => sem.warningContainer,
+      LucianAlertTone.success => sem.successContainer,
+      LucianAlertTone.info => sem.infoContainer,
+    };
+  }
+
+  Color _vibrantBorderColor() => switch (widget.tone) {
+    LucianAlertTone.danger => AppPalette.cardinalRed,
+    LucianAlertTone.warning => AppPalette.beeGold,
+    LucianAlertTone.success => AppPalette.featherGreen,
+    LucianAlertTone.info => AppPalette.macawBlue,
+  };
+}

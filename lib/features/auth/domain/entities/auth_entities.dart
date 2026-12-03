@@ -5,16 +5,54 @@ import '../../../../core/errors/failure.dart';
 /// Vai trò được ứng dụng mobile hỗ trợ.
 ///
 /// SECURITY: Vai trò luôn lấy từ server (`/auth/login`, `/auth/me`), không bao
-/// giờ từ lựa chọn trên UI.
+/// giờ từ lựa chọn trên UI. Vai trò `admin` (Admin riêng của trường) và
+/// `superadmin` luôn bị ánh xạ sang [UserRole.unsupported] theo chính sách.
 enum UserRole {
   parent,
   teacher,
+  principal,
+  chef,
+  accountant,
+  hr,
+  guard,
   unsupported;
 
   static UserRole fromApi(String? value) => switch (value) {
     'parent' => UserRole.parent,
     'teacher' => UserRole.teacher,
+    'principal' => UserRole.principal,
+    'chef' => UserRole.chef,
+    'accountant' => UserRole.accountant,
+    'hr' => UserRole.hr,
+    'guard' => UserRole.guard,
     _ => UserRole.unsupported,
+  };
+
+  /// Mọi nhân sự nội bộ trường được hỗ trợ trên mobile (trừ phụ huynh & không hỗ trợ).
+  bool get isInternalStaff => this != UserRole.parent && this != UserRole.unsupported;
+
+  /// Backend `schoolChatRoutes.js` chỉ cho phép `parent` và `teacher` truy cập `/chat/*`.
+  bool get canUseChat => this == UserRole.parent || this == UserRole.teacher;
+
+  /// Các vai trò được gọi `GET /classrooms` mà không bị 403 (`chef`/`accountant`/`guard` có endpoint riêng).
+  bool get canReadAllClassrooms => this == UserRole.teacher || this == UserRole.principal || this == UserRole.hr;
+
+  /// Backend `schoolTimekeepingRoutes.js` loại trừ `guard` khỏi tạo đơn bổ sung chấm công.
+  bool get canSubmitTimekeepingCorrection => isInternalStaff && this != UserRole.guard;
+
+  /// Backend `hrController.js` chặn `principal` tự tạo đơn xin nghỉ nhân sự (`POST /hr/leave-requests`).
+  bool get canSubmitStaffLeave => isInternalStaff && this != UserRole.principal;
+
+  /// Nhãn tiếng Việt mặc định khi hồ sơ nhân sự chưa có chức danh cụ thể.
+  String get defaultRoleLabel => switch (this) {
+    UserRole.parent => 'Phụ huynh',
+    UserRole.teacher => 'Giáo viên đứng lớp',
+    UserRole.principal => 'Ban Giám đốc / Hiệu trưởng',
+    UserRole.chef => 'Đầu bếp / Dinh dưỡng',
+    UserRole.accountant => 'Kế toán học phí',
+    UserRole.hr => 'Nhân sự & Lương (HR)',
+    UserRole.guard => 'Bảo vệ cổng',
+    UserRole.unsupported => 'Không hỗ trợ',
   };
 }
 
@@ -54,6 +92,17 @@ class AuthUser extends Equatable {
   final String departmentName;
 
   String get displayName => fullName.isNotEmpty ? fullName : username;
+
+  static const Set<String> _nonSecuritySupportPositions = {'nurse', 'cleaner', 'maintenance', 'driver'};
+
+  /// Phó Hiệu trưởng: backend giới hạn chế độ `vice_principal` (không duyệt tài chính/lương/chi vận hành).
+  bool get isVicePrincipal => role == UserRole.principal && position == 'vice_principal';
+
+  /// Phụ bếp: tập trung suất ăn và theo dõi thực đơn/dị ứng trong ngày.
+  bool get isKitchenHelper => role == UserRole.chef && position == 'kitchen_helper';
+
+  /// Nhân viên hỗ trợ không trực cổng (`nurse`, `cleaner`, `maintenance`, `driver`) dùng role `guard`.
+  bool get isNonSecuritySupportStaff => role == UserRole.guard && _nonSecuritySupportPositions.contains(position);
 
   AuthUser copyWith({String? fullName, String? phone, String? email}) => AuthUser(
     id: id,

@@ -1,0 +1,258 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/formatting/formatters.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/privacy_mask.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/lucian_approval_card.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../core/widgets/privacy_mask_widgets.dart';
+import '../../domain/entities/principal_approval_entities.dart';
+import 'approval_finance_cards.dart';
+import 'principal_kpi_widgets.dart';
+
+/// Khối quản lý đóng / mở kỳ kế toán tháng và phê duyệt tài chính + bảng lương (chỉ Hiệu trưởng).
+///
+/// SECURITY (HN-R11): Mức lương thực lĩnh từng nhân sự mặc định được che bằng [PrivacyMask]
+/// và tự ẩn lại khi rời foreground hoặc hết timeout.
+class ApprovalFinanceSection extends StatefulWidget {
+  const ApprovalFinanceSection({
+    super.key,
+    required this.month,
+    required this.currentUserId,
+    required this.currentEmployeeCode,
+    required this.busy,
+    required this.payrolls,
+    required this.operatingExpenses,
+    required this.refunds,
+    this.periodInfo,
+    required this.onMonthChanged,
+    required this.onTogglePeriod,
+    required this.onConfirmPayroll,
+    required this.onReopenPayroll,
+    required this.onReviewExpense,
+    required this.onReviewRefund,
+  });
+
+  final String month;
+  final String currentUserId;
+  final String currentEmployeeCode;
+  final bool busy;
+  final List<PayrollApprovalItem> payrolls;
+  final List<OperatingExpenseApprovalItem> operatingExpenses;
+  final List<RefundApprovalItem> refunds;
+  final AccountingPeriodInfo? periodInfo;
+  final ValueChanged<String> onMonthChanged;
+  final ValueChanged<bool> onTogglePeriod;
+  final ValueChanged<PayrollApprovalItem> onConfirmPayroll;
+  final ValueChanged<PayrollApprovalItem> onReopenPayroll;
+  final void Function(OperatingExpenseApprovalItem item, bool approve) onReviewExpense;
+  final void Function(RefundApprovalItem item, bool approve) onReviewRefund;
+
+  @override
+  State<ApprovalFinanceSection> createState() => _ApprovalFinanceSectionState();
+}
+
+class _ApprovalFinanceSectionState extends State<ApprovalFinanceSection> {
+  bool _salaryRevealed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final pendingPayrolls = widget.payrolls.where((p) => p.status == 'reviewed' || p.status == 'confirmed').toList();
+    final pendingExpenses = widget.operatingExpenses.where((e) => e.status == 'pending').toList();
+    final pendingRefunds = widget.refunds.where((r) => r.status == 'pending').toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PrincipalMonthSelector(month: widget.month, onChanged: widget.onMonthChanged),
+        const SizedBox(height: AppSpacing.sm),
+        if (widget.periodInfo != null)
+          _AccountingPeriodCard(info: widget.periodInfo!, busy: widget.busy, onToggle: widget.onTogglePeriod),
+        Row(
+          children: [
+            Expanded(
+              child: AppSectionHeader(title: 'Bảng lương tháng (${pendingPayrolls.length})', topPadding: AppSpacing.md),
+            ),
+            if (pendingPayrolls.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: PrivacyRevealButton(
+                  revealed: _salaryRevealed,
+                  onToggle: () => setState(() => _salaryRevealed = !_salaryRevealed),
+                  onAutoHide: () => setState(() => _salaryRevealed = false),
+                  showLabel: 'Hiện lương',
+                  hideLabel: 'Ẩn lương',
+                ),
+              ),
+          ],
+        ),
+        if (pendingPayrolls.isEmpty)
+          const PrincipalEmptyQueueCard(message: 'Không có bảng lương chờ xác nhận hoặc mở lại trong tháng này.')
+        else
+          for (final item in pendingPayrolls) ...[
+            _PayrollCard(
+              item: item,
+              revealed: _salaryRevealed,
+              isSelf: item.isOwnPayroll(
+                currentUserId: widget.currentUserId,
+                currentEmployeeCode: widget.currentEmployeeCode,
+              ),
+              busy: widget.busy,
+              onConfirm: () => widget.onConfirmPayroll(item),
+              onReopen: () => widget.onReopenPayroll(item),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+        AppSectionHeader(title: 'Đề xuất chi vận hành (${pendingExpenses.length})', topPadding: AppSpacing.md),
+        if (pendingExpenses.isEmpty)
+          const PrincipalEmptyQueueCard(message: 'Không có đề xuất chi vận hành đang chờ duyệt.')
+        else
+          for (final item in pendingExpenses) ...[
+            ExpenseApprovalCard(
+              item: item,
+              isSelf: item.isSelfRequested(widget.currentUserId),
+              busy: widget.busy,
+              onApprove: () => widget.onReviewExpense(item, true),
+              onReject: () => widget.onReviewExpense(item, false),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+        AppSectionHeader(title: 'Yêu cầu hoàn học phí (${pendingRefunds.length})', topPadding: AppSpacing.md),
+        if (pendingRefunds.isEmpty)
+          const PrincipalEmptyQueueCard(message: 'Không có yêu cầu hoàn học phí chờ duyệt.')
+        else
+          for (final item in pendingRefunds) ...[
+            RefundApprovalCard(
+              item: item,
+              isSelf: item.isSelfRequested(widget.currentUserId),
+              busy: widget.busy,
+              onApprove: () => widget.onReviewRefund(item, true),
+              onReject: () => widget.onReviewRefund(item, false),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+      ],
+    );
+  }
+}
+
+class _AccountingPeriodCard extends StatelessWidget {
+  const _AccountingPeriodCard({required this.info, required this.busy, required this.onToggle});
+
+  final AccountingPeriodInfo info;
+  final bool busy;
+  final ValueChanged<bool> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppCardHeader(
+            title: Text('Kỳ kế toán ${Formatters.period(info.month)}', style: theme.textTheme.titleSmall),
+            subtitle: info.lastActorName.isNotEmpty
+                ? Text(
+                    'Cập nhật gần nhất: ${info.lastActorName} · Phiên bản ${info.revision}',
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  )
+                : null,
+            trailing: AppStatusChip(
+              label: info.isClosed ? 'Đã khóa kỳ' : 'Đang mở',
+              tone: info.isClosed ? StatusTone.success : StatusTone.info,
+              dense: true,
+            ),
+          ),
+          if (info.sourceChanged) ...[
+            const SizedBox(height: AppSpacing.xs),
+            const LucianInlineAlert(
+              tone: LucianAlertTone.warning,
+              icon: Icons.sync_problem_rounded,
+              title: 'Dữ liệu nguồn thay đổi',
+              message: 'Phát hiện chứng từ cập nhật sau lần chốt kỳ gần nhất. Vui lòng đối chiếu trước khi chốt lại.',
+            ),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: info.isClosed ? 'Mở lại kỳ kế toán' : 'Chốt & khóa kỳ tháng',
+            icon: info.isClosed ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
+            variant: info.isClosed ? AppButtonVariant.outlined : AppButtonVariant.primary,
+            expand: false,
+            onPressed: busy ? null : () => onToggle(!info.isClosed),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PayrollCard extends StatelessWidget {
+  const _PayrollCard({
+    required this.item,
+    required this.revealed,
+    required this.isSelf,
+    required this.busy,
+    required this.onConfirm,
+    required this.onReopen,
+  });
+
+  final PayrollApprovalItem item;
+  final bool revealed;
+  final bool isSelf;
+  final bool busy;
+  final VoidCallback onConfirm;
+  final VoidCallback onReopen;
+
+  @override
+  Widget build(BuildContext context) {
+    final isReviewed = item.status == 'reviewed';
+    final subtitle =
+        '${item.departmentName.isEmpty ? item.payrollRole : item.departmentName} · Công ${item.actualWorkDays}/${item.standardWorkDays}';
+    final maskedSalary = PrivacyMask.money(item.netSalary, revealed: revealed);
+
+    if (isReviewed) {
+      return LucianApprovalCard(
+        title: '${item.employeeName} (${item.employeeCode})',
+        subtitle: subtitle,
+        highlightText: 'Thực lĩnh (Net): $maskedSalary',
+        icon: Icons.payments_outlined,
+        phase: LucianApprovalPhase.pending,
+        approveLabel: 'Duyệt lương',
+        onApprove: (busy || isSelf) ? null : onConfirm,
+        metaChip: AppStatusChip(
+          label: isSelf ? 'Tự lập' : 'Chờ duyệt',
+          tone: isSelf ? StatusTone.danger : StatusTone.warning,
+          dense: true,
+        ),
+        footerNote: isSelf ? 'Không thể tự duyệt phiếu lương của mình.' : null,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LucianApprovalCard(
+          title: '${item.employeeName} (${item.employeeCode})',
+          subtitle: subtitle,
+          highlightText: 'Thực lĩnh (Net): $maskedSalary',
+          icon: Icons.payments_outlined,
+          phase: LucianApprovalPhase.approved,
+          statusLabel: 'Đã xác nhận',
+        ),
+        const SizedBox(height: 4),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: busy ? null : onReopen,
+            icon: const Icon(Icons.replay_rounded, size: 17),
+            label: const Text('Mở lại phiếu'),
+          ),
+        ),
+      ],
+    );
+  }
+}

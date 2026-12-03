@@ -7,6 +7,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../students/domain/entities/student.dart';
 
 enum _GrowthMetric { height, weight }
@@ -51,23 +52,21 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SegmentedButton<_GrowthMetric>(
-            segments: [
-              ButtonSegment<_GrowthMetric>(
+          HnSegmentedTabs<_GrowthMetric>(
+            options: [
+              HnSegmentOption<_GrowthMetric>(
                 value: _GrowthMetric.height,
-                label: Text(l10n.healthHeightLabel),
-                icon: const Icon(Icons.height_rounded),
+                label: l10n.healthHeightLabel,
+                icon: Icons.height_rounded,
               ),
-              ButtonSegment<_GrowthMetric>(
+              HnSegmentOption<_GrowthMetric>(
                 value: _GrowthMetric.weight,
-                label: Text(l10n.healthWeightLabel),
-                icon: const Icon(Icons.monitor_weight_outlined),
+                label: l10n.healthWeightLabel,
+                icon: Icons.monitor_weight_outlined,
               ),
             ],
-            selected: {_metric},
-            onSelectionChanged: (selection) {
-              if (selection.isNotEmpty) setState(() => _metric = selection.first);
-            },
+            selected: _metric,
+            onChanged: (next) => setState(() => _metric = next),
           ),
           const SizedBox(height: AppSpacing.md),
           if (points.isEmpty)

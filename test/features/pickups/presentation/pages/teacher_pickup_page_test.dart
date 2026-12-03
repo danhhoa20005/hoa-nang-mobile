@@ -7,6 +7,7 @@ import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/formatting/formatters.dart';
+import 'package:school_mobile/core/widgets/hn_tactile_button.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
 import 'package:school_mobile/features/pickups/domain/entities/pickup_entities.dart';
@@ -94,16 +95,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Xác nhận bàn giao trẻ'), findsOneWidget);
-    final confirmBtnBefore = tester.widget<FilledButton>(
-      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(FilledButton)),
+    final confirmBtnBefore = tester.widget<HnTactileButton>(
+      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(HnTactileButton)),
     );
     expect(confirmBtnBefore.onPressed, isNull);
 
     await tester.tap(find.text('Đã đối chiếu danh tính người đón'));
     await tester.pumpAndSettle();
 
-    final confirmBtnAfter = tester.widget<FilledButton>(
-      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(FilledButton)),
+    final confirmBtnAfter = tester.widget<HnTactileButton>(
+      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(HnTactileButton)),
     );
     expect(confirmBtnAfter.onPressed, isNotNull);
   });
@@ -200,15 +201,15 @@ void main() {
     await tester.pumpAndSettle();
 
     // Vẫn bị khóa khi chưa tích đối chiếu ảnh.
-    final confirmBeforePhoto = tester.widget<FilledButton>(
-      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(FilledButton)),
+    final confirmBeforePhoto = tester.widget<HnTactileButton>(
+      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(HnTactileButton)),
     );
     expect(confirmBeforePhoto.onPressed, isNull);
 
     await tester.tap(find.text('Đã đối chiếu ảnh người đón'));
     await tester.pumpAndSettle();
-    final confirmAfterPhoto = tester.widget<FilledButton>(
-      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(FilledButton)),
+    final confirmAfterPhoto = tester.widget<HnTactileButton>(
+      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(HnTactileButton)),
     );
     expect(confirmAfterPhoto.onPressed, isNotNull);
   });
@@ -240,8 +241,8 @@ void main() {
 
     await tester.tap(find.text('Đã đối chiếu danh tính người đón'));
     await tester.pumpAndSettle();
-    final confirmBtn = tester.widget<FilledButton>(
-      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(FilledButton)),
+    final confirmBtn = tester.widget<HnTactileButton>(
+      find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(HnTactileButton)),
     );
     expect(confirmBtn.onPressed, isNotNull);
   });
@@ -303,7 +304,7 @@ void main() {
     expect(nameRect.width, greaterThanOrEqualTo(160));
 
     await tester.scrollUntilVisible(find.text('Bàn giao'), 150, scrollable: find.byType(Scrollable).first);
-    final buttonRect = tester.getRect(find.ancestor(of: find.text('Bàn giao'), matching: find.byType(FilledButton)));
+    final buttonRect = tester.getRect(find.ancestor(of: find.text('Bàn giao'), matching: find.byType(HnTactileButton)));
     // Nút bàn giao xếp ở hàng dưới tên học sinh thay vì ép vào trailing bên phải.
     expect(buttonRect.top, greaterThanOrEqualTo(nameRect.bottom));
     expect(tester.takeException(), isNull);

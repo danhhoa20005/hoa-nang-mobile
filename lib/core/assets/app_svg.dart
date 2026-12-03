@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_tokens.dart';
+import 'app_kit_image.dart';
+import 'hoa_nang_kit_assets.dart';
 
-/// Widget hiển thị SVG vector tĩnh theo chuẩn Clean Architecture.
+/// Widget hiển thị biểu tượng/minh họa theo chuẩn Clean Architecture.
 ///
-/// NOTE: Không chứa nghiệp vụ hay gọi API. Dùng `tint` chỉ cho icon đơn sắc;
-/// không tint lên minh họa/icon nhiều màu để giữ đúng nhận diện trạng thái.
+/// Ưu tiên hiển thị bản **PNG sắc nét** từ `Hoa_Nang_App_Asset_Kit` (qua [HoaNangKitAssets.resolvePng])
+/// thay cho SVG khi có sẵn hoặc khi truyền trực tiếp tệp `.png`/`.webp`; vẫn hỗ trợ SVG nguyên bản
+/// khi bật [forceSvg] hoặc không có bản PNG tương ứng.
 class AppSvg extends StatelessWidget {
   const AppSvg({
     super.key,
@@ -18,6 +21,7 @@ class AppSvg extends StatelessWidget {
     this.label,
     this.fit = BoxFit.contain,
     this.fallbackIcon,
+    this.forceSvg = false,
   });
 
   final String asset;
@@ -28,13 +32,28 @@ class AppSvg extends StatelessWidget {
   final String? label;
   final BoxFit fit;
   final IconData? fallbackIcon;
+  final bool forceSvg;
 
   @override
   Widget build(BuildContext context) {
     final w = width ?? size;
     final h = height ?? size;
+    final resolved = forceSvg ? asset : HoaNangKitAssets.resolvePng(asset);
+
+    if (!resolved.endsWith('.svg')) {
+      return AppKitImage(
+        asset: resolved,
+        width: w,
+        height: h,
+        fit: fit,
+        color: tint,
+        label: label,
+        fallbackIcon: fallbackIcon,
+      );
+    }
+
     return SvgPicture.asset(
-      asset,
+      resolved,
       width: w,
       height: h,
       fit: fit,

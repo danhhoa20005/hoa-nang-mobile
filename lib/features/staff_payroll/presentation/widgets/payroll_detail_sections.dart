@@ -7,6 +7,8 @@ import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_motion.dart';
+import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/staff_payroll_entities.dart';
 
@@ -50,55 +52,61 @@ class PayrollDetailSections extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: LastUpdatedLabel(time: lastUpdated),
           ),
-        AppCard(
-          color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      employee?.fullName.isNotEmpty == true ? employee!.fullName : l10n.payrollNetSalary,
-                      style: theme.textTheme.titleSmall,
+        HnStaggerReveal(
+          index: 0,
+          child: AppCard(
+            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        employee?.fullName.isNotEmpty == true ? employee!.fullName : l10n.payrollNetSalary,
+                        style: theme.textTheme.titleSmall,
+                      ),
                     ),
-                  ),
-                  AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                l10n.payrollNetSalary,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-              Text(
-                _money(slip.netSalary, locale),
-                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${l10n.payrollWorkDays}: ${l10n.payrollWorkDaysValue(_fmtDays(slip.actualWorkDays), _fmtDays(slip.standardWorkDays))}',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ],
+                    AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.payrollNetSalary,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                LucianRollingMetric(
+                  value: _money(slip.netSalary, locale),
+                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${l10n.payrollWorkDays}: ${l10n.payrollWorkDaysValue(_fmtDays(slip.actualWorkDays), _fmtDays(slip.standardWorkDays))}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        AppCard(
-          child: Column(
-            children: [
-              InfoRow(
-                icon: Icons.payments_outlined,
-                label: l10n.payrollBaseSalary,
-                value: _money(slip.baseSalary, locale),
-              ),
-              if (slip.overtimePay > 0)
+        HnStaggerReveal(
+          index: 1,
+          child: AppCard(
+            child: Column(
+              children: [
                 InfoRow(
-                  icon: Icons.more_time_rounded,
-                  label: l10n.payrollOvertimePay,
-                  value: _money(slip.overtimePay, locale),
+                  icon: Icons.payments_outlined,
+                  label: l10n.payrollBaseSalary,
+                  value: _money(slip.baseSalary, locale),
                 ),
-            ],
+                if (slip.overtimePay > 0)
+                  InfoRow(
+                    icon: Icons.more_time_rounded,
+                    label: l10n.payrollOvertimePay,
+                    value: _money(slip.overtimePay, locale),
+                  ),
+              ],
+            ),
           ),
         ),
         AppSectionHeader(title: l10n.payrollAllowancesSection),

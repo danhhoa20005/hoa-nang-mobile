@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../app/di/injector.dart';
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../bloc/hr_payroll_comms_bloc.dart';
+import '../widgets/hr_audit_tab.dart';
+import '../widgets/hr_internal_comms_tab.dart';
+import '../widgets/hr_payroll_tab.dart';
+import '../widgets/hr_shared_widgets.dart';
+
+/// Tab 4 (`/hr/payroll`) — Bảng lương nháp, Bảng công, Thông báo nội bộ & Nhật ký kiểm toán HR.
+class HrPayrollCommsPage extends StatelessWidget {
+  const HrPayrollCommsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<HrPayrollCommsBloc>()..add(const HrPayrollCommsStarted()),
+      child: const HrPayrollCommsView(),
+    );
+  }
+}
+
+/// Nội dung màn Tab 4 Lương & Nội bộ (tách riêng cho widget test).
+class HrPayrollCommsView extends StatelessWidget {
+  const HrPayrollCommsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<HrPayrollCommsBloc>();
+
+    return BlocListener<HrPayrollCommsBloc, HrPayrollCommsState>(
+      listenWhen: (p, c) => p.actionMessage != c.actionMessage || p.actionFailure != c.actionFailure,
+      listener: (context, state) {
+        if (state.actionMessage != null || state.actionFailure != null) {
+          showHrFeedbackToast(context, message: state.actionMessage, failure: state.actionFailure);
+          bloc.add(const HrPayrollCommsFeedbackCleared());
+        }
+      },
+      child: Scaffold(
+        body: Column(
+          children: [
+            const HnManagementTopBar(title: 'Lương & Nội bộ', showBrandLogo: false),
+            Expanded(
+              child: BlocBuilder<HrPayrollCommsBloc, HrPayrollCommsState>(
+                builder: (context, state) {
+                  return AsyncContent(
+                    status: state.status,
+                    failure: state.failure,
+                    onRetry: () => bloc.add(HrPayrollCommsStarted(month: state.month)),
+                    onRefresh: () async {
+                      bloc.add(const HrPayrollCommsRefreshed());
+                      await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                    },
+                    builder: (context) => _PayrollCommsBody(state: state),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PayrollCommsBody extends StatelessWidget {
+  const _PayrollCommsBody({required this.state});
+
+  final HrPayrollCommsState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = context.read<HrPayrollCommsBloc>();
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, AppSpacing.xl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const HnPageHeading(
+                eyebrow: 'NHÂN SỰ & LƯƠNG',
+                title: 'Bảng lương, Nội bộ & Kiểm toán',
+                subtitle: 'Lập bảng lương nháp, phát hành bảng công, gửi thông báo và tra cứu nhật ký HR.',
+              ),
+              HnSegmentedTabs<HrPayrollCommsSegment>(
+                selected: state.segment,
+                onChanged: (seg) => bloc.add(HrPayrollCommsSegmentChanged(seg)),
+                options: const [
+                  HnSegmentOption(
+                    value: HrPayrollCommsSegment.payroll,
+                    label: 'Bảng lương',
+                    icon: Icons.payments_outlined,
+                  ),
+                  HnSegmentOption(
+                    value: HrPayrollCommsSegment.internal,
+                    label: 'Công & TB',
+                    icon: Icons.campaign_outlined,
+                  ),
+                  HnSegmentOption(
+                    value: HrPayrollCommsSegment.audit,
+                    label: 'Kiểm toán',
+                    icon: Icons.fact_check_outlined,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (state.segment == HrPayrollCommsSegment.payroll)
+                HrPayrollTab(state: state)
+              else if (state.segment == HrPayrollCommsSegment.internal)
+                HrInternalCommsTab(state: state)
+              else
+                HrAuditTab(state: state),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,83 @@
+part of 'chef_daily_bloc.dart';
+
+class ChefDailyState extends Equatable {
+  const ChefDailyState({
+    this.status = LoadStatus.initial,
+    this.dateKey = '',
+    this.servingPlan,
+    this.operationsByClass = const {},
+    this.reconciliation,
+    this.allergyByClass = const {},
+    this.failure,
+    this.submitStatus = SubmitStatus.idle,
+    this.submitFailure,
+    this.feedbackMessage,
+    this.lastUpdated,
+  });
+
+  final LoadStatus status;
+  final String dateKey;
+  final DailyServingPlan? servingPlan;
+  final Map<String, MealServingOperation> operationsByClass;
+  final KitchenReconciliationReport? reconciliation;
+  final Map<String, ClassroomAllergySummary> allergyByClass;
+  final Failure? failure;
+  final SubmitStatus submitStatus;
+  final Failure? submitFailure;
+  final String? feedbackMessage;
+  final DateTime? lastUpdated;
+
+  int get totalPlanned => reconciliation?.totalPlanned ?? servingPlan?.totalRecommendedServings ?? 0;
+  int get totalCooked =>
+      reconciliation?.totalCooked ?? operationsByClass.values.fold(0, (sum, op) => sum + op.cookedCount);
+  int get totalDelivered =>
+      reconciliation?.totalDelivered ?? operationsByClass.values.fold(0, (sum, op) => sum + (op.deliveredCount ?? 0));
+  int get totalReceived =>
+      reconciliation?.totalReceived ?? operationsByClass.values.fold(0, (sum, op) => sum + (op.receivedCount ?? 0));
+  int get totalAllergyStudents => allergyByClass.values.fold(0, (sum, item) => sum + item.count);
+  bool get isClosed => reconciliation?.isClosed ?? false;
+
+  ChefDailyState copyWith({
+    LoadStatus? status,
+    String? dateKey,
+    DailyServingPlan? servingPlan,
+    Map<String, MealServingOperation>? operationsByClass,
+    KitchenReconciliationReport? reconciliation,
+    Map<String, ClassroomAllergySummary>? allergyByClass,
+    Failure? failure,
+    bool clearFailure = false,
+    SubmitStatus? submitStatus,
+    Failure? submitFailure,
+    bool clearSubmitFailure = false,
+    String? feedbackMessage,
+    bool clearFeedback = false,
+    DateTime? lastUpdated,
+  }) => ChefDailyState(
+    status: status ?? this.status,
+    dateKey: dateKey ?? this.dateKey,
+    servingPlan: servingPlan ?? this.servingPlan,
+    operationsByClass: operationsByClass ?? this.operationsByClass,
+    reconciliation: reconciliation ?? this.reconciliation,
+    allergyByClass: allergyByClass ?? this.allergyByClass,
+    failure: clearFailure ? null : (failure ?? this.failure),
+    submitStatus: submitStatus ?? this.submitStatus,
+    submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+    feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
+    lastUpdated: lastUpdated ?? this.lastUpdated,
+  );
+
+  @override
+  List<Object?> get props => [
+    status,
+    dateKey,
+    servingPlan,
+    operationsByClass,
+    reconciliation,
+    allergyByClass,
+    failure,
+    submitStatus,
+    submitFailure,
+    feedbackMessage,
+    lastUpdated,
+  ];
+}

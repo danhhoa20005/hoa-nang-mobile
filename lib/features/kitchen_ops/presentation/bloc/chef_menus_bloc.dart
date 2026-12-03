@@ -1,0 +1,270 @@
+import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:equatable/equatable.dart';
+
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
+import '../../domain/entities/kitchen_daily_entities.dart';
+import '../../domain/entities/kitchen_menu_entities.dart';
+import '../../domain/repositories/kitchen_ops_repository.dart';
+
+part 'chef_menus_event.dart';
+part 'chef_menus_state.dart';
+
+/// BLoC quản lý Thực đơn tuần theo lớp, cảnh báo dị ứng và Danh mục món ăn (`/chef/menus`).
+class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
+  ChefMenusBloc(this._repo) : super(const ChefMenusState()) {
+    on<ChefMenusStarted>(_onStarted, transformer: restartable());
+    on<ChefMenusRefreshed>(_onRefreshed, transformer: droppable());
+    on<ChefMenusClassroomSelected>(_onClassroomSelected, transformer: restartable());
+    on<ChefMenuCreated>(_onMenuCreated, transformer: droppable());
+    on<ChefMenuUpdated>(_onMenuUpdated, transformer: droppable());
+    on<ChefMenuAllergiesChecked>(_onAllergiesChecked, transformer: droppable());
+    on<ChefMenuCloned>(_onMenuCloned, transformer: droppable());
+    on<ChefMenuSubmitted>(_onMenuSubmitted, transformer: droppable());
+    on<ChefDishesFiltered>(_onDishesFiltered, transformer: restartable());
+    on<ChefDishSaved>(_onDishSaved, transformer: droppable());
+    on<ChefDishDeleted>(_onDishDeleted, transformer: droppable());
+    on<ChefMenusFeedbackCleared>(
+      (_, emit) => emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.idle,
+          clearSubmitFailure: true,
+          clearFeedback: true,
+          hasCheckedAllergies: false,
+          checkedWarnings: const [],
+        ),
+      ),
+    );
+  }
+
+  final KitchenOpsRepository _repo;
+
+  Future<void> _onStarted(ChefMenusStarted event, Emitter<ChefMenusState> emit) async {
+    emit(state.copyWith(status: LoadStatus.loading, clearFailure: true));
+    await _loadAll(emit, requestedClassroomId: state.selectedClassroomId);
+  }
+
+  Future<void> _onRefreshed(ChefMenusRefreshed event, Emitter<ChefMenusState> emit) async {
+    if (state.status.hasContent) emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    await _loadAll(emit, requestedClassroomId: state.selectedClassroomId);
+  }
+
+  Future<void> _onClassroomSelected(ChefMenusClassroomSelected event, Emitter<ChefMenusState> emit) async {
+    emit(
+      state.copyWith(
+        selectedClassroomId: event.classroomId,
+        status: LoadStatus.refreshing,
+        hasCheckedAllergies: false,
+        checkedWarnings: const [],
+        clearFailure: true,
+      ),
+    );
+    await _loadClassroomData(emit, event.classroomId);
+  }
+
+  Future<void> _loadAll(Emitter<ChefMenusState> emit, {String? requestedClassroomId}) async {
+    final c = Cancellation();
+    final classesFuture = _repo.getKitchenClassrooms(cancellation: c);
+    final dishesFuture = _repo.getDishes(
+      search: state.dishSearch.isEmpty ? null : state.dishSearch,
+      category: state.dishCategory,
+      cancellation: c,
+    );
+    final classesRes = await classesFuture;
+    final dishesRes = await dishesFuture;
+
+    final classes = classesRes.valueOrNull;
+    if (classes == null) {
+      final f = classesRes.failureOrNull;
+      if (f is CancelledFailure) return;
+      emit(state.copyWith(status: LoadStatus.failure, failure: f ?? const UnknownFailure()));
+      return;
+    }
+
+    final selectedId = (requestedClassroomId != null && classes.any((x) => x.id == requestedClassroomId))
+        ? requestedClassroomId
+        : (classes.isNotEmpty ? classes.first.id : null);
+
+    emit(
+      state.copyWith(
+        classrooms: classes,
+        selectedClassroomId: selectedId,
+        dishes: dishesRes.valueOrNull ?? state.dishes,
+      ),
+    );
+
+    if (selectedId == null) {
+      emit(
+        state.copyWith(
+          status: LoadStatus.success,
+          menus: const [],
+          clearDietaryAlerts: true,
+          lastUpdated: DateTime.now(),
+        ),
+      );
+      return;
+    }
+    await _loadClassroomData(emit, selectedId);
+  }
+
+  Future<void> _loadClassroomData(Emitter<ChefMenusState> emit, String classroomId) async {
+    final c = Cancellation();
+    final menusFuture = _repo.getMenus(classroomId: classroomId, cancellation: c);
+    final alertsFuture = _repo.getClassroomDietaryAlerts(classroomId: classroomId, cancellation: c);
+    final menusRes = await menusFuture;
+    final alertsRes = await alertsFuture;
+
+    menusRes.fold(
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(status: LoadStatus.failure, failure: f));
+      },
+      (menus) => emit(
+        state.copyWith(
+          status: LoadStatus.success,
+          selectedClassroomId: classroomId,
+          menus: menus,
+          dietaryAlerts: alertsRes.valueOrNull,
+          clearDietaryAlerts: alertsRes.valueOrNull == null,
+          lastUpdated: DateTime.now(),
+          clearFailure: true,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onDishesFiltered(ChefDishesFiltered event, Emitter<ChefMenusState> emit) async {
+    emit(
+      state.copyWith(dishSearch: event.search, dishCategory: event.category, clearDishCategory: event.category == null),
+    );
+    final res = await _repo.getDishes(
+      search: event.search.trim().isEmpty ? null : event.search.trim(),
+      category: event.category,
+    );
+    res.fold((_) {}, (dishes) => emit(state.copyWith(dishes: dishes, lastUpdated: DateTime.now())));
+  }
+
+  Future<void> _onAllergiesChecked(ChefMenuAllergiesChecked event, Emitter<ChefMenusState> emit) async {
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    final res = await _repo.checkMenuAllergies(classroomId: event.classroomId, days: event.days);
+    res.fold(
+      (f) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)),
+      (warnings) => emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          checkedWarnings: warnings,
+          hasCheckedAllergies: true,
+          feedbackMessage: warnings.isEmpty
+              ? 'Thực đơn an toàn, không phát hiện xung đột dị ứng.'
+              : 'Phát hiện ${warnings.length} cảnh báo dị ứng trong thực đơn!',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _runMenuWrite(
+    Emitter<ChefMenusState> emit,
+    Future<Result<Object?>> Function() action,
+    String successMessage, {
+    bool reloadDishes = false,
+  }) async {
+    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    final res = await action();
+    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
+      value,
+    ) async {
+      final msg = value is String && value.isNotEmpty ? value : successMessage;
+      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg));
+      if (reloadDishes) {
+        final dishesRes = await _repo.getDishes(
+          search: state.dishSearch.isEmpty ? null : state.dishSearch,
+          category: state.dishCategory,
+        );
+        dishesRes.fold((_) {}, (dishes) => emit(state.copyWith(dishes: dishes)));
+      }
+      final classId = state.selectedClassroomId;
+      if (classId != null) await _loadClassroomData(emit, classId);
+      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    });
+  }
+
+  Future<void> _onMenuCreated(ChefMenuCreated e, Emitter<ChefMenusState> emit) => _runMenuWrite(
+    emit,
+    () => _repo.createMenu(
+      classroomId: e.classroomId,
+      startDateKey: e.startDateKey,
+      days: e.days,
+      dietaryType: e.dietaryType,
+      medicalNotes: e.medicalNotes,
+      allergensExcluded: e.allergensExcluded,
+    ),
+    'Đã tạo thực đơn tuần mới.',
+  );
+
+  Future<void> _onMenuUpdated(ChefMenuUpdated e, Emitter<ChefMenusState> emit) => _runMenuWrite(
+    emit,
+    () => _repo.updateMenu(
+      menuId: e.menuId,
+      days: e.days,
+      dietaryType: e.dietaryType,
+      medicalNotes: e.medicalNotes,
+      allergensExcluded: e.allergensExcluded,
+    ),
+    'Đã cập nhật thực đơn tuần.',
+  );
+
+  Future<void> _onMenuCloned(ChefMenuCloned e, Emitter<ChefMenusState> emit) => _runMenuWrite(
+    emit,
+    () => _repo.cloneMenu(
+      sourceMenuId: e.sourceMenuId,
+      targetClassroomId: e.targetClassroomId,
+      targetWeekNumber: e.targetWeekNumber,
+      targetSchoolYear: e.targetSchoolYear,
+      targetStartDateKey: e.targetStartDateKey,
+      targetEndDateKey: e.targetEndDateKey,
+    ),
+    'Đã sao chép thực đơn sang bản nháp mới.',
+  );
+
+  Future<void> _onMenuSubmitted(ChefMenuSubmitted e, Emitter<ChefMenusState> emit) => _runMenuWrite(
+    emit,
+    () => _repo.submitMenu(menuId: e.menuId, note: e.note),
+    'Đã gửi Ban Giám hiệu duyệt thực đơn.',
+  );
+
+  Future<void> _onDishSaved(ChefDishSaved e, Emitter<ChefMenusState> emit) => _runMenuWrite(
+    emit,
+    () => e.dishId == null
+        ? _repo.createDish(
+            name: e.name,
+            category: e.category,
+            calories: e.calories,
+            servingSizeGram: e.servingSizeGram,
+            protein: e.protein,
+            fat: e.fat,
+            carbs: e.carbs,
+            allergens: e.allergens,
+            recipe: e.recipe,
+          )
+        : _repo.updateDish(
+            dishId: e.dishId!,
+            name: e.name,
+            category: e.category,
+            calories: e.calories,
+            servingSizeGram: e.servingSizeGram,
+            protein: e.protein,
+            fat: e.fat,
+            carbs: e.carbs,
+            allergens: e.allergens,
+            recipe: e.recipe,
+          ),
+    e.dishId == null ? 'Đã thêm món ăn mới.' : 'Đã cập nhật món ăn.',
+    reloadDishes: true,
+  );
+
+  Future<void> _onDishDeleted(ChefDishDeleted e, Emitter<ChefMenusState> emit) =>
+      _runMenuWrite(emit, () => _repo.deleteDish(dishId: e.dishId), 'Đã xử lý xóa món ăn.', reloadDishes: true);
+}

@@ -92,52 +92,58 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
           _ when failure != null && currentErr == null && newErr == null => failureMessage(l10n, failure),
           _ => null,
         };
+        final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
         return FormGuardScope(
           isDirty: _isDirty && state.status != SubmitStatus.success,
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              Text(l10n.passwordRule, style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: l10n.passwordCurrent,
-                controller: _current,
-                obscure: true,
-                enabled: !busy,
-                errorText: currentErr,
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppTextField(
-                label: l10n.passwordNew,
-                controller: _new,
-                obscure: true,
-                enabled: !busy,
-                maxLength: 72,
-                errorText: newErr,
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              AppTextField(
-                label: l10n.passwordConfirm,
-                controller: _confirm,
-                obscure: true,
-                enabled: !busy,
-                errorText: confirmErr,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppButton(
-                label: l10n.passwordSubmit,
-                loading: busy,
-                onPressed: () => context.read<ChangePasswordBloc>().add(
-                  ChangePasswordSubmitted(
-                    currentPassword: _current.text,
-                    newPassword: _new.text,
-                    confirmPassword: _confirm.text,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.xl),
+                children: [
+                  Text(l10n.passwordRule, style: Theme.of(context).textTheme.bodyMedium),
+                  const SizedBox(height: AppSpacing.md),
+                  AppTextField(
+                    label: l10n.passwordCurrent,
+                    controller: _current,
+                    obscure: true,
+                    enabled: !busy,
+                    errorText: currentErr,
+                    textInputAction: TextInputAction.next,
                   ),
-                ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppTextField(
+                    label: l10n.passwordNew,
+                    controller: _new,
+                    obscure: true,
+                    enabled: !busy,
+                    maxLength: 72,
+                    errorText: newErr,
+                    textInputAction: TextInputAction.next,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  AppTextField(
+                    label: l10n.passwordConfirm,
+                    controller: _confirm,
+                    obscure: true,
+                    enabled: !busy,
+                    errorText: confirmErr,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  AppButton(
+                    label: l10n.passwordSubmit,
+                    loading: busy,
+                    onPressed: () => context.read<ChangePasswordBloc>().add(
+                      ChangePasswordSubmitted(
+                        currentPassword: _current.text,
+                        newPassword: _new.text,
+                        confirmPassword: _confirm.text,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },

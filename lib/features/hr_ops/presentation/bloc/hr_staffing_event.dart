@@ -1,0 +1,174 @@
+import 'package:equatable/equatable.dart';
+
+/// Phân đoạn trong Tab 2 (Phân công lớp / Ca trực & Thay thế / Chuyển lớp).
+enum HrStaffingSegment { classrooms, shifts, transfers }
+
+sealed class HrStaffingEvent extends Equatable {
+  const HrStaffingEvent();
+
+  @override
+  List<Object?> get props => const [];
+}
+
+final class HrStaffingStarted extends HrStaffingEvent {
+  const HrStaffingStarted({this.date});
+
+  final DateTime? date;
+
+  @override
+  List<Object?> get props => [date];
+}
+
+final class HrStaffingRefreshed extends HrStaffingEvent {
+  const HrStaffingRefreshed();
+}
+
+final class HrStaffingDateChanged extends HrStaffingEvent {
+  const HrStaffingDateChanged(this.date);
+
+  final DateTime date;
+
+  @override
+  List<Object?> get props => [date];
+}
+
+final class HrStaffingSegmentChanged extends HrStaffingEvent {
+  const HrStaffingSegmentChanged(this.segment);
+
+  final HrStaffingSegment segment;
+
+  @override
+  List<Object?> get props => [segment];
+}
+
+final class HrHomeroomAssigned extends HrStaffingEvent {
+  const HrHomeroomAssigned({required this.classroomId, this.teacherId});
+
+  final String classroomId;
+  final String? teacherId;
+
+  @override
+  List<Object?> get props => [classroomId, teacherId];
+}
+
+final class HrClassroomStaffAssigned extends HrStaffingEvent {
+  const HrClassroomStaffAssigned({
+    required this.classroomId,
+    this.homeroomTeacherId,
+    this.supportTeacherIds = const [],
+    this.requiredTeachers = 1,
+    this.teachingWeekdays = const [1, 2, 3, 4, 5],
+  });
+
+  final String classroomId;
+  final String? homeroomTeacherId;
+  final List<String> supportTeacherIds;
+  final int requiredTeachers;
+  final List<int> teachingWeekdays;
+
+  @override
+  List<Object?> get props => [classroomId, homeroomTeacherId, supportTeacherIds, requiredTeachers, teachingWeekdays];
+}
+
+final class HrShiftCreated extends HrStaffingEvent {
+  const HrShiftCreated({
+    required this.employeeId,
+    required this.name,
+    required this.startTime,
+    required this.endTime,
+    required this.weekdays,
+    required this.validFrom,
+    required this.validUntil,
+  });
+
+  final String employeeId;
+  final String name;
+  final String startTime;
+  final String endTime;
+  final List<int> weekdays;
+  final String validFrom;
+  final String validUntil;
+
+  @override
+  List<Object?> get props => [employeeId, name, startTime, endTime, weekdays, validFrom, validUntil];
+}
+
+final class HrShiftCancelled extends HrStaffingEvent {
+  const HrShiftCancelled(this.shiftId);
+
+  final String shiftId;
+
+  @override
+  List<Object?> get props => [shiftId];
+}
+
+final class HrReplacementCreated extends HrStaffingEvent {
+  const HrReplacementCreated({
+    required this.date,
+    required this.kind,
+    required this.absentEmployeeId,
+    required this.replacementEmployeeId,
+    this.classroomId,
+    this.shiftId,
+    this.note = '',
+  });
+
+  final String date;
+  final String kind;
+  final String absentEmployeeId;
+  final String replacementEmployeeId;
+  final String? classroomId;
+  final String? shiftId;
+  final String note;
+
+  @override
+  List<Object?> get props => [date, kind, absentEmployeeId, replacementEmployeeId, classroomId, shiftId, note];
+}
+
+final class HrReplacementCancelled extends HrStaffingEvent {
+  const HrReplacementCancelled(this.replacementId);
+
+  final String replacementId;
+
+  @override
+  List<Object?> get props => [replacementId];
+}
+
+final class HrStudentSearchChanged extends HrStaffingEvent {
+  const HrStudentSearchChanged(this.query);
+
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
+}
+
+final class HrStudentTransferHistoryRequested extends HrStaffingEvent {
+  const HrStudentTransferHistoryRequested(this.studentId);
+
+  final String studentId;
+
+  @override
+  List<Object?> get props => [studentId];
+}
+
+final class HrStudentTransferred extends HrStaffingEvent {
+  const HrStudentTransferred({
+    required this.studentId,
+    required this.toClassroomId,
+    required this.reason,
+    this.effectiveDate,
+  });
+
+  final String studentId;
+  final String toClassroomId;
+  final String reason;
+  final String? effectiveDate;
+
+  @override
+  List<Object?> get props => [studentId, toClassroomId, reason, effectiveDate];
+}
+
+final class HrStaffingFeedbackCleared extends HrStaffingEvent {
+  const HrStaffingFeedbackCleared();
+}
