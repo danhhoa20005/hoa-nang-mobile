@@ -239,7 +239,7 @@
   "errorStorage": "Không thể truy cập bộ nhớ bảo mật trên thiết bị. Vui lòng thử lại hoặc đăng nhập lại.",
   "errorUnknown": "Đã xảy ra lỗi không xác định.",
   "authLoginTitle": "Đăng nhập",
-  "authLoginSubtitle": "Dành cho Phụ huynh và Giáo viên",
+  "authLoginSubtitle": "Cổng thông tin dành cho Phụ huynh, Giáo viên và Nhân sự nhà trường",
   "authUsername": "Tên đăng nhập",
   "authPassword": "Mật khẩu",
   "authSchoolCode": "Mã trường",

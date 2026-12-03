@@ -15,6 +15,7 @@ import '../../../../core/widgets/lucian_segmented_meter.dart';
 import '../../domain/entities/expense_payroll_entities.dart';
 import '../bloc/accountant_expenses_bloc.dart';
 import '../widgets/accounting_shared_widgets.dart';
+import '../widgets/accounting_write_recovery_banner.dart';
 import '../widgets/expenses_tabs.dart';
 import '../widgets/operating_expense_sheets.dart';
 import '../widgets/payroll_action_sheets.dart';
@@ -29,13 +30,14 @@ class AccountantExpensesPayrollPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<AccountantExpensesBloc>()..add(const AccountantExpensesStarted()),
-      child: const _AccountantExpensesPayrollView(),
+      child: const AccountantExpensesPayrollView(),
     );
   }
 }
 
-class _AccountantExpensesPayrollView extends StatelessWidget {
-  const _AccountantExpensesPayrollView();
+/// Nội dung màn Chi phí & Bảng lương (tách riêng khỏi DI để thuận tiện widget test).
+class AccountantExpensesPayrollView extends StatelessWidget {
+  const AccountantExpensesPayrollView({super.key});
 
   Future<void> _confirmMarkReviewed(BuildContext context, PayrollRecord record) async {
     final ok = await showAppConfirmDialog(
@@ -124,7 +126,7 @@ class _AccountantExpensesPayrollView extends StatelessWidget {
               listener: (context, state) {
                 if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
                   showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
-                } else if (state.submitFailure != null) {
+                } else if (state.submitFailure != null && !isAccountingWriteRecoveryFailure(state.submitFailure)) {
                   showLucianPopupToast(
                     context,
                     message: failureMessage(l10n, state.submitFailure!),
@@ -149,6 +151,11 @@ class _AccountantExpensesPayrollView extends StatelessWidget {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, AppSpacing.xl),
                         children: [
+                          if (state.writeRecoveryFailure != null)
+                            AccountingWriteRecoveryBanner(
+                              failure: state.writeRecoveryFailure,
+                              onReload: () => bloc.add(const AccountantExpensesRefreshed()),
+                            ),
                           AccountingMonthSwitcher(
                             month: state.month,
                             periodInfo: state.periodInfo,

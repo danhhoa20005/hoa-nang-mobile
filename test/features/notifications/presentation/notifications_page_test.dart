@@ -68,4 +68,50 @@ void main() {
     await tester.tap(find.text('Đọc tất cả'));
     verify(() => notifBloc.add(const NotificationsAllMarkedRead())).called(1);
   });
+
+  testWidgets('NotificationsView hiện thông báo nhẹ khi chạm thông báo thuộc phân hệ đang tắt', (tester) async {
+    const disabledSession = AuthSession(
+      user: AuthUser(id: 'u1', username: 'parent', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
+      tenant: Tenant(
+        id: 't1',
+        code: 'HOANANG-A',
+        name: 'Hoa Nắng A',
+        status: 'active',
+        enabledModules: ['notifications'],
+        moduleGateConfigured: true,
+      ),
+    );
+    const readItem = AppNotification(
+      id: 'n2',
+      title: 'Hóa đơn học phí tháng 12',
+      message: 'Vui lòng kiểm tra hóa đơn',
+      link: '/finance/invoices',
+      isRead: true,
+    );
+    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: disabledSession));
+    when(
+      () => notifBloc.state,
+    ).thenReturn(const NotificationsState(status: LoadStatus.success, items: [readItem], unreadCount: 0));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<NotificationsBloc>.value(value: notifBloc),
+          ],
+          child: const NotificationsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hóa đơn học phí tháng 12'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chức năng này hiện chưa được bật cho trường của bạn'), findsOneWidget);
+  });
 }

@@ -35,8 +35,12 @@ class AttendanceRow extends Equatable {
     return AttendanceChange(studentId: studentId, recordId: record?.id, status: draftStatus!, note: draftNote.trim());
   }
 
-  AttendanceRow withDraft({AttendanceStatus? status, String? note}) =>
-      AttendanceRow(student: student, record: record, draftStatus: status ?? draftStatus, draftNote: note ?? draftNote);
+  AttendanceRow withDraft({AttendanceStatus? status, bool clearStatus = false, String? note}) => AttendanceRow(
+    student: student,
+    record: record,
+    draftStatus: clearStatus ? null : (status ?? draftStatus),
+    draftNote: note ?? draftNote,
+  );
 
   @override
   List<Object?> get props => [student, record, draftStatus, draftNote];

@@ -7,10 +7,13 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
+import '../../domain/entities/kitchen_menu_entities.dart';
 import '../../domain/repositories/kitchen_ops_repository.dart';
 
 part 'chef_daily_event.dart';
 part 'chef_daily_state.dart';
+
+typedef _ResolvedTodayMenu = (KitchenWeeklyMenu?, KitchenMenuDay?);
 
 /// BLoC điều phối màn hình **Bếp hôm nay** (`/chef/home`).
 ///
@@ -51,14 +54,12 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   Future<void> _fetchAll(Emitter<ChefDailyState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
     final cancellation = Cancellation();
-
-    final planFuture = _repo.getDailyServingPlan(dateKey: dateKey, cancellation: cancellation);
-    final opsFuture = _repo.getServingOperations(dateKey: dateKey, cancellation: cancellation);
-    final recFuture = _repo.getReconciliation(dateKey: dateKey, cancellation: cancellation);
-
-    final planRes = await planFuture;
-    final opsRes = await opsFuture;
-    final recRes = await recFuture;
+    final (planRes, opsRes, recRes, menuPair) = await (
+      _repo.getDailyServingPlan(dateKey: dateKey, cancellation: cancellation),
+      _repo.getServingOperations(dateKey: dateKey, cancellation: cancellation),
+      _repo.getReconciliation(dateKey: dateKey, cancellation: cancellation),
+      _loadTodayMenuSafely(dateKey, cancellation),
+    ).wait;
     if (emit.isDone || epoch != _loadEpoch) return;
 
     final primaryFailure = planRes.failureOrNull ?? opsRes.failureOrNull ?? recRes.failureOrNull;
@@ -77,21 +78,10 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
     final opsMap = <String, MealServingOperation>{
       for (final op in opsRes.valueOrNull ?? const <MealServingOperation>[]) op.classroomId: op,
     };
+    final allergyMap = await _loadAllergyMap(plan, cancellation);
+    if (emit.isDone || epoch != _loadEpoch) return;
 
-    final allergyMap = <String, ClassroomAllergySummary>{};
-    if (plan.classBreakdown.isNotEmpty) {
-      final results = await Future.wait(
-        plan.classBreakdown.map(
-          (cls) => _repo.getClassroomDietaryAlerts(classroomId: cls.classroomId, cancellation: cancellation),
-        ),
-      );
-      if (emit.isDone || epoch != _loadEpoch) return;
-      for (final res in results) {
-        final summary = res.valueOrNull;
-        if (summary != null) allergyMap[summary.classroomId] = summary;
-      }
-    }
-
+    final (activeMenu, todayMenuDay) = menuPair;
     emit(
       state.copyWith(
         status: plan.classBreakdown.isEmpty ? LoadStatus.empty : LoadStatus.success,
@@ -100,11 +90,94 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
         operationsByClass: Map.unmodifiable(opsMap),
         reconciliation: recRes.valueOrNull,
         allergyByClass: Map.unmodifiable(allergyMap),
+        activeMenu: activeMenu,
+        todayMenuDay: todayMenuDay,
+        clearTodayMenu: todayMenuDay == null,
         lastUpdated: _clock(),
         clearFailure: true,
       ),
     );
   }
+
+  Future<Map<String, ClassroomAllergySummary>> _loadAllergyMap(DailyServingPlan plan, Cancellation cancellation) async {
+    if (plan.classBreakdown.isEmpty) return const {};
+    final results = await Future.wait(
+      plan.classBreakdown.map(
+        (cls) => _repo.getClassroomDietaryAlerts(classroomId: cls.classroomId, cancellation: cancellation),
+      ),
+    );
+    final map = <String, ClassroomAllergySummary>{};
+    for (final res in results) {
+      final summary = res.valueOrNull;
+      if (summary != null) map[summary.classroomId] = summary;
+    }
+    return map;
+  }
+
+  /// Tải tóm tắt thực đơn cho ngày đang xem một cách không chặn (lỗi không làm hỏng kế hoạch suất ăn).
+  Future<_ResolvedTodayMenu> _loadTodayMenuSafely(String dateKey, Cancellation cancellation) async {
+    try {
+      final res = await _repo.getMenus(cancellation: cancellation);
+      final menus = res.valueOrNull;
+      if (menus == null || menus.isEmpty) return (null, null);
+      return _resolveMenuForDate(menus, dateKey);
+    } on Object {
+      return (null, null);
+    }
+  }
+
+  static _ResolvedTodayMenu _resolveMenuForDate(List<KitchenWeeklyMenu> menus, String dateKey) {
+    final ordered = menus.where((m) => m.status != 'archived').toList()
+      ..sort((a, b) => _menuStatusRank(a.status).compareTo(_menuStatusRank(b.status)));
+    final exact = _matchExactDate(ordered, dateKey);
+    if (exact.$2 != null) return exact;
+    return _matchWeekdayInRange(ordered, dateKey);
+  }
+
+  static int _menuStatusRank(String status) => switch (status) {
+    'published' => 0,
+    'pending_approval' => 1,
+    'draft' => 2,
+    _ => 3,
+  };
+
+  static _ResolvedTodayMenu _matchExactDate(List<KitchenWeeklyMenu> menus, String dateKey) {
+    for (final menu in menus) {
+      for (final day in menu.days) {
+        if (day.date != null && SchoolTime.dateKey(day.date!) == dateKey) return (menu, day);
+      }
+    }
+    return (null, null);
+  }
+
+  static _ResolvedTodayMenu _matchWeekdayInRange(List<KitchenWeeklyMenu> menus, String dateKey) {
+    final weekdayKey = _weekdayKeyOf(SchoolTime.parseDateKey(dateKey));
+    if (weekdayKey == null) return (null, null);
+    for (final menu in menus) {
+      if (!_isDateInMenuRange(menu, dateKey)) continue;
+      for (final day in menu.days) {
+        if (day.dayOfWeek.toLowerCase() == weekdayKey) return (menu, day);
+      }
+    }
+    return (null, null);
+  }
+
+  static bool _isDateInMenuRange(KitchenWeeklyMenu menu, String dateKey) {
+    final start = menu.startDate;
+    final end = menu.endDate;
+    if (start == null || end == null) return false;
+    return dateKey.compareTo(SchoolTime.dateKey(start)) >= 0 && dateKey.compareTo(SchoolTime.dateKey(end)) <= 0;
+  }
+
+  static String? _weekdayKeyOf(DateTime? date) => switch (date?.weekday) {
+    DateTime.monday => 'monday',
+    DateTime.tuesday => 'tuesday',
+    DateTime.wednesday => 'wednesday',
+    DateTime.thursday => 'thursday',
+    DateTime.friday => 'friday',
+    DateTime.saturday => 'saturday',
+    _ => null,
+  };
 
   Future<void> _onCooked(ChefDailyCookedRecorded event, Emitter<ChefDailyState> emit) async {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());

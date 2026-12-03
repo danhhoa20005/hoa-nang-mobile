@@ -17,7 +17,15 @@ import '../bloc/personal_profile_bloc.dart';
 import '../widgets/personal_profile_sections.dart';
 import 'personal_profile_edit_page.dart';
 
-/// Màn hình Hồ sơ cá nhân (`/account/profile`) dùng chung cho Phụ huynh & Giáo viên.
+/// Tham số truyền qua `GoRouterState.extra` khi mở `/account/profile/edit` từ màn xem hồ sơ.
+final class PersonalProfileEditArgs {
+  const PersonalProfileEditArgs({required this.profile, required this.bloc});
+
+  final PersonalProfile profile;
+  final PersonalProfileBloc bloc;
+}
+
+/// Màn hình Hồ sơ cá nhân (`/account/profile`) dùng chung cho mọi vai trò.
 class PersonalProfilePage extends StatelessWidget {
   const PersonalProfilePage({super.key});
 
@@ -54,14 +62,20 @@ class _PersonalProfileViewState extends State<PersonalProfileView> {
       // NOTE: widget dựng độc lập trong test không có AuthBloc.
     }
     bloc.add(const PersonalProfileSubmitCleared());
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => BlocProvider.value(
-          value: bloc,
-          child: PersonalProfileEditPage(initial: profile),
-        ),
-      ),
-    );
+    final router = GoRouter.maybeOf(context);
+    final saved = router != null
+        ? await context.push<bool>(
+            AppPaths.personalProfileEdit,
+            extra: PersonalProfileEditArgs(profile: profile, bloc: bloc),
+          )
+        : await Navigator.of(context).push<bool>(
+            MaterialPageRoute<bool>(
+              builder: (_) => BlocProvider.value(
+                value: bloc,
+                child: PersonalProfileEditPage(initial: profile),
+              ),
+            ),
+          );
     if (saved == true && mounted) {
       final updated = bloc.state.profile;
       if (updated != null && authBloc != null) {

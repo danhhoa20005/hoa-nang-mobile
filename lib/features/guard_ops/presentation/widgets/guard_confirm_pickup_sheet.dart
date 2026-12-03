@@ -9,6 +9,7 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
+import 'guard_picker_photo_card.dart';
 
 /// Bottom sheet xác nhận giao trẻ theo lịch đón đã đăng ký (`PATCH /pickups/:id/confirm`).
 ///
@@ -99,7 +100,9 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
             onChanged: (v) => setState(() => _identityVerified = v ?? false),
             title: const Text('Đã đối chiếu danh tính & giấy tờ người đón (Bắt buộc)'),
           ),
-          if (_requiresPhoto)
+          if (_requiresPhoto) ...[
+            const SizedBox(height: AppSpacing.xs),
+            GuardPickerPhotoCard(photoUrl: picker.photoUrl, pickerName: picker.fullName),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
@@ -107,6 +110,7 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
               onChanged: (v) => setState(() => _photoCompared = v ?? false),
               title: const Text('Đã đối chiếu ảnh chân dung người đón (Bắt buộc)'),
             ),
+          ],
           if (_requiresVehicle)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,

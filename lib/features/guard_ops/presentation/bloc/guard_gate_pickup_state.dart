@@ -21,6 +21,8 @@ class GuardGatePickupState extends Equatable {
     this.failure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
+    this.unknownOutcome = false,
+    this.unknownOutcomeMessage,
     this.feedbackMessage,
     this.lastUpdated,
   });
@@ -43,6 +45,12 @@ class GuardGatePickupState extends Equatable {
   final Failure? failure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
+
+  /// SECURITY (E07 Unknown Write): `true` khi thao tác ghi cổng/bàn giao/OTP/hoàn tác
+  /// gặp [TimeoutFailure] hoặc [NetworkFailure] — buộc bảo vệ tải lại trạng thái server
+  /// trước khi gửi lại để tránh ghi trùng.
+  final bool unknownOutcome;
+  final String? unknownOutcomeMessage;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
@@ -73,6 +81,9 @@ class GuardGatePickupState extends Equatable {
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
+    bool? unknownOutcome,
+    String? unknownOutcomeMessage,
+    bool clearUnknownOutcome = false,
     String? feedbackMessage,
     bool clearFeedback = false,
     DateTime? lastUpdated,
@@ -95,6 +106,8 @@ class GuardGatePickupState extends Equatable {
     failure: clearFailure ? null : (failure ?? this.failure),
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+    unknownOutcome: clearUnknownOutcome ? false : (unknownOutcome ?? this.unknownOutcome),
+    unknownOutcomeMessage: clearUnknownOutcome ? null : (unknownOutcomeMessage ?? this.unknownOutcomeMessage),
     feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
   );
@@ -119,6 +132,8 @@ class GuardGatePickupState extends Equatable {
     failure,
     submitStatus,
     submitFailure,
+    unknownOutcome,
+    unknownOutcomeMessage,
     feedbackMessage,
     lastUpdated,
   ];

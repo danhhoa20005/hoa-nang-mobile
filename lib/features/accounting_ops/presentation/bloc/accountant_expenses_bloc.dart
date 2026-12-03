@@ -40,12 +40,28 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
 
   Future<void> _onStarted(AccountantExpensesStarted event, Emitter<AccountantExpensesState> emit) async {
     final target = event.month ?? state.month;
-    emit(state.copyWith(month: target, status: LoadStatus.loading, clearFailure: true));
+    emit(
+      state.copyWith(
+        month: target,
+        status: LoadStatus.loading,
+        clearFailure: true,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+      ),
+    );
     await _load(target, emit);
   }
 
   Future<void> _onMonthChanged(AccountantExpensesMonthChanged event, Emitter<AccountantExpensesState> emit) async {
-    emit(state.copyWith(month: event.month, status: LoadStatus.loading, clearFailure: true));
+    emit(
+      state.copyWith(
+        month: event.month,
+        status: LoadStatus.loading,
+        clearFailure: true,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+      ),
+    );
     await _load(event.month, emit);
   }
 
@@ -54,7 +70,14 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
   }
 
   Future<void> _onRefreshed(AccountantExpensesRefreshed event, Emitter<AccountantExpensesState> emit) async {
-    if (state.status.hasContent) emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    emit(
+      state.copyWith(
+        status: state.status.hasContent ? LoadStatus.refreshing : state.status,
+        clearFailure: true,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+      ),
+    );
     await _load(state.month, emit);
   }
 
@@ -107,15 +130,33 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
   }
 
   Future<void> _runMutation(Emitter<AccountantExpensesState> emit, Future<Result<String>> Function() action) async {
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.submitting,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+        clearFeedback: true,
+      ),
+    );
     final res = await action();
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      msg,
-    ) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg));
-      await _load(state.month, emit);
-      emit(state.copyWith(submitStatus: SubmitStatus.idle));
-    });
+    await res.fold(
+      (f) async {
+        final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is ConflictFailure;
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.failure,
+            submitFailure: f,
+            writeRecoveryFailure: isRecovery ? f : null,
+            clearWriteRecoveryFailure: !isRecovery,
+          ),
+        );
+      },
+      (msg) async {
+        emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg));
+        await _load(state.month, emit);
+        emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      },
+    );
   }
 
   Future<void> _onPayrollAdjusted(AccountantPayrollAdjusted event, Emitter<AccountantExpensesState> emit) =>

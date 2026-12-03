@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_approval_card.dart';
 import '../../domain/entities/principal_approval_entities.dart';
+import 'principal_approval_labels.dart';
 import 'principal_kpi_widgets.dart';
 
 /// Khối phê duyệt Bếp ăn (Thực đơn tuần, Đề xuất bếp) & Mua sắm dùng **Lucian #455**.
@@ -84,7 +85,7 @@ class ApprovalKitchenProcurementSection extends StatelessWidget {
           else
             for (final item in procurementRequests) ...[
               LucianApprovalCard(
-                title: '${item.category.toUpperCase()} · ${item.requesterName}',
+                title: '${PrincipalApprovalLabels.procurementCategory(item.category)} · ${item.requesterName}',
                 subtitle: '${item.requesterDepartment} · ${item.itemCount} hạng mục',
                 highlightText: '${Formatters.money(item.totalEstimatedCost)} — ${item.reason}',
                 icon: Icons.shopping_bag_outlined,

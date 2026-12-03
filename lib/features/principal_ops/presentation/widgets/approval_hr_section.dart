@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_approval_card.dart';
 import '../../domain/entities/principal_approval_entities.dart';
+import 'principal_approval_labels.dart';
 import 'principal_kpi_widgets.dart';
 
 /// Khối phê duyệt Nhân sự (Đơn nghỉ phép & Bổ sung chấm công) dùng **Lucian #455**.
@@ -50,7 +51,11 @@ class ApprovalHrSection extends StatelessWidget {
               rejectLabel: 'Từ chối',
               onApprove: busy ? null : () => onReviewLeave(item, true),
               onReject: busy ? null : () => onReviewLeave(item, false),
-              metaChip: AppStatusChip(label: item.leaveType, tone: StatusTone.info, dense: true),
+              metaChip: AppStatusChip(
+                label: PrincipalApprovalLabels.staffLeaveType(item.leaveType),
+                tone: StatusTone.info,
+                dense: true,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
@@ -92,7 +97,7 @@ class _CorrectionApprovalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typeLabel = item.adjustmentType == 'MISSING_CHECK_OUT' ? 'Bổ sung giờ ra' : 'Bổ sung giờ vào';
+    final typeLabel = PrincipalApprovalLabels.adjustmentType(item.adjustmentType);
     return LucianApprovalCard(
       title: item.employeeName,
       subtitle: '$typeLabel · ${Formatters.date(item.workDate)} lúc ${item.requestedTime}',

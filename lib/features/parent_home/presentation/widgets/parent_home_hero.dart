@@ -24,6 +24,7 @@ import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../../domain/entities/parent_home_entities.dart';
 import '../bloc/parent_home_bloc.dart';
+import 'parent_hero_quick_pills.dart';
 
 export 'parent_home_quick_access.dart';
 
@@ -190,6 +191,8 @@ class ParentHomeStoryHero extends StatelessWidget {
                   ),
                 ),
               ],
+              const SizedBox(height: AppSpacing.xs + 2),
+              ParentHeroQuickPills(onNavigate: onNavigate, onSwitchTab: onSwitchTab),
             ],
           ),
         ),

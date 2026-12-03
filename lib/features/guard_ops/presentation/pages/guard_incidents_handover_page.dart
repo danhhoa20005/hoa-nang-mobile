@@ -17,6 +17,7 @@ import '../widgets/guard_emergency_banner.dart';
 import '../widgets/guard_handovers_tab.dart';
 import '../widgets/guard_incidents_tab.dart';
 import '../widgets/guard_safety_sheets.dart';
+import '../widgets/guard_security_access_gate.dart';
 
 /// Tab 4 (`/guard/safety`) — **Sự cố an ninh, Bàn giao ca & Chế độ khẩn cấp**.
 class GuardIncidentsHandoverPage extends StatelessWidget {
@@ -24,6 +25,12 @@ class GuardIncidentsHandoverPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isNonSecuritySupportStaffOf(context)) {
+      return const GuardSecurityLockedScaffold(
+        title: 'Sự cố & Bàn giao ca',
+        featureDescription: 'sự cố an ninh, bàn giao ca và kích hoạt khẩn cấp',
+      );
+    }
     final userId = _readUserId(context);
     return BlocProvider(
       create: (_) => sl<GuardSafetyBloc>()..add(const GuardSafetyLoaded()),
@@ -47,6 +54,12 @@ class GuardIncidentsHandoverView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isNonSecuritySupportStaffOf(context)) {
+      return const GuardSecurityLockedScaffold(
+        title: 'Sự cố & Bàn giao ca',
+        featureDescription: 'sự cố an ninh, bàn giao ca và kích hoạt khẩn cấp',
+      );
+    }
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 

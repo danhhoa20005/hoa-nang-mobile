@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../domain/entities/guard_logs_entities.dart';
@@ -92,8 +93,15 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (filtered.isEmpty)
-          const AppCard(child: Text('Không có lượt khách nào phù hợp bộ lọc hiện tại.'))
+        if (filtered.isEmpty && _filter != 'all')
+          AppFilterEmptyState(
+            title: 'Không có lượt khách phù hợp bộ lọc',
+            message: 'Chưa có lượt khách nào ở trạng thái đang chọn.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: () => setState(() => _filter = 'all'),
+          )
+        else if (filtered.isEmpty)
+          const AppCard(child: Text('Chưa có lượt khách ra vào nào trong ngày.'))
         else
           for (final visitor in filtered) ...[
             _VisitorCard(

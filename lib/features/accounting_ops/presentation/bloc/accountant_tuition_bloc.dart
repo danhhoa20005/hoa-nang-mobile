@@ -46,12 +46,29 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
 
   Future<void> _onStarted(AccountantTuitionStarted event, Emitter<AccountantTuitionState> emit) async {
     final target = event.month ?? state.month;
-    emit(state.copyWith(month: target, status: LoadStatus.loading, clearFailure: true));
+    emit(
+      state.copyWith(
+        month: target,
+        status: LoadStatus.loading,
+        clearFailure: true,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+      ),
+    );
     await _loadAll(emit, month: target, loadClassrooms: true);
   }
 
   Future<void> _onMonthChanged(AccountantTuitionMonthChanged event, Emitter<AccountantTuitionState> emit) async {
-    emit(state.copyWith(month: event.month, status: LoadStatus.loading, clearFailure: true, clearBulkPreview: true));
+    emit(
+      state.copyWith(
+        month: event.month,
+        status: LoadStatus.loading,
+        clearFailure: true,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+        clearBulkPreview: true,
+      ),
+    );
     await _loadAll(emit, month: event.month);
   }
 
@@ -60,7 +77,17 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   }
 
   Future<void> _onRefreshed(AccountantTuitionRefreshed event, Emitter<AccountantTuitionState> emit) async {
-    if (state.status.hasContent) emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    emit(
+      state.copyWith(
+        status: state.status.hasContent ? LoadStatus.refreshing : state.status,
+        clearClassroomFilter: event.clearFilters,
+        clearStatusFilter: event.clearFilters,
+        searchQuery: event.clearFilters ? '' : state.searchQuery,
+        clearFailure: true,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+      ),
+    );
     await _loadAll(emit, month: state.month);
   }
 
@@ -178,15 +205,33 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     Future<Result<String>> Function() action, {
     bool clearPreview = false,
   }) async {
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.submitting,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+        clearFeedback: true,
+      ),
+    );
     final res = await action();
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      msg,
-    ) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg, clearBulkPreview: clearPreview));
-      await _loadAll(emit, month: state.month);
-      emit(state.copyWith(submitStatus: SubmitStatus.idle));
-    });
+    await res.fold(
+      (f) async {
+        final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is ConflictFailure;
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.failure,
+            submitFailure: f,
+            writeRecoveryFailure: isRecovery ? f : null,
+            clearWriteRecoveryFailure: !isRecovery,
+          ),
+        );
+      },
+      (msg) async {
+        emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg, clearBulkPreview: clearPreview));
+        await _loadAll(emit, month: state.month);
+        emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      },
+    );
   }
 
   Future<void> _onPaymentRecorded(AccountantTuitionPaymentRecorded event, Emitter<AccountantTuitionState> emit) =>

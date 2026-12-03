@@ -24,6 +24,7 @@ class AccountantTuitionState extends Equatable {
     this.failure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
+    this.writeRecoveryFailure,
     this.feedbackMessage,
     this.lastUpdated,
   }) : month = month ?? AccountingMonth.current();
@@ -49,10 +50,12 @@ class AccountantTuitionState extends Equatable {
   final Failure? failure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
+  final Failure? writeRecoveryFailure;
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
   bool get isPeriodClosed => periodInfo?.isClosed ?? false;
+  bool get hasActiveFilters => classroomFilter != null || statusFilter != null || searchQuery.trim().isNotEmpty;
 
   /// Danh sách hóa đơn đã thu ít nhất 1 phần để lập đề nghị hoàn phí.
   List<AccountantInvoice> get refundableInvoices =>
@@ -86,6 +89,8 @@ class AccountantTuitionState extends Equatable {
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
+    Failure? writeRecoveryFailure,
+    bool clearWriteRecoveryFailure = false,
     String? feedbackMessage,
     bool clearFeedback = false,
     DateTime? lastUpdated,
@@ -112,6 +117,7 @@ class AccountantTuitionState extends Equatable {
       failure: clearFailure ? null : (failure ?? this.failure),
       submitStatus: submitStatus ?? this.submitStatus,
       submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+      writeRecoveryFailure: clearWriteRecoveryFailure ? null : (writeRecoveryFailure ?? this.writeRecoveryFailure),
       feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
@@ -140,6 +146,7 @@ class AccountantTuitionState extends Equatable {
     failure,
     submitStatus,
     submitFailure,
+    writeRecoveryFailure,
     feedbackMessage,
     lastUpdated,
   ];

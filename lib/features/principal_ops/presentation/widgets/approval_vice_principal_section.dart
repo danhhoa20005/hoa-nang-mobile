@@ -166,9 +166,11 @@ AppStatusChip _statusChip(String status) => switch (status) {
   'approved' ||
   'responded' ||
   'closed' => AppStatusChip(label: _statusText(status), tone: StatusTone.success, dense: true),
-  'rejected' || 'cancelled' => AppStatusChip(label: _statusText(status), tone: StatusTone.danger, dense: true),
-  'in_progress' => const AppStatusChip(label: 'Đang xử lý', tone: StatusTone.info, dense: true),
-  _ => const AppStatusChip(label: 'Chờ duyệt', tone: StatusTone.warning, dense: true),
+  'rejected' => AppStatusChip(label: _statusText(status), tone: StatusTone.danger, dense: true),
+  'cancelled' => AppStatusChip(label: _statusText(status), tone: StatusTone.neutral, dense: true),
+  'in_progress' => AppStatusChip(label: _statusText(status), tone: StatusTone.info, dense: true),
+  'pending' => AppStatusChip(label: _statusText(status), tone: StatusTone.warning, dense: true),
+  _ => AppStatusChip(label: _statusText(status), tone: StatusTone.neutral, dense: true),
 };
 
 String _statusText(String status) => switch (status) {
@@ -177,5 +179,7 @@ String _statusText(String status) => switch (status) {
   'closed' => 'Đã đóng',
   'rejected' => 'Từ chối',
   'cancelled' => 'Đã hủy',
-  _ => 'Chờ duyệt',
+  'in_progress' => 'Đang xử lý',
+  'pending' => 'Chờ duyệt',
+  _ => 'Không xác định',
 };

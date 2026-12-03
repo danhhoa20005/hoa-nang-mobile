@@ -30,12 +30,13 @@ final class HrDirectorySegmentChanged extends HrDirectoryEvent {
 }
 
 final class HrDirectorySearchChanged extends HrDirectoryEvent {
-  const HrDirectorySearchChanged(this.query);
+  const HrDirectorySearchChanged(this.query, {this.resetFilters = false});
 
   final String query;
+  final bool resetFilters;
 
   @override
-  List<Object?> get props => [query];
+  List<Object?> get props => [query, resetFilters];
 }
 
 final class HrDirectoryStatusFilterChanged extends HrDirectoryEvent {

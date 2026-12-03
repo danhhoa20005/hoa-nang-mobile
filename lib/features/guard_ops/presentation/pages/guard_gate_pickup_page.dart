@@ -6,6 +6,8 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
@@ -13,6 +15,7 @@ import '../bloc/guard_gate_pickup_bloc.dart';
 import '../widgets/guard_arrival_tab.dart';
 import '../widgets/guard_pickup_roster_tab.dart';
 import '../widgets/guard_qr_otp_tab.dart';
+import '../widgets/guard_security_access_gate.dart';
 
 /// Tab 2 (`/guard/gate`) — **Cổng đón trẻ, QR & OTP**.
 class GuardGatePickupPage extends StatelessWidget {
@@ -20,6 +23,12 @@ class GuardGatePickupPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isNonSecuritySupportStaffOf(context)) {
+      return const GuardSecurityLockedScaffold(
+        title: 'Cổng đón trẻ & QR',
+        featureDescription: 'cổng đón trả trẻ, QR và OTP',
+      );
+    }
     return BlocProvider(
       create: (_) => sl<GuardGatePickupBloc>()..add(const GuardGateStarted()),
       child: const GuardGatePickupView(),
@@ -32,6 +41,12 @@ class GuardGatePickupView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isNonSecuritySupportStaffOf(context)) {
+      return const GuardSecurityLockedScaffold(
+        title: 'Cổng đón trẻ & QR',
+        featureDescription: 'cổng đón trả trẻ, QR và OTP',
+      );
+    }
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
@@ -40,7 +55,7 @@ class GuardGatePickupView extends StatelessWidget {
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
           showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
-        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null && !state.unknownOutcome) {
           showLucianPopupToast(
             context,
             message: failureMessage(l10n, state.submitFailure!),
@@ -66,6 +81,21 @@ class GuardGatePickupView extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (state.unknownOutcome)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                    child: AppNoticeBanner(
+                      tone: StatusTone.warning,
+                      icon: Icons.help_outline_rounded,
+                      title: 'Chưa xác nhận được kết quả thao tác',
+                      message:
+                          state.unknownOutcomeMessage ??
+                          'Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. '
+                              'Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.',
+                      actionLabel: 'Tải lại trạng thái',
+                      onAction: () => context.read<GuardGatePickupBloc>().add(const GuardGateRefreshed()),
+                    ),
+                  ),
                 Expanded(
                   child: AsyncContent(
                     status: state.status,

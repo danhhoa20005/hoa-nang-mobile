@@ -35,6 +35,7 @@ class PrincipalApprovalsState extends Equatable {
     this.lastUpdated,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
+    this.writeRecoveryFailure,
     this.feedbackMessage,
     this.actionTick = 0,
   });
@@ -60,6 +61,7 @@ class PrincipalApprovalsState extends Equatable {
   final DateTime? lastUpdated;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
+  final Failure? writeRecoveryFailure;
   final String? feedbackMessage;
   final int actionTick;
 
@@ -87,6 +89,8 @@ class PrincipalApprovalsState extends Equatable {
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
+    Failure? writeRecoveryFailure,
+    bool clearWriteRecoveryFailure = false,
     String? feedbackMessage,
     int? actionTick,
   }) => PrincipalApprovalsState(
@@ -111,6 +115,7 @@ class PrincipalApprovalsState extends Equatable {
     lastUpdated: lastUpdated ?? this.lastUpdated,
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
+    writeRecoveryFailure: clearWriteRecoveryFailure ? null : (writeRecoveryFailure ?? this.writeRecoveryFailure),
     feedbackMessage: feedbackMessage ?? this.feedbackMessage,
     actionTick: actionTick ?? this.actionTick,
   );
@@ -138,6 +143,7 @@ class PrincipalApprovalsState extends Equatable {
     lastUpdated,
     submitStatus,
     submitFailure,
+    writeRecoveryFailure,
     feedbackMessage,
     actionTick,
   ];

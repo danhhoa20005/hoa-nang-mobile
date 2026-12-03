@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../entities/notification_item.dart';
 import '../repositories/notifications_repository.dart';
@@ -44,11 +45,23 @@ final class NotificationNavTarget extends Equatable {
   List<Object?> get props => [path, action];
 }
 
+typedef _LinkMatch = ({NotificationNavTarget target, List<String> anyOf});
+
+const _nonSecuritySupportPositions = {'nurse', 'cleaner', 'maintenance', 'driver'};
+
 /// Ánh xạ `notification.link` sang route nội bộ theo danh sách cho phép (allowlist).
 ///
-/// SECURITY: Không bao giờ mở URL web ngoài, scheme lạ, path ngoài quyền vai trò
-/// hoặc route chưa hỗ trợ trên mobile. Link lạ trả `null` để màn hình chỉ hiện chi tiết.
-NotificationNavTarget? resolveNotificationLink(AppNotification notification, UserRole role) {
+/// SECURITY: Không bao giờ mở URL web ngoài, scheme lạ, path ngoài quyền vai trò,
+/// chức danh (`vice_principal`, nhân viên hỗ trợ không trực cổng), phân hệ đang tắt
+/// hoặc route chưa hỗ trợ trên mobile. Link không hợp lệ trả `null`.
+NotificationNavTarget? resolveNotificationLink(
+  AppNotification notification,
+  UserRole role, {
+  String position = '',
+  bool isVicePrincipal = false,
+  bool isNonSecuritySupportStaff = false,
+  bool Function(String moduleKey)? isModuleEnabled,
+}) {
   if (role == UserRole.unsupported) return null;
   final raw = notification.link.trim();
   if (raw.isEmpty || !raw.startsWith('/') || raw.startsWith('//') || raw.contains('://')) {
@@ -62,135 +75,121 @@ NotificationNavTarget? resolveNotificationLink(AppNotification notification, Use
   final clean = normalized.length > 1 && normalized.endsWith('/')
       ? normalized.substring(0, normalized.length - 1)
       : normalized;
-  final tab = uri.queryParameters['tab']?.toLowerCase();
-  final rolePrefix = switch (role) {
-    UserRole.parent => '/parent',
-    UserRole.teacher => '/teacher',
-    UserRole.principal => '/principal',
-    UserRole.chef => '/chef',
-    UserRole.accountant => '/accountant',
-    UserRole.hr => '/hr',
-    UserRole.guard => '/guard',
-    UserRole.unsupported => '',
-  };
+  final effectiveIsVp = isVicePrincipal || (role == UserRole.principal && position == 'vice_principal');
+  final effectiveIsSupport =
+      isNonSecuritySupportStaff || (role == UserRole.guard && _nonSecuritySupportPositions.contains(position));
 
+  final match =
+      _resolveCareAndAcademic(
+        clean,
+        role,
+        isVp: effectiveIsVp,
+        isSupport: effectiveIsSupport,
+        notification: notification,
+        uri: uri,
+      ) ??
+      _resolveStaffAndOps(
+        clean,
+        role,
+        isVp: effectiveIsVp,
+        isSupport: effectiveIsSupport,
+        notification: notification,
+        tab: uri.queryParameters['tab']?.toLowerCase(),
+      );
+  if (match == null) return null;
+  if (isModuleEnabled != null && match.anyOf.isNotEmpty && !match.anyOf.any(isModuleEnabled)) {
+    return null;
+  }
+  return match.target;
+}
+
+String _rolePrefix(UserRole role) => switch (role) {
+  UserRole.parent => '/parent',
+  UserRole.teacher => '/teacher',
+  UserRole.principal => '/principal',
+  UserRole.chef => '/chef',
+  UserRole.accountant => '/accountant',
+  UserRole.hr => '/hr',
+  UserRole.guard => '/guard',
+  UserRole.unsupported => '',
+};
+
+_LinkMatch _go(String path, [List<String> anyOf = const []]) =>
+    (target: NotificationNavTarget(path: path, action: NotificationNavAction.go), anyOf: anyOf);
+
+_LinkMatch _push(String path, [List<String> anyOf = const []]) =>
+    (target: NotificationNavTarget(path: path, action: NotificationNavAction.push), anyOf: anyOf);
+
+_LinkMatch? _resolveCareAndAcademic(
+  String clean,
+  UserRole role, {
+  required bool isVp,
+  required bool isSupport,
+  required AppNotification notification,
+  required Uri uri,
+}) {
   if (clean == '/pickups' || clean.startsWith('/pickups/')) {
-    return switch (role) {
-      UserRole.parent => const NotificationNavTarget(path: '/parent/pickup', action: NotificationNavAction.go),
-      UserRole.teacher => const NotificationNavTarget(path: '/teacher/pickups', action: NotificationNavAction.push),
-      UserRole.guard => const NotificationNavTarget(path: '/guard/gate', action: NotificationNavAction.go),
-      UserRole.principal => const NotificationNavTarget(
-        path: '/principal/operations',
-        action: NotificationNavAction.go,
-      ),
-      _ => null,
-    };
+    return _resolvePickups(role, isSupport: isSupport);
   }
   if (clean == '/attendance/leave-requests' || clean == '/attendance/leaves') {
     return switch (role) {
-      UserRole.parent => const NotificationNavTarget(
-        path: '/parent/leave-requests',
-        action: NotificationNavAction.push,
-      ),
-      UserRole.teacher => const NotificationNavTarget(
-        path: '/teacher/leave-requests',
-        action: NotificationNavAction.push,
-      ),
-      UserRole.principal => const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go),
+      UserRole.parent => _push('/parent/leave-requests', const [TenantModules.attendance]),
+      UserRole.teacher => _push('/teacher/leave-requests', const [TenantModules.attendance]),
+      UserRole.principal => _go(isVp ? '/principal/approvals' : '/principal/operations', const [
+        TenantModules.attendance,
+      ]),
       _ => null,
     };
   }
   if ((clean == '/chat' || clean.startsWith('/chat/')) && role.canUseChat) {
-    return NotificationNavTarget(
-      path: role == UserRole.teacher ? '/teacher/messages' : '/parent/messages',
-      action: NotificationNavAction.go,
-    );
+    return _go(role == UserRole.teacher ? '/teacher/messages' : '/parent/messages', const [TenantModules.chat]);
   }
   if (clean == '/attendance') {
     return switch (role) {
-      UserRole.parent => const NotificationNavTarget(path: '/parent/attendance', action: NotificationNavAction.push),
-      UserRole.teacher => const NotificationNavTarget(path: '/teacher/attendance', action: NotificationNavAction.push),
-      UserRole.principal => const NotificationNavTarget(
-        path: '/principal/operations',
-        action: NotificationNavAction.go,
-      ),
-      UserRole.hr => const NotificationNavTarget(path: '/hr/attendance', action: NotificationNavAction.go),
+      UserRole.parent => _push('/parent/attendance', const [TenantModules.attendance]),
+      UserRole.teacher => _push('/teacher/attendance', const [TenantModules.attendance]),
+      UserRole.principal => _go('/principal/operations', const [TenantModules.attendance]),
+      UserRole.hr => _go('/hr/attendance', const [TenantModules.timekeeping, TenantModules.hr]),
       _ => null,
     };
   }
   if (clean == '/nutrition' || clean.startsWith('/nutrition/')) {
     return switch (role) {
-      UserRole.parent => const NotificationNavTarget(path: '/parent/menu', action: NotificationNavAction.push),
-      UserRole.teacher => const NotificationNavTarget(path: '/teacher/menu', action: NotificationNavAction.push),
-      UserRole.chef => const NotificationNavTarget(path: '/chef/home', action: NotificationNavAction.go),
-      UserRole.principal => const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go),
+      UserRole.parent => _push('/parent/menu', const [TenantModules.nutrition]),
+      UserRole.teacher => _push('/teacher/menu', const [TenantModules.nutrition]),
+      UserRole.chef => _go('/chef/home', const [TenantModules.nutrition]),
+      UserRole.principal => _go('/principal/approvals', const [TenantModules.nutrition]),
       _ => null,
     };
   }
+  return _resolveParentCommunity(clean, role, isVp: isVp, notification: notification, uri: uri);
+}
+
+_LinkMatch? _resolvePickups(UserRole role, {required bool isSupport}) => switch (role) {
+  UserRole.parent => _go('/parent/pickup', const [TenantModules.pickups]),
+  UserRole.teacher => _push('/teacher/pickups', const [TenantModules.pickups]),
+  UserRole.guard =>
+    isSupport ? _go('/guard/home') : _go('/guard/gate', const [TenantModules.guard, TenantModules.pickups]),
+  UserRole.principal => _go('/principal/operations', const [TenantModules.pickups]),
+  _ => null,
+};
+
+_LinkMatch? _resolveParentCommunity(
+  String clean,
+  UserRole role, {
+  required bool isVp,
+  required AppNotification notification,
+  required Uri uri,
+}) {
   if (clean == '/parent-feedback') {
-    if (role == UserRole.parent) {
-      return const NotificationNavTarget(path: '/parent/feedback', action: NotificationNavAction.push);
-    }
-    if (role == UserRole.principal) {
-      return const NotificationNavTarget(path: '/principal/operations', action: NotificationNavAction.go);
-    }
+    if (role == UserRole.parent) return _push('/parent/feedback', const [TenantModules.feedback]);
+    if (role == UserRole.principal) return _go('/principal/operations', const [TenantModules.feedback]);
     return null;
   }
   if (clean == '/student-profile-change-requests') {
-    if (role == UserRole.parent) {
-      return const NotificationNavTarget(path: '/parent/profile-requests', action: NotificationNavAction.push);
-    }
+    if (role == UserRole.parent) return _push('/parent/profile-requests', TenantModules.profileRequestsAnyOf);
     if (role == UserRole.principal) {
-      return const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go);
-    }
-    return null;
-  }
-  if (clean == '/internal-notices' && role.isInternalStaff) {
-    if (tab == 'timesheets' || (notification.metadata['timesheetId']?.isNotEmpty ?? false)) {
-      return NotificationNavTarget(path: '$rolePrefix/timesheets', action: NotificationNavAction.push);
-    }
-    return NotificationNavTarget(path: '$rolePrefix/internal-notices', action: NotificationNavAction.push);
-  }
-  if (clean == '/my-staffing' && role.isInternalStaff) {
-    return NotificationNavTarget(path: '$rolePrefix/schedule', action: NotificationNavAction.push);
-  }
-  if ((clean == '/principal' || clean == '/principal/tasks') && role.isInternalStaff) {
-    final taskAction = role == UserRole.chef ? NotificationNavAction.go : NotificationNavAction.push;
-    if (notification.metadata['taskId']?.isNotEmpty ?? false) {
-      return NotificationNavTarget(path: '$rolePrefix/tasks', action: taskAction);
-    }
-    if (role == UserRole.principal) {
-      return const NotificationNavTarget(path: '/principal/home', action: NotificationNavAction.go);
-    }
-    return NotificationNavTarget(path: '$rolePrefix/tasks', action: taskAction);
-  }
-  if (clean == '/guard' || clean.startsWith('/guard/')) {
-    if (role == UserRole.guard) {
-      return const NotificationNavTarget(path: '/guard/safety', action: NotificationNavAction.go);
-    }
-    if (role == UserRole.principal) {
-      return const NotificationNavTarget(path: '/principal/operations', action: NotificationNavAction.go);
-    }
-    return null;
-  }
-  if (clean == '/finance' || clean.startsWith('/finance/')) {
-    if (role == UserRole.accountant) {
-      return const NotificationNavTarget(path: '/accountant/home', action: NotificationNavAction.go);
-    }
-    if (role == UserRole.principal) {
-      return const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go);
-    }
-    return null;
-  }
-  if (clean == '/hr' || clean.startsWith('/hr/')) {
-    if (role == UserRole.hr) {
-      return const NotificationNavTarget(path: '/hr/home', action: NotificationNavAction.go);
-    }
-    if (role == UserRole.principal) {
-      return const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go);
-    }
-    if (role == UserRole.accountant && tab == 'payroll') {
-      return const NotificationNavTarget(path: '/accountant/expenses', action: NotificationNavAction.go);
+      return _go(isVp ? '/principal/approvals' : '/principal/operations', TenantModules.profileRequestsAnyOf);
     }
     return null;
   }
@@ -200,23 +199,92 @@ NotificationNavTarget? resolveNotificationLink(AppNotification notification, Use
   return null;
 }
 
-NotificationNavTarget? _resolveParentPortal(Map<String, String> meta, Map<String, String> query) {
+_LinkMatch? _resolveStaffAndOps(
+  String clean,
+  UserRole role, {
+  required bool isVp,
+  required bool isSupport,
+  required AppNotification notification,
+  required String? tab,
+}) {
+  final prefix = _rolePrefix(role);
+  if (clean == '/internal-notices' && role.isInternalStaff) {
+    if (tab == 'timesheets' || (notification.metadata['timesheetId']?.isNotEmpty ?? false)) {
+      return _push('$prefix/timesheets', TenantModules.hrInternalAnyOf);
+    }
+    return _push('$prefix/internal-notices', TenantModules.hrInternalAnyOf);
+  }
+  if (clean == '/my-staffing' && role.isInternalStaff) {
+    return _push('$prefix/schedule', const [TenantModules.hr]);
+  }
+  if ((clean == '/principal' || clean == '/principal/tasks') && role.isInternalStaff) {
+    final taskAction = role == UserRole.chef ? NotificationNavAction.go : NotificationNavAction.push;
+    if (notification.metadata['taskId']?.isNotEmpty ?? false) {
+      return (
+        target: NotificationNavTarget(path: '$prefix/tasks', action: taskAction),
+        anyOf: const [TenantModules.reports],
+      );
+    }
+    if (role == UserRole.principal) return _go('/principal/home');
+    return (
+      target: NotificationNavTarget(path: '$prefix/tasks', action: taskAction),
+      anyOf: const [TenantModules.reports],
+    );
+  }
+  if (clean == '/guard' || clean.startsWith('/guard/')) {
+    if (role == UserRole.guard) {
+      return isSupport ? _go('/guard/home') : _go('/guard/safety', const [TenantModules.guard]);
+    }
+    if (role == UserRole.principal) return _go('/principal/operations', const [TenantModules.guard]);
+    return null;
+  }
+  if (clean == '/finance' || clean.startsWith('/finance/')) {
+    return _resolveFinance(role, isVp: isVp);
+  }
+  if (clean == '/hr' || clean.startsWith('/hr/')) {
+    return _resolveHr(clean, role, isVp: isVp, tab: tab);
+  }
+  return null;
+}
+
+_LinkMatch? _resolveFinance(UserRole role, {required bool isVp}) => switch (role) {
+  UserRole.parent => _push('/parent/tuition', const [TenantModules.finance]),
+  UserRole.accountant => _go('/accountant/home', const [TenantModules.finance]),
+  UserRole.principal => isVp ? null : _go('/principal/approvals', const [TenantModules.finance]),
+  _ => null,
+};
+
+_LinkMatch? _resolveHr(String clean, UserRole role, {required bool isVp, required String? tab}) {
+  final prefix = _rolePrefix(role);
+  if (clean == '/hr/leave-requests' || clean.startsWith('/hr/leave-requests/')) {
+    if (role == UserRole.hr) return _go('/hr/home', const [TenantModules.hr, TenantModules.accounts]);
+    if (role == UserRole.principal) return _go('/principal/approvals', const [TenantModules.hr]);
+    return role.isInternalStaff ? _push('$prefix/staff-leave', const [TenantModules.hr]) : null;
+  }
+  if (clean == '/hr/payroll' || clean.startsWith('/hr/payroll/')) {
+    if (role == UserRole.hr) return _go('/hr/home', const [TenantModules.hr, TenantModules.accounts]);
+    if (role == UserRole.principal && !isVp) return _go('/principal/approvals', const [TenantModules.hr]);
+    return role.isInternalStaff ? _push('$prefix/payroll', const [TenantModules.hr]) : null;
+  }
+  if (role == UserRole.hr) return _go('/hr/home', const [TenantModules.hr, TenantModules.accounts]);
+  if (role == UserRole.principal) {
+    if (isVp && tab == 'payroll') return null;
+    return _go('/principal/approvals', const [TenantModules.hr]);
+  }
+  if (role == UserRole.accountant && tab == 'payroll') {
+    return _go('/accountant/expenses', const [TenantModules.finance, TenantModules.hr]);
+  }
+  return null;
+}
+
+_LinkMatch? _resolveParentPortal(Map<String, String> meta, Map<String, String> query) {
   bool hasKey(String key) => (meta[key]?.isNotEmpty ?? false) || (query[key]?.isNotEmpty ?? false);
 
-  if (hasKey('announcementId')) {
-    return const NotificationNavTarget(path: '/parent/announcements', action: NotificationNavAction.push);
-  }
-  if (hasKey('careReportId') || hasKey('dailyReportId')) {
-    return const NotificationNavTarget(path: '/parent/care', action: NotificationNavAction.go);
-  }
-  if (hasKey('attendanceId')) {
-    return const NotificationNavTarget(path: '/parent/attendance', action: NotificationNavAction.push);
-  }
-  if (hasKey('feedbackId')) {
-    return const NotificationNavTarget(path: '/parent/feedback', action: NotificationNavAction.push);
-  }
-  if (hasKey('profileChangeRequestId')) {
-    return const NotificationNavTarget(path: '/parent/profile-requests', action: NotificationNavAction.push);
-  }
+  if (hasKey('announcementId')) return _push('/parent/announcements', TenantModules.announcementsAnyOf);
+  if (hasKey('careReportId') || hasKey('dailyReportId')) return _go('/parent/care', const [TenantModules.dailyCare]);
+  if (hasKey('attendanceId')) return _push('/parent/attendance', const [TenantModules.attendance]);
+  if (hasKey('feedbackId')) return _push('/parent/feedback', const [TenantModules.feedback]);
+  if (hasKey('profileChangeRequestId')) return _push('/parent/profile-requests', TenantModules.profileRequestsAnyOf);
+  if (hasKey('invoiceId')) return _push('/parent/tuition', const [TenantModules.finance]);
   return null;
 }

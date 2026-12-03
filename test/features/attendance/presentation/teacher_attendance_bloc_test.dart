@@ -89,6 +89,26 @@ void main() {
   );
 
   blocTest<TeacherAttendanceBloc, TeacherAttendanceState>(
+    'TeacherAttendanceBulkMarkUndone hoàn tác các bé chưa chấm về null',
+    build: build,
+    seed: () => const TeacherAttendanceState(
+      classroomId: 'c1',
+      dateKey: '2026-11-30',
+      status: LoadStatus.success,
+      rows: [
+        AttendanceRow(student: _s1, draftStatus: AttendanceStatus.present),
+        AttendanceRow(student: _s2, record: _rec2, draftStatus: AttendanceStatus.present),
+      ],
+    ),
+    act: (b) => b.add(const TeacherAttendanceBulkMarkUndone({'s1': null})),
+    verify: (b) {
+      expect(b.state.rows[0].draftStatus, isNull);
+      expect(b.state.rows[0].isDirty, isFalse);
+      expect(b.state.rows[1].draftStatus, AttendanceStatus.present);
+    },
+  );
+
+  blocTest<TeacherAttendanceBloc, TeacherAttendanceState>(
     'lưu diff (bulk tạo mới + PUT sửa cũ), giữ draft cho dòng lỗi và reload từ server',
     setUp: () {
       when(

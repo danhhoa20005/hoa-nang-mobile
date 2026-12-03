@@ -7,23 +7,22 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
-import '../../../../core/widgets/lucian_segmented_meter.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/attendance_row.dart';
 import '../bloc/teacher_attendance_bloc.dart';
+import '../widgets/attendance_review_sheet.dart';
 import '../widgets/teacher_attendance_note_sheet.dart';
+import '../widgets/teacher_attendance_overview.dart';
 import '../widgets/teacher_attendance_row_card.dart';
 
 /// `/teacher/attendance` (T03) — điểm danh lớp theo ngày chuẩn bố cục quản lý Hoa Nắng:
-/// [HnPageHeading] + [HnStatStrip] (#098) + [LucianSegmentedMeter] (#472) + [LucianUnsavedBar] (#250)
-/// + thẻ điểm danh sắc nét + [LucianMorphActionButton] (#438).
+/// [TeacherAttendanceOverview] + [AppUnknownWriteState] + [LucianUnsavedBar] (#250)
+/// + thẻ điểm danh sắc nét + [AttendanceReviewSheet] + [LucianMorphActionButton] (#438).
 class TeacherAttendancePage extends StatelessWidget {
   const TeacherAttendancePage({super.key});
 
@@ -74,10 +73,11 @@ class TeacherAttendanceView extends StatelessWidget {
           listenWhen: (a, b) => a.submitSeq != b.submitSeq && b.outcome != null,
           listener: (context, state) {
             final o = state.outcome!;
+            // SECURITY: Khi có unknown-write, biểu ngữ AppUnknownWriteState cố định ở đầu danh sách
+            // thay vì chỉ hiện SnackBar thoáng qua.
+            if (o.hasUnknown) return;
             final msg = o.allSucceeded
                 ? l10n.attendanceSaveAllSuccess(o.savedCount)
-                : o.hasUnknown
-                ? l10n.attendanceSaveUnknown
                 : l10n.attendanceSavePartial(o.savedCount, o.failedCount);
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
           },
@@ -153,9 +153,19 @@ class TeacherAttendanceView extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: AppSpacing.lg),
         children: [
           headingAndDate,
+          if (state.lastOutcome?.hasUnknown ?? false)
+            AppUnknownWriteState(
+              title: 'Chưa xác nhận được kết quả lưu',
+              message: l10n.attendanceSaveUnknown,
+              reconcileLabel: 'Tải lại trạng thái',
+              onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
+            ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter),
-            child: _buildOverview(context, state),
+            child: TeacherAttendanceOverview(
+              state: state,
+              onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
+            ),
           ),
           if (state.isDirty)
             LucianUnsavedBar(
@@ -163,7 +173,7 @@ class TeacherAttendanceView extends StatelessWidget {
               label: 'Có ${state.dirtyCount} thay đổi chưa lưu',
               saveLabel: l10n.commonSave,
               saving: state.isSubmitting,
-              onSave: () => bloc.add(const TeacherAttendanceSubmitted()),
+              onSave: () => _confirmAndSubmit(context, bloc, state),
             ),
           Padding(
             padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
@@ -182,67 +192,37 @@ class TeacherAttendanceView extends StatelessWidget {
     );
   }
 
-  Widget _buildOverview(BuildContext context, TeacherAttendanceState state) {
-    final l10n = context.l10n;
-    final semantic = context.semantic;
-    final bloc = context.read<TeacherAttendanceBloc>();
-    var present = 0, late = 0, absent = 0, permission = 0;
-    for (final r in state.rows) {
-      switch (r.draftStatus) {
-        case AttendanceStatus.present:
-          present++;
-        case AttendanceStatus.late:
-          late++;
-        case AttendanceStatus.absent:
-          absent++;
-        case AttendanceStatus.absentPermission:
-          permission++;
-        case null:
-          break;
-      }
-    }
-    final total = state.rows.length;
-    final absentAll = absent + permission;
-    final recorded = total - state.unmarkedCount;
-    LucianMeterSegment seg(String label, int v, Color c, {bool rem = false}) =>
-        LucianMeterSegment(label: label, value: v.toDouble(), valueText: '$v', color: c, isRemainder: rem);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        HnStatStrip(
-          items: [
-            HnStatItem(label: 'Sĩ số', value: '$total'),
-            HnStatItem(label: l10n.statusPresent, value: '${present + late}', accentColor: semantic.success),
-            HnStatItem(label: l10n.statusAbsent, value: '$absentAll', accentColor: semantic.danger),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        LucianSegmentedMeter(
-          title: 'Tiến độ điểm danh',
-          summaryText: '$recorded/$total bé',
-          segments: [
-            seg(l10n.statusPresent, present, semantic.success),
-            if (late > 0) seg(l10n.statusLate, late, semantic.warning),
-            seg(l10n.statusAbsent, absentAll, semantic.danger),
-            seg(l10n.statusNotRecorded, state.unmarkedCount, Theme.of(context).colorScheme.outlineVariant, rem: true),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: AppButton(
-            label: l10n.attendanceMarkAllPresent,
-            icon: Icons.done_all_rounded,
-            variant: AppButtonVariant.tonal,
-            expand: false,
-            onPressed: state.unmarkedCount > 0 && !state.isSubmitting
-                ? () => bloc.add(const TeacherAttendanceAllPresentMarked())
-                : null,
+  void _onMarkAllPresent(BuildContext context, TeacherAttendanceBloc bloc, TeacherAttendanceState state) {
+    final snapshot = <String, AttendanceStatus?>{
+      for (final row in state.rows)
+        if (row.draftStatus == null) row.studentId: row.draftStatus,
+    };
+    if (snapshot.isEmpty) return;
+    bloc.add(const TeacherAttendanceAllPresentMarked());
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Đã đánh dấu có mặt cho ${snapshot.length} bé chưa chấm.'),
+          action: SnackBarAction(
+            label: 'Hoàn tác',
+            onPressed: () => bloc.add(TeacherAttendanceBulkMarkUndone(snapshot)),
           ),
         ),
-      ],
+      );
+  }
+
+  Future<void> _confirmAndSubmit(BuildContext context, TeacherAttendanceBloc bloc, TeacherAttendanceState state) async {
+    if (!state.isDirty || state.isSubmitting) return;
+    final confirmed = await showAttendanceReviewSheet(
+      context,
+      rows: state.rows,
+      dirtyCount: state.dirtyCount,
+      dateDisplay: state.dateKey != null ? Formatters.dateKeyDisplay(state.dateKey) : null,
     );
+    if (confirmed && context.mounted) {
+      bloc.add(const TeacherAttendanceSubmitted());
+    }
   }
 
   Widget _buildRowCard(
@@ -286,7 +266,7 @@ class TeacherAttendanceView extends StatelessWidget {
             label: label,
             icon: Icons.save_outlined,
             phase: phase,
-            onPressed: state.isDirty ? () => bloc.add(const TeacherAttendanceSubmitted()) : null,
+            onPressed: state.isDirty ? () => _confirmAndSubmit(context, bloc, state) : null,
           ),
         ),
       ),

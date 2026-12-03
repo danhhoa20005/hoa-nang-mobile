@@ -68,6 +68,15 @@ class ChefDailyKpiBanner extends StatelessWidget {
           ),
           mascotAsset: HoaNangKitAssets.mascotCelebrate,
         ),
+        if (state.totalAllergyStudents > 0) ...[
+          const SizedBox(height: AppSpacing.sm),
+          LucianInlineAlert(
+            tone: LucianAlertTone.danger,
+            icon: Icons.no_meals_rounded,
+            title: 'Lưu ý ${state.totalAllergyStudents} bé dị ứng / chế độ ăn riêng',
+            message: 'Tách khay và dán nhãn tên bé rõ ràng trước khi bàn giao suất ăn cho giáo viên lớp.',
+          ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
@@ -133,15 +142,6 @@ class ChefDailyKpiBanner extends StatelessWidget {
                 'Số suất khuyến nghị sẽ tự cập nhật ngay khi giáo viên hoàn tất điểm danh sáng. '
                 'Bếp nên kiểm tra lại trước khi nấu mẻ cuối.',
             detailsLabel: 'Lưu ý chia suất',
-          ),
-        ],
-        if (state.totalAllergyStudents > 0) ...[
-          const SizedBox(height: AppSpacing.sm),
-          LucianInlineAlert(
-            tone: LucianAlertTone.danger,
-            icon: Icons.no_meals_rounded,
-            title: 'Lưu ý ${state.totalAllergyStudents} bé dị ứng / chế độ ăn riêng',
-            message: 'Tách khay và dán nhãn tên bé rõ ràng trước khi bàn giao suất ăn cho giáo viên lớp.',
           ),
         ],
       ],

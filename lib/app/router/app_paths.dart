@@ -8,8 +8,10 @@ abstract final class AppPaths {
   static const brandKit = '/brand-kit';
   static const login = '/login';
   static const unsupportedRole = '/unsupported';
+  static const moduleUnavailable = '/module-unavailable';
   static const changePassword = '/account/password';
   static const personalProfile = '/account/profile';
+  static const personalProfileEdit = '/account/profile/edit';
 
   static const parentPrefix = '/parent';
   static const teacherPrefix = '/teacher';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/router/app_paths.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 
@@ -13,6 +14,8 @@ class GuardSupportShortcut {
     required this.asset,
     required this.tone,
     required this.route,
+    this.requiredModule,
+    this.requiredAnyOf,
   });
 
   final String title;
@@ -20,6 +23,8 @@ class GuardSupportShortcut {
   final String asset;
   final StatusTone tone;
   final String route;
+  final String? requiredModule;
+  final List<String>? requiredAnyOf;
 
   static List<GuardSupportShortcut> defaults() => [
     GuardSupportShortcut(
@@ -28,6 +33,7 @@ class GuardSupportShortcut {
       asset: HoaNangKitAssets.moduleGrowth,
       tone: StatusTone.primary,
       route: StaffTimekeepingPaths.timekeepingFor(UserRole.guard),
+      requiredModule: TenantModules.timekeeping,
     ),
     GuardSupportShortcut(
       title: 'Lịch phân công',
@@ -35,6 +41,7 @@ class GuardSupportShortcut {
       asset: HoaNangKitAssets.moduleCalendar,
       tone: StatusTone.success,
       route: StaffTimekeepingPaths.scheduleFor(UserRole.guard),
+      requiredModule: TenantModules.hr,
     ),
     GuardSupportShortcut(
       title: 'Bảng công tháng',
@@ -42,6 +49,7 @@ class GuardSupportShortcut {
       asset: HoaNangKitAssets.moduleAttendance,
       tone: StatusTone.info,
       route: StaffTimekeepingPaths.timesheetsFor(UserRole.guard),
+      requiredAnyOf: TenantModules.hrInternalAnyOf,
     ),
     GuardSupportShortcut(
       title: 'Bảng lương',
@@ -49,6 +57,7 @@ class GuardSupportShortcut {
       asset: HoaNangKitAssets.moduleFees,
       tone: StatusTone.primary,
       route: StaffPayrollPaths.payrollFor(UserRole.guard),
+      requiredModule: TenantModules.hr,
     ),
     GuardSupportShortcut(
       title: 'Xin nghỉ phép',
@@ -56,6 +65,7 @@ class GuardSupportShortcut {
       asset: HoaNangKitAssets.stickerBook,
       tone: StatusTone.warning,
       route: StaffPayrollPaths.staffLeaveFor(UserRole.guard),
+      requiredModule: TenantModules.hr,
     ),
     GuardSupportShortcut(
       title: 'Thông báo nội bộ',
@@ -63,6 +73,7 @@ class GuardSupportShortcut {
       asset: HoaNangKitAssets.moduleNotifications,
       tone: StatusTone.info,
       route: StaffTimekeepingPaths.internalNoticesFor(UserRole.guard),
+      requiredAnyOf: TenantModules.hrInternalAnyOf,
     ),
     GuardSupportShortcut(
       title: 'Nhiệm vụ Ban Giám hiệu',
@@ -70,6 +81,7 @@ class GuardSupportShortcut {
       asset: HoaNangKitAssets.moduleLearning,
       tone: StatusTone.success,
       route: StaffTasksPaths.forRole(UserRole.guard),
+      requiredModule: TenantModules.reports,
     ),
     GuardSupportShortcut(
       title: 'Thông báo',
@@ -77,6 +89,7 @@ class GuardSupportShortcut {
       asset: HoaNangKitAssets.moduleMessages,
       tone: StatusTone.warning,
       route: NotificationsPaths.forRole(UserRole.guard),
+      requiredModule: TenantModules.notifications,
     ),
   ];
 }

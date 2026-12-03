@@ -171,6 +171,12 @@ class _OverviewBody extends StatelessWidget {
                 mascotAsset: HoaNangKitAssets.mascotWave,
               ),
               const SizedBox(height: AppSpacing.sm),
+              AccountantTriageStrip(
+                state: state,
+                onFindTuition: () => context.go(AppPaths.accountantTuition),
+                onOpenCommitments: () => context.go(AppPaths.accountantExpenses),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               FinanceKpiGrid(
                 items: [
                   FinanceKpiItem(

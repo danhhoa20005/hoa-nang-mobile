@@ -6,9 +6,9 @@ import '../../../../core/widgets/app_status_chip.dart';
 abstract final class AccountingStatusHelpers {
   static (String, StatusTone, IconData) payrollStatus(String status) => switch (status) {
     'draft' => ('Bản nháp', StatusTone.neutral, Icons.edit_note_rounded),
-    'reviewed' => ('Chờ HT xác nhận', StatusTone.warning, Icons.hourglass_top_rounded),
+    'reviewed' => ('Đã đối soát', StatusTone.warning, Icons.hourglass_top_rounded),
     'confirmed' => ('Đã xác nhận', StatusTone.info, Icons.verified_outlined),
-    'paid' => ('Đã chi lương', StatusTone.success, Icons.check_circle_outline_rounded),
+    'paid' => ('Đã chi trả', StatusTone.success, Icons.check_circle_outline_rounded),
     _ => ('Không xác định', StatusTone.neutral, Icons.help_outline_rounded),
   };
 

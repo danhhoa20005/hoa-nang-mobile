@@ -52,6 +52,16 @@ final class TeacherAttendanceAllPresentMarked extends TeacherAttendanceEvent {
   const TeacherAttendanceAllPresentMarked();
 }
 
+/// Hoàn tác thao tác "Có mặt tất cả" về trạng thái nháp trước đó của từng học sinh.
+final class TeacherAttendanceBulkMarkUndone extends TeacherAttendanceEvent {
+  const TeacherAttendanceBulkMarkUndone(this.previousStatuses);
+
+  final Map<String, AttendanceStatus?> previousStatuses;
+
+  @override
+  List<Object?> get props => [previousStatuses];
+}
+
 final class TeacherAttendanceSubmitted extends TeacherAttendanceEvent {
   const TeacherAttendanceSubmitted();
 }

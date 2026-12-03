@@ -7,6 +7,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
@@ -16,6 +17,57 @@ import '../../../auth/domain/entities/auth_entities.dart';
 import '../bloc/guard_dashboard_bloc.dart';
 
 export 'guard_home_visitors_scans.dart';
+
+/// Cụm thao tác 1 chạm ưu tiên ngay đầu trang trực cổng (JTBD: tìm trẻ/người đón & báo cáo sự cố).
+class GuardPrimaryActionsBar extends StatelessWidget {
+  const GuardPrimaryActionsBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final canGate = isAnyTenantModuleEnabled(context, const [TenantModules.guard, TenantModules.pickups]);
+    final canSafety = isTenantModuleEnabled(context, TenantModules.guard);
+    if (!canGate && !canSafety) return const SizedBox.shrink();
+
+    final lookupBtn = AppButton(
+      label: 'Tìm trẻ / người đón',
+      icon: Icons.person_search_rounded,
+      variant: AppButtonVariant.primary,
+      onPressed: () => context.go(AppPaths.guardGate),
+    );
+    final incidentBtn = AppButton(
+      label: 'Báo cáo sự cố',
+      icon: Icons.report_problem_outlined,
+      variant: AppButtonVariant.outlined,
+      onPressed: () => context.go(AppPaths.guardSafety),
+    );
+
+    if (canGate && !canSafety) return lookupBtn;
+    if (!canGate && canSafety) return incidentBtn;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stack = constraints.maxWidth < 310 || MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+        if (stack) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              lookupBtn,
+              const SizedBox(height: AppSpacing.xs),
+              incidentBtn,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: lookupBtn),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(child: incidentBtn),
+          ],
+        );
+      },
+    );
+  }
+}
 
 /// Khối tổng quan an ninh cổng (`HnStatusHeroCard` mint + `HnStatStrip` **Lucian #098**) cho Bảo vệ.
 class GuardKpiGrid extends StatelessWidget {

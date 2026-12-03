@@ -186,6 +186,14 @@ class PrincipalHomeView extends StatelessWidget {
                               const SizedBox(height: AppSpacing.sm),
                               _buildStatStrip(context, summary, isVicePrincipal, pendingTotal),
                             ],
+                            PrincipalApprovalsAndAlertsSection(
+                              isVicePrincipal: isVicePrincipal,
+                              summary: summary,
+                              workCounts: state.workCounts,
+                              alerts: state.alerts,
+                              onOpenApprovals: () => context.go(AppPaths.principalApprovals),
+                              onOpenOperations: () => context.go(AppPaths.principalOperations),
+                            ),
                             const AppSectionHeader(title: 'Tác vụ điều hành nhanh', topPadding: AppSpacing.md),
                             PrincipalQuickActionsRow(
                               showInternalDirective: hrInternalEnabled,
@@ -201,14 +209,6 @@ class PrincipalHomeView extends StatelessWidget {
                             ),
                             if (summary != null)
                               ExecutiveKpiOverviewSection(summary: summary, isVicePrincipal: isVicePrincipal),
-                            PrincipalApprovalsAndAlertsSection(
-                              isVicePrincipal: isVicePrincipal,
-                              summary: summary,
-                              workCounts: state.workCounts,
-                              alerts: state.alerts,
-                              onOpenApprovals: () => context.go(AppPaths.principalApprovals),
-                              onOpenOperations: () => context.go(AppPaths.principalOperations),
-                            ),
                             if (isTenantModuleEnabled(context, TenantModules.timekeeping) ||
                                 isTenantModuleEnabled(context, TenantModules.hr)) ...[
                               const AppSectionHeader(title: 'Tiện ích cá nhân', topPadding: AppSpacing.md),

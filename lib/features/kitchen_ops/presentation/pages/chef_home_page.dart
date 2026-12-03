@@ -24,6 +24,7 @@ import '../widgets/chef_classroom_serving_card.dart';
 import '../widgets/chef_daily_kpi_banner.dart';
 import '../widgets/chef_home_sections.dart';
 import '../widgets/chef_serving_action_sheets.dart';
+import '../widgets/chef_today_menu_card.dart';
 
 /// Tab 1 (`/chef/home`) — **Bếp hôm nay**: kế hoạch suất ăn, khay dị ứng, nấu/giao lớp & chốt đối soát.
 class ChefHomePage extends StatelessWidget {
@@ -77,8 +78,6 @@ class ChefHomeView extends StatelessWidget {
             final selectedDate = SchoolTime.parseDateKey(state.dateKey) ?? SchoolTime.now(now);
             final isToday = state.dateKey == todayKey;
             final canOperateToday = isToday && !state.isClosed;
-            final alertCount =
-                (state.servingPlan?.missingAttendanceClasses.length ?? 0) + (state.totalAllergyStudents > 0 ? 1 : 0);
 
             return Column(
               children: [
@@ -86,7 +85,7 @@ class ChefHomeView extends StatelessWidget {
                   actions: [
                     if (isTenantModuleEnabled(context, TenantModules.notifications))
                       LucianBellButton(
-                        unreadCount: alertCount,
+                        unreadCount: 0,
                         tooltip: 'Thông báo nhà bếp',
                         semanticLabel: 'Thông báo nhà bếp',
                         onTap: () => context.push(NotificationsPaths.forRole(UserRole.chef)),
@@ -169,6 +168,14 @@ class _DailyBody extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               ChefDailyKpiBanner(state: state),
+              if (state.todayMenuDay != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                ChefTodayMenuCard(
+                  day: state.todayMenuDay!,
+                  menu: state.activeMenu,
+                  onOpenMenus: () => context.go(AppPaths.chefMenus),
+                ),
+              ],
               const AppSectionHeader(title: 'Tác vụ nhà bếp nhanh', topPadding: AppSpacing.md),
               const ChefQuickActionsGrid(),
               const SizedBox(height: AppSpacing.sm),

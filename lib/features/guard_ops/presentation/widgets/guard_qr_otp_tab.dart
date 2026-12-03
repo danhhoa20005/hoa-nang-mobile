@@ -191,7 +191,7 @@ class _QrResultCard extends StatelessWidget {
               label: result.gateStatus == 'arrival'
                   ? 'Đã vào trường'
                   : result.gateStatus == 'departure'
-                  ? 'Đã đón về'
+                  ? 'Đã bàn giao'
                   : 'Chưa qua cổng',
               tone: result.gateStatus == 'arrival' ? StatusTone.info : StatusTone.neutral,
               dense: true,

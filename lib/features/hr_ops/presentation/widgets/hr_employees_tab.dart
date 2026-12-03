@@ -20,21 +20,54 @@ import 'hr_employee_history_sheet.dart';
 import 'hr_shared_widgets.dart';
 
 /// Phân đoạn 1 của Tab 1 — Danh bạ hồ sơ nhân sự kèm PrivacyMask và bảo vệ phân cấp HR (**Lucian #072**).
-class HrEmployeesTab extends StatelessWidget {
+class HrEmployeesTab extends StatefulWidget {
   const HrEmployeesTab({super.key, required this.state, this.currentUserId});
 
   final HrDirectoryState state;
   final String? currentUserId;
 
   @override
+  State<HrEmployeesTab> createState() => _HrEmployeesTabState();
+}
+
+class _HrEmployeesTabState extends State<HrEmployeesTab> {
+  final TextEditingController _searchCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl.text = widget.state.searchQuery;
+  }
+
+  @override
+  void didUpdateWidget(covariant HrEmployeesTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.state.searchQuery != _searchCtrl.text && widget.state.searchQuery.isEmpty) {
+      _searchCtrl.clear();
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrDirectoryBloc>();
+    final state = widget.state;
     final items = state.filteredEmployees;
+    final hasActiveFilter =
+        state.searchQuery.trim().isNotEmpty ||
+        state.statusFilter != 'all' ||
+        (state.departmentFilter != null && state.departmentFilter!.isNotEmpty);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSearchBar(
+          controller: _searchCtrl,
           hint: 'Tìm theo tên, mã NV, SĐT, bộ phận...',
           onChanged: (q) => bloc.add(HrDirectorySearchChanged(q)),
         ),
@@ -91,10 +124,20 @@ class HrEmployeesTab extends StatelessWidget {
           onPressed: () => _openEmployeeForm(context, bloc, state.departments),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (items.isEmpty)
+        if (items.isEmpty && hasActiveFilter)
+          AppFilterEmptyState(
+            title: 'Không tìm thấy hồ sơ nhân sự phù hợp',
+            message: 'Thử điều chỉnh từ khóa, trạng thái hoặc bộ phận đang lọc.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: () {
+              _searchCtrl.clear();
+              bloc.add(const HrDirectorySearchChanged('', resetFilters: true));
+            },
+          )
+        else if (items.isEmpty)
           const AppEmptyState(
-            title: 'Chưa có hồ sơ nhân sự phù hợp',
-            message: 'Thử đổi bộ lọc hoặc bấm Thêm hồ sơ nhân sự để tạo mới.',
+            title: 'Chưa có hồ sơ nhân sự',
+            message: 'Bấm Thêm hồ sơ nhân sự để tạo hồ sơ đầu tiên.',
             icon: Icons.badge_outlined,
           )
         else
@@ -102,7 +145,7 @@ class HrEmployeesTab extends StatelessWidget {
             _EmployeeCard(
               employee: emp,
               revealed: state.privacyRevealed,
-              currentUserId: currentUserId,
+              currentUserId: widget.currentUserId,
               onEdit: () => _openEmployeeForm(context, bloc, state.departments, initial: emp),
               onResign: () => _confirmResign(context, bloc, emp),
               onHistory: () => _openHistory(context, bloc, emp),
@@ -135,7 +178,7 @@ class HrEmployeesTab extends StatelessWidget {
       destructive: true,
     );
     if (confirmed && context.mounted) {
-      bloc.add(HrEmployeeResigned(employee: emp, currentUserId: currentUserId));
+      bloc.add(HrEmployeeResigned(employee: emp, currentUserId: widget.currentUserId));
     }
   }
 

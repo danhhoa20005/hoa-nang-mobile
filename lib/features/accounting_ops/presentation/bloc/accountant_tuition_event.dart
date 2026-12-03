@@ -39,7 +39,12 @@ final class AccountantTuitionSegmentChanged extends AccountantTuitionEvent {
 }
 
 final class AccountantTuitionRefreshed extends AccountantTuitionEvent {
-  const AccountantTuitionRefreshed();
+  const AccountantTuitionRefreshed({this.clearFilters = false});
+
+  final bool clearFilters;
+
+  @override
+  List<Object?> get props => [clearFilters];
 }
 
 final class AccountantTuitionClassroomChanged extends AccountantTuitionEvent {

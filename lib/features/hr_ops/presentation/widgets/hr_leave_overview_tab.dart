@@ -4,6 +4,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -15,17 +16,58 @@ import 'hr_shared_widgets.dart';
 /// Phân đoạn 2 của Tab 3 — Tổng hợp nghỉ phép & thiếu hụt phân công (CHỈ XEM với HR).
 ///
 /// SECURITY: HR tuyệt đối không có nút duyệt/từ chối đơn nghỉ phép; chỉ Hiệu trưởng phê duyệt.
-class HrLeaveOverviewTab extends StatelessWidget {
+class HrLeaveOverviewTab extends StatefulWidget {
   const HrLeaveOverviewTab({super.key, required this.state});
 
   final HrAttendanceState state;
 
   @override
+  State<HrLeaveOverviewTab> createState() => _HrLeaveOverviewTabState();
+}
+
+class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _clearSearch() {
+    _searchCtrl.clear();
+    setState(() => _query = '');
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sem = context.semantic;
+    final state = widget.state;
     final overview = state.leaveOverview;
-    final requests = state.leaveRequests;
+    final allRequests = state.leaveRequests;
+    final q = _query.trim().toLowerCase();
+    final hasQuery = q.isNotEmpty;
+
+    final requests = hasQuery
+        ? allRequests
+              .where(
+                (req) =>
+                    req.employeeName.toLowerCase().contains(q) ||
+                    req.employeeCode.toLowerCase().contains(q) ||
+                    req.reason.toLowerCase().contains(q) ||
+                    HrStatusDisplay.leaveTypeLabel(req.leaveType).toLowerCase().contains(q),
+              )
+              .toList(growable: false)
+        : allRequests;
+
+    final overviewEmployees = (overview?.employees ?? const [])
+        .where((e) => e.approvedDays > 0 || e.pendingDays > 0)
+        .where(
+          (emp) => !hasQuery || emp.fullName.toLowerCase().contains(q) || emp.employeeCode.toLowerCase().contains(q),
+        )
+        .toList(growable: false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,7 +92,7 @@ class HrLeaveOverviewTab extends StatelessWidget {
                 value: '${overview.uncoveredShifts.length}',
                 accentColor: overview.uncoveredShifts.isNotEmpty ? sem.warning : sem.success,
               ),
-              HnStatItem(label: 'Đơn nghỉ', value: '${requests.length}', accentColor: sem.info),
+              HnStatItem(label: 'Đơn nghỉ', value: '${allRequests.length}', accentColor: sem.info),
             ],
           ),
           if (overview.shortageClassroomNames.isNotEmpty) ...[
@@ -69,48 +111,64 @@ class HrLeaveOverviewTab extends StatelessWidget {
               message: overview.uncoveredShifts.map((s) => '${s.shiftName} (${s.employeeName})').join(', '),
             ),
           ],
+          const SizedBox(height: AppSpacing.sm),
         ],
-        const AppSectionHeader(title: 'Danh sách đơn nghỉ phép', topPadding: AppSpacing.md),
-        if (requests.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có đơn nghỉ phép trong năm',
-            message: 'Các đơn nghỉ phép nhân sự sẽ hiển thị tại đây ở chế độ theo dõi.',
-            icon: Icons.event_note_outlined,
-          )
-        else
-          for (final req in requests) ...[
-            _LeaveReadOnlyCard(
-              employeeName: req.employeeName,
-              employeeCode: req.employeeCode,
-              leaveType: req.leaveType,
-              startDate: req.startDate,
-              endDate: req.endDate,
-              totalDays: req.totalDays,
-              reason: req.reason,
-              status: req.status,
-              approvedByName: req.approvedByName,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-        if (overview != null && overview.employees.any((e) => e.approvedDays > 0 || e.pendingDays > 0)) ...[
-          AppSectionHeader(title: 'Tổng ngày nghỉ năm ${overview.year}', topPadding: AppSpacing.md),
-          for (final emp in overview.employees.where((e) => e.approvedDays > 0 || e.pendingDays > 0)) ...[
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: AppCardHeader(
-                title: Text(emp.fullName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                subtitle: Text(
-                  '${emp.employeeCode} · ${HrHierarchyGuard.roleLabel(emp.payrollRole)}',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-                trailing: AppStatusChip(
-                  label: 'Duyệt ${emp.approvedDays}d · Chờ ${emp.pendingDays}d',
-                  tone: emp.pendingDays > 0 ? StatusTone.warning : StatusTone.info,
-                  dense: true,
+        AppSearchBar(
+          controller: _searchCtrl,
+          hint: 'Tìm theo tên nhân sự, mã NV hoặc lý do nghỉ...',
+          onChanged: (v) => setState(() => _query = v),
+        ),
+        if (hasQuery && requests.isEmpty && overviewEmployees.isEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          AppFilterEmptyState(
+            title: 'Không tìm thấy đơn nghỉ phù hợp',
+            message: 'Thử nhập tên, mã nhân viên khác hoặc xóa bộ lọc tìm kiếm.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: _clearSearch,
+          ),
+        ] else ...[
+          const AppSectionHeader(title: 'Danh sách đơn nghỉ phép', topPadding: AppSpacing.md),
+          if (requests.isEmpty)
+            const AppEmptyState(
+              title: 'Chưa có đơn nghỉ phép trong năm',
+              message: 'Các đơn nghỉ phép nhân sự sẽ hiển thị tại đây ở chế độ theo dõi.',
+              icon: Icons.event_note_outlined,
+            )
+          else
+            for (final req in requests) ...[
+              _LeaveReadOnlyCard(
+                employeeName: req.employeeName,
+                employeeCode: req.employeeCode,
+                leaveType: req.leaveType,
+                startDate: req.startDate,
+                endDate: req.endDate,
+                totalDays: req.totalDays,
+                reason: req.reason,
+                status: req.status,
+                approvedByName: req.approvedByName,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+          if (overview != null && overviewEmployees.isNotEmpty) ...[
+            AppSectionHeader(title: 'Tổng ngày nghỉ năm ${overview.year}', topPadding: AppSpacing.md),
+            for (final emp in overviewEmployees) ...[
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: AppCardHeader(
+                  title: Text(emp.fullName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  subtitle: Text(
+                    '${emp.employeeCode} · ${HrHierarchyGuard.roleLabel(emp.payrollRole)}',
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                  trailing: AppStatusChip(
+                    label: 'Duyệt ${emp.approvedDays} ngày · Chờ ${emp.pendingDays} ngày',
+                    tone: emp.pendingDays > 0 ? StatusTone.warning : StatusTone.info,
+                    dense: true,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
+              const SizedBox(height: AppSpacing.xs),
+            ],
           ],
         ],
       ],

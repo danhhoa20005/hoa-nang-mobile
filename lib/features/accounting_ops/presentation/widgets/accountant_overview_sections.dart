@@ -3,13 +3,103 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_morph_bar_chart.dart';
 import '../../../../core/widgets/lucian_segmented_meter.dart';
 import '../../domain/entities/accounting_period.dart';
 import '../../domain/entities/cashbook_audit_entities.dart';
 import '../bloc/accountant_overview_bloc.dart';
 import 'accounting_shared_widgets.dart';
+
+/// Dải phân loại "Cần xử lý" đặt ngay trên lưới KPI giúp Kế toán nhìn thấy ngay nợ quá hạn,
+/// cam kết mua sắm chờ xử lý và chạm 1 lần để tìm hóa đơn học phí.
+class AccountantTriageStrip extends StatelessWidget {
+  const AccountantTriageStrip({super.key, required this.state, required this.onFindTuition, this.onOpenCommitments});
+
+  final AccountantOverviewState state;
+  final VoidCallback onFindTuition;
+  final VoidCallback? onOpenCommitments;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sem = context.semantic;
+    final overdueDebt = state.debtReport?.overdueDebt ?? state.accountingSummary?.overdue ?? 0;
+    final proc = state.procurement;
+    final pendingReqCount = proc?.requestCount ?? 0;
+    final orderedCount = proc?.orderCount ?? 0;
+    final pendingCommitment = (proc?.pendingEstimate ?? 0) + (proc?.orderedCommitment ?? 0);
+    final hasUrgent = overdueDebt > 0 || pendingReqCount > 0 || orderedCount > 0;
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppCardHeader(
+            title: Text('Cần xử lý', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            trailing: AppStatusChip(
+              dense: true,
+              label: hasUrgent ? 'Ưu tiên kỳ này' : 'Ổn định',
+              tone: overdueDebt > 0 ? StatusTone.danger : (hasUrgent ? StatusTone.warning : StatusTone.success),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              AppStatusChip(
+                dense: true,
+                label: 'Quá hạn: ${Formatters.money(overdueDebt)}',
+                tone: overdueDebt > 0 ? StatusTone.danger : StatusTone.success,
+                icon: Icons.warning_amber_rounded,
+              ),
+              AppStatusChip(
+                dense: true,
+                label: 'Mua sắm: $pendingReqCount đề xuất · $orderedCount đơn (${Formatters.money(pendingCommitment)})',
+                tone: (pendingReqCount + orderedCount) > 0 ? StatusTone.warning : StatusTone.neutral,
+                icon: Icons.shopping_bag_outlined,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: 'Tìm học phí',
+                  icon: Icons.search_rounded,
+                  variant: AppButtonVariant.primary,
+                  onPressed: onFindTuition,
+                ),
+              ),
+              if (onOpenCommitments != null) ...[
+                const SizedBox(width: AppSpacing.xs),
+                AppButton(
+                  label: 'Chi & Lương',
+                  icon: Icons.payments_outlined,
+                  variant: AppButtonVariant.outlined,
+                  expand: false,
+                  onPressed: onOpenCommitments,
+                ),
+              ],
+            ],
+          ),
+          if (overdueDebt > 0) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              'Ưu tiên rà soát công nợ quá hạn và gửi nhắc đóng học phí trước khi chốt kỳ.',
+              style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
 
 /// Khối thanh phân bổ (**Lucian #472**) + biểu đồ cột biến hình (**Lucian #095**) cho Tổng quan Kế toán.
 class AccountantCashflowChartsSection extends StatelessWidget {

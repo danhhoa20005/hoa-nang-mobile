@@ -275,11 +275,16 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
           classrooms: state.classrooms,
           students: state.students,
           selectedClassroomId: state.selectedClassroomId,
+          searchQuery: state.searchQuery,
           searchController: _searchCtrl,
           busy: busy,
           onSelectClassroomFilter: (id) =>
               bloc.add(OperationsStudentFilterChanged(classroomId: id, clearClassroom: id == null)),
           onSearchChanged: (q) => bloc.add(OperationsStudentFilterChanged(search: q)),
+          onClearStudentFilters: () {
+            _searchCtrl.clear();
+            bloc.add(const OperationsStudentFilterChanged(clearClassroom: true, search: ''));
+          },
           onAssignHomeroom: (cls) =>
               showAssignHomeroomSheet(context, bloc: bloc, classroom: cls, candidates: state.teacherCandidates),
           onChangeStudentStatus: (st) => showChangeStudentStatusSheet(context, bloc: bloc, student: st),

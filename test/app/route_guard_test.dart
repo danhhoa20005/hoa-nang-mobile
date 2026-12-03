@@ -2,13 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/app/router/app_paths.dart';
 import 'package:school_mobile/app/router/route_guard.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/session/tenant_modules.dart';
 import 'package:school_mobile/core/utils/idempotency.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 
 const _tenant = Tenant(id: 't', code: 'A', name: 'A', status: 'active');
 
-AuthState _auth(UserRole role, {String raw = '', String position = ''}) => AuthState(
+AuthState _auth(UserRole role, {String raw = '', String position = '', Tenant tenant = _tenant}) => AuthState(
   status: AuthStatus.authenticated,
   session: AuthSession(
     user: AuthUser(
@@ -19,7 +20,7 @@ AuthState _auth(UserRole role, {String raw = '', String position = ''}) => AuthS
       fullName: 'X',
       position: position,
     ),
-    tenant: _tenant,
+    tenant: tenant,
   ),
 );
 
@@ -130,6 +131,90 @@ void main() {
       expect(resolveRedirect(admin, AppPaths.unsupportedRole), isNull);
       final superAdmin = _auth(UserRole.unsupported, raw: 'superadmin');
       expect(resolveRedirect(superAdmin, AppPaths.login), AppPaths.unsupportedRole);
+    });
+
+    test('nhân viên hỗ trợ không trực cổng bị chặn vào các tab an ninh cổng', () {
+      for (final pos in const ['nurse', 'cleaner', 'maintenance', 'driver']) {
+        final staff = _auth(UserRole.guard, position: pos);
+        expect(resolveRedirect(staff, AppPaths.guardGate), AppPaths.guardHome);
+        expect(resolveRedirect(staff, AppPaths.guardLogs), AppPaths.guardHome);
+        expect(resolveRedirect(staff, AppPaths.guardSafety), AppPaths.guardHome);
+        expect(resolveRedirect(staff, AppPaths.guardHome), isNull);
+        expect(resolveRedirect(staff, AppPaths.guardAccount), isNull);
+      }
+      final security = _auth(UserRole.guard, position: 'security');
+      expect(resolveRedirect(security, AppPaths.guardGate), isNull);
+      expect(resolveRedirect(security, AppPaths.guardLogs), isNull);
+      expect(resolveRedirect(security, AppPaths.guardSafety), isNull);
+    });
+
+    test('/brand-kit chỉ cho phép trong chế độ debug và /account/profile/edit cho phép khi đã đăng nhập', () {
+      const signedOut = AuthState(status: AuthStatus.unauthenticated);
+      expect(resolveRedirect(signedOut, AppPaths.brandKit, debugMode: true), isNull);
+      expect(resolveRedirect(signedOut, AppPaths.brandKit, debugMode: false), AppPaths.login);
+      final parent = _auth(UserRole.parent);
+      expect(resolveRedirect(parent, AppPaths.brandKit, debugMode: true), isNull);
+      expect(resolveRedirect(parent, AppPaths.brandKit, debugMode: false), AppPaths.parentHome);
+      expect(resolveRedirect(parent, AppPaths.personalProfileEdit), isNull);
+    });
+
+    test('requiredModulesForPath ánh xạ chuẩn các route độc lập và bỏ qua route hệ thống/tài khoản', () {
+      expect(requiredModulesForPath('/parent/attendance'), const [TenantModules.attendance]);
+      expect(requiredModulesForPath('/teacher/pickups'), const [TenantModules.pickups]);
+      expect(requiredModulesForPath('/parent/leave-requests/new'), const [TenantModules.attendance]);
+      expect(requiredModulesForPath('/parent/feedback/new'), const [TenantModules.feedback]);
+      expect(requiredModulesForPath('/parent/tuition/inv-1'), const [TenantModules.finance]);
+      expect(requiredModulesForPath('/parent/profile-requests'), TenantModules.profileRequestsAnyOf);
+      expect(requiredModulesForPath('/teacher/announcements/new'), TenantModules.announcementsAnyOf);
+      expect(requiredModulesForPath('/guard/notifications'), const [TenantModules.notifications]);
+      expect(requiredModulesForPath('/parent/menu'), const [TenantModules.nutrition]);
+      expect(requiredModulesForPath('/parent/health'), const [TenantModules.students]);
+      expect(requiredModulesForPath('/parent/profile'), const [TenantModules.students]);
+      expect(requiredModulesForPath('/teacher/timekeeping'), const [TenantModules.timekeeping]);
+      expect(requiredModulesForPath('/chef/schedule'), const [TenantModules.hr]);
+      expect(requiredModulesForPath('/teacher/timesheets'), TenantModules.hrInternalAnyOf);
+      expect(requiredModulesForPath('/teacher/internal-notices'), TenantModules.hrInternalAnyOf);
+      expect(requiredModulesForPath('/teacher/payroll'), const [TenantModules.hr]);
+      expect(requiredModulesForPath('/hr/my-payroll'), const [TenantModules.hr]);
+      expect(requiredModulesForPath('/accountant/staff-leave/new'), const [TenantModules.hr]);
+      expect(requiredModulesForPath('/principal/tasks'), const [TenantModules.reports]);
+      expect(requiredModulesForPath('/parent/contacts'), const [TenantModules.chat]);
+      expect(requiredModulesForPath('/parent/messages/c1'), const [TenantModules.chat]);
+      expect(requiredModulesForPath('/chat'), const [TenantModules.chat]);
+
+      expect(requiredModulesForPath(AppPaths.personalProfile), isNull);
+      expect(requiredModulesForPath(AppPaths.personalProfileEdit), isNull);
+      expect(requiredModulesForPath(AppPaths.changePassword), isNull);
+      expect(requiredModulesForPath(AppPaths.parentHome), isNull);
+    });
+
+    test('resolveRedirect chuyển route độc lập thuộc phân hệ tắt sang /module-unavailable nhưng giữ tab shell', () {
+      const restrictedTenant = Tenant(
+        id: 't1',
+        code: 'A',
+        name: 'School A',
+        status: 'active',
+        enabledModules: [TenantModules.students],
+        moduleGateConfigured: true,
+      );
+      final parent = _auth(UserRole.parent, tenant: restrictedTenant);
+      expect(resolveRedirect(parent, TuitionPaths.parentList), AppPaths.moduleUnavailable);
+      expect(resolveRedirect(parent, TuitionPaths.parentDetail('inv-1')), AppPaths.moduleUnavailable);
+      expect(resolveRedirect(parent, AttendancePaths.parent), AppPaths.moduleUnavailable);
+      expect(resolveRedirect(parent, FeedbackPaths.parentList), AppPaths.moduleUnavailable);
+      expect(resolveRedirect(parent, NotificationsPaths.parent), AppPaths.moduleUnavailable);
+      expect(resolveRedirect(parent, ChatPaths.parentContacts), AppPaths.moduleUnavailable);
+      expect(resolveRedirect(parent, ChatPaths.parentThread('c1')), AppPaths.moduleUnavailable);
+      expect(resolveRedirect(parent, AppPaths.moduleUnavailable), isNull);
+      // Phân hệ `students` đang bật → được vào `/parent/health` & `/parent/profile`.
+      expect(resolveRedirect(parent, '/parent/health'), isNull);
+      expect(resolveRedirect(parent, '/parent/profile'), isNull);
+      // Tab shell đã có TenantModuleGate riêng bên trong shell để giữ thanh đáy.
+      expect(resolveRedirect(parent, AppPaths.parentPickup), isNull);
+
+      final hr = _auth(UserRole.hr, tenant: restrictedTenant);
+      expect(resolveRedirect(hr, StaffPayrollPaths.payrollFor(UserRole.hr)), AppPaths.moduleUnavailable);
+      expect(resolveRedirect(hr, StaffTimekeepingPaths.timekeepingFor(UserRole.hr)), AppPaths.moduleUnavailable);
     });
   });
 }

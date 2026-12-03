@@ -5,6 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/widgets/app_feedback_states.dart';
+import 'package:school_mobile/core/widgets/app_inputs.dart';
+import 'package:school_mobile/core/widgets/app_status_chip.dart';
+import 'package:school_mobile/core/widgets/hn_segmented_tabs.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_attendance_entities.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_directory_entities.dart';
 import 'package:school_mobile/features/hr_ops/domain/entities/hr_payroll_comms_entities.dart';
@@ -13,8 +17,10 @@ import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_directory_blo
 import 'package:school_mobile/features/hr_ops/presentation/bloc/hr_payroll_comms_bloc.dart';
 import 'package:school_mobile/features/hr_ops/presentation/pages/hr_home_page.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_daily_attendance_tab.dart';
+import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_home_triage_card.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_leave_overview_tab.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_payroll_tab.dart';
+import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_shared_widgets.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockDirectoryBloc extends MockBloc<HrDirectoryEvent, HrDirectoryState> implements HrDirectoryBloc {}
@@ -37,6 +43,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const HrDirectoryPrivacyToggled());
+    registerFallbackValue(const HrDirectorySearchChanged('', resetFilters: true));
     registerFallbackValue(const HrPayrollSalaryRevealToggled());
   });
 
@@ -178,11 +185,55 @@ void main() {
 
     expect(find.text('Tạo bảng lương nháp'), findsOneWidget);
     expect(find.textContaining('***.***.*** ₫'), findsWidgets);
-    expect(find.text('Hiệu trưởng đã duyệt'), findsOneWidget);
+    expect(find.text('Đã xác nhận'), findsOneWidget);
     // Phân tách vai trò: HR không có nút duyệt, đối soát hay chi lương
     expect(find.text('Xác nhận bảng lương'), findsNothing);
     expect(find.text('Xác nhận chi lương'), findsNothing);
     expect(find.text('Điều chỉnh lương'), findsNothing);
+  });
+
+  testWidgets('HrHomeView hiển thị thẻ Cần xử lý hôm nay trên bộ chuyển danh bạ và AppFilterEmptyState khi lọc rỗng', (
+    tester,
+  ) async {
+    when(
+      () => dirBloc.state,
+    ).thenReturn(const HrDirectoryState(status: LoadStatus.success, searchQuery: 'không khớp', employees: []));
+
+    await tester.pumpWidget(
+      _wrap(
+        BlocProvider<HrDirectoryBloc>.value(
+          value: dirBloc,
+          child: const HrHomeView(currentUserIdOverride: 'u-hr'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cần xử lý hôm nay'), findsOneWidget);
+    expect(find.text('Chấm công & đơn nghỉ'), findsOneWidget);
+    expect(find.text('Phân công lớp'), findsOneWidget);
+
+    final triageTop = tester.getTopLeft(find.byType(HrTodayTriageCard)).dy;
+    final tabsTop = tester.getTopLeft(find.byType(HnSegmentedTabs<HrDirectorySegment>)).dy;
+    expect(triageTop, lessThan(tabsTop));
+
+    await tester.scrollUntilVisible(find.text('Xóa bộ lọc'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.byType(AppFilterEmptyState), findsOneWidget);
+    await tester.tap(find.text('Xóa bộ lọc'));
+    verify(() => dirBloc.add(const HrDirectorySearchChanged('', resetFilters: true))).called(1);
+  });
+
+  test('HrStatusDisplay dịch đầy đủ leaveStatus cancelled, payrollStatus đồng bộ và adjustmentTypeLabel', () {
+    expect(HrStatusDisplay.leaveStatus('cancelled'), ('Đã hủy', StatusTone.neutral));
+    expect(HrStatusDisplay.payrollStatus('draft').$1, 'Bản nháp');
+    expect(HrStatusDisplay.payrollStatus('reviewed').$1, 'Đã đối soát');
+    expect(HrStatusDisplay.payrollStatus('confirmed').$1, 'Đã xác nhận');
+    expect(HrStatusDisplay.payrollStatus('paid').$1, 'Đã chi trả');
+    expect(HrStatusDisplay.adjustmentTypeLabel('MISSING_CHECK_IN'), 'Thiếu giờ vào');
+    expect(HrStatusDisplay.adjustmentTypeLabel('MISSING_CHECK_OUT'), 'Thiếu giờ ra');
+    expect(HrStatusDisplay.adjustmentTypeLabel('LATE_CHECK_IN'), 'Đi muộn');
+    expect(HrStatusDisplay.adjustmentTypeLabel('EARLY_CHECK_OUT'), 'Về sớm');
+    expect(HrStatusDisplay.adjustmentTypeLabel('MANUAL_ADJUSTMENT'), 'Điều chỉnh công');
   });
 
   testWidgets('HrLeaveOverviewTab & HrDailyAttendanceTab ở chế độ chỉ xem — không có nút Phê duyệt / Từ chối', (
@@ -202,6 +253,21 @@ void main() {
           status: 'PENDING',
         ),
       ],
+      leaveOverview: const LeaveOverviewReport(
+        year: 2026,
+        date: '2026-12-03',
+        missingTeacherTotal: 0,
+        employees: [
+          EmployeeLeaveSummary(
+            employeeId: 'e1',
+            employeeCode: 'GV01',
+            fullName: 'Cô Lan',
+            payrollRole: 'teacher',
+            approvedDays: 2,
+            pendingDays: 1,
+          ),
+        ],
+      ),
       leaveRequests: const [
         HrLeaveRequestItem(
           id: 'lr-1',
@@ -233,8 +299,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hiệu trưởng phê duyệt đơn nghỉ phép'), findsOneWidget);
+    expect(find.textContaining('Thiếu giờ vào'), findsOneWidget);
+    expect(find.textContaining('MISSING_CHECK_IN'), findsNothing);
+    expect(find.text('Duyệt 2 ngày · Chờ 1 ngày'), findsOneWidget);
+    expect(find.textContaining('2d'), findsNothing);
+    expect(find.byType(AppSearchBar), findsNWidgets(2));
     expect(find.text('Duyệt'), findsNothing);
     expect(find.text('Từ chối'), findsNothing);
     expect(find.text('Phê duyệt'), findsNothing);
+
+    // Lọc tìm kiếm client-side không khớp hiển thị AppFilterEmptyState ("Xóa bộ lọc")
+    await tester.enterText(find.byType(AppSearchBar).first, 'zzzz-khong-co');
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFilterEmptyState), findsOneWidget);
+    expect(find.text('Xóa bộ lọc'), findsOneWidget);
   });
 }

@@ -167,6 +167,32 @@ void main() {
       expect(bloc.state.invoices.single.paidAmount, 0);
       expect(bloc.state.submitStatus, SubmitStatus.failure);
       expect(bloc.state.submitFailure?.message, 'Kỳ kế toán đã khóa');
+      expect(bloc.state.writeRecoveryFailure, isA<ConflictFailure>());
+    },
+  );
+
+  blocTest<AccountantTuitionBloc, AccountantTuitionState>(
+    'lỗi TimeoutFailure giữ writeRecoveryFailure bền vững và xóa sạch khi tải lại trạng thái',
+    build: () {
+      when(
+        () => repo.recordPayment(any()),
+      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(message: 'Quá hạn kết nối', isMutation: true)));
+      return AccountantTuitionBloc(repo, initialMonth: _month);
+    },
+    act: (bloc) async {
+      bloc.add(const AccountantTuitionStarted(month: _month));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc.add(
+        const AccountantTuitionPaymentRecorded(RecordPaymentInput(invoiceId: 'inv-1', amount: 4300000, method: 'cash')),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.writeRecoveryFailure, isA<TimeoutFailure>());
+      bloc.add(const AccountantTuitionRefreshed());
+    },
+    wait: const Duration(milliseconds: 50),
+    verify: (bloc) {
+      expect(bloc.state.writeRecoveryFailure, isNull);
+      expect(bloc.state.submitFailure, isNull);
     },
   );
 }

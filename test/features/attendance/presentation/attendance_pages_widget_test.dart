@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/app_states.dart';
 import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
 import 'package:school_mobile/features/attendance/presentation/bloc/attendance_row.dart';
 import 'package:school_mobile/features/attendance/presentation/bloc/parent_attendance_bloc.dart';
@@ -141,10 +142,79 @@ void main() {
     expect(find.textContaining('hết thời gian chờ'), findsOneWidget);
 
     await tester.tap(find.text('Có mặt tất cả'));
+    await tester.pumpAndSettle();
     verify(() => teacherBloc.add(const TeacherAttendanceAllPresentMarked())).called(1);
+    expect(find.text('Hoàn tác'), findsOneWidget);
+    await tester.tap(find.text('Hoàn tác'));
+    await tester.pumpAndSettle();
+    verify(() => teacherBloc.add(const TeacherAttendanceBulkMarkUndone({'s2': null}))).called(1);
 
     await tester.tap(find.text('Lưu điểm danh (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kiểm tra trước khi lưu'), findsOneWidget);
+    expect(find.text('Chưa chấm'), findsOneWidget);
+    await tester.tap(find.text('Xác nhận lưu điểm danh'));
+    await tester.pumpAndSettle();
     verify(() => teacherBloc.add(const TeacherAttendanceSubmitted())).called(1);
+  });
+
+  testWidgets('AttendanceReviewSheet hủy không gửi submit và unknown-write hiển thị AppUnknownWriteState cố định', (
+    tester,
+  ) async {
+    final teacherBloc = _MockTeacherAttendanceBloc();
+    final classBloc = _MockClassSelectorBloc();
+    when(() => classBloc.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 2)],
+        selectedId: 'c1',
+      ),
+    );
+    when(() => teacherBloc.state).thenReturn(
+      const TeacherAttendanceState(
+        classroomId: 'c1',
+        dateKey: '2026-11-30',
+        status: LoadStatus.success,
+        rows: [
+          AttendanceRow(
+            student: StudentSummary(id: 's1', fullName: 'Bé Gia Hân'),
+            draftStatus: AttendanceStatus.present,
+          ),
+          AttendanceRow(
+            student: StudentSummary(id: 's2', fullName: 'Bé Minh Khôi'),
+            draftStatus: AttendanceStatus.absent,
+          ),
+        ],
+        outcome: AttendanceSaveOutcome([
+          RowSaveResult(studentId: 's1', status: RowSaveStatus.unknown, failure: TimeoutFailure(isMutation: true)),
+        ]),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+            BlocProvider<TeacherAttendanceBloc>.value(value: teacherBloc),
+          ],
+          child: const TeacherAttendanceView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppUnknownWriteState), findsOneWidget);
+    expect(find.text('Tải lại trạng thái'), findsOneWidget);
+    await tester.tap(find.text('Tải lại trạng thái'));
+    verify(() => teacherBloc.add(const TeacherAttendanceRefreshed())).called(1);
+
+    await tester.tap(find.text('Lưu điểm danh (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kiểm tra trước khi lưu'), findsOneWidget);
+    await tester.tap(find.text('Quay lại kiểm tra'));
+    await tester.pumpAndSettle();
+    verifyNever(() => teacherBloc.add(const TeacherAttendanceSubmitted()));
   });
 
   testWidgets('TeacherAttendanceView hiện hộp thoại cảnh báo khi thoát lúc có thay đổi chưa lưu', (tester) async {

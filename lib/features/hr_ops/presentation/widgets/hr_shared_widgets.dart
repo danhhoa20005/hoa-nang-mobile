@@ -198,28 +198,39 @@ abstract final class HrStatusDisplay {
   };
 
   static (String, StatusTone) payrollStatus(String status) => switch (status) {
-    'draft' => ('Nháp (chờ Kế toán)', StatusTone.info),
-    'reviewed' => ('Kế toán đã đối soát', StatusTone.warning),
-    'confirmed' => ('Hiệu trưởng đã duyệt', StatusTone.primary),
+    'draft' => ('Bản nháp', StatusTone.neutral),
+    'reviewed' => ('Đã đối soát', StatusTone.warning),
+    'confirmed' => ('Đã xác nhận', StatusTone.info),
     'paid' => ('Đã chi trả', StatusTone.success),
-    _ => (status, StatusTone.neutral),
+    _ => ('Không xác định', StatusTone.neutral),
   };
 
   static (String, StatusTone) leaveStatus(String status) => switch (status) {
     'pending' => ('Chờ HT duyệt', StatusTone.warning),
     'approved' => ('Đã duyệt', StatusTone.success),
     'rejected' => ('Từ chối', StatusTone.danger),
-    _ => (status, StatusTone.neutral),
+    'cancelled' => ('Đã hủy', StatusTone.neutral),
+    _ => ('Không xác định', StatusTone.neutral),
   };
 
-  static String leaveTypeLabel(String type) => switch (type) {
+  static String leaveTypeLabel(String type) => switch (type.toLowerCase().trim()) {
     'annual' => 'Nghỉ phép năm',
     'sick' => 'Nghỉ ốm',
     'maternity' => 'Nghỉ thai sản',
     'personal' => 'Việc riêng',
-    'unpaid' => 'Không lương',
+    'unpaid' => 'Nghỉ không lương',
     'compensatory' => 'Nghỉ bù',
-    _ => type,
+    _ => 'Khác',
+  };
+
+  /// Dịch mã loại đơn điều chỉnh chấm công sang tiếng Việt rõ nghĩa.
+  static String adjustmentTypeLabel(String type) => switch (type.toUpperCase().trim()) {
+    'MISSING_CHECK_IN' => 'Thiếu giờ vào',
+    'MISSING_CHECK_OUT' => 'Thiếu giờ ra',
+    'LATE_CHECK_IN' => 'Đi muộn',
+    'EARLY_CHECK_OUT' => 'Về sớm',
+    'MANUAL_ADJUSTMENT' => 'Điều chỉnh công',
+    _ => 'Điều chỉnh công',
   };
 
   static (String, StatusTone) deviceStatus(String status) => switch (status) {

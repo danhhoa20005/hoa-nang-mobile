@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
@@ -20,9 +21,11 @@ class OpsClassesSection extends StatelessWidget {
     required this.busy,
     required this.onSelectClassroomFilter,
     required this.onSearchChanged,
+    required this.onClearStudentFilters,
     required this.onAssignHomeroom,
     required this.onChangeStudentStatus,
     required this.onTransferStudent,
+    this.searchQuery = '',
   });
 
   final List<PrincipalClassroom> classrooms;
@@ -32,9 +35,11 @@ class OpsClassesSection extends StatelessWidget {
   final bool busy;
   final ValueChanged<String?> onSelectClassroomFilter;
   final ValueChanged<String> onSearchChanged;
+  final VoidCallback onClearStudentFilters;
   final ValueChanged<PrincipalClassroom> onAssignHomeroom;
   final ValueChanged<PrincipalStudent> onChangeStudentStatus;
   final ValueChanged<PrincipalStudent> onTransferStudent;
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -116,10 +121,18 @@ class OpsClassesSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        if (students.isEmpty)
+        if (students.isEmpty &&
+            (selectedClassroomId != null || searchQuery.trim().isNotEmpty || searchController.text.trim().isNotEmpty))
+          AppFilterEmptyState(
+            title: 'Không tìm thấy học sinh phù hợp',
+            message: 'Thử đổi lớp học hoặc xóa từ khóa tìm kiếm để xem lại toàn bộ danh sách.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: onClearStudentFilters,
+          )
+        else if (students.isEmpty)
           const PrincipalEmptyQueueCard(
-            message: 'Không tìm thấy học sinh phù hợp bộ lọc.',
-            icon: Icons.search_off_rounded,
+            message: 'Chưa có học sinh nào trong danh sách.',
+            icon: Icons.child_care_outlined,
           )
         else
           HnGroupedCard(

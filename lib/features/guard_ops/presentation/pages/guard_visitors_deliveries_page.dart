@@ -13,6 +13,7 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../bloc/guard_logs_bloc.dart';
 import '../widgets/guard_deliveries_tab.dart';
+import '../widgets/guard_security_access_gate.dart';
 import '../widgets/guard_visitors_tab.dart';
 
 /// Tab 3 (`/guard/logs`) — **Khách ra vào & Giao nhận hàng NCC**.
@@ -21,6 +22,12 @@ class GuardVisitorsDeliveriesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isNonSecuritySupportStaffOf(context)) {
+      return const GuardSecurityLockedScaffold(
+        title: 'Khách & Giao nhận hàng',
+        featureDescription: 'sổ khách ra vào và giao nhận hàng NCC',
+      );
+    }
     return BlocProvider(
       create: (_) => sl<GuardLogsBloc>()..add(const GuardLogsLoaded()),
       child: const GuardVisitorsDeliveriesView(),
@@ -35,6 +42,12 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isNonSecuritySupportStaffOf(context)) {
+      return const GuardSecurityLockedScaffold(
+        title: 'Khách & Giao nhận hàng',
+        featureDescription: 'sổ khách ra vào và giao nhận hàng NCC',
+      );
+    }
     final l10n = context.l10n;
     final todayKey = SchoolTime.todayKey(now);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);

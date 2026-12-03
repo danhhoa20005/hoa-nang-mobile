@@ -48,18 +48,17 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         forceAbsentHandover: event.forceAbsentHandover,
       ),
     );
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      confirmed,
-    ) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f, 'xác nhận bàn giao trẻ'), (confirmed) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           feedbackMessage: 'Đã xác nhận bàn giao bé ${confirmed.studentName} cho ${confirmed.picker.fullName}.',
           clearQrResult: true,
           clearVerifiedOtpPickup: true,
+          clearUnknownOutcome: true,
         ),
       );
-      await _reloadRosterAndPickups(emit, classroomId: state.selectedClassroomId, dateKey: dateKey);
+      await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
       if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
@@ -97,16 +96,17 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         forceAbsentHandover: event.forceAbsentHandover,
       ),
     );
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
+    await res.fold((f) async => _emitWriteFailure(emit, f, 'bàn giao trực tiếp bé ${event.studentName}'), (
       record,
     ) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           feedbackMessage: 'Đã bàn giao trực tiếp bé ${event.studentName} cho ${record.picker.fullName}.',
+          clearUnknownOutcome: true,
         ),
       );
-      await _reloadRosterAndPickups(emit, classroomId: state.selectedClassroomId, dateKey: dateKey);
+      await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
       if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
@@ -125,16 +125,15 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     final dateKey = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.undoHandover(pickupId: event.pickupId, reason: event.reason);
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      reverted,
-    ) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f, 'hoàn tác bàn giao trẻ'), (reverted) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           feedbackMessage: 'Đã hoàn tác bàn giao của bé ${reverted.studentName}.',
+          clearUnknownOutcome: true,
         ),
       );
-      await _reloadRosterAndPickups(emit, classroomId: state.selectedClassroomId, dateKey: dateKey);
+      await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
       if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
@@ -186,11 +185,12 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     );
     final res = await _repo.requestPickupOtp(event.params);
     res.fold(
-      (f) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)),
+      (f) => _emitWriteFailure(emit, f, 'gửi mã OTP đón hộ'),
       (challenge) => emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           otpChallenge: challenge,
+          clearUnknownOutcome: true,
           feedbackMessage: challenge.message.isNotEmpty
               ? challenge.message
               : 'Đã gửi mã OTP 6 chữ số tới tài khoản phụ huynh.',
@@ -215,18 +215,17 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     final dateKey = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.verifyPickupOtp(challengeId: event.challengeId, otp: otp);
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      record,
-    ) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f, 'xác thực mã OTP đón hộ'), (record) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           verifiedOtpPickup: record,
           clearOtpChallenge: true,
+          clearUnknownOutcome: true,
           feedbackMessage: 'OTP hợp lệ — sẵn sàng đối chiếu & bàn giao bé ${record.studentName}.',
         ),
       );
-      await _reloadRosterAndPickups(emit, classroomId: state.selectedClassroomId, dateKey: dateKey);
+      await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
       if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }

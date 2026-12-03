@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -71,6 +73,29 @@ class DietaryAlertsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final semantic = context.semantic;
+    // SAFETY: Khi không tải được danh sách dị ứng, phải hiện cảnh báo nổi bật cùng nút Thử lại
+    // ngay đầu trang để giáo viên không nhầm lẫn rằng lớp "không có dị ứng".
+    if (slice.status == LoadStatus.failure && !slice.hasData) {
+      final errText = slice.failure != null
+          ? '${failureMessage(l10n, slice.failure!)} Cần tải lại trước giờ ăn của bé.'
+          : 'Không tải được cảnh báo dị ứng của lớp. Cần tải lại trước giờ ăn của bé.';
+      return LucianInlineAlert(
+        tone: LucianAlertTone.danger,
+        icon: Icons.warning_amber_rounded,
+        title: l10n.teacherHomeDietaryAlertsTitle,
+        message: errText,
+        action: Align(
+          alignment: Alignment.centerLeft,
+          child: AppButton(
+            label: l10n.commonRetry,
+            icon: Icons.refresh_rounded,
+            variant: AppButtonVariant.tonal,
+            expand: false,
+            onPressed: onRetry,
+          ),
+        ),
+      );
+    }
     return TeacherSectionFrame<DietaryAlertsOverview>(
       slice: slice,
       onRetry: onRetry,

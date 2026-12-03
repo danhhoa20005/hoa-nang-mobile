@@ -4,6 +4,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_approval_card.dart';
 import '../../domain/entities/principal_approval_entities.dart';
+import 'principal_approval_labels.dart';
 
 /// Thẻ duyệt Đề xuất chi vận hành chuẩn **Lucian #455** (kèm chặn tự duyệt).
 class ExpenseApprovalCard extends StatelessWidget {
@@ -32,7 +33,8 @@ class ExpenseApprovalCard extends StatelessWidget {
 
     return LucianApprovalCard(
       title: item.payee,
-      subtitle: 'Người lập: ${item.requestedByName} · Nhóm: ${item.category}',
+      subtitle:
+          'Người lập: ${item.requestedByName} · Nhóm: ${PrincipalApprovalLabels.operatingExpenseCategory(item.category)}',
       highlightText: '${Formatters.money(item.amount)} — ${item.description}',
       icon: Icons.receipt_long_outlined,
       phase: phase,

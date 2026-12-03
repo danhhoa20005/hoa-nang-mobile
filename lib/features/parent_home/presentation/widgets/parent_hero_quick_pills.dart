@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+
+import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/app_svg.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_haptics.dart';
+
+/// Thanh 2 nút thao tác nhanh tactile chuẩn Duolingo ngay dưới thẻ trạng thái đầu trang Phụ huynh:
+/// "Đón trẻ" (`TenantModules.pickups`) và "Xin nghỉ" (`TenantModules.attendance`).
+class ParentHeroQuickPills extends StatelessWidget {
+  const ParentHeroQuickPills({super.key, required this.onNavigate, required this.onSwitchTab});
+
+  final ValueChanged<String> onNavigate;
+  final ValueChanged<String> onSwitchTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final canPickup = isTenantModuleEnabled(context, TenantModules.pickups);
+    final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
+    if (!canPickup && !canAttendance) return const SizedBox.shrink();
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final sem = context.semantic;
+    final pills = <Widget>[
+      if (canPickup)
+        _QuickActionPill(
+          key: const ValueKey('parent_hero_pill_pickup'),
+          label: l10n.parentHomeQuickPickups,
+          icon: Icons.directions_walk_rounded,
+          bg: sem.successContainer,
+          fg: sem.success,
+          borderColor: AppPalette.featherGreen,
+          lipColor: isDark ? const Color(0xFF2D6600) : AppPalette.featherDepth,
+          onTap: () => onSwitchTab(AppPaths.parentPickup),
+        ),
+      if (canAttendance)
+        _QuickActionPill(
+          key: const ValueKey('parent_hero_pill_leave'),
+          label: l10n.parentHomeQuickLeave,
+          icon: Icons.edit_calendar_rounded,
+          bg: sem.infoContainer,
+          fg: sem.info,
+          borderColor: AppPalette.macawBlue,
+          lipColor: isDark ? const Color(0xFF0E6894) : AppPalette.macawDepth,
+          onTap: () => onNavigate(LeaveRequestsPaths.parentNew),
+        ),
+    ];
+
+    if (pills.length == 1) return pills.single;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stack = constraints.maxWidth < 260 || MediaQuery.textScalerOf(context).scale(1) >= 1.65;
+        if (stack) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              pills[0],
+              const SizedBox(height: AppSpacing.xs),
+              pills[1],
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: pills[0]),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(child: pills[1]),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _QuickActionPill extends StatelessWidget {
+  const _QuickActionPill({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.bg,
+    required this.fg,
+    required this.borderColor,
+    required this.lipColor,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color bg;
+  final Color fg;
+  final Color borderColor;
+  final Color lipColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final radius = BorderRadius.circular(14);
+    return Semantics(
+      button: true,
+      label: label,
+      child: AppPressScale(
+        onTap: onTap,
+        pressedScale: 0.96,
+        child: Container(
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: radius,
+            border: Border.all(color: borderColor, width: AppSizes.borderWidth),
+            boxShadow: [BoxShadow(color: lipColor, offset: const Offset(0, 3))],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: radius,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                AppHaptics.selection();
+                onTap();
+              },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 18, color: fg),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

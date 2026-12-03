@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -20,6 +21,7 @@ import '../shell/hr_shell.dart';
 import '../shell/parent_shell.dart';
 import '../shell/principal_shell.dart';
 import '../shell/teacher_shell.dart';
+import '../shell/tenant_module_gate.dart';
 import 'app_paths.dart';
 import 'feature_routes.dart';
 import 'route_guard.dart';
@@ -70,9 +72,20 @@ GoRouter createRouter(
           },
         ),
       ),
-      GoRoute(path: AppPaths.brandKit, builder: (_, _) => const BrandKitPage()),
+      if (kDebugMode) GoRoute(path: AppPaths.brandKit, builder: (_, _) => const BrandKitPage()),
       GoRoute(path: AppPaths.login, builder: (_, _) => const LoginPage()),
       GoRoute(path: AppPaths.unsupportedRole, builder: (_, _) => const UnsupportedRolePage()),
+      GoRoute(
+        path: AppPaths.moduleUnavailable,
+        builder: (context, _) {
+          final role = authBloc.state.role;
+          final fallbackPath = role == null ? AppPaths.login : AppPaths.homeFor(role);
+          return ModuleUnavailableView(
+            title: context.l10n.appName,
+            onBackHome: () => context.canPop() ? context.pop() : context.go(fallbackPath),
+          );
+        },
+      ),
       GoRoute(path: AppPaths.changePassword, builder: (_, _) => const ChangePasswordPage()),
       parentShellRoute(),
       teacherShellRoute(),

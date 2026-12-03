@@ -36,6 +36,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     on<TeacherAttendanceStatusChanged>(_onStatus);
     on<TeacherAttendanceNoteChanged>(_onNote);
     on<TeacherAttendanceAllPresentMarked>(_onAllPresent);
+    on<TeacherAttendanceBulkMarkUndone>(_onBulkMarkUndone);
     on<TeacherAttendanceSubmitted>(_onSubmit, transformer: droppable());
   }
 
@@ -77,7 +78,15 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
           state.copyWith(status: state.status.hasContent ? LoadStatus.success : LoadStatus.failure, failure: failure),
         );
       },
-      (rows) => emit(state.copyWith(status: _statusFor(rows), rows: rows, rowResults: const {}, lastUpdated: _clock())),
+      (rows) => emit(
+        state.copyWith(
+          status: _statusFor(rows),
+          rows: rows,
+          rowResults: const {},
+          clearOutcome: true,
+          lastUpdated: _clock(),
+        ),
+      ),
     );
   }
 
@@ -96,6 +105,22 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     if (state.isSubmitting) return;
     final rows = [
       for (final r in state.rows) r.draftStatus == null ? r.withDraft(status: AttendanceStatus.present) : r,
+    ];
+    emit(state.copyWith(rows: rows));
+  }
+
+  /// Hoàn tác thao tác "Có mặt tất cả" về bản chụp trạng thái nháp ngay trước đó.
+  void _onBulkMarkUndone(TeacherAttendanceBulkMarkUndone event, Emitter<TeacherAttendanceState> emit) {
+    if (state.isSubmitting || event.previousStatuses.isEmpty) return;
+    final rows = [
+      for (final r in state.rows)
+        if (event.previousStatuses.containsKey(r.studentId))
+          r.withDraft(
+            status: event.previousStatuses[r.studentId],
+            clearStatus: event.previousStatuses[r.studentId] == null,
+          )
+        else
+          r,
     ];
     emit(state.copyWith(rows: rows));
   }

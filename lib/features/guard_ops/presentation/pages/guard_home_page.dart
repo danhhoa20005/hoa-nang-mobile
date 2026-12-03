@@ -92,20 +92,15 @@ class GuardHomeView extends StatelessWidget {
       child: Scaffold(
         body: BlocBuilder<GuardDashboardBloc, GuardDashboardState>(
           builder: (context, state) {
-            final alertCount =
-                state.openIncidentsCount +
-                state.pendingHandoversCount +
-                ((state.activeEmergency?.isActive ?? false) ? 1 : 0);
-
             return Column(
               children: [
                 HnManagementTopBar(
                   actions: [
                     if (isTenantModuleEnabled(context, TenantModules.notifications))
                       LucianBellButton(
-                        unreadCount: alertCount,
+                        unreadCount: 0,
                         tooltip: 'Thông báo',
-                        semanticLabel: 'Thông báo an ninh cổng',
+                        semanticLabel: 'Thông báo',
                         onTap: () => context.push(NotificationsPaths.forRole(UserRole.guard)),
                       ),
                   ],
@@ -164,6 +159,8 @@ class _SecurityHomeBody extends StatelessWidget {
                 GuardEmergencyBanner(emergency: state.activeEmergency!),
                 const SizedBox(height: AppSpacing.sm),
               ],
+              const GuardPrimaryActionsBar(),
+              const SizedBox(height: AppSpacing.sm),
               GuardKpiGrid(state: state),
               const AppSectionHeader(title: 'Tác vụ trực cổng nhanh', topPadding: AppSpacing.md),
               const GuardQuickShortcutsStrip(),

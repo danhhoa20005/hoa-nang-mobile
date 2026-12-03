@@ -6,17 +6,36 @@ import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/app_feedback_states.dart';
 import 'package:school_mobile/features/accounting_ops/domain/entities/accounting_period.dart';
 import 'package:school_mobile/features/accounting_ops/domain/entities/cashbook_audit_entities.dart';
 import 'package:school_mobile/features/accounting_ops/domain/entities/expense_payroll_entities.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_cashbook_bloc.dart';
 import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_expenses_bloc.dart';
 import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_overview_bloc.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_tuition_bloc.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/pages/accountant_cashbook_page.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/pages/accountant_expenses_payroll_page.dart';
 import 'package:school_mobile/features/accounting_ops/presentation/pages/accountant_home_page.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/pages/accountant_tuition_page.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/widgets/accountant_overview_sections.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/widgets/accounting_shared_widgets.dart';
+import 'package:school_mobile/features/accounting_ops/presentation/widgets/accounting_status_helpers.dart';
 import 'package:school_mobile/features/accounting_ops/presentation/widgets/payroll_tab.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockOverviewBloc extends MockBloc<AccountantOverviewEvent, AccountantOverviewState>
     implements AccountantOverviewBloc {}
+
+class _MockTuitionBloc extends MockBloc<AccountantTuitionEvent, AccountantTuitionState>
+    implements AccountantTuitionBloc {}
+
+class _MockExpensesBloc extends MockBloc<AccountantExpensesEvent, AccountantExpensesState>
+    implements AccountantExpensesBloc {}
+
+class _MockCashbookBloc extends MockBloc<AccountantCashbookEvent, AccountantCashbookState>
+    implements AccountantCashbookBloc {}
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -33,6 +52,10 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const AccountantOverviewStarted());
+    registerFallbackValue(const AccountantTuitionRefreshed());
+    registerFallbackValue(const AccountantTuitionRefreshed(clearFilters: true));
+    registerFallbackValue(const AccountantExpensesRefreshed());
+    registerFallbackValue(const AccountantCashbookRefreshed());
   });
 
   setUp(() async {
@@ -105,10 +128,17 @@ void main() {
     expect(find.text('Tổng quan tài chính'), findsOneWidget);
     expect(find.text('Tháng 12/2026'), findsOneWidget);
     expect(find.text('Kỳ kế toán đã khóa'), findsNWidgets(2));
+    expect(find.text('Cần xử lý'), findsOneWidget);
+    expect(find.text('Tìm học phí'), findsOneWidget);
     expect(find.text('Tổng phải thu'), findsOneWidget);
     expect(find.text('Đã thu học phí'), findsOneWidget);
     expect(find.text('Công nợ còn lại'), findsOneWidget);
     expect(find.text('Tổng chi & Lương'), findsOneWidget);
+
+    // Dải "Cần xử lý" phải hiển thị TRÊN lưới FinanceKpiGrid
+    final triageTop = tester.getTopLeft(find.byType(AccountantTriageStrip)).dy;
+    final kpiTop = tester.getTopLeft(find.byType(FinanceKpiGrid)).dy;
+    expect(triageTop, lessThan(kpiTop));
 
     await tester.scrollUntilVisible(find.text('Lớp Mầm 1'), 250);
     expect(find.text('Lớp Mầm 1'), findsOneWidget);
@@ -209,10 +239,89 @@ void main() {
     // Lương được che mặc định
     expect(find.text('***.***.*** ₫'), findsWidgets);
     expect(find.text('Hiện lương'), findsOneWidget);
-    // Phiếu reviewed chỉ chờ HT xác nhận, KHÔNG có nút xác nhận của Hiệu trưởng
-    expect(find.text('Chờ HT xác nhận'), findsOneWidget);
+    // Phiếu reviewed hiển thị nhãn đồng bộ "Đã đối soát", KHÔNG có nút xác nhận của Hiệu trưởng
+    expect(find.text('Đã đối soát'), findsOneWidget);
     expect(find.text('Xác nhận bảng lương'), findsNothing);
     // Phiếu confirmed có nút chi lương của Kế toán
     expect(find.text('Xác nhận chi lương'), findsOneWidget);
+  });
+
+  test(
+    'AccountingStatusHelpers.payrollStatus đồng bộ nhãn chuẩn Bản nháp / Đã đối soát / Đã xác nhận / Đã chi trả',
+    () {
+      expect(AccountingStatusHelpers.payrollStatus('draft').$1, 'Bản nháp');
+      expect(AccountingStatusHelpers.payrollStatus('reviewed').$1, 'Đã đối soát');
+      expect(AccountingStatusHelpers.payrollStatus('confirmed').$1, 'Đã xác nhận');
+      expect(AccountingStatusHelpers.payrollStatus('paid').$1, 'Đã chi trả');
+    },
+  );
+
+  testWidgets('AccountantTuitionView hiển thị AppUnknownWriteState bền vững và AppFilterEmptyState Xóa bộ lọc', (
+    tester,
+  ) async {
+    final tuitionBloc = _MockTuitionBloc();
+    when(() => tuitionBloc.state).thenReturn(
+      AccountantTuitionState(
+        month: const AccountingMonth(year: 2026, month: 12),
+        status: LoadStatus.success,
+        searchQuery: 'Không tồn tại',
+        invoices: const [],
+        submitStatus: SubmitStatus.failure,
+        submitFailure: const TimeoutFailure(message: 'Hết thời gian chờ', isMutation: true),
+        writeRecoveryFailure: const TimeoutFailure(message: 'Hết thời gian chờ', isMutation: true),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(BlocProvider<AccountantTuitionBloc>.value(value: tuitionBloc, child: const AccountantTuitionView())),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppUnknownWriteState), findsOneWidget);
+    expect(find.text('Tải lại trạng thái'), findsOneWidget);
+    await tester.tap(find.text('Tải lại trạng thái'));
+    verify(() => tuitionBloc.add(const AccountantTuitionRefreshed())).called(1);
+
+    await tester.ensureVisible(find.text('Xóa bộ lọc'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppFilterEmptyState), findsOneWidget);
+    await tester.tap(find.text('Xóa bộ lọc'));
+    verify(() => tuitionBloc.add(const AccountantTuitionRefreshed(clearFilters: true))).called(1);
+  });
+
+  testWidgets('AccountantExpensesPayrollView & AccountantCashbookView hiển thị banner khôi phục bền vững', (
+    tester,
+  ) async {
+    final expBloc = _MockExpensesBloc();
+    when(() => expBloc.state).thenReturn(
+      AccountantExpensesState(
+        month: const AccountingMonth(year: 2026, month: 12),
+        status: LoadStatus.success,
+        writeRecoveryFailure: const ConflictFailure(message: 'Bảng lương đã thay đổi'),
+      ),
+    );
+    await tester.pumpWidget(
+      _wrap(BlocProvider<AccountantExpensesBloc>.value(value: expBloc, child: const AccountantExpensesPayrollView())),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppConflictState), findsOneWidget);
+    await tester.tap(find.text('Tải lại trạng thái'));
+    verify(() => expBloc.add(const AccountantExpensesRefreshed())).called(1);
+
+    final cashBloc = _MockCashbookBloc();
+    when(() => cashBloc.state).thenReturn(
+      AccountantCashbookState(
+        month: const AccountingMonth(year: 2026, month: 12),
+        status: LoadStatus.success,
+        writeRecoveryFailure: const NetworkFailure(message: 'Mất kết nối máy chủ'),
+      ),
+    );
+    await tester.pumpWidget(
+      _wrap(BlocProvider<AccountantCashbookBloc>.value(value: cashBloc, child: const AccountantCashbookView())),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AppUnknownWriteState), findsOneWidget);
+    await tester.tap(find.text('Tải lại trạng thái'));
+    verify(() => cashBloc.add(const AccountantCashbookRefreshed())).called(1);
   });
 }

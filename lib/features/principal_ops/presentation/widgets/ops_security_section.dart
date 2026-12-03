@@ -9,6 +9,7 @@ import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
+import 'principal_approval_labels.dart';
 import 'principal_dashboard_sections.dart';
 import 'principal_kpi_widgets.dart';
 
@@ -110,7 +111,7 @@ class OpsSecuritySection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       HnGroupedRow(
-                        title: '${item.location} · ${item.category}',
+                        title: '${item.location} · ${PrincipalApprovalLabels.securityIncidentCategory(item.category)}',
                         subtitle:
                             'Báo cáo bởi: ${item.reportedByName} · ${Formatters.dateKeyDisplay(item.incidentDate)}',
                         icon: Icons.report_problem_outlined,
@@ -118,15 +119,22 @@ class OpsSecuritySection extends StatelessWidget {
                         tintForeground: item.severity == 'emergency' ? dFg : wFg,
                         trailing: _severityChip(item.severity),
                       ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xxs,
+                        children: [
+                          _statusChip(item.status),
+                          if (item.acknowledgedByName.isNotEmpty)
+                            AppStatusChip(
+                              label: 'Đã tiếp nhận bởi ${item.acknowledgedByName}',
+                              tone: StatusTone.info,
+                              dense: true,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
                       Text(item.description, style: theme.textTheme.bodyMedium),
-                      if (item.acknowledgedByName.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        AppStatusChip(
-                          label: 'Đã tiếp nhận bởi ${item.acknowledgedByName}',
-                          tone: StatusTone.info,
-                          dense: true,
-                        ),
-                      ],
                       const SizedBox(height: AppSpacing.xs),
                       Wrap(
                         spacing: AppSpacing.xs,
@@ -163,4 +171,9 @@ class OpsSecuritySection extends StatelessWidget {
     'serious' => const AppStatusChip(label: 'Nghiêm trọng', tone: StatusTone.warning, dense: true),
     _ => const AppStatusChip(label: 'Thông thường', tone: StatusTone.neutral, dense: true),
   };
+
+  static AppStatusChip _statusChip(String status) {
+    final (label, tone) = PrincipalApprovalLabels.securityIncidentStatus(status);
+    return AppStatusChip(label: label, tone: tone, dense: true);
+  }
 }

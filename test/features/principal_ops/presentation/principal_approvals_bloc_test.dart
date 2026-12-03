@@ -161,12 +161,38 @@ void main() {
         isA<PrincipalApprovalsState>().having((s) => s.submitStatus, 'submitting', SubmitStatus.submitting),
         isA<PrincipalApprovalsState>()
             .having((s) => s.submitStatus, 'failure', SubmitStatus.failure)
-            .having((s) => s.submitFailure, '409', isA<ConflictFailure>()),
-        isA<PrincipalApprovalsState>().having((s) => s.status, 'reloaded', LoadStatus.success),
+            .having((s) => s.submitFailure, '409', isA<ConflictFailure>())
+            .having((s) => s.writeRecoveryFailure, 'recovery', isA<ConflictFailure>()),
+        isA<PrincipalApprovalsState>()
+            .having((s) => s.status, 'reloaded', LoadStatus.success)
+            .having((s) => s.writeRecoveryFailure, 'kept until user refresh', isA<ConflictFailure>()),
       ],
       verify: (_) {
         verify(() => repo.getPendingTimekeepingCorrections()).called(1);
       },
+    );
+
+    blocTest<PrincipalApprovalsBloc, PrincipalApprovalsState>(
+      'clears persistent writeRecoveryFailure when user triggers ApprovalsRefreshed',
+      build: () {
+        when(() => repo.getStaffLeaveRequests()).thenAnswer((_) async => const Result.success([]));
+        when(() => repo.getPendingTimekeepingCorrections()).thenAnswer((_) async => const Result.success([]));
+        return PrincipalApprovalsBloc(repo);
+      },
+      seed: () => const PrincipalApprovalsState(
+        status: LoadStatus.success,
+        principalSegment: PrincipalApprovalSegment.hr,
+        writeRecoveryFailure: TimeoutFailure(message: 'Quá hạn kết nối', isMutation: true),
+      ),
+      act: (bloc) => bloc.add(const ApprovalsRefreshed()),
+      expect: () => [
+        isA<PrincipalApprovalsState>()
+            .having((s) => s.status, 'refreshing', LoadStatus.refreshing)
+            .having((s) => s.writeRecoveryFailure, 'cleared', isNull),
+        isA<PrincipalApprovalsState>()
+            .having((s) => s.status, 'loaded', LoadStatus.success)
+            .having((s) => s.writeRecoveryFailure, 'still null', isNull),
+      ],
     );
   });
 }

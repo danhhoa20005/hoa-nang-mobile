@@ -11,6 +11,7 @@ import 'package:school_mobile/features/principal_ops/domain/entities/principal_d
 import 'package:school_mobile/features/principal_ops/presentation/bloc/principal_dashboard_bloc.dart';
 import 'package:school_mobile/features/principal_ops/presentation/pages/principal_home_page.dart';
 import 'package:school_mobile/features/principal_ops/presentation/widgets/approval_finance_section.dart';
+import 'package:school_mobile/features/principal_ops/presentation/widgets/principal_dashboard_sections.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -145,6 +146,11 @@ void main() {
     expect(find.text('Tài chính & Quỹ lương'), findsOneWidget);
     expect(find.text('Thu học phí tháng'), findsOneWidget);
     expect(find.text('Quỹ lương thực lĩnh'), findsOneWidget);
+
+    // Hàng đợi cần xử lý phải đặt TRÊN khối KPI tổng quan
+    final approvalsTop = tester.getTopLeft(find.byType(PrincipalApprovalsAndAlertsSection)).dy;
+    final kpiTop = tester.getTopLeft(find.byType(ExecutiveKpiOverviewSection)).dy;
+    expect(approvalsTop, lessThan(kpiTop));
   });
 
   testWidgets('PrincipalHomeView shows Vice Principal banner and hides executive finance/payroll KPIs', (tester) async {

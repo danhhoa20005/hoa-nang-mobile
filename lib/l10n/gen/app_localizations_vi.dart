@@ -514,7 +514,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authLoginTitle => 'Đăng nhập';
 
   @override
-  String get authLoginSubtitle => 'Dành cho Phụ huynh và Giáo viên';
+  String get authLoginSubtitle => 'Cổng thông tin dành cho Phụ huynh, Giáo viên và Nhân sự nhà trường';
 
   @override
   String get authUsername => 'Tên đăng nhập';

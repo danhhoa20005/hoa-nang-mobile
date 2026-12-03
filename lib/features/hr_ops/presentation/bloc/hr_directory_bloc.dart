@@ -19,7 +19,13 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     on<HrDirectoryStarted>(_onLoad, transformer: restartable());
     on<HrDirectoryRefreshed>(_onRefresh, transformer: restartable());
     on<HrDirectorySegmentChanged>((e, emit) => emit(state.copyWith(segment: e.segment)));
-    on<HrDirectorySearchChanged>((e, emit) => emit(state.copyWith(searchQuery: e.query)));
+    on<HrDirectorySearchChanged>(
+      (e, emit) => emit(
+        e.resetFilters
+            ? state.copyWith(searchQuery: '', statusFilter: 'all', clearDepartmentFilter: true)
+            : state.copyWith(searchQuery: e.query),
+      ),
+    );
     on<HrDirectoryStatusFilterChanged>((e, emit) => emit(state.copyWith(statusFilter: e.status)));
     on<HrDirectoryDepartmentFilterChanged>(
       (e, emit) => emit(

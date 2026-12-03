@@ -8,6 +8,8 @@ class ChefDailyState extends Equatable {
     this.operationsByClass = const {},
     this.reconciliation,
     this.allergyByClass = const {},
+    this.activeMenu,
+    this.todayMenuDay,
     this.failure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
@@ -21,6 +23,8 @@ class ChefDailyState extends Equatable {
   final Map<String, MealServingOperation> operationsByClass;
   final KitchenReconciliationReport? reconciliation;
   final Map<String, ClassroomAllergySummary> allergyByClass;
+  final KitchenWeeklyMenu? activeMenu;
+  final KitchenMenuDay? todayMenuDay;
   final Failure? failure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
@@ -44,6 +48,9 @@ class ChefDailyState extends Equatable {
     Map<String, MealServingOperation>? operationsByClass,
     KitchenReconciliationReport? reconciliation,
     Map<String, ClassroomAllergySummary>? allergyByClass,
+    KitchenWeeklyMenu? activeMenu,
+    KitchenMenuDay? todayMenuDay,
+    bool clearTodayMenu = false,
     Failure? failure,
     bool clearFailure = false,
     SubmitStatus? submitStatus,
@@ -59,6 +66,8 @@ class ChefDailyState extends Equatable {
     operationsByClass: operationsByClass ?? this.operationsByClass,
     reconciliation: reconciliation ?? this.reconciliation,
     allergyByClass: allergyByClass ?? this.allergyByClass,
+    activeMenu: clearTodayMenu ? null : (activeMenu ?? this.activeMenu),
+    todayMenuDay: clearTodayMenu ? null : (todayMenuDay ?? this.todayMenuDay),
     failure: clearFailure ? null : (failure ?? this.failure),
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
@@ -74,6 +83,8 @@ class ChefDailyState extends Equatable {
     operationsByClass,
     reconciliation,
     allergyByClass,
+    activeMenu,
+    todayMenuDay,
     failure,
     submitStatus,
     submitFailure,

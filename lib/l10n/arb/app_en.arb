@@ -239,7 +239,7 @@
   "errorStorage": "Unable to access secure device storage. Please retry or sign in again.",
   "errorUnknown": "An unknown error occurred.",
   "authLoginTitle": "Sign in",
-  "authLoginSubtitle": "For parents and teachers",
+  "authLoginSubtitle": "Portal for Parents, Teachers, and School Staff",
   "authUsername": "Username",
   "authPassword": "Password",
   "authSchoolCode": "School code",

@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_mobile/app/router/app_paths.dart';
+import 'package:school_mobile/core/session/tenant_modules.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/notifications/domain/entities/notification_item.dart';
 import 'package:school_mobile/features/notifications/domain/usecases/notifications_usecases.dart';
@@ -35,7 +37,7 @@ void main() {
       );
       expect(
         resolveNotificationLink(_notif('/attendance/leave-requests'), UserRole.principal),
-        const NotificationNavTarget(path: '/principal/approvals', action: NotificationNavAction.go),
+        const NotificationNavTarget(path: AppPaths.principalOperations, action: NotificationNavAction.go),
       );
       expect(
         resolveNotificationLink(_notif('/chat'), UserRole.parent),
@@ -123,11 +125,155 @@ void main() {
       );
     });
 
+    test('P0-a: nhân viên hỗ trợ không trực cổng không bao giờ bị chuyển vào /guard/gate hoặc /guard/safety', () {
+      for (final pos in const ['nurse', 'cleaner', 'maintenance', 'driver']) {
+        expect(
+          resolveNotificationLink(_notif('/pickups'), UserRole.guard, position: pos),
+          const NotificationNavTarget(path: AppPaths.guardHome, action: NotificationNavAction.go),
+        );
+        expect(
+          resolveNotificationLink(_notif('/guard/incidents'), UserRole.guard, position: pos),
+          const NotificationNavTarget(path: AppPaths.guardHome, action: NotificationNavAction.go),
+        );
+      }
+      expect(
+        resolveNotificationLink(_notif('/pickups'), UserRole.guard, isNonSecuritySupportStaff: true),
+        const NotificationNavTarget(path: AppPaths.guardHome, action: NotificationNavAction.go),
+      );
+      expect(
+        resolveNotificationLink(_notif('/guard'), UserRole.guard, isNonSecuritySupportStaff: true),
+        const NotificationNavTarget(path: AppPaths.guardHome, action: NotificationNavAction.go),
+      );
+    });
+
+    test('P0-b: Phó Hiệu trưởng không bao giờ bị chuyển /finance/* vào /principal/approvals', () {
+      expect(resolveNotificationLink(_notif('/finance'), UserRole.principal, isVicePrincipal: true), isNull);
+      expect(
+        resolveNotificationLink(_notif('/finance/refunds'), UserRole.principal, position: 'vice_principal'),
+        isNull,
+      );
+      expect(
+        resolveNotificationLink(_notif('/finance'), UserRole.principal),
+        const NotificationNavTarget(path: AppPaths.principalApprovals, action: NotificationNavAction.go),
+      );
+    });
+
+    test(
+      'P0-c: Hiệu trưởng (non-VP) mở đơn nghỉ HS & đổi hồ sơ ở /principal/operations, Phó HT ở /principal/approvals',
+      () {
+        expect(
+          resolveNotificationLink(_notif('/attendance/leave-requests'), UserRole.principal),
+          const NotificationNavTarget(path: AppPaths.principalOperations, action: NotificationNavAction.go),
+        );
+        expect(
+          resolveNotificationLink(_notif('/student-profile-change-requests'), UserRole.principal),
+          const NotificationNavTarget(path: AppPaths.principalOperations, action: NotificationNavAction.go),
+        );
+        expect(
+          resolveNotificationLink(_notif('/attendance/leave-requests'), UserRole.principal, isVicePrincipal: true),
+          const NotificationNavTarget(path: AppPaths.principalApprovals, action: NotificationNavAction.go),
+        );
+        expect(
+          resolveNotificationLink(
+            _notif('/student-profile-change-requests'),
+            UserRole.principal,
+            isVicePrincipal: true,
+          ),
+          const NotificationNavTarget(path: AppPaths.principalApprovals, action: NotificationNavAction.go),
+        );
+      },
+    );
+
+    test('P0-d: Parent /finance/* → TuitionPaths.parentList; nhân sự /hr/leave-requests & /hr/payroll cá nhân', () {
+      expect(
+        resolveNotificationLink(_notif('/finance'), UserRole.parent),
+        const NotificationNavTarget(path: TuitionPaths.parentList, action: NotificationNavAction.push),
+      );
+      expect(
+        resolveNotificationLink(_notif('/finance/invoices'), UserRole.parent),
+        const NotificationNavTarget(path: TuitionPaths.parentList, action: NotificationNavAction.push),
+      );
+
+      for (final staff in const [UserRole.teacher, UserRole.chef, UserRole.accountant, UserRole.guard]) {
+        expect(
+          resolveNotificationLink(_notif('/hr/leave-requests'), staff),
+          NotificationNavTarget(path: StaffPayrollPaths.staffLeaveFor(staff), action: NotificationNavAction.push),
+        );
+        expect(
+          resolveNotificationLink(_notif('/hr/payroll'), staff),
+          NotificationNavTarget(path: StaffPayrollPaths.payrollFor(staff), action: NotificationNavAction.push),
+        );
+      }
+
+      // Bảo toàn điều hướng quản lý của HR, Principal & Accountant (?tab=payroll).
+      expect(
+        resolveNotificationLink(_notif('/hr/leave-requests'), UserRole.hr),
+        const NotificationNavTarget(path: AppPaths.hrHome, action: NotificationNavAction.go),
+      );
+      expect(
+        resolveNotificationLink(_notif('/hr/payroll'), UserRole.hr),
+        const NotificationNavTarget(path: AppPaths.hrHome, action: NotificationNavAction.go),
+      );
+      expect(
+        resolveNotificationLink(_notif('/hr/leave-requests'), UserRole.principal),
+        const NotificationNavTarget(path: AppPaths.principalApprovals, action: NotificationNavAction.go),
+      );
+      expect(
+        resolveNotificationLink(_notif('/hr/payroll'), UserRole.principal),
+        const NotificationNavTarget(path: AppPaths.principalApprovals, action: NotificationNavAction.go),
+      );
+      expect(
+        resolveNotificationLink(_notif('/hr/payroll'), UserRole.principal, isVicePrincipal: true),
+        const NotificationNavTarget(path: '/principal/payroll', action: NotificationNavAction.push),
+      );
+      expect(
+        resolveNotificationLink(_notif('/hr?tab=payroll'), UserRole.accountant),
+        const NotificationNavTarget(path: AppPaths.accountantExpenses, action: NotificationNavAction.go),
+      );
+    });
+
+    test('P0-module: trả null khi phân hệ đích bị tắt bởi SuperAdmin', () {
+      expect(
+        resolveNotificationLink(
+          _notif('/pickups'),
+          UserRole.parent,
+          isModuleEnabled: (m) => m != TenantModules.pickups,
+        ),
+        isNull,
+      );
+      expect(
+        resolveNotificationLink(
+          _notif('/finance'),
+          UserRole.parent,
+          isModuleEnabled: (m) => m != TenantModules.finance,
+        ),
+        isNull,
+      );
+      expect(
+        resolveNotificationLink(
+          _notif('/student-profile-change-requests'),
+          UserRole.parent,
+          isModuleEnabled: (m) => m == TenantModules.pickups,
+        ),
+        const NotificationNavTarget(path: ProfileRequestsPaths.list, action: NotificationNavAction.push),
+      );
+      expect(
+        resolveNotificationLink(
+          _notif('/student-profile-change-requests'),
+          UserRole.parent,
+          isModuleEnabled: (_) => false,
+        ),
+        isNull,
+      );
+    });
+
     test('chặn tuyệt đối link web lạ, scheme ngoài, /chat cho 5 vai trò mới và link trái vai trò', () {
       expect(resolveNotificationLink(_notif('https://evil.example/pickups'), UserRole.parent), isNull);
       expect(resolveNotificationLink(_notif('//evil.example/pickups'), UserRole.parent), isNull);
       expect(resolveNotificationLink(_notif('javascript:alert(1)'), UserRole.parent), isNull);
       expect(resolveNotificationLink(_notif('/hr?tab=payroll'), UserRole.teacher), isNull);
+      expect(resolveNotificationLink(_notif('/hr/leave-requests'), UserRole.parent), isNull);
+      expect(resolveNotificationLink(_notif('/hr/payroll'), UserRole.parent), isNull);
       expect(resolveNotificationLink(_notif('/guard'), UserRole.teacher), isNull);
       expect(resolveNotificationLink(_notif('/parent-feedback'), UserRole.teacher), isNull);
       expect(resolveNotificationLink(_notif('/internal-notices'), UserRole.parent), isNull);

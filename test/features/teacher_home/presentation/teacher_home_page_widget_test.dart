@@ -12,6 +12,8 @@ import 'package:school_mobile/features/classrooms/presentation/bloc/class_select
 import 'package:school_mobile/features/teacher_home/domain/entities/teacher_home_entities.dart';
 import 'package:school_mobile/features/teacher_home/presentation/bloc/teacher_home_bloc.dart';
 import 'package:school_mobile/features/teacher_home/presentation/pages/teacher_home_page.dart';
+import 'package:school_mobile/features/teacher_home/presentation/widgets/teacher_home_alert_sections.dart';
+import 'package:school_mobile/features/teacher_home/presentation/widgets/teacher_today_bento_grid.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -186,5 +188,78 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
     expect(find.text('Chấm công'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('DietaryAlertsSection khi lỗi tải được ghim ngay đầu trang (không lặp ở đáy) và có nút Thử lại', (
+    tester,
+  ) async {
+    final authBloc = _MockAuthBloc();
+    final classBloc = _MockClassSelectorBloc();
+    final homeBloc = _MockTeacherHomeBloc();
+
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(
+          user: AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
+          tenant: Tenant(id: 'tn1', code: 'HOANANG-A', name: 'Hoa Nắng', status: 'active'),
+        ),
+      ),
+    );
+    when(() => classBloc.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 20)],
+        selectedId: 'c1',
+      ),
+    );
+    when(() => homeBloc.state).thenReturn(
+      const TeacherHomeState(
+        classroomId: 'c1',
+        classOverview: SectionSlice(
+          status: LoadStatus.success,
+          data: ClassOverview(
+            className: 'Mầm 1',
+            totalStudents: 20,
+            present: 18,
+            late: 0,
+            absent: 1,
+            absentPermission: 1,
+          ),
+        ),
+        pickup: SectionSlice(status: LoadStatus.empty),
+        pendingLeaves: SectionSlice(status: LoadStatus.empty),
+        dietaryAlerts: SectionSlice(status: LoadStatus.failure, failure: NetworkFailure()),
+        operationalAlerts: SectionSlice(status: LoadStatus.empty),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+            BlocProvider<TeacherHomeBloc>.value(value: homeBloc),
+          ],
+          child: const TeacherHomeView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Hiển thị ngay đầu trang (trên TeacherTodayBentoGrid, không cần cuộn) và không bị lặp ở phía dưới.
+    expect(find.byType(DietaryAlertsSection), findsOneWidget);
+    expect(find.text('Cảnh báo dị ứng lớp'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byType(DietaryAlertsSection)).dy,
+      lessThan(tester.getTopLeft(find.byType(TeacherTodayBentoGrid)).dy),
+    );
+    expect(find.text('Thử lại'), findsOneWidget);
+    await tester.tap(find.text('Thử lại'));
+    verify(() => homeBloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts))).called(1);
   });
 }

@@ -18,6 +18,7 @@ import '../bloc/hr_directory_bloc.dart';
 import '../widgets/hr_accounts_tab.dart';
 import '../widgets/hr_employees_tab.dart';
 import '../widgets/hr_home_overview_section.dart';
+import '../widgets/hr_home_triage_card.dart';
 import '../widgets/hr_shared_widgets.dart';
 
 /// Tab 1 (`/hr/home`) — Hồ sơ nhân sự & Tài khoản nội bộ.
@@ -140,6 +141,8 @@ class _HrDirectoryBody extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.sm),
+              HrTodayTriageCard(state: state),
               const SizedBox(height: AppSpacing.sm),
               HnSegmentedTabs<HrDirectorySegment>(
                 selected: state.segment,

@@ -100,31 +100,46 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
 
   final PrincipalOpsRepository _repo;
 
+  PrincipalApprovalsState _loadingState({
+    LoadStatus status = LoadStatus.loading,
+    bool? isVicePrincipal,
+    String? month,
+    PrincipalApprovalSegment? principalSegment,
+    VicePrincipalApprovalSegment? vpSegment,
+  }) => state.copyWith(
+    status: status,
+    isVicePrincipal: isVicePrincipal,
+    month: month,
+    principalSegment: principalSegment,
+    vpSegment: vpSegment,
+    clearFailure: true,
+    clearSubmitFailure: true,
+    clearWriteRecoveryFailure: true,
+  );
+
   Future<void> _onStarted(ApprovalsStarted e, Emitter<PrincipalApprovalsState> emit) async {
     final month = e.month ?? (state.month.isNotEmpty ? state.month : _currentMonth());
-    emit(
-      state.copyWith(status: LoadStatus.loading, isVicePrincipal: e.isVicePrincipal, month: month, clearFailure: true),
-    );
+    emit(_loadingState(isVicePrincipal: e.isVicePrincipal, month: month));
     await _loadActive(emit);
   }
 
   Future<void> _onRefreshed(ApprovalsRefreshed e, Emitter<PrincipalApprovalsState> emit) async {
-    emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    emit(_loadingState(status: LoadStatus.refreshing));
     await _loadActive(emit);
   }
 
   Future<void> _onMonthChanged(ApprovalsMonthChanged e, Emitter<PrincipalApprovalsState> emit) async {
-    emit(state.copyWith(month: e.month, status: LoadStatus.loading, clearFailure: true));
+    emit(_loadingState(month: e.month));
     await _loadActive(emit);
   }
 
   Future<void> _onPrincipalSeg(PrincipalSegmentChanged e, Emitter<PrincipalApprovalsState> emit) async {
-    emit(state.copyWith(principalSegment: e.segment, status: LoadStatus.loading, clearFailure: true));
+    emit(_loadingState(principalSegment: e.segment));
     await _loadActive(emit);
   }
 
   Future<void> _onVpSeg(VicePrincipalSegmentChanged e, Emitter<PrincipalApprovalsState> emit) async {
-    emit(state.copyWith(vpSegment: e.segment, status: LoadStatus.loading, clearFailure: true));
+    emit(_loadingState(vpSegment: e.segment));
     await _loadActive(emit);
   }
 
@@ -290,7 +305,9 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
       );
       return;
     }
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
+    emit(
+      state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearWriteRecoveryFailure: true),
+    );
     final res = await action();
     switch (res) {
       case Success(:final value):
@@ -299,8 +316,15 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
         );
         await _loadActive(emit);
       case Err(:final failure):
+        final isRecovery = failure is TimeoutFailure || failure is NetworkFailure || failure is ConflictFailure;
         emit(
-          state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure, actionTick: state.actionTick + 1),
+          state.copyWith(
+            submitStatus: SubmitStatus.failure,
+            submitFailure: failure,
+            writeRecoveryFailure: isRecovery ? failure : null,
+            clearWriteRecoveryFailure: !isRecovery,
+            actionTick: state.actionTick + 1,
+          ),
         );
         if (failure is ForbiddenFailure || failure is ConflictFailure) {
           await _loadActive(emit);

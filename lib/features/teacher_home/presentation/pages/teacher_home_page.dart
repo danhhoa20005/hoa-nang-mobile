@@ -89,7 +89,9 @@ class _DashboardBody extends StatelessWidget {
     final bloc = context.read<TeacherHomeBloc>();
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
-    final hasUrgentDietaryAlerts = nutritionEnabled && (state.dietaryAlerts.data?.count ?? 0) > 0;
+    final showTopDietaryAlerts =
+        nutritionEnabled &&
+        ((state.dietaryAlerts.data?.count ?? 0) > 0 || state.dietaryAlerts.status == LoadStatus.failure);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -120,8 +122,8 @@ class _DashboardBody extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // SAFETY (Spec §11.3): Cảnh báo dị ứng luôn đặt trên cùng ngay dưới thẻ chọn lớp.
-                      if (hasUrgentDietaryAlerts) ...[
+                      // SAFETY (Spec §11.3): Cảnh báo dị ứng (kể cả khi lỗi tải) luôn đặt trên cùng ngay dưới thẻ chọn lớp.
+                      if (showTopDietaryAlerts) ...[
                         HnStaggerReveal(
                           index: 1,
                           child: DietaryAlertsSection(
@@ -162,7 +164,7 @@ class _DashboardBody extends StatelessWidget {
                           onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pendingLeaves)),
                         ),
                       ],
-                      if (nutritionEnabled && !hasUrgentDietaryAlerts) ...[
+                      if (nutritionEnabled && !showTopDietaryAlerts) ...[
                         AppSectionHeader(
                           title: l10n.teacherHomeDietaryAlertsTitle,
                           actionLabel: l10n.teacherHomeOpenMenu,

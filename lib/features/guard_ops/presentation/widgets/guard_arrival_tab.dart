@@ -5,6 +5,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
@@ -59,8 +60,18 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
             padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
             child: Center(child: CircularProgressIndicator()),
           )
+        else if (state.students.isEmpty && (state.searchQuery.trim().isNotEmpty || _searchCtrl.text.trim().isNotEmpty))
+          AppFilterEmptyState(
+            title: 'Không tìm thấy học sinh phù hợp',
+            message: 'Kiểm tra lại tên bé, mã học sinh hoặc xóa bộ lọc tìm kiếm.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: () {
+              _searchCtrl.clear();
+              bloc.add(const GuardGateStudentSearchChanged(''));
+            },
+          )
         else if (state.students.isEmpty)
-          const AppCard(child: Text('Không tìm thấy học sinh phù hợp.'))
+          const AppCard(child: Text('Chưa có danh sách học sinh để tra cứu.'))
         else
           for (final student in state.students) ...[
             _StudentArrivalCard(
@@ -89,7 +100,7 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 trailing: AppStatusChip(
-                  label: evt.isArrival ? 'Đến cổng' : 'Đã đón về',
+                  label: evt.isArrival ? 'Đến cổng' : 'Đã bàn giao',
                   tone: evt.isArrival ? StatusTone.info : StatusTone.success,
                   dense: true,
                 ),

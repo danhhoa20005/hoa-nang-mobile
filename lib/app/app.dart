@@ -7,8 +7,10 @@ import 'package:go_router/go_router.dart';
 
 import '../core/errors/failure.dart';
 import '../core/localization/l10n.dart';
+import '../core/network/network_info.dart';
 import '../core/platform/native_privacy_shield.dart';
 import '../core/storage/preferences_storage.dart';
+import '../core/widgets/app_offline_banner.dart';
 import '../features/auth/domain/entities/auth_entities.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/widgets/brand_mark.dart';
@@ -61,11 +63,11 @@ class _SchoolAppState extends State<SchoolApp> {
   @override
   void initState() {
     super.initState();
-    // Chờ khung hình đầu tiên của Flutter vẽ xong màn Splash 1 rồi mới giữ nhịp chào ~1.4s
-    // trước khi khôi phục phiên & chuyển sang Onboarding/Đăng nhập (tránh lướt quá nhanh khi cold start).
+    // Chờ khung hình đầu tiên của Flutter vẽ xong màn Splash 1 rồi mới giữ nhịp chào ~450ms
+    // trước khi khôi phục phiên & chuyển sang Onboarding/Đăng nhập (nhanh gọn, không chớp).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _splashHoldTimer = Timer(const Duration(milliseconds: 1400), () {
+      _splashHoldTimer = Timer(const Duration(milliseconds: 450), () {
         if (mounted) _authBloc.add(const AuthStarted());
       });
     });
@@ -139,10 +141,20 @@ class _SchoolAppState extends State<SchoolApp> {
               ],
               routerConfig: _router,
               // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
-              // Navigator để cả màn trong shell và màn toàn màn hình dùng chung.
+              // Navigator để cả màn trong shell và màn toàn màn hình dùng chung;
+              // AppOfflineBanner đặt toàn cục để cả ~130 route (gồm màn push) đều hiển thị khi mất mạng.
               builder: (context, child) => Stack(
                 children: [
-                  SessionScope(child: child ?? const SizedBox.shrink()),
+                  Column(
+                    children: [
+                      if (sl.isRegistered<NetworkInfo>())
+                        Material(
+                          type: MaterialType.transparency,
+                          child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
+                        ),
+                      Expanded(child: SessionScope(child: child ?? const SizedBox.shrink())),
+                    ],
+                  ),
                   if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
                   if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
                 ],

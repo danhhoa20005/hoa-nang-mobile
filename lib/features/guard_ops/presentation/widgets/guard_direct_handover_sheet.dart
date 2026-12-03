@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
+import 'guard_picker_photo_card.dart';
 
 /// Bottom sheet bàn giao trả trẻ trực tiếp (`POST /pickups/direct-handover`) với đối chiếu bắt buộc.
 Future<void> showGuardDirectHandoverSheet(
@@ -156,14 +157,17 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
             onChanged: (v) => setState(() => _identityVerified = v ?? false),
             title: const Text('Đã đối chiếu danh tính người đón (Bắt buộc)'),
           ),
-          if (_requiresPhoto)
+          if (_requiresPhoto && selected != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            GuardPickerPhotoCard(photoUrl: selected.photoUrl, pickerName: selected.fullName),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               value: _photoCompared,
               onChanged: (v) => setState(() => _photoCompared = v ?? false),
-              title: const Text('Đã đối chiếu ảnh người đón (Bắt buộc)'),
+              title: const Text('Đã đối chiếu ảnh chân dung người đón (Bắt buộc)'),
             ),
+          ],
           if (_requiresVehicle)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,

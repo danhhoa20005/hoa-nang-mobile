@@ -13,6 +13,7 @@ import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
 import '../bloc/accountant_tuition_bloc.dart';
 import '../widgets/accounting_shared_widgets.dart';
+import '../widgets/accounting_write_recovery_banner.dart';
 import '../widgets/tuition_bulk_sheet.dart';
 import '../widgets/tuition_debts_schedules_tab.dart';
 import '../widgets/tuition_fee_schedule_sheet.dart';
@@ -30,19 +31,20 @@ class AccountantTuitionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<AccountantTuitionBloc>()..add(const AccountantTuitionStarted()),
-      child: const _AccountantTuitionView(),
+      child: const AccountantTuitionView(),
     );
   }
 }
 
-class _AccountantTuitionView extends StatefulWidget {
-  const _AccountantTuitionView();
+/// Nội dung màn hình Học phí & Thu tiền (tách riêng khỏi DI để thuận tiện widget test).
+class AccountantTuitionView extends StatefulWidget {
+  const AccountantTuitionView({super.key});
 
   @override
-  State<_AccountantTuitionView> createState() => _AccountantTuitionViewState();
+  State<AccountantTuitionView> createState() => _AccountantTuitionViewState();
 }
 
-class _AccountantTuitionViewState extends State<_AccountantTuitionView> {
+class _AccountantTuitionViewState extends State<AccountantTuitionView> {
   final TextEditingController _searchCtrl = TextEditingController();
 
   @override
@@ -134,7 +136,7 @@ class _AccountantTuitionViewState extends State<_AccountantTuitionView> {
               listener: (context, state) {
                 if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
                   showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
-                } else if (state.submitFailure != null) {
+                } else if (state.submitFailure != null && !isAccountingWriteRecoveryFailure(state.submitFailure)) {
                   showLucianPopupToast(
                     context,
                     message: failureMessage(l10n, state.submitFailure!),
@@ -158,6 +160,11 @@ class _AccountantTuitionViewState extends State<_AccountantTuitionView> {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, AppSpacing.xl),
                         children: [
+                          if (state.writeRecoveryFailure != null)
+                            AccountingWriteRecoveryBanner(
+                              failure: state.writeRecoveryFailure,
+                              onReload: () => bloc.add(const AccountantTuitionRefreshed()),
+                            ),
                           AccountingMonthSwitcher(
                             month: state.month,
                             periodInfo: state.periodInfo,
@@ -198,6 +205,10 @@ class _AccountantTuitionViewState extends State<_AccountantTuitionView> {
                               onClassroomChanged: (id) => bloc.add(AccountantTuitionClassroomChanged(id)),
                               onStatusChanged: (st) => bloc.add(AccountantTuitionStatusFilterChanged(st)),
                               onSearchChanged: (q) => bloc.add(AccountantTuitionSearchChanged(q)),
+                              onClearFilters: () {
+                                _searchCtrl.clear();
+                                bloc.add(const AccountantTuitionRefreshed(clearFilters: true));
+                              },
                               onOpenBulkCreate: () => showBulkTuitionSheet(
                                 context,
                                 bloc: bloc,

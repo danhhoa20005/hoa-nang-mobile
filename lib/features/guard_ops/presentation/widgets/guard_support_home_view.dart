@@ -51,7 +51,17 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
   Widget build(BuildContext context) {
     final user = widget.user;
     final meta = GuardSupportPositionMeta.fromPosition(user.position);
-    final shortcuts = GuardSupportShortcut.defaults();
+    final shortcuts = GuardSupportShortcut.defaults()
+        .where((item) {
+          if (item.requiredAnyOf != null) {
+            return isAnyTenantModuleEnabled(context, item.requiredAnyOf!);
+          }
+          if (item.requiredModule != null) {
+            return isTenantModuleEnabled(context, item.requiredModule!);
+          }
+          return true;
+        })
+        .toList(growable: false);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final hasEmergency = widget.activeEmergency?.isActive ?? false;
 
@@ -80,8 +90,10 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
                 badge: AppStatusChip(label: meta.badgeLabel, tone: StatusTone.info, icon: meta.badgeIcon, dense: true),
                 mascotAsset: HoaNangKitAssets.mascotWave,
               ),
-              const AppSectionHeader(title: 'Tiện ích công việc hằng ngày', topPadding: AppSpacing.md),
-              HnGroupedCard(children: [for (final item in shortcuts) _buildShortcutRow(context, item)]),
+              if (shortcuts.isNotEmpty) ...[
+                const AppSectionHeader(title: 'Tiện ích công việc hằng ngày', topPadding: AppSpacing.md),
+                HnGroupedCard(children: [for (final item in shortcuts) _buildShortcutRow(context, item)]),
+              ],
               const AppSectionHeader(title: 'Nhắc việc trong ngày', topPadding: AppSpacing.md),
               LucianChecklistCard(
                 title: meta.checklistTitle,
@@ -110,9 +122,9 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
             actions: [
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 LucianBellButton(
-                  unreadCount: hasEmergency ? 1 : 0,
+                  unreadCount: 0,
                   tooltip: 'Thông báo',
-                  semanticLabel: 'Thông báo nhân viên hỗ trợ',
+                  semanticLabel: 'Thông báo',
                   onTap: () => context.push(NotificationsPaths.forRole(UserRole.guard)),
                 ),
             ],

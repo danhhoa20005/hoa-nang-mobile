@@ -4,14 +4,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/di/injector.dart';
+import 'package:school_mobile/app/router/app_paths.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/session/tenant_modules.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/parent_home/domain/entities/parent_home_entities.dart';
 import 'package:school_mobile/features/parent_home/presentation/bloc/parent_home_bloc.dart';
 import 'package:school_mobile/features/parent_home/presentation/pages/parent_home_page.dart';
+import 'package:school_mobile/features/parent_home/presentation/widgets/parent_hero_quick_pills.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -109,15 +112,18 @@ void main() {
     expect(find.text('Mầm non Hoa Nắng A'), findsOneWidget);
     expect(find.text('Bé Gia Hân'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
+    // 2 nút thao tác nhanh Đón trẻ & Xin nghỉ hiển thị ngay trên màn hình đầu (above the fold).
+    expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
+    expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsOneWidget);
     // Mục Hôm nay của bé (Timeline phẳng 2D) + trạng thái điểm danh hiển thị ngay đầu trang.
     expect(find.text('Hôm nay của bé'), findsOneWidget);
     expect(find.textContaining('Có mặt'), findsWidgets);
     expect(find.textContaining('Vẽ tranh'), findsOneWidget);
     // Cuộn nhẹ xuống lưới Truy cập nhanh phẳng 2D ngay bên dưới Timeline.
     final mainScroll = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('Xin nghỉ'), 180, scrollable: mainScroll);
+    await tester.scrollUntilVisible(find.text('Truy cập nhanh'), 180, scrollable: mainScroll);
     await tester.pumpAndSettle();
-    expect(find.text('Xin nghỉ'), findsOneWidget);
+    expect(find.text('Xin nghỉ'), findsAtLeastNWidgets(1));
     expect(find.text('Điểm danh'), findsOneWidget);
     expect(find.text('Học phí'), findsOneWidget);
     // Cuộn xuống kiểm tra thông báo, section menu lỗi có nút Thử lại và học phí KHÔNG có nút thanh toán.
@@ -214,5 +220,72 @@ void main() {
 
     await tester.tap(find.text('Thử lại'));
     verify(() => childBloc.add(const ChildSelectorStarted())).called(1);
+  });
+
+  testWidgets('ParentHeroQuickPills điều hướng đúng route và tôn trọng TenantModules', (tester) async {
+    String? switchedTab;
+    String? pushedPath;
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [BlocProvider<AuthBloc>.value(value: authBloc)],
+        child: MaterialApp(
+          theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: Scaffold(
+            body: ParentHeroQuickPills(
+              onSwitchTab: (path) => switchedTab = path,
+              onNavigate: (path) => pushedPath = path,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('parent_hero_pill_pickup')));
+    await tester.tap(find.byKey(const ValueKey('parent_hero_pill_leave')));
+    expect(switchedTab, AppPaths.parentPickup);
+    expect(pushedPath, LeaveRequestsPaths.parentNew);
+
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(
+          user: AuthUser(id: 'u1', username: 'parent', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
+          tenant: Tenant(
+            id: 't1',
+            code: 'HOANANG-A',
+            name: 'Mầm non Hoa Nắng A',
+            status: 'active',
+            moduleGateConfigured: true,
+            enabledModules: [TenantModules.pickups],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [BlocProvider<AuthBloc>.value(value: authBloc)],
+        child: MaterialApp(
+          theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: Scaffold(
+            body: ParentHeroQuickPills(
+              onSwitchTab: (path) => switchedTab = path,
+              onNavigate: (path) => pushedPath = path,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
+    expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsNothing);
   });
 }

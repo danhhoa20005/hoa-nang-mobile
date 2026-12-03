@@ -1055,7 +1055,7 @@ abstract class AppLocalizations {
   /// No description provided for @authLoginSubtitle.
   ///
   /// In vi, this message translates to:
-  /// **'Dành cho Phụ huynh và Giáo viên'**
+  /// **'Cổng thông tin dành cho Phụ huynh, Giáo viên và Nhân sự nhà trường'**
   String get authLoginSubtitle;
 
   /// No description provided for @authUsername.

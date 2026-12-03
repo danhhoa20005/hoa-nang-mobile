@@ -33,6 +33,9 @@ final class TeacherAttendanceState extends Equatable {
   /// Tăng mỗi lần lưu xong để listener phát hiện kết quả mới.
   final int submitSeq;
 
+  /// Kết quả của lần lưu gần nhất (đồng danh thuận tiện cho kiểm tra trạng thái unknown-write).
+  AttendanceSaveOutcome? get lastOutcome => outcome;
+
   bool get isSubmitting => submitStatus == SubmitStatus.submitting;
   bool get isDirty => rows.any((r) => r.isDirty);
   int get dirtyCount => rows.where((r) => r.isDirty).length;
@@ -56,6 +59,7 @@ final class TeacherAttendanceState extends Equatable {
     SubmitStatus? submitStatus,
     Map<String, RowSaveResult>? rowResults,
     AttendanceSaveOutcome? outcome,
+    bool clearOutcome = false,
     int? submitSeq,
   }) {
     return TeacherAttendanceState(
@@ -67,7 +71,7 @@ final class TeacherAttendanceState extends Equatable {
       lastUpdated: lastUpdated ?? this.lastUpdated,
       submitStatus: submitStatus ?? this.submitStatus,
       rowResults: rowResults ?? this.rowResults,
-      outcome: outcome ?? this.outcome,
+      outcome: clearOutcome ? null : (outcome ?? this.outcome),
       submitSeq: submitSeq ?? this.submitSeq,
     );
   }

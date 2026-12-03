@@ -11,6 +11,7 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../domain/entities/principal_approval_entities.dart';
 import 'approval_finance_cards.dart';
+import 'principal_approval_labels.dart';
 import 'principal_kpi_widgets.dart';
 
 /// Khối quản lý đóng / mở kỳ kế toán tháng và phê duyệt tài chính + bảng lương (chỉ Hiệu trưởng).
@@ -224,7 +225,7 @@ class _PayrollCard extends StatelessWidget {
         approveLabel: 'Duyệt lương',
         onApprove: (busy || isSelf) ? null : onConfirm,
         metaChip: AppStatusChip(
-          label: isSelf ? 'Tự lập' : 'Chờ duyệt',
+          label: isSelf ? 'Tự lập' : PrincipalApprovalLabels.payrollStatus(item.status),
           tone: isSelf ? StatusTone.danger : StatusTone.warning,
           dense: true,
         ),
@@ -241,7 +242,7 @@ class _PayrollCard extends StatelessWidget {
           highlightText: 'Thực lĩnh (Net): $maskedSalary',
           icon: Icons.payments_outlined,
           phase: LucianApprovalPhase.approved,
-          statusLabel: 'Đã xác nhận',
+          statusLabel: PrincipalApprovalLabels.payrollStatus(item.status),
         ),
         const SizedBox(height: 4),
         Align(

@@ -5,7 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/widgets/hn_management_layout.dart';
+import 'package:school_mobile/core/widgets/lucian_bell_button.dart';
+import 'package:school_mobile/core/widgets/lucian_segmented_meter.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_daily_entities.dart';
+import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_menu_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_safety_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_daily_bloc.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_safety_inventory_bloc.dart';
@@ -114,8 +118,57 @@ void main() {
     expect(find.text('1 bé dị ứng/bệnh lý'), findsOneWidget);
     expect(find.text('Đã giao lớp'), findsOneWidget);
 
+    // Cảnh báo dị ứng đỏ phải đặt ngay dưới thẻ Hero, TRƯỚC HnStatStrip và LucianSegmentedMeter
+    final allergyTop = tester.getTopLeft(find.text('Lưu ý 1 bé dị ứng / chế độ ăn riêng')).dy;
+    final statStripTop = tester.getTopLeft(find.byType(HnStatStrip)).dy;
+    final meterTop = tester.getTopLeft(find.byType(LucianSegmentedMeter)).dy;
+    expect(allergyTop, lessThan(statStripTop));
+    expect(allergyTop, lessThan(meterTop));
+
+    // Nút chuông thông báo không gắn số cảnh báo vận hành
+    final bell = tester.widget<LucianBellButton>(find.byType(LucianBellButton));
+    expect(bell.unreadCount, 0);
+
     await tester.scrollUntilVisible(find.text('Chốt đối soát suất ăn'), 250);
     expect(find.text('Chốt đối soát suất ăn'), findsOneWidget);
+  });
+
+  testWidgets('ChefHomeView hiển thị thẻ Thực đơn hôm nay khi có thực đơn ngày', (tester) async {
+    final bloc = _MockChefDailyBloc();
+    when(() => bloc.state).thenReturn(
+      _loadedDailyState.copyWith(
+        activeMenu: const KitchenWeeklyMenu(
+          id: 'm1',
+          classroomId: 'c1',
+          className: 'Lớp Mầm 1',
+          weekNumber: 49,
+          status: 'published',
+        ),
+        todayMenuDay: const KitchenMenuDay(
+          dayOfWeek: 'thursday',
+          breakfast: KitchenMenuMeal(items: [KitchenMenuMealItem(dishName: 'Cháo thịt bằm')]),
+          lunch: KitchenMenuLunch(
+            mainDishes: [KitchenMenuMealItem(dishName: 'Thịt kho trứng')],
+            soupDishes: [KitchenMenuMealItem(dishName: 'Canh rau ngót')],
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        BlocProvider<ChefDailyBloc>.value(
+          value: bloc,
+          child: ChefHomeView(isKitchenHelper: false, now: _todayNow),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thực đơn hôm nay'), findsOneWidget);
+    expect(find.text('Cháo thịt bằm'), findsOneWidget);
+    expect(find.textContaining('Thịt kho trứng'), findsOneWidget);
+    expect(find.text('Xem thực đơn tuần'), findsOneWidget);
   });
 
   testWidgets('ChefHomeView chế độ Phụ bếp (kitchen_helper) giữ thao tác bếp ngày nhưng ẩn nút chốt sổ cuối ngày', (

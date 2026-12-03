@@ -5,6 +5,7 @@ import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_daily_entities.dart';
+import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_menu_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/repositories/kitchen_ops_repository.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/bloc/chef_daily_bloc.dart';
 
@@ -81,6 +82,12 @@ void main() {
         cancellation: any(named: 'cancellation'),
       ),
     ).thenAnswer((_) async => const Result.success(_sampleAllergy));
+    when(
+      () => repo.getMenus(
+        classroomId: any(named: 'classroomId'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => const Result.success([]));
   });
 
   blocTest<ChefDailyBloc, ChefDailyState>(
@@ -134,6 +141,71 @@ void main() {
       isA<ChefDailyState>()
           .having((s) => s.submitStatus, 'failure', SubmitStatus.failure)
           .having((s) => s.submitFailure?.message, 'message', contains('kiểm thực')),
+    ],
+  );
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'ChefDailyLoaded tải thực đơn hôm nay khi getMenus có lịch trùng ngày và không chặn khi getMenus lỗi',
+    setUp: () {
+      when(
+        () => repo.getMenus(
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => Result.success([
+          KitchenWeeklyMenu(
+            id: 'm1',
+            classroomId: 'c1',
+            className: 'Lớp Mầm 1',
+            weekNumber: 49,
+            status: 'published',
+            startDate: DateTime.utc(2026, 11, 30),
+            endDate: DateTime.utc(2026, 12, 5),
+            days: [
+              KitchenMenuDay(
+                dayOfWeek: 'thursday',
+                date: DateTime.utc(2026, 12, 3),
+                breakfast: const KitchenMenuMeal(items: [KitchenMenuMealItem(dishName: 'Cháo thịt bằm')]),
+                lunch: const KitchenMenuLunch(
+                  mainDishes: [KitchenMenuMealItem(dishName: 'Cá hồi áp chảo')],
+                  soupDishes: [KitchenMenuMealItem(dishName: 'Canh bí đỏ')],
+                ),
+              ),
+            ],
+          ),
+        ]),
+      );
+    },
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    act: (bloc) => bloc.add(const ChefDailyLoaded(dateKey: _dateKey)),
+    expect: () => [
+      isA<ChefDailyState>().having((s) => s.status, 'loading', LoadStatus.loading),
+      isA<ChefDailyState>()
+          .having((s) => s.status, 'success', LoadStatus.success)
+          .having((s) => s.activeMenu?.id, 'activeMenu', 'm1')
+          .having((s) => s.todayMenuDay?.breakfast.summaryText, 'breakfast', 'Cháo thịt bằm'),
+    ],
+  );
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'ChefDailyLoaded vẫn tải kế hoạch suất ăn bình thường ngay cả khi getMenus thất bại',
+    setUp: () {
+      when(
+        () => repo.getMenus(
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng tạm thời')));
+    },
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    act: (bloc) => bloc.add(const ChefDailyLoaded(dateKey: _dateKey)),
+    expect: () => [
+      isA<ChefDailyState>().having((s) => s.status, 'loading', LoadStatus.loading),
+      isA<ChefDailyState>()
+          .having((s) => s.status, 'success', LoadStatus.success)
+          .having((s) => s.totalPlanned, 'planned', 22)
+          .having((s) => s.todayMenuDay, 'todayMenuDay', isNull),
     ],
   );
 }

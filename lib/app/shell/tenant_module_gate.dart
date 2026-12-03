@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/errors/failure.dart';
+import '../../core/localization/l10n.dart';
+import '../../core/theme/app_tokens.dart';
+import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_states.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 
@@ -34,6 +37,43 @@ bool readTenantModuleEnabled(BuildContext context, String module) {
   }
 }
 
+/// Màn hình thông báo phân hệ đang bị SuperAdmin tắt cho trường (`MODULE_DISABLED_BY_SUPERADMIN`),
+/// dùng chung cho cả [TenantModuleGate] trong tab shell và route `/module-unavailable`.
+class ModuleUnavailableView extends StatelessWidget {
+  const ModuleUnavailableView({super.key, this.title, this.onBackHome});
+
+  final String? title;
+  final VoidCallback? onBackHome;
+
+  @override
+  Widget build(BuildContext context) {
+    const failure = ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN');
+    return Scaffold(
+      appBar: title == null
+          ? null
+          : AppBar(
+              title: Text(title!),
+              leading: onBackHome == null ? null : BackButton(onPressed: onBackHome),
+            ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: AppSpacing.page,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AppErrorState(failure: failure),
+              if (onBackHome != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                AppButton(label: context.l10n.commonBackHome, expand: false, onPressed: onBackHome),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Cổng bảo vệ giao diện cho các tab/màn hình theo `tenant.enabledModules`.
 ///
 /// Hỗ trợ cả module đơn ([module]) lẫn nhóm điều kiện OR ([anyOf]).
@@ -52,10 +92,6 @@ class TenantModuleGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = anyOf != null ? isAnyTenantModuleEnabled(context, anyOf!) : isTenantModuleEnabled(context, module!);
     if (enabled) return child;
-    const failure = ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN');
-    return Scaffold(
-      appBar: title == null ? null : AppBar(title: Text(title!)),
-      body: const AppErrorState(failure: failure),
-    );
+    return ModuleUnavailableView(title: title);
   }
 }

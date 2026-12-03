@@ -513,7 +513,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authLoginTitle => 'Sign in';
 
   @override
-  String get authLoginSubtitle => 'For parents and teachers';
+  String get authLoginSubtitle => 'Portal for Parents, Teachers, and School Staff';
 
   @override
   String get authUsername => 'Username';

@@ -65,14 +65,11 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   Future<void> _loadInitial(Emitter<GuardGatePickupState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
     final cancellation = Cancellation();
-
-    final classroomsFuture = _repo.getPickupClassrooms(cancellation: cancellation);
-    final gateEventsFuture = _repo.getGateEvents(dateKey: dateKey, cancellation: cancellation);
-    final studentsFuture = _repo.searchGuardStudents(search: state.searchQuery, cancellation: cancellation);
-
-    final classroomsRes = await classroomsFuture;
-    final gateEventsRes = await gateEventsFuture;
-    final studentsRes = await studentsFuture;
+    final (classroomsRes, gateEventsRes, studentsRes) = await (
+      _repo.getPickupClassrooms(cancellation: cancellation),
+      _repo.getGateEvents(dateKey: dateKey, cancellation: cancellation),
+      _repo.searchGuardStudents(search: state.searchQuery, cancellation: cancellation),
+    ).wait;
     if (emit.isDone || epoch != _loadEpoch) return;
 
     final classrooms = classroomsRes.valueOrNull;
@@ -90,18 +87,10 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     GuardPickupRoster? roster;
     List<GuardPickupRecord> pickups = const [];
     if (selectedId.isNotEmpty) {
-      final rosterFuture = _repo.getPickupRoster(
-        classroomId: selectedId,
-        pickupDate: dateKey,
-        cancellation: cancellation,
-      );
-      final pickupsFuture = _repo.getScheduledPickups(
-        pickupDate: dateKey,
-        classroomId: selectedId,
-        cancellation: cancellation,
-      );
-      final rosterRes = await rosterFuture;
-      final pickupsRes = await pickupsFuture;
+      final (rosterRes, pickupsRes) = await (
+        _repo.getPickupRoster(classroomId: selectedId, pickupDate: dateKey, cancellation: cancellation),
+        _repo.getScheduledPickups(pickupDate: dateKey, classroomId: selectedId, cancellation: cancellation),
+      ).wait;
       if (emit.isDone || epoch != _loadEpoch) return;
       roster = rosterRes.valueOrNull;
       pickups = pickupsRes.valueOrNull ?? const [];
@@ -121,6 +110,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
         lastUpdated: _clock(),
         clearFailure: true,
+        clearUnknownOutcome: true,
       ),
     );
   }
@@ -128,19 +118,15 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   Future<void> _onClassroomSelected(GuardGateClassroomSelected event, Emitter<GuardGatePickupState> emit) async {
     final dateKey = _effectiveDateKey();
     emit(state.copyWith(selectedClassroomId: event.classroomId, rosterLoading: true));
-    await _reloadRosterAndPickups(emit, classroomId: event.classroomId, dateKey: dateKey);
+    await _reloadRosterAndPickups(emit, event.classroomId, dateKey);
   }
 
-  Future<void> _reloadRosterAndPickups(
-    Emitter<GuardGatePickupState> emit, {
-    required String classroomId,
-    required String dateKey,
-  }) async {
+  Future<void> _reloadRosterAndPickups(Emitter<GuardGatePickupState> emit, String classroomId, String dateKey) async {
     if (classroomId.isEmpty) return;
-    final rosterFuture = _repo.getPickupRoster(classroomId: classroomId, pickupDate: dateKey);
-    final pickupsFuture = _repo.getScheduledPickups(pickupDate: dateKey, classroomId: classroomId);
-    final rosterRes = await rosterFuture;
-    final pickupsRes = await pickupsFuture;
+    final (rosterRes, pickupsRes) = await (
+      _repo.getPickupRoster(classroomId: classroomId, pickupDate: dateKey),
+      _repo.getScheduledPickups(pickupDate: dateKey, classroomId: classroomId),
+    ).wait;
     if (emit.isDone) return;
     emit(
       state.copyWith(
@@ -166,7 +152,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     final dateKey = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.recordStudentArrival(studentId: event.studentId, method: event.method, note: event.note);
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f, 'ghi nhận bé ${event.studentName} đến cổng'), (_) async {
       final gateEventsRes = await _repo.getGateEvents(dateKey: dateKey);
       if (emit.isDone) return;
       emit(
@@ -175,9 +161,26 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
           feedbackMessage: 'Đã ghi nhận bé ${event.studentName} đến cổng trường.',
           gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
           clearQrResult: true,
+          clearUnknownOutcome: true,
         ),
       );
       if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
+  }
+
+  /// Ghi nhận lỗi thao tác ghi và bật trạng thái `unknownOutcome` khi gặp timeout/mất mạng.
+  void _emitWriteFailure(Emitter<GuardGatePickupState> emit, Failure failure, String actionLabel) {
+    final isUnknown = failure is TimeoutFailure || failure is NetworkFailure;
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.failure,
+        submitFailure: failure,
+        unknownOutcome: isUnknown ? true : state.unknownOutcome,
+        unknownOutcomeMessage: isUnknown
+            ? 'Chưa rõ kết quả $actionLabel do mất kết nối hoặc quá thời gian chờ. '
+                  'Hãy tải lại trạng thái từ máy chủ trước khi thao tác lại để tránh ghi trùng.'
+            : state.unknownOutcomeMessage,
+      ),
+    );
   }
 }

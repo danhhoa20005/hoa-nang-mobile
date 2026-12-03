@@ -258,4 +258,75 @@ void main() {
       expect(bloc.state.qrResult?.isPickup, isTrue);
     },
   );
+
+  blocTest<GuardGatePickupBloc, GuardGatePickupState>(
+    'confirmPickup gặp TimeoutFailure bật unknownOutcome=true và GuardGateRefreshed xóa cờ khi tải lại xong',
+    setUp: () {
+      when(
+        () => repo.confirmPickup(any()),
+      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+      when(
+        () => repo.getPickupClassrooms(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success([GuardClassroom(id: 'c1', name: 'Lớp Mầm 1')]));
+      when(
+        () => repo.getGateEvents(
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.searchGuardStudents(
+          search: any(named: 'search'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+    },
+    seed: () =>
+        const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03', selectedClassroomId: 'c1'),
+    build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
+    act: (bloc) async {
+      bloc.add(
+        const GuardGatePickupConfirmed(
+          pickupId: 'rec1',
+          identityVerified: true,
+          requiresPhoto: false,
+          requiresVehicle: false,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.unknownOutcome, isTrue);
+      expect(bloc.state.unknownOutcomeMessage, isNotNull);
+      bloc.add(const GuardGateRefreshed());
+    },
+    wait: const Duration(milliseconds: 40),
+    verify: (bloc) {
+      expect(bloc.state.unknownOutcome, isFalse);
+      expect(bloc.state.unknownOutcomeMessage, isNull);
+    },
+  );
+
+  blocTest<GuardGatePickupBloc, GuardGatePickupState>(
+    'recordStudentArrival và undoHandover gặp NetworkFailure đều bật unknownOutcome=true',
+    setUp: () {
+      when(
+        () => repo.recordStudentArrival(studentId: 's1', method: 'manual', note: ''),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      when(
+        () => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm'),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+    },
+    seed: () => const GuardGatePickupState(status: LoadStatus.success, dateKey: '2026-12-03'),
+    build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
+    act: (bloc) async {
+      bloc.add(const GuardGateArrivalRecorded(studentId: 's1', studentName: 'Bé Minh Anh'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.unknownOutcome, isTrue);
+      bloc.add(const GuardGateUndoHandoverSubmitted(pickupId: 'rec1', reason: 'Nhầm'));
+    },
+    wait: const Duration(milliseconds: 40),
+    verify: (bloc) {
+      expect(bloc.state.unknownOutcome, isTrue);
+      expect(bloc.state.unknownOutcomeMessage, contains('hoàn tác'));
+    },
+  );
 }

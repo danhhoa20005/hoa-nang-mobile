@@ -22,6 +22,7 @@ class TuitionInvoicesTab extends StatelessWidget {
     required this.onClassroomChanged,
     required this.onStatusChanged,
     required this.onSearchChanged,
+    required this.onClearFilters,
     required this.onOpenBulkCreate,
     required this.onOpenInvoiceActions,
   });
@@ -31,6 +32,7 @@ class TuitionInvoicesTab extends StatelessWidget {
   final ValueChanged<String?> onClassroomChanged;
   final ValueChanged<String?> onStatusChanged;
   final ValueChanged<String> onSearchChanged;
+  final VoidCallback onClearFilters;
   final VoidCallback onOpenBulkCreate;
   final ValueChanged<AccountantInvoice> onOpenInvoiceActions;
 
@@ -109,10 +111,17 @@ class TuitionInvoicesTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (state.invoices.isEmpty)
+        if (state.invoices.isEmpty && state.hasActiveFilters)
+          AppFilterEmptyState(
+            title: 'Không tìm thấy hóa đơn phù hợp',
+            message: 'Thử điều chỉnh từ khóa, lớp hoặc trạng thái lọc hiện tại.',
+            clearLabel: 'Xóa bộ lọc',
+            onClearFilter: onClearFilters,
+          )
+        else if (state.invoices.isEmpty)
           const AppEmptyState(
-            title: 'Chưa có hóa đơn phù hợp',
-            message: 'Thử đổi bộ lọc hoặc lập hóa đơn hàng loạt cho kỳ đang chọn.',
+            title: 'Chưa có hóa đơn trong kỳ này',
+            message: 'Bấm Lập hàng loạt để tạo hóa đơn học phí cho kỳ đang chọn.',
             icon: Icons.receipt_long_outlined,
           )
         else

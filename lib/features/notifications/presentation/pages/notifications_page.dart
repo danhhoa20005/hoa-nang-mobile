@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -40,17 +41,37 @@ class NotificationsView extends StatelessWidget {
     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
-  void _handleOpen(BuildContext context, AppNotification item, UserRole role) {
-    final target = resolveNotificationLink(item, role);
-    if (target != null) {
-      if (target.action == NotificationNavAction.go) {
-        context.go(target.path);
-      } else {
-        context.push(target.path);
-      }
+  void _handleOpen(BuildContext context, AppNotification item, UserRole role, {AuthUser? user}) {
+    final isVp = user?.isVicePrincipal ?? false;
+    final isSupport = user?.isNonSecuritySupportStaff ?? false;
+    final unrestricted = resolveNotificationLink(
+      item,
+      role,
+      isVicePrincipal: isVp,
+      isNonSecuritySupportStaff: isSupport,
+    );
+    if (unrestricted == null) {
+      _showDetailSheet(context, item);
       return;
     }
-    _showDetailSheet(context, item);
+    final target = resolveNotificationLink(
+      item,
+      role,
+      isVicePrincipal: isVp,
+      isNonSecuritySupportStaff: isSupport,
+      isModuleEnabled: (m) => readTenantModuleEnabled(context, m),
+    );
+    if (target == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Chức năng này hiện chưa được bật cho trường của bạn')));
+      return;
+    }
+    if (target.action == NotificationNavAction.go) {
+      context.go(target.path);
+    } else {
+      context.push(target.path);
+    }
   }
 
   void _showDetailSheet(BuildContext context, AppNotification item) {
@@ -87,12 +108,13 @@ class NotificationsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.parent);
+    final user = context.select<AuthBloc, AuthUser?>((b) => b.state.session?.user);
+    final role = user?.role ?? UserRole.parent;
     return MultiBlocListener(
       listeners: [
         BlocListener<NotificationsBloc, NotificationsState>(
           listenWhen: (a, b) => a.openSeq != b.openSeq && b.openedNotification != null,
-          listener: (context, state) => _handleOpen(context, state.openedNotification!, role),
+          listener: (context, state) => _handleOpen(context, state.openedNotification!, role, user: user),
         ),
         BlocListener<NotificationsBloc, NotificationsState>(
           listenWhen: (a, b) => a.markAllStatus != b.markAllStatus && b.markAllStatus == SubmitStatus.success,
@@ -167,7 +189,7 @@ class NotificationsView extends StatelessWidget {
                       state: state,
                       onTapItem: (item) {
                         if (item.isRead) {
-                          _handleOpen(context, item, role);
+                          _handleOpen(context, item, role, user: user);
                         } else {
                           bloc.add(NotificationMarkedRead(item));
                         }

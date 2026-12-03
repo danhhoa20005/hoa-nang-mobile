@@ -13,6 +13,7 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../bloc/accountant_cashbook_bloc.dart';
 import '../widgets/accounting_shared_widgets.dart';
+import '../widgets/accounting_write_recovery_banner.dart';
 import '../widgets/cashbook_views.dart';
 import '../widgets/reconciliation_sheet.dart';
 
@@ -24,13 +25,14 @@ class AccountantCashbookPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<AccountantCashbookBloc>()..add(const AccountantCashbookStarted()),
-      child: const _AccountantCashbookView(),
+      child: const AccountantCashbookView(),
     );
   }
 }
 
-class _AccountantCashbookView extends StatelessWidget {
-  const _AccountantCashbookView();
+/// Nội dung màn Sổ quỹ & Đối soát (tách riêng khỏi DI để thuận tiện widget test).
+class AccountantCashbookView extends StatelessWidget {
+  const AccountantCashbookView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +57,7 @@ class _AccountantCashbookView extends StatelessWidget {
               listener: (context, state) {
                 if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
                   showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
-                } else if (state.submitFailure != null) {
+                } else if (state.submitFailure != null && !isAccountingWriteRecoveryFailure(state.submitFailure)) {
                   showLucianPopupToast(
                     context,
                     message: failureMessage(l10n, state.submitFailure!),
@@ -86,6 +88,11 @@ class _AccountantCashbookView extends StatelessWidget {
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, AppSpacing.xl),
                         children: [
+                          if (state.writeRecoveryFailure != null)
+                            AccountingWriteRecoveryBanner(
+                              failure: state.writeRecoveryFailure,
+                              onReload: () => bloc.add(const AccountantCashbookRefreshed()),
+                            ),
                           AccountingMonthSwitcher(
                             month: state.month,
                             periodInfo: state.periodInfo,

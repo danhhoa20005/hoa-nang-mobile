@@ -13,7 +13,7 @@ import 'app_states.dart';
 /// Khung hiển thị dữ liệu bất đồng bộ theo [LoadStatus] chuẩn.
 ///
 /// Bao gồm pull-to-refresh, skeleton, empty, error (giữ dữ liệu cũ khi lỗi
-/// refresh) và nhãn thời điểm cập nhật.
+/// refresh) và tùy chọn tự hiển thị [LastUpdatedLabel] qua [showLastUpdated].
 class AsyncContent extends StatelessWidget {
   const AsyncContent({
     super.key,
@@ -27,6 +27,7 @@ class AsyncContent extends StatelessWidget {
     this.emptyIcon = Icons.inbox_outlined,
     this.emptyIllustrationAsset,
     this.lastUpdated,
+    this.showLastUpdated = false,
     this.skeleton,
   });
 
@@ -40,7 +41,29 @@ class AsyncContent extends StatelessWidget {
   final IconData emptyIcon;
   final String? emptyIllustrationAsset;
   final DateTime? lastUpdated;
+
+  /// Tự hiển thị [LastUpdatedLabel] phía trên [builder] khi có [lastUpdated].
+  /// Mặc định `false` để tránh trùng lặp trên các màn hình đã tự đặt nhãn trong danh sách cuộn.
+  final bool showLastUpdated;
   final Widget? skeleton;
+
+  Widget _buildSuccessBody(BuildContext context) {
+    final child = builder(context);
+    if (!showLastUpdated || lastUpdated == null) return child;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LastUpdatedLabel(time: lastUpdated),
+          ),
+        ),
+        Expanded(child: child),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +79,7 @@ class AsyncContent extends StatelessWidget {
         ),
       ),
       LoadStatus.failure when failure != null => _scrollable(AppErrorState(failure: failure!, onRetry: onRetry)),
-      _ => builder(context),
+      _ => _buildSuccessBody(context),
     };
     final reduced = MediaQuery.disableAnimationsOf(context);
     final content = AnimatedSwitcher(
