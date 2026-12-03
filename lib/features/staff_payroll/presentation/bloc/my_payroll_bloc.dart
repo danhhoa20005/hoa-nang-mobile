@@ -61,7 +61,7 @@ class MyPayrollBloc extends Bloc<MyPayrollEvent, MyPayrollState> {
     );
 
     final result = await _getMyPayroll(month: month, year: year, cancellation: cancellation);
-    if (cancellation.isCancelled || state.month != month || state.year != year) return;
+    if (emit.isDone || cancellation.isCancelled || state.month != month || state.year != year) return;
 
     result.fold(
       (failure) {

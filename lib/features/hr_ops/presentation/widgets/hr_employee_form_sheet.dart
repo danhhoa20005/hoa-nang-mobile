@@ -108,8 +108,13 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
     final theme = Theme.of(context);
     final isEdit = widget.initial != null;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

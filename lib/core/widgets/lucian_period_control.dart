@@ -149,22 +149,28 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            height: 112,
-            width: double.infinity,
-            child: TweenAnimationBuilder<double>(
-              key: ValueKey('trend-${current.key}'),
-              tween: Tween(begin: 0, end: 1),
-              duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 750),
-              curve: Curves.easeOutQuart,
-              builder: (_, t, _) => CustomPaint(
-                painter: _TrendLinePainter(
-                  from: _prevPoints,
-                  to: targetPoints,
-                  t: t,
-                  accent: scheme.primary,
-                  surface: scheme.surface,
-                  gridColor: context.tactile.outlineSubtle,
+          Semantics(
+            label:
+                '${current.caption}: ${current.valueText}'
+                '${current.deltaText != null && current.deltaText!.isNotEmpty ? ' (${current.deltaText})' : ''}',
+            excludeSemantics: true,
+            child: SizedBox(
+              height: 112,
+              width: double.infinity,
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey('trend-${current.key}'),
+                tween: Tween(begin: 0, end: 1),
+                duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 750),
+                curve: Curves.easeOutQuart,
+                builder: (_, t, _) => CustomPaint(
+                  painter: _TrendLinePainter(
+                    from: _prevPoints,
+                    to: targetPoints,
+                    t: t,
+                    accent: scheme.primary,
+                    surface: scheme.surface,
+                    gridColor: context.tactile.outlineSubtle,
+                  ),
                 ),
               ),
             ),

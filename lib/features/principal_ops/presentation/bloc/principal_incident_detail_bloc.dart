@@ -98,6 +98,7 @@ class PrincipalIncidentDetailBloc extends Bloc<PrincipalIncidentDetailEvent, Pri
   Future<void> _onAddInstruction(IncidentInstructionAdded e, Emitter<PrincipalIncidentDetailState> emit) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
     final res = await _drilldownRepo.addIncidentInstruction(id: state.incident.id, note: e.note);
+    if (emit.isDone) return;
     switch (res) {
       case Success(:final value):
         emit(
@@ -130,9 +131,11 @@ class PrincipalIncidentDetailBloc extends Bloc<PrincipalIncidentDetailEvent, Pri
   ) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
     final res = await action();
+    if (emit.isDone) return;
     switch (res) {
       case Success(:final value):
         final refreshed = await _findLatestIncident();
+        if (emit.isDone) return;
         emit(
           state.copyWith(
             incident: refreshed ?? state.incident,

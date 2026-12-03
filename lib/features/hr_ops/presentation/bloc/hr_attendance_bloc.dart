@@ -55,6 +55,7 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
       _repo.getBiometricDevices(),
       _repo.getUnmappedEvents(),
     ).wait;
+    if (emit.isDone) return;
 
     if (dailyRes is Err<DailyTimekeepingReport> &&
         leaveOvRes is Err<LeaveOverviewReport> &&
@@ -84,6 +85,7 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
   Future<void> _onMappingsRequested(HrDeviceMappingsRequested event, Emitter<HrAttendanceState> emit) async {
     emit(state.copyWith(selectedDeviceId: event.deviceId, mappingsStatus: LoadStatus.loading));
     final res = await _repo.getDevicePersonMappings(event.deviceId);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(mappingsStatus: LoadStatus.failure, actionFailure: f)),
       (items) => emit(
@@ -102,9 +104,11 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
       displayName: event.displayName,
       note: event.note,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã lưu ánh xạ ID máy chấm công'));
       await _onMappingsRequested(HrDeviceMappingsRequested(event.deviceId), emit);
+      if (emit.isDone) return;
       await _loadAll(emit, date: state.date, refreshing: true);
     });
   }
@@ -112,9 +116,11 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
   Future<void> _onMappingDeleted(HrDeviceMappingDeleted event, Emitter<HrAttendanceState> emit) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.deleteDevicePersonMapping(event.deviceId, event.mappingId);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã xóa bản ghi ánh xạ'));
       await _onMappingsRequested(HrDeviceMappingsRequested(event.deviceId), emit);
+      if (emit.isDone) return;
       await _loadAll(emit, date: state.date, refreshing: true);
     });
   }

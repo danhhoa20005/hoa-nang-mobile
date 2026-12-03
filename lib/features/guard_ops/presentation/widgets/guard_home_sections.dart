@@ -126,7 +126,7 @@ class GuardKpiGrid extends StatelessWidget {
     final theme = Theme.of(context);
     final sem = context.semantic;
     final isDark = theme.brightness == Brightness.dark;
-    final heroTitleColor = isDark ? const Color(0xFFECFDF3) : const Color(0xFF1D4F2B);
+    final heroTitleColor = isDark ? AppPalette.darkOnBrandContainer : AppPalette.onBrandContainer;
     final hasEmergency = state.activeEmergency?.isActive ?? false;
     final headlineText = '${state.visitorsInsideCount} khách đang trong trường';
 

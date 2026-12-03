@@ -23,6 +23,7 @@ class HrAuditDetailBloc extends Bloc<HrAuditDetailEvent, HrAuditDetailState> {
   Future<void> _onDetailRequested(HrAuditDetailRequested event, Emitter<HrAuditDetailState> emit) async {
     emit(state.copyWith(detailStatus: LoadStatus.loading, clearDetailFailure: true));
     final res = await _drilldownRepo.getAuditDetail(source: event.source, id: event.id);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(detailStatus: LoadStatus.failure, detailFailure: f)),
       (detail) => emit(state.copyWith(detailStatus: LoadStatus.success, detail: detail, clearDetailFailure: true)),
@@ -40,6 +41,7 @@ class HrAuditDetailBloc extends Bloc<HrAuditDetailEvent, HrAuditDetailState> {
       ),
     );
     final res = await _opsRepo.getAuditLogs(category: clearCat ? null : event.category, page: 1);
+    if (emit.isDone) return;
     res.fold((f) => emit(state.copyWith(historyStatus: LoadStatus.failure, historyFailure: f)), (page) {
       final rows = clearCat
           ? page.rows.where((r) => r.category == 'leave' || r.category == 'timekeeping').toList(growable: false)

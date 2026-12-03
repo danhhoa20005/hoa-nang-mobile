@@ -116,8 +116,9 @@ class _CreateShiftSheetState extends State<_CreateShiftSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+    final bottomPad = MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, bottomPad),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,8 +252,9 @@ class _CreateReplacementSheetState extends State<_CreateReplacementSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+    final bottomPad = MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, bottomPad),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -79,99 +79,102 @@ class _ChefIngredientDetailBody extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.86),
-      child: ListView(
-        shrinkWrap: true,
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
-        children: [
-          Text(title, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 2),
-          Text(
-            [
-              if (master != null && master.code.isNotEmpty) 'Mã: ${master.code}',
-              if (master != null) KitchenIngredient.categoryLabel(master.category),
-              if (unitText.isNotEmpty) 'ĐVT chuẩn: $unitText',
-            ].join(' · '),
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              AppStatusChip(
-                label: 'Tồn hiện tại: ${_fmtQty(matchingStock)} $unitText',
-                tone: isLowStock ? StatusTone.warning : StatusTone.success,
-                dense: true,
-              ),
-              if (master != null)
-                AppStatusChip(
-                  label: 'Ngưỡng cảnh báo: ${_fmtQty(master.minStockAlert)} $unitText',
-                  tone: StatusTone.info,
-                  dense: true,
-                ),
-              if (mismatchedLots.isNotEmpty)
-                const AppStatusChip(
-                  label: 'Cảnh báo khác đơn vị tính',
-                  tone: StatusTone.danger,
-                  icon: Icons.warning_amber_rounded,
-                  dense: true,
-                ),
-            ],
-          ),
-          if (master != null && master.description.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(master.description.trim(), style: theme.textTheme.bodySmall),
-          ],
-          if (mismatchedLots.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            LucianInlineAlert(
-              tone: LucianAlertTone.danger,
-              icon: Icons.warning_amber_rounded,
-              title: 'Cảnh báo khác đơn vị tính',
-              message:
-                  'Có ${mismatchedLots.length} lô có đơn vị tính khác với ĐVT chuẩn '
-                  '(${KitchenIngredient.unitLabel(master!.unit)}). Tổng tồn ở trên chỉ cộng các lô cùng đơn vị.',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 2),
+            Text(
+              [
+                if (master != null && master.code.isNotEmpty) 'Mã: ${master.code}',
+                if (master != null) KitchenIngredient.categoryLabel(master.category),
+                if (unitText.isNotEmpty) 'ĐVT chuẩn: $unitText',
+              ].join(' · '),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
-          ],
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Các lô hàng trong kho (${lots.length})',
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          if (lots.isEmpty)
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text(
-                'Hiện không có lô hàng tồn kho nào (không hiển thị hạn sử dụng giả định).',
-                style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
-              ),
-            )
-          else
-            for (final lot in lots) ...[
-              _LotDetailTile(
-                lot: lot,
-                unitMismatch: master != null && lot.unit.trim().toLowerCase() != master.unit.trim().toLowerCase(),
-              ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                AppStatusChip(
+                  label: 'Tồn hiện tại: ${_fmtQty(matchingStock)} $unitText',
+                  tone: isLowStock ? StatusTone.warning : StatusTone.success,
+                  dense: true,
+                ),
+                if (master != null)
+                  AppStatusChip(
+                    label: 'Ngưỡng cảnh báo: ${_fmtQty(master.minStockAlert)} $unitText',
+                    tone: StatusTone.info,
+                    dense: true,
+                  ),
+                if (mismatchedLots.isNotEmpty)
+                  const AppStatusChip(
+                    label: 'Cảnh báo khác đơn vị tính',
+                    tone: StatusTone.danger,
+                    icon: Icons.warning_amber_rounded,
+                    dense: true,
+                  ),
+              ],
+            ),
+            if (master != null && master.description.trim().isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
+              Text(master.description.trim(), style: theme.textTheme.bodySmall),
             ],
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            'Giao dịch kho gần đây (${recentTxs.length})',
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          if (recentTxs.isEmpty)
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Text(
-                'Chưa có giao dịch gần đây cho nguyên liệu này.',
-                style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
+            if (mismatchedLots.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              LucianInlineAlert(
+                tone: LucianAlertTone.danger,
+                icon: Icons.warning_amber_rounded,
+                title: 'Cảnh báo khác đơn vị tính',
+                message:
+                    'Có ${mismatchedLots.length} lô có đơn vị tính khác với ĐVT chuẩn '
+                    '(${KitchenIngredient.unitLabel(master!.unit)}). Tổng tồn ở trên chỉ cộng các lô cùng đơn vị.',
               ),
-            )
-          else
-            for (final tx in recentTxs) ...[_IngredientTxTile(tx: tx), const SizedBox(height: AppSpacing.xs)],
-        ],
+            ],
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Các lô hàng trong kho (${lots.length})',
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            if (lots.isEmpty)
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Text(
+                  'Hiện không có lô hàng tồn kho nào (không hiển thị hạn sử dụng giả định).',
+                  style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
+                ),
+              )
+            else
+              for (final lot in lots) ...[
+                _LotDetailTile(
+                  lot: lot,
+                  unitMismatch: master != null && lot.unit.trim().toLowerCase() != master.unit.trim().toLowerCase(),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+              ],
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'Giao dịch kho gần đây (${recentTxs.length})',
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            if (recentTxs.isEmpty)
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Text(
+                  'Chưa có giao dịch gần đây cho nguyên liệu này.',
+                  style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
+                ),
+              )
+            else
+              for (final tx in recentTxs) ...[_IngredientTxTile(tx: tx), const SizedBox(height: AppSpacing.xs)],
+          ],
+        ),
       ),
     );
   }

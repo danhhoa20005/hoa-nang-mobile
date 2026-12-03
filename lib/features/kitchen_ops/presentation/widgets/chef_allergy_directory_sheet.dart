@@ -156,62 +156,85 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
             ),
           ),
           Flexible(
-            child: ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
-              children: [
-                if (state.allergyLoadFailed) ...[
-                  LucianInlineAlert(
-                    tone: LucianAlertTone.danger,
-                    icon: Icons.error_outline_rounded,
-                    title: 'Chưa tải đủ dữ liệu dị ứng (${state.failedAllergyClassroomNames.length} lớp)',
-                    message:
-                        'Chưa tải được dữ liệu dị ứng của ${state.failedAllergyClassroomNames.length} lớp '
-                        '(${state.failedAllergyClassroomNames.join(', ')}) — KHÔNG suy diễn là không có dị ứng.',
-                    action: widget.onRetryAllergies == null
-                        ? null
-                        : AppButton(
-                            label: 'Thử lại',
-                            icon: Icons.refresh_rounded,
-                            variant: AppButtonVariant.outlined,
-                            expand: false,
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                              widget.onRetryAllergies!();
-                            },
-                          ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                if (filtered.isEmpty && hasFilter)
-                  AppFilterEmptyState(
-                    title: 'Không có học sinh dị ứng phù hợp bộ lọc',
-                    message: 'Thử xóa từ khóa hoặc chọn lại toàn bộ lớp.',
-                    clearLabel: 'Xóa bộ lọc',
-                    onClearFilter: () {
-                      _searchCtrl.clear();
-                      setState(() {
-                        _query = '';
-                        _selectedClassId = null;
-                      });
-                    },
-                  )
-                else if (filtered.isEmpty && !state.allergyLoadFailed)
-                  const AppEmptyState(
-                    title: 'Không có cảnh báo dị ứng trong danh sách lớp',
-                    message: 'Tất cả lớp đã tải thành công và chưa ghi nhận học sinh dị ứng hoặc bệnh lý dinh dưỡng.',
-                    icon: Icons.verified_outlined,
-                  )
-                else
-                  for (final entry in filtered) ...[
-                    _AllergyDirectoryCard(entry: entry),
-                    const SizedBox(height: AppSpacing.xs),
-                  ],
-              ],
-            ),
+            child: _buildDirectoryList(context, state: state, filtered: filtered, hasFilter: hasFilter),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDirectoryList(
+    BuildContext context, {
+    required ChefDailyState state,
+    required List<_AllergyDirectoryEntry> filtered,
+    required bool hasFilter,
+  }) {
+    final alertBanner = state.allergyLoadFailed
+        ? LucianInlineAlert(
+            tone: LucianAlertTone.danger,
+            icon: Icons.error_outline_rounded,
+            title: 'Chưa tải đủ dữ liệu dị ứng (${state.failedAllergyClassroomNames.length} lớp)',
+            message:
+                'Chưa tải được dữ liệu dị ứng của ${state.failedAllergyClassroomNames.length} lớp '
+                '(${state.failedAllergyClassroomNames.join(', ')}) — KHÔNG suy diễn là không có dị ứng.',
+            action: widget.onRetryAllergies == null
+                ? null
+                : AppButton(
+                    label: 'Thử lại',
+                    icon: Icons.refresh_rounded,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      widget.onRetryAllergies!();
+                    },
+                  ),
+          )
+        : null;
+
+    if (filtered.isEmpty) {
+      return SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (alertBanner != null) ...[alertBanner, const SizedBox(height: AppSpacing.sm)],
+            if (hasFilter)
+              AppFilterEmptyState(
+                title: 'Không có học sinh dị ứng phù hợp bộ lọc',
+                message: 'Thử xóa từ khóa hoặc chọn lại toàn bộ lớp.',
+                clearLabel: 'Xóa bộ lọc',
+                onClearFilter: () {
+                  _searchCtrl.clear();
+                  setState(() {
+                    _query = '';
+                    _selectedClassId = null;
+                  });
+                },
+              )
+            else if (!state.allergyLoadFailed)
+              const AppEmptyState(
+                title: 'Không có cảnh báo dị ứng trong danh sách lớp',
+                message: 'Tất cả lớp đã tải thành công và chưa ghi nhận học sinh dị ứng hoặc bệnh lý dinh dưỡng.',
+                icon: Icons.verified_outlined,
+              ),
+          ],
+        ),
+      );
+    }
+
+    final hasBanner = alertBanner != null;
+    return ListView.separated(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
+      itemCount: filtered.length + (hasBanner ? 1 : 0),
+      separatorBuilder: (_, index) => SizedBox(height: hasBanner && index == 0 ? AppSpacing.sm : AppSpacing.xs),
+      itemBuilder: (_, index) {
+        if (hasBanner && index == 0) return alertBanner;
+        return _AllergyDirectoryCard(entry: filtered[hasBanner ? index - 1 : index]);
+      },
     );
   }
 }

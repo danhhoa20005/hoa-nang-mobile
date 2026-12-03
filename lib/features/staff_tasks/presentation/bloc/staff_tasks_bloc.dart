@@ -52,6 +52,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     Cancellation? c,
   }) async {
     final res = await _repo.listTasks(status: statusFilter, department: departmentFilter, cancellation: c);
+    if (emit.isDone) return;
     res.fold(
       (f) {
         if (f is CancelledFailure) return;
@@ -72,6 +73,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
 
   Future<void> _onStaffLoaded(StaffTasksDepartmentStaffLoaded event, Emitter<StaffTasksState> emit) async {
     final res = await _repo.listDepartmentStaff(department: event.department);
+    if (emit.isDone) return;
     res.fold((_) {}, (staff) => emit(state.copyWith(staffOptions: staff)));
   }
 
@@ -85,9 +87,11 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
       dueDate: event.dueDate,
       priority: event.priority,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã giao nhiệm vụ mới cho bộ phận.'));
       await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter);
+      if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
@@ -100,9 +104,11 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
       note: event.note,
       resultNote: event.resultNote,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã cập nhật tiến độ nhiệm vụ.'));
       await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter);
+      if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }

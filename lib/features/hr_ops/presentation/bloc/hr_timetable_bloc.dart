@@ -51,6 +51,7 @@ class HrTimetableBloc extends Bloc<HrTimetableEvent, HrTimetableState> {
       ),
     );
     final res = await _repo.getStaffingTimetable(startDate: SchoolTime.dateKey(normalized), days: days);
+    if (emit.isDone) return;
     res.fold((f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)), (report) {
       final nextSelected = report.days.any((d) => d.date == state.selectedDateKey)
           ? state.selectedDateKey

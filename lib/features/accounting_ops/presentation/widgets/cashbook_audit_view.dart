@@ -81,11 +81,13 @@ class PayrollAuditTrailView extends StatelessWidget {
               for (final log in logs)
                 LucianAccordionItem(
                   title: log.action,
-                  subtitle: '${log.actorName} (${log.actorRole}) · ${Formatters.dateTime(log.occurredAt)}',
+                  subtitle:
+                      '${log.actorName} (${AccountingStatusHelpers.actorRoleLabel(log.actorRole)}) · '
+                      '${Formatters.dateTime(log.occurredAt)}',
                   trailingBadge: AppStatusChip(
                     dense: true,
-                    label: log.operation.isEmpty ? 'Lương' : log.operation,
-                    tone: StatusTone.info,
+                    label: AccountingStatusHelpers.auditOperationLabel(log.operation),
+                    tone: log.operation.toLowerCase().trim() == 'blocked' ? StatusTone.danger : StatusTone.info,
                   ),
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

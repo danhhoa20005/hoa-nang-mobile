@@ -187,14 +187,14 @@ abstract final class HrStatusDisplay {
     'active' => ('Đang làm việc', StatusTone.success),
     'on_leave' => ('Tạm nghỉ', StatusTone.warning),
     'resigned' => ('Đã nghỉ việc', StatusTone.neutral),
-    _ => (status, StatusTone.neutral),
+    _ => ('Không xác định', StatusTone.neutral),
   };
 
   static (String, StatusTone) accountStatus(String status) => switch (status) {
     'active' => ('Hoạt động', StatusTone.success),
     'suspended' => ('Tạm ngưng', StatusTone.warning),
     'inactive' => ('Đã vô hiệu hóa', StatusTone.danger),
-    _ => (status, StatusTone.neutral),
+    _ => ('Không xác định', StatusTone.neutral),
   };
 
   static (String, StatusTone) payrollStatus(String status) => switch (status) {
@@ -302,6 +302,35 @@ abstract final class HrStatusDisplay {
     'confirmed' => ('Đã xác nhận', StatusTone.success),
     'disputed' => ('Cần điều chỉnh', StatusTone.danger),
     _ => ('Chờ NV xác nhận', StatusTone.warning),
+  };
+
+  /// Dịch mã hành động lịch sử biến động hồ sơ nhân sự sang tiêu đề, nhãn chip ngắn và tông màu.
+  static (String, String, StatusTone) employeeHistoryAction(String action) => switch (action.toUpperCase().trim()) {
+    'EMPLOYEE_CREATED' => ('Khởi tạo hồ sơ', 'Tạo mới', StatusTone.success),
+    'EMPLOYEE_UPDATED' => ('Cập nhật hồ sơ', 'Cập nhật', StatusTone.info),
+    'EMPLOYEE_RESIGNED' => ('Đánh dấu nghỉ việc', 'Nghỉ việc', StatusTone.warning),
+    _ => (action.isEmpty ? 'Biến động hồ sơ' : action, 'Cập nhật', StatusTone.info),
+  };
+
+  /// Dịch mã nguồn ghi nhận kiểm toán (`security` / `payroll` / `employee_history`...) sang tiếng Việt.
+  static String auditSourceLabel(String source) => switch (source.toLowerCase().trim()) {
+    'security' => 'Bảo mật & phân quyền',
+    'payroll' => 'Bảng lương',
+    'employee_history' => 'Biến động hồ sơ',
+    'timekeeping' => 'Chấm công',
+    'leave' => 'Nghỉ phép',
+    'staffing' => 'Phân công lớp & ca',
+    'accounts' => 'Tài khoản nội bộ',
+    'internal' => 'Truyền thông nội bộ',
+    '' => 'Hệ thống HR',
+    _ => source,
+  };
+
+  /// Dịch loại đối tượng ánh xạ máy chấm công (`EMPLOYEE` / `STUDENT`) sang tiếng Việt.
+  static String biometricSubjectLabel(String subjectType) => switch (subjectType.toUpperCase().trim()) {
+    'STUDENT' => 'Học sinh',
+    'EMPLOYEE' => 'Nhân sự',
+    _ => 'Nhân sự',
   };
 }
 

@@ -99,6 +99,7 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
       _repo.getOperatingExpenseRequests(status: 'all', cancellation: c),
       _repo.getOperatingExpenses(month.monthKey, cancellation: c),
     ).wait;
+    if (emit.isDone) return;
 
     final (periodRes, payrollRes, ordersRes, purchaseRes, opReqRes, opExpRes) = results;
     if (payrollRes.failureOrNull is CancelledFailure) return;
@@ -139,6 +140,7 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
       ),
     );
     final res = await action();
+    if (emit.isDone) return;
     await res.fold(
       (f) async {
         final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is ConflictFailure;
@@ -154,6 +156,7 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
       (msg) async {
         emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg));
         await _load(state.month, emit);
+        if (emit.isDone) return;
         emit(state.copyWith(submitStatus: SubmitStatus.idle));
       },
     );

@@ -57,6 +57,7 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
       _repo.getEmployees(status: 'active'),
       _repo.searchStudents(search: state.studentSearch.isEmpty ? null : state.studentSearch),
     ).wait;
+    if (emit.isDone) return;
 
     if (staffingRes is Err<StaffingOverview> && classRes is Err<List<ClassroomOption>>) {
       emit(state.copyWith(status: LoadStatus.failure, failure: staffingRes.failure));
@@ -84,6 +85,7 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
   ) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await call();
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: successMessage));
       await _loadAll(emit, date: state.date, refreshing: true);
@@ -145,6 +147,7 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
   Future<void> _onStudentSearch(HrStudentSearchChanged e, Emitter<HrStaffingState> emit) async {
     emit(state.copyWith(studentSearch: e.query, studentsLoading: true));
     final res = await _repo.searchStudents(search: e.query.trim().isEmpty ? null : e.query.trim());
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(studentsLoading: false, actionFailure: f)),
       (items) => emit(state.copyWith(studentsLoading: false, students: items)),
@@ -154,6 +157,7 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
   Future<void> _onTransferHistory(HrStudentTransferHistoryRequested e, Emitter<HrStaffingState> emit) async {
     emit(state.copyWith(transferHistoryStatus: LoadStatus.loading, transferHistory: const []));
     final res = await _repo.getStudentTransferHistory(e.studentId);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(transferHistoryStatus: LoadStatus.failure, actionFailure: f)),
       (items) => emit(

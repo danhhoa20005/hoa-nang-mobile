@@ -65,6 +65,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       _repo.getDepartments(),
       _repo.getInternalAccounts(),
     ).wait;
+    if (emit.isDone) return;
 
     final primaryFailure = empRes.failureOrNull ?? accRes.failureOrNull;
     if (empRes is Err<List<HrEmployee>> && accRes is Err<List<InternalAccount>>) {
@@ -98,6 +99,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     final res = event.employeeId == null
         ? await _repo.createEmployee(event.input)
         : await _repo.updateEmployee(event.employeeId!, event.input);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
       emit(
         state.copyWith(
@@ -129,6 +131,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     }
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.resignEmployee(event.employee.id, reason: event.reason);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
       emit(
         state.copyWith(
@@ -143,6 +146,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   Future<void> _onHistoryRequested(HrEmployeeHistoryRequested event, Emitter<HrDirectoryState> emit) async {
     emit(state.copyWith(historyStatus: LoadStatus.loading, historyEntries: const []));
     final res = await _repo.getEmployeeHistory(event.employeeId);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(historyStatus: LoadStatus.failure, actionFailure: f)),
       (items) => emit(
@@ -154,6 +158,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   Future<void> _onAccountsSync(HrAccountsSyncRequested event, Emitter<HrDirectoryState> emit) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.syncStaffAccounts();
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       syncRes,
     ) async {
@@ -174,6 +179,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     }
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.createInternalAccount(event.input);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       acc,
     ) async {
@@ -200,6 +206,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     }
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.updateInternalAccount(event.account.id, event.input);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       acc,
     ) async {
@@ -231,6 +238,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       position: event.position,
       releaseClassroomAssignments: event.releaseClassroomAssignments,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       acc,
     ) async {
@@ -257,6 +265,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     }
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.deactivateInternalAccount(event.account.id);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       acc,
     ) async {

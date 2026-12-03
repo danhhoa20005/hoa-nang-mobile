@@ -48,6 +48,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         forceAbsentHandover: event.forceAbsentHandover,
       ),
     );
+    if (emit.isDone) return;
     await res.fold((f) async => _emitWriteFailure(emit, f, 'xác nhận bàn giao trẻ'), (confirmed) async {
       emit(
         state.copyWith(
@@ -59,7 +60,8 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         ),
       );
       await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -96,6 +98,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         forceAbsentHandover: event.forceAbsentHandover,
       ),
     );
+    if (emit.isDone) return;
     await res.fold((f) async => _emitWriteFailure(emit, f, 'bàn giao trực tiếp bé ${event.studentName}'), (
       record,
     ) async {
@@ -107,7 +110,8 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         ),
       );
       await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -125,6 +129,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     final dateKey = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.undoHandover(pickupId: event.pickupId, reason: event.reason);
+    if (emit.isDone) return;
     await res.fold((f) async => _emitWriteFailure(emit, f, 'hoàn tác bàn giao trẻ'), (reverted) async {
       emit(
         state.copyWith(
@@ -134,7 +139,8 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         ),
       );
       await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -159,6 +165,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       ),
     );
     final res = await _repo.resolveQrCode(code);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)),
       (result) => emit(
@@ -171,7 +178,8 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         ),
       ),
     );
-    if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    if (emit.isDone) return;
+    emit(state.copyWith(submitStatus: SubmitStatus.idle));
   }
 
   Future<void> _handleOtpRequested(GuardGateOtpRequested event, Emitter<GuardGatePickupState> emit) async {
@@ -184,6 +192,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       ),
     );
     final res = await _repo.requestPickupOtp(event.params);
+    if (emit.isDone) return;
     res.fold(
       (f) => _emitWriteFailure(emit, f, 'gửi mã OTP đón hộ'),
       (challenge) => emit(
@@ -197,7 +206,8 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         ),
       ),
     );
-    if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    if (emit.isDone) return;
+    emit(state.copyWith(submitStatus: SubmitStatus.idle));
   }
 
   Future<void> _handleOtpVerified(GuardGateOtpVerified event, Emitter<GuardGatePickupState> emit) async {
@@ -215,6 +225,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     final dateKey = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.verifyPickupOtp(challengeId: event.challengeId, otp: otp);
+    if (emit.isDone) return;
     await res.fold((f) async => _emitWriteFailure(emit, f, 'xác thực mã OTP đón hộ'), (record) async {
       emit(
         state.copyWith(
@@ -226,7 +237,8 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
         ),
       );
       await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 }

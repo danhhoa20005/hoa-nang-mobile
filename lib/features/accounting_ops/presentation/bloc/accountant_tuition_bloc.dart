@@ -23,7 +23,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     : super(AccountantTuitionState(month: initialMonth)) {
     on<AccountantTuitionStarted>(_onStarted, transformer: restartable());
     on<AccountantTuitionMonthChanged>(_onMonthChanged, transformer: restartable());
-    on<AccountantTuitionSegmentChanged>(_onSegmentChanged);
+    on<AccountantTuitionSegmentChanged>((e, emit) => emit(state.copyWith(segment: e.segment)));
     on<AccountantTuitionRefreshed>(_onRefreshed, transformer: droppable());
     on<AccountantTuitionClassroomChanged>(_onClassroomChanged, transformer: restartable());
     on<AccountantTuitionStatusFilterChanged>(_onStatusFilterChanged, transformer: restartable());
@@ -32,7 +32,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     on<AccountantTuitionAdjusted>(_onAdjusted, transformer: droppable());
     on<AccountantTuitionBulkPreviewed>(_onBulkPreviewed, transformer: restartable());
     on<AccountantTuitionBulkCreated>(_onBulkCreated, transformer: droppable());
-    on<AccountantTuitionBulkPreviewCleared>(_onBulkPreviewCleared);
+    on<AccountantTuitionBulkPreviewCleared>((_, emit) => emit(state.copyWith(clearBulkPreview: true)));
     on<AccountantTuitionDebtReminded>(_onDebtReminded, transformer: droppable());
     on<AccountantTuitionFeeScheduleSaved>(_onFeeScheduleSaved, transformer: droppable());
     on<AccountantTuitionFeeScheduleDeleted>(_onFeeScheduleDeleted, transformer: droppable());
@@ -70,10 +70,6 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       ),
     );
     await _loadAll(emit, month: event.month);
-  }
-
-  void _onSegmentChanged(AccountantTuitionSegmentChanged event, Emitter<AccountantTuitionState> emit) {
-    emit(state.copyWith(segment: event.segment));
   }
 
   Future<void> _onRefreshed(AccountantTuitionRefreshed event, Emitter<AccountantTuitionState> emit) async {
@@ -153,6 +149,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       _repo.getFeeSchedules(month.periodKey, cancellation: c),
       _repo.getRefundRequests(cancellation: c),
     ).wait;
+    if (emit.isDone) return;
 
     final (periodRes, classRes, invRes, debtRes, schedRes, refundRes) = futures;
     if (invRes.failureOrNull is CancelledFailure) return;
@@ -198,6 +195,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       page: page,
       cancellation: c,
     );
+    if (emit.isDone) return;
     res.fold(
       (f) {
         if (f is CancelledFailure) return;
@@ -249,6 +247,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       ),
     );
     final res = await action();
+    if (emit.isDone) return;
     await res.fold(
       (f) async {
         final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is ConflictFailure;
@@ -264,6 +263,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       (msg) async {
         emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg, clearBulkPreview: clearPreview));
         await _loadAll(emit, month: state.month);
+        if (emit.isDone) return;
         emit(state.copyWith(submitStatus: SubmitStatus.idle));
       },
     );
@@ -283,6 +283,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   Future<void> _onBulkPreviewed(AccountantTuitionBulkPreviewed event, Emitter<AccountantTuitionState> emit) async {
     emit(state.copyWith(bulkPreviewLoading: true, clearSubmitFailure: true));
     final res = await _repo.previewBulkTuition(event.input);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(bulkPreviewLoading: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
       (preview) => emit(state.copyWith(bulkPreviewLoading: false, bulkPreview: preview)),
@@ -291,10 +292,6 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
 
   Future<void> _onBulkCreated(AccountantTuitionBulkCreated event, Emitter<AccountantTuitionState> emit) =>
       _runMutation(emit, () => _repo.createBulkTuition(event.input), clearPreview: true);
-
-  void _onBulkPreviewCleared(AccountantTuitionBulkPreviewCleared event, Emitter<AccountantTuitionState> emit) {
-    emit(state.copyWith(clearBulkPreview: true));
-  }
 
   Future<void> _onDebtReminded(AccountantTuitionDebtReminded event, Emitter<AccountantTuitionState> emit) =>
       _runMutation(
@@ -329,6 +326,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   Future<void> _onPaymentsLoaded(AccountantTuitionPaymentsLoaded event, Emitter<AccountantTuitionState> emit) async {
     emit(state.copyWith(paymentsStatus: LoadStatus.loading, invoicePayments: const [], clearReceipt: true));
     final res = await _repo.getInvoicePayments(event.invoiceId);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(paymentsStatus: LoadStatus.failure, submitFailure: f)),
       (items) => emit(
@@ -340,6 +338,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   Future<void> _onReceiptLoaded(AccountantTuitionReceiptLoaded event, Emitter<AccountantTuitionState> emit) async {
     emit(state.copyWith(receiptStatus: LoadStatus.loading, clearReceipt: true));
     final res = await _repo.getPaymentReceipt(event.paymentId);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(receiptStatus: LoadStatus.failure, submitFailure: f)),
       (receipt) => emit(state.copyWith(receiptStatus: LoadStatus.success, selectedReceipt: receipt)),

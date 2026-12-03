@@ -61,7 +61,7 @@ class AnnouncementsBloc extends Bloc<AnnouncementsEvent, AnnouncementsState> {
 
     final result = await _getAnnouncements(classroomId: classroomId, cancellation: cancellation);
     // SECURITY/RACE: Chặn response của lớp cũ ghi đè lớp vừa chuyển.
-    if (cancellation.isCancelled || state.scope != expectedScope) return;
+    if (emit.isDone || cancellation.isCancelled || state.scope != expectedScope) return;
 
     result.fold(
       (failure) {

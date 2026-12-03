@@ -86,6 +86,7 @@ class AccountantOverviewBloc extends Bloc<AccountantOverviewEvent, AccountantOve
       _repo.getPayrollByMonth(month: month.month, year: month.year, cancellation: c),
       _repo.getAccountingSummary(month.monthKey, cancellation: c),
     ).wait;
+    if (emit.isDone) return;
 
     final next = _buildLoadedState(bundle);
     if (next != null) emit(next);

@@ -100,6 +100,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createIncident(event.params);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(
         state.copyWith(
@@ -108,7 +109,8 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -130,6 +132,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
       status: event.nextStatus,
       resolutionNote: event.resolutionNote,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(
         state.copyWith(
@@ -138,7 +141,8 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -146,10 +150,12 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createHandover(event.params);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã lưu biên bản bàn giao ca trực.'));
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -157,10 +163,12 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.acceptHandover(handoverId: event.handoverId, acceptanceNote: event.acceptanceNote);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã xác nhận tiếp nhận ca trực.'));
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -168,6 +176,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.activateEmergencyMode(event.params);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
       emergency,
     ) async {
@@ -179,7 +188,8 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 }

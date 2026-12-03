@@ -32,7 +32,7 @@ class HrHomeHeroStrip extends StatelessWidget {
     final total = state.employees.length;
     final active = state.activeCount;
     final activePct = total == 0 ? 0 : ((active / total) * 100).round();
-    final heroTitleColor = isDark ? const Color(0xFFECFDF3) : const Color(0xFF1D4F2B);
+    final heroTitleColor = isDark ? AppPalette.darkOnBrandContainer : AppPalette.onBrandContainer;
     final headlineText = '$active/$total đang làm';
 
     return Column(

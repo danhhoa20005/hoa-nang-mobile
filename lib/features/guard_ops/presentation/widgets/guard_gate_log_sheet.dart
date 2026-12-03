@@ -152,7 +152,6 @@ class _GuardGateLogBody extends StatelessWidget {
     }
 
     return ListView.separated(
-      shrinkWrap: true,
       itemCount: filtered.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
       itemBuilder: (_, index) => _GateLogEventCard(event: filtered[index], methodLabel: _methodLabel),

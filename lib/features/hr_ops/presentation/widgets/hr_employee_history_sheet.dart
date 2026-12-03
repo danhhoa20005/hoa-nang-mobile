@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/hr_directory_entities.dart';
 import '../bloc/hr_directory_bloc.dart';
+import 'hr_shared_widgets.dart';
 
 /// Mở bottom sheet xem lịch sử biến động hồ sơ nhân sự (`GET /hr/employees/:id/history`).
 Future<void> showHrEmployeeHistorySheet(
@@ -34,7 +35,7 @@ class _HrEmployeeHistorySheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -64,32 +65,39 @@ class _HrEmployeeHistorySheet extends StatelessWidget {
               return Column(
                 children: [
                   for (final entry in state.historyEntries) ...[
-                    AppCard(
-                      padding: const EdgeInsets.all(AppSpacing.sm),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppCardHeader(
-                            title: Text(_actionLabel(entry.action), style: theme.textTheme.titleSmall),
-                            subtitle: Text(
-                              'Bởi @${entry.actorUsername} · ${Formatters.dateTime(entry.occurredAt)}',
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                            trailing: AppStatusChip(label: entry.action, tone: StatusTone.info, dense: true),
+                    Builder(
+                      builder: (_) {
+                        final (actionTitle, actionBadge, actionTone) = HrStatusDisplay.employeeHistoryAction(
+                          entry.action,
+                        );
+                        return AppCard(
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AppCardHeader(
+                                title: Text(actionTitle, style: theme.textTheme.titleSmall),
+                                subtitle: Text(
+                                  'Bởi @${entry.actorUsername} · ${Formatters.dateTime(entry.occurredAt)}',
+                                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                ),
+                                trailing: AppStatusChip(label: actionBadge, tone: actionTone, dense: true),
+                              ),
+                              if (entry.reason.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.xxs),
+                                Text('Lý do: ${entry.reason}', style: theme.textTheme.bodySmall),
+                              ],
+                              if (entry.changedFields.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.xxs),
+                                Text(
+                                  'Trường thay đổi: ${entry.changedFields.join(', ')}',
+                                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                ),
+                              ],
+                            ],
                           ),
-                          if (entry.reason.isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.xxs),
-                            Text('Lý do: ${entry.reason}', style: theme.textTheme.bodySmall),
-                          ],
-                          if (entry.changedFields.isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.xxs),
-                            Text(
-                              'Trường thay đổi: ${entry.changedFields.join(', ')}',
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ],
-                        ],
-                      ),
+                        );
+                      },
                     ),
                     const SizedBox(height: AppSpacing.xs),
                   ],
@@ -101,11 +109,4 @@ class _HrEmployeeHistorySheet extends StatelessWidget {
       ),
     );
   }
-
-  static String _actionLabel(String action) => switch (action) {
-    'EMPLOYEE_CREATED' => 'Khởi tạo hồ sơ',
-    'EMPLOYEE_UPDATED' => 'Cập nhật hồ sơ',
-    'EMPLOYEE_RESIGNED' => 'Đánh dấu nghỉ việc',
-    _ => action,
-  };
 }

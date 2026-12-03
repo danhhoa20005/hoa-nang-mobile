@@ -37,7 +37,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthLoginRequested>(_onLogin, transformer: droppable());
     on<AuthSessionRevalidated>(_onRevalidated, transformer: droppable());
     on<AuthSessionEndEvent>(_onSessionEnd, transformer: sequential());
-    on<AuthUserProfileSynced>(_onProfileSynced);
+    on<AuthUserProfileSynced>(_onProfileSynced, transformer: sequential());
     on<AuthMaintenanceNotified>((e, emit) => emit(state.copyWith(maintenanceFailure: e.failure)));
     on<AuthMaintenanceDismissed>((_, emit) => emit(state.copyWith(clearMaintenanceFailure: true)));
     on<AuthMessageDismissed>(

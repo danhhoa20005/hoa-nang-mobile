@@ -172,23 +172,19 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           _repo.getRefundRequests(),
           _repo.getAccountingPeriod(m),
         ]);
+        if (emit.isDone) return;
         final r0 = res[0]! as Result<List<PayrollApprovalItem>>;
         final r1 = res[1]! as Result<List<OperatingExpenseApprovalItem>>;
         final r2 = res[2]! as Result<List<RefundApprovalItem>>;
         final r3 = res[3]! as Result<AccountingPeriodInfo>;
-        if (!r0.isSuccess && !r1.isSuccess && !r2.isSuccess && !r3.isSuccess) {
-          emit(state.copyWith(status: LoadStatus.failure, failure: r0.failureOrNull ?? r1.failureOrNull));
-          return;
-        }
-        emit(
-          state.copyWith(
-            status: LoadStatus.success,
+        _emitBatch(
+          emit,
+          [r0, r1, r2, r3],
+          () => state.copyWith(
             payrolls: r0.valueOrNull ?? state.payrolls,
             operatingExpenses: r1.valueOrNull ?? state.operatingExpenses,
             refunds: r2.valueOrNull ?? state.refunds,
             accountingPeriod: r3.valueOrNull ?? state.accountingPeriod,
-            clearFailure: true,
-            lastUpdated: DateTime.now(),
           ),
         );
       case PrincipalApprovalSegment.hr:
@@ -196,19 +192,15 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           _repo.getStaffLeaveRequests(),
           _repo.getPendingTimekeepingCorrections(),
         ]);
+        if (emit.isDone) return;
         final r0 = res[0]! as Result<List<StaffLeaveApprovalItem>>;
         final r1 = res[1]! as Result<List<TimekeepingCorrectionItem>>;
-        if (!r0.isSuccess && !r1.isSuccess) {
-          emit(state.copyWith(status: LoadStatus.failure, failure: r0.failureOrNull ?? r1.failureOrNull));
-          return;
-        }
-        emit(
-          state.copyWith(
-            status: LoadStatus.success,
+        _emitBatch(
+          emit,
+          [r0, r1],
+          () => state.copyWith(
             staffLeaves: r0.valueOrNull ?? state.staffLeaves,
             timekeepingCorrections: r1.valueOrNull ?? state.timekeepingCorrections,
-            clearFailure: true,
-            lastUpdated: DateTime.now(),
           ),
         );
       case PrincipalApprovalSegment.kitchen:
@@ -217,21 +209,17 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           _repo.getKitchenRequests(),
           _repo.getProcurementRequests(),
         ]);
+        if (emit.isDone) return;
         final r0 = res[0]! as Result<List<WeeklyMenuApprovalItem>>;
         final r1 = res[1]! as Result<List<KitchenRequestApprovalItem>>;
         final r2 = res[2]! as Result<List<ProcurementRequestApprovalItem>>;
-        if (!r0.isSuccess && !r1.isSuccess && !r2.isSuccess) {
-          emit(state.copyWith(status: LoadStatus.failure, failure: r0.failureOrNull ?? r1.failureOrNull));
-          return;
-        }
-        emit(
-          state.copyWith(
-            status: LoadStatus.success,
+        _emitBatch(
+          emit,
+          [r0, r1, r2],
+          () => state.copyWith(
             menus: r0.valueOrNull ?? state.menus,
             kitchenRequests: r1.valueOrNull ?? state.kitchenRequests,
             procurementRequests: r2.valueOrNull ?? state.procurementRequests,
-            clearFailure: true,
-            lastUpdated: DateTime.now(),
           ),
         );
     }
@@ -241,30 +229,22 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     switch (state.vpSegment) {
       case VicePrincipalApprovalSegment.menus:
         final r = await _repo.getPendingMenus();
-        r.fold(
-          (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
-          (v) => emit(
-            state.copyWith(status: LoadStatus.success, menus: v, clearFailure: true, lastUpdated: DateTime.now()),
-          ),
-        );
+        if (emit.isDone) return;
+        _emitBatch(emit, [r], () => state.copyWith(menus: r.valueOrNull ?? state.menus));
       case VicePrincipalApprovalSegment.leaves:
         final res = await Future.wait<Object?>([
           _repo.getStaffLeaveRequests(),
           _repo.getStudentLeaveRequests(status: 'pending'),
         ]);
+        if (emit.isDone) return;
         final r0 = res[0]! as Result<List<StaffLeaveApprovalItem>>;
         final r1 = res[1]! as Result<List<StudentLeaveItem>>;
-        if (!r0.isSuccess && !r1.isSuccess) {
-          emit(state.copyWith(status: LoadStatus.failure, failure: r0.failureOrNull ?? r1.failureOrNull));
-          return;
-        }
-        emit(
-          state.copyWith(
-            status: LoadStatus.success,
+        _emitBatch(
+          emit,
+          [r0, r1],
+          () => state.copyWith(
             staffLeaves: r0.valueOrNull ?? state.staffLeaves,
             studentLeaves: r1.valueOrNull ?? state.studentLeaves,
-            clearFailure: true,
-            lastUpdated: DateTime.now(),
           ),
         );
       case VicePrincipalApprovalSegment.parents:
@@ -272,22 +252,32 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           _repo.getParentFeedback(status: 'pending'),
           _repo.getProfileChangeRequests(status: 'pending'),
         ]);
+        if (emit.isDone) return;
         final r0 = res[0]! as Result<List<ParentFeedbackItem>>;
         final r1 = res[1]! as Result<List<ProfileChangeRequestItem>>;
-        if (!r0.isSuccess && !r1.isSuccess) {
-          emit(state.copyWith(status: LoadStatus.failure, failure: r0.failureOrNull ?? r1.failureOrNull));
-          return;
-        }
-        emit(
-          state.copyWith(
-            status: LoadStatus.success,
+        _emitBatch(
+          emit,
+          [r0, r1],
+          () => state.copyWith(
             parentFeedbacks: r0.valueOrNull ?? state.parentFeedbacks,
             profileChanges: r1.valueOrNull ?? state.profileChanges,
-            clearFailure: true,
-            lastUpdated: DateTime.now(),
           ),
         );
     }
+  }
+
+  void _emitBatch(
+    Emitter<PrincipalApprovalsState> emit,
+    List<Result<Object?>> results,
+    PrincipalApprovalsState Function() onSuccess,
+  ) {
+    if (emit.isDone) return;
+    if (results.every((r) => !r.isSuccess)) {
+      final f = results.map((r) => r.failureOrNull).whereType<Failure>().firstOrNull;
+      emit(state.copyWith(status: LoadStatus.failure, failure: f));
+      return;
+    }
+    emit(onSuccess().copyWith(status: LoadStatus.success, clearFailure: true, lastUpdated: DateTime.now()));
   }
 
   Future<void> _run(
@@ -309,6 +299,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
       state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearWriteRecoveryFailure: true),
     );
     final res = await action();
+    if (emit.isDone) return;
     switch (res) {
       case Success(:final value):
         emit(

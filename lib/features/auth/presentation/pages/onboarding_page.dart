@@ -124,7 +124,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   padding: const EdgeInsets.only(top: AppSpacing.xs, right: AppSpacing.sm),
                   child: TextButton(
                     style: TextButton.styleFrom(
-                      backgroundColor: Colors.black.withValues(alpha: isDark ? 0.36 : 0.22),
+                      backgroundColor: (isDark ? Theme.of(context).colorScheme.scrim : AppPalette.scrimDark).withValues(
+                        alpha: isDark ? 0.36 : 0.22,
+                      ),
                       foregroundColor: Colors.white,
                       minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
@@ -174,7 +176,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                   color: i == _page ? Colors.white : Colors.white.withValues(alpha: 0.62),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.18),
+                                      color: (isDark ? Theme.of(context).colorScheme.scrim : AppPalette.scrimDark)
+                                          .withValues(alpha: 0.18),
                                       blurRadius: 4,
                                       offset: const Offset(0, 2),
                                     ),

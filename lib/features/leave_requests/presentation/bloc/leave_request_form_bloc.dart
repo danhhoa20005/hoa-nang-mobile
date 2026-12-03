@@ -22,6 +22,7 @@ class LeaveRequestFormBloc extends Bloc<LeaveRequestFormEvent, LeaveRequestFormS
     if (state.status == SubmitStatus.submitting || state.status == SubmitStatus.success) return;
     emit(const LeaveRequestFormState(status: SubmitStatus.submitting));
     final result = await _submit(event.draft);
+    if (emit.isDone) return;
     result.fold(
       (failure) => emit(LeaveRequestFormState(status: SubmitStatus.failure, failure: failure)),
       (_) => emit(const LeaveRequestFormState(status: SubmitStatus.success)),

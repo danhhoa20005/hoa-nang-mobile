@@ -126,12 +126,40 @@ abstract final class PrincipalApprovalLabels {
   /// Dịch tên vai trò hiển thị trong chỉ đạo nội bộ và nhật ký.
   static String roleLabel(String raw) => switch (raw.toLowerCase().trim()) {
     'principal' => 'Ban Giám hiệu',
+    'vice_principal' => 'Phó Hiệu trưởng',
     'teacher' => 'Giáo viên',
-    'chef' => 'Bếp / Dinh dưỡng',
+    'chef' || 'kitchen' => 'Bếp / Dinh dưỡng',
     'accountant' => 'Kế toán',
     'hr' => 'Nhân sự',
-    'guard' => 'Bảo vệ',
+    'guard' || 'security' => 'Bảo vệ',
     'admin' => 'Quản trị',
+    'system' => 'Hệ thống',
+    _ => raw,
+  };
+
+  /// Dịch phân loại nhật ký kiểm toán HR sang tiếng Việt.
+  static String auditCategory(String raw) => switch (raw.toLowerCase().trim()) {
+    'leave' => 'Nghỉ phép',
+    'payroll' => 'Bảng lương',
+    'timekeeping' || 'attendance' => 'Chấm công',
+    'employee' || 'staff' || 'hr' => 'Nhân sự',
+    'contract' => 'Hợp đồng',
+    'shift' => 'Ca trực',
+    'security' => 'An ninh',
+    'announcement' => 'Thông báo',
+    'system' || 'audit' => 'Hệ thống',
+    '' => 'Khác',
+    _ => raw,
+  };
+
+  /// Dịch nguồn thao tác nhật ký kiểm toán HR sang tiếng Việt.
+  static String auditSource(String raw) => switch (raw.toLowerCase().trim()) {
+    '' || 'system' => 'Hệ thống',
+    'mobile' => 'Ứng dụng di động',
+    'web' => 'Cổng quản trị web',
+    'api' => 'Kết nối API',
+    'cron' || 'scheduler' => 'Tác vụ định kỳ',
+    'device' => 'Thiết bị chấm công',
     _ => raw,
   };
 

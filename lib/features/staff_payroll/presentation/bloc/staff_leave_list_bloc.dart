@@ -43,7 +43,7 @@ class StaffLeaveListBloc extends Bloc<StaffLeaveListEvent, StaffLeaveListState> 
     );
 
     final result = await _getMyLeaveRequests(cancellation: cancellation);
-    if (cancellation.isCancelled) return;
+    if (emit.isDone || cancellation.isCancelled) return;
 
     result.fold(
       (failure) {

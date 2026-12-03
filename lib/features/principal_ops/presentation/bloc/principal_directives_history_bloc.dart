@@ -85,6 +85,7 @@ class PrincipalDirectivesHistoryBloc extends Bloc<PrincipalDirectivesHistoryEven
   Future<void> _onLoadSent(SentDirectivesLoaded e, Emitter<PrincipalDirectivesHistoryState> emit) async {
     emit(state.copyWith(status: LoadStatus.loading, clearFailure: true));
     final res = await _repo.getInternalAnnouncements(page: e.page);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (rows) => emit(
@@ -100,6 +101,7 @@ class PrincipalDirectivesHistoryBloc extends Bloc<PrincipalDirectivesHistoryEven
   Future<void> _onLoadReceipts(DirectiveReceiptsLoaded e, Emitter<PrincipalDirectivesHistoryState> emit) async {
     emit(state.copyWith(receiptsStatus: LoadStatus.loading, clearReceiptsFailure: true));
     final res = await _repo.getAnnouncementReceipts(e.announcementId);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(receiptsStatus: LoadStatus.failure, receiptsFailure: f)),
       (report) =>

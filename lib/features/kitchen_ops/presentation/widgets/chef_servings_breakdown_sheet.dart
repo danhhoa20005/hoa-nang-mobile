@@ -32,63 +32,66 @@ class _ChefServingsBreakdownBody extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.86),
-      child: ListView(
-        shrinkWrap: true,
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
-        children: [
-          Text(
-            'Bảng suất ăn theo lớp · ${Formatters.dateKeyDisplay(state.dateKey)}',
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Phân tách suất đã chốt điểm danh, suất dự kiến và khay dị ứng có mặt theo từng lớp.',
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          HnStatStrip(
-            items: [
-              HnStatItem(label: 'Đã chốt ĐD', value: '${state.confirmedServings}', accentColor: sem.success),
-              HnStatItem(label: 'Dự kiến', value: '${state.projectedServings}', accentColor: sem.warning),
-              HnStatItem(label: 'Tổng nấu', value: '${state.totalCooked}', accentColor: sem.info),
-            ],
-          ),
-          if (closing != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            LucianInlineAlert(
-              tone: LucianAlertTone.success,
-              title: 'Đã chốt sổ cuối ngày',
-              message:
-                  'Thời điểm chốt: ${Formatters.dateTime(closing.closedAt)} · '
-                  'Còn lại: ${closing.leftoverCookedCount} · Hủy: ${closing.disposedCookedCount}'
-                  '${closing.note.isNotEmpty ? ' · ${closing.note}' : ''}',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Bảng suất ăn theo lớp · ${Formatters.dateKeyDisplay(state.dateKey)}',
+              style: theme.textTheme.titleLarge,
             ),
-          ],
-          if (state.allergyLoadFailed) ...[
-            const SizedBox(height: AppSpacing.sm),
-            LucianInlineAlert(
-              tone: LucianAlertTone.danger,
-              title: 'Chưa đủ dữ liệu suất đặc biệt',
-              message:
-                  'Chưa tải được dữ liệu dị ứng của ${state.failedAllergyClassroomNames.length} lớp '
-                  '(${state.failedAllergyClassroomNames.join(', ')}) — KHÔNG suy diễn là không có dị ứng.',
+            const SizedBox(height: 2),
+            Text(
+              'Phân tách suất đã chốt điểm danh, suất dự kiến và khay dị ứng có mặt theo từng lớp.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          if (classes.isEmpty)
-            const AppEmptyState(title: 'Chưa có dữ liệu suất ăn theo lớp', icon: Icons.restaurant_menu_rounded)
-          else
-            for (final cls in classes) ...[
-              _BreakdownClassCard(
-                plan: cls,
-                operation: state.operationsByClass[cls.classroomId],
-                allergyLoadFailed: state.isAllergyLoadFailedFor(cls.classroomId),
-                specialDietPresentCount: state.presentSpecialDietCountFor(cls),
-                enrolledAllergyCount: state.allergyByClass[cls.classroomId]?.count ?? 0,
+            const SizedBox(height: AppSpacing.sm),
+            HnStatStrip(
+              items: [
+                HnStatItem(label: 'Đã chốt ĐD', value: '${state.confirmedServings}', accentColor: sem.success),
+                HnStatItem(label: 'Dự kiến', value: '${state.projectedServings}', accentColor: sem.warning),
+                HnStatItem(label: 'Tổng nấu', value: '${state.totalCooked}', accentColor: sem.info),
+              ],
+            ),
+            if (closing != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              LucianInlineAlert(
+                tone: LucianAlertTone.success,
+                title: 'Đã chốt sổ cuối ngày',
+                message:
+                    'Thời điểm chốt: ${Formatters.dateTime(closing.closedAt)} · '
+                    'Còn lại: ${closing.leftoverCookedCount} · Hủy: ${closing.disposedCookedCount}'
+                    '${closing.note.isNotEmpty ? ' · ${closing.note}' : ''}',
               ),
-              const SizedBox(height: AppSpacing.xs),
             ],
-        ],
+            if (state.allergyLoadFailed) ...[
+              const SizedBox(height: AppSpacing.sm),
+              LucianInlineAlert(
+                tone: LucianAlertTone.danger,
+                title: 'Chưa đủ dữ liệu suất đặc biệt',
+                message:
+                    'Chưa tải được dữ liệu dị ứng của ${state.failedAllergyClassroomNames.length} lớp '
+                    '(${state.failedAllergyClassroomNames.join(', ')}) — KHÔNG suy diễn là không có dị ứng.',
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            if (classes.isEmpty)
+              const AppEmptyState(title: 'Chưa có dữ liệu suất ăn theo lớp', icon: Icons.restaurant_menu_rounded)
+            else
+              for (final cls in classes) ...[
+                _BreakdownClassCard(
+                  plan: cls,
+                  operation: state.operationsByClass[cls.classroomId],
+                  allergyLoadFailed: state.isAllergyLoadFailedFor(cls.classroomId),
+                  specialDietPresentCount: state.presentSpecialDietCountFor(cls),
+                  enrolledAllergyCount: state.allergyByClass[cls.classroomId]?.count ?? 0,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+              ],
+          ],
+        ),
       ),
     );
   }

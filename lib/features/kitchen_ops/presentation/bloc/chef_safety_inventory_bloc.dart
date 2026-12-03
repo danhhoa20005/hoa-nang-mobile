@@ -104,10 +104,12 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await action();
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: successMessage));
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 

@@ -37,6 +37,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
   Future<void> _onAttendanceOverview(AttendanceOverviewLoaded e, Emitter<PrincipalModuleDrilldownState> emit) async {
     emit(state.copyWith(status: LoadStatus.loading, clearFailure: true, clearPartialFailure: true));
     final res = await _opsRepo.getExecutiveSummary(month: e.month);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (summary) => emit(
@@ -57,6 +58,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
   ) async {
     emit(state.copyWith(detailStatus: LoadStatus.loading, clearDetailFailure: true));
     final res = await _drilldownRepo.getClassAttendanceReport(classroomId: e.classroomId, date: e.date);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(detailStatus: LoadStatus.failure, detailFailure: f)),
       (report) =>
@@ -71,6 +73,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
       _drilldownRepo.getHrStaffingSnapshot(date: targetDate),
       _drilldownRepo.getDailyTimekeeping(date: targetDate),
     ]);
+    if (emit.isDone) return;
     final staffingRes = res[0]! as Result<HrStaffingSnapshot>;
     final timeRes = res[1]! as Result<DailyTimekeepingSummary>;
     if (!staffingRes.isSuccess && !timeRes.isSuccess) {
@@ -108,6 +111,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
       _opsRepo.getAccountingSummary(month),
       _drilldownRepo.getFinanceDebts(period: period),
     ]);
+    if (emit.isDone) return;
     final accRes = res[0]! as Result<AccountingSummaryReport>;
     final debtsRes = res[1]! as Result<FinanceDebtsReport>;
     if (!accRes.isSuccess && !debtsRes.isSuccess) {
@@ -136,6 +140,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
       _drilldownRepo.getKitchenReconciliation(date: targetDate),
       _drilldownRepo.getInventoryAlerts(),
     ]);
+    if (emit.isDone) return;
     final dailyRes = res[0]! as Result<DailyServingsReport>;
     final opsRes = res[1]! as Result<List<MealServingOperationItem>>;
     final reconRes = res[2]! as Result<KitchenReconciliationReport>;
@@ -163,6 +168,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
   Future<void> _onSavedReports(SavedReportsLoaded e, Emitter<PrincipalModuleDrilldownState> emit) async {
     emit(state.copyWith(status: LoadStatus.loading, clearFailure: true));
     final res = await _drilldownRepo.getSavedReports(reportType: e.reportType);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (rows) => emit(
@@ -179,6 +185,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
   Future<void> _onSavedReportDetail(SavedReportDetailLoaded e, Emitter<PrincipalModuleDrilldownState> emit) async {
     emit(state.copyWith(detailStatus: LoadStatus.loading, clearDetailFailure: true));
     final res = await _drilldownRepo.getSavedReportDetail(e.reportId);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(detailStatus: LoadStatus.failure, detailFailure: f)),
       (detail) =>

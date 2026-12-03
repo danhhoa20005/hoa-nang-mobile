@@ -22,6 +22,7 @@ class FeedbackFormBloc extends Bloc<FeedbackFormEvent, FeedbackFormState> {
     if (state.status == SubmitStatus.submitting || state.status == SubmitStatus.success) return;
     emit(const FeedbackFormState(status: SubmitStatus.submitting));
     final result = await _submit(event.draft);
+    if (emit.isDone) return;
     result.fold(
       (failure) => emit(FeedbackFormState(status: SubmitStatus.failure, failure: failure)),
       (_) => emit(const FeedbackFormState(status: SubmitStatus.success)),

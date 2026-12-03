@@ -91,7 +91,7 @@ class ChefOpsResourcesTab extends StatelessWidget {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 trailing: AppStatusChip(
-                  label: sup.status == 'active' ? 'Đang hợp tác' : sup.status,
+                  label: sup.statusLabel,
                   tone: sup.status == 'active' ? StatusTone.success : StatusTone.neutral,
                   dense: true,
                 ),

@@ -232,7 +232,10 @@ class _InlineHistorySection extends StatelessWidget {
               AppCard(
                 padding: const EdgeInsets.all(AppSpacing.xs + 2),
                 child: AppCardHeader(
-                  title: Text(entry.action, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                  title: Text(
+                    HrStatusDisplay.employeeHistoryAction(entry.action).$1,
+                    style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                   subtitle: Text(
                     'Bởi @${entry.actorUsername} · ${Formatters.dateTime(entry.occurredAt)}',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

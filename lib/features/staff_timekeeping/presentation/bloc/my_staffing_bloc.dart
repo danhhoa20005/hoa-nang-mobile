@@ -51,7 +51,7 @@ class MyStaffingBloc extends Bloc<MyStaffingEvent, MyStaffingState> {
     );
 
     final result = await _getMyStaffing(date: dateKey, cancellation: cancellation);
-    if (cancellation.isCancelled || SchoolTime.dateKey(state.selectedDate) != dateKey) return;
+    if (emit.isDone || cancellation.isCancelled || SchoolTime.dateKey(state.selectedDate) != dateKey) return;
 
     result.fold(
       (failure) {

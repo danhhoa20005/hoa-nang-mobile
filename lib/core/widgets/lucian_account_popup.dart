@@ -166,34 +166,43 @@ class _LucianAccountMenuSurface extends StatelessWidget {
                               child: Divider(height: 1, color: tactile.outlineSubtle),
                             ),
                           ],
-                          InkWell(
-                            borderRadius: BorderRadius.circular(10),
-                            onTap: () {
-                              Navigator.of(context).pop();
-                              item.onTap();
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    item.icon,
-                                    size: 19,
-                                    color: item.destructive ? semantic.danger : scheme.onSurfaceVariant,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Text(
-                                      item.label,
-                                      style: theme.textTheme.bodyMedium?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: item.destructive ? semantic.danger : scheme.onSurface,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                          Semantics(
+                            button: true,
+                            label: item.label,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                item.onTap();
+                              },
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                                child: ExcludeSemantics(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          item.icon,
+                                          size: 19,
+                                          color: item.destructive ? semantic.danger : scheme.onSurfaceVariant,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            item.label,
+                                            style: theme.textTheme.bodyMedium?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              color: item.destructive ? semantic.danger : scheme.onSurface,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),

@@ -216,7 +216,10 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                           if (widget.dismissible)
                             IconButton(
                               tooltip: 'Ẩn thông báo',
-                              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                              constraints: const BoxConstraints(
+                                minWidth: AppSizes.minTouch,
+                                minHeight: AppSizes.minTouch,
+                              ),
                               padding: EdgeInsets.zero,
                               onPressed: _dismiss,
                               icon: Icon(Icons.close_rounded, size: 18, color: scheme.onSurfaceVariant),

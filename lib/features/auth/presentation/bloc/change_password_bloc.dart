@@ -30,6 +30,7 @@ class ChangePasswordBloc extends Bloc<ChangePasswordEvent, ChangePasswordState> 
     }
     emit(const ChangePasswordState(status: SubmitStatus.submitting));
     final result = await _changePassword(currentPassword: event.currentPassword, newPassword: event.newPassword);
+    if (emit.isDone) return;
     result.fold(
       (failure) => emit(ChangePasswordState(status: SubmitStatus.failure, failure: failure)),
       (_) => emit(const ChangePasswordState(status: SubmitStatus.success)),

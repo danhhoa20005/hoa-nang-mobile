@@ -28,6 +28,15 @@ class KitchenSupplier extends Equatable {
   final String status;
   final String note;
 
+  /// Nhãn tiếng Việt cho trạng thái hợp tác nhà cung cấp.
+  String get statusLabel => switch (status.toLowerCase().trim()) {
+    'active' => 'Đang hợp tác',
+    'inactive' => 'Ngừng hợp tác',
+    'suspended' => 'Tạm ngưng',
+    'blacklisted' => 'Cảnh báo',
+    _ => 'Khác',
+  };
+
   @override
   List<Object?> get props => [id, name, code, contactPerson, phone, email, address, categories, rating, status, note];
 }

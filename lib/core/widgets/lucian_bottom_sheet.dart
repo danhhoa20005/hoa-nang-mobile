@@ -55,54 +55,58 @@ class _LucianDetentSheetShellState extends State<_LucianDetentSheetShell> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: viewInsets),
-      child: AnimatedContainer(
-        duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 340),
-        curve: const Cubic(0.3, 1.15, 0.45, 1.0),
-        constraints: BoxConstraints(maxHeight: maxH),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border(top: BorderSide(color: tactile.outlineSubtle, width: 1.1)),
-          boxShadow: [
-            BoxShadow(color: tactile.cardShadow, blurRadius: 28, offset: const Offset(0, -8), spreadRadius: -2),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Material(
-          type: MaterialType.transparency,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Tay cầm Lucian #336: vùng chạm >= 48dp kèm Semantics & Tooltip cho TalkBack/VoiceOver.
-              Semantics(
-                button: true,
-                toggled: _expanded,
-                label: _expanded ? 'Thu gọn bảng' : 'Mở rộng bảng',
-                child: Tooltip(
-                  message: _expanded ? 'Thu gọn bảng' : 'Mở rộng bảng',
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _toggleDetent,
-                    child: SizedBox(
-                      height: AppSizes.minTouch,
-                      child: Center(
-                        child: AnimatedContainer(
-                          duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.fast,
-                          width: _expanded ? 46 : 38,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: tactile.outlineInteractive.withValues(alpha: 0.55),
-                            borderRadius: AppRadius.chip,
+      child: MediaQuery.removeViewInsets(
+        context: context,
+        removeBottom: true,
+        child: AnimatedContainer(
+          duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 340),
+          curve: const Cubic(0.3, 1.15, 0.45, 1.0),
+          constraints: BoxConstraints(maxHeight: maxH),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: tactile.outlineSubtle, width: 1.1)),
+            boxShadow: [
+              BoxShadow(color: tactile.cardShadow, blurRadius: 28, offset: const Offset(0, -8), spreadRadius: -2),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Tay cầm Lucian #336: vùng chạm >= 48dp kèm Semantics & Tooltip cho TalkBack/VoiceOver.
+                Semantics(
+                  button: true,
+                  toggled: _expanded,
+                  label: _expanded ? 'Thu gọn bảng' : 'Mở rộng bảng',
+                  child: Tooltip(
+                    message: _expanded ? 'Thu gọn bảng' : 'Mở rộng bảng',
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _toggleDetent,
+                      child: SizedBox(
+                        height: AppSizes.minTouch,
+                        child: Center(
+                          child: AnimatedContainer(
+                            duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.fast,
+                            width: _expanded ? 46 : 38,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: tactile.outlineInteractive.withValues(alpha: 0.55),
+                              borderRadius: AppRadius.chip,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Flexible(child: widget.child),
-            ],
+                Flexible(child: widget.child),
+              ],
+            ),
           ),
         ),
       ),

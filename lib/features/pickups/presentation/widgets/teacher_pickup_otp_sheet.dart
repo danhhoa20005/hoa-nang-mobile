@@ -283,22 +283,20 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
             ),
           )
         else if (state.searchResults.isNotEmpty) ...[
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 200),
-            child: ListView.separated(
-              shrinkWrap: true,
-              itemCount: state.searchResults.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (_, i) {
-                final s = state.searchResults[i];
-                return ListTile(
-                  dense: true,
-                  title: Text(s.fullName),
-                  subtitle: Text([s.className, s.studentCode].where((v) => v.isNotEmpty).join(' · ')),
-                  onTap: () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpStudentSelected(s)),
-                );
-              },
-            ),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: state.searchResults.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (_, i) {
+              final s = state.searchResults[i];
+              return ListTile(
+                dense: true,
+                title: Text(s.fullName),
+                subtitle: Text([s.className, s.studentCode].where((v) => v.isNotEmpty).join(' · ')),
+                onTap: () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpStudentSelected(s)),
+              );
+            },
           ),
           if (state.searchFailure != null)
             Padding(

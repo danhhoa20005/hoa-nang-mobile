@@ -38,7 +38,7 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
 
     emit(const StaffLeaveFormState(employeeStatus: LoadStatus.loading));
     final result = await _getMyLeaveRequests(cancellation: cancellation);
-    if (cancellation.isCancelled) return;
+    if (emit.isDone || cancellation.isCancelled) return;
 
     result.fold(
       (failure) {
@@ -60,38 +60,33 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
     );
   }
 
+  ValidationFailure? _validateSubmission({
+    required String employeeId,
+    required String startKey,
+    required String endKey,
+    required String cleanReason,
+  }) {
+    if (employeeId.isEmpty) return const ValidationFailure(code: 'MISSING_EMPLOYEE');
+    if (endKey.compareTo(startKey) < 0) return const ValidationFailure(code: 'INVALID_DATE_RANGE');
+    if (cleanReason.length < 5 || cleanReason.length > 500) {
+      return const ValidationFailure(code: 'INVALID_REASON_LENGTH');
+    }
+    return null;
+  }
+
   Future<void> _onSubmitted(StaffLeaveFormSubmitted event, Emitter<StaffLeaveFormState> emit) async {
     final employeeId = state.employee?.id ?? '';
-    if (employeeId.isEmpty) {
-      emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.failure,
-          submitFailure: const ValidationFailure(code: 'MISSING_EMPLOYEE'),
-        ),
-      );
-      return;
-    }
-
     final startKey = SchoolTime.dateKey(event.startDate);
     final endKey = SchoolTime.dateKey(event.endDate);
-    if (endKey.compareTo(startKey) < 0) {
-      emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.failure,
-          submitFailure: const ValidationFailure(code: 'INVALID_DATE_RANGE'),
-        ),
-      );
-      return;
-    }
-
     final cleanReason = event.reason.trim();
-    if (cleanReason.length < 5 || cleanReason.length > 500) {
-      emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.failure,
-          submitFailure: const ValidationFailure(code: 'INVALID_REASON_LENGTH'),
-        ),
-      );
+    final validationError = _validateSubmission(
+      employeeId: employeeId,
+      startKey: startKey,
+      endKey: endKey,
+      cleanReason: cleanReason,
+    );
+    if (validationError != null) {
+      emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: validationError));
       return;
     }
 
@@ -105,6 +100,7 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
         reason: cleanReason,
       ),
     );
+    if (emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure)),
       (_) => emit(state.copyWith(submitStatus: SubmitStatus.success, clearSubmitFailure: true)),

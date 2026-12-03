@@ -50,6 +50,7 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
       _repo.getDebtReport(periodKey: m.periodKey, limit: 50, cancellation: c),
       _repo.getAccountingSummary(m.monthKey, cancellation: c),
     ).wait;
+    if (emit.isDone) return;
 
     final next = _buildNextState(bundle);
     if (next != null) emit(next);

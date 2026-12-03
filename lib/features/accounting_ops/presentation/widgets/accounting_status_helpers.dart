@@ -83,6 +83,42 @@ abstract final class AccountingStatusHelpers {
     _ => (action.isEmpty ? 'Cập nhật kỳ' : action, StatusTone.info),
   };
 
+  /// Đảm bảo danh mục cảnh báo tài chính luôn hiển thị tiếng Việt, kể cả khi nhận mã enum tiếng Anh.
+  static String alertCategoryLabel(String category) => switch (category.toLowerCase().trim()) {
+    'overdue_debt' || 'debt' || 'tuition' => 'Công nợ học phí',
+    'cashbook' || 'cashbook_issues' || 'voucher' => 'Chứng từ sổ quỹ',
+    'reconciliation' || 'cashbook_reconciliation' => 'Đối soát quỹ cuối ngày',
+    'period' || 'period_source_changed' => 'Kỳ kế toán',
+    'payroll' || 'payroll_review' => 'Bảng lương tháng',
+    'expenses' || 'procurement' => 'Chi phí & Mua sắm',
+    '' => 'Cảnh báo tài chính',
+    _ => category,
+  };
+
+  /// Dịch loại thao tác kiểm toán sang tiếng Việt (`read` / `change` / `export` / `blocked`).
+  static String auditOperationLabel(String operation) => switch (operation.toLowerCase().trim()) {
+    'read' => 'Truy cập xem',
+    'change' => 'Thay đổi dữ liệu',
+    'export' => 'Xuất dữ liệu',
+    'blocked' => 'Bị chặn quyền',
+    '' => 'Lương',
+    _ => 'Lương',
+  };
+
+  /// Dịch mã vai trò người thực hiện trong nhật ký kiểm toán sang tiếng Việt.
+  static String actorRoleLabel(String role) => switch (role.toLowerCase().trim()) {
+    'admin' => 'Quản trị trường',
+    'principal' => 'Ban Giám hiệu',
+    'vice_principal' => 'Phó Hiệu trưởng',
+    'accountant' || 'chief_accountant' => 'Kế toán',
+    'hr' => 'Nhân sự (HR)',
+    'teacher' => 'Giáo viên',
+    'chef' => 'Bếp / Dinh dưỡng',
+    'guard' => 'Bảo vệ / Hỗ trợ',
+    '' => 'Hệ thống',
+    _ => role,
+  };
+
   /// Parse chuỗi tiền VND (bỏ dấu chấm/phẩy/khoảng trắng) thành số nguyên không âm.
   static int? parseVnd(String raw) {
     final digits = raw.replaceAll(RegExp(r'[\s.,₫đ]'), '').trim();

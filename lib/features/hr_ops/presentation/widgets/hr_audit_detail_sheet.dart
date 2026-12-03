@@ -106,7 +106,10 @@ class _HrAuditDetailSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     HrInfoLine(label: 'Thao tác', value: HrStatusDisplay.auditOperationLabel(operation)),
-                    HrInfoLine(label: 'Nguồn ghi nhận', value: detail?.source ?? entry.source),
+                    HrInfoLine(
+                      label: 'Nguồn ghi nhận',
+                      value: HrStatusDisplay.auditSourceLabel(detail?.source ?? entry.source),
+                    ),
                     if (target.isNotEmpty) HrInfoLine(label: 'Đối tượng', value: target),
                     if (reason.isNotEmpty) HrInfoLine(label: 'Lý do', value: reason),
                   ],

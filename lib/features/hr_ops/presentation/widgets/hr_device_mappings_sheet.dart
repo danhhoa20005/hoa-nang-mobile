@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/hr_attendance_entities.dart';
 import '../bloc/hr_attendance_bloc.dart';
+import 'hr_shared_widgets.dart';
 
 /// Mở bottom sheet xem, thêm/cập nhật và xóa ánh xạ ID máy chấm công ↔ nhân sự / học sinh.
 Future<void> showHrDeviceMappingsSheet(
@@ -82,8 +83,13 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
     final theme = Theme.of(context);
     final filteredCandidates = widget.candidates.where((c) => c.subjectType == _subjectType).toList(growable: false);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -162,7 +168,8 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
                                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                                 Text(
-                                  '${m.subjectType}${m.personCode.isNotEmpty ? ' · ${m.personCode}' : ''}',
+                                  '${HrStatusDisplay.biometricSubjectLabel(m.subjectType)}'
+                                  '${m.personCode.isNotEmpty ? ' · ${m.personCode}' : ''}',
                                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                                 ),
                               ],

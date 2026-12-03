@@ -1,3 +1,5 @@
+// Bespoke Facebook × Duolingo notched bar styled with Lucian UX/UI motion & tokens
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

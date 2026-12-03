@@ -9,6 +9,7 @@ import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/session/tenant_modules.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -97,7 +98,7 @@ class _OverviewBody extends StatelessWidget {
     final totalPaid = state.resolvedTotalPaid;
     final totalRemaining = state.resolvedTotalRemaining;
     final totalOutflow = state.resolvedTotalOutflow;
-    final heroTitleColor = isDark ? const Color(0xFFFEF3C7) : const Color(0xFF714908);
+    final heroTitleColor = isDark ? AppPalette.sunGlow : context.semantic.warning;
 
     final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);

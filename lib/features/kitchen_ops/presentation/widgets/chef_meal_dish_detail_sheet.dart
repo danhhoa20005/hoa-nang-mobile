@@ -50,105 +50,108 @@ class _ChefMenuDayDetailBody extends StatelessWidget {
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.86),
-      child: ListView(
-        shrinkWrap: true,
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
-        children: [
-          Text('${KitchenMenuDay.dayLabel(day.dayOfWeek)} · ${menu.className}', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 2),
-          Text(
-            'Tuần ${menu.weekNumber}${day.date != null ? ' · ${Formatters.date(day.date)}' : ''} · ${menu.dietaryTypeLabel}',
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              AppStatusChip(label: menu.statusLabel, tone: StatusTone.info, dense: true),
-              AppStatusChip(
-                label: 'Năng lượng ngày: $caloriesText',
-                tone: day.totalCalories > 0 ? StatusTone.primary : StatusTone.neutral,
-                dense: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('${KitchenMenuDay.dayLabel(day.dayOfWeek)} · ${menu.className}', style: theme.textTheme.titleLarge),
+            const SizedBox(height: 2),
+            Text(
+              'Tuần ${menu.weekNumber}${day.date != null ? ' · ${Formatters.date(day.date)}' : ''} · ${menu.dietaryTypeLabel}',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                AppStatusChip(label: menu.statusLabel, tone: StatusTone.info, dense: true),
+                AppStatusChip(
+                  label: 'Năng lượng ngày: $caloriesText',
+                  tone: day.totalCalories > 0 ? StatusTone.primary : StatusTone.neutral,
+                  dense: true,
+                ),
+              ],
+            ),
+            if (dayWarnings.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              LucianInlineAlert(
+                tone: LucianAlertTone.danger,
+                icon: Icons.warning_amber_rounded,
+                title: 'Cảnh báo dị ứng trong ngày (${dayWarnings.length})',
+                message: dayWarnings
+                    .map(
+                      (w) =>
+                          '• ${w.studentName}: dị ứng ${KitchenAllergenCatalog.label(w.allergenMatched)} '
+                          '(${KitchenAllergyItem.labelForSeverity(w.severity)}) — món "${w.dishName}"',
+                    )
+                    .join('\n'),
               ),
             ],
-          ),
-          if (dayWarnings.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
-            LucianInlineAlert(
-              tone: LucianAlertTone.danger,
-              icon: Icons.warning_amber_rounded,
-              title: 'Cảnh báo dị ứng trong ngày (${dayWarnings.length})',
-              message: dayWarnings
-                  .map(
-                    (w) =>
-                        '• ${w.studentName}: dị ứng ${KitchenAllergenCatalog.label(w.allergenMatched)} '
-                        '(${KitchenAllergyItem.labelForSeverity(w.severity)}) — món "${w.dishName}"',
-                  )
-                  .join('\n'),
+            _MealSectionCard(
+              title: 'Bữa sáng',
+              groups: [('Món sáng', day.breakfast.items)],
+              notes: day.breakfast.notes,
+              findDish: _findDish,
             ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          _MealSectionCard(
-            title: 'Bữa sáng',
-            groups: [('Món sáng', day.breakfast.items)],
-            notes: day.breakfast.notes,
-            findDish: _findDish,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _MealSectionCard(
-            title: 'Phụ sáng',
-            groups: [('Món phụ sáng', day.morningSnack.items)],
-            notes: day.morningSnack.notes,
-            findDish: _findDish,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _MealSectionCard(
-            title: 'Bữa trưa (4 nhóm món)',
-            groups: [
-              ('Món mặn chính', day.lunch.mainDishes),
-              ('Món xào / Rau', day.lunch.stirFryDishes),
-              ('Món canh', day.lunch.soupDishes),
-              ('Tráng miệng', day.lunch.desserts),
-            ],
-            notes: day.lunch.notes,
-            findDish: _findDish,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _MealSectionCard(
-            title: 'Xế chiều',
-            groups: [('Món xế chiều', day.afternoonSnack.items)],
-            notes: day.afternoonSnack.notes,
-            findDish: _findDish,
-          ),
-          if (menu.allergensExcluded.isNotEmpty || menu.medicalNotes.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            AppCard(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Ghi chú dinh dưỡng & loại trừ dị nguyên', style: theme.textTheme.titleSmall),
-                  if (menu.allergensExcluded.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Wrap(
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        for (final a in menu.allergensExcluded)
-                          AppStatusChip(label: KitchenAllergenCatalog.label(a), tone: StatusTone.danger, dense: true),
-                      ],
-                    ),
+            const SizedBox(height: AppSpacing.xs),
+            _MealSectionCard(
+              title: 'Phụ sáng',
+              groups: [('Món phụ sáng', day.morningSnack.items)],
+              notes: day.morningSnack.notes,
+              findDish: _findDish,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            _MealSectionCard(
+              title: 'Bữa trưa (4 nhóm món)',
+              groups: [
+                ('Món mặn chính', day.lunch.mainDishes),
+                ('Món xào / Rau', day.lunch.stirFryDishes),
+                ('Món canh', day.lunch.soupDishes),
+                ('Tráng miệng', day.lunch.desserts),
+              ],
+              notes: day.lunch.notes,
+              findDish: _findDish,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            _MealSectionCard(
+              title: 'Xế chiều',
+              groups: [('Món xế chiều', day.afternoonSnack.items)],
+              notes: day.afternoonSnack.notes,
+              findDish: _findDish,
+            ),
+            if (menu.allergensExcluded.isNotEmpty || menu.medicalNotes.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Ghi chú dinh dưỡng & loại trừ dị nguyên', style: theme.textTheme.titleSmall),
+                    if (menu.allergensExcluded.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          for (final a in menu.allergensExcluded)
+                            AppStatusChip(label: KitchenAllergenCatalog.label(a), tone: StatusTone.danger, dense: true),
+                        ],
+                      ),
+                    ],
+                    if (menu.medicalNotes.trim().isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(menu.medicalNotes.trim(), style: theme.textTheme.bodySmall),
+                    ],
                   ],
-                  if (menu.medicalNotes.trim().isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(menu.medicalNotes.trim(), style: theme.textTheme.bodySmall),
-                  ],
-                ],
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

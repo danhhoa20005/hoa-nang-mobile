@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 
 /// Một thông báo ngắn cuộn trong dải [LucianRollingBanner] (#073).
@@ -43,12 +44,21 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
 
   int _index = 0;
   bool _closed = false;
+  bool _paused = false;
+  bool _hasFocus = false;
+  bool _reducedMotion = false;
+  bool _depsInitialized = false;
   Timer? _timer;
 
   @override
-  void initState() {
-    super.initState();
-    _syncTimer();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextReduced = MediaQuery.disableAnimationsOf(context);
+    if (!_depsInitialized || nextReduced != _reducedMotion) {
+      _depsInitialized = true;
+      _reducedMotion = nextReduced;
+      _syncTimer();
+    }
   }
 
   @override
@@ -64,9 +74,12 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
 
   void _syncTimer() {
     _timer?.cancel();
-    if (!widget.autoRotate || widget.messages.length < 2) return;
+    _timer = null;
+    if (!widget.autoRotate || widget.messages.length < 2 || _closed || _paused || _hasFocus || _reducedMotion) {
+      return;
+    }
     _timer = Timer.periodic(const Duration(milliseconds: 4000), (_) {
-      if (mounted && !_closed) {
+      if (mounted && !_closed && !_paused && !_hasFocus && !_reducedMotion) {
         setState(() => _index = (_index + 1) % widget.messages.length);
       }
     });
@@ -84,6 +97,18 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
     setState(() => _index = (_index + 1) % widget.messages.length);
   }
 
+  void _togglePause() {
+    AppHaptics.selection();
+    setState(() => _paused = !_paused);
+    _syncTimer();
+  }
+
+  void _onFocusChanged(bool focused) {
+    if (_hasFocus == focused) return;
+    _hasFocus = focused;
+    _syncTimer();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.messages.isEmpty) return const SizedBox.shrink();
@@ -94,122 +119,149 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
 
     final body = _closed
         ? const SizedBox.shrink()
-        : ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: current.onTap ?? widget.onTapAll,
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 56),
-                  padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [tactile.heroStart, tactile.heroEnd],
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(7),
-                        ),
-                        child: Text(
-                          current.tag,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 10,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
+        : Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: _onFocusChanged,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: current.onTap ?? widget.onTapAll,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [tactile.heroStart, tactile.heroEnd],
                       ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 480),
-                          switchInCurve: _ease,
-                          switchOutCurve: _ease,
-                          transitionBuilder: (child, anim) => FadeTransition(
-                            opacity: anim,
-                            child: SlideTransition(
-                              position: Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero).animate(anim),
-                              child: child,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(7),
+                          ),
+                          child: Text(
+                            current.tag,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                              letterSpacing: 0.5,
                             ),
                           ),
-                          child: Align(
-                            key: ValueKey('msg-$_index-${current.title}'),
-                            alignment: Alignment.centerLeft,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  current.title,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.2,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (current.subtitle.isNotEmpty)
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: AnimatedSwitcher(
+                            duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 480),
+                            switchInCurve: _ease,
+                            switchOutCurve: _ease,
+                            transitionBuilder: (child, anim) => FadeTransition(
+                              opacity: anim,
+                              child: SlideTransition(
+                                position: Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero).animate(anim),
+                                child: child,
+                              ),
+                            ),
+                            child: Align(
+                              key: ValueKey('msg-$_index-${current.title}'),
+                              alignment: Alignment.centerLeft,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
                                   Text(
-                                    current.subtitle,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: Colors.white.withValues(alpha: 0.86),
-                                      height: 1.25,
+                                    current.title,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.2,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                              ],
+                                  if (current.subtitle.isNotEmpty)
+                                    Text(
+                                      current.subtitle,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: Colors.white.withValues(alpha: 0.86),
+                                        height: 1.25,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      if (widget.messages.length > 1) ...[
-                        const SizedBox(width: 6),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (var i = 0; i < widget.messages.length; i++)
-                              Container(
-                                width: i == _index ? 14 : 7,
-                                height: 3,
-                                margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: i == _index ? 1.0 : 0.35),
-                                  borderRadius: BorderRadius.circular(2),
+                        if (widget.messages.length > 1) ...[
+                          const SizedBox(width: 6),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var i = 0; i < widget.messages.length; i++)
+                                Container(
+                                  width: i == _index ? 14 : 7,
+                                  height: 3,
+                                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: i == _index ? 1.0 : 0.35),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
                                 ),
+                            ],
+                          ),
+                          if (widget.autoRotate)
+                            IconButton(
+                              tooltip: _paused ? 'Tiếp tục tin chạy' : 'Tạm dừng tin chạy',
+                              constraints: const BoxConstraints(
+                                minWidth: AppSizes.minTouch,
+                                minHeight: AppSizes.minTouch,
                               ),
-                          ],
-                        ),
-                        IconButton(
-                          tooltip: 'Tin tiếp theo',
-                          constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                          padding: EdgeInsets.zero,
-                          onPressed: _next,
-                          icon: const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 20),
-                        ),
+                              padding: EdgeInsets.zero,
+                              onPressed: _togglePause,
+                              icon: Icon(
+                                _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                                color: Colors.white,
+                                size: 19,
+                              ),
+                            ),
+                          IconButton(
+                            tooltip: 'Tin tiếp theo',
+                            constraints: const BoxConstraints(
+                              minWidth: AppSizes.minTouch,
+                              minHeight: AppSizes.minTouch,
+                            ),
+                            padding: EdgeInsets.zero,
+                            onPressed: _next,
+                            icon: const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 20),
+                          ),
+                        ],
+                        if (widget.dismissible)
+                          IconButton(
+                            tooltip: 'Đóng dải tin',
+                            constraints: const BoxConstraints(
+                              minWidth: AppSizes.minTouch,
+                              minHeight: AppSizes.minTouch,
+                            ),
+                            padding: EdgeInsets.zero,
+                            onPressed: () {
+                              AppHaptics.selection();
+                              setState(() => _closed = true);
+                              _syncTimer();
+                            },
+                            icon: const Icon(Icons.close_rounded, color: Colors.white, size: 17),
+                          ),
                       ],
-                      if (widget.dismissible)
-                        IconButton(
-                          tooltip: 'Đóng dải tin',
-                          constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-                          padding: EdgeInsets.zero,
-                          onPressed: () {
-                            AppHaptics.selection();
-                            setState(() => _closed = true);
-                          },
-                          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 17),
-                        ),
-                    ],
+                    ),
                   ),
                 ),
               ),

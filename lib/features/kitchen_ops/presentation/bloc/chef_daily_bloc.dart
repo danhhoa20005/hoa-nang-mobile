@@ -176,6 +176,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       count: event.count,
       note: event.note,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(
         state.copyWith(
@@ -184,7 +185,8 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -197,6 +199,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       count: event.count,
       note: event.note,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(
         state.copyWith(
@@ -205,7 +208,8 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -218,10 +222,12 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       disposedCookedCount: event.disposedCookedCount,
       note: event.note,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã chốt đối soát suất ăn cuối ngày.'));
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 }

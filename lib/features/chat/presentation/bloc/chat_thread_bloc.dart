@@ -282,7 +282,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
       ChatMessageEdited(:final messageId, :final body) => await _editMessage(convId, messageId, body),
       ChatMessageDeleted(:final messageId) => await _deleteMessage(convId, messageId),
     };
-    if (convId != state.conversationId) return;
+    if (convId != state.conversationId || emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: failure)),
       (updated) => emit(

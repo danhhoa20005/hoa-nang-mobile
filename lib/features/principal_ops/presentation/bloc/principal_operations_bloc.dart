@@ -59,6 +59,7 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
       classroomId: state.selectedClassroomId,
       search: state.searchQuery.trim().isEmpty ? null : state.searchQuery.trim(),
     );
+    if (emit.isDone) return;
     switch (res) {
       case Success(:final value):
         emit(state.copyWith(students: value, lastUpdated: DateTime.now()));
@@ -89,6 +90,7 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
       ),
       _repository.getTeacherCandidates(),
     ]);
+    if (emit.isDone) return;
     final classRes = res[0]! as Result<List<PrincipalClassroom>>;
     final studentRes = res[1]! as Result<List<PrincipalStudent>>;
     final candidateRes = res[2]! as Result<List<TeacherCandidate>>;
@@ -115,6 +117,7 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
       _repository.getParentFeedback(),
       _repository.getProfileChangeRequests(),
     ]);
+    if (emit.isDone) return;
     final leaveRes = res[0]! as Result<List<StudentLeaveItem>>;
     final fbRes = res[1]! as Result<List<ParentFeedbackItem>>;
     final profRes = res[2]! as Result<List<ProfileChangeRequestItem>>;
@@ -141,6 +144,7 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
       _repository.getSecurityIncidents(),
       _repository.getActiveEmergencyMode(),
     ]);
+    if (emit.isDone) return;
     final dashRes = res[0]! as Result<GuardLiveDashboard>;
     final incRes = res[1]! as Result<List<SecurityIncidentItem>>;
     final emerRes = res[2]! as Result<EmergencyModeInfo?>;
@@ -166,6 +170,7 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
   Future<void> _runMutation(Future<Result<String>> Function() action, Emitter<PrincipalOperationsState> emit) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
     final res = await action();
+    if (emit.isDone) return;
     switch (res) {
       case Success(:final value):
         emit(

@@ -58,6 +58,7 @@ class PrincipalMenuDetailBloc extends Bloc<PrincipalMenuDetailEvent, PrincipalMe
   Future<void> _onLoad(MenuDetailLoaded e, Emitter<PrincipalMenuDetailState> emit) async {
     emit(state.copyWith(status: LoadStatus.loading, clearFailure: true));
     final res = await _repo.getMenuDetail(e.menuId);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (detail) => emit(state.copyWith(status: LoadStatus.success, detail: detail, clearFailure: true)),

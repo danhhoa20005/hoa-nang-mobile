@@ -101,102 +101,105 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
         final submitError = state.submitStatus == SubmitStatus.failure && state.submitFailure != null
             ? careFailureMessage(l10n, state.submitFailure!)
             : null;
-        return DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.82,
-          minChildSize: 0.5,
-          maxChildSize: 0.94,
-          builder: (context, scrollController) => SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.dailyCarePersonalTitle(widget.studentName), style: theme.textTheme.titleMedium),
-                            Text(
-                              Formatters.date(date),
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: l10n.commonClose,
-                        onPressed: submitting ? null : () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: switch (state.status) {
-                    LoadStatus.initial || LoadStatus.loading => const Padding(
-                      padding: AppSpacing.page,
-                      child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 3),
-                    ),
-                    LoadStatus.failure when state.failure != null => AppErrorState(
-                      failure: state.failure!,
-                      onRetry: () => context.read<StudentDailyReportBloc>().add(
-                        StudentDailyReportStarted(studentId: widget.studentId, dateKey: widget.dateKey),
-                      ),
-                    ),
-                    _ => ListView(
-                      controller: scrollController,
-                      padding: AppSpacing.page,
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.82,
+            minChildSize: 0.5,
+            maxChildSize: 0.94,
+            builder: (context, scrollController) => SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+                    child: Row(
                       children: [
-                        if (submitError != null) ...[
-                          Container(
-                            padding: const EdgeInsets.all(AppSpacing.sm),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.errorContainer,
-                              borderRadius: AppRadius.input,
-                            ),
-                            child: Text(
-                              submitError,
-                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onErrorContainer),
-                            ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.dailyCarePersonalTitle(widget.studentName), style: theme.textTheme.titleMedium),
+                              Text(
+                                Formatters.date(date),
+                                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: AppSpacing.sm),
-                        ],
-                        for (final field in CareField.values) ...[
-                          Builder(
-                            builder: (ctx) {
-                              final (icon, label) = careFieldMeta(l10n, field);
-                              return AppTextField(
-                                label: label,
-                                hint: l10n.dailyCareFieldHint,
-                                controller: _controllerOf(field),
-                                prefixIcon: icon,
-                                maxLines: 3,
-                                maxLength: kCareFieldMaxLength,
-                                enabled: !submitting,
-                              );
-                            },
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                        ],
+                        ),
+                        IconButton(
+                          tooltip: l10n.commonClose,
+                          onPressed: submitting ? null : () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close),
+                        ),
                       ],
                     ),
-                  },
-                ),
-                if (state.status == LoadStatus.success)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-                    child: AppButton(
-                      label: l10n.commonSave,
-                      icon: Icons.check_rounded,
-                      loading: submitting,
-                      onPressed: () =>
-                          context.read<StudentDailyReportBloc>().add(StudentDailyReportSubmitted(_currentContent())),
-                    ),
                   ),
-              ],
+                  const Divider(height: 1),
+                  Expanded(
+                    child: switch (state.status) {
+                      LoadStatus.initial || LoadStatus.loading => const Padding(
+                        padding: AppSpacing.page,
+                        child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 3),
+                      ),
+                      LoadStatus.failure when state.failure != null => AppErrorState(
+                        failure: state.failure!,
+                        onRetry: () => context.read<StudentDailyReportBloc>().add(
+                          StudentDailyReportStarted(studentId: widget.studentId, dateKey: widget.dateKey),
+                        ),
+                      ),
+                      _ => ListView(
+                        controller: scrollController,
+                        padding: AppSpacing.page,
+                        children: [
+                          if (submitError != null) ...[
+                            Container(
+                              padding: const EdgeInsets.all(AppSpacing.sm),
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.errorContainer,
+                                borderRadius: AppRadius.input,
+                              ),
+                              child: Text(
+                                submitError,
+                                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onErrorContainer),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                          for (final field in CareField.values) ...[
+                            Builder(
+                              builder: (ctx) {
+                                final (icon, label) = careFieldMeta(l10n, field);
+                                return AppTextField(
+                                  label: label,
+                                  hint: l10n.dailyCareFieldHint,
+                                  controller: _controllerOf(field),
+                                  prefixIcon: icon,
+                                  maxLines: 3,
+                                  maxLength: kCareFieldMaxLength,
+                                  enabled: !submitting,
+                                );
+                              },
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                        ],
+                      ),
+                    },
+                  ),
+                  if (state.status == LoadStatus.success)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+                      child: AppButton(
+                        label: l10n.commonSave,
+                        icon: Icons.check_rounded,
+                        loading: submitting,
+                        onPressed: () =>
+                            context.read<StudentDailyReportBloc>().add(StudentDailyReportSubmitted(_currentContent())),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         );

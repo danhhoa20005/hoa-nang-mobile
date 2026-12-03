@@ -59,6 +59,7 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
       _repo.getPendingCorrections(),
       _repo.getPayroll(month: month.month, year: month.year),
     ).wait;
+    if (emit.isDone) return;
 
     final failures = [
       batch.$1.failureOrNull,
@@ -137,6 +138,7 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
       shiftId: e.shiftId,
       note: e.note,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã phân công người thay thế'));
       await _load(emit, refreshing: true);

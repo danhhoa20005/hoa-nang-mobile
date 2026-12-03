@@ -54,6 +54,7 @@ class AnnouncementFormBloc extends Bloc<AnnouncementFormEvent, AnnouncementFormS
       title: event.title,
       content: event.content,
     );
+    if (emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(status: SubmitStatus.failure, failure: failure)),
       (created) => emit(state.copyWith(status: SubmitStatus.success, created: created, clearFailure: true)),

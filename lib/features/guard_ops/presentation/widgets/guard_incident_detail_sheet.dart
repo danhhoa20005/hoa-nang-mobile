@@ -47,11 +47,17 @@ class _GuardIncidentDetailBody extends StatelessWidget {
     _ => ('Bình thường', StatusTone.neutral),
   };
 
-  String _roleLabel(String role) => switch (role.toLowerCase()) {
+  String _roleLabel(String role) => switch (role.toLowerCase().trim()) {
     'principal' => 'Ban Giám hiệu',
+    'vice_principal' => 'Phó Hiệu trưởng',
     'admin' => 'Quản trị trường',
-    'guard' => 'Bảo vệ',
+    'guard' || 'security' => 'Bảo vệ',
     'teacher' => 'Giáo viên',
+    'hr' => 'Nhân sự',
+    'chef' || 'kitchen' => 'Bếp / Dinh dưỡng',
+    'accountant' => 'Kế toán',
+    'nurse' => 'Y tế',
+    'system' => 'Hệ thống',
     _ => role,
   };
 

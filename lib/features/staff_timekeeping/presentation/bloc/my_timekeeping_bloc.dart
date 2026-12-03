@@ -55,7 +55,7 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
     );
 
     final result = await _getMyTimekeeping(cancellation: cancellation);
-    if (cancellation.isCancelled) return;
+    if (emit.isDone || cancellation.isCancelled) return;
 
     result.fold(
       (failure) {
@@ -92,40 +92,39 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
     }
 
     final result = await _submitCorrection(event.input);
+    if (emit.isDone) return;
     await result.fold(
-      (failure) async {
-        emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure));
+      (failure) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure)),
+      (created) => _reloadAfterCorrection(created, emit),
+    );
+  }
+
+  Future<void> _reloadAfterCorrection(TimekeepingCorrection created, Emitter<MyTimekeepingState> emit) async {
+    // NOTE: Tải lại từ server sau khi gửi thành công để đồng bộ danh sách phiếu thật.
+    final reloaded = await _getMyTimekeeping();
+    if (emit.isDone) return;
+    reloaded.fold(
+      (_) {
+        final next = MyTimekeepingData(records: state.data.records, corrections: [created, ...state.data.corrections]);
+        emit(
+          state.copyWith(
+            status: LoadStatus.success,
+            data: next,
+            submitStatus: SubmitStatus.success,
+            clearSubmitFailure: true,
+            lastUpdated: _clock(),
+          ),
+        );
       },
-      (created) async {
-        // NOTE: Tải lại từ server sau khi gửi thành công để đồng bộ danh sách phiếu thật.
-        final reloaded = await _getMyTimekeeping();
-        reloaded.fold(
-          (_) {
-            final next = MyTimekeepingData(
-              records: state.data.records,
-              corrections: [created, ...state.data.corrections],
-            );
-            emit(
-              state.copyWith(
-                status: LoadStatus.success,
-                data: next,
-                submitStatus: SubmitStatus.success,
-                clearSubmitFailure: true,
-                lastUpdated: _clock(),
-              ),
-            );
-          },
-          (fresh) {
-            emit(
-              state.copyWith(
-                status: fresh.isEmpty ? LoadStatus.empty : LoadStatus.success,
-                data: fresh,
-                submitStatus: SubmitStatus.success,
-                clearSubmitFailure: true,
-                lastUpdated: _clock(),
-              ),
-            );
-          },
+      (fresh) {
+        emit(
+          state.copyWith(
+            status: fresh.isEmpty ? LoadStatus.empty : LoadStatus.success,
+            data: fresh,
+            submitStatus: SubmitStatus.success,
+            clearSubmitFailure: true,
+            lastUpdated: _clock(),
+          ),
         );
       },
     );

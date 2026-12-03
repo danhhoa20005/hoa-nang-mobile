@@ -146,7 +146,7 @@ class _QuickTileCard extends StatelessWidget {
                             item.badge!,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: scheme.onError,
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                             ),
                           ),

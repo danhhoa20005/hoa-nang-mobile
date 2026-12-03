@@ -189,6 +189,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     final dateKey = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.recordStudentArrival(studentId: event.studentId, method: event.method, note: event.note);
+    if (emit.isDone) return;
     await res.fold((f) async => _emitWriteFailure(emit, f, 'ghi nhận bé ${event.studentName} đến cổng'), (_) async {
       final gateEventsRes = await _repo.getGateEvents(dateKey: dateKey);
       if (emit.isDone) return;
@@ -201,7 +202,8 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
           clearUnknownOutcome: true,
         ),
       );
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 

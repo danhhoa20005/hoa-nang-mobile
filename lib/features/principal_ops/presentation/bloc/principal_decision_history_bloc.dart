@@ -85,6 +85,7 @@ class PrincipalDecisionHistoryBloc extends Bloc<PrincipalDecisionHistoryEvent, P
 
   Future<void> _fetch(int limit, Emitter<PrincipalDecisionHistoryState> emit) async {
     final res = await _repo.getPrincipalDecisions(limit: limit);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (rows) => emit(

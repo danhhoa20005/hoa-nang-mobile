@@ -34,11 +34,10 @@ class ChefDailyKpiBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final sem = context.semantic;
-    final isDark = theme.brightness == Brightness.dark;
     final missingClasses = state.servingPlan?.missingAttendanceClasses ?? const <ClassroomServingPlan>[];
     final closing = state.reconciliation?.closing;
 
-    final heroTitleColor = isDark ? const Color(0xFFFEF3C7) : const Color(0xFF714908);
+    final heroTitleColor = sem.warning;
     final planned = state.totalPlanned;
     final cooked = state.totalCooked;
     final delivered = state.totalDelivered;

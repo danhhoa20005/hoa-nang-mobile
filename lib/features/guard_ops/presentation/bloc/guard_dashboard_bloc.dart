@@ -164,6 +164,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
     final targetDate = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.checkoutVisitor(event.visitorId);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
       visitor,
     ) async {
@@ -174,7 +175,8 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
         ),
       );
       await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -182,6 +184,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
     final targetDate = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createIncident(event.params);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(
         state.copyWith(
@@ -190,7 +193,8 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
         ),
       );
       await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -212,6 +216,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       status: event.nextStatus,
       resolutionNote: event.resolutionNote,
     );
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(
         state.copyWith(
@@ -220,7 +225,8 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
         ),
       );
       await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 }

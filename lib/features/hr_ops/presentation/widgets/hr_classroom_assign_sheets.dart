@@ -68,7 +68,7 @@ class _HomeroomSheetState extends State<_HomeroomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -124,7 +124,7 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,

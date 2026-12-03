@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_accordion.dart';
 import '../../domain/entities/principal_report_entities.dart';
+import 'principal_approval_labels.dart';
 import 'principal_kpi_widgets.dart';
 
 /// Báo cáo An ninh cổng & Nhật ký kiểm toán nhân sự (chỉ Hiệu trưởng) dùng **Lucian #044**.
@@ -67,15 +68,19 @@ class ReportsSecurityAuditSection extends StatelessWidget {
                 LucianAccordionItem(
                   title: entry.action,
                   subtitle:
-                      '${entry.actorName} (${entry.actorRole})'
+                      '${entry.actorName} (${PrincipalApprovalLabels.roleLabel(entry.actorRole)})'
                       '${entry.occurredAt != null ? ' · ${Formatters.dateTime(entry.occurredAt)}' : ''}',
-                  trailingBadge: AppStatusChip(label: entry.category, tone: StatusTone.neutral, dense: true),
+                  trailingBadge: AppStatusChip(
+                    label: PrincipalApprovalLabels.auditCategory(entry.category),
+                    tone: StatusTone.neutral,
+                    dense: true,
+                  ),
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       PrincipalKeyValueRow(
                         label: 'Nguồn thao tác',
-                        value: entry.source.isEmpty ? 'Hệ thống' : entry.source,
+                        value: PrincipalApprovalLabels.auditSource(entry.source),
                       ),
                       if (entry.reason.isNotEmpty) ...[
                         const SizedBox(height: 4),

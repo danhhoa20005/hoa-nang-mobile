@@ -41,6 +41,7 @@ class AccountantInvoiceDetailBloc extends Bloc<AccountantInvoiceDetailEvent, Acc
       _detailRepo.getInvoiceAdjustments(event.invoiceId, cancellation: c),
       _opsRepo.getInvoicePayments(event.invoiceId, cancellation: c),
     ).wait;
+    if (emit.isDone) return;
 
     if (adjRes.failureOrNull is CancelledFailure || payRes.failureOrNull is CancelledFailure) return;
     final allFailed = !adjRes.isSuccess && !payRes.isSuccess;
@@ -63,6 +64,7 @@ class AccountantInvoiceDetailBloc extends Bloc<AccountantInvoiceDetailEvent, Acc
   ) async {
     emit(state.copyWith(studentStatus: LoadStatus.loading, studentInvoices: const [], clearStudentFailure: true));
     final res = await _detailRepo.getStudentTuition(event.studentId);
+    if (emit.isDone) return;
     res.fold(
       (f) {
         if (f is CancelledFailure) return;

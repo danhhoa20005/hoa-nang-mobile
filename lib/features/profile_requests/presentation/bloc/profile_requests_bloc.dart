@@ -45,7 +45,7 @@ class ProfileRequestsBloc extends Bloc<ProfileRequestsEvent, ProfileRequestsStat
     }
 
     final result = await _getRequests(studentId: studentId, cancellation: cancellation);
-    if (cancellation.isCancelled || state.studentId != studentId) return;
+    if (emit.isDone || cancellation.isCancelled || state.studentId != studentId) return;
 
     result.fold(
       (failure) {

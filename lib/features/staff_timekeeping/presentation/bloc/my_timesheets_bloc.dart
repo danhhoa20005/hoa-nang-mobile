@@ -134,6 +134,7 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
       note: event.note,
       version: event.version,
     );
+    if (emit.isDone) return;
 
     await result.fold(
       (failure) async {

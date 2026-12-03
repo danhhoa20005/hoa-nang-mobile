@@ -195,6 +195,7 @@ class PrincipalDashboardBloc extends Bloc<PrincipalDashboardEvent, PrincipalDash
       _repository.getPrincipalAlerts(),
       _repository.getActiveEmergencyMode(),
     ]);
+    if (emit.isDone) return;
     final summaryRes = results[0]! as Result<ExecutiveSummary>;
     final workRes = results[1]! as Result<PrincipalWorkCounts>;
     final alertsRes = results[2]! as Result<PrincipalAlerts>;
@@ -240,6 +241,7 @@ class PrincipalDashboardBloc extends Bloc<PrincipalDashboardEvent, PrincipalDash
   Future<void> _onResolveEmergency(EmergencyModeResolved event, Emitter<PrincipalDashboardState> emit) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
     final res = await _repository.resolveEmergencyMode(id: event.id, resolutionNote: event.resolutionNote);
+    if (emit.isDone) return;
     switch (res) {
       case Success(:final value):
         emit(
@@ -269,6 +271,7 @@ class PrincipalDashboardBloc extends Bloc<PrincipalDashboardEvent, PrincipalDash
       location: event.location,
       eventAt: event.eventAt,
     );
+    if (emit.isDone) return;
     switch (res) {
       case Success(:final value):
         emit(

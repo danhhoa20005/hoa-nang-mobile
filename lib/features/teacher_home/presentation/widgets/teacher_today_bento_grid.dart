@@ -111,7 +111,7 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: heroTitleColor,
                           fontWeight: FontWeight.w800,
-                          fontSize: 10.5,
+                          fontSize: 11,
                         ),
                       ),
                     )

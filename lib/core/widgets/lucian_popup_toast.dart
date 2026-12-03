@@ -187,14 +187,18 @@ class _LucianToastDeckViewState extends State<_LucianToastDeckView> {
                           bottom: open
                               ? (items.length - 1 - k) * (kLucianToastHeight + _kToastGap)
                               : (items.length - 1 - k) * 11.0,
-                          child: LucianToastCard(
-                            item: item,
-                            depthFromFront: items.length - 1 - k,
-                            expanded: open,
-                            canExpand: items.length > 1,
-                            onToggleExpand: () => widget.controller.toggleExpanded(),
-                            onUndo: () => widget.controller.markUndone(item.id),
-                            onDismiss: () => widget.controller.dismiss(item.id),
+                          child: Semantics(
+                            liveRegion: true,
+                            label: item.message,
+                            child: LucianToastCard(
+                              item: item,
+                              depthFromFront: items.length - 1 - k,
+                              expanded: open,
+                              canExpand: items.length > 1,
+                              onToggleExpand: () => widget.controller.toggleExpanded(),
+                              onUndo: () => widget.controller.markUndone(item.id),
+                              onDismiss: () => widget.controller.dismiss(item.id),
+                            ),
                           ),
                         ),
                     ],

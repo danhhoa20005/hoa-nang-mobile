@@ -137,70 +137,75 @@ class _LucianOtpInputState extends State<LucianOtpInput> with TickerProviderStat
             final shakeX = shakeT == 0.0 ? 0.0 : math.sin(shakeT * math.pi * 4) * (1.0 - shakeT) * 8.0;
             return Transform.translate(offset: Offset(shakeX, 0), child: child);
           },
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              GestureDetector(
-                onTap: widget.enabled ? _focusNode.requestFocus : null,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < 6; i++) ...[
-                      if (i == 3)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: Container(
-                            width: 10,
-                            height: 2.5,
-                            decoration: BoxDecoration(
-                              color: tactile.outlineSubtle,
-                              borderRadius: BorderRadius.circular(2),
+          child: Semantics(
+            textField: true,
+            label: widget.label,
+            hint: 'Nhập mã OTP 6 chữ số',
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                GestureDetector(
+                  onTap: widget.enabled ? _focusNode.requestFocus : null,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < 6; i++) ...[
+                        if (i == 3)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: Container(
+                              width: 10,
+                              height: 2.5,
+                              decoration: BoxDecoration(
+                                color: tactile.outlineSubtle,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
                             ),
+                          )
+                        else if (i > 0)
+                          const SizedBox(width: 6),
+                        Expanded(
+                          child: _OtpCell(
+                            index: i,
+                            digit: i < value.length ? value[i] : '',
+                            focused: _focusNode.hasFocus && widget.enabled && i == activeIdx,
+                            hasError: widget.hasError,
+                            enabled: widget.enabled,
+                            accent: accent,
+                            danger: sem.danger,
+                            waveAnimation: _waveController,
+                            reduced: reduced,
+                            spring: _spring,
+                            ease: _ease,
                           ),
-                        )
-                      else if (i > 0)
-                        const SizedBox(width: 6),
-                      Expanded(
-                        child: _OtpCell(
-                          index: i,
-                          digit: i < value.length ? value[i] : '',
-                          focused: _focusNode.hasFocus && widget.enabled && i == activeIdx,
-                          hasError: widget.hasError,
-                          enabled: widget.enabled,
-                          accent: accent,
-                          danger: sem.danger,
-                          waveAnimation: _waveController,
-                          reduced: reduced,
-                          spring: _spring,
-                          ease: _ease,
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              Positioned.fill(
-                child: Opacity(
-                  opacity: 0.01,
-                  child: TextField(
-                    controller: widget.controller,
-                    focusNode: _focusNode,
-                    enabled: widget.enabled,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    autofillHints: const [AutofillHints.oneTimeCode],
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-                    decoration: InputDecoration(
-                      labelText: widget.label,
-                      counterText: '',
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: 0.01,
+                    child: TextField(
+                      controller: widget.controller,
+                      focusNode: _focusNode,
+                      enabled: widget.enabled,
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                      decoration: InputDecoration(
+                        labelText: widget.label,
+                        counterText: '',
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

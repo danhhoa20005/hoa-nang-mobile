@@ -27,7 +27,7 @@ class PrincipalHomeHeroCard extends StatelessWidget {
     final st = summary.students;
     final boarding = summary.boarding;
     final headlineText = '${st.todayAttendanceRate}% · ${st.attendedToday}/${st.totalEnrolled} bé';
-    final heroTitleColor = isDark ? const Color(0xFFECFDF3) : const Color(0xFF1D4F2B);
+    final heroTitleColor = isDark ? AppPalette.darkOnBrandContainer : AppPalette.onBrandContainer;
 
     return HnStatusHeroCard(
       tone: HnHeroTone.mint,

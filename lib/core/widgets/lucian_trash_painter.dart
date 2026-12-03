@@ -25,19 +25,22 @@ class LucianDialogBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return ExcludeSemantics(
       child: AnimatedBuilder(
         animation: animation,
         builder: (context, _) {
-          final t = animation.value;
+          final t = reducedMotion ? 1.0 : animation.value;
           // Keyframe u436-tile: 74%->80% (+2dp), 80%->90% (-1dp), 90%->100% (0dp).
           double tileDy = 0;
-          if (t > 0.74 && t <= 0.80) {
-            tileDy = 2.0 * ((t - 0.74) / 0.06);
-          } else if (t > 0.80 && t <= 0.90) {
-            tileDy = 2.0 - 3.0 * ((t - 0.80) / 0.10);
-          } else if (t > 0.90) {
-            tileDy = -1.0 * (1.0 - (t - 0.90) / 0.10);
+          if (!reducedMotion) {
+            if (t > 0.74 && t <= 0.80) {
+              tileDy = 2.0 * ((t - 0.74) / 0.06);
+            } else if (t > 0.80 && t <= 0.90) {
+              tileDy = 2.0 - 3.0 * ((t - 0.80) / 0.10);
+            } else if (t > 0.90) {
+              tileDy = -1.0 * (1.0 - (t - 0.90) / 0.10);
+            }
           }
           return Transform.translate(
             offset: Offset(0, tileDy),

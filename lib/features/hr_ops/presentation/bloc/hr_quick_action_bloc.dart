@@ -35,6 +35,7 @@ class HrQuickActionBloc extends Bloc<HrQuickActionEvent, HrQuickActionState> {
       _drilldownRepo.getEmployeeById(e.employeeId),
       _opsRepo.getEmployeeHistory(e.employeeId),
     ).wait;
+    if (emit.isDone) return;
     if (empRes is Err<HrEmployee> && histRes is Err<List<EmployeeHistoryEntry>>) {
       emit(state.copyWith(profileStatus: LoadStatus.failure, failure: empRes.failure));
       return;
@@ -55,6 +56,7 @@ class HrQuickActionBloc extends Bloc<HrQuickActionEvent, HrQuickActionState> {
       _opsRepo.getStaffing(date: e.dateKey),
       _opsRepo.getEmployees(status: 'active'),
     ).wait;
+    if (emit.isDone) return;
     if (staffingRes is Err<StaffingOverview> && empRes is Err<List<HrEmployee>>) {
       emit(state.copyWith(replacementDataStatus: LoadStatus.failure, failure: staffingRes.failure));
       return;
@@ -80,6 +82,7 @@ class HrQuickActionBloc extends Bloc<HrQuickActionEvent, HrQuickActionState> {
       shiftId: e.shiftId,
       note: e.note,
     );
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)),
       (_) => emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã phân công người thay thế')),

@@ -79,6 +79,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       _repo.getAccountingPeriod(month.monthKey, cancellation: c),
       _repo.getPayrollAuditLogs(cancellation: c),
     ).wait;
+    if (emit.isDone) return;
 
     if (cashRes.failureOrNull is CancelledFailure) return;
     if (!cashRes.isSuccess && !summaryRes.isSuccess && !auditRes.isSuccess) {
@@ -121,6 +122,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       toDateKey: state.month.toDateKey,
       page: nextPage,
     );
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(loadingMoreEntries: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
       (nextSnap) {
@@ -152,6 +154,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
     if (state.loadingMoreAudit || !state.hasMoreAudit) return;
     emit(state.copyWith(loadingMoreAudit: true, clearSubmitFailure: true));
     final res = await _repo.getPayrollAuditLogs(page: state.auditPage + 1);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(loadingMoreAudit: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
       (pageData) {
@@ -186,6 +189,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       ),
     );
     final res = await _repo.saveDailyReconciliation(event.input);
+    if (emit.isDone) return;
     await res.fold(
       (f) async {
         final isRecovery = f is TimeoutFailure || f is NetworkFailure || f is ConflictFailure;
@@ -201,6 +205,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       (msg) async {
         emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: msg));
         await _load(state.month, emit);
+        if (emit.isDone) return;
         emit(state.copyWith(submitStatus: SubmitStatus.idle));
       },
     );

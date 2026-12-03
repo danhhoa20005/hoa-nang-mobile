@@ -46,6 +46,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
   Future<void> _onMonthChanged(HrPayrollMonthChanged e, Emitter<HrPayrollCommsState> emit) async {
     emit(state.copyWith(month: e.month, status: LoadStatus.refreshing, clearFailure: true));
     final payrollRes = await _repo.getPayroll(month: e.month.month, year: e.month.year);
+    if (emit.isDone) return;
     payrollRes.fold(
       (f) => emit(state.copyWith(status: LoadStatus.success, actionFailure: f)),
       (report) => emit(state.copyWith(status: LoadStatus.success, payrollReport: report, lastUpdated: DateTime.now())),
@@ -66,6 +67,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
       _repo.getAuditOptions(),
       _repo.getAuditLogs(category: state.selectedAuditCategory, page: 1),
     ).wait;
+    if (emit.isDone) return;
 
     if (payrollRes is Err<HrPayrollReport> && internalRes is Err<HrInternalOverview> && auditRes is Err<HrAuditPage>) {
       emit(state.copyWith(status: LoadStatus.failure, failure: payrollRes.failure));
@@ -90,11 +92,13 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
   Future<void> _onGeneratePayroll(HrDraftPayrollGenerated e, Emitter<HrPayrollCommsState> emit) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.generateDraftPayroll(month: state.month.month, year: state.month.year);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       gen,
     ) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: gen.message));
       final reloaded = await _repo.getPayroll(month: state.month.month, year: state.month.year);
+      if (emit.isDone) return;
       reloaded.fold(
         (f) => emit(state.copyWith(actionFailure: f)),
         (report) => emit(state.copyWith(payrollReport: report, lastUpdated: DateTime.now())),
@@ -105,11 +109,13 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
   Future<void> _onPublishTimesheet(HrMonthlyTimesheetPublished e, Emitter<HrPayrollCommsState> emit) async {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.publishMonthlyTimesheet(employeeId: e.employeeId, period: e.period);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       msg,
     ) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: msg));
       final reloaded = await _repo.getInternalOverview();
+      if (emit.isDone) return;
       reloaded.fold(
         (f) => emit(state.copyWith(actionFailure: f)),
         (ov) => emit(state.copyWith(internalOverview: ov, lastUpdated: DateTime.now())),
@@ -131,11 +137,13 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
     }
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.sendInternalAnnouncement(e.input);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       msg,
     ) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: msg));
       final reloaded = await _repo.getInternalOverview();
+      if (emit.isDone) return;
       reloaded.fold(
         (f) => emit(state.copyWith(actionFailure: f)),
         (ov) => emit(state.copyWith(internalOverview: ov, lastUpdated: DateTime.now())),
@@ -147,6 +155,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
     final clear = e.category == null || e.category!.isEmpty;
     emit(state.copyWith(selectedAuditCategory: e.category, clearAuditCategory: clear, loadingMoreAudit: true));
     final res = await _repo.getAuditLogs(category: clear ? null : e.category, page: 1);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(loadingMoreAudit: false, actionFailure: f)),
       (page) => emit(state.copyWith(loadingMoreAudit: false, auditPage: page, auditRows: page.rows)),
@@ -158,6 +167,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
     final nextPage = (state.auditPage?.page ?? 1) + 1;
     emit(state.copyWith(loadingMoreAudit: true));
     final res = await _repo.getAuditLogs(category: state.selectedAuditCategory, page: nextPage);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(loadingMoreAudit: false, actionFailure: f)),
       (page) =>

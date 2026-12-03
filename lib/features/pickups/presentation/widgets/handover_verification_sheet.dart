@@ -123,126 +123,129 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
     final theme = Theme.of(context);
     final scheduled = widget.item.scheduledPickup;
 
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.85,
-      minChildSize: 0.55,
-      maxChildSize: 0.95,
-      builder: (context, scrollController) => SafeArea(
-        child: Column(
-          children: [
-            HandoverSheetHeader(item: widget.item),
-            const Divider(height: 1),
-            Expanded(
-              child: ListView(
-                controller: scrollController,
-                padding: AppSpacing.page,
-                children: [
-                  if (widget.item.isAbsent) ...[const HandoverAbsentBanner(), const SizedBox(height: AppSpacing.sm)],
-                  RadioGroup<String>(
-                    groupValue: _selectedValue,
-                    onChanged: _onSelectionChanged,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (widget.item.hasActiveSchedule && scheduled != null) ...[
-                          Text(l10n.pickupsScheduledOptionLabel, style: theme.textTheme.labelLarge),
-                          const SizedBox(height: AppSpacing.xs),
-                          HandoverPickerOptionCard(
-                            value: _scheduledSelection,
-                            selected: _usingScheduled,
-                            title: scheduled.picker.fullName,
-                            subtitle: [
-                              if (scheduled.picker.relationship.isNotEmpty) scheduled.picker.relationship,
-                              if (scheduled.picker.phone.isNotEmpty) scheduled.picker.phone,
-                              if (scheduled.expectedPickupTime.isNotEmpty) scheduled.expectedPickupTime,
-                            ].join(' · '),
-                            extra: scheduled.picker.hasVehicle
-                                ? l10n.pickupsVehicleInfo(
-                                    [
-                                      scheduled.picker.vehicleType,
-                                      scheduled.picker.vehiclePlate,
-                                    ].where((e) => e.trim().isNotEmpty).join(' - '),
-                                  )
-                                : null,
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                        ],
-                        Text(l10n.pickupsOtherPickersLabel, style: theme.textTheme.labelLarge),
-                        const SizedBox(height: AppSpacing.xs),
-                        if (widget.item.pickerOptions.isEmpty)
-                          Text(
-                            l10n.pickupsNoPickerOptions,
-                            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                          )
-                        else
-                          for (final opt in widget.item.pickerOptions)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                              child: HandoverPickerOptionCard(
-                                value: opt.key,
-                                selected: _selectedValue == opt.key,
-                                title: opt.fullName,
-                                subtitle: [
-                                  if (opt.relationship.isNotEmpty) opt.relationship,
-                                  if (opt.phone.isNotEmpty) opt.phone,
-                                ].join(' · '),
-                              ),
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.85,
+        minChildSize: 0.55,
+        maxChildSize: 0.95,
+        builder: (context, scrollController) => SafeArea(
+          child: Column(
+            children: [
+              HandoverSheetHeader(item: widget.item),
+              const Divider(height: 1),
+              Expanded(
+                child: ListView(
+                  controller: scrollController,
+                  padding: AppSpacing.page,
+                  children: [
+                    if (widget.item.isAbsent) ...[const HandoverAbsentBanner(), const SizedBox(height: AppSpacing.sm)],
+                    RadioGroup<String>(
+                      groupValue: _selectedValue,
+                      onChanged: _onSelectionChanged,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (widget.item.hasActiveSchedule && scheduled != null) ...[
+                            Text(l10n.pickupsScheduledOptionLabel, style: theme.textTheme.labelLarge),
+                            const SizedBox(height: AppSpacing.xs),
+                            HandoverPickerOptionCard(
+                              value: _scheduledSelection,
+                              selected: _usingScheduled,
+                              title: scheduled.picker.fullName,
+                              subtitle: [
+                                if (scheduled.picker.relationship.isNotEmpty) scheduled.picker.relationship,
+                                if (scheduled.picker.phone.isNotEmpty) scheduled.picker.phone,
+                                if (scheduled.expectedPickupTime.isNotEmpty) scheduled.expectedPickupTime,
+                              ].join(' · '),
+                              extra: scheduled.picker.hasVehicle
+                                  ? l10n.pickupsVehicleInfo(
+                                      [
+                                        scheduled.picker.vehicleType,
+                                        scheduled.picker.vehiclePlate,
+                                      ].where((e) => e.trim().isNotEmpty).join(' - '),
+                                    )
+                                  : null,
                             ),
-                      ],
+                            const SizedBox(height: AppSpacing.md),
+                          ],
+                          Text(l10n.pickupsOtherPickersLabel, style: theme.textTheme.labelLarge),
+                          const SizedBox(height: AppSpacing.xs),
+                          if (widget.item.pickerOptions.isEmpty)
+                            Text(
+                              l10n.pickupsNoPickerOptions,
+                              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            )
+                          else
+                            for (final opt in widget.item.pickerOptions)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                                child: HandoverPickerOptionCard(
+                                  value: opt.key,
+                                  selected: _selectedValue == opt.key,
+                                  title: opt.fullName,
+                                  subtitle: [
+                                    if (opt.relationship.isNotEmpty) opt.relationship,
+                                    if (opt.phone.isNotEmpty) opt.phone,
+                                  ].join(' · '),
+                                ),
+                              ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (_selectedValue != null) ...[
+                    if (_selectedValue != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      HandoverPickerPhotoCard(photoUrl: _activePhotoUrl),
+                    ],
                     const SizedBox(height: AppSpacing.sm),
-                    HandoverPickerPhotoCard(photoUrl: _activePhotoUrl),
-                  ],
-                  const SizedBox(height: AppSpacing.sm),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _identityVerified,
-                    onChanged: (v) => setState(() => _identityVerified = v ?? false),
-                    title: Text(l10n.pickupsVerifyIdentityLabel, style: theme.textTheme.titleSmall),
-                    subtitle: Text(l10n.pickupsVerifyIdentityHelp),
-                  ),
-                  if (_activeHasPhoto)
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
-                      value: _photoCompared,
-                      onChanged: (v) => setState(() => _photoCompared = v ?? false),
-                      title: Text(l10n.pickupsPhotoComparedLabel),
-                      subtitle: _photoRequired ? Text(l10n.pickupsRequiredByProfile) : null,
+                      value: _identityVerified,
+                      onChanged: (v) => setState(() => _identityVerified = v ?? false),
+                      title: Text(l10n.pickupsVerifyIdentityLabel, style: theme.textTheme.titleSmall),
+                      subtitle: Text(l10n.pickupsVerifyIdentityHelp),
                     ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _vehicleCompared,
-                    onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
-                    title: Text(l10n.pickupsVehicleComparedLabel),
-                    subtitle: _vehicleRequired ? Text(l10n.pickupsRequiredByProfile) : null,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    label: l10n.commonNote,
-                    hint: l10n.pickupsNoteHint,
-                    controller: _noteController,
-                    maxLines: 2,
-                    maxLength: kPickupNoteMaxLength,
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ],
+                    if (_activeHasPhoto)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _photoCompared,
+                        onChanged: (v) => setState(() => _photoCompared = v ?? false),
+                        title: Text(l10n.pickupsPhotoComparedLabel),
+                        subtitle: _photoRequired ? Text(l10n.pickupsRequiredByProfile) : null,
+                      ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _vehicleCompared,
+                      onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
+                      title: Text(l10n.pickupsVehicleComparedLabel),
+                      subtitle: _vehicleRequired ? Text(l10n.pickupsRequiredByProfile) : null,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.commonNote,
+                      hint: l10n.pickupsNoteHint,
+                      controller: _noteController,
+                      maxLines: 2,
+                      maxLength: kPickupNoteMaxLength,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-              child: AppButton(
-                label: l10n.pickupsConfirmHandoverButton,
-                icon: Icons.verified_outlined,
-                onPressed: _canConfirm ? _submit : null,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+                child: AppButton(
+                  label: l10n.pickupsConfirmHandoverButton,
+                  icon: Icons.verified_outlined,
+                  onPressed: _canConfirm ? _submit : null,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

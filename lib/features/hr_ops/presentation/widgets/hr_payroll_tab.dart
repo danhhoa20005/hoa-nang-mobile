@@ -141,7 +141,7 @@ class HrPayrollTab extends StatelessWidget {
   Future<void> _openGenerateSheet(BuildContext context, HrPayrollCommsBloc bloc) {
     return showAppBottomSheet<void>(
       context,
-      builder: (sheetCtx) => Padding(
+      builder: (sheetCtx) => SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,

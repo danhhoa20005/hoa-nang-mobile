@@ -21,18 +21,19 @@ class LucianToastBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final effectiveReduced = reducedMotion || MediaQuery.disableAnimationsOf(context);
     return ExcludeSemantics(
       child: AnimatedBuilder(
         animation: animation,
         builder: (context, _) {
-          final popT = reducedMotion
+          final popT = effectiveReduced
               ? 1.0
               : const Interval(0.12, 0.92, curve: Curves.easeOutBack).transform(animation.value);
-          final drawT = reducedMotion
+          final drawT = effectiveReduced
               ? 1.0
               : const Interval(0.35, 1.0, curve: Curves.easeOut).transform(animation.value);
           return Transform.scale(
-            scale: reducedMotion ? 1.0 : (0.3 + 0.7 * popT).clamp(0.3, 1.15),
+            scale: effectiveReduced ? 1.0 : (0.3 + 0.7 * popT).clamp(0.3, 1.15),
             child: Container(
               width: 24,
               height: 24,

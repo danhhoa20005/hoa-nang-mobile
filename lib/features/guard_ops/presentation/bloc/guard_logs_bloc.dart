@@ -88,6 +88,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createVisitor(event.params);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
       visitor,
     ) async {
@@ -98,7 +99,8 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -106,6 +108,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.checkoutVisitor(event.visitorId);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
       visitor,
     ) async {
@@ -116,7 +119,8 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -124,6 +128,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createDelivery(event.params);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
       delivery,
     ) async {
@@ -134,7 +139,8 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
@@ -142,6 +148,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.checkoutDelivery(event.deliveryId);
+    if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
       delivery,
     ) async {
@@ -152,7 +159,8 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
         ),
       );
       await _fetchAll(emit, dateKey);
-      if (!emit.isDone) emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      if (emit.isDone) return;
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 }

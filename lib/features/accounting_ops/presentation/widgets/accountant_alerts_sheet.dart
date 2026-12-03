@@ -16,6 +16,7 @@ import '../../../../core/widgets/async_content.dart';
 import '../../domain/entities/accounting_detail_entities.dart';
 import '../../domain/entities/accounting_period.dart';
 import '../bloc/accountant_pending_queue_bloc.dart';
+import 'accounting_status_helpers.dart';
 
 /// Bottom sheet Cảnh báo tài chính (`AC10`), mở từ `AC01` Tổng quan và `AC09` Sổ quỹ.
 ///
@@ -168,7 +169,10 @@ class _FinancialAlertCard extends StatelessWidget {
         children: [
           AppCardHeader(
             title: Text(alert.title, style: theme.textTheme.titleSmall),
-            subtitle: Text(alert.category, style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted)),
+            subtitle: Text(
+              AccountingStatusHelpers.alertCategoryLabel(alert.category),
+              style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
+            ),
             trailing: AppStatusChip(
               dense: true,
               label: alert.metricText.isEmpty ? 'Lưu ý' : alert.metricText,

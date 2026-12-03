@@ -49,7 +49,7 @@ class StudentHealthBloc extends Bloc<StudentHealthEvent, StudentHealthState> {
     }
 
     final result = await _getStudentDetail(studentId, cancellation: cancellation);
-    if (cancellation.isCancelled || state.studentId != studentId) return;
+    if (emit.isDone || cancellation.isCancelled || state.studentId != studentId) return;
 
     result.fold(
       (failure) {

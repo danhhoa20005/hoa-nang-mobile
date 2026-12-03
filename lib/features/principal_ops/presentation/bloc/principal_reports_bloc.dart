@@ -94,6 +94,7 @@ class PrincipalReportsBloc extends Bloc<PrincipalReportsEvent, PrincipalReportsS
       _repository.getAccountingSummary(month),
       _repository.getFinanceReport(period),
     ]);
+    if (emit.isDone) return;
     final accRes = res[0]! as Result<AccountingSummaryReport>;
     final finRes = res[1]! as Result<FinancePeriodReport>;
     if (!accRes.isSuccess && !finRes.isSuccess) {
@@ -119,6 +120,7 @@ class PrincipalReportsBloc extends Bloc<PrincipalReportsEvent, PrincipalReportsS
       _repository.getGuardReport(startDate: startDate, endDate: endDate),
       _repository.getHrAudit(fromDate: startDate, toDate: endDate),
     ]);
+    if (emit.isDone) return;
     final guardRes = res[0]! as Result<GuardSummaryReport>;
     final auditRes = res[1]! as Result<List<HrAuditEntry>>;
     if (!guardRes.isSuccess && !auditRes.isSuccess) {
@@ -141,6 +143,7 @@ class PrincipalReportsBloc extends Bloc<PrincipalReportsEvent, PrincipalReportsS
 
   Future<void> _loadClassQuality(String startDate, String endDate, Emitter<PrincipalReportsState> emit) async {
     final res = await _repository.getClassQualityReport(startDate: startDate, endDate: endDate);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (v) => emit(
@@ -157,6 +160,7 @@ class PrincipalReportsBloc extends Bloc<PrincipalReportsEvent, PrincipalReportsS
 
   Future<void> _loadAbsence(String startDate, String endDate, Emitter<PrincipalReportsState> emit) async {
     final res = await _repository.getAbsenceReport(startDate: startDate, endDate: endDate);
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (v) => emit(
@@ -173,6 +177,7 @@ class PrincipalReportsBloc extends Bloc<PrincipalReportsEvent, PrincipalReportsS
 
   Future<void> _loadServings(Emitter<PrincipalReportsState> emit) async {
     final res = await _repository.getDailyServings(SchoolTime.todayKey());
+    if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (v) => emit(

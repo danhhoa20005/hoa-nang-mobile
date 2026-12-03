@@ -57,6 +57,7 @@ class AccountantQuickReportBloc extends Bloc<AccountantQuickReportEvent, Account
       _opsRepo.getFinanceReport(m0.periodKey, cancellation: c),
       _detailRepo.getSavedReports(limit: 20, cancellation: c),
     ).wait;
+    if (emit.isDone) return;
 
     final next = _buildNextState(bundle, months: (m0, m1, m2));
     if (next != null) emit(next);
@@ -102,6 +103,7 @@ class AccountantQuickReportBloc extends Bloc<AccountantQuickReportEvent, Account
   ) async {
     emit(state.copyWith(detailStatus: LoadStatus.loading, clearSelectedReport: true, clearDetailFailure: true));
     final res = await _detailRepo.getSavedReportDetail(event.reportId);
+    if (emit.isDone) return;
     res.fold((f) {
       if (f is CancelledFailure) return;
       emit(state.copyWith(detailStatus: LoadStatus.failure, detailFailure: f));

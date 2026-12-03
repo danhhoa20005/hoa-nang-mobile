@@ -112,32 +112,38 @@ class _GuardQuickSearchBodyState extends State<_GuardQuickSearchBody> {
                     );
                   }
                   if (state.status == LoadStatus.failure && state.failure != null) {
-                    return AppErrorState(
-                      failure: state.failure!,
-                      onRetry: () => bloc.add(GuardQuickSearchQueryChanged(state.query)),
+                    return SingleChildScrollView(
+                      child: AppErrorState(
+                        failure: state.failure!,
+                        onRetry: () => bloc.add(GuardQuickSearchQueryChanged(state.query)),
+                      ),
                     );
                   }
                   if (state.students.isEmpty && state.query.trim().isNotEmpty) {
-                    return AppFilterEmptyState(
-                      title: 'Không tìm thấy học sinh phù hợp',
-                      message: 'Thử lại tên bé, mã học sinh hoặc xóa bộ lọc.',
-                      clearLabel: 'Xóa bộ lọc',
-                      onClearFilter: () {
-                        _searchCtrl.clear();
-                        bloc.add(const GuardQuickSearchQueryChanged(''));
-                      },
+                    return SingleChildScrollView(
+                      child: AppFilterEmptyState(
+                        title: 'Không tìm thấy học sinh phù hợp',
+                        message: 'Thử lại tên bé, mã học sinh hoặc xóa bộ lọc.',
+                        clearLabel: 'Xóa bộ lọc',
+                        onClearFilter: () {
+                          _searchCtrl.clear();
+                          bloc.add(const GuardQuickSearchQueryChanged(''));
+                        },
+                      ),
                     );
                   }
                   if (state.students.isEmpty) {
-                    return const AppEmptyState(
-                      icon: Icons.person_search_outlined,
-                      title: 'Chưa có danh sách học sinh',
-                      message: 'Nhập tên hoặc mã học sinh để tra cứu nhanh.',
+                    return const SingleChildScrollView(
+                      child: AppEmptyState(
+                        icon: Icons.person_search_outlined,
+                        title: 'Chưa có danh sách học sinh',
+                        message: 'Nhập tên hoặc mã học sinh để tra cứu nhanh.',
+                      ),
                     );
                   }
 
                   return ListView.separated(
-                    shrinkWrap: true,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                     itemCount: state.students.length + (state.hasMore ? 1 : 0),
                     separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
                     itemBuilder: (_, index) {
