@@ -4,15 +4,17 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/status_presentation.dart';
+import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/attendance_row.dart';
 
-/// Thẻ điểm danh cho một học sinh: 4 nút trạng thái (chữ + icon), ghi chú, và
-/// phản hồi lỗi riêng từng dòng (khi lưu một phần thất bại hoặc timeout).
+/// Thẻ điểm danh cho một học sinh: chân dung khuôn mặt + ngày sinh dễ nhận diện,
+/// 4 nút trạng thái (chữ + icon), ghi chú và phản hồi lỗi riêng từng dòng.
 class TeacherAttendanceRowCard extends StatelessWidget {
   const TeacherAttendanceRowCard({
     super.key,
@@ -33,7 +35,7 @@ class TeacherAttendanceRowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final subtitleParts = [
+    final metaParts = [
       if (row.student.studentCode.isNotEmpty) row.student.studentCode,
       if (row.record?.checkInTime != null) '${l10n.attendanceCheckIn}: ${Formatters.time(row.record!.checkInTime)}',
     ];
@@ -42,7 +44,7 @@ class TeacherAttendanceRowCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Header(row: row, subtitle: subtitleParts.join(' · '), enabled: enabled, onEditNote: onEditNote),
+          _Header(row: row, metaText: metaParts.join(' · '), enabled: enabled, onEditNote: onEditNote),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
@@ -66,9 +68,10 @@ class TeacherAttendanceRowCard extends StatelessWidget {
                 Icon(Icons.sticky_note_2_outlined, size: AppSizes.iconSm, color: theme.colorScheme.onSurfaceVariant),
                 const SizedBox(width: AppSpacing.xxs),
                 Expanded(
-                  child: Text(
+                  child: AppReadableText(
                     row.draftNote.trim(),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    preferSingleLine: false,
                   ),
                 ),
               ],
@@ -85,10 +88,10 @@ class TeacherAttendanceRowCard extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.row, required this.subtitle, required this.enabled, required this.onEditNote});
+  const _Header({required this.row, required this.metaText, required this.enabled, required this.onEditNote});
 
   final AttendanceRow row;
-  final String subtitle;
+  final String metaText;
   final bool enabled;
   final VoidCallback onEditNote;
 
@@ -96,30 +99,72 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final student = row.student;
     final hasNote = row.draftNote.trim().isNotEmpty;
+    final birthDateText = student.birthDate != null
+        ? l10n.attendanceBirthDateLabel(Formatters.date(student.birthDate))
+        : l10n.attendanceBirthDateMissing;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AppAvatar(name: row.student.fullName, size: AppSizes.avatarSm),
+        _ChildFaceBadge(student: student, onTap: () => _showStudentIdentityDialog(context, student)),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppReadableText(row.student.fullName, style: theme.textTheme.titleSmall),
-              if (subtitle.isNotEmpty)
-                Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              AppReadableText(
+                student.fullName,
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 2),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.cake_outlined,
+                    size: 14,
+                    color: student.birthDate != null ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: AppReadableText(
+                      birthDateText,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: student.birthDate != null
+                            ? theme.colorScheme.onSurface
+                            : theme.colorScheme.onSurfaceVariant,
+                        fontWeight: student.birthDate != null ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (metaText.isNotEmpty || row.isDirty) ...[
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (metaText.isNotEmpty)
+                      AppReadableText(
+                        metaText,
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    if (row.isDirty)
+                      AppStatusChip(
+                        label: l10n.attendanceUnsavedTag,
+                        tone: StatusTone.warning,
+                        icon: Icons.edit_outlined,
+                        dense: true,
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
-        if (row.isDirty) ...[
-          const SizedBox(width: AppSpacing.xxs),
-          AppStatusChip(
-            label: l10n.attendanceUnsavedTag,
-            tone: StatusTone.warning,
-            icon: Icons.edit_outlined,
-            dense: true,
-          ),
-        ],
         IconButton(
           tooltip: hasNote ? l10n.attendanceEditNote : l10n.attendanceAddNote,
           onPressed: enabled ? onEditNote : null,
@@ -131,6 +176,154 @@ class _Header extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Khung ảnh khuôn mặt học sinh 54×54dp trên dòng điểm danh; chạm để phóng to đối chiếu khuôn mặt & ngày sinh.
+class _ChildFaceBadge extends StatelessWidget {
+  const _ChildFaceBadge({required this.student, required this.onTap});
+
+  final StudentSummary student;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    final hasPhoto = student.avatarUrl.trim().isNotEmpty;
+    const double faceSize = 54;
+    return Semantics(
+      button: true,
+      label: l10n.attendanceViewChildIdentity(student.fullName),
+      excludeSemantics: true,
+      child: Tooltip(
+        message: l10n.attendanceViewChildIdentity(student.fullName),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(faceSize * 0.30),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(faceSize * 0.30),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AppAvatar(name: student.fullName, photoUrl: student.avatarUrl, size: faceSize, highlightFrame: true),
+                if (hasPhoto)
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: scheme.surface, width: 1.5),
+                      ),
+                      child: Icon(Icons.zoom_in_rounded, size: 11, color: scheme.onPrimary),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _showStudentIdentityDialog(BuildContext context, StudentSummary student) {
+  final l10n = context.l10n;
+  final theme = Theme.of(context);
+  final scheme = theme.colorScheme;
+  final hasPhoto = student.avatarUrl.trim().isNotEmpty;
+  final birthDateText = student.birthDate != null
+      ? l10n.attendanceBirthDateLabel(Formatters.date(student.birthDate))
+      : l10n.attendanceBirthDateMissing;
+  return showDialog<void>(
+    context: context,
+    builder: (dialogCtx) => Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppReadableText(
+              l10n.attendanceChildIdentityTitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelLarge?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Center(
+              child: AppAvatar(name: student.fullName, photoUrl: student.avatarUrl, size: 180, highlightFrame: true),
+            ),
+            if (!hasPhoto) ...[
+              const SizedBox(height: AppSpacing.xs),
+              AppReadableText(
+                l10n.attendanceNoFacePhoto,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                preferSingleLine: false,
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            AppReadableText(
+              student.fullName,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLowest,
+                borderRadius: AppRadius.input,
+                border: Border.all(color: context.tactile.outlineSubtle),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.cake_outlined, size: 16, color: scheme.primary),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: AppReadableText(
+                          birthDateText,
+                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (student.studentCode.isNotEmpty || student.className.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    AppReadableText(
+                      [
+                        if (student.studentCode.isNotEmpty) '${l10n.classroomsStudentCode}: ${student.studentCode}',
+                        if (student.className.isNotEmpty) student.className,
+                      ].join(' · '),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: l10n.commonClose,
+              variant: AppButtonVariant.outlined,
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Nút chọn 1 trong 4 trạng thái điểm danh: luôn có icon + nhãn chữ + touch ≥ 48dp.
@@ -180,11 +373,15 @@ class _StatusOption extends StatelessWidget {
                 children: [
                   Icon(presentation.icon, size: AppSizes.iconSm, color: fg),
                   const SizedBox(width: AppSpacing.xxs),
-                  Text(
-                    presentation.label,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: fg,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  Flexible(
+                    child: AppReadableText(
+                      presentation.label,
+                      preferSingleLine: true,
+                      minSingleLineScale: 0.78,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: fg,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],

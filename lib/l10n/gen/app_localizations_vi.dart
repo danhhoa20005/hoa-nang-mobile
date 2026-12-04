@@ -2178,6 +2178,25 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String attendanceBirthDateLabel(String date) {
+    return 'Ngày sinh: $date';
+  }
+
+  @override
+  String get attendanceBirthDateMissing => 'Chưa có ngày sinh';
+
+  @override
+  String attendanceViewChildIdentity(String name) {
+    return 'Xem khuôn mặt và ngày sinh của $name';
+  }
+
+  @override
+  String get attendanceChildIdentityTitle => 'Nhận diện học sinh';
+
+  @override
+  String get attendanceNoFacePhoto => 'Chưa cập nhật ảnh khuôn mặt';
+
+  @override
   String get chatNewMessage => 'Tin nhắn mới';
 
   @override

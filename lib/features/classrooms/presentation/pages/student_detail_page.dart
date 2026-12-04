@@ -89,7 +89,12 @@ class _DetailBody extends StatelessWidget {
           padding: AppSpacing.card,
           child: Row(
             children: [
-              AppAvatar(name: detail.summary.fullName, size: AppSizes.avatarLg),
+              AppAvatar(
+                name: detail.summary.fullName,
+                photoUrl: detail.summary.avatarUrl,
+                size: AppSizes.avatarLg,
+                highlightFrame: true,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(

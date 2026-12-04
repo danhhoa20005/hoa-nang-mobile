@@ -9,9 +9,18 @@ import 'app_readable_text.dart';
 
 /// Thẻ học sinh dùng chung (danh sách lớp, chọn con, roster đón trả).
 class StudentCard extends StatelessWidget {
-  const StudentCard({super.key, required this.name, this.subtitle, this.trailing, this.badges = const [], this.onTap});
+  const StudentCard({
+    super.key,
+    required this.name,
+    this.photoUrl,
+    this.subtitle,
+    this.trailing,
+    this.badges = const [],
+    this.onTap,
+  });
 
   final String name;
+  final String? photoUrl;
   final String? subtitle;
   final Widget? trailing;
   final List<Widget> badges;
@@ -37,7 +46,7 @@ class StudentCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    AppAvatar(name: name, size: AppSizes.avatarSm),
+                    AppAvatar(name: name, photoUrl: photoUrl, size: AppSizes.avatarSm),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(child: AppReadableText(name, style: theme.textTheme.titleSmall, preferSingleLine: true)),
                   ],
@@ -63,7 +72,7 @@ class StudentCard extends StatelessWidget {
           }
           return Row(
             children: [
-              AppAvatar(name: name),
+              AppAvatar(name: name, photoUrl: photoUrl),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(

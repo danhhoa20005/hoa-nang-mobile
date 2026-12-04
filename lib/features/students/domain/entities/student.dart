@@ -20,7 +20,7 @@ class StudentAllergyItem extends Equatable {
   List<Object?> get props => [allergen, severity, note];
 }
 
-/// Thông tin tóm tắt học sinh (danh sách con / danh sách lớp).
+/// Thông tin tóm tắt học sinh (danh sách con / danh sách lớp / điểm danh).
 class StudentSummary extends Equatable {
   const StudentSummary({
     required this.id,
@@ -31,6 +31,7 @@ class StudentSummary extends Equatable {
     this.birthDate,
     this.gender = '',
     this.status = '',
+    this.avatarUrl = '',
   });
 
   final String id;
@@ -44,8 +45,11 @@ class StudentSummary extends Equatable {
   /// enrolled | temporarily_absent | ... (giá trị từ backend).
   final String status;
 
+  /// URL hoặc data-URI ảnh chân dung khuôn mặt của bé (rỗng nếu chưa cập nhật).
+  final String avatarUrl;
+
   @override
-  List<Object?> get props => [id, fullName, studentCode, classroomId, className, birthDate, gender, status];
+  List<Object?> get props => [id, fullName, studentCode, classroomId, className, birthDate, gender, status, avatarUrl];
 }
 
 /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe`).

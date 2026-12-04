@@ -3866,6 +3866,36 @@ abstract class AppLocalizations {
   /// **'{recorded}/{total} bé'**
   String attendanceProgressSummary(int recorded, int total);
 
+  /// No description provided for @attendanceBirthDateLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sinh: {date}'**
+  String attendanceBirthDateLabel(String date);
+
+  /// No description provided for @attendanceBirthDateMissing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ngày sinh'**
+  String get attendanceBirthDateMissing;
+
+  /// No description provided for @attendanceViewChildIdentity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem khuôn mặt và ngày sinh của {name}'**
+  String attendanceViewChildIdentity(String name);
+
+  /// No description provided for @attendanceChildIdentityTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận diện học sinh'**
+  String get attendanceChildIdentityTitle;
+
+  /// No description provided for @attendanceNoFacePhoto.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cập nhật ảnh khuôn mặt'**
+  String get attendanceNoFacePhoto;
+
   /// No description provided for @chatNewMessage.
   ///
   /// In vi, this message translates to:

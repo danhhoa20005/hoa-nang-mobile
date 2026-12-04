@@ -2208,6 +2208,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String attendanceBirthDateLabel(String date) {
+    return 'DOB: $date';
+  }
+
+  @override
+  String get attendanceBirthDateMissing => 'No birth date';
+
+  @override
+  String attendanceViewChildIdentity(String name) {
+    return 'View face photo and birth date of $name';
+  }
+
+  @override
+  String get attendanceChildIdentityTitle => 'Student identification';
+
+  @override
+  String get attendanceNoFacePhoto => 'No face photo uploaded yet';
+
+  @override
   String get chatNewMessage => 'New message';
 
   @override

@@ -156,6 +156,45 @@ void main() {
       expect(nanRec.heightCm, isNull);
       expect(nanRec.weightKg, isNull);
     });
+
+    test('resolveAvatarUrl & summary đọc chuẩn HTTPS, đường dẫn tương đối, data-URI và chặn HTTP trên HTTPS', () {
+      const tinyPngDataUri =
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+      final httpsOrigin = Uri.parse('https://chaosin3d.io.vn');
+      final httpOrigin = Uri.parse('http://192.168.1.5:5000');
+
+      expect(
+        StudentMapper.summary({
+          '_id': 's-https',
+          'fullName': 'Bé A',
+          'avatar': 'https://cdn.example.com/kids/a.jpg',
+        }, baseOrigin: httpsOrigin).avatarUrl,
+        'https://cdn.example.com/kids/a.jpg',
+      );
+      expect(
+        StudentMapper.summary({
+          '_id': 's-rel',
+          'fullName': 'Bé B',
+          'avatar': '/uploads/students/b.jpg',
+        }, baseOrigin: httpsOrigin).avatarUrl,
+        'https://chaosin3d.io.vn/uploads/students/b.jpg',
+      );
+      expect(
+        StudentMapper.summary({
+          '_id': 's-data',
+          'fullName': 'Bé C',
+          'avatar': tinyPngDataUri,
+        }, baseOrigin: httpsOrigin).avatarUrl,
+        tinyPngDataUri,
+      );
+      // SECURITY: Chặn cleartext http:// khi ứng dụng chạy HTTPS; chỉ cho phép khi dev local dùng http://.
+      expect(StudentMapper.resolveAvatarUrl('http://insecure.example.com/a.jpg', baseOrigin: httpsOrigin), isEmpty);
+      expect(
+        StudentMapper.resolveAvatarUrl('http://192.168.1.5:5000/uploads/a.jpg', baseOrigin: httpOrigin),
+        'http://192.168.1.5:5000/uploads/a.jpg',
+      );
+      expect(StudentMapper.resolveAvatarUrl('javascript:alert(1)', baseOrigin: httpsOrigin), isEmpty);
+    });
   });
 
   group('StudentRepositoryImpl', () {

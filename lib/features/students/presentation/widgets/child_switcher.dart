@@ -27,7 +27,11 @@ class ChildSwitcher extends StatelessWidget {
         final content = Row(
           mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
           children: [
-            AppAvatar(name: child.fullName, size: compact ? AppSizes.avatarSm : AppSizes.avatarMd - 4),
+            AppAvatar(
+              name: child.fullName,
+              photoUrl: child.avatarUrl,
+              size: compact ? AppSizes.avatarSm : AppSizes.avatarMd - 4,
+            ),
             const SizedBox(width: AppSpacing.sm),
             Flexible(
               fit: compact ? FlexFit.loose : FlexFit.tight,

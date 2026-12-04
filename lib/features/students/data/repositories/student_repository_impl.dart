@@ -21,7 +21,10 @@ class StudentRepositoryImpl implements StudentRepository {
   Future<Result<List<StudentSummary>>> getMyChildren({Cancellation? cancellation}) {
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.students, query: {'limit': 50}, cancellation: cancellation);
-      return requireDataList(body).map(StudentMapper.summary).toList(growable: false);
+      final origin = _client.baseOrigin;
+      return requireDataList(
+        body,
+      ).map((json) => StudentMapper.summary(json, baseOrigin: origin)).toList(growable: false);
     });
   }
 
@@ -39,7 +42,10 @@ class StudentRepositoryImpl implements StudentRepository {
         query: {'classroomId': classroomId, 'search': search, 'page': page, 'limit': limit},
         cancellation: cancellation,
       );
-      final items = requireDataList(body).map(StudentMapper.summary).toList(growable: false);
+      final origin = _client.baseOrigin;
+      final items = requireDataList(
+        body,
+      ).map((json) => StudentMapper.summary(json, baseOrigin: origin)).toList(growable: false);
       final info = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: items.length);
       return StudentPage(items: items, page: info.page, hasMore: info.hasMore, total: info.total);
     });
@@ -49,7 +55,7 @@ class StudentRepositoryImpl implements StudentRepository {
   Future<Result<StudentDetail>> getStudentDetail(String studentId, {Cancellation? cancellation}) {
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.student(studentId), cancellation: cancellation);
-      return StudentMapper.detail(requireDataMap(body));
+      return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
     });
   }
 }

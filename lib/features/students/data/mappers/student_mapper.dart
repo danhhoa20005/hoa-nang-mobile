@@ -6,11 +6,44 @@ import '../../domain/entities/student.dart';
 /// Mapper DTO học sinh — đối chiếu response `/students` và `/students/:id`
 /// đã kiểm chứng runtime (xem docs/02_API_CONTRACT.md).
 abstract final class StudentMapper {
-  static StudentSummary summary(JsonMap json) {
+  static const int _maxDataUriLength = 2800000;
+  static final RegExp _dataUriImagePrefix = RegExp(r'^data:image/(?:jpeg|jpg|png|webp);base64,', caseSensitive: false);
+
+  /// Chuẩn hóa đường dẫn ảnh khuôn mặt học sinh từ trường `avatar` của backend:
+  /// - Chấp nhận HTTPS hợp lệ, ảnh nhúng `data:image/...;base64,...` (<= ~2MB) hoặc đường dẫn
+  ///   tương đối (`/uploads/...`) nối vào [baseOrigin].
+  /// - Không cho phép `http://` ở môi trường HTTPS để tránh rò rỉ dữ liệu trẻ em qua cleartext.
+  static String resolveAvatarUrl(String? raw, {Uri? baseOrigin}) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return '';
+    if (_dataUriImagePrefix.hasMatch(trimmed)) {
+      return trimmed.length <= _maxDataUriLength ? trimmed : '';
+    }
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null) return '';
+    if (uri.hasScheme) {
+      final scheme = uri.scheme.toLowerCase();
+      if (scheme == 'https' && uri.host.isNotEmpty) return trimmed;
+      if (scheme == 'http' && uri.host.isNotEmpty && baseOrigin?.scheme.toLowerCase() == 'http') {
+        return trimmed;
+      }
+      return '';
+    }
+    if (baseOrigin == null) return '';
+    final resolved = baseOrigin.resolveUri(uri);
+    final resolvedScheme = resolved.scheme.toLowerCase();
+    if ((resolvedScheme == 'https' || resolvedScheme == 'http') && resolved.host.isNotEmpty) {
+      return resolved.toString();
+    }
+    return '';
+  }
+
+  static StudentSummary summary(JsonMap json, {Uri? baseOrigin}) {
     final id = json.id('_id')?.trim() ?? '';
     if (id.isEmpty) {
       throw const AppException(MalformedResponseFailure(message: 'Missing student _id'));
     }
+    final rawAvatar = json.str('avatar') ?? json.str('avatarUrl') ?? json.str('photoUrl') ?? json.str('photoURL');
     return StudentSummary(
       id: id,
       fullName: json.strOr('fullName'),
@@ -20,16 +53,17 @@ abstract final class StudentMapper {
       birthDate: json.dateTime('birthDate'),
       gender: _normalizeGender(json.strOr('gender')),
       status: json.strOr('status'),
+      avatarUrl: resolveAvatarUrl(rawAvatar, baseOrigin: baseOrigin),
     );
   }
 
-  static StudentDetail detail(JsonMap json) {
+  static StudentDetail detail(JsonMap json, {Uri? baseOrigin}) {
     final emergency = json.obj('emergencyContact') ?? const <String, Object?>{};
     final allergyItems = _allergyItems(json);
     final diseaseInfo = _diseaseInfo(json);
     final conditions = _conditions(json, diseaseInfo);
     return StudentDetail(
-      summary: summary(json),
+      summary: summary(json, baseOrigin: baseOrigin),
       address: json.strOr('address'),
       nationality: json.strOr('nationality'),
       ethnicity: json.strOr('ethnicity'),

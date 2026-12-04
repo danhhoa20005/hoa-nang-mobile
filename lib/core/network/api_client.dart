@@ -29,6 +29,15 @@ class ApiClient {
   /// Thế hệ phiên hiện tại, tăng mỗi khi [cancelAll] / đổi tài khoản để chặn 401 trễ.
   int get sessionGeneration => _sessionGeneration;
 
+  /// Origin của máy chủ API (vd `https://chaosin3d.io.vn`) dùng để nối đường dẫn ảnh tương đối.
+  Uri? get baseOrigin {
+    final raw = _dio.options.baseUrl.trim();
+    if (raw.isEmpty) return null;
+    final uri = Uri.tryParse(raw);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return null;
+    return Uri(scheme: uri.scheme, host: uri.host, port: uri.hasPort ? uri.port : null);
+  }
+
   /// Đăng ký handler phiên hết hạn (do tầng session cung cấp).
   set onUnauthorized(UnauthorizedHandler? handler) => _onUnauthorized = handler;
 

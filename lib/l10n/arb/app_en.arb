@@ -1690,6 +1690,25 @@
       }
     }
   },
+  "attendanceBirthDateLabel": "DOB: {date}",
+  "@attendanceBirthDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceBirthDateMissing": "No birth date",
+  "attendanceViewChildIdentity": "View face photo and birth date of {name}",
+  "@attendanceViewChildIdentity": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceChildIdentityTitle": "Student identification",
+  "attendanceNoFacePhoto": "No face photo uploaded yet",
   "chatNewMessage": "New message",
   "chatSearchHint": "Search by contact, child, or class",
   "chatEmptyTitle": "No conversations yet",

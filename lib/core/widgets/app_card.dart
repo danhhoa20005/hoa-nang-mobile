@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../assets/app_assets.dart';
@@ -68,16 +71,112 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Avatar chữ viết tắt hoặc placeholder vector phẳng. Không tạo ảnh AI giống trẻ thật (Spec §7.4).
+/// Avatar chân dung khuôn mặt (nếu có [photoUrl] hợp lệ) hoặc chữ viết tắt/placeholder vector phẳng.
+/// Không tạo ảnh AI giống trẻ thật (Spec §7.4).
 class AppAvatar extends StatelessWidget {
-  const AppAvatar({super.key, required this.name, this.size = AppSizes.avatarMd, this.onHeroSurface = false});
+  const AppAvatar({
+    super.key,
+    required this.name,
+    this.size = AppSizes.avatarMd,
+    this.onHeroSurface = false,
+    this.photoUrl,
+    this.highlightFrame = false,
+    this.semanticLabel,
+  });
+
+  static final RegExp _dataUriImagePrefix = RegExp(r'^data:image/(?:jpeg|jpg|png|webp);base64,', caseSensitive: false);
+  static const int _maxDecodedBytes = 2 * 1024 * 1024;
 
   final String name;
   final double size;
   final bool onHeroSurface;
 
+  /// URL ảnh (HTTPS) hoặc `data:image/...;base64,...` thật từ hồ sơ trên máy chủ.
+  final String? photoUrl;
+
+  /// Viền nổi rõ cho khung chân dung nhận diện học sinh (điểm danh, hồ sơ).
+  final bool highlightFrame;
+
+  /// Nhãn trợ năng tùy chọn khi avatar đóng vai trò nút xem chân dung.
+  final String? semanticLabel;
+
+  static Uint8List? _decodeDataUri(String url) {
+    final match = _dataUriImagePrefix.firstMatch(url);
+    if (match == null) return null;
+    try {
+      final bytes = base64Decode(url.substring(match.end));
+      if (bytes.isEmpty || bytes.length > _maxDecodedBytes) return null;
+      return bytes;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static bool _isNetworkImageUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null || uri.host.isEmpty) return false;
+    final scheme = uri.scheme.toLowerCase();
+    return scheme == 'https' || scheme == 'http';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final fallback = _buildFallback(context);
+    final rawUrl = photoUrl?.trim() ?? '';
+    if (rawUrl.isEmpty) return fallback;
+
+    final dpr = MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0);
+    final cachePx = (size * dpr).round().clamp(48, 720);
+    final radius = BorderRadius.circular(size * 0.30);
+
+    Widget? photo;
+    final memoryBytes = _decodeDataUri(rawUrl);
+    if (memoryBytes != null) {
+      photo = Image.memory(
+        memoryBytes,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        alignment: const Alignment(0, -0.2),
+        cacheWidth: cachePx,
+        cacheHeight: cachePx,
+        semanticLabel: semanticLabel,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    } else if (_isNetworkImageUrl(rawUrl)) {
+      photo = Image.network(
+        rawUrl,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        alignment: const Alignment(0, -0.2),
+        cacheWidth: cachePx,
+        cacheHeight: cachePx,
+        semanticLabel: semanticLabel,
+        loadingBuilder: (_, child, progress) => progress == null ? child : fallback,
+        errorBuilder: (_, _, _) => fallback,
+      );
+    }
+    if (photo == null) return fallback;
+
+    final borderColor = onHeroSurface
+        ? Colors.white.withValues(alpha: 0.45)
+        : (highlightFrame
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.38)
+              : context.tactile.outlineSubtle);
+    final framed = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: borderColor, width: highlightFrame ? 2 : 1.2),
+      ),
+      child: ClipRRect(borderRadius: BorderRadius.circular(size * 0.30 - 1.5), child: photo),
+    );
+    return semanticLabel != null ? framed : ExcludeSemantics(child: framed);
+  }
+
+  Widget _buildFallback(BuildContext context) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
       return ExcludeSemantics(
@@ -92,16 +191,15 @@ class AppAvatar extends StatelessWidget {
     final tone = palette[trimmed.hashCode.abs() % palette.length];
     final bg = onHeroSurface ? Colors.white.withValues(alpha: 0.2) : tone.$1;
     final fg = onHeroSurface ? Colors.white : tone.$2;
+    final border = onHeroSurface
+        ? Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5)
+        : (highlightFrame ? Border.all(color: fg.withValues(alpha: 0.28), width: 1.5) : null);
     return ExcludeSemantics(
       child: Container(
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(size * 0.34),
-          border: onHeroSurface ? Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5) : null,
-        ),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(size * 0.34), border: border),
         child: Text(
           Formatters.initials(trimmed),
           style: TextStyle(color: fg, fontWeight: FontWeight.w800, fontSize: size * 0.36),

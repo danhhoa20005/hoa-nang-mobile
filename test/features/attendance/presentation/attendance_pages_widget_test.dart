@@ -274,4 +274,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mở điểm danh'), findsOneWidget);
   });
+
+  testWidgets('TeacherAttendanceView hiển thị ảnh khuôn mặt bé, ngày sinh và mở hộp thoại phóng to nhận diện', (
+    tester,
+  ) async {
+    const tinyPngDataUri =
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    final teacherBloc = _MockTeacherAttendanceBloc();
+    final classBloc = _MockClassSelectorBloc();
+    when(() => classBloc.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 2)],
+        selectedId: 'c1',
+      ),
+    );
+    when(() => teacherBloc.state).thenReturn(
+      TeacherAttendanceState(
+        classroomId: 'c1',
+        dateKey: '2026-11-30',
+        status: LoadStatus.success,
+        rows: [
+          AttendanceRow(
+            student: StudentSummary(
+              id: 's1',
+              fullName: 'Bé Trần Gia Hân',
+              studentCode: 'HS01',
+              className: 'Lớp Mầm 1',
+              birthDate: DateTime(2023, 3, 15),
+              avatarUrl: tinyPngDataUri,
+            ),
+            draftStatus: AttendanceStatus.present,
+          ),
+          const AttendanceRow(
+            student: StudentSummary(id: 's2', fullName: 'Bé Minh Khôi', studentCode: 'HS02'),
+          ),
+        ],
+      ),
+    );
+
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      _wrap(
+        MediaQuery(
+          data: const MediaQueryData(size: Size(320, 800), textScaler: TextScaler.linear(1.18)),
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<TeacherAttendanceBloc>.value(value: teacherBloc),
+            ],
+            child: const TeacherAttendanceView(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ngày sinh: 15/03/2023'), findsOneWidget);
+    expect(find.text('Chưa có ngày sinh'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+    final initialErr = tester.takeException();
+    expect(initialErr, isNull, reason: initialErr is FlutterError ? initialErr.toStringDeep() : '$initialErr');
+
+    final faceFinder = find.byTooltip('Xem khuôn mặt và ngày sinh của Bé Trần Gia Hân');
+    await tester.ensureVisible(faceFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(faceFinder);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nhận diện học sinh'), findsOneWidget);
+    expect(find.text('Ngày sinh: 15/03/2023'), findsNWidgets(2));
+    expect(find.textContaining('HS01'), findsWidgets);
+    final dialogErr = tester.takeException();
+    expect(dialogErr, isNull, reason: dialogErr is FlutterError ? dialogErr.toStringDeep() : '$dialogErr');
+
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhận diện học sinh'), findsNothing);
+  });
 }

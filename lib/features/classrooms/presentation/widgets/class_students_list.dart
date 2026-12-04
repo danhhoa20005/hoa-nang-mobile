@@ -106,6 +106,7 @@ class ClassStudentsList extends StatelessWidget {
         ];
         return StudentCard(
           name: student.fullName,
+          photoUrl: student.avatarUrl,
           subtitle: subtitleParts.isEmpty ? null : subtitleParts.join(' · '),
           badges: [presentation.chip(dense: true)],
           trailing: const Icon(Icons.chevron_right_rounded),

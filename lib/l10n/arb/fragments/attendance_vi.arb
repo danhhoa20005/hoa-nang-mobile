@@ -66,5 +66,12 @@
   "attendanceHeadcount": "Sĩ số",
   "attendanceProgressTitle": "Tiến độ điểm danh",
   "attendanceProgressSummary": "{recorded}/{total} bé",
-  "@attendanceProgressSummary": {"placeholders": {"recorded": {"type": "int"}, "total": {"type": "int"}}}
+  "@attendanceProgressSummary": {"placeholders": {"recorded": {"type": "int"}, "total": {"type": "int"}}},
+  "attendanceBirthDateLabel": "Ngày sinh: {date}",
+  "@attendanceBirthDateLabel": {"placeholders": {"date": {"type": "String"}}},
+  "attendanceBirthDateMissing": "Chưa có ngày sinh",
+  "attendanceViewChildIdentity": "Xem khuôn mặt và ngày sinh của {name}",
+  "@attendanceViewChildIdentity": {"placeholders": {"name": {"type": "String"}}},
+  "attendanceChildIdentityTitle": "Nhận diện học sinh",
+  "attendanceNoFacePhoto": "Chưa cập nhật ảnh khuôn mặt"
 }
