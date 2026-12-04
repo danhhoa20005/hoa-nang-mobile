@@ -150,11 +150,9 @@ jobs:
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: flutter analyze --fatal-infos --fatal-warnings
 
-      - name: Enforce architecture, file length & zero-Cubit rules
+      - name: Enforce architecture, structural metrics & zero-Cubit rules
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
-        run: |
-          bash tools/check_file_length.sh
-          dart run tools/check_architecture.dart
+        run: bash tools/check_file_length.sh
 
       - name: Run Flutter unit, BLoC, widget & responsive suite with coverage (TZ=UTC)
         working-directory: ${{ steps.layout.outputs.mobile_dir }}

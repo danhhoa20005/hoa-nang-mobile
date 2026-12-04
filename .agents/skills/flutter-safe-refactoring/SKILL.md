@@ -19,7 +19,7 @@ Quy trình tái cấu trúc không làm thay đổi hành vi, không tạo wrapp
 ## Các bước thực hiện
 
 1. **Chốt hợp đồng hành vi cần bảo toàn**
-   - Liệt kê ngắn gọn: hành vi **phải giữ nguyên** và điểm mùi mã (**smell**) cần gỡ (ví dụ: file > 350 dòng, hàm logic > 40 dòng, nesting > 4, God BLoC > 12 handler).
+   - Liệt kê ngắn gọn: hành vi **phải giữ nguyên** và điểm mùi mã (**smell**) thực sự cần gỡ (ví dụ: wrapper chồng chéo, trộn nhiều trách nhiệm, nesting > 4, God BLoC > 12 handler, coupling/cycle).
    - Đối chiếu 3 phương án (Pelloux Rule 3): (1) Gỡ trực tiếp tại điểm phức tạp, (2) Bao bọc cục bộ, (3) Đổi kiến trúc — chỉ chọn (3) khi (1) không giải quyết được.
 
 2. **Dựng lưới kiểm thử đặc trưng (Characterization Tests — Feathers)**
@@ -30,7 +30,7 @@ Quy trình tái cấu trúc không làm thay đổi hành vi, không tạo wrapp
 3. **Tái cấu trúc từng bước nhỏ có thể đảo ngược**
    - **Widget dài (`build()`):** Tách thành các `const StatelessWidget` theo vùng ngữ nghĩa (ví dụ `HeaderSection`, `SummaryStrip`, `ActionFooter`), không tách thành chuỗi `_buildPartA()`, `_buildPartB()` trong cùng `State`.
    - **Hàm logic sâu (nesting > 4):** Dùng guard clause (early return), `switch` expression trên `sealed class`, hoặc tách helper có tên nghiệp vụ rõ ràng (không đặt tên theo thứ tự máy móc `_step1`, `_process2`).
-   - **File vượt 250/350 dòng:** Tách theo trách nhiệm gắn kết (entity nhóm con, sheet/dialog riêng, mapper riêng) và kiểm tra không tạo chu trình import (`check_architecture.dart`).
+   - **File dài nhiều trách nhiệm (advisory > 250/350 dòng):** Chỉ tách khi thực sự chứa nhiều trách nhiệm/nhánh nghiệp vụ độc lập hoặc khó theo dõi — không tách máy móc vì số dòng; luôn kiểm tra không tạo chu trình import (`check_architecture.dart`).
    - **BLoC quá lớn (> 12 handler):** Tách thành 2 BLoC độc lập theo màn hình/tab hoặc rút pure helper/calculator không giữ state; tuyệt đối không chuyển sang Cubit hay cho BLoC gọi BLoC.
    - Chạy test mục tiêu sau mỗi bước nhỏ.
 

@@ -9,7 +9,7 @@
 ## Kiến trúc & Công nghệ
 
 - **Toolchain đã xác minh:** Flutter `3.44.4` (stable), Dart `3.12.2`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / NDK `28.2.13676358` (AGP `9.0.1`, Gradle `9.1.0`, hỗ trợ trang nhớ 16 KB ELF & edge-to-edge Android 15/16), Xcode `26.6` / iOS SDK `26.5` (`IPHONEOS_DEPLOYMENT_TARGET=13.0`, kèm `PrivacyInfo.xcprivacy`).
-- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh (`1,139` khóa `vi`/`en` đồng bộ qua ARB fragments).
+- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh (`5,072` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
 - **Feature-first Clean Architecture:** `domain` (Dart thuần) · `data` (DTO / mapper / datasource / repository) · `presentation` (Full BLoC Event/State, pages, widgets).
 - **Quy mô hiện tại:** **27 features**, **79 BLoCs / 0 Cubits** (cấm `Cubit` bằng cổng tĩnh), **68 pages**.
 - **DI & Điều hướng:** `get_it`, `go_router` (`StatefulShellRoute.indexedStack`), phân quyền & ẩn tab phân hệ tắt tập trung qua `RoleNavRegistry` + `RouteGuard` + `UnreadBadgesBloc` cô lập theo `SessionScope`.
@@ -87,9 +87,8 @@ Chạy trọn bộ cổng kiểm định chuẩn (khớp 100% với GitHub Actio
 dart run tools/merge_arb.dart && flutter gen-l10n
 dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
 
-# 2. Phân tích tĩnh nghiêm ngặt, giới hạn 350 dòng, kiến trúc (0 Cubit / 0 cycle / RAW_DEV_LOG) & ratchet
+# 2. Phân tích tĩnh nghiêm ngặt, kiến trúc (0 Cubit / 0 cycle / RAW_DEV_LOG) & structural ratchet (LOC advisory)
 flutter analyze --fatal-infos --fatal-warnings
-bash tools/check_file_length.sh
 dart run tools/check_architecture.dart --graph
 dart run tools/check_quality_metrics.dart
 

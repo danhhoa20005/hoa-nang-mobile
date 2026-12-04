@@ -116,21 +116,36 @@ void main() {
     });
   });
 
-  group('check_quality_metrics.dart — Limits & Baseline Ratchet', () {
-    test('chặn file vượt ngưỡng cứng 350 dòng kể cả khi --seed', () {
-      final longFile = List.generate(355, (i) => 'const v$i = $i;').join('\n');
-      writeFixture('lib/core/too_long.dart', '$longFile\n');
+  group('check_quality_metrics.dart — CODE-01 Advisory LOC & Structural Baseline Ratchet', () {
+    test('không chặn file 400+ dòng hợp lệ có trách nhiệm rõ kể cả khi --seed (LOC chỉ advisory)', () {
+      final longFile = List.generate(420, (i) => 'const v$i = $i;').join('\n');
+      writeFixture('lib/core/cohesive_long_file.dart', '$longFile\n');
 
-      expect(runMetrics().exitCode, 1);
-      expect(runMetrics(seed: true).exitCode, 1);
+      final res = runMetrics();
+      expect(res.exitCode, 0, reason: '${res.stdout}\n${res.stderr}');
+      expect(res.stdout.toString(), contains('1 files >350'));
+      expect(runMetrics(seed: true).exitCode, 0);
     });
 
-    test('chặn hàm logic > 40 dòng, nesting > 4, > 3 positional params và giữ/siết baseline ratchet', () {
-      final bodyLines = List.generate(44, (i) => '  final x$i = $i;').join('\n');
+    test('không chặn hàm logic phẳng > 40 dòng khi không vi phạm nesting/params (LOC hàm chỉ advisory)', () {
+      final bodyLines = List.generate(52, (i) => '  final x$i = a + $i;').join('\n');
+      writeFixture(
+        'lib/features/x/domain/linear_handler.dart',
+        'int linearFlow(int a, int b) {\n'
+            '$bodyLines\n'
+            '  return x51 + b;\n'
+            '}\n',
+      );
+
+      final res = runMetrics();
+      expect(res.exitCode, 0, reason: '${res.stdout}\n${res.stderr}');
+      expect(res.stdout.toString(), contains('1 logic fns >40'));
+    });
+
+    test('vẫn chặn nghiêm ngặt nesting > 4, > 3 positional params và giữ/siết baseline ratchet', () {
       writeFixture(
         'lib/features/x/domain/heavy.dart',
         'int bigFn(int a, int b, int c, int d) {\n'
-            '$bodyLines\n'
             '  if (a > 0) {\n'
             '    if (b > 0) {\n'
             '      if (c > 0) {\n'
@@ -146,11 +161,11 @@ void main() {
             '}\n',
       );
 
-      // Không có baseline → FAIL đầy đủ 3 chỉ số.
+      // Không có baseline → FAIL đầy đủ 2 chỉ số cấu trúc (nesting + positional params), KHÔNG fail vì LOC.
       final initial = runMetrics();
       expect(initial.exitCode, 1);
       final err = initial.stderr.toString();
-      expect(err, contains('logic-function-length'));
+      expect(err, isNot(contains('logic-function-length')));
       expect(err, contains('logic-nesting-depth'));
       expect(err, contains('positional-params'));
 
@@ -158,19 +173,18 @@ void main() {
       expect(runMetrics(seed: true).exitCode, 0);
       expect(runMetrics().exitCode, 0);
 
-      // Làm hàm dài thêm 2 dòng → vượt trần baseline → phải FAIL (GREW).
+      // Tăng độ lồng thêm 1 tầng → vượt trần baseline → phải FAIL (GREW).
       writeFixture(
         'lib/features/x/domain/heavy.dart',
         'int bigFn(int a, int b, int c, int d) {\n'
-            '$bodyLines\n'
-            '  final extra1 = 1;\n'
-            '  final extra2 = 2;\n'
             '  if (a > 0) {\n'
             '    if (b > 0) {\n'
             '      if (c > 0) {\n'
             '        if (d > 0) {\n'
             '          if (a + b > 0) {\n'
-            '            return a;\n'
+            '            if (c + d > 0) {\n'
+            '              return a;\n'
+            '            }\n'
             '          }\n'
             '        }\n'
             '      }\n'

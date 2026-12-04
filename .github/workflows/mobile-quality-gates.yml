@@ -150,10 +150,9 @@ jobs:
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: flutter analyze --fatal-infos --fatal-warnings
 
-      - name: Run Architecture, Zero-Cubit, BLoC, Security & Metrics Ratchet gates
+      - name: Run Architecture, Zero-Cubit, BLoC, Security & Structural Metrics Ratchet gates
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
-          bash tools/check_file_length.sh
           dart run tools/check_architecture.dart --graph
           dart run tools/check_quality_metrics.dart
 

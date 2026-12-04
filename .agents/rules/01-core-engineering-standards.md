@@ -48,7 +48,7 @@ description: "Bộ quy tắc kỹ thuật cốt lõi luôn bật: thứ tự ưu
 | 4 | **Hàm wrapper vô nghĩa** (bọc 1 dòng không thêm invariant/logging/policy) | Review diff; từ chối `UseCase`/`Helper` chỉ forward tham số |
 | 5 | **Callback Hell** (lồng callback/điều kiện sâu > 4 tầng) | `dart run tools/check_quality_metrics.dart` (`logic-nesting-depth`) + dùng `async`/`await` |
 | 6 | **God Class** (class ôm nhiều trách nhiệm, > 18 method hoặc BLoC > 12 handler) | `dart run tools/check_quality_metrics.dart` (`god-class-methods`, `bloc-handler-count`) |
-| 7 | **God Service** (service gom mọi nghiệp vụ thay vì chia theo feature) | Review kiến trúc feature-first + `file-length` (`<= 350` dòng) |
+| 7 | **God Service** (service gom mọi nghiệp vụ thay vì chia theo feature) | Review kiến trúc feature-first & độ gắn kết trách nhiệm (không phán đoán chỉ từ số dòng file) |
 | 8 | **Logic nghiệp vụ trong UI** (lọc/sắp xếp/tính toán/gọi API trong Widget) | `check_architecture.dart` (`UI_TO_DATA`) + review `build()` |
 | 9 | **Abstract class & interface dư thừa** (chỉ 1 triển khai nội bộ không cần thay thế/mock biên) | Review kiến trúc; giữ interface ở ranh giới Repository/Gateway, không bọc mọi helper |
 | 10 | **Chia nhỏ hàm máy móc** (xé hàm ngắn tự nhiên thành `_step1`/`_step2` hoặc `_buildTitle`) | Review APoSD; với Flutter UI tách thành `const StatelessWidget` thay vì `_buildX()` |

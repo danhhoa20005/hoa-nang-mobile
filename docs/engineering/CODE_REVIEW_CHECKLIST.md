@@ -36,7 +36,7 @@
 
 ### B. Thiết kế & Chống Overengineering
 - [ ] Có giải pháp đơn giản hơn ở đúng điểm gốc thay vì thêm lớp/abstraction mới không? (Pelloux Rule 3)
-- [ ] Không có 14 mẫu cấm: wrapper vô nghĩa, UseCase 1-1 pass-through rỗng, interface dư thừa cho 1 triển khai nội bộ, pattern không giải quyết bài toán thật, cấu hình/flag suy đoán, tách hàm máy móc, God Class / God Service.
+- [ ] Không có 14 mẫu cấm: wrapper vô nghĩa, UseCase 1-1 pass-through rỗng, interface dư thừa cho 1 triển khai nội bộ, pattern không giải quyết bài toán thật, cấu hình/flag suy đoán, tách file/hàm máy móc theo số dòng, God Class / God Service. Luồng xử lý đọc được tuyến tính từ trên xuống dưới theo trách nhiệm gắn kết (CODE-01).
 - [ ] Không thêm dependency mới trong `pubspec.yaml` khi SDK chuẩn hoặc gói hiện có đã đủ.
 
 ### C. Kiến trúc Clean Architecture & Full BLoC

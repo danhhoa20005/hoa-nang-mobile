@@ -91,8 +91,8 @@ if (classroomId.isEmpty || isSubmitting) return;
 ```
 
 ### 6) God Class / God BLoC / God Service
-- **Dấu hiệu:** File > 350 dòng, class > 18 method, BLoC > 12 `on<Event>` handler, hoặc một `AppService` ôm cả điểm danh, học phí lẫn tin nhắn.
-- **Cách gỡ:** Tách theo ranh giới chức năng/màn hình gắn kết (mỗi màn hình hoặc luồng độc lập có BLoC riêng; tách mapper, sheet/dialog, section widget riêng; rút pure calculator không giữ state). Kiểm chứng: `dart run tools/check_quality_metrics.dart`.
+- **Dấu hiệu:** Class ôm nhiều trách nhiệm độc lập (> 18 method), BLoC > 12 `on<Event>` handler, hoặc một `AppService` ôm cả điểm danh, học phí lẫn tin nhắn (không kết luận chỉ từ số dòng file).
+- **Cách gỡ:** Tách theo ranh giới chức năng/màn hình gắn kết (mỗi màn hình hoặc luồng độc lập có BLoC riêng; tách mapper, sheet/dialog, section widget riêng khi thực sự tách trách nhiệm; rút pure calculator không giữ state). Kiểm chứng: `dart run tools/check_quality_metrics.dart`.
 
 ### 7) Logic nghiệp vụ trong UI
 - **Xấu:** Gọi `ApiClient`, lọc quyền vai trò phức tạp, tính công thức học phí hay `.where`/`.sort` dữ liệu gốc ngay trong `Widget.build()`.
@@ -103,8 +103,8 @@ if (classroomId.isEmpty || isSubmitting) return;
 - **Tốt:** Chỉ định nghĩa interface ở ranh giới thật sự cần đảo chiều phụ thuộc / giả lập biên (`Repository`, `Storage`, `Clock`, `Gateway`).
 
 ### 9) Chia nhỏ hàm máy móc & `_buildX()` trong Widget
-- **Xấu:** Xé 1 hàm 22 dòng mạch lạc thành `_prepare()`, `_execute()`, `_finalize()` chỉ để xuống dưới 10 dòng; hoặc tạo 8 hàm `Widget _buildHeader()`, `Widget _buildBody()` trong một `State`.
-- **Tốt:** Giữ hàm logic gắn kết trong ngưỡng ≤ 40 dòng hiệu dụng. Với Flutter UI, tách vùng giao diện thành các **`const StatelessWidget`** riêng để tận dụng `const` và cô lập phạm vi rebuild.
+- **Xấu:** Xé 1 hàm mạch lạc thành `_prepare()`, `_execute()`, `_finalize()` chỉ để giảm số dòng; hoặc tạo chuỗi hàm `Widget _buildHeader()`, `Widget _buildBody()` trong cùng `State`.
+- **Tốt:** Giữ handler/hàm logic đọc tuyến tính từ trên xuống dưới (không bị chặn vì > 40 dòng nếu phẳng và gắn kết). Với Flutter UI, tách vùng giao diện thành các **`const StatelessWidget`** riêng khi giảm rebuild hoặc làm rõ cấu trúc.
 
 ### 10) Thêm dependency thừa & Cấu hình suy đoán
 - **Xấu:** Thêm thư viện mới (`rxdart`, `freezed`, `dartz`, `get`) cho tác vụ mà Dart `3.12` + gói hiện có (`bloc`, `equatable`, `dio`, `Result<T>`) xử lý gọn; hoặc thêm tham số `enableExperimentalCache = false` không ai yêu cầu.
@@ -115,14 +115,14 @@ if (classroomId.isEmpty || isSubmitting) return;
 
 ---
 
-## 5. Giới hạn định lượng áp dụng trong `mobile/`
+## 5. Giới hạn định lượng & Tín hiệu Advisory áp dụng trong `mobile/` (CODE-01)
 
-| Chỉ số | Mục tiêu / Cảnh báo | Ngưỡng chặn (Error) | Công cụ kiểm chứng |
+| Chỉ số | Tín hiệu Advisory (không chặn) | Ngưỡng chặn (Error / Ratchet) | Công cụ kiểm chứng |
 |---|---|---|---|
-| Số dòng tệp Dart viết tay (`lib/`) | `> 250` dòng | `> 350` dòng | `check_file_length.sh` & `check_quality_metrics.dart` |
-| Số dòng hiệu dụng hàm logic | `> 30` dòng | `> 40` dòng *(miễn `Widget build` & constructor)* | `check_quality_metrics.dart` |
+| Số dòng tệp Dart viết tay (`lib/`) | `> 250` / `> 350` dòng *(chỉ gợi ý review cohesion)* | Không chặn theo số dòng | `check_file_length.sh` & `check_quality_metrics.dart` |
+| Số dòng hiệu dụng hàm logic | `> 40` dòng *(chỉ gợi ý review; miễn `Widget build` & constructor)* | Không chặn theo số dòng | `check_quality_metrics.dart` |
 | Độ sâu lồng khối logic | — | `> 4` tầng | `check_quality_metrics.dart` |
 | Tham số vị trí hàm (non-constructor) | — | `> 3` tham số | `check_quality_metrics.dart` |
 | Số event handler trong 1 BLoC | — | `> 12` `on<...>` | `check_quality_metrics.dart` |
 | Số method trong 1 non-Widget class | — | `> 18` method | `check_quality_metrics.dart` |
-| Import tương đối sâu | `>= 4` cấp (`../../../../`) | Ratchet theo baseline | `check_quality_metrics.dart` |
+| Import tương đối sâu | — | `> 4` cấp (`../../../../../`) | `check_quality_metrics.dart` |

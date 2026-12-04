@@ -8,19 +8,9 @@
 - `flutter_lints` + bổ sung: `strict-casts`, `strict-raw-types`, `avoid_dynamic_calls`, `avoid_print`, `prefer_single_quotes`, `require_trailing_commas`, `directives_ordering`, `unawaited_futures`, `cancel_subscriptions`, `close_sinks`, `use_build_context_synchronously`. Tắt `prefer_initializing_formals` (constructor DI dùng tham số named public gán vào field private).
 - `flutter analyze` phải 0 issue trước khi commit.
 
-## Kích thước
+## Kích thước & Tổ chức tuyến tính (CODE-01)
 
-| Loại | Mục tiêu (dòng) |
-|---|---|
-| Page | 80–180 |
-| Widget | 40–150 |
-| BLoC | 80–180 |
-| Event/State | 20–120 |
-| UseCase | 20–80 |
-| Repository/DataSource | 60–180 |
-| Model/Mapper | 30–150 |
-
-Cảnh báo > 250; tối đa 350 dòng file viết tay (ngoại lệ ghi trong `KNOWN_ISSUES.md`). Generated (`lib/l10n/gen/**`) được miễn. Kiểm tra: `tools/check_file_length.sh`.
+Không áp đặt giới hạn cứng 350 dòng/file hay chặn build chỉ vì số dòng hàm. Các mốc `> 250` / `> 350` dòng file và `> 40` dòng hàm logic chỉ là tín hiệu **advisory** khi review (`tools/check_file_length.sh`, `tools/check_quality_metrics.dart`). Tổ chức file theo trách nhiệm gắn kết và thứ tự đọc tự nhiên từ trên xuống dưới; chỉ tách file/hàm/widget khi có lý do thực (nhiều trách nhiệm độc lập, tái sử dụng thực, seam kiểm thử, giảm rebuild/coupling). Generated (`lib/l10n/gen/**`) được miễn kiểm tra.
 
 ## Đặt tên & comment
 

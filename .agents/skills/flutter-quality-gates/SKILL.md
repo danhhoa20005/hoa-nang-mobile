@@ -18,7 +18,7 @@ Hướng dẫn chạy, chẩn đoán và siết chặt hệ thống cổng kiể
 | **2. L10n Drift** | `dart run tools/merge_arb.dart && flutter gen-l10n` | Chưa đồng bộ ARB fragments vào `app_{vi,en}.arb` |
 | **3. Static Analysis** | `flutter analyze --fatal-infos --fatal-warnings` | Lỗi kiểu (`strict-casts/raw-types/inference`), VGA 10.3.0 lints, leak tài nguyên |
 | **4. Kiến trúc, Zero-Cubit & Bảo mật** | `dart run tools/check_architecture.dart` | Vi phạm tầng Clean Arch (`DOMAIN_*`, `DATA_TO_UI`, `UI_TO_DATA`, `CORE_UPWARD`), chu trình file/feature, `CUBIT`, `BLOC_*`, `PRINT`, `DEBUG_PRINT`, `LINT_IGNORE`, `EMPTY_CATCH`, `SECURITY_*`, `CONFLICT_MARKER`, `SKIPPED_TEST` |
-| **5. Metrics Ratchet** | `dart run tools/check_quality_metrics.dart` | File > 350 dòng, hàm logic > 40 dòng, nesting > 4, > 3 positional params, God BLoC > 12 handler, God Class > 18 methods, deep relative import ≥ 4 |
+| **5. Structural Metrics Ratchet & LOC Advisory** | `dart run tools/check_quality_metrics.dart` | Chặn nesting > 4, > 3 positional params, God BLoC > 12 handler, God Class > 18 methods, deep relative import > 4; báo cáo advisory (không chặn) cho file > 250/350 dòng và hàm logic > 40 dòng |
 | **6. Kiểm thử** | `flutter test -r compact` | Hồi quy Unit, BLoC, Widget, Responsive, Golden |
 
 ## Các bước vận hành
@@ -41,9 +41,9 @@ Hướng dẫn chạy, chẩn đoán và siết chặt hệ thống cổng kiể
 
 4. **Xử lý khi cổng báo FAIL (TUYỆT ĐỐI không vượt rào)**
    - **Cấm** thêm `// ignore:`, `--no-verify`, `skip: true`, hay nâng ngưỡng trong `quality_baseline.json` để làm xanh code mới!
-   - Đọc mã lỗi cụ thể (`UI_TO_DATA`, `logic-function-length`, `logic-nesting-depth`, v.v.) và sửa đúng nguyên nhân gốc:
-     - `file-length > 350`: Tách theo trách nhiệm gắn kết (widget con `const StatelessWidget`, sheet/dialog, mapper).
-     - `logic-function-length > 40` / `logic-nesting-depth > 4`: Dùng guard clause (early return), `switch` expression, hoặc tách hàm có ngữ nghĩa rõ (không chia máy móc).
+   - Đọc mã lỗi cụ thể (`UI_TO_DATA`, `logic-nesting-depth`, `positional-params`, `god-class-methods`, v.v.) và sửa đúng nguyên nhân gốc:
+     - `file-length` / `logic-function-length` (advisory): chỉ xem xét tách khi file/hàm thực sự ôm nhiều trách nhiệm độc lập hoặc khó theo dõi, không tách máy móc để giảm dòng.
+     - `logic-nesting-depth > 4`: Dùng guard clause (early return), `switch` expression, hoặc tách hàm có ngữ nghĩa rõ (không chia máy móc).
      - `BLOC_PUBLIC_METHOD` / `BLOC_PUBLIC_FIELD`: Đưa dữ liệu vào `State` và hành động qua `Event`.
      - `LINT_IGNORE`: Sửa nguyên nhân gốc của cảnh báo lint thay vì tắt lint.
 

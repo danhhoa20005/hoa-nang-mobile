@@ -17,6 +17,7 @@ description: "Quy chuẩn kiến trúc Flutter 3.44.4, Dart 3.12.2, Feature-firs
 | **Core** | `lib/core/` | `dart:*`, Flutter SDK, package lõi | `lib/app/`, `lib/features/` | `check_architecture.dart` (`CORE_UPWARD`) |
 
 - **UseCase thực dụng (chống wrapper rỗng):** Chỉ tạo class `UseCase` khi (a) phối hợp từ 2 repository trở lên, (b) chứa quy tắc nghiệp vụ/validate miền độc lập, hoặc (c) tái sử dụng qua nhiều BLoC. Với lệnh đọc/ghi 1-1 đơn giản, BLoC gọi trực tiếp Repository interface (hoặc gom usecase mỏng vào `<f>_usecases.dart` theo cấu trúc sẵn có của feature).
+- **Luồng đọc tuyến tính & gắn kết trách nhiệm (CODE-01):** Đọc tự nhiên từ trên xuống dưới (`Page/Widget → Event → BLoC handler → [UseCase nếu có giá trị thật] → Repository interface → RepositoryImpl → ApiClient`). Không đặt trần cứng 350 dòng/file hay ép xé handler mạch lạc chỉ vì số dòng; chỉ tách khi giảm coupling/rebuild hoặc phân tách trách nhiệm thực sự.
 - **Trả kết quả thống nhất:** Dùng duy nhất `Result<T>` (`core/result`) xuyên suốt Repository → UseCase → BLoC. Cấm tạo nhiều tầng wrapper kiểu `NetworkResponse → RepoResponse → UseCaseResponse`.
 
 ## 2. Hợp đồng Full BLoC (Cấm tuyệt đối Cubit)

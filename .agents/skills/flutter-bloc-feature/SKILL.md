@@ -41,7 +41,7 @@ Quy trình chuẩn cho mọi tính năng mới hoặc mở rộng trong `mobile/
    - Bảo đảm `copyWith` xóa được `Failure?` về `null` (dùng cờ `clearFailure: true` hoặc closure). Refresh lỗi khi đã có dữ liệu giữ nguyên dữ liệu cũ và chỉ gán `failure` cho `BlocListener`.
 
 5. **Tầng `presentation/pages/` & `widgets/`**
-   - Giữ mọi file ≤ 250 dòng mục tiêu (cứng ≤ 350 dòng). Tách khối UI con thành `const StatelessWidget` thay vì hàm `_buildX()`.
+   - Tổ chức file theo trách nhiệm gắn kết, đọc tự nhiên từ trên xuống dưới (không bị ép bởi ngưỡng 350 dòng). Tách khối UI con thành `const StatelessWidget` khi giúp giảm rebuild, tái sử dụng hoặc làm rõ cấu trúc thay vì chuỗi `_buildX()`.
    - Dùng component dùng chung tại `lib/core/widgets/`, token tại `lib/core/theme/`, chuỗi từ `lib/l10n/arb/fragments/<feature>_{vi,en}.arb`.
    - Đủ 4 trạng thái (loading skeleton / empty / error / success), pull-to-refresh, `BlocSelector`/`buildWhen`, vùng chạm ≥ `48dp`, `Semantics`, không tràn ở `320dp + 200%` và Light/Dark Mode.
    - Không optimistic update cho đón trả trẻ, điểm danh, suất ăn, tài chính. Che trường nhạy cảm bằng `PrivacyMask`.

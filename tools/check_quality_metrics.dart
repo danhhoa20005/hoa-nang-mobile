@@ -1,5 +1,9 @@
-// Cổng đo kích thước, độ phức tạp & chống God Class / Callback Hell kèm cơ chế Baseline Ratchet
-// (lấy cảm hứng từ Pelloux Guidelines, viết thuần Dart stdlib không phụ thuộc ngoài).
+// Cổng đo chất lượng cấu trúc (chống Callback Hell, God Class, import sâu) kèm Baseline Ratchet.
+//
+// NOTE (CODE-01): Độ dài file (>250 / >350 dòng) và độ dài hàm logic (>40 dòng) chỉ là tín hiệu
+// advisory cho code review — KHÔNG chặn build hay ép tách file/hàm máy móc. Các luật cấu trúc thật
+// (nesting > 4, positional params > 3, BLoC > 12 handler, non-widget class > 18 method, import > 4 cấp)
+// vẫn được kiểm soát chặt bằng baseline ratchet.
 //
 // Sử dụng:
 //   dart run tools/check_quality_metrics.dart [--root <dir>] [--baseline <path>] [--seed]
@@ -7,8 +11,8 @@ import 'dart:convert';
 import 'dart:io';
 
 const int _fileWarnLines = 250;
-const int _fileHardLines = 350;
-const int _logicFnLimit = 40;
+const int _fileAdvisoryLines = 350;
+const int _logicFnAdvisoryLines = 40;
 const int _logicNestingLimit = 4;
 const int _maxPositionalParams = 3;
 const int _maxBlocHandlers = 12;
@@ -31,8 +35,9 @@ void main(List<String> args) {
     return !p.contains('lib/l10n/gen/') && !p.endsWith('.g.dart') && !p.endsWith('.freezed.dart');
   }).toList()..sort((a, b) => a.path.compareTo(b.path));
 
-  final hardFileErrors = <String>[];
-  final fileWarnings = <String>[];
+  final fileAdvisoriesOver250 = <String>[];
+  final fileAdvisoriesOver350 = <String>[];
+  final functionLengthAdvisories = <String, int>{};
   final findings = <String, int>{};
 
   for (final file in files) {
@@ -41,10 +46,10 @@ void main(List<String> args) {
     final rawLines = raw.split('\n');
     final totalLines = rawLines.length;
 
-    if (totalLines > _fileHardLines) {
-      hardFileErrors.add('file-length::$path = $totalLines (hard limit $_fileHardLines)');
+    if (totalLines > _fileAdvisoryLines) {
+      fileAdvisoriesOver350.add('ADVISORY file-length::$path = $totalLines (review signal > $_fileAdvisoryLines)');
     } else if (totalLines > _fileWarnLines) {
-      fileWarnings.add('WARN file-length::$path = $totalLines (target <= $_fileWarnLines)');
+      fileAdvisoriesOver250.add('ADVISORY file-length::$path = $totalLines (review signal > $_fileWarnLines)');
     }
 
     final masked = _maskDart(raw);
@@ -53,24 +58,25 @@ void main(List<String> args) {
 
     _checkDeepImports(path, rawLines, findings);
     _checkBlocHandlers(path, masked, findings);
-    _checkFunctionsAndClasses(path, maskedLines, isLogicFile: isLogicFile, findings: findings);
+    _checkFunctionsAndClasses(
+      path,
+      maskedLines,
+      isLogicFile: isLogicFile,
+      findings: findings,
+      fnLengthAdvisories: functionLengthAdvisories,
+    );
   }
 
   if (seedMode) {
-    if (hardFileErrors.isNotEmpty) {
-      stderr.writeln('ERROR: Không thể --seed khi có file vượt ngưỡng cứng $_fileHardLines dòng:');
-      for (final e in hardFileErrors) {
-        stderr.writeln('  $e');
-      }
-      exitCode = 1;
-      return;
-    }
     final sortedKeys = findings.keys.toList()..sort();
     final payload = <String, Object>{
-      'version': 1,
+      'version': 2,
+      'advisoryThresholds': {
+        'fileWarnLines': _fileWarnLines,
+        'fileReviewLines': _fileAdvisoryLines,
+        'logicFunctionReviewLines': _logicFnAdvisoryLines,
+      },
       'limits': {
-        'fileHardLines': _fileHardLines,
-        'logicFunctionLines': _logicFnLimit,
         'logicNestingDepth': _logicNestingLimit,
         'maxPositionalParams': _maxPositionalParams,
         'maxBlocHandlers': _maxBlocHandlers,
@@ -82,12 +88,12 @@ void main(List<String> args) {
     final outFile = File(baselinePath);
     outFile.parent.createSync(recursive: true);
     outFile.writeAsStringSync('${const JsonEncoder.withIndent('  ').convert(payload)}\n');
-    stdout.writeln('Seeded ${sortedKeys.length} baseline entries to $baselinePath.');
+    stdout.writeln('Seeded ${sortedKeys.length} structural baseline entries to $baselinePath.');
     return;
   }
 
   final baseline = _loadBaseline(baselinePath);
-  final errors = <String>[...hardFileErrors];
+  final errors = <String>[];
   var heldCount = 0;
   final improved = <String>[];
 
@@ -112,7 +118,9 @@ void main(List<String> args) {
 
   stdout.writeln(
     'Quality metrics scanned ${files.length} files: '
-    '${fileWarnings.length} file-length warns (>250), $heldCount baseline-held, ${improved.length} improved.',
+    'advisory(${fileAdvisoriesOver350.length} files >350, ${fileAdvisoriesOver250.length} files 251-350, '
+    '${functionLengthAdvisories.length} logic fns >$_logicFnAdvisoryLines), '
+    '$heldCount baseline-held, ${improved.length} improved.',
   );
   if (improved.isNotEmpty) {
     stdout.writeln('Tip: ${improved.length} legacy items improved — run --seed in a standalone commit to tighten.');
@@ -127,7 +135,7 @@ void main(List<String> args) {
     return;
   }
 
-  stdout.writeln('OK: 0 new/regressed quality metric violations (file <= $_fileHardLines, ratchet held).');
+  stdout.writeln('OK: 0 new/regressed structural quality metric violations (LOC is advisory-only, ratchet held).');
 }
 
 bool _isLogicPath(String path) {
@@ -167,6 +175,7 @@ void _checkFunctionsAndClasses(
   List<String> lines, {
   required bool isLogicFile,
   required Map<String, int> findings,
+  required Map<String, int> fnLengthAdvisories,
 }) {
   final classRe = RegExp(r'^\s*(?:abstract\s+|final\s+|sealed\s+|base\s+|mixin\s+)?(?:class|mixin)\s+(\w+)([^\{]*)\{');
   final fnHeaderRe = RegExp(
@@ -220,8 +229,8 @@ void _checkFunctionsAndClasses(
 
             if (sig.hasBlockBody && isLogicFile && fnName != 'build') {
               final bodyStats = _measureBlock(lines, sig.openBraceLine);
-              if (bodyStats.effectiveLines > _logicFnLimit) {
-                _recordMax(findings, 'logic-function-length::$path::$fnName', bodyStats.effectiveLines);
+              if (bodyStats.effectiveLines > _logicFnAdvisoryLines) {
+                _recordMax(fnLengthAdvisories, 'logic-function-length::$path::$fnName', bodyStats.effectiveLines);
               }
               if (bodyStats.maxNesting > _logicNestingLimit) {
                 _recordMax(findings, 'logic-nesting-depth::$path::$fnName', bodyStats.maxNesting);

@@ -27,7 +27,7 @@ flutter analyze --fatal-infos --fatal-warnings
 echo "=== [3/5] Architecture, Zero-Cubit, BLoC & Security Static Gate ==="
 dart run tools/check_architecture.dart
 
-echo "=== [4/5] File Size (<=350) & Quality Metrics Baseline Ratchet ==="
+echo "=== [4/5] Structural Quality Metrics Ratchet & LOC Advisory ==="
 dart run tools/check_quality_metrics.dart
 
 if [[ "$MODE" == "--full" ]]; then

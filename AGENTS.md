@@ -44,9 +44,11 @@ Quy tắc vận hành **BẮT BUỘC** cho mọi Developer và AI Coding Agent l
 
 - **Dart `3.12.2` an toàn**: Không bật thử nghiệm `primary-constructors` (chỉ mặc định từ Dart 3.13+); dùng `l10n.yaml` hiện đại (không `synthetic-package: true` / `package:flutter_gen`); cẩn trọng map pattern JSON (`{'k': String? v}` kiểm tra `containsKey`, chỉ destructure key bắt buộc).
 - **UI/UX**: Tuân thủ [design-system/HOA_NANG_UI_UX_MANIFESTO.md](design-system/HOA_NANG_UI_UX_MANIFESTO.md), [design-system/tokens.json](design-system/tokens.json), component dùng chung tại `lib/core/widgets/`. Không hard-code màu/spacing/chuỗi; l10n qua `lib/l10n/arb/fragments/<feature>_{vi,en}.arb` → `dart run tools/merge_arb.dart && flutter gen-l10n`. Đủ 4 trạng thái (loading/empty/error/success), vùng chạm ≥ `48dp`, `Semantics`, hỗ trợ `320dp + 200%` phóng chữ và Light/Dark Mode.
-- **Giới hạn kích thước & độ phức tạp** (kiểm soát bằng baseline ratchet):
-  - File Dart viết tay: cảnh báo `> 250` dòng, **lỗi cứng `> 350` dòng** (trừ `lib/l10n/gen/**`).
-  - Hàm logic (`domain/`, `data/`, `bloc/`, `core/`): mục tiêu `≤ 40` dòng hiệu dụng, độ lồng khối `≤ 4`, `≤ 3` tham số vị trí. Không chia nhỏ hàm máy móc thành wrapper 1 dòng.
+- **Tổ chức mã nguồn theo trách nhiệm & khả năng đọc tuyến tính (CODE-01)**:
+  - **Không áp giới hạn cứng 350 dòng/file hoặc chặn build chỉ vì độ dài hàm.** Các mốc `> 250` / `> 350` dòng file và `> 40` dòng hàm logic chỉ là tín hiệu **advisory** khi review; một file dài có trách nhiệm gắn kết, đọc tuyến tính từ trên xuống dưới tốt hơn nhiều file vụn phải nhảy qua lại.
+  - Tổ chức file theo thứ tự tự nhiên: imports → tài liệu/invariant → class/constructor/dependencies → public entry/handlers theo trình tự nghiệp vụ → helper riêng theo thứ tự sử dụng → `close()`/`dispose()`. Trong handler: guard clause/input → trạng thái loading/submitting → `await` nghiệp vụ → kiểm tra stale/cancel → xử lý `Result` → `emit`.
+  - Chỉ tách file/hàm/widget khi có lý do thực (trách nhiệm khác nhau, tái sử dụng thật, seam kiểm thử, giảm rebuild/coupling). Cấm tạo wrapper 1 dòng vô nghĩa, chuỗi gọi chồng chéo, vòng phụ thuộc hoặc trừu tượng hóa dư thừa.
+  - Các cổng cấu trúc vẫn bắt buộc kiểm soát chặt bằng baseline ratchet: độ lồng khối logic `≤ 4`, tham số vị trí `≤ 3`, BLoC `≤ 12` handler, non-widget class `≤ 18` method, import tương đối `≤ 4` cấp, `0` Cubit, `0` cycle, `0` vi phạm Clean Architecture/Bảo mật.
   - Định danh tiếng Anh, DartDoc `///` tiếng Việt cho public API/contract/invariant (không dùng `@param`/`@return`, không comment lặp code).
 - **Cấm che lỗi**: Cấm thêm `// ignore:` / `// ignore_for_file:` không lý do, cấm `catch (_) {}` rỗng, cấm skip/xóa test để làm xanh build.
 
