@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/app_exception.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/network/api_client.dart';
 import 'package:school_mobile/core/result/result.dart';
@@ -13,6 +14,7 @@ import 'package:school_mobile/features/personal_profile/domain/entities/personal
 import 'package:school_mobile/features/personal_profile/domain/repositories/personal_profile_repository.dart';
 import 'package:school_mobile/features/personal_profile/domain/usecases/personal_profile_usecases.dart';
 import 'package:school_mobile/features/personal_profile/presentation/bloc/personal_profile_bloc.dart';
+import 'package:school_mobile/features/personal_profile/presentation/pages/personal_profile_edit_page.dart';
 import 'package:school_mobile/features/personal_profile/presentation/pages/personal_profile_page.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
@@ -189,5 +191,74 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('0901234567'), findsOneWidget);
+  });
+
+  group('Batch 3A regressions (DATA-01 / DATA-02 / ethnicity / FormGuard)', () {
+    test(
+      'DATA-01: UpdatePersonalProfile từ chối ngày sinh tràn tháng (2026-02-31) và ngày tương lai theo UTC+7',
+      () async {
+        final repo = _MockPersonalProfileRepo();
+        // 2026-12-03T17:00:00Z == 2026-12-04 00:00:00 ICT
+        final usecase = UpdatePersonalProfile(repo, clock: () => DateTime.utc(2026, 12, 3, 17, 0));
+
+        final overflow = await usecase(
+          const UpdatePersonalProfileInput(fullName: 'Cô Mai', birthDateKey: '2026-02-31'),
+        );
+        expect(overflow.failureOrNull, isA<ValidationFailure>());
+
+        final future = await usecase(const UpdatePersonalProfileInput(fullName: 'Cô Mai', birthDateKey: '2026-12-05'));
+        expect(future.failureOrNull, isA<ValidationFailure>());
+      },
+    );
+
+    test('DATA-02: PersonalProfileMapper từ chối baseSalary sai kiểu thay vì ép thành 0', () {
+      expect(
+        () => PersonalProfileMapper.fromData({
+          'user': {'_id': 'u1', 'fullName': 'Cô Mai'},
+          'employee': {
+            '_id': 'e1',
+            'salarySummary': {'baseSalary': 'not-a-number'},
+          },
+        }),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+    });
+
+    testWidgets('PersonalProfileEditPage giữ giá trị ethnicity lạ không crash và khóa pop khi đang lưu', (
+      tester,
+    ) async {
+      final bloc = _MockPersonalProfileBloc();
+      const customProfile = PersonalProfile(
+        userId: 'u1',
+        username: 'gv_mai',
+        role: 'teacher',
+        fullName: 'Cô Mai',
+        ethnicity: 'Chăm Pa Đặc Biệt',
+      );
+      when(() => bloc.state).thenReturn(
+        const PersonalProfileState(
+          status: LoadStatus.success,
+          profile: customProfile,
+          submitStatus: SubmitStatus.submitting,
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<PersonalProfileBloc>.value(
+            value: bloc,
+            child: const PersonalProfileEditPage(initial: customProfile),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Chăm Pa Đặc Biệt'), findsOneWidget);
+      final popScope = tester.widget<PopScope<Object?>>(find.byWidgetPredicate((w) => w is PopScope).first);
+      expect(popScope.canPop, isFalse);
+    });
   });
 }

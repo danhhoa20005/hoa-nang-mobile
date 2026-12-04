@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/pure_l10n.dart';
 import '../assets/app_svg.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
@@ -93,11 +94,14 @@ class _LucianBellButtonState extends State<LucianBellButton> with TickerProvider
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final badgeText = widget.unreadCount > 99 ? '99+' : '${widget.unreadCount}';
+    final effectiveSemanticLabel = widget.unreadCount > 0 && !widget.semanticLabel.contains(badgeText)
+        ? PureL10n.pCoreNavTabBadge(widget.semanticLabel, badgeText)
+        : widget.semanticLabel;
     final circleBg = isDark ? AppPalette.darkSurfaceSubtle : AppPalette.surfaceSubtle;
 
     return Semantics(
       button: true,
-      label: widget.semanticLabel,
+      label: effectiveSemanticLabel,
       child: AppPressScale(
         onTap: widget.onTap,
         pressedScale: 0.92,
@@ -154,16 +158,18 @@ class _LucianBellButtonState extends State<LucianBellButton> with TickerProvider
                                 borderRadius: AppRadius.chip,
                                 border: Border.all(color: theme.scaffoldBackgroundColor, width: 1.8),
                               ),
-                              child: Text(
-                                badgeText,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.1,
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                              child: ExcludeSemantics(
+                                child: Text(
+                                  badgeText,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.1,
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
+                                  textScaler: TextScaler.noScaling,
                                 ),
-                                textScaler: TextScaler.noScaling,
                               ),
                             ),
                           ),

@@ -186,12 +186,13 @@ class _TeacherCareViewState extends State<TeacherCareView> {
         ),
         BlocListener<TeacherCareBloc, TeacherCareState>(
           listenWhen: (a, b) =>
-              (a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null) ||
-              a.submitStatus != b.submitStatus,
+              a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
+          listener: (ctx, s) => _snack(ctx, careFailureMessage(ctx.l10n, s.failure!), error: true),
+        ),
+        BlocListener<TeacherCareBloc, TeacherCareState>(
+          listenWhen: (a, b) => a.submitStatus != b.submitStatus,
           listener: (ctx, s) {
-            if (s.failure != null && s.status == LoadStatus.success) {
-              _snack(ctx, careFailureMessage(ctx.l10n, s.failure!), error: true);
-            } else if (s.submitStatus == SubmitStatus.success) {
+            if (s.submitStatus == SubmitStatus.success) {
               _snack(ctx, s.submitMessage ?? ctx.l10n.dailyCareSubmitSuccess);
             } else if (s.submitStatus == SubmitStatus.failure && s.submitFailure != null) {
               _snack(ctx, careFailureMessage(ctx.l10n, s.submitFailure!), error: true);
@@ -202,9 +203,9 @@ class _TeacherCareViewState extends State<TeacherCareView> {
       child: BlocSelector<TeacherCareBloc, TeacherCareState, ({bool dirty, bool submitting})>(
         selector: (s) => (dirty: s.isDirty, submitting: s.submitStatus == SubmitStatus.submitting),
         builder: (context, guard) => PopScope(
-          canPop: !guard.dirty,
+          canPop: !guard.dirty && !guard.submitting,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && !guard.submitting) _confirmDiscard(popAfter: true);
+            if (!didPop && !guard.submitting && guard.dirty) _confirmDiscard(popAfter: true);
           },
           child: Scaffold(
             appBar: AppBar(

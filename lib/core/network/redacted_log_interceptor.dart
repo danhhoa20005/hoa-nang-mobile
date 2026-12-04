@@ -34,6 +34,10 @@ class RedactedLogInterceptor extends Interceptor {
     RedactedLogger.log('${options.method} $safePath -> ${status ?? type} ($ms)', name: 'http');
   }
 
-  /// Thay ObjectId trong path bằng `:id` và che PII/bí mật để log không chứa định danh.
-  static String redactPath(String path) => RedactedLogger.redact(path.replaceAll(RegExp(r'[a-f0-9]{24}'), ':id'));
+  static final RegExp _uuidRe = RegExp(r'[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}');
+  static final RegExp _objectIdRe = RegExp(r'[a-fA-F0-9]{24}');
+
+  /// Thay UUID và ObjectId (không phân biệt hoa/thường) trong path bằng `:id` và che PII/bí mật.
+  static String redactPath(String path) =>
+      RedactedLogger.redact(path.replaceAll(_uuidRe, ':id').replaceAll(_objectIdRe, ':id'));
 }

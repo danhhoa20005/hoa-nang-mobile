@@ -292,4 +292,81 @@ void main() {
     expect(bloc.state.rows.single.student.id, 's2');
     await bloc.close();
   });
+
+  group('Batch 3A regressions (STATE-03 / STATE-02)', () {
+    test(
+      'STATE-03: bỏ qua reload cùng scope khi đang submitting và không kẹt submitting khi đổi lớp giữa reload sau lưu',
+      () async {
+        final postSaveReload = Completer<Result<StudentPage>>();
+        var loadCalls = 0;
+        when(
+          () => studentRepo.getClassStudents(
+            classroomId: 'c1',
+            search: '',
+            page: 1,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) {
+          loadCalls++;
+          if (loadCalls == 1) {
+            return Future.value(const Result.success(StudentPage(items: [_s1], page: 1, hasMore: false, total: 1)));
+          }
+          return postSaveReload.future;
+        });
+        when(
+          () => attRepo.getClassAttendance(
+            'c1',
+            dateKey: '2026-11-30',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([]));
+        final saveCompleter = Completer<Result<List<AttendanceRecord>>>();
+        when(
+          () => attRepo.createBulk(
+            classroomId: 'c1',
+            dateKey: '2026-11-30',
+            changes: any(named: 'changes'),
+          ),
+        ).thenAnswer((_) => saveCompleter.future);
+        stubClassLoad('c2', const [_s2], const []);
+
+        final bloc = build();
+        bloc.add(const TeacherAttendanceScopeChanged(classroomId: 'c1', dateKey: '2026-11-30'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        bloc
+          ..add(const TeacherAttendanceStatusChanged('s1', AttendanceStatus.present))
+          ..add(const TeacherAttendanceSubmitted());
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.isSubmitting, isTrue);
+
+        // Reload cùng scope khi đang lưu phải bị bỏ qua (không tăng loadCalls).
+        bloc.add(const TeacherAttendanceRefreshed());
+        await Future<void>.delayed(Duration.zero);
+        expect(loadCalls, 1);
+
+        // Lưu xong, đang reload sau lưu thì đổi sang lớp c2 → không kẹt submitStatus=submitting.
+        saveCompleter.complete(
+          const Result.success([
+            AttendanceRecord(id: 'r1', studentId: 's1', dateKey: '2026-11-30', rawStatus: 'present'),
+          ]),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const TeacherAttendanceScopeChanged(classroomId: 'c2', dateKey: '2026-11-30'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        postSaveReload.complete(const Result.success(StudentPage(items: [_s1], page: 1, hasMore: false, total: 1)));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(bloc.state.classroomId, 'c2');
+        expect(bloc.state.submitStatus, SubmitStatus.idle);
+        expect(bloc.state.isSubmitting, isFalse);
+
+        // TeacherAttendanceScopeCleared xóa sạch dữ liệu lớp cũ.
+        bloc.add(const TeacherAttendanceScopeCleared());
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.classroomId, isNull);
+        expect(bloc.state.rows, isEmpty);
+        await bloc.close();
+      },
+    );
+  });
 }

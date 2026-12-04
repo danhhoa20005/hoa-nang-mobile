@@ -198,6 +198,24 @@ void main() {
         ),
       ],
     );
+
+    blocTest<TuitionDetailBloc, TuitionDetailState>(
+      'refresh hóa đơn đã bị xóa trên server → xóa invoice cũ và trả NotFoundFailure',
+      setUp: () {
+        when(
+          () => repo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
+      },
+      build: build,
+      seed: () =>
+          const TuitionDetailState(status: LoadStatus.success, invoiceId: 'inv-1', studentId: 'stu-1', invoice: _inv1),
+      act: (b) => b.add(const TuitionDetailRefreshed()),
+      verify: (b) {
+        expect(b.state.status, LoadStatus.failure);
+        expect(b.state.failure, isA<NotFoundFailure>());
+        expect(b.state.invoice, isNull);
+      },
+    );
   });
 
   group('TuitionReceiptBloc', () {

@@ -77,25 +77,33 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
   }
 
   void _onPickerSelected(CreatePickupPickerSelected event, Emitter<CreatePickupState> emit) {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(selectedPickerId: () => event.pickerId, submitStatus: SubmitStatus.idle));
   }
 
   void _onDateChanged(CreatePickupDateChanged event, Emitter<CreatePickupState> emit) {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     if (event.dateKey.compareTo(_today()) < 0) return;
     emit(state.copyWith(pickupDate: event.dateKey, submitStatus: SubmitStatus.idle));
   }
 
   void _onTimeChanged(CreatePickupTimeChanged event, Emitter<CreatePickupState> emit) {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(expectedPickupTime: () => event.timeHm, submitStatus: SubmitStatus.idle));
   }
 
   void _onNoteChanged(CreatePickupNoteChanged event, Emitter<CreatePickupState> emit) {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(note: event.note, submitStatus: SubmitStatus.idle));
   }
 
   Future<void> _onSubmitted(CreatePickupSubmitted event, Emitter<CreatePickupState> emit) async {
     final studentId = state.studentId;
-    if (state.submitStatus == SubmitStatus.submitting || studentId == null) return;
+    if (state.submitStatus == SubmitStatus.submitting ||
+        state.submitStatus == SubmitStatus.success ||
+        studentId == null) {
+      return;
+    }
     final pickupDate = state.pickupDate;
     final gen = _generation;
 

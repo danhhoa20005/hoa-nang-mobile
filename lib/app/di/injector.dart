@@ -13,9 +13,6 @@ import '../../core/session/session_events.dart';
 import '../../core/storage/preferences_storage.dart';
 import '../../core/storage/token_storage.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
-import '../../features/chat/domain/usecases/chat_usecases.dart';
-import '../../features/chat/presentation/bloc/chat_thread_bloc.dart';
-import '../../features/chat/presentation/bloc/conversations_bloc.dart';
 import '../../features/notifications/domain/repositories/notifications_repository.dart';
 import '../config/app_config.dart';
 import '../shell/unread_badges_bloc.dart';
@@ -70,23 +67,5 @@ Future<void> configureDependencies(AppConfig config, {TokenStorage? tokenStorage
   sl.registerFactory<UnreadBadgesBloc>(
     () =>
         UnreadBadgesBloc(notificationsRepository: sl<NotificationsRepository>(), chatRepository: sl<ChatRepository>()),
-  );
-
-  // HN-009: Cấp ChatRepository cho ConversationsBloc & ChatThreadBloc để lưu trữ hội thoại thật.
-  if (sl.isRegistered<ConversationsBloc>()) sl.unregister<ConversationsBloc>();
-  sl.registerFactory<ConversationsBloc>(
-    () => ConversationsBloc(sl<GetConversations>(), chatRepository: sl<ChatRepository>()),
-  );
-  if (sl.isRegistered<ChatThreadBloc>()) sl.unregister<ChatThreadBloc>();
-  sl.registerFactory<ChatThreadBloc>(
-    () => ChatThreadBloc(
-      getConversation: sl<GetConversation>(),
-      getMessages: sl<GetMessages>(),
-      sendMessage: sl<SendMessage>(),
-      editMessage: sl<EditMessage>(),
-      deleteMessage: sl<DeleteMessage>(),
-      markRead: sl<MarkConversationRead>(),
-      chatRepository: sl<ChatRepository>(),
-    ),
   );
 }

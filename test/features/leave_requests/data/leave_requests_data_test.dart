@@ -84,6 +84,20 @@ void main() {
       expect(valid60.isValidFor(start), isTrue);
       expect(invalid61.isValidFor(start), isFalse);
     });
+
+    test('DATA-01: _normalizeDateKey chuyển ISO UTC timestamp sang ngày UTC+7 thay vì cắt 10 ký tự đầu', () {
+      final item = LeaveRequestMapper.fromJson({
+        '_id': 'lr-tz',
+        'studentId': 'stu-1',
+        'classroomId': 'cls-1',
+        'startDate': '2026-12-03T17:00:00.000Z',
+        'endDate': '2026-12-04T17:00:00.000Z',
+        'reason': 'Về quê thăm ông bà',
+        'status': 'pending',
+      });
+      expect(item.startDate, '2026-12-04');
+      expect(item.endDate, '2026-12-05');
+    });
   });
 
   group('LeaveRequestRepositoryImpl & UseCases', () {

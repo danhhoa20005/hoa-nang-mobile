@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -369,5 +371,78 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 90));
       expect(bloc.state.items.map((i) => i.message.id), ['m1', 'm2']);
     });
+
+    test('STATE-04: không markRead khi không hiển thị (_visible=false) và dừng polling khi ForbiddenFailure', () async {
+      var pollCount = 0;
+      when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation'))).thenAnswer((
+        _,
+      ) async {
+        pollCount++;
+        if (pollCount == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
+        return const Result.failure(ForbiddenFailure());
+      });
+
+      final bloc = build(pollInterval: const Duration(milliseconds: 30));
+      addTearDown(bloc.close);
+      bloc
+        ..add(const ChatThreadVisibilityChanged(visible: false))
+        ..add(const ChatThreadStarted(conversationId: 'c1', myUserId: 'u1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      verifyNever(() => repo.markRead(any(), upTo: any(named: 'upTo')));
+
+      // Bật lại visible -> gọi poll lần 2 trả ForbiddenFailure -> phải tắt polling vĩnh viễn.
+      bloc.add(const ChatThreadVisibilityChanged(visible: true));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(bloc.isPollingActive, isFalse);
+    });
+
+    test(
+      'STATE-04: đối chiếu DeliveryState.unknown ngay cả khi poll đã chèn tin server trước lúc POST timeout',
+      () async {
+        final now = DateTime.now();
+        final sendCompleter = Completer<Result<ChatMessage>>();
+        var calls = 0;
+        when(
+          () => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async {
+          calls++;
+          if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
+          return Result.success(
+            MessageBatch(
+              items: [
+                _m1,
+                ChatMessage(id: 'm_srv_poll', senderId: 'u1', body: 'Tin đến trước timeout', createdAt: now),
+              ],
+              hasMore: false,
+            ),
+          );
+        });
+        when(() => repo.sendMessage('c1', 'Tin đến trước timeout')).thenAnswer((_) => sendCompleter.future);
+
+        final bloc = build(pollInterval: const Duration(seconds: 60));
+        addTearDown(bloc.close);
+        bloc.add(const ChatThreadStarted(conversationId: 'c1', myUserId: 'u1'));
+        await Future<void>.delayed(Duration.zero);
+
+        bloc.add(const ChatMessageSubmitted('Tin đến trước timeout'));
+        await Future<void>.delayed(Duration.zero);
+
+        // Poll chạy trong lúc POST chưa trả về và chèn m_srv_poll vào danh sách trước.
+        bloc.add(const ChatPollTicked());
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+
+        // POST timeout sau đó → item thành unknown; lần refresh tiếp theo phải loại bản unknown trùng.
+        sendCompleter.complete(const Result<ChatMessage>.failure(TimeoutFailure(isMutation: true)));
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+
+        bloc.add(const ChatThreadRefreshed());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        final matches = bloc.state.items.where((i) => i.message.body == 'Tin đến trước timeout').toList();
+        expect(matches, hasLength(1));
+        expect(matches.single.delivery, DeliveryState.sent);
+        expect(matches.single.message.id, 'm_srv_poll');
+      },
+    );
   });
 }

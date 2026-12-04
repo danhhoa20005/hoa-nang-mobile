@@ -153,7 +153,7 @@ class _SegmentItem<T> extends StatelessWidget {
           borderRadius: AppRadius.chip,
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: AppSizes.minTouch - 4),
+            constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xs),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,

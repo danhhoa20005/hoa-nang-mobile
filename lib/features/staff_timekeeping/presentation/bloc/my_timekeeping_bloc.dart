@@ -30,6 +30,7 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
   final SubmitTimekeepingCorrection _submitCorrection;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
+  int _generation = 0;
 
   Future<void> _onLoad(MyTimekeepingLoaded event, Emitter<MyTimekeepingState> emit) {
     return _fetch(isRefresh: false, emit: emit);
@@ -43,6 +44,7 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
     _activeCancellation?.cancel();
     final cancellation = Cancellation();
     _activeCancellation = cancellation;
+    final generation = ++_generation;
 
     final hasContent = !state.data.isEmpty;
     emit(
@@ -55,7 +57,7 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
     );
 
     final result = await _getMyTimekeeping(cancellation: cancellation);
-    if (emit.isDone || cancellation.isCancelled) return;
+    if (emit.isDone || cancellation.isCancelled || generation != _generation) return;
 
     result.fold(
       (failure) {
@@ -101,10 +103,14 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
 
   Future<void> _reloadAfterCorrection(TimekeepingCorrection created, Emitter<MyTimekeepingState> emit) async {
     // NOTE: Tải lại từ server sau khi gửi thành công để đồng bộ danh sách phiếu thật.
-    final reloaded = await _getMyTimekeeping();
-    if (emit.isDone) return;
+    _activeCancellation?.cancel();
+    final cancellation = _activeCancellation = Cancellation();
+    final generation = ++_generation;
+    final reloaded = await _getMyTimekeeping(cancellation: cancellation);
+    if (emit.isDone || cancellation.isCancelled || generation != _generation) return;
     reloaded.fold(
-      (_) {
+      (failure) {
+        if (failure is CancelledFailure) return;
         final next = MyTimekeepingData(records: state.data.records, corrections: [created, ...state.data.corrections]);
         emit(
           state.copyWith(

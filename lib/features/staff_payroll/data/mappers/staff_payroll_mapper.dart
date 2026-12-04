@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/staff_payroll_entities.dart';
 
@@ -31,16 +33,16 @@ abstract final class StaffPayrollMapper {
       id: json.id('_id') ?? '',
       month: json.intOr('month', fallbackMonth),
       year: json.intOr('year', fallbackYear),
-      baseSalary: json.intOr('baseSalary'),
-      netSalary: json.intOr('netSalary'),
+      baseSalary: json.requireMoney('baseSalary'),
+      netSalary: json.requireMoney('netSalary'),
       actualWorkDays: _toDouble(json['actualWorkDays'], 0),
       standardWorkDays: _toDouble(json['standardWorkDays'], 26),
       allowances: _allowances(json['allowances']),
       deductions: _deductions(json['deductions']),
-      overtimePay: json.intOr('overtimePay'),
+      overtimePay: json.optionalMoney('overtimePay'),
       overtimeMinutes: json.intOr('overtimeMinutes'),
-      grossSalary: json.intOr('grossSalary'),
-      status: json.strOr('status', 'confirmed'),
+      grossSalary: json.optionalMoney('grossSalary'),
+      status: json.strOr('status'),
       note: json.strOr('note'),
       paymentMethod: json.strOr('paymentMethod'),
       paymentReference: json.strOr('paymentReference'),
@@ -70,28 +72,47 @@ abstract final class StaffPayrollMapper {
   }
 
   static PayrollAllowances _allowances(Object? raw) {
-    if (raw is num) return PayrollAllowances(other: raw.round());
-    if (raw is Map<String, Object?>) {
-      return PayrollAllowances(position: raw.intOr('position'), lunch: raw.intOr('lunch'), other: raw.intOr('other'));
+    if (raw == null) return const PayrollAllowances();
+    if (raw is num) {
+      if (!raw.isFinite) {
+        throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field allowances'));
+      }
+      return PayrollAllowances(other: raw.round());
     }
-    return const PayrollAllowances();
+    if (raw is Map<String, Object?>) {
+      return PayrollAllowances(
+        position: raw.optionalMoney('position'),
+        lunch: raw.optionalMoney('lunch'),
+        other: raw.optionalMoney('other'),
+      );
+    }
+    throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field allowances'));
   }
 
   static PayrollDeductions _deductions(Object? raw) {
-    if (raw is num) return PayrollDeductions(other: raw.round());
+    if (raw == null) return const PayrollDeductions();
+    if (raw is num) {
+      if (!raw.isFinite) {
+        throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field deductions'));
+      }
+      return PayrollDeductions(other: raw.round());
+    }
     if (raw is Map<String, Object?>) {
       return PayrollDeductions(
-        insurance: raw.intOr('insurance'),
-        advancePayment: raw.intOr('advancePayment'),
-        other: raw.intOr('other'),
+        insurance: raw.optionalMoney('insurance'),
+        advancePayment: raw.optionalMoney('advancePayment'),
+        other: raw.optionalMoney('other'),
       );
     }
-    return const PayrollDeductions();
+    throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field deductions'));
   }
 
   static double _toDouble(Object? raw, double fallback) {
-    if (raw is num) return raw.toDouble();
-    if (raw is String) return double.tryParse(raw) ?? fallback;
+    if (raw is num) return raw.isFinite ? raw.toDouble() : fallback;
+    if (raw is String) {
+      final parsed = double.tryParse(raw.trim());
+      return parsed != null && parsed.isFinite ? parsed : fallback;
+    }
     return fallback;
   }
 }

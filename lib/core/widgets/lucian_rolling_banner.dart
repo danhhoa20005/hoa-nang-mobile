@@ -48,9 +48,29 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
   bool _closed = false;
   bool _paused = false;
   bool _hasFocus = false;
+  bool _backgrounded = false;
   bool _reducedMotion = false;
   bool _depsInitialized = false;
   Timer? _timer;
+  AppLifecycleListener? _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onPause: _onBackground, onHide: _onBackground, onResume: _onForeground);
+  }
+
+  void _onBackground() {
+    if (_backgrounded) return;
+    _backgrounded = true;
+    _syncTimer();
+  }
+
+  void _onForeground() {
+    if (!_backgrounded) return;
+    _backgrounded = false;
+    _syncTimer();
+  }
 
   @override
   void didChangeDependencies() {
@@ -77,11 +97,17 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
   void _syncTimer() {
     _timer?.cancel();
     _timer = null;
-    if (!widget.autoRotate || widget.messages.length < 2 || _closed || _paused || _hasFocus || _reducedMotion) {
+    if (!widget.autoRotate ||
+        widget.messages.length < 2 ||
+        _closed ||
+        _paused ||
+        _hasFocus ||
+        _backgrounded ||
+        _reducedMotion) {
       return;
     }
     _timer = Timer.periodic(const Duration(milliseconds: 4000), (_) {
-      if (mounted && !_closed && !_paused && !_hasFocus && !_reducedMotion) {
+      if (mounted && !_closed && !_paused && !_hasFocus && !_backgrounded && !_reducedMotion) {
         setState(() => _index = (_index + 1) % widget.messages.length);
       }
     });
@@ -90,6 +116,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
   @override
   void dispose() {
     _timer?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 

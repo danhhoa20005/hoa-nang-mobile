@@ -23,14 +23,10 @@ part 'auth_state.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc({
     required LoginUseCase login,
-    required RestoreSessionUseCase restoreSession,
-    required LogoutUseCase logout,
     required AuthRepository repository,
     required SessionEvents sessionEvents,
     String? initialSchoolCode,
   }) : _login = login,
-       _restore = restoreSession,
-       _logout = logout,
        _repository = repository,
        super(AuthState(lastSchoolCode: initialSchoolCode)) {
     on<AuthStarted>(_onStarted, transformer: droppable());
@@ -56,8 +52,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   final LoginUseCase _login;
-  final RestoreSessionUseCase _restore;
-  final LogoutUseCase _logout;
   final AuthRepository _repository;
   late final StreamSubscription<Failure> _expirySub;
   late final StreamSubscription<void> _moduleDesyncSub;
@@ -68,7 +62,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     final epoch = ++_epoch;
-    final result = await _restore();
+    final result = await _repository.restoreSession();
     if (emit.isDone || epoch != _epoch) return;
     result.fold(
       (failure) => emit(
@@ -138,7 +132,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final current = state.session;
     if (state.status != AuthStatus.authenticated || current == null || state.isSigningOut) return;
     final epoch = _epoch;
-    final result = await _restore();
+    final result = await _repository.restoreSession();
     if (emit.isDone || epoch != _epoch || state.status != AuthStatus.authenticated) return;
     result.fold(
       (failure) {
@@ -207,7 +201,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       case AuthLogoutRequested(:final allDevices):
         final epoch = ++_epoch;
         emit(state.copyWith(isSigningOut: true));
-        final outcome = await _logout(allDevices: allDevices);
+        final outcome = await _repository.logout(allDevices: allDevices);
         if (emit.isDone || epoch != _epoch) return;
         emit(
           AuthState(

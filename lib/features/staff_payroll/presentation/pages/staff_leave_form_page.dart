@@ -144,13 +144,14 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
+    final saving = context.select<StaffLeaveFormBloc, bool>((b) => b.state.submitStatus == SubmitStatus.submitting);
 
     return BlocListener<StaffLeaveFormBloc, StaffLeaveFormState>(
       listenWhen: (a, b) => a.submitStatus != b.submitStatus,
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.staffLeaveSubmitSuccess)));
-          context.pop(true);
+          if (context.canPop()) context.pop(true);
         } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
           ScaffoldMessenger.of(
             context,
@@ -159,6 +160,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
       },
       child: FormGuardScope(
         isDirty: _reason.text.trim().isNotEmpty,
+        saving: saving,
         child: Scaffold(
           appBar: AppBar(title: Text(l10n.staffLeaveCreateTitle)),
           body: SafeArea(
@@ -189,7 +191,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                       initialValue: _leaveType,
                       decoration: InputDecoration(labelText: l10n.staffLeaveTypeLabel),
                       items: [
-                        for (final type in StaffLeaveType.values)
+                        for (final type in StaffLeaveType.selectableValues)
                           DropdownMenuItem(value: type, child: Text(staffLeaveTypeLabel(context, type))),
                       ],
                       onChanged: busy

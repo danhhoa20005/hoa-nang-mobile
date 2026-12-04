@@ -74,13 +74,15 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
           if (f is! CancelledFailure) invoiceFailure = f;
         },
         (list) {
+          TuitionInvoice? matched;
           for (final inv in list) {
             if (inv.id == invoiceId) {
-              resolvedInvoice = inv;
+              matched = inv;
               break;
             }
           }
-          if (resolvedInvoice == null) invoiceFailure = const NotFoundFailure();
+          resolvedInvoice = matched;
+          if (matched == null) invoiceFailure = const NotFoundFailure();
         },
       );
     } else if (!hasInvoice) {
@@ -89,11 +91,11 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
 
     if (resolvedInvoice == null) {
       emit(
-        state.copyWith(
+        TuitionDetailState(
           status: LoadStatus.failure,
+          invoiceId: invoiceId,
+          studentId: studentId,
           failure: invoiceFailure ?? const NotFoundFailure(),
-          paymentsStatus: LoadStatus.initial,
-          adjustmentsStatus: LoadStatus.initial,
         ),
       );
       return;

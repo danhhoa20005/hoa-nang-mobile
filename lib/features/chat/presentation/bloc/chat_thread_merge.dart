@@ -19,15 +19,13 @@ List<ThreadItem> _replaceServerMessage(List<ThreadItem> items, ChatMessage updat
   bool currentHasMore,
 ) {
   final server = current.where((i) => !i.isLocal).toList(growable: false);
-  final existingServerIds = server.map((i) => i.message.id).toSet();
-  final newlyArrived = latest.items.where((m) => !existingServerIds.contains(m.id)).toList();
 
   final locals = <ThreadItem>[];
-  final matchedNewIds = <String>{};
+  final matchedServerIds = <String>{};
   for (final item in current.where((i) => i.isLocal)) {
     if (item.delivery == DeliveryState.unknown) {
-      final match = newlyArrived.where((m) {
-        if (matchedNewIds.contains(m.id)) return false;
+      final match = latest.items.where((m) {
+        if (matchedServerIds.contains(m.id)) return false;
         if (m.senderId != item.message.senderId) return false;
         if (m.body.trim() != item.message.body.trim()) return false;
         final localTime = item.message.createdAt;
@@ -36,7 +34,7 @@ List<ThreadItem> _replaceServerMessage(List<ThreadItem> items, ChatMessage updat
         return serverTime.difference(localTime).abs() <= const Duration(minutes: 2);
       }).firstOrNull;
       if (match != null) {
-        matchedNewIds.add(match.id);
+        matchedServerIds.add(match.id);
         continue;
       }
     }

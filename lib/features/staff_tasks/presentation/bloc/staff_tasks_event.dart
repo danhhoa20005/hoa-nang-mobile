@@ -7,7 +7,12 @@ sealed class StaffTasksEvent extends Equatable {
   List<Object?> get props => const [];
 }
 
-final class StaffTasksLoaded extends StaffTasksEvent {
+/// Nhóm event tải/làm mới danh sách dùng chung `restartable()`.
+sealed class StaffTasksFetchEvent extends StaffTasksEvent {
+  const StaffTasksFetchEvent();
+}
+
+final class StaffTasksLoaded extends StaffTasksFetchEvent {
   const StaffTasksLoaded({this.statusFilter, this.departmentFilter});
 
   final PrincipalTaskStatus? statusFilter;
@@ -17,7 +22,7 @@ final class StaffTasksLoaded extends StaffTasksEvent {
   List<Object?> get props => [statusFilter, departmentFilter];
 }
 
-final class StaffTasksRefreshed extends StaffTasksEvent {
+final class StaffTasksRefreshed extends StaffTasksFetchEvent {
   const StaffTasksRefreshed();
 }
 

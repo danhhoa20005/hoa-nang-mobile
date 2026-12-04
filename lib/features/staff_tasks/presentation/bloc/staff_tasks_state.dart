@@ -5,6 +5,7 @@ final class StaffTasksState extends Equatable {
     this.status = LoadStatus.initial,
     this.tasks = const [],
     this.staffOptions = const [],
+    this.staffFailure,
     this.statusFilter,
     this.departmentFilter,
     this.failure,
@@ -17,6 +18,7 @@ final class StaffTasksState extends Equatable {
   final LoadStatus status;
   final List<PrincipalTask> tasks;
   final List<DepartmentStaffOption> staffOptions;
+  final Failure? staffFailure;
   final PrincipalTaskStatus? statusFilter;
   final String? departmentFilter;
   final Failure? failure;
@@ -29,6 +31,8 @@ final class StaffTasksState extends Equatable {
     LoadStatus? status,
     List<PrincipalTask>? tasks,
     List<DepartmentStaffOption>? staffOptions,
+    Failure? staffFailure,
+    bool clearStaffFailure = false,
     PrincipalTaskStatus? statusFilter,
     bool clearStatusFilter = false,
     String? departmentFilter,
@@ -45,6 +49,7 @@ final class StaffTasksState extends Equatable {
     status: status ?? this.status,
     tasks: tasks ?? this.tasks,
     staffOptions: staffOptions ?? this.staffOptions,
+    staffFailure: clearStaffFailure ? null : (staffFailure ?? this.staffFailure),
     statusFilter: clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
     departmentFilter: clearDepartmentFilter ? null : (departmentFilter ?? this.departmentFilter),
     failure: clearFailure ? null : (failure ?? this.failure),
@@ -59,6 +64,7 @@ final class StaffTasksState extends Equatable {
     status,
     tasks,
     staffOptions,
+    staffFailure,
     statusFilter,
     departmentFilter,
     failure,

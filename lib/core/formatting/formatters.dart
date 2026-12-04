@@ -26,12 +26,30 @@ abstract final class SchoolTime {
 
   static String todayKey([DateTime? clock]) => dateKey(now(clock));
 
-  /// Parse `yyyy-MM-dd` thành DateTime (ngày, không giờ).
+  /// Parse `yyyy-MM-dd` (kiểm tra lịch nghiêm ngặt) hoặc ISO timestamp (quy về giờ trường) thành ngày thuần.
   static DateTime? parseDateKey(String? key) {
-    if (key == null || key.length < 10) return null;
-    return DateTime.tryParse(key.substring(0, 10));
+    if (key == null) return null;
+    final trimmed = key.trim();
+    if (trimmed.isEmpty) return null;
+    final match = _dateKeyRe.firstMatch(trimmed);
+    if (match != null) {
+      final y = int.parse(match.group(1)!);
+      final m = int.parse(match.group(2)!);
+      final d = int.parse(match.group(3)!);
+      final dt = DateTime(y, m, d);
+      if (dt.year != y || dt.month != m || dt.day != d) return null;
+      return dt;
+    }
+    if (trimmed.contains('T') || trimmed.contains('t')) {
+      final parsed = DateTime.tryParse(trimmed);
+      if (parsed == null) return null;
+      final s = toSchool(parsed);
+      return DateTime(s.year, s.month, s.day);
+    }
+    return null;
   }
 
+  static final RegExp _dateKeyRe = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
   static final DateFormat _key = DateFormat('yyyy-MM-dd');
 }
 

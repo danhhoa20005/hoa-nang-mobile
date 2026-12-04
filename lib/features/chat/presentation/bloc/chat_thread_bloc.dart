@@ -160,12 +160,15 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
-        final fallbackStatus = hasLoaded
+        final fatal = failure is ForbiddenFailure || failure is NotFoundFailure || failure.isSessionInvalidated;
+        final fallbackStatus = (hasLoaded && !fatal)
             ? (state.items.isEmpty ? LoadStatus.empty : LoadStatus.success)
             : LoadStatus.failure;
         emit(state.copyWith(status: fallbackStatus, conversation: conversation, failure: failure));
-        // RELIABILITY (HN-R09): Không để polling chết sau lỗi refresh tạm thời.
-        if (hasLoaded) {
+        if (fatal) {
+          _stopPolling();
+        } else if (hasLoaded) {
+          // RELIABILITY (HN-R09): Không để polling chết sau lỗi refresh tạm thời.
           _consecutivePollErrors++;
           _schedulePoll();
         }
@@ -247,8 +250,9 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
 
   Future<void> _deliverLocal(String localKey, String body, Emitter<ChatThreadState> emit) async {
     final convId = state.conversationId;
+    final generation = _generation;
     final result = await _sendMessage(convId, body);
-    if (convId != state.conversationId || emit.isDone) return;
+    if (generation != _generation || convId != state.conversationId || emit.isDone) return;
     result.fold(
       // SECURITY/UX (HN-R08): Không tự gửi lại; tách biệt timeout (unknown — yêu cầu kiểm tra
       // trước khi gửi lại để tránh trùng tin) khỏi lỗi xác định (failed).
@@ -283,12 +287,13 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     if (state.conversationId.isEmpty) return;
     if (event is ChatMessageEdited && !ChatRules.isValidBody(event.body)) return;
     final convId = state.conversationId;
+    final generation = _generation;
     emit(state.copyWith(actionStatus: SubmitStatus.submitting, clearActionFailure: true));
     final result = switch (event) {
       ChatMessageEdited(:final messageId, :final body) => await _editMessage(convId, messageId, body),
       ChatMessageDeleted(:final messageId) => await _deleteMessage(convId, messageId),
     };
-    if (convId != state.conversationId || emit.isDone) return;
+    if (generation != _generation || convId != state.conversationId || emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: failure)),
       (updated) => emit(

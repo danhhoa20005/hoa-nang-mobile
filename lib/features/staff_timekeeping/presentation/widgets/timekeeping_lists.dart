@@ -52,10 +52,16 @@ class _RecordCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final isIncomplete = record.status == 'incomplete';
     final dayText = record.workday == record.workday.roundToDouble()
         ? record.workday.toInt().toString()
         : record.workday.toStringAsFixed(1);
+    final (statusLabel, statusTone) = switch (record.status.trim().toLowerCase()) {
+      'present' => (l10n.timekeepingWorkdayValue(dayText), StatusTone.success),
+      'incomplete' => (l10n.timekeepingIncomplete, StatusTone.warning),
+      'absent' => (l10n.statusAbsent, StatusTone.danger),
+      'leave' => (l10n.statusAbsentPermission, StatusTone.info),
+      _ => (l10n.statusUnknown, StatusTone.neutral),
+    };
 
     return AppCard(
       child: Column(
@@ -69,11 +75,7 @@ class _RecordCard extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   )
                 : null,
-            trailing: AppStatusChip(
-              label: isIncomplete ? l10n.timekeepingIncomplete : l10n.timekeepingWorkdayValue(dayText),
-              tone: isIncomplete ? StatusTone.warning : StatusTone.success,
-              dense: true,
-            ),
+            trailing: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
           ),
           const SizedBox(height: AppSpacing.xs),
           InfoRow(

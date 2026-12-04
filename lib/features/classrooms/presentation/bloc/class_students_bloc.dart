@@ -45,6 +45,13 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
   int _generation = 0;
 
   Future<void> _onFetch(ClassStudentsFetchEvent event, Emitter<ClassStudentsState> emit) async {
+    if (event is ClassStudentsScopeCleared) {
+      _cancellation?.cancel();
+      _loadMoreCancellation?.cancel();
+      _generation++;
+      emit(const ClassStudentsState());
+      return;
+    }
     if (event is ClassStudentsSearchChanged) {
       if (_debounceDuration > Duration.zero) {
         await Future<void>.delayed(_debounceDuration);
@@ -58,6 +65,7 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
       ClassStudentsScopeChanged(:final classroomId) => (classroomId, '', true, true),
       ClassStudentsSearchChanged(:final query) => (state.classroomId, query.trim(), false, false),
       ClassStudentsRefreshed() => (state.classroomId, state.search, false, true),
+      ClassStudentsScopeCleared() => (null, '', true, false),
     };
     if (classroomId == null) return;
 
@@ -79,18 +87,15 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     final cancellation = _cancellation = Cancellation();
     final generation = ++_generation;
     final todayKey = SchoolTime.todayKey(_clock());
-    final studentsFuture = _getStudents(classroomId: classroomId, search: search, page: 1, cancellation: cancellation);
-    final attendanceFuture = fetchAttendance
-        ? _getAttendance(classroomId, dateKey: todayKey, cancellation: cancellation)
-        : Future<Result<List<AttendanceRecord>>?>.value(null);
-
-    final results = await Future.wait([studentsFuture, attendanceFuture]);
+    final (studentsResult, attendanceResult) = await (
+      _getStudents(classroomId: classroomId, search: search, page: 1, cancellation: cancellation),
+      fetchAttendance
+          ? _getAttendance(classroomId, dateKey: todayKey, cancellation: cancellation)
+          : Future<Result<List<AttendanceRecord>>?>.value(null),
+    ).wait;
     if (cancellation.isCancelled || generation != _generation || emit.isDone || state.classroomId != classroomId) {
       return;
     }
-
-    final studentsResult = results[0]! as Result<StudentPage>;
-    final attendanceResult = results[1] as Result<List<AttendanceRecord>>?;
 
     final (attendanceMap, attendanceFailure) = _resolveAttendance(attendanceResult, resetScope);
     studentsResult.fold(

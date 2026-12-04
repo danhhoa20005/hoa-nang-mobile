@@ -22,7 +22,7 @@ class TimekeepingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.teacher);
+    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.unsupported);
     return BlocProvider(
       create: (_) => sl<MyTimekeepingBloc>()..add(const MyTimekeepingLoaded()),
       child: TimekeepingView(canSubmitCorrection: role.canSubmitTimekeepingCorrection),
@@ -46,22 +46,28 @@ class _TimekeepingViewState extends State<TimekeepingView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocListener<MyTimekeepingBloc, MyTimekeepingState>(
-      listenWhen: (a, b) =>
-          (b.failure != null && b.status == LoadStatus.success && a.failure != b.failure) ||
-          a.submitStatus != b.submitStatus,
-      listener: (context, state) {
-        if (state.submitStatus == SubmitStatus.success) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingCorrectionSubmitted)));
-          setState(() => _tab = 1);
-        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.submitFailure!))));
-        } else if (state.failure != null && state.status == LoadStatus.success) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<MyTimekeepingBloc, MyTimekeepingState>(
+          listenWhen: (a, b) => a.submitStatus != b.submitStatus,
+          listener: (context, state) {
+            if (state.submitStatus == SubmitStatus.success) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingCorrectionSubmitted)));
+              setState(() => _tab = 1);
+            } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.submitFailure!))));
+            }
+          },
+        ),
+        BlocListener<MyTimekeepingBloc, MyTimekeepingState>(
+          listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
+          listener: (context, state) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+          },
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.timekeepingTitle)),
         floatingActionButton: widget.canSubmitCorrection

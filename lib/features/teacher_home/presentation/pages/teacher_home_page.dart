@@ -38,6 +38,7 @@ class TeacherHomePage extends StatelessWidget {
       },
       child: ClassSelectionListener(
         onSelected: (context, id) => context.read<TeacherHomeBloc>().add(TeacherHomeStarted(id)),
+        onCleared: (context) => context.read<TeacherHomeBloc>().add(const TeacherHomeCleared()),
         child: const TeacherHomeView(),
       ),
     );

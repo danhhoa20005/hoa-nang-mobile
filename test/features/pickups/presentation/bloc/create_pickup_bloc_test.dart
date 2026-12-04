@@ -145,5 +145,44 @@ void main() {
       submitCompleter.complete(const Result.success(_created));
       await expectLater(closeFuture, completes);
     });
+
+    test(
+      'STATE-03: khóa thay đổi người đón/ngày/giờ/ghi chú khi đang submitting và chặn gửi lại sau success',
+      () async {
+        final submitCompleter = Completer<Result<PickupRecord>>();
+        when(
+          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success(_detail));
+        when(() => pickupRepo.createPickup(any())).thenAnswer((_) => submitCompleter.future);
+
+        final bloc = build();
+        bloc.add(const CreatePickupStarted(studentId: 's1'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        bloc.add(const CreatePickupNoteChanged('Ghi chú gốc'));
+        await Future<void>.delayed(Duration.zero);
+
+        bloc.add(const CreatePickupSubmitted());
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.submitStatus, SubmitStatus.submitting);
+
+        // Sửa trong lúc đang gửi phải bị bỏ qua.
+        bloc
+          ..add(const CreatePickupNoteChanged('Sửa lúc gửi'))
+          ..add(const CreatePickupTimeChanged('17:00'));
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.note, 'Ghi chú gốc');
+        expect(bloc.state.expectedPickupTime, isNull);
+
+        submitCompleter.complete(const Result.success(_created));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(bloc.state.submitStatus, SubmitStatus.success);
+
+        // Bấm gửi lại sau success (trước khi pop) không gọi API lần 2.
+        bloc.add(const CreatePickupSubmitted());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        verify(() => pickupRepo.createPickup(any())).called(1);
+        await bloc.close();
+      },
+    );
   });
 }

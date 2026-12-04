@@ -5,25 +5,33 @@ import '../../../../core/errors/failure.dart';
 
 /// Trạng thái độc lập của từng khối trên màn hình tổng quan giáo viên.
 final class SectionSlice<T> extends Equatable {
-  const SectionSlice({this.status = LoadStatus.initial, this.data, this.failure});
+  const SectionSlice({this.status = LoadStatus.initial, this.data, this.failure, this.updatedAt});
 
   final LoadStatus status;
   final T? data;
   final Failure? failure;
+  final DateTime? updatedAt;
 
   bool get isBusy => status.isBusy;
   bool get hasData => data != null;
 
-  SectionSlice<T> copyWith({LoadStatus? status, T? data, Failure? failure, bool clearFailure = false}) {
+  SectionSlice<T> copyWith({
+    LoadStatus? status,
+    T? data,
+    Failure? failure,
+    bool clearFailure = false,
+    DateTime? updatedAt,
+  }) {
     return SectionSlice<T>(
       status: status ?? this.status,
       data: data ?? this.data,
       failure: clearFailure ? null : (failure ?? this.failure),
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
   @override
-  List<Object?> get props => [status, data, failure];
+  List<Object?> get props => [status, data, failure, updatedAt];
 }
 
 /// (a) Tổng quan chuyên cần hôm nay của lớp đang chọn (`/reports/class/:classroomId`).

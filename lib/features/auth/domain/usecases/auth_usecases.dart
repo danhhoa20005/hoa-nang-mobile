@@ -25,23 +25,8 @@ class LoginUseCase {
   }
 }
 
-/// Khôi phục phiên khi mở ứng dụng.
-class RestoreSessionUseCase {
-  const RestoreSessionUseCase(this._repository);
-
-  final AuthRepository _repository;
-
-  Future<Result<AuthSession?>> call() => _repository.restoreSession();
-}
-
-/// Đăng xuất: thu hồi phiên phía server nếu có mạng, luôn xóa cục bộ và trả kết quả trung thực.
-class LogoutUseCase {
-  const LogoutUseCase(this._repository);
-
-  final AuthRepository _repository;
-
-  Future<LogoutOutcome> call({bool allDevices = false}) => _repository.logout(allDevices: allDevices);
-}
+/// Khôi phục phiên hoặc đăng xuất gọi trực tiếp [AuthRepository] từ `AuthBloc`.
+/// Giữ lại các use case có luật kiểm tra đầu vào thật ([LoginUseCase], [ChangePasswordUseCase]).
 
 /// Đổi mật khẩu theo ràng buộc backend: 8–72 ký tự, khác mật khẩu cũ.
 class ChangePasswordUseCase {

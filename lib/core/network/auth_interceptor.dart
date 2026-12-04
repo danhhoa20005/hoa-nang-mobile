@@ -26,6 +26,8 @@ class AuthInterceptor extends Interceptor {
       final token = await _tokenStorage.readToken();
       if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
+      } else {
+        options.headers.remove('Authorization');
       }
     } else {
       options.headers.remove('Authorization');

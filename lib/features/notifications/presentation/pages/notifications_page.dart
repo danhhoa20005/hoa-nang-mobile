@@ -111,7 +111,7 @@ class NotificationsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final user = context.select<AuthBloc, AuthUser?>((b) => b.state.session?.user);
-    final role = user?.role ?? UserRole.parent;
+    final role = user?.role ?? UserRole.unsupported;
     return MultiBlocListener(
       listeners: [
         BlocListener<NotificationsBloc, NotificationsState>(
@@ -123,6 +123,10 @@ class NotificationsView extends StatelessWidget {
         BlocListener<NotificationsBloc, NotificationsState>(
           listenWhen: (a, b) => a.openSeq != b.openSeq && b.openedNotification != null,
           listener: (context, state) => _handleOpen(context, state.openedNotification!, role, user: user),
+        ),
+        BlocListener<NotificationsBloc, NotificationsState>(
+          listenWhen: (a, b) => a.failedMarkSeq != b.failedMarkSeq && b.failedMarkNotification != null,
+          listener: (context, state) => _showDetailSheet(context, state.failedMarkNotification!),
         ),
         BlocListener<NotificationsBloc, NotificationsState>(
           listenWhen: (a, b) => a.markAllStatus != b.markAllStatus && b.markAllStatus == SubmitStatus.success,
@@ -249,7 +253,7 @@ class _NotificationsList extends StatelessWidget {
     final theme = Theme.of(context);
     final now = SchoolTime.now();
     final todayKey = SchoolTime.dateKey(now);
-    final yesterdayKey = SchoolTime.dateKey(now.subtract(const Duration(days: 1)));
+    final yesterdayKey = SchoolTime.dateKey(DateTime(now.year, now.month, now.day - 1));
 
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {

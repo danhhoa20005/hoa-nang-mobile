@@ -221,5 +221,36 @@ void main() {
       saveCompleter.complete(const Result.success('Đã gửi'));
       await expectLater(closeFuture, completes);
     });
+
+    test('STATE-03: khóa chỉnh sửa trường, ghi chú, đổi ngày và hủy nháp khi đang submitting', () async {
+      final saveCompleter = Completer<Result<String?>>();
+      stubLoadClass('c1');
+      when(() => careRepo.saveClassCareReport(any())).thenAnswer((_) => saveCompleter.future);
+
+      final bloc = build();
+      bloc.add(const TeacherCareClassChanged('c1'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc
+        ..add(const TeacherCareFieldChanged(CareField.activities, 'Bản đang gửi'))
+        ..add(const TeacherCareSubmitted());
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.submitStatus, SubmitStatus.submitting);
+
+      bloc
+        ..add(const TeacherCareFieldChanged(CareField.activities, 'Sửa khi đang gửi'))
+        ..add(const TeacherCareNoteChanged('s1', 'Ghi chú khi đang gửi'))
+        ..add(const TeacherCareDateChanged('2026-11-29'))
+        ..add(const TeacherCareDraftDiscarded());
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(bloc.state.draft?.content.activities, 'Bản đang gửi');
+      expect(bloc.state.draft?.notes['s1'], isNull);
+      expect(bloc.state.dateKey, _today);
+      expect(bloc.state.submitStatus, SubmitStatus.submitting);
+
+      saveCompleter.complete(const Result.success('OK'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await bloc.close();
+    });
   });
 }

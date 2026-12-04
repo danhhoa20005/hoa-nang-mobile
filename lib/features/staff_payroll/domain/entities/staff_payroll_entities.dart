@@ -132,17 +132,21 @@ enum StaffLeaveType {
   maternity('maternity'),
   personal('personal'),
   unpaid('unpaid'),
-  compensatory('compensatory');
+  compensatory('compensatory'),
+  unknown('unknown');
 
   const StaffLeaveType(this.apiValue);
 
   final String apiValue;
 
+  /// Các loại nghỉ hợp lệ cho biểu mẫu tạo đơn (không gồm `unknown`).
+  static const List<StaffLeaveType> selectableValues = [annual, sick, maternity, personal, unpaid, compensatory];
+
   static StaffLeaveType fromApi(String? value) {
-    for (final item in values) {
+    for (final item in selectableValues) {
       if (item.apiValue == value) return item;
     }
-    return StaffLeaveType.annual;
+    return StaffLeaveType.unknown;
   }
 }
 

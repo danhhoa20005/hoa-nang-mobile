@@ -36,6 +36,11 @@ final class ClassStudentsRefreshed extends ClassStudentsFetchEvent {
   const ClassStudentsRefreshed();
 }
 
+/// Xóa danh sách lớp khi giáo viên không còn lớp được phân công.
+final class ClassStudentsScopeCleared extends ClassStudentsFetchEvent {
+  const ClassStudentsScopeCleared();
+}
+
 /// Tải trang tiếp theo của danh sách học sinh.
 final class ClassStudentsNextPageRequested extends ClassStudentsEvent {
   const ClassStudentsNextPageRequested();

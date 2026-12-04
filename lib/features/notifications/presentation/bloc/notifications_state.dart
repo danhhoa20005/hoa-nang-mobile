@@ -16,6 +16,8 @@ final class NotificationsState extends Equatable {
     this.lastUpdated,
     this.openedNotification,
     this.openSeq = 0,
+    this.failedMarkNotification,
+    this.failedMarkSeq = 0,
   });
 
   final LoadStatus status;
@@ -37,6 +39,10 @@ final class NotificationsState extends Equatable {
   final AppNotification? openedNotification;
   final int openSeq;
 
+  /// Thông báo đánh dấu đọc thất bại do mạng/timeout → UI mở chi tiết cục bộ mà không đánh dấu đã đọc.
+  final AppNotification? failedMarkNotification;
+  final int failedMarkSeq;
+
   NotificationsState copyWith({
     LoadStatus? status,
     List<AppNotification>? items,
@@ -54,6 +60,8 @@ final class NotificationsState extends Equatable {
     DateTime? lastUpdated,
     AppNotification? openedNotification,
     int? openSeq,
+    AppNotification? failedMarkNotification,
+    int? failedMarkSeq,
   }) {
     return NotificationsState(
       status: status ?? this.status,
@@ -70,6 +78,8 @@ final class NotificationsState extends Equatable {
       lastUpdated: lastUpdated ?? this.lastUpdated,
       openedNotification: openedNotification ?? this.openedNotification,
       openSeq: openSeq ?? this.openSeq,
+      failedMarkNotification: failedMarkNotification ?? this.failedMarkNotification,
+      failedMarkSeq: failedMarkSeq ?? this.failedMarkSeq,
     );
   }
 
@@ -89,5 +99,7 @@ final class NotificationsState extends Equatable {
     lastUpdated,
     openedNotification,
     openSeq,
+    failedMarkNotification,
+    failedMarkSeq,
   ];
 }

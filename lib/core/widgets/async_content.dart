@@ -81,7 +81,7 @@ class AsyncContent extends StatelessWidget {
           illustrationAsset: emptyIllustrationAsset,
         ),
       ),
-      LoadStatus.failure when failure != null => _scrollable(AppErrorState(failure: failure!, onRetry: onRetry)),
+      LoadStatus.failure => _scrollable(AppErrorState(failure: failure ?? const UnknownFailure(), onRetry: onRetry)),
       _ => _buildSuccessBody(context),
     };
     final reduced = MediaQuery.disableAnimationsOf(context);

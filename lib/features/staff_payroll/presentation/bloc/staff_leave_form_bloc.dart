@@ -75,6 +75,7 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
   }
 
   Future<void> _onSubmitted(StaffLeaveFormSubmitted event, Emitter<StaffLeaveFormState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting || state.submitStatus == SubmitStatus.success) return;
     final employeeId = state.employee?.id ?? '';
     final startKey = SchoolTime.dateKey(event.startDate);
     final endKey = SchoolTime.dateKey(event.endDate);

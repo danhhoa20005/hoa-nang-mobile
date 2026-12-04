@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/localization/app_locale.dart';
+import '../../../../core/logging/redacted_logger.dart';
 import '../../../../core/storage/preferences_storage.dart';
 import '../../../../core/utils/app_haptics.dart';
 
@@ -24,18 +25,26 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
   Future<void> _onTheme(SettingsThemeModeChanged event, Emitter<SettingsState> emit) async {
     emit(state.copyWith(themeMode: event.mode));
-    await _prefs.setThemeMode(event.mode.name);
+    await _persist(() => _prefs.setThemeMode(event.mode.name), 'themeMode');
   }
 
   Future<void> _onLocale(SettingsLocaleChanged event, Emitter<SettingsState> emit) async {
     AppLocale.setLanguageCode(event.languageCode);
     emit(state.copyWith(locale: Locale(event.languageCode)));
-    await _prefs.setLocaleCode(event.languageCode);
+    await _persist(() => _prefs.setLocaleCode(event.languageCode), 'locale');
   }
 
   Future<void> _onHaptics(SettingsHapticsToggled event, Emitter<SettingsState> emit) async {
     AppHaptics.enabled = event.enabled;
     emit(state.copyWith(hapticsEnabled: event.enabled));
-    await _prefs.setHapticsEnabled(event.enabled);
+    await _persist(() => _prefs.setHapticsEnabled(event.enabled), 'haptics');
+  }
+
+  Future<void> _persist(Future<void> Function() write, String key) async {
+    try {
+      await write();
+    } catch (e, st) {
+      RedactedLogger.log('Failed to persist preference: $key', name: 'settings', error: e, stackTrace: st);
+    }
   }
 }

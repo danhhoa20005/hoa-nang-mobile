@@ -18,6 +18,8 @@ part 'unread_badges_state.dart';
 ///   đảm bảo bộ đếm không bao giờ rò rỉ giữa hai phiên đăng nhập.
 /// - Chỉ gọi API khi phân hệ tương ứng đang bật (`notifications` / `chat`) và vai trò
 ///   được phép dùng chat (`UserRole.canUseChat`).
+/// - Bộ đếm thế hệ `_notifSyncGen`/`_chatSyncGen` ngăn kết quả refresh cũ ghi đè
+///   lên số chưa đọc vừa đồng bộ mới nhất (ví dụ sau khi đánh dấu đã đọc tất cả).
 class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
   UnreadBadgesBloc({required NotificationsRepository notificationsRepository, required ChatRepository chatRepository})
     : _notificationsRepository = notificationsRepository,
@@ -33,6 +35,8 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
   Cancellation? _cancellation;
   bool _notificationsEnabled = false;
   bool _chatEnabled = false;
+  int _notifSyncGen = 0;
+  int _chatSyncGen = 0;
 
   Future<void> _onRefreshed(UnreadBadgesRefreshed event, Emitter<UnreadBadgesState> emit) async {
     _notificationsEnabled = event.notificationsEnabled ?? _notificationsEnabled;
@@ -40,28 +44,27 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
 
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
+    final notifGen = _notifSyncGen;
+    final chatGen = _chatSyncGen;
 
-    final notifFuture = _notificationsEnabled
-        ? _notificationsRepository.getNotifications(page: 1, limit: 1, cancellation: cancellation)
-        : Future<Result<NotificationPage>?>.value();
-    final chatFuture = _chatEnabled
-        ? _chatRepository.getUnreadCount(cancellation: cancellation)
-        : Future<Result<int>?>.value();
-
-    final notifResult = await notifFuture;
-    final chatResult = await chatFuture;
+    final (notifResult, chatResult) = await (
+      _notificationsEnabled
+          ? _notificationsRepository.getNotifications(page: 1, limit: 1, cancellation: cancellation)
+          : Future<Result<NotificationPage>?>.value(),
+      _chatEnabled ? _chatRepository.getUnreadCount(cancellation: cancellation) : Future<Result<int>?>.value(),
+    ).wait;
     if (cancellation.isCancelled || emit.isDone) return;
 
     var nextNotif = _notificationsEnabled ? state.notificationsUnread : 0;
     var nextNotifLoaded = !_notificationsEnabled || state.notificationsLoaded;
-    if (notifResult != null && notifResult.isSuccess) {
+    if (_notificationsEnabled && notifGen == _notifSyncGen && notifResult != null && notifResult.isSuccess) {
       nextNotif = _clampCount(notifResult.valueOrNull?.unreadCount ?? 0);
       nextNotifLoaded = true;
     }
 
     var nextChat = _chatEnabled ? state.chatUnread : 0;
     var nextChatLoaded = !_chatEnabled || state.chatLoaded;
-    if (chatResult != null && chatResult.isSuccess) {
+    if (_chatEnabled && chatGen == _chatSyncGen && chatResult != null && chatResult.isSuccess) {
       nextChat = _clampCount(chatResult.valueOrNull ?? 0);
       nextChatLoaded = true;
     }
@@ -77,10 +80,12 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
   }
 
   void _onNotificationsSynced(UnreadNotificationsSynced event, Emitter<UnreadBadgesState> emit) {
+    _notifSyncGen++;
     emit(state.copyWith(notificationsUnread: _clampCount(event.unreadCount), notificationsLoaded: true));
   }
 
   void _onChatSynced(UnreadChatSynced event, Emitter<UnreadBadgesState> emit) {
+    _chatSyncGen++;
     emit(state.copyWith(chatUnread: _clampCount(event.unreadCount), chatLoaded: true));
   }
 

@@ -175,6 +175,7 @@ void main() {
           searchStudents: SearchPickupStudents(repo),
           requestOtp: RequestPickupOtp(repo),
           verifyOtp: VerifyPickupOtp(repo),
+          debounceDuration: Duration.zero,
         );
       },
       act: (bloc) async {
@@ -260,6 +261,7 @@ void main() {
           searchStudents: SearchPickupStudents(repo),
           requestOtp: RequestPickupOtp(repo),
           verifyOtp: VerifyPickupOtp(repo),
+          debounceDuration: Duration.zero,
         );
       },
       act: (bloc) async {
@@ -285,6 +287,7 @@ void main() {
           searchStudents: SearchPickupStudents(repo),
           requestOtp: RequestPickupOtp(repo),
           verifyOtp: VerifyPickupOtp(repo),
+          debounceDuration: Duration.zero,
         );
       },
       seed: () => const TeacherPickupOtpState(
@@ -341,6 +344,7 @@ void main() {
         requestOtp: RequestPickupOtp(repo),
         verifyOtp: VerifyPickupOtp(repo),
         now: () => fakeNow,
+        debounceDuration: Duration.zero,
       );
 
       realBloc.add(const TeacherPickupOtpSearchChanged('An'));
@@ -391,6 +395,107 @@ void main() {
         find.ancestor(of: find.text('Xác minh OTP'), matching: find.byType(HnTactileButton)),
       );
       expect(verifyBtn.onPressed, isNull);
+    });
+
+    test('TeacherPickupOtpBloc debounce 300ms gộp nhiều lần gõ nhanh thành 1 request', () async {
+      final repo = _MockPickupRepo();
+      when(
+        () => repo.searchStudents(
+          search: any(named: 'search'),
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => const Result.success(PickupStudentSearchPage(items: [], page: 1, total: 0, totalPages: 1)),
+      );
+
+      final bloc = TeacherPickupOtpBloc(
+        searchStudents: SearchPickupStudents(repo),
+        requestOtp: RequestPickupOtp(repo),
+        verifyOtp: VerifyPickupOtp(repo),
+        debounceDuration: const Duration(milliseconds: 80),
+      );
+      bloc
+        ..add(const TeacherPickupOtpSearchChanged('A'))
+        ..add(const TeacherPickupOtpSearchChanged('An'))
+        ..add(const TeacherPickupOtpSearchChanged('Anh'));
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+
+      verify(
+        () => repo.searchStudents(
+          search: 'Anh',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
+      verifyNever(
+        () => repo.searchStudents(
+          search: 'A',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      );
+      await bloc.close();
+    });
+
+    testWidgets('TeacherPickupOtpVerifyStep tạm dừng ticker khi paused và đồng bộ lại khi resumed', (tester) async {
+      final repo = _MockPickupRepo();
+      var fakeNow = DateTime(2026, 12, 1, 12, 0, 0);
+      final bloc = TeacherPickupOtpBloc(
+        searchStudents: SearchPickupStudents(repo),
+        requestOtp: RequestPickupOtp(repo),
+        verifyOtp: VerifyPickupOtp(repo),
+        now: () => fakeNow,
+        debounceDuration: Duration.zero,
+      );
+      when(() => repo.requestPickupOtp(any())).thenAnswer(
+        (_) async => Result.success(
+          PickupOtpChallenge(
+            challengeId: 'ch-bg',
+            phoneLast4: '4321',
+            expiresAt: fakeNow.add(const Duration(seconds: 10)),
+          ),
+        ),
+      );
+      bloc
+        ..add(const TeacherPickupOtpStudentSelected(PickupStudentSearchItem(id: 's1', fullName: 'Bé An')))
+        ..add(
+          const TeacherPickupOtpRequested(
+            RequestPickupOtpParams(studentId: 's1', fullName: 'Chú Hùng', phone: '0909994321'),
+          ),
+        );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: BlocProvider<TeacherPickupOtpBloc>(
+              create: (_) => bloc,
+              child: TeacherPickupOtpSheet(now: () => fakeNow),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.textContaining('00:10'), findsOneWidget);
+
+      // Paused theo đúng vòng đời Flutter → ticker dừng; resumed sau khi hết hạn cập nhật ngay.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      fakeNow = fakeNow.add(const Duration(seconds: 12));
+      await tester.pump(const Duration(seconds: 2));
+      expect(bloc.state.isExpired, isFalse);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      await tester.pump();
+      expect(bloc.state.isExpired, isTrue);
     });
   });
 }

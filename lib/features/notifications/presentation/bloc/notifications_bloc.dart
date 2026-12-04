@@ -135,32 +135,57 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
       return;
     }
 
-    result.fold((failure) => emit(state.copyWith(markingIds: nextMarking, actionFailure: failure)), (_) {
-      final updatedNotification = target.copyWith(isRead: true);
-      final updatedItems = state.items
-          .map((item) => item.id == target.id ? updatedNotification : item)
-          .toList(growable: false);
-      final nextUnread = state.unreadCount > 0 ? state.unreadCount - 1 : 0;
-      emit(
-        state.copyWith(
-          items: updatedItems,
-          unreadCount: nextUnread,
-          markingIds: nextMarking,
-          openedNotification: updatedNotification,
-          openSeq: state.openSeq + 1,
-        ),
-      );
-    });
+    result.fold(
+      (failure) {
+        final allowOfflinePreview = failure is NetworkFailure || failure is TimeoutFailure;
+        emit(
+          state.copyWith(
+            markingIds: nextMarking,
+            actionFailure: failure,
+            failedMarkNotification: allowOfflinePreview ? target : null,
+            failedMarkSeq: allowOfflinePreview ? state.failedMarkSeq + 1 : state.failedMarkSeq,
+          ),
+        );
+      },
+      (_) {
+        final updatedNotification = target.copyWith(isRead: true);
+        final updatedItems = state.unreadOnly
+            ? state.items.where((item) => item.id != target.id).toList(growable: false)
+            : state.items.map((item) => item.id == target.id ? updatedNotification : item).toList(growable: false);
+        final nextUnread = state.unreadCount > 0 ? state.unreadCount - 1 : 0;
+        final nextStatus = state.unreadOnly && updatedItems.isEmpty ? LoadStatus.empty : state.status;
+        emit(
+          state.copyWith(
+            status: nextStatus,
+            items: updatedItems,
+            unreadCount: nextUnread,
+            markingIds: nextMarking,
+            openedNotification: updatedNotification,
+            openSeq: state.openSeq + 1,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onMarkAllRead(NotificationsAllMarkedRead event, Emitter<NotificationsState> emit) async {
     if (state.unreadCount == 0 && state.items.every((n) => n.isRead)) return;
+    final generation = _generation;
     emit(state.copyWith(markAllStatus: SubmitStatus.submitting, clearActionFailure: true));
     final result = await _markAllRead();
     if (emit.isDone) return;
+    if (generation != _generation) {
+      emit(state.copyWith(markAllStatus: SubmitStatus.idle));
+      return;
+    }
     result.fold((failure) => emit(state.copyWith(markAllStatus: SubmitStatus.failure, actionFailure: failure)), (_) {
-      final updatedItems = state.items.map((item) => item.copyWith(isRead: true)).toList(growable: false);
-      emit(state.copyWith(items: updatedItems, unreadCount: 0, markAllStatus: SubmitStatus.success));
+      final updatedItems = state.unreadOnly
+          ? const <AppNotification>[]
+          : state.items.map((item) => item.copyWith(isRead: true)).toList(growable: false);
+      final nextStatus = state.unreadOnly ? LoadStatus.empty : state.status;
+      emit(
+        state.copyWith(status: nextStatus, items: updatedItems, unreadCount: 0, markAllStatus: SubmitStatus.success),
+      );
     });
   }
 

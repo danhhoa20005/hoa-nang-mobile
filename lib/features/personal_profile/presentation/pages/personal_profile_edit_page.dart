@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
@@ -11,6 +13,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/personal_profile_entities.dart';
 import '../bloc/personal_profile_bloc.dart';
 
@@ -41,9 +44,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
   late final _bankHolder = TextEditingController(text: widget.initial.employee?.bankAccount.accountHolder ?? '');
 
   late String _gender = widget.initial.gender;
-  late String _ethnicity = PreschoolEnums.ethnicities.contains(widget.initial.ethnicity)
-      ? widget.initial.ethnicity
-      : 'Kinh';
+  late String _ethnicity = widget.initial.ethnicity.trim().isEmpty ? 'Kinh' : widget.initial.ethnicity.trim();
   late String _birthDateKey = widget.initial.birthDate == null ? '' : SchoolTime.dateKey(widget.initial.birthDate!);
   late String _maritalStatus = widget.initial.familyInfo.maritalStatus;
   late String _emergencyRelation = widget.initial.familyInfo.emergencyContactRelation;
@@ -164,13 +165,41 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
       listenWhen: (a, b) => a.submitStatus != b.submitStatus,
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success) {
-          Navigator.of(context).pop(true);
+          final updated = state.profile;
+          if (updated != null) {
+            try {
+              final authBloc = context.read<AuthBloc>();
+              final session = authBloc.state.session;
+              authBloc.add(
+                AuthUserProfileSynced(
+                  fullName: updated.fullName,
+                  phone: updated.phone,
+                  email: updated.email,
+                  userId: session?.user.id,
+                  tenantId: session?.tenant.id,
+                ),
+              );
+            } on ProviderNotFoundException {
+              // NOTE: widget dựng độc lập trong test không có AuthBloc.
+            }
+          }
+          if (_dirty) setState(() => _dirty = false);
+          final nav = Navigator.of(context);
+          if (nav.canPop()) {
+            nav.pop(true);
+          } else {
+            showLucianPopupToast(context, message: l10n.personalProfileSaveSuccess);
+            GoRouter.maybeOf(context)?.go(AppPaths.personalProfile);
+          }
         }
       },
       builder: (context, state) {
         final saving = state.submitStatus == SubmitStatus.submitting;
+        final ethnicityOptions = PreschoolEnums.ethnicities.contains(_ethnicity)
+            ? PreschoolEnums.ethnicities
+            : [...PreschoolEnums.ethnicities, _ethnicity];
         return FormGuardScope(
-          isDirty: _dirty && !saving,
+          isDirty: _dirty,
           showUnsavedBar: true,
           onSave: _submit,
           saving: saving,
@@ -226,7 +255,7 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                   initialValue: _ethnicity,
                   decoration: InputDecoration(labelText: l10n.personalProfileEthnicity),
                   items: [
-                    for (final e in PreschoolEnums.ethnicities)
+                    for (final e in ethnicityOptions)
                       DropdownMenuItem(value: e, child: Text(PreschoolEnums.ethnicityLabel(e))),
                   ],
                   onChanged: saving

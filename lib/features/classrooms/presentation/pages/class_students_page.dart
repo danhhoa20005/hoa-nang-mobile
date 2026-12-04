@@ -42,6 +42,7 @@ class ClassStudentsPage extends StatelessWidget {
       },
       child: ClassSelectionListener(
         onSelected: (context, id) => context.read<ClassStudentsBloc>().add(ClassStudentsScopeChanged(id)),
+        onCleared: (context) => context.read<ClassStudentsBloc>().add(const ClassStudentsScopeCleared()),
         child: const ClassStudentsView(),
       ),
     );

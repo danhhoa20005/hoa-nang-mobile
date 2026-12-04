@@ -35,21 +35,27 @@ class TimesheetsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocListener<MyTimesheetsBloc, MyTimesheetsState>(
-      listenWhen: (a, b) =>
-          (b.failure != null && b.status == LoadStatus.success && a.failure != b.failure) ||
-          a.respondStatus != b.respondStatus,
-      listener: (context, state) {
-        if (state.respondStatus == SubmitStatus.success) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingTimesheetResponded)));
-        } else if (state.respondStatus == SubmitStatus.failure && state.respondFailure != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.respondFailure!))));
-        } else if (state.failure != null && state.status == LoadStatus.success) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<MyTimesheetsBloc, MyTimesheetsState>(
+          listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
+          listener: (context, state) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+          },
+        ),
+        BlocListener<MyTimesheetsBloc, MyTimesheetsState>(
+          listenWhen: (a, b) => a.respondStatus != b.respondStatus,
+          listener: (context, state) {
+            if (state.respondStatus == SubmitStatus.success) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingTimesheetResponded)));
+            } else if (state.respondStatus == SubmitStatus.failure && state.respondFailure != null) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.respondFailure!))));
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.timekeepingTimesheetsTitle)),
         body: SafeArea(

@@ -28,7 +28,8 @@ class ChildScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ChildSelectorBloc, ChildSelectorState>(
-      listenWhen: (a, b) => a.selectedId != b.selectedId && b.selected != null,
+      listenWhen: (a, b) =>
+          (a.selectedId != b.selectedId || a.selected?.classroomId != b.selected?.classroomId) && b.selected != null,
       listener: (context, state) => onChanged?.call(state.selected!),
       buildWhen: (a, b) =>
           a.status != b.status || a.selectedId != b.selectedId || a.children != b.children || a.failure != b.failure,
@@ -117,16 +118,24 @@ void selectClassroom(BuildContext context, String classroomId) {
 
 /// Lắng nghe sự kiện đổi lớp của [ClassSelectorBloc] mà không cần feature import trực tiếp `classrooms`.
 class ClassSelectionListener extends StatelessWidget {
-  const ClassSelectionListener({super.key, required this.onSelected, required this.child});
+  const ClassSelectionListener({super.key, required this.onSelected, this.onCleared, required this.child});
 
   final void Function(BuildContext context, String classroomId) onSelected;
+  final void Function(BuildContext context)? onCleared;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<ClassSelectorBloc, ClassSelectorState>(
-      listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId != null,
-      listener: (context, state) => onSelected(context, state.selectedId!),
+      listenWhen: (a, b) => a.selectedId != b.selectedId,
+      listener: (context, state) {
+        final id = state.selectedId;
+        if (id != null && id.isNotEmpty) {
+          onSelected(context, id);
+        } else {
+          onCleared?.call(context);
+        }
+      },
       child: child,
     );
   }

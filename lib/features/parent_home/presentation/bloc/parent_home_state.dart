@@ -2,28 +2,29 @@ part of 'parent_home_bloc.dart';
 
 /// Trạng thái độc lập của từng section trên trang chủ phụ huynh.
 final class HomeSectionState<T> extends Equatable {
-  const HomeSectionState({this.status = LoadStatus.initial, this.data, this.failure});
+  const HomeSectionState({this.status = LoadStatus.initial, this.data, this.failure, this.updatedAt});
 
   final LoadStatus status;
   final T? data;
   final Failure? failure;
+  final DateTime? updatedAt;
 
   HomeSectionState<T> toLoadingOrRefreshing(bool keepContent) {
     if (keepContent && status.hasContent) {
-      return HomeSectionState<T>(status: LoadStatus.refreshing, data: data);
+      return HomeSectionState<T>(status: LoadStatus.refreshing, data: data, updatedAt: updatedAt);
     }
     return HomeSectionState<T>(status: LoadStatus.loading);
   }
 
   HomeSectionState<T> onFailure(Failure failure, {required bool keepContent}) {
     if (keepContent && status.hasContent) {
-      return HomeSectionState<T>(status: LoadStatus.success, data: data, failure: failure);
+      return HomeSectionState<T>(status: LoadStatus.success, data: data, failure: failure, updatedAt: updatedAt);
     }
     return HomeSectionState<T>(status: LoadStatus.failure, failure: failure);
   }
 
   @override
-  List<Object?> get props => [status, data, failure];
+  List<Object?> get props => [status, data, failure, updatedAt];
 }
 
 final class ParentHomeState extends Equatable {

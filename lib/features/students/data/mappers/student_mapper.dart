@@ -1,19 +1,27 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/student.dart';
 
 /// Mapper DTO học sinh — đối chiếu response `/students` và `/students/:id`
 /// đã kiểm chứng runtime (xem docs/02_API_CONTRACT.md).
 abstract final class StudentMapper {
-  static StudentSummary summary(JsonMap json) => StudentSummary(
-    id: json.id('_id') ?? '',
-    fullName: json.strOr('fullName'),
-    studentCode: json.strOr('studentCode'),
-    classroomId: json.id('currentClassroomId') ?? json.id('classroomId'),
-    className: json.str('currentClassName') ?? json.strOr('className'),
-    birthDate: json.dateTime('birthDate'),
-    gender: _normalizeGender(json.strOr('gender')),
-    status: json.strOr('status'),
-  );
+  static StudentSummary summary(JsonMap json) {
+    final id = json.id('_id')?.trim() ?? '';
+    if (id.isEmpty) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing student _id'));
+    }
+    return StudentSummary(
+      id: id,
+      fullName: json.strOr('fullName'),
+      studentCode: json.strOr('studentCode'),
+      classroomId: json.id('currentClassroomId') ?? json.id('classroomId'),
+      className: json.str('currentClassName') ?? json.strOr('className'),
+      birthDate: json.dateTime('birthDate'),
+      gender: _normalizeGender(json.strOr('gender')),
+      status: json.strOr('status'),
+    );
+  }
 
   static StudentDetail detail(JsonMap json) {
     final emergency = json.obj('emergencyContact') ?? const <String, Object?>{};
@@ -127,15 +135,21 @@ abstract final class StudentMapper {
   static GrowthRecord _growth(JsonMap json) {
     final month = json.str('month');
     final measured = json.dateTime('measuredAt') ?? (month == null ? null : DateTime.tryParse('$month-01'));
-    double? toDouble(String key) => switch (json[key]) {
-      final num n => n.toDouble(),
-      _ => null,
-    };
+    double? toPositiveDouble(String key) {
+      final value = switch (json[key]) {
+        final num n => n.toDouble(),
+        final String s => double.tryParse(s.trim()),
+        _ => null,
+      };
+      if (value == null || !value.isFinite || value <= 0) return null;
+      return value;
+    }
+
     return GrowthRecord(
       id: json.id('_id'),
       date: measured,
-      heightCm: toDouble('heightCm'),
-      weightKg: toDouble('weightKg'),
+      heightCm: toPositiveDouble('heightCm'),
+      weightKg: toPositiveDouble('weightKg'),
       note: json.strOr('note'),
     );
   }

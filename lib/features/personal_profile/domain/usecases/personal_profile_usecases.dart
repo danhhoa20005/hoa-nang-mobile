@@ -1,4 +1,5 @@
 import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../entities/personal_profile_entities.dart';
@@ -51,8 +52,8 @@ class UpdatePersonalProfile {
       if (!_dateRegex.hasMatch(birthDateKey)) {
         return Future.value(const Result.failure(ValidationFailure(code: 'PROFILE_BIRTHDATE_INVALID')));
       }
-      final parsed = DateTime.tryParse(birthDateKey);
-      if (parsed == null || parsed.isAfter(_clock().add(const Duration(hours: 24)))) {
+      final parsed = SchoolTime.parseDateKey(birthDateKey);
+      if (parsed == null || birthDateKey.compareTo(SchoolTime.todayKey(_clock())) > 0) {
         return Future.value(const Result.failure(ValidationFailure(code: 'PROFILE_BIRTHDATE_INVALID')));
       }
     }

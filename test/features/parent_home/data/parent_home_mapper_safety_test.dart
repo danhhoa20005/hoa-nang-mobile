@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_mobile/core/errors/app_exception.dart';
+import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/features/parent_home/data/mappers/parent_home_mapper.dart';
 
 void main() {
@@ -50,6 +52,23 @@ void main() {
           {'_id': 'att-1', 'attendanceDateKey': '2026-12-04', 'status': 'present'},
         ], ''),
         isNull,
+      );
+    });
+  });
+
+  group('DATA-02: ParentHomeMapper.tuitionDue', () {
+    test('ném MalformedResponseFailure khi totalAmount hoặc paidAmount sai kiểu', () {
+      expect(
+        () => ParentHomeMapper.tuitionDue([
+          {'_id': 'inv-1', 'totalAmount': 'invalid', 'paidAmount': 0, 'status': 'unpaid'},
+        ]),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+      expect(
+        () => ParentHomeMapper.tuitionDue([
+          {'_id': 'inv-2', 'totalAmount': 2000000, 'paidAmount': 'corrupt', 'status': 'partial'},
+        ]),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
       );
     });
   });

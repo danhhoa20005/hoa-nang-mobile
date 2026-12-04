@@ -69,6 +69,7 @@ class _StaffTaskDetailSheet extends StatelessWidget {
       PrincipalTaskStatus.inProgress => StatusTone.info,
       PrincipalTaskStatus.needsReview => StatusTone.danger,
       PrincipalTaskStatus.pendingAcceptance => StatusTone.warning,
+      PrincipalTaskStatus.unknown => StatusTone.neutral,
     };
     final priorityTone = switch (task.priority) {
       PrincipalTaskPriority.urgent => StatusTone.danger,

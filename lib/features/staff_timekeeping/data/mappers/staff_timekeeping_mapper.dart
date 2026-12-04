@@ -24,8 +24,8 @@ abstract final class StaffTimekeepingMapper {
       workDate: json.dateTime('workDate'),
       checkInTime: json.dateTime('checkInTime'),
       checkOutTime: json.dateTime('checkOutTime'),
-      workday: _toDouble(json['workday'], 1),
-      status: json.strOr('status', 'present'),
+      workday: _toDouble(json['workday'], 0),
+      status: json.strOr('status'),
       source: json.strOr('source'),
       note: json.strOr('note'),
       finalized: json.boolOr('finalized'),
@@ -166,14 +166,17 @@ abstract final class StaffTimekeepingMapper {
       workDate: json.strOr('workDate'),
       checkInTime: json.dateTime('checkInTime'),
       checkOutTime: json.dateTime('checkOutTime'),
-      workday: _toDouble(json['workday'], 1),
-      status: json.strOr('status', 'present'),
+      workday: _toDouble(json['workday'], 0),
+      status: json.strOr('status'),
     );
   }
 
   static double _toDouble(Object? raw, double fallback) {
-    if (raw is num) return raw.toDouble();
-    if (raw is String) return double.tryParse(raw) ?? fallback;
+    if (raw is num) return raw.isFinite ? raw.toDouble() : fallback;
+    if (raw is String) {
+      final parsed = double.tryParse(raw.trim());
+      return parsed != null && parsed.isFinite ? parsed : fallback;
+    }
     return fallback;
   }
 }

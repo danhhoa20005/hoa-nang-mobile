@@ -27,7 +27,7 @@ abstract final class NutritionMapper {
       weekNumber: json.intOr('weekNumber'),
       startDate: json.dateTime('startDate'),
       endDate: json.dateTime('endDate'),
-      status: json.strOr('status', 'published'),
+      status: json.strOr('status'),
       dietaryType: json.strOr('dietaryType', 'standard'),
       approvalNote: json.strOr('approvalNote'),
       medicalNotes: json.strOr('medicalNotes'),
@@ -37,7 +37,7 @@ abstract final class NutritionMapper {
   }
 
   static ClassroomDietaryAlerts dietaryAlerts(JsonMap root) {
-    final alerts = root.objList('data').map(_studentAlert).toList(growable: false);
+    final alerts = requireDataList(root).map(_studentAlert).toList(growable: false);
     return ClassroomDietaryAlerts(
       classroomName: root.strOr('classroomName'),
       count: root.intOr('count', alerts.length),
@@ -157,21 +157,31 @@ abstract final class NutritionMapper {
   }
 
   static StudentDietaryAlert _studentAlert(JsonMap json) {
-    final allergies = json
-        .objList('allergies')
-        .map((item) {
-          return StudentAllergyItem(
-            allergen: item.strOr('allergen'),
-            severity: item.strOr('severity', 'moderate'),
-            note: item.strOr('note'),
+    final rawAllergies = json['allergies'];
+    final allergies = <StudentAllergyItem>[];
+    if (rawAllergies is List<Object?>) {
+      for (final entry in rawAllergies) {
+        if (entry is String) {
+          final allergen = entry.trim();
+          if (allergen.isNotEmpty) allergies.add(StudentAllergyItem(allergen: allergen));
+        } else if (entry is Map<String, Object?>) {
+          final allergen = (entry.str('allergen') ?? entry.str('name') ?? '').trim();
+          final note = entry.strOr('note').trim();
+          if (allergen.isEmpty && note.isEmpty) continue;
+          allergies.add(
+            StudentAllergyItem(
+              allergen: allergen.isEmpty ? note : allergen,
+              severity: StudentAllergyItem.normalizeSeverity(entry.str('severity')),
+              note: allergen.isEmpty ? '' : note,
+            ),
           );
-        })
-        .where((a) => a.allergen.isNotEmpty)
-        .toList(growable: false);
+        }
+      }
+    }
     return StudentDietaryAlert(
       studentId: json.id('studentId') ?? json.id('_id') ?? '',
       studentName: json.strOr('studentName'),
-      allergies: allergies,
+      allergies: List<StudentAllergyItem>.unmodifiable(allergies),
       medicalReviewRequired: json.boolOr('medicalReviewRequired'),
       medicalNote: json.strOr('medicalNote'),
     );

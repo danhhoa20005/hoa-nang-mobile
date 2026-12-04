@@ -253,7 +253,7 @@ class _ThreadBody extends StatelessWidget {
     final totalCount = state.items.length + (state.hasMore ? 1 : 0);
     final now = SchoolTime.now();
     final todayKey = SchoolTime.dateKey(now);
-    final yesterdayKey = SchoolTime.dateKey(now.subtract(const Duration(days: 1)));
+    final yesterdayKey = SchoolTime.dateKey(DateTime(now.year, now.month, now.day - 1));
 
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {

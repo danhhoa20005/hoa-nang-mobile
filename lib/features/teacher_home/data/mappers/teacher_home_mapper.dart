@@ -49,8 +49,7 @@ abstract final class TeacherHomeMapper {
   /// `GET /nutrition/classrooms/:id/dietary-alerts` — `count`, `classroomName`,
   /// `blockedAllergens` và `data` đều nằm ở top-level.
   static DietaryAlertsOverview dietaryAlerts(JsonMap body) {
-    final alerts = body
-        .objList('data')
+    final alerts = requireDataList(body)
         .map(
           (json) => StudentDietaryAlert(
             studentId: json.id('studentId') ?? json.id('_id') ?? '',

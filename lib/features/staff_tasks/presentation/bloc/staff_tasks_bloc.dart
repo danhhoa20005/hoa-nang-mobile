@@ -15,8 +15,7 @@ part 'staff_tasks_state.dart';
 /// BLoC quản lý danh sách & cập nhật nhiệm vụ Ban Giám hiệu giao cho các bộ phận.
 class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   StaffTasksBloc(this._repo) : super(const StaffTasksState()) {
-    on<StaffTasksLoaded>(_onLoaded, transformer: restartable());
-    on<StaffTasksRefreshed>(_onRefreshed, transformer: droppable());
+    on<StaffTasksFetchEvent>(_onFetchEvent, transformer: restartable());
     on<StaffTasksDepartmentStaffLoaded>(_onStaffLoaded, transformer: restartable());
     on<StaffTaskCreated>(_onCreated, transformer: droppable());
     on<StaffTaskStatusUpdated>(_onStatusUpdated, transformer: droppable());
@@ -25,6 +24,8 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   final StaffTasksRepository _repo;
   Cancellation? _loadCancel;
   Cancellation? _staffCancel;
+  int _loadGen = 0;
+  int _staffGen = 0;
 
   @override
   Future<void> close() {
@@ -33,39 +34,64 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     return super.close();
   }
 
-  Future<void> _onLoaded(StaffTasksLoaded event, Emitter<StaffTasksState> emit) async {
+  Future<void> _onFetchEvent(StaffTasksFetchEvent event, Emitter<StaffTasksState> emit) async {
     _loadCancel?.cancel();
     final cancellation = _loadCancel = Cancellation();
-    emit(
-      state.copyWith(
-        status: LoadStatus.loading,
-        statusFilter: event.statusFilter,
-        clearStatusFilter: event.statusFilter == null,
-        departmentFilter: event.departmentFilter,
-        clearDepartmentFilter: event.departmentFilter == null,
-        clearFailure: true,
-      ),
-    );
-    await _fetch(emit, statusFilter: event.statusFilter, departmentFilter: event.departmentFilter, c: cancellation);
-  }
+    final loadGen = ++_loadGen;
 
-  Future<void> _onRefreshed(StaffTasksRefreshed event, Emitter<StaffTasksState> emit) async {
-    _loadCancel?.cancel();
-    final cancellation = _loadCancel = Cancellation();
-    if (state.status.hasContent) {
-      emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    switch (event) {
+      case StaffTasksLoaded(:final statusFilter, :final departmentFilter):
+        final filterChanged = statusFilter != state.statusFilter || departmentFilter != state.departmentFilter;
+        emit(
+          state.copyWith(
+            status: LoadStatus.loading,
+            tasks: filterChanged ? const [] : null,
+            statusFilter: statusFilter,
+            clearStatusFilter: statusFilter == null,
+            departmentFilter: departmentFilter,
+            clearDepartmentFilter: departmentFilter == null,
+            clearFailure: true,
+          ),
+        );
+        await _fetch(
+          emit,
+          loadGen: loadGen,
+          statusFilter: statusFilter,
+          departmentFilter: departmentFilter,
+          c: cancellation,
+        );
+      case StaffTasksRefreshed():
+        emit(
+          state.copyWith(
+            status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
+            clearFailure: true,
+          ),
+        );
+        await _fetch(
+          emit,
+          loadGen: loadGen,
+          statusFilter: state.statusFilter,
+          departmentFilter: state.departmentFilter,
+          c: cancellation,
+        );
     }
-    await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter, c: cancellation);
   }
 
   Future<void> _fetch(
     Emitter<StaffTasksState> emit, {
+    required int loadGen,
     PrincipalTaskStatus? statusFilter,
     String? departmentFilter,
     Cancellation? c,
   }) async {
     final res = await _repo.listTasks(status: statusFilter, department: departmentFilter, cancellation: c);
-    if (emit.isDone) return;
+    if (emit.isDone ||
+        (c?.isCancelled ?? false) ||
+        loadGen != _loadGen ||
+        state.statusFilter != statusFilter ||
+        state.departmentFilter != departmentFilter) {
+      return;
+    }
     res.fold(
       (f) {
         if (f is CancelledFailure) return;
@@ -87,12 +113,18 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   Future<void> _onStaffLoaded(StaffTasksDepartmentStaffLoaded event, Emitter<StaffTasksState> emit) async {
     _staffCancel?.cancel();
     final cancellation = _staffCancel = Cancellation();
+    final staffGen = ++_staffGen;
+    emit(state.copyWith(clearStaffFailure: true));
     final res = await _repo.listDepartmentStaff(department: event.department, cancellation: cancellation);
-    if (emit.isDone) return;
-    res.fold((_) {}, (staff) => emit(state.copyWith(staffOptions: staff)));
+    if (emit.isDone || cancellation.isCancelled || staffGen != _staffGen) return;
+    res.fold((f) {
+      if (f is CancelledFailure) return;
+      emit(state.copyWith(staffFailure: f));
+    }, (staff) => emit(state.copyWith(staffOptions: staff, clearStaffFailure: true)));
   }
 
   Future<void> _onCreated(StaffTaskCreated event, Emitter<StaffTasksState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createTask(
       title: event.title,
@@ -105,13 +137,23 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pTaskCreatedFeedback()));
-      await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter);
+      _loadCancel?.cancel();
+      final reloadCancel = _loadCancel = Cancellation();
+      final reloadGen = ++_loadGen;
+      await _fetch(
+        emit,
+        loadGen: reloadGen,
+        statusFilter: state.statusFilter,
+        departmentFilter: state.departmentFilter,
+        c: reloadCancel,
+      );
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
   }
 
   Future<void> _onStatusUpdated(StaffTaskStatusUpdated event, Emitter<StaffTasksState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.updateTaskStatus(
       taskId: event.taskId,
@@ -122,7 +164,16 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pTaskUpdatedFeedback()));
-      await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter);
+      _loadCancel?.cancel();
+      final reloadCancel = _loadCancel = Cancellation();
+      final reloadGen = ++_loadGen;
+      await _fetch(
+        emit,
+        loadGen: reloadGen,
+        statusFilter: state.statusFilter,
+        departmentFilter: state.departmentFilter,
+        c: reloadCancel,
+      );
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });

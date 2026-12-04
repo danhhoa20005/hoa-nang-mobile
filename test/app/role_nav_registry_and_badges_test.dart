@@ -95,7 +95,7 @@ void main() {
     });
 
     test(
-      'HN-027-M3: HR tab Lương/Tin nội bộ & /hr/internal yêu cầu module hr, không qua khi chỉ bật notifications',
+      'APP-02 / HN-027-M3: HR tab Lương/Tin nội bộ yêu cầu module hr; /timesheets & /internal-notices dùng hrInternalAnyOf',
       () {
         final notifOnlyTenant = _tenant(enabledModules: const [TenantModules.notifications]);
         final hrUser = _user(UserRole.hr);
@@ -107,11 +107,26 @@ void main() {
           session: AuthSession(user: hrUser, tenant: notifOnlyTenant),
         );
         expect(resolveRedirect(hrAuth, AppPaths.hrPayroll), AppPaths.hrAccount);
+        // APP-02: /timesheets và /internal-notices mở khi có notifications hoặc hr (khớp backend /hr/internal/*).
+        expect(resolveRedirect(hrAuth, StaffTimekeepingPaths.internalNoticesFor(UserRole.hr)), isNull);
+        expect(resolveRedirect(hrAuth, StaffTimekeepingPaths.timesheetsFor(UserRole.hr)), isNull);
+
+        // Chặn khi tắt cả hr lẫn notifications.
+        final lockedAuth = AuthState(
+          status: AuthStatus.authenticated,
+          session: AuthSession(
+            user: hrUser,
+            tenant: _tenant(enabledModules: const []),
+          ),
+        );
         expect(
-          resolveRedirect(hrAuth, StaffTimekeepingPaths.internalNoticesFor(UserRole.hr)),
+          resolveRedirect(lockedAuth, StaffTimekeepingPaths.internalNoticesFor(UserRole.hr)),
           AppPaths.moduleUnavailable,
         );
-        expect(resolveRedirect(hrAuth, StaffTimekeepingPaths.timesheetsFor(UserRole.hr)), AppPaths.moduleUnavailable);
+        expect(
+          resolveRedirect(lockedAuth, StaffTimekeepingPaths.timesheetsFor(UserRole.hr)),
+          AppPaths.moduleUnavailable,
+        );
       },
     );
 

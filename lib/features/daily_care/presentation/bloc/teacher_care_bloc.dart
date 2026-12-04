@@ -175,6 +175,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   }
 
   void _onDateChanged(TeacherCareDateChanged event, Emitter<TeacherCareState> emit) {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     if (state.classroomId == null || event.dateKey == state.dateKey) return;
     // NOTE: không cho chọn ngày tương lai (backend trả 422).
     if (event.dateKey.compareTo(_today()) > 0) return;
@@ -184,6 +185,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   }
 
   void _onFieldChanged(TeacherCareFieldChanged event, Emitter<TeacherCareState> emit) {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     final draft = state.draft;
     if (draft == null) return;
     emit(
@@ -195,6 +197,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   }
 
   void _onNoteChanged(TeacherCareNoteChanged event, Emitter<TeacherCareState> emit) {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     final draft = state.draft;
     if (draft == null) return;
     // SECURITY: chỉ nhận studentId thuộc danh sách lớp đang chọn.
@@ -214,6 +217,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
   }
 
   void _onDiscarded(TeacherCareDraftDiscarded event, Emitter<TeacherCareState> emit) {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(draft: () => state.baseline, submitStatus: SubmitStatus.idle));
   }
 

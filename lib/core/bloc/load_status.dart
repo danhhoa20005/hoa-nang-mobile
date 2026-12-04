@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
@@ -17,11 +19,57 @@ extension LoadStatusX on LoadStatus {
 
 /// Chờ BLoC kết thúc trạng thái bận (dùng cho `RefreshIndicator.onRefresh`).
 ///
-/// NOTE: Trả về state hiện tại nếu BLoC đóng giữa chừng (thoát trang, đăng xuất)
-/// thay vì ném `StateError: Bad state: No element`. Không đọc `bloc.isClosed`
-/// trực tiếp để tương thích cả `MockBloc` trong widget test.
-Future<S> awaitBlocIdle<S>(BlocBase<S> bloc, bool Function(S state) isBusy) {
-  return bloc.stream.firstWhere((state) => !isBusy(state), orElse: () => bloc.state);
+/// NOTE:
+/// - Trả về state hiện tại nếu BLoC đóng giữa chừng (thoát trang, đăng xuất)
+///   thay vì ném `StateError: Bad state: No element`.
+/// - Có giới hạn thời gian [timeout] (mặc định 30s) và chốt sớm sau [settleDelay]
+///   nếu BLoC không bận và không chuyển sang bận (refresh no-op / trả về sớm),
+///   tránh treo vô hạn `RefreshIndicator`.
+/// - Không đọc `bloc.isClosed` trực tiếp để tương thích cả `MockBloc` trong widget test.
+Future<S> awaitBlocIdle<S>(
+  BlocBase<S> bloc,
+  bool Function(S state) isBusy, {
+  Duration timeout = const Duration(seconds: 30),
+  Duration settleDelay = const Duration(milliseconds: 50),
+}) {
+  final completer = Completer<S>();
+  var enteredBusy = isBusy(bloc.state);
+  Timer? timeoutTimer;
+  Timer? settleTimer;
+  late final StreamSubscription<S> sub;
+
+  void finish(S value) {
+    if (completer.isCompleted) return;
+    timeoutTimer?.cancel();
+    settleTimer?.cancel();
+    unawaited(sub.cancel());
+    completer.complete(value);
+  }
+
+  sub = bloc.stream.listen(
+    (state) {
+      if (isBusy(state)) {
+        enteredBusy = true;
+        settleTimer?.cancel();
+        settleTimer = null;
+      } else {
+        finish(state);
+      }
+    },
+    onError: (_, _) => finish(bloc.state),
+    onDone: () => finish(bloc.state),
+  );
+
+  timeoutTimer = Timer(timeout, () => finish(bloc.state));
+  if (!enteredBusy) {
+    settleTimer = Timer(settleDelay, () {
+      if (!enteredBusy && !isBusy(bloc.state)) {
+        finish(bloc.state);
+      }
+    });
+  }
+
+  return completer.future;
 }
 
 /// Phạm vi dữ liệu hiện hành (trẻ/lớp/ngày) để chặn response cũ ghi đè.

@@ -130,6 +130,32 @@ void main() {
       expect(detail.growthRecords, isEmpty);
       expect(detail.authorizedPickers, isEmpty);
     });
+
+    test('DATA-03: từ chối _id rỗng và lọc số đo tăng trưởng <= 0 / NaN, chấp nhận chuỗi số hợp lệ', () {
+      expect(
+        () => StudentMapper.summary({'_id': '   ', 'fullName': 'Bé Lỗi'}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+
+      final detail = StudentMapper.detail({
+        '_id': 's5',
+        'fullName': 'Bé E',
+        'growthRecords': [
+          {'_id': 'g-str', 'month': '2026-11', 'heightCm': '99.5', 'weightKg': '15.4'},
+          {'_id': 'g-bad', 'month': '2026-10', 'heightCm': -5, 'weightKg': 0},
+          {'_id': 'g-nan', 'month': '2026-09', 'heightCm': double.nan, 'weightKg': double.infinity},
+        ],
+      });
+      expect(detail.growthRecords, hasLength(3));
+      expect(detail.growthRecords.last.heightCm, 99.5);
+      expect(detail.growthRecords.last.weightKg, 15.4);
+      final bad = detail.growthRecords.firstWhere((g) => g.id == 'g-bad');
+      expect(bad.heightCm, isNull);
+      expect(bad.weightKg, isNull);
+      final nanRec = detail.growthRecords.firstWhere((g) => g.id == 'g-nan');
+      expect(nanRec.heightCm, isNull);
+      expect(nanRec.weightKg, isNull);
+    });
   });
 
   group('StudentRepositoryImpl', () {

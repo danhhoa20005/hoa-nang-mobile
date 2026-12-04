@@ -59,6 +59,7 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
   }
 
   Future<void> _onSubmitted(ProfileRequestFormSubmitted event, Emitter<ProfileRequestFormState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting || state.submitStatus == SubmitStatus.success) return;
     final submittedStudentId = state.studentId;
     // SECURITY: Chặn event submit cũ của trẻ trước sau khi đã chuyển sang trẻ khác.
     if (submittedStudentId != null && submittedStudentId != event.studentId) return;

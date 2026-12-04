@@ -69,6 +69,49 @@ void main() {
         expect(b.state.unreadCount, 1);
         expect(b.state.actionFailure, const NetworkFailure());
         expect(b.state.openSeq, 0);
+        // Offline markRead thất bại vẫn bật failedMarkSeq để mở chi tiết cached mà không đổi isRead.
+        expect(b.state.failedMarkSeq, 1);
+        expect(b.state.failedMarkNotification, _n1);
+      },
+    );
+
+    blocTest<NotificationsBloc, NotificationsState>(
+      'unreadOnly=true: markRead loại item khỏi danh sách và chuyển LoadStatus.empty khi hết',
+      setUp: () => when(() => repo.markRead('n1')).thenAnswer((_) async => const Result.success(null)),
+      build: build,
+      seed: () => const NotificationsState(status: LoadStatus.success, items: [_n1], unreadCount: 1, unreadOnly: true),
+      act: (b) => b.add(const NotificationMarkedRead(_n1)),
+      verify: (b) {
+        expect(b.state.items, isEmpty);
+        expect(b.state.status, LoadStatus.empty);
+        expect(b.state.unreadCount, 0);
+      },
+    );
+
+    blocTest<NotificationsBloc, NotificationsState>(
+      'markAllRead bị generation guard chặn khi danh sách vừa refresh xong',
+      build: build,
+      seed: () => const NotificationsState(status: LoadStatus.success, items: [_n1, _n2], unreadCount: 2),
+      act: (b) async {
+        final markAllCompleter = Completer<Result<void>>();
+        when(() => repo.markAllRead()).thenAnswer((_) => markAllCompleter.future);
+        when(
+          () => repo.getNotifications(page: 1, limit: 20, unreadOnly: false, cancellation: any(named: 'cancellation')),
+        ).thenAnswer(
+          (_) async => const Result.success(NotificationPage(items: [_n2], unreadCount: 1, page: 1, hasMore: false)),
+        );
+
+        b.add(const NotificationsAllMarkedRead());
+        await Future<void>.delayed(Duration.zero);
+        b.add(const NotificationsRefreshed());
+        await Future<void>.delayed(Duration.zero);
+        markAllCompleter.complete(const Result.success(null));
+      },
+      wait: const Duration(milliseconds: 20),
+      verify: (b) {
+        expect(b.state.markAllStatus, SubmitStatus.idle);
+        expect(b.state.items, [_n2]);
+        expect(b.state.unreadCount, 1);
       },
     );
 

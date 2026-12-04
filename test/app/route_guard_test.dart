@@ -172,8 +172,8 @@ void main() {
       expect(requiredModulesForPath('/parent/profile'), const [TenantModules.students]);
       expect(requiredModulesForPath('/teacher/timekeeping'), const [TenantModules.timekeeping]);
       expect(requiredModulesForPath('/chef/schedule'), const [TenantModules.hr]);
-      expect(requiredModulesForPath('/teacher/timesheets'), const [TenantModules.hr]);
-      expect(requiredModulesForPath('/teacher/internal-notices'), const [TenantModules.hr]);
+      expect(requiredModulesForPath('/teacher/timesheets'), TenantModules.hrInternalAnyOf);
+      expect(requiredModulesForPath('/teacher/internal-notices'), TenantModules.hrInternalAnyOf);
       expect(requiredModulesForPath('/teacher/payroll'), const [TenantModules.hr]);
       expect(requiredModulesForPath('/hr/my-payroll'), const [TenantModules.hr]);
       expect(requiredModulesForPath('/accountant/staff-leave/new'), const [TenantModules.hr]);

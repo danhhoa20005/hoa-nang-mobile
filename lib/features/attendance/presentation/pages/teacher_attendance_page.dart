@@ -36,7 +36,11 @@ class TeacherAttendancePage extends StatelessWidget {
         if (classId != null) bloc.add(TeacherAttendanceScopeChanged(classroomId: classId, dateKey: todayKey));
         return bloc;
       },
-      child: ClassSelectionListener(onSelected: _onClassChanged, child: const TeacherAttendanceView()),
+      child: ClassSelectionListener(
+        onSelected: _onClassChanged,
+        onCleared: (context) => context.read<TeacherAttendanceBloc>().add(const TeacherAttendanceScopeCleared()),
+        child: const TeacherAttendanceView(),
+      ),
     );
   }
 

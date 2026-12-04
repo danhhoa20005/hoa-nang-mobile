@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -15,7 +16,6 @@ import '../../../../core/widgets/hn_motion.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
-import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../domain/entities/announcement.dart';
 import '../bloc/announcements_bloc.dart';
 
@@ -25,26 +25,35 @@ class AnnouncementsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = context.read<AuthBloc>().state.role ?? UserRole.parent;
+    final role = context.read<AuthBloc>().state.role ?? UserRole.unsupported;
     final isPrincipal = role == UserRole.principal;
     final canManage = role == UserRole.teacher || isPrincipal;
-    final initialClassroomId = isPrincipal
-        ? null
-        : (canManage ? context.read<ClassSelectorBloc>().state.selectedId : null);
+    final requireClassScope = canManage && !isPrincipal;
+    final initialClassroomId = requireClassScope ? readSelectedClassroomId(context) : null;
     return BlocProvider(
-      create: (_) => sl<AnnouncementsBloc>()..add(AnnouncementsStarted(classroomId: initialClassroomId)),
-      child: canManage
+      create: (_) {
+        final bloc = sl<AnnouncementsBloc>();
+        if (!requireClassScope || initialClassroomId != null) {
+          bloc.add(AnnouncementsStarted(classroomId: initialClassroomId));
+        }
+        return bloc;
+      },
+      child: isPrincipal
           ? BlocListener<ClassSelectorBloc, ClassSelectorState>(
               listenWhen: (a, b) => a.selectedId != b.selectedId,
               listener: (context, classState) =>
                   context.read<AnnouncementsBloc>().add(AnnouncementsClassroomChanged(classState.selectedId)),
               child: AnnouncementsView(
                 isTeacher: true,
-                allowAllClasses: isPrincipal,
+                allowAllClasses: true,
                 createPath: AnnouncementsPaths.newForRole(role),
               ),
             )
-          : const AnnouncementsView(isTeacher: false),
+          : AnnouncementsView(
+              isTeacher: canManage,
+              requireClassScope: requireClassScope,
+              createPath: AnnouncementsPaths.newForRole(role),
+            ),
     );
   }
 }
@@ -55,11 +64,13 @@ class AnnouncementsView extends StatelessWidget {
     super.key,
     required this.isTeacher,
     this.allowAllClasses = false,
+    this.requireClassScope = false,
     this.createPath = AnnouncementsPaths.teacherNew,
   });
 
   final bool isTeacher;
   final bool allowAllClasses;
+  final bool requireClassScope;
   final String createPath;
 
   Future<void> _refresh(BuildContext context) async {
@@ -72,6 +83,56 @@ class AnnouncementsView extends StatelessWidget {
     if (created == true && context.mounted) {
       context.read<AnnouncementsBloc>().add(const AnnouncementsRefreshed());
     }
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocConsumer<AnnouncementsBloc, AnnouncementsState>(
+      listenWhen: (a, b) => b.failure != null && b.failure != a.failure && b.status.hasContent,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+      },
+      builder: (context, state) {
+        final bloc = context.read<AnnouncementsBloc>();
+        final content = AsyncContent(
+          status: state.status,
+          failure: state.failure,
+          emptyTitle: l10n.announcementsEmptyTitle,
+          emptyMessage: l10n.announcementsEmptyMessage,
+          emptyIcon: Icons.campaign_outlined,
+          onRetry: () => bloc.add(AnnouncementsStarted(classroomId: state.classroomId)),
+          onRefresh: () => _refresh(context),
+          builder: (_) => ListView.separated(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, isTeacher ? 88 : AppSpacing.xl),
+            itemCount: state.items.length + 1,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return Align(
+                  alignment: Alignment.centerLeft,
+                  child: LastUpdatedLabel(time: state.lastUpdated),
+                );
+              }
+              return HnStaggerReveal(
+                index: (index - 1).clamp(0, 6),
+                child: _AnnouncementCard(item: state.items[index - 1]),
+              );
+            },
+          ),
+        );
+        if (!allowAllClasses) return content;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _PrincipalScopeBar(selectedClassroomId: state.classroomId),
+            Expanded(child: content),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -95,52 +156,12 @@ class AnnouncementsView extends StatelessWidget {
               label: Text(l10n.announcementsNewAction),
             )
           : null,
-      body: BlocConsumer<AnnouncementsBloc, AnnouncementsState>(
-        listenWhen: (a, b) => b.failure != null && b.failure != a.failure && b.status.hasContent,
-        listener: (context, state) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
-        },
-        builder: (context, state) {
-          final bloc = context.read<AnnouncementsBloc>();
-          final content = AsyncContent(
-            status: state.status,
-            failure: state.failure,
-            emptyTitle: l10n.announcementsEmptyTitle,
-            emptyMessage: l10n.announcementsEmptyMessage,
-            emptyIcon: Icons.campaign_outlined,
-            onRetry: () => bloc.add(AnnouncementsStarted(classroomId: state.classroomId)),
-            onRefresh: () => _refresh(context),
-            builder: (_) => ListView.separated(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, isTeacher ? 88 : AppSpacing.xl),
-              itemCount: state.items.length + 1,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Align(
-                    alignment: Alignment.centerLeft,
-                    child: LastUpdatedLabel(time: state.lastUpdated),
-                  );
-                }
-                return HnStaggerReveal(
-                  index: (index - 1).clamp(0, 6),
-                  child: _AnnouncementCard(item: state.items[index - 1]),
-                );
-              },
-            ),
-          );
-          if (!allowAllClasses) return content;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _PrincipalScopeBar(selectedClassroomId: state.classroomId),
-              Expanded(child: content),
-            ],
-          );
-        },
-      ),
+      body: requireClassScope
+          ? ClassScope(
+              onChanged: (room) => context.read<AnnouncementsBloc>().add(AnnouncementsClassroomChanged(room.id)),
+              builder: (context, _) => _buildBody(context),
+            )
+          : _buildBody(context),
     );
   }
 }

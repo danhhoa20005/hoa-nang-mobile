@@ -101,10 +101,10 @@ abstract final class PersonalProfileMapper {
       major: qual.strOr('major'),
       institution: qual.strOr('institution'),
       graduationYear: qual.integer('graduationYear'),
-      baseSalary: salary.intOr('baseSalary'),
+      baseSalary: salary.optionalMoney('baseSalary'),
       standardWorkDays: salary.intOr('standardWorkDays', 26),
-      positionAllowance: salary.intOr('positionAllowance'),
-      lunchAllowance: salary.intOr('lunchAllowance'),
+      positionAllowance: salary.optionalMoney('positionAllowance'),
+      lunchAllowance: salary.optionalMoney('lunchAllowance'),
       bankAccount: PersonalBankAccount(
         bankName: bank.strOr('bankName'),
         accountNumber: bank.strOr('accountNumber'),

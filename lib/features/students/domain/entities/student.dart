@@ -49,11 +49,7 @@ class StudentSummary extends Equatable {
 }
 
 /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe`).
-String normalizeAllergySeverity(String? raw) => switch (raw?.trim().toLowerCase()) {
-  'mild' => 'mild',
-  'severe' => 'severe',
-  _ => 'moderate',
-};
+String normalizeAllergySeverity(String? raw) => StudentAllergyItem.normalizeSeverity(raw);
 
 /// Tiện ích chuyển đổi & chuẩn hóa cho [StudentAllergyItem].
 ///

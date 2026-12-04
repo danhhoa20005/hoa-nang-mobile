@@ -6,7 +6,6 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
-import '../../../../core/result/result.dart';
 import '../../../attendance/domain/entities/attendance_entities.dart';
 import '../../../attendance/domain/usecases/attendance_usecases.dart';
 import '../../../students/domain/entities/student.dart';
@@ -36,6 +35,8 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   final GetStudentAttendance _getAttendance;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
+  Cancellation? _attendanceCancellation;
+  int _generation = 0;
 
   Future<void> _onLoad(StudentDetailLoadEvent event, Emitter<StudentDetailState> emit) async {
     final studentId = switch (event) {
@@ -55,16 +56,15 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
     );
 
     _cancellation?.cancel();
+    _attendanceCancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
+    final generation = ++_generation;
     final (startKey, endKey) = _last30Days();
-    final results = await Future.wait([
+    final (detailResult, attendanceResult) = await (
       _getDetail(studentId, cancellation: cancellation),
       _getAttendance(studentId, startDateKey: startKey, endDateKey: endKey, cancellation: cancellation),
-    ]);
-    if (cancellation.isCancelled || emit.isDone || state.studentId != studentId) return;
-
-    final detailResult = results[0] as Result<StudentDetail>;
-    final attendanceResult = results[1] as Result<List<AttendanceRecord>>;
+    ).wait;
+    if (cancellation.isCancelled || generation != _generation || emit.isDone || state.studentId != studentId) return;
 
     detailResult.fold(
       (failure) {
@@ -102,7 +102,9 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
     final studentId = state.studentId;
     if (studentId == null || studentId.isEmpty) return;
     emit(state.copyWith(attendanceStatus: LoadStatus.loading, clearAttendanceFailure: true));
-    final cancellation = _cancellation;
+    _attendanceCancellation?.cancel();
+    final cancellation = _attendanceCancellation = Cancellation();
+    final generation = _generation;
     final (startKey, endKey) = _last30Days();
     final result = await _getAttendance(
       studentId,
@@ -110,7 +112,7 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
       endDateKey: endKey,
       cancellation: cancellation,
     );
-    if ((cancellation?.isCancelled ?? false) || emit.isDone || state.studentId != studentId) return;
+    if (cancellation.isCancelled || generation != _generation || emit.isDone || state.studentId != studentId) return;
     result.fold(
       (f) {
         if (f is CancelledFailure) return;
@@ -129,13 +131,14 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   (String, String) _last30Days() {
     final now = SchoolTime.now(_clock());
     final today = DateTime(now.year, now.month, now.day);
-    final start = today.subtract(const Duration(days: 29));
+    final start = DateTime(now.year, now.month, now.day - 29);
     return (SchoolTime.dateKey(start), SchoolTime.dateKey(today));
   }
 
   @override
   Future<void> close() {
     _cancellation?.cancel();
+    _attendanceCancellation?.cancel();
     return super.close();
   }
 }

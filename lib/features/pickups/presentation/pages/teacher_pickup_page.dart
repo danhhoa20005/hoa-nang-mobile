@@ -51,6 +51,8 @@ class TeacherPickupView extends StatefulWidget {
 }
 
 class _TeacherPickupViewState extends State<TeacherPickupView> {
+  final _searchController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +60,12 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
       final id = mounted ? readSelectedClassroomId(context) : null;
       if (id != null) context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(id));
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   void _snack(BuildContext ctx, String msg, {bool error = false, SnackBarAction? action}) =>
@@ -158,15 +166,12 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
         ),
         BlocListener<TeacherPickupBloc, TeacherPickupState>(
           listenWhen: (a, b) =>
-              (a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null) ||
-              a.actionStatus != b.actionStatus,
-          listener: (ctx, s) {
-            if (s.failure != null && s.status == LoadStatus.success) {
-              _snack(ctx, pickupFailureMessage(ctx.l10n, s.failure!), error: true);
-            } else {
-              _onActionChanged(ctx, s);
-            }
-          },
+              a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
+          listener: (ctx, s) => _snack(ctx, pickupFailureMessage(ctx.l10n, s.failure!), error: true),
+        ),
+        BlocListener<TeacherPickupBloc, TeacherPickupState>(
+          listenWhen: (a, b) => a.actionStatus != b.actionStatus,
+          listener: _onActionChanged,
         ),
       ],
       child: Scaffold(
@@ -181,7 +186,10 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
           ],
         ),
         body: ClassScope(
-          onChanged: (room) => context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(room.id)),
+          onChanged: (room) {
+            _searchController.clear();
+            context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(room.id));
+          },
           builder: (context, room) {
             final multi = context.select<ClassSelectorBloc, bool>((b) => b.state.hasMultiple);
             return BlocBuilder<TeacherPickupBloc, TeacherPickupState>(
@@ -295,6 +303,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
         ),
         const SizedBox(height: AppSpacing.xs),
         AppSearchBar(
+          controller: _searchController,
           hint: l10n.pickupsSearchHint,
           onChanged: (q) => ctx.read<TeacherPickupBloc>().add(TeacherPickupSearchChanged(q)),
         ),

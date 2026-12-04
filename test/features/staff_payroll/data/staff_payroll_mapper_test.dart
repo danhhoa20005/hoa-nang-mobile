@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_mobile/core/errors/app_exception.dart';
+import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/features/staff_payroll/data/mappers/staff_payroll_mapper.dart';
 import 'package:school_mobile/features/staff_payroll/domain/entities/staff_payroll_entities.dart';
 
@@ -78,6 +80,29 @@ void main() {
       expect(data.requests.single.leaveType, StaffLeaveType.sick);
       expect(data.requests.single.totalDays, 2);
       expect(data.requests.single.approvedByName, 'Hiệu trưởng');
+    });
+
+    test('DATA-02/DATA-03: từ chối lương sai kiểu/NaN, không mặc định status=confirmed và leaveType=unknown', () {
+      expect(
+        () => StaffPayrollMapper.payrollSlip({'_id': 'p-bad', 'baseSalary': 'abc', 'netSalary': 1000}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+      expect(
+        () => StaffPayrollMapper.payrollSlip({'_id': 'p-nan', 'baseSalary': double.nan, 'netSalary': 1000}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+
+      final noStatus = StaffPayrollMapper.payrollSlip({
+        '_id': 'p-empty-status',
+        'baseSalary': 5000000,
+        'netSalary': 5000000,
+        'actualWorkDays': double.infinity,
+      });
+      expect(noStatus.status, '');
+      expect(noStatus.actualWorkDays, 0);
+
+      expect(StaffLeaveType.fromApi('sabbatical'), StaffLeaveType.unknown);
+      expect(StaffLeaveType.selectableValues.contains(StaffLeaveType.unknown), isFalse);
     });
   });
 }

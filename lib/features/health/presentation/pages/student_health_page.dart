@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_motion.dart';
@@ -49,22 +49,11 @@ class StudentHealthView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<ChildSelectorBloc, ChildSelectorState>(
-          listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId != null,
-          listener: (context, state) {
-            final id = state.selectedId;
-            if (id != null) context.read<StudentHealthBloc>().add(StudentHealthRequested(id));
-          },
-        ),
-        BlocListener<StudentHealthBloc, StudentHealthState>(
-          listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
-          listener: (context, state) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
-          },
-        ),
-      ],
+    return BlocListener<StudentHealthBloc, StudentHealthState>(
+      listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+      },
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.healthTitle)),
         body: SafeArea(
@@ -75,23 +64,19 @@ class StudentHealthView extends StatelessWidget {
                 child: ChildSwitcher(),
               ),
               Expanded(
-                child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                  buildWhen: (a, b) => a.selectedId != b.selectedId || a.status != b.status,
-                  builder: (context, childState) {
-                    final studentId = childState.selectedId;
-                    if (studentId == null) {
-                      return AppEmptyState(title: l10n.healthNoChildSelected, icon: Icons.child_care_outlined);
-                    }
+                child: ChildScope(
+                  onChanged: (child) => context.read<StudentHealthBloc>().add(StudentHealthRequested(child.id)),
+                  builder: (context, child) {
                     return BlocBuilder<StudentHealthBloc, StudentHealthState>(
                       builder: (context, state) {
                         return AsyncContent(
                           status: state.status,
                           failure: state.failure,
                           lastUpdated: state.lastUpdated,
-                          onRetry: () => context.read<StudentHealthBloc>().add(StudentHealthRequested(studentId)),
+                          onRetry: () => context.read<StudentHealthBloc>().add(StudentHealthRequested(child.id)),
                           onRefresh: () async {
                             final bloc = context.read<StudentHealthBloc>();
-                            bloc.add(StudentHealthRefreshed(studentId));
+                            bloc.add(StudentHealthRefreshed(child.id));
                             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
                           builder: (context) => _HealthBody(detail: state.detail!, lastUpdated: state.lastUpdated),

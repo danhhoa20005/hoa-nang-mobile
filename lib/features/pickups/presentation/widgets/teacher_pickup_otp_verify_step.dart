@@ -46,8 +46,13 @@ class _TeacherPickupOtpVerifyStepState extends State<TeacherPickupOtpVerifyStep>
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _syncRemaining);
+    _lifecycle = AppLifecycleListener(onPause: _pauseCountdown, onHide: _pauseCountdown, onResume: _startCountdown);
     _startCountdown(initial: true);
+  }
+
+  void _pauseCountdown() {
+    _ticker?.cancel();
+    _ticker = null;
   }
 
   @override

@@ -21,7 +21,7 @@ void registerChatModule(GetIt sl) {
     ..registerLazySingleton(() => EditMessage(sl()))
     ..registerLazySingleton(() => DeleteMessage(sl()))
     ..registerLazySingleton(() => MarkConversationRead(sl()))
-    ..registerFactory(() => ConversationsBloc(sl()))
+    ..registerFactory(() => ConversationsBloc(sl(), chatRepository: sl<ChatRepository>()))
     ..registerFactory(() => ChatContactsBloc(sl(), sl()))
     ..registerFactory(
       () => ChatThreadBloc(
@@ -31,6 +31,7 @@ void registerChatModule(GetIt sl) {
         editMessage: sl(),
         deleteMessage: sl(),
         markRead: sl(),
+        chatRepository: sl<ChatRepository>(),
       ),
     );
 }

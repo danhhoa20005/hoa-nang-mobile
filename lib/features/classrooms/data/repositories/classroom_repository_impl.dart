@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -20,13 +22,19 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
     });
   }
 
-  static Classroom mapClassroom(JsonMap json) => Classroom(
-    id: json.id('_id') ?? '',
-    name: json.strOr('name'),
-    fullName: json.strOr('fullName'),
-    ageGroup: json.strOr('ageGroup'),
-    campus: json.strOr('campus'),
-    schoolYear: json.strOr('schoolYear'),
-    studentCount: json.obj('statistics')?.intOr('currentStudents') ?? 0,
-  );
+  static Classroom mapClassroom(JsonMap json) {
+    final id = json.id('_id')?.trim() ?? '';
+    if (id.isEmpty) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing classroom _id'));
+    }
+    return Classroom(
+      id: id,
+      name: json.strOr('name'),
+      fullName: json.strOr('fullName'),
+      ageGroup: json.strOr('ageGroup'),
+      campus: json.strOr('campus'),
+      schoolYear: json.strOr('schoolYear'),
+      studentCount: json.obj('statistics')?.intOr('currentStudents') ?? 0,
+    );
+  }
 }

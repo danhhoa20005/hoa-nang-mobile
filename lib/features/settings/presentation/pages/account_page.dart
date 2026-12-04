@@ -84,7 +84,7 @@ class _AccountPageState extends State<AccountPage> {
     final session = context.select<AuthBloc, AuthSession?>((b) => b.state.session);
     final isSigningOut = context.select<AuthBloc, bool>((b) => b.state.isSigningOut);
     final settings = context.watch<SettingsBloc>().state;
-    final role = session?.user.role ?? UserRole.parent;
+    final role = session?.user.role ?? UserRole.unsupported;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     final quickItems = FacebookQuickRailCatalog.forRole(context, role, user: session?.user);

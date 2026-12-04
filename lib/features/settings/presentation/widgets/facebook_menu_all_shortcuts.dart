@@ -165,7 +165,7 @@ abstract final class FacebookAllShortcutsCatalog {
           () => c.push(_TK.timekeepingFor(role)),
           'cham cong bu cong timekeeping',
         ),
-      if (has(TenantModules.hr)) ...[
+      if (has(TenantModules.hr))
         item(
           l.settingsSchedule,
           l.menuGroupSchedule,
@@ -175,7 +175,8 @@ abstract final class FacebookAllShortcutsCatalog {
           () => c.push(_TK.scheduleFor(role)),
           'lich lam viec phan cong schedule',
         ),
-        // HN-027-M3: Bảng công xác nhận, Phiếu lương, Nghỉ phép & Tin nội bộ thuộc phân hệ HR.
+      // APP-02: Bảng công xác nhận & Tin nội bộ dùng cùng quyền `/hr/internal/*` (`hrInternalAnyOf`).
+      if (isAnyTenantModuleEnabled(c, TenantModules.hrInternalAnyOf))
         item(
           l.settingsTimesheets,
           l.menuGroupTimesheets,
@@ -185,6 +186,7 @@ abstract final class FacebookAllShortcutsCatalog {
           () => c.push(_TK.timesheetsFor(role)),
           'bang cong timesheet',
         ),
+      if (has(TenantModules.hr)) ...[
         item(
           l.settingsPayroll,
           l.menuGroupMyPayroll,
@@ -203,6 +205,8 @@ abstract final class FacebookAllShortcutsCatalog {
           () => c.push(_PR.staffLeaveFor(role)),
           'don nghi ca nhan staff leave',
         ),
+      ],
+      if (isAnyTenantModuleEnabled(c, TenantModules.hrInternalAnyOf))
         item(
           l.settingsInternalNotices,
           l.menuGroupSchoolNews,
@@ -212,7 +216,6 @@ abstract final class FacebookAllShortcutsCatalog {
           () => c.push(_TK.internalNoticesFor(role)),
           'thong bao noi bo internal notices',
         ),
-      ],
       if (has(TenantModules.reports))
         item(
           role == UserRole.principal ? l.menuShortcutAssignDeptTasks : l.menuShortcutPrincipalTasks,

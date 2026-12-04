@@ -137,8 +137,8 @@ abstract final class ParentHomeMapper {
     for (final item in items) {
       final status = item.strOr('status', 'unpaid');
       if (status == 'paid' || status == 'cancelled') continue;
-      final total = item.intOr('totalAmount');
-      final paid = item.intOr('paidAmount');
+      final total = item.requireMoney('totalAmount');
+      final paid = item.optionalMoney('paidAmount');
       final remaining = (total - paid).clamp(0, total > 0 ? total : 0);
       totalRemaining += remaining;
       unpaidCount += 1;

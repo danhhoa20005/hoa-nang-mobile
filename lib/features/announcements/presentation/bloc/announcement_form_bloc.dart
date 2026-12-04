@@ -20,6 +20,7 @@ class AnnouncementFormBloc extends Bloc<AnnouncementFormEvent, AnnouncementFormS
   final CreateAnnouncement _createAnnouncement;
 
   Future<void> _onSubmitted(AnnouncementSubmitted event, Emitter<AnnouncementFormState> emit) async {
+    if (state.status == SubmitStatus.submitting || state.status == SubmitStatus.success) return;
     emit(state.copyWith(status: SubmitStatus.submitting, clearFailure: true));
     if (event.classroomId.trim().isEmpty) {
       emit(

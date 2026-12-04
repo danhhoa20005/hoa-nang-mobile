@@ -163,5 +163,25 @@ void main() {
         expect(input.endDate, '2026-12-03');
       },
     );
+
+    blocTest<StaffLeaveFormBloc, StaffLeaveFormState>(
+      'STATE-03: bỏ qua submit sau khi đã SubmitStatus.success',
+      build: build,
+      seed: () => const StaffLeaveFormState(
+        employeeStatus: LoadStatus.success,
+        employee: _emp,
+        submitStatus: SubmitStatus.success,
+      ),
+      act: (b) => b.add(
+        StaffLeaveFormSubmitted(
+          leaveType: StaffLeaveType.sick,
+          startDate: DateTime(2026, 12, 2),
+          endDate: DateTime(2026, 12, 3),
+          reason: 'Nghỉ khám bệnh theo lịch hẹn bác sĩ',
+        ),
+      ),
+      expect: () => const <StaffLeaveFormState>[],
+      verify: (_) => verifyNever(() => repo.createLeaveRequest(any(), cancellation: any(named: 'cancellation'))),
+    );
   });
 }

@@ -33,7 +33,14 @@ abstract final class LeaveRequestMapper {
   };
 
   static String _normalizeDateKey(String? raw) {
-    if (raw == null || raw.isEmpty) return '';
-    return raw.length >= 10 ? raw.substring(0, 10) : raw;
+    if (raw == null) return '';
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    if (trimmed.contains('T') || trimmed.contains('t')) {
+      final parsed = DateTime.tryParse(trimmed);
+      if (parsed != null) return SchoolTime.dateKey(parsed);
+    }
+    final parsed = SchoolTime.parseDateKey(trimmed);
+    return parsed != null ? SchoolTime.dateKey(parsed) : trimmed;
   }
 }

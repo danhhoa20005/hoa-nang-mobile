@@ -90,6 +90,17 @@ void main() {
       expect(alerts, hasLength(1));
       expect(alerts.single.title, 'Còn 2 bé chưa điểm danh');
     });
+
+    test('DATA-02: dietaryAlerts ném MalformedResponseFailure khi data thiếu hoặc sai kiểu', () {
+      expect(
+        () => TeacherHomeMapper.dietaryAlerts({'success': true, 'data': null}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+      expect(
+        () => TeacherHomeMapper.dietaryAlerts({'success': true, 'data': 'bad'}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+    });
   });
 
   group('TeacherHomeRepositoryImpl', () {

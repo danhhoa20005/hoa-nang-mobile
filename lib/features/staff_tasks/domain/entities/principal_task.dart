@@ -7,13 +7,18 @@ enum PrincipalTaskStatus {
   pendingAcceptance,
   inProgress,
   completed,
-  needsReview;
+  needsReview,
+  unknown;
+
+  /// Các trạng thái hợp lệ cho bộ lọc và chuyển đổi (không gồm `unknown`).
+  static const List<PrincipalTaskStatus> filterableValues = [pendingAcceptance, inProgress, completed, needsReview];
 
   static PrincipalTaskStatus fromApi(String? value) => switch (value) {
+    'pending_acceptance' => PrincipalTaskStatus.pendingAcceptance,
     'in_progress' => PrincipalTaskStatus.inProgress,
     'completed' => PrincipalTaskStatus.completed,
     'needs_review' => PrincipalTaskStatus.needsReview,
-    _ => PrincipalTaskStatus.pendingAcceptance,
+    _ => PrincipalTaskStatus.unknown,
   };
 
   String get apiValue => switch (this) {
@@ -21,6 +26,7 @@ enum PrincipalTaskStatus {
     PrincipalTaskStatus.inProgress => 'in_progress',
     PrincipalTaskStatus.completed => 'completed',
     PrincipalTaskStatus.needsReview => 'needs_review',
+    PrincipalTaskStatus.unknown => 'unknown',
   };
 
   String get label => switch (this) {
@@ -28,6 +34,7 @@ enum PrincipalTaskStatus {
     PrincipalTaskStatus.inProgress => PureL10n.pTaskStatusInProgress(),
     PrincipalTaskStatus.completed => PureL10n.pTaskStatusCompleted(),
     PrincipalTaskStatus.needsReview => PureL10n.pTaskStatusNeedsReview(),
+    PrincipalTaskStatus.unknown => PureL10n.pPrinStatusUnknown(),
   };
 }
 

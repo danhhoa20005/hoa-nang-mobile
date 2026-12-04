@@ -27,6 +27,11 @@ final class TeacherAttendanceRefreshed extends TeacherAttendanceLoadEvent {
   const TeacherAttendanceRefreshed();
 }
 
+/// Xóa dữ liệu điểm danh khi giáo viên không còn lớp được phân công.
+final class TeacherAttendanceScopeCleared extends TeacherAttendanceLoadEvent {
+  const TeacherAttendanceScopeCleared();
+}
+
 final class TeacherAttendanceStatusChanged extends TeacherAttendanceEvent {
   const TeacherAttendanceStatusChanged(this.studentId, this.status);
 

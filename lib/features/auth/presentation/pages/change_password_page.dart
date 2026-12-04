@@ -95,6 +95,7 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
         final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
         return FormGuardScope(
           isDirty: _isDirty && state.status != SubmitStatus.success,
+          saving: busy,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),

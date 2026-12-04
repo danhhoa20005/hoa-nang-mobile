@@ -28,7 +28,7 @@ class StaffTasksPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.teacher);
+    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.unsupported);
     return BlocProvider(
       create: (_) => sl<StaffTasksBloc>()..add(const StaffTasksLoaded()),
       child: StaffTasksView(isExecutive: role == UserRole.principal, embedded: embedded),
@@ -119,19 +119,28 @@ class _StaffTasksViewState extends State<StaffTasksView> {
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final canPop = !widget.embedded && Navigator.of(context).canPop();
 
-    return BlocListener<StaffTasksBloc, StaffTasksState>(
-      listenWhen: (a, b) => a.submitStatus != b.submitStatus,
-      listener: (context, state) {
-        if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
-          showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
-        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
-          showLucianPopupToast(
-            context,
-            message: failureMessage(l10n, state.submitFailure!),
-            tone: LucianToastTone.error,
-          );
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<StaffTasksBloc, StaffTasksState>(
+          listenWhen: (a, b) => a.submitStatus != b.submitStatus,
+          listener: (context, state) {
+            if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
+              showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
+            } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+              showLucianPopupToast(
+                context,
+                message: failureMessage(l10n, state.submitFailure!),
+                tone: LucianToastTone.error,
+              );
+            }
+          },
+        ),
+        BlocListener<StaffTasksBloc, StaffTasksState>(
+          listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status.hasContent,
+          listener: (context, state) =>
+              showLucianPopupToast(context, message: failureMessage(l10n, state.failure!), tone: LucianToastTone.error),
+        ),
+      ],
       child: Scaffold(
         floatingActionButton: widget.isExecutive
             ? FloatingActionButton.extended(
@@ -146,6 +155,25 @@ class _StaffTasksViewState extends State<StaffTasksView> {
               title: widget.isExecutive ? l10n.staffTasksExecutiveTopBar : l10n.staffTasksStaffTopBar,
               showBrandLogo: false,
               leading: canPop ? const BackButton() : null,
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    AppFilterChip(
+                      label: l10n.staffTasksFilterAllStatuses,
+                      selected: _filter == null,
+                      onSelected: (_) => _selectFilter(null),
+                    ),
+                    for (final s in PrincipalTaskStatus.filterableValues)
+                      AppFilterChip(label: s.label, selected: _filter == s, onSelected: (_) => _selectFilter(s)),
+                  ],
+                ),
+              ),
             ),
             Expanded(
               child: BlocBuilder<StaffTasksBloc, StaffTasksState>(
@@ -214,28 +242,6 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                           onSelected: (_) => setState(() => _quickFilter = qf),
                                         ),
                                       ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                child: Row(
-                                  children: [
-                                    AppFilterChip(
-                                      label: l10n.staffTasksFilterAllStatuses,
-                                      selected: _filter == null,
-                                      onSelected: (_) => _selectFilter(null),
-                                    ),
-                                    const SizedBox(width: AppSpacing.xs),
-                                    for (final s in PrincipalTaskStatus.values) ...[
-                                      AppFilterChip(
-                                        label: s.label,
-                                        selected: _filter == s,
-                                        onSelected: (_) => _selectFilter(s),
-                                      ),
-                                      const SizedBox(width: AppSpacing.xs),
-                                    ],
                                   ],
                                 ),
                               ),

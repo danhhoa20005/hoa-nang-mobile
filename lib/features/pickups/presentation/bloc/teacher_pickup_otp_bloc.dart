@@ -22,10 +22,12 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
     required RequestPickupOtp requestOtp,
     required VerifyPickupOtp verifyOtp,
     DateTime Function()? now,
+    Duration debounceDuration = const Duration(milliseconds: 300),
   }) : _searchStudents = searchStudents,
        _requestOtp = requestOtp,
        _verifyOtp = verifyOtp,
        _now = now ?? DateTime.now,
+       _debounceDuration = debounceDuration,
        super(const TeacherPickupOtpState()) {
     on<TeacherPickupOtpSearchChanged>(_onSearch, transformer: restartable());
     on<TeacherPickupOtpSearchNextPage>(_onSearchNextPage, transformer: droppable());
@@ -41,10 +43,16 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
   final RequestPickupOtp _requestOtp;
   final VerifyPickupOtp _verifyOtp;
   final DateTime Function() _now;
+  final Duration _debounceDuration;
   Cancellation? _searchCancel;
 
   Future<void> _onSearch(TeacherPickupOtpSearchChanged event, Emitter<TeacherPickupOtpState> emit) async {
     _searchCancel?.cancel();
+    final isInitialEmptyLoad = state.searchStatus == LoadStatus.initial && event.query.isEmpty;
+    if (!isInitialEmptyLoad && _debounceDuration > Duration.zero) {
+      await Future<void>.delayed(_debounceDuration);
+      if (emit.isDone) return;
+    }
     final cancel = _searchCancel = Cancellation();
     emit(
       state.copyWith(

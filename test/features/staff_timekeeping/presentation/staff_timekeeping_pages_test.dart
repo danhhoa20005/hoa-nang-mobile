@@ -125,4 +125,28 @@ void main() {
     expect(find.text('Khẩn'), findsOneWidget);
     expect(find.text('Phòng Hội đồng'), findsOneWidget);
   });
+
+  testWidgets('DATA-03: TimekeepingView hiển thị đúng chip trạng thái absent/unknown, không báo xanh 1 công', (
+    tester,
+  ) async {
+    final bloc = _MockTimekeepingBloc();
+    when(() => bloc.state).thenReturn(
+      MyTimekeepingState(
+        status: LoadStatus.success,
+        data: MyTimekeepingData(
+          records: [
+            TimekeepingRecord(id: 'r-abs', workDate: DateTime(2026, 11, 28), workday: 0, status: 'absent'),
+            TimekeepingRecord(id: 'r-unk', workDate: DateTime(2026, 11, 29), workday: 0, status: 'weird_status'),
+          ],
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(_app(BlocProvider<MyTimekeepingBloc>.value(value: bloc, child: const TimekeepingView())));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vắng'), findsOneWidget);
+    expect(find.text('Không xác định'), findsOneWidget);
+    expect(find.text('1 công'), findsNothing);
+  });
 }

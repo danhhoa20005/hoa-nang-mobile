@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -12,8 +13,6 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
-import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../domain/entities/care_entities.dart';
 import '../bloc/teacher_care_bloc.dart';
 import '../widgets/care_content_card.dart';
@@ -41,8 +40,10 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final selected = context.read<ClassSelectorBloc>().state.selectedId;
-      if (selected != null) context.read<TeacherCareBloc>().add(TeacherCareClassChanged(selected));
+      final selected = readSelectedClassroomId(context);
+      if (selected != null) {
+        context.read<TeacherCareBloc>().add(TeacherCareClassChanged(selected, loadDietaryAlerts: false));
+      }
     });
   }
 
@@ -61,93 +62,86 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<ClassSelectorBloc, ClassSelectorState>(
-          listenWhen: (a, b) => a.selectedId != b.selectedId,
-          listener: (ctx, state) {
-            if (state.selectedId != null) ctx.read<TeacherCareBloc>().add(TeacherCareClassChanged(state.selectedId!));
-          },
-        ),
-        BlocListener<TeacherCareBloc, TeacherCareState>(
-          listenWhen: (a, b) =>
-              a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
-          listener: (ctx, state) {
-            ScaffoldMessenger.of(ctx).showSnackBar(
-              SnackBar(
-                content: Text(careFailureMessage(ctx.l10n, state.failure!)),
-                backgroundColor: Theme.of(ctx).colorScheme.error,
-              ),
-            );
-          },
-        ),
-      ],
+    return BlocListener<TeacherCareBloc, TeacherCareState>(
+      listenWhen: (a, b) => a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
+      listener: (ctx, state) {
+        ScaffoldMessenger.of(ctx).showSnackBar(
+          SnackBar(
+            content: Text(careFailureMessage(ctx.l10n, state.failure!)),
+            backgroundColor: Theme.of(ctx).colorScheme.error,
+          ),
+        );
+      },
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.dailyCareHistoryTitle), actions: const [ClassSwitcher()]),
-        body: BlocBuilder<TeacherCareBloc, TeacherCareState>(
-          builder: (context, state) {
-            final status = state.status == LoadStatus.success && state.reports.isEmpty
-                ? LoadStatus.empty
-                : state.status;
-            return AsyncContent(
-              status: status,
-              failure: state.failure,
-              onRetry: () => context.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
-              onRefresh: _refresh,
-              emptyTitle: l10n.dailyCareEmptyTitle,
-              emptyMessage: l10n.dailyCareHistoryEmpty,
-              emptyIcon: Icons.history_rounded,
-              lastUpdated: state.lastUpdated,
-              showLastUpdated: true,
-              builder: (ctx) => ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: AppSpacing.page,
-                itemCount: state.reports.length,
-                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                itemBuilder: (ctx, index) {
-                  final report = state.reports[index];
-                  final date = SchoolTime.parseDateKey(report.dateKey);
-                  final title = date == null
-                      ? report.dateKey
-                      : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
-                  final snippet = [
-                    report.content.activities,
-                    report.content.meals,
-                    report.content.sleep,
-                    report.content.health,
-                  ].firstWhere((v) => v.trim().isNotEmpty, orElse: () => l10n.dailyCareNotRecorded);
-                  return AppCard(
-                    onTap: () => _openReportDetail(report),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(title, style: Theme.of(ctx).textTheme.titleSmall)),
-                            if (report.studentNotes.isNotEmpty)
-                              AppStatusChip(
-                                label: l10n.dailyCareNotesCount(report.studentNotes.length),
-                                tone: StatusTone.warning,
-                                dense: true,
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(snippet, maxLines: 2, overflow: TextOverflow.ellipsis),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          l10n.dailyCareSentInfo(Formatters.time(report.sentAt), report.recordedByName),
-                          style: Theme.of(
-                            ctx,
-                          ).textTheme.bodySmall?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            );
-          },
+        body: ClassScope(
+          onChanged: (room) =>
+              context.read<TeacherCareBloc>().add(TeacherCareClassChanged(room.id, loadDietaryAlerts: false)),
+          builder: (context, _) => BlocBuilder<TeacherCareBloc, TeacherCareState>(
+            builder: (context, state) {
+              final status = state.status == LoadStatus.success && state.reports.isEmpty
+                  ? LoadStatus.empty
+                  : state.status;
+              return AsyncContent(
+                status: status,
+                failure: state.failure,
+                onRetry: () => context.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+                onRefresh: _refresh,
+                emptyTitle: l10n.dailyCareEmptyTitle,
+                emptyMessage: l10n.dailyCareHistoryEmpty,
+                emptyIcon: Icons.history_rounded,
+                lastUpdated: state.lastUpdated,
+                showLastUpdated: true,
+                builder: (ctx) => ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: AppSpacing.page,
+                  itemCount: state.reports.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (ctx, index) {
+                    final report = state.reports[index];
+                    final date = SchoolTime.parseDateKey(report.dateKey);
+                    final title = date == null
+                        ? report.dateKey
+                        : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
+                    final snippet = [
+                      report.content.activities,
+                      report.content.meals,
+                      report.content.sleep,
+                      report.content.health,
+                    ].firstWhere((v) => v.trim().isNotEmpty, orElse: () => l10n.dailyCareNotRecorded);
+                    return AppCard(
+                      onTap: () => _openReportDetail(report),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(child: Text(title, style: Theme.of(ctx).textTheme.titleSmall)),
+                              if (report.studentNotes.isNotEmpty)
+                                AppStatusChip(
+                                  label: l10n.dailyCareNotesCount(report.studentNotes.length),
+                                  tone: StatusTone.warning,
+                                  dense: true,
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(snippet, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            l10n.dailyCareSentInfo(Formatters.time(report.sentAt), report.recordedByName),
+                            style: Theme.of(
+                              ctx,
+                            ).textTheme.bodySmall?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

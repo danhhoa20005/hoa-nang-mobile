@@ -133,6 +133,7 @@ class StaffTasksChecklistCard extends StatelessWidget {
               PrincipalTaskStatus.inProgress => sem.info,
               PrincipalTaskStatus.needsReview => sem.danger,
               PrincipalTaskStatus.pendingAcceptance => sem.warning,
+              PrincipalTaskStatus.unknown => Theme.of(context).colorScheme.outline,
             },
             onTap: onOpenDetail != null
                 ? () => onOpenDetail!(task)
@@ -182,6 +183,7 @@ class StaffTaskDetailCard extends StatelessWidget {
       PrincipalTaskStatus.inProgress => StatusTone.info,
       PrincipalTaskStatus.needsReview => StatusTone.danger,
       PrincipalTaskStatus.pendingAcceptance => StatusTone.warning,
+      PrincipalTaskStatus.unknown => StatusTone.neutral,
     };
     final priorityTone = switch (task.priority) {
       PrincipalTaskPriority.urgent => StatusTone.danger,

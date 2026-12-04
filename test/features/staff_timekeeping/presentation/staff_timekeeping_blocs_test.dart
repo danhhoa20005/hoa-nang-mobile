@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/result/cancellation.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/features/staff_timekeeping/domain/entities/staff_timekeeping_entities.dart';
 import 'package:school_mobile/features/staff_timekeeping/domain/repositories/staff_timekeeping_repository.dart';
@@ -87,6 +90,49 @@ void main() {
       wait: const Duration(milliseconds: 70),
       verify: (_) => verify(() => repo.submitCorrection(any(), cancellation: any(named: 'cancellation'))).called(1),
     );
+
+    test('MyTimekeepingBloc._reloadAfterCorrection hủy reload cũ khi có refresh mới hơn', () async {
+      final slowReload = Completer<Result<MyTimekeepingData>>();
+      Cancellation? reloadCancel;
+      var getCalls = 0;
+      when(
+        () => repo.submitCorrection(any(), cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success(_correction));
+      when(() => repo.getMyTimekeeping(cancellation: any(named: 'cancellation'))).thenAnswer((inv) {
+        getCalls++;
+        if (getCalls == 1) {
+          reloadCancel = inv.namedArguments[#cancellation] as Cancellation?;
+          return slowReload.future;
+        }
+        return Future.value(
+          const Result.success(
+            MyTimekeepingData(
+              corrections: [
+                TimekeepingCorrection(
+                  id: 'c-fresh',
+                  adjustmentType: 'MISSING_CHECK_OUT',
+                  requestedTime: '17:00',
+                  reason: 'Mới hơn',
+                  status: 'approved',
+                ),
+              ],
+            ),
+          ),
+        );
+      });
+
+      final bloc = build();
+      bloc.add(const TimekeepingCorrectionSubmitted(_correctionInput));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      bloc.add(const MyTimekeepingRefreshed());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(reloadCancel?.isCancelled, isTrue);
+      slowReload.complete(const Result.success(MyTimekeepingData(corrections: [_correction])));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.data.corrections.single.id, 'c-fresh');
+      await bloc.close();
+    });
   });
 
   group('MyStaffingBloc', () {

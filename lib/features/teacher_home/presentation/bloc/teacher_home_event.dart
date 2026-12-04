@@ -28,6 +28,11 @@ final class TeacherHomeRefreshed extends TeacherHomeLoadEvent {
   const TeacherHomeRefreshed();
 }
 
+/// Xóa dữ liệu lớp hiện tại khi giáo viên không còn lớp được phân công.
+final class TeacherHomeCleared extends TeacherHomeLoadEvent {
+  const TeacherHomeCleared();
+}
+
 /// Thử tải lại độc lập một khối bị lỗi.
 final class TeacherHomeSectionRetried extends TeacherHomeEvent {
   const TeacherHomeSectionRetried(this.section);

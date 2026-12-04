@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_mobile/core/errors/app_exception.dart';
+import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/features/nutrition/data/mappers/nutrition_mapper.dart';
 
 void main() {
@@ -84,7 +86,7 @@ void main() {
       });
       expect(menu.id, 'm2');
       expect(menu.days, isEmpty);
-      expect(menu.status, 'published');
+      expect(menu.status, '');
     });
 
     test('map cảnh báo dị ứng lớp từ response top-level', () {
@@ -153,6 +155,39 @@ void main() {
       expect(records.last.isReceived, isTrue);
       expect(records.last.canConfirmReceived, isFalse);
       expect(records.last.receivedCount, 20);
+    });
+
+    test('DATA-02: _studentAlert đọc cả allergen dạng String legacy và Map', () {
+      final alerts = NutritionMapper.dietaryAlerts({
+        'success': true,
+        'classroomName': 'Lớp Mầm 1',
+        'data': [
+          {
+            'studentId': 's1',
+            'studentName': 'Bé A',
+            'allergies': [
+              'Đậu phộng',
+              {'name': 'Hải sản', 'severity': 'severe', 'note': 'Sốc phản vệ'},
+            ],
+          },
+        ],
+      });
+      expect(alerts.alerts.single.allergies, hasLength(2));
+      expect(alerts.alerts.single.allergies.first.allergen, 'Đậu phộng');
+      expect(alerts.alerts.single.allergies.first.severity, 'moderate');
+      expect(alerts.alerts.single.allergies.last.allergen, 'Hải sản');
+      expect(alerts.alerts.single.allergies.last.severity, 'severe');
+    });
+
+    test('DATA-02: dietaryAlerts ném MalformedResponseFailure khi thiếu hoặc sai kiểu data', () {
+      expect(
+        () => NutritionMapper.dietaryAlerts({'success': true, 'data': null}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+      expect(
+        () => NutritionMapper.dietaryAlerts({'success': true, 'data': 'invalid'}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
     });
   });
 }

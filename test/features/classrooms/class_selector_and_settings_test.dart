@@ -96,6 +96,12 @@ void main() {
       () => client.get(ApiEndpoints.classrooms, cancellation: any(named: 'cancellation')),
     ).thenThrow(const AppException(ForbiddenFailure()));
     expect((await repo.getMyClassrooms()).failureOrNull, isA<ForbiddenFailure>());
+
+    // DATA-03: Từ chối bản ghi lớp thiếu hoặc rỗng _id thay vì chọn classroomId rỗng.
+    expect(
+      () => ClassroomRepositoryImpl.mapClassroom({'_id': '   ', 'name': 'Lớp lỗi'}),
+      throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+    );
   });
 
   group('SettingsBloc', () {

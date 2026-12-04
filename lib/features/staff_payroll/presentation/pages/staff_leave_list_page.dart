@@ -25,7 +25,7 @@ class StaffLeaveListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.teacher);
+    final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.unsupported);
     return BlocProvider(
       create: (_) => sl<StaffLeaveListBloc>()..add(const StaffLeaveListLoaded()),
       child: StaffLeaveListView(
@@ -192,5 +192,6 @@ String staffLeaveTypeLabel(BuildContext context, StaffLeaveType type) {
     StaffLeaveType.personal => l10n.staffLeaveTypePersonal,
     StaffLeaveType.unpaid => l10n.staffLeaveTypeUnpaid,
     StaffLeaveType.compensatory => l10n.staffLeaveTypeCompensatory,
+    StaffLeaveType.unknown => l10n.statusUnknown,
   };
 }

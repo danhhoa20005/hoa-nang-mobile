@@ -160,4 +160,44 @@ void main() {
     expect(bloc.state.detail?.summary.id, 's2');
     await bloc.close();
   });
+
+  test('StudentDetailAttendanceRetried hủy retry cũ khi bấm lại hoặc khi đổi studentId', () async {
+    final slowRetry = Completer<Result<List<AttendanceRecord>>>();
+    Cancellation? retryCancel;
+    when(
+      () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+    ).thenAnswer((_) async => const Result.success(_detail));
+    var attCalls = 0;
+    when(
+      () => attRepo.getStudentAttendance(
+        's1',
+        startDateKey: '2026-11-01',
+        endDateKey: '2026-11-30',
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((inv) {
+      attCalls++;
+      if (attCalls == 1) return Future.value(const Result.failure(NetworkFailure()));
+      if (attCalls == 2) {
+        retryCancel = inv.namedArguments[#cancellation] as Cancellation?;
+        return slowRetry.future;
+      }
+      return Future.value(const Result.success([_att]));
+    });
+
+    final bloc = build();
+    bloc.add(const StudentDetailStarted('s1'));
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    bloc.add(const StudentDetailAttendanceRetried());
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(const StudentDetailAttendanceRetried());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(retryCancel?.isCancelled, isTrue);
+    slowRetry.complete(const Result.failure(ServerFailure()));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(bloc.state.attendanceStatus, LoadStatus.success);
+    expect(bloc.state.attendanceRecords, const [_att]);
+    await bloc.close();
+  });
 }

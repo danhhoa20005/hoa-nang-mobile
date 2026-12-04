@@ -4,12 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -43,22 +43,11 @@ class ProfileRequestsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<ChildSelectorBloc, ChildSelectorState>(
-          listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId != null,
-          listener: (context, state) {
-            final id = state.selectedId;
-            if (id != null) context.read<ProfileRequestsBloc>().add(ProfileRequestsLoaded(id));
-          },
-        ),
-        BlocListener<ProfileRequestsBloc, ProfileRequestsState>(
-          listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
-          listener: (context, state) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
-          },
-        ),
-      ],
+    return BlocListener<ProfileRequestsBloc, ProfileRequestsState>(
+      listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
+      listener: (context, state) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+      },
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.profileReqTitle)),
         floatingActionButton: FloatingActionButton.extended(
@@ -74,13 +63,9 @@ class ProfileRequestsView extends StatelessWidget {
                 child: ChildSwitcher(),
               ),
               Expanded(
-                child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                  buildWhen: (a, b) => a.selectedId != b.selectedId,
-                  builder: (context, childState) {
-                    final studentId = childState.selectedId;
-                    if (studentId == null) {
-                      return AppEmptyState(title: l10n.healthNoChildSelected, icon: Icons.assignment_outlined);
-                    }
+                child: ChildScope(
+                  onChanged: (child) => context.read<ProfileRequestsBloc>().add(ProfileRequestsLoaded(child.id)),
+                  builder: (context, child) {
                     return BlocBuilder<ProfileRequestsBloc, ProfileRequestsState>(
                       builder: (context, state) {
                         return AsyncContent(
@@ -90,10 +75,10 @@ class ProfileRequestsView extends StatelessWidget {
                           emptyTitle: l10n.profileReqEmptyTitle,
                           emptyMessage: l10n.profileReqEmptyMessage,
                           emptyIcon: Icons.assignment_outlined,
-                          onRetry: () => context.read<ProfileRequestsBloc>().add(ProfileRequestsLoaded(studentId)),
+                          onRetry: () => context.read<ProfileRequestsBloc>().add(ProfileRequestsLoaded(child.id)),
                           onRefresh: () async {
                             final bloc = context.read<ProfileRequestsBloc>();
-                            bloc.add(ProfileRequestsRefreshed(studentId));
+                            bloc.add(ProfileRequestsRefreshed(child.id));
                             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
                           builder: (context) => _RequestList(requests: state.requests, lastUpdated: state.lastUpdated),
@@ -112,10 +97,10 @@ class ProfileRequestsView extends StatelessWidget {
 
   Future<void> _openCreate(BuildContext context) async {
     final bloc = context.read<ProfileRequestsBloc>();
-    final studentId = context.read<ChildSelectorBloc>().state.selectedId;
     final created = await context.push<bool>(ProfileRequestsPaths.create);
-    if (created == true && studentId != null && context.mounted) {
-      bloc.add(ProfileRequestsRefreshed(studentId));
+    if (created == true && context.mounted) {
+      final studentId = context.read<ChildSelectorBloc>().state.selectedId;
+      if (studentId != null) bloc.add(ProfileRequestsRefreshed(studentId));
     }
   }
 }

@@ -265,5 +265,38 @@ void main() {
         ),
       ],
     );
+
+    blocTest<ProfileRequestFormBloc, ProfileRequestFormState>(
+      'STATE-03: bỏ qua submit sau khi đã SubmitStatus.success',
+      build: build,
+      seed: () => const ProfileRequestFormState(
+        prefillStatus: LoadStatus.success,
+        studentId: 's1',
+        baseline: _baseline,
+        submitStatus: SubmitStatus.success,
+      ),
+      act: (b) => b.add(
+        const ProfileRequestFormSubmitted(
+          studentId: 's1',
+          input: ProfileChangeFormInput(
+            address: 'Địa chỉ mới',
+            bloodType: 'O+',
+            allergiesRaw: '',
+            diseaseNote: '',
+            emergencyName: '',
+            emergencyPhone: '',
+            authorizedPickers: [],
+          ),
+        ),
+      ),
+      expect: () => const <ProfileRequestFormState>[],
+      verify: (_) => verifyNever(
+        () => profileRepo.createRequest(
+          studentId: any(named: 'studentId'),
+          changes: any(named: 'changes'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ),
+    );
   });
 }

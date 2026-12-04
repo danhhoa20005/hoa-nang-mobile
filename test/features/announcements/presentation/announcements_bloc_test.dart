@@ -130,5 +130,20 @@ void main() {
         verify(() => repo.createAnnouncement(classroomId: 'cls1', title: 'Lịch nghỉ', content: 'Nghỉ lễ')).called(1);
       },
     );
+
+    blocTest<AnnouncementFormBloc, AnnouncementFormState>(
+      'STATE-03: bỏ qua submit sau khi đã SubmitStatus.success (chống bấm đúp trước khi pop)',
+      build: build,
+      seed: () => const AnnouncementFormState(status: SubmitStatus.success, created: _a1),
+      act: (b) => b.add(const AnnouncementSubmitted(classroomId: 'cls1', title: 'Lịch nghỉ', content: 'Nghỉ lễ')),
+      expect: () => const <AnnouncementFormState>[],
+      verify: (_) => verifyNever(
+        () => repo.createAnnouncement(
+          classroomId: any(named: 'classroomId'),
+          title: any(named: 'title'),
+          content: any(named: 'content'),
+        ),
+      ),
+    );
   });
 }

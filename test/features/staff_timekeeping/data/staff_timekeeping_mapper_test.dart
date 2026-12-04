@@ -115,5 +115,29 @@ void main() {
       expect(notice.priority, 'urgent');
       expect(notice.location, 'Phòng Hội đồng');
     });
+
+    test('DATA-03: không mặc định status=present và workday=1.0 khi thiếu trường hoặc NaN', () {
+      final data = StaffTimekeepingMapper.myTimekeeping({
+        'records': [
+          {'_id': 'rec-empty', 'workDate': '2026-11-28', 'workday': double.nan},
+          {'_id': 'rec-missing', 'workDate': '2026-11-29'},
+        ],
+        'corrections': const <Object?>[],
+      });
+      expect(data.records.first.status, '');
+      expect(data.records.first.workday, 0);
+      expect(data.records.last.status, '');
+      expect(data.records.last.workday, 0);
+
+      final sheet = StaffTimekeepingMapper.timesheet({
+        '_id': 'ts-empty',
+        'period': '2026-11',
+        'days': [
+          {'workDate': '2026-11-01'},
+        ],
+      });
+      expect(sheet.days.single.status, '');
+      expect(sheet.days.single.workday, 0);
+    });
   });
 }

@@ -130,4 +130,61 @@ void main() {
     expect(find.text('Thực hiện trong sáng nay'), findsOneWidget);
     expect(find.text('Hiệu trưởng Lan'), findsWidgets);
   });
+
+  testWidgets(
+    'DATA-03 & STATE-04: chip lọc trạng thái vẫn hiện khi danh sách rỗng và task unknown không có nút Tiếp nhận',
+    (tester) async {
+      final bloc = _MockStaffTasksBloc();
+      when(
+        () => bloc.state,
+      ).thenReturn(const StaffTasksState(status: LoadStatus.empty, statusFilter: PrincipalTaskStatus.completed));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<StaffTasksBloc>.value(value: bloc, child: const StaffTasksView(isExecutive: false)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Khi danh sách rỗng theo filter, chip lọc vẫn hiển thị phía trên để đổi lại "Mọi trạng thái".
+      expect(find.text('Mọi trạng thái'), findsOneWidget);
+      expect(find.text(PrincipalTaskStatus.completed.label), findsOneWidget);
+
+      // Task có status = unknown không hiển thị nút Tiếp nhận (tránh hành động sai trạng thái).
+      final blocUnknown = _MockStaffTasksBloc();
+      when(() => blocUnknown.state).thenReturn(
+        const StaffTasksState(
+          status: LoadStatus.success,
+          tasks: [
+            PrincipalTask(
+              id: 't-unk',
+              title: 'Nhiệm vụ trạng thái lạ',
+              description: 'Mô tả',
+              department: 'chef',
+              status: PrincipalTaskStatus.unknown,
+              priority: PrincipalTaskPriority.normal,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('unknown-task-app'),
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<StaffTasksBloc>.value(value: blocUnknown, child: const StaffTasksView(isExecutive: false)),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nhiệm vụ trạng thái lạ'), findsWidgets);
+      expect(find.text('Tiếp nhận'), findsNothing);
+    },
+  );
 }

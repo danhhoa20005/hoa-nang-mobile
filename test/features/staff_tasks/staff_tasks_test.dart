@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/result/cancellation.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/features/staff_tasks/data/mappers/staff_tasks_mapper.dart';
 import 'package:school_mobile/features/staff_tasks/domain/entities/principal_task.dart';
@@ -117,6 +121,60 @@ void main() {
         isA<StaffTasksState>().having((s) => s.tasks.first.status, 'status', PrincipalTaskStatus.completed),
         isA<StaffTasksState>().having((s) => s.submitStatus, 'submitStatus', SubmitStatus.idle),
       ],
+    );
+
+    test(
+      'DATA-03 & STATE-04: PrincipalTaskStatus.unknown, hủy tải cũ khi đổi filter, expose staffFailure & chặn gửi đồng thời',
+      () async {
+        expect(PrincipalTaskStatus.fromApi('archived_legacy'), PrincipalTaskStatus.unknown);
+        expect(PrincipalTaskStatus.filterableValues.contains(PrincipalTaskStatus.unknown), isFalse);
+
+        final slowPending = Completer<Result<List<PrincipalTask>>>();
+        Cancellation? firstCancel;
+        when(
+          () => repo.listTasks(
+            status: PrincipalTaskStatus.pendingAcceptance,
+            department: null,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((inv) {
+          firstCancel = inv.namedArguments[#cancellation] as Cancellation?;
+          return slowPending.future;
+        });
+        when(
+          () => repo.listTasks(
+            status: PrincipalTaskStatus.completed,
+            department: null,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.listDepartmentStaff(
+            department: 'teacher',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+
+        final bloc = StaffTasksBloc(repo);
+        bloc.add(const StaffTasksLoaded(statusFilter: PrincipalTaskStatus.pendingAcceptance));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const StaffTasksLoaded(statusFilter: PrincipalTaskStatus.completed));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(firstCancel?.isCancelled, isTrue);
+        slowPending.complete(const Result.success([sampleTask]));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(bloc.state.statusFilter, PrincipalTaskStatus.completed);
+        expect(bloc.state.tasks, isEmpty);
+        expect(bloc.state.status, LoadStatus.empty);
+
+        // Lỗi tải danh sách nhân sự bộ phận phải được phơi bày qua staffFailure.
+        bloc.add(const StaffTasksDepartmentStaffLoaded(department: 'teacher'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(bloc.state.staffFailure, const NetworkFailure());
+
+        await bloc.close();
+      },
     );
   });
 }

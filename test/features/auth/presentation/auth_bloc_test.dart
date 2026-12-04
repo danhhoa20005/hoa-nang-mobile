@@ -45,13 +45,7 @@ void main() {
     });
   });
 
-  AuthBloc build() => AuthBloc(
-    login: LoginUseCase(repo),
-    restoreSession: RestoreSessionUseCase(repo),
-    logout: LogoutUseCase(repo),
-    repository: repo,
-    sessionEvents: events,
-  );
+  AuthBloc build() => AuthBloc(login: LoginUseCase(repo), repository: repo, sessionEvents: events);
 
   group('AuthStarted', () {
     blocTest<AuthBloc, AuthState>(

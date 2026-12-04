@@ -107,9 +107,9 @@ class FormGuardScope extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final guarded = PopScope(
-      canPop: !isDirty,
+      canPop: !isDirty && !saving,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop || !isDirty) return;
+        if (didPop || saving || !isDirty) return;
         final discard = await showAppConfirmDialog(
           context,
           title: title ?? l10n.commonDiscardTitle,
@@ -118,7 +118,8 @@ class FormGuardScope extends StatelessWidget {
           destructive: true,
         );
         if (discard && context.mounted) {
-          Navigator.of(context).pop();
+          final nav = Navigator.of(context);
+          if (nav.canPop()) nav.pop();
         }
       },
       child: child,

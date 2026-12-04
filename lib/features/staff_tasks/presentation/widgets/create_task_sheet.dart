@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -77,6 +78,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final staff = context.select<StaffTasksBloc, List<DepartmentStaffOption>>((b) => b.state.staffOptions);
+    final staffFailure = context.select<StaffTasksBloc, Failure?>((b) => b.state.staffFailure);
     final selectedAssigned = staff.any((s) => s.id == _assignedTo) ? _assignedTo : null;
     final canSubmit = _title.text.trim().isNotEmpty;
 
@@ -120,7 +122,11 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String?>(
               initialValue: selectedAssigned,
-              decoration: InputDecoration(labelText: l10n.staffTasksCreateAssigneeLabel),
+              decoration: InputDecoration(
+                labelText: l10n.staffTasksCreateAssigneeLabel,
+                helperText: staffFailure != null ? failureMessage(l10n, staffFailure) : null,
+                helperMaxLines: 2,
+              ),
               items: [
                 DropdownMenuItem<String?>(value: null, child: Text(l10n.staffTasksCreateWholeDepartment)),
                 for (final item in staff) DropdownMenuItem<String?>(value: item.id, child: Text(item.name)),

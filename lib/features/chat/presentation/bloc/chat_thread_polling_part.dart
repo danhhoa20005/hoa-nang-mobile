@@ -22,6 +22,11 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
+        if (failure is ForbiddenFailure || failure is NotFoundFailure || failure.isSessionInvalidated) {
+          _stopPolling();
+          emit(state.copyWith(failure: failure));
+          return;
+        }
         // NOTE: Backoff mũ khi lỗi mạng/server để tránh xả request nền.
         _consecutivePollErrors++;
         _schedulePoll();
@@ -82,7 +87,7 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
   /// Nếu lần gọi trước thất bại, lần poll/refresh sau sẽ tự thử đánh dấu lại;
   /// nếu có tin mới hơn đến lúc đang gọi, gộp vào [_queuedMarkReadId] để chạy ngay tiếp theo.
   void _markReadIfNeeded(List<ChatMessage> serverMessages, int initialUnread) {
-    if (state.conversationId.isEmpty || serverMessages.isEmpty) return;
+    if (!_visible || state.conversationId.isEmpty || serverMessages.isEmpty) return;
     final newest = serverMessages.last;
     if (newest.id.isEmpty || newest.id == _confirmedMarkReadId) return;
     final hasUnreadFromOther =
@@ -117,6 +122,7 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
       _queuedMarkReadId = null;
       if (nextId != null &&
           nextId != _confirmedMarkReadId &&
+          _visible &&
           !isClosed &&
           generation == _generation &&
           convId == state.conversationId) {
@@ -133,9 +139,10 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
     final repo = _chatRepository;
     if (repo == null || state.conversationId.isEmpty || state.archiving) return;
     final convId = state.conversationId;
+    final generation = _generation;
     emit(state.copyWith(archiving: true, actionStatus: SubmitStatus.submitting, clearActionFailure: true));
     final result = await repo.setArchived(convId, archived: true);
-    if (convId != state.conversationId || emit.isDone) return;
+    if (generation != _generation || convId != state.conversationId || emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(archiving: false, actionStatus: SubmitStatus.failure, actionFailure: failure)),
       (_) {

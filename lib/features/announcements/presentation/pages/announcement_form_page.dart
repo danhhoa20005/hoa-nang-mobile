@@ -101,8 +101,10 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
     final selectedClass = context.select<ClassSelectorBloc, ({String? id, String? name})>(
       (b) => (id: b.state.selected?.id, name: b.state.selected?.name),
     );
+    final submitting = context.select<AnnouncementFormBloc, bool>((b) => b.state.status == SubmitStatus.submitting);
     return FormGuardScope(
       isDirty: _isDirty,
+      saving: submitting,
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.announcementsNewTitle)),
         body: BlocConsumer<AnnouncementFormBloc, AnnouncementFormState>(
@@ -112,7 +114,7 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(l10n.announcementsCreatedSuccess)));
-              context.pop(true);
+              if (context.canPop()) context.pop(true);
               return;
             }
             if (state.status == SubmitStatus.failure && state.failure != null) {
