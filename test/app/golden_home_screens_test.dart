@@ -25,6 +25,8 @@ import 'package:school_mobile/features/teacher_home/presentation/bloc/teacher_ho
 import 'package:school_mobile/features/teacher_home/presentation/pages/teacher_home_page.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
+import 'golden_test_helpers.dart';
+
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 class _MockChildSelectorBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
@@ -284,7 +286,7 @@ void main() {
     );
     await precacheHomePngs(tester);
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/parent_home_light.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenAssetPath('parent_home_light.png')));
   });
 
   testWidgets('Golden: ParentHome Green & Sunshine Dark mode (390x844 @2x, Nunito)', tags: const ['golden'], (
@@ -312,7 +314,7 @@ void main() {
     );
     await precacheHomePngs(tester);
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/parent_home_dark.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenAssetPath('parent_home_dark.png')));
   });
 
   testWidgets('Golden: TeacherHome Green & Sunshine Light mode (390x844 @2x, Nunito)', tags: const ['golden'], (
@@ -341,7 +343,7 @@ void main() {
     );
     await precacheHomePngs(tester);
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/teacher_home_light.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenAssetPath('teacher_home_light.png')));
   });
 
   testWidgets('Golden: TeacherHome Green & Sunshine Dark mode (390x844 @2x, Nunito)', tags: const ['golden'], (
@@ -370,6 +372,6 @@ void main() {
     );
     await precacheHomePngs(tester);
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/teacher_home_dark.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenAssetPath('teacher_home_dark.png')));
   });
 }

@@ -15,6 +15,8 @@ import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.
 import 'package:school_mobile/features/settings/presentation/pages/account_page.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
+import 'golden_test_helpers.dart';
+
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState> implements SettingsBloc {}
@@ -130,7 +132,7 @@ void main() {
     await tester.pumpWidget(buildMenuFrame(Brightness.light));
     await precacheMenuPngs(tester);
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/menu_teacher_light.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenAssetPath('menu_teacher_light.png')));
   });
 
   testWidgets('Golden: Facebook Menu Teacher Dark mode (390x844 @2x, Nunito)', tags: const ['golden'], (tester) async {
@@ -142,6 +144,6 @@ void main() {
     await tester.pumpWidget(buildMenuFrame(Brightness.dark));
     await precacheMenuPngs(tester);
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/menu_teacher_dark.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenAssetPath('menu_teacher_dark.png')));
   });
 }

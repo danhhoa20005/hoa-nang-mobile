@@ -8,6 +8,8 @@ import 'package:school_mobile/core/theme/app_colors.dart';
 import 'package:school_mobile/core/widgets/lucian_notched_nav_bar.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
+import 'golden_test_helpers.dart';
+
 Future<void> _loadFonts() async {
   final loader = FontLoader('Nunito');
   for (final weight in const ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
@@ -92,6 +94,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/notched_bar_positions.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(goldenAssetPath('notched_bar_positions.png')));
   });
 }

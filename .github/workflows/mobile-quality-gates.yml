@@ -48,6 +48,12 @@ on:
       - 'l10n.yaml'
       - '.github/workflows/mobile-quality-gates.yml'
   workflow_dispatch:
+    inputs:
+      export_linux_goldens:
+        description: 'Tạo & tải lên bộ ảnh golden canonical Linux (ubuntu-24.04) để duyệt trực quan trước khi commit'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -63,7 +69,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Detect mobile root directory
         id: layout
@@ -158,7 +164,7 @@ jobs:
     needs: [standards-and-static-gates]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Detect mobile root directory
         id: layout
@@ -204,20 +210,21 @@ jobs:
           PY
 
       - name: Upload LCOV coverage artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: mobile-quality-gates-lcov
           path: ${{ steps.layout.outputs.mobile_prefix }}coverage/lcov.info
           retention-days: 14
 
-  golden-tests-macos:
-    name: Golden Tests (macOS arm64, 0.00% pixel diff)
-    runs-on: macos-15
-    timeout-minutes: 25
+  golden-tests-linux:
+    name: Golden Tests (Linux FreeType, 0.00% pixel diff)
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.export_linux_goldens == true) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     needs: [standards-and-static-gates]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Detect mobile root directory
         id: layout
@@ -240,11 +247,56 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Run canonical golden tests at 0.00% pixel diff tolerance
+      - name: Run canonical Linux golden tests at 0.00% pixel diff tolerance
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           flutter pub get --enforce-lockfile
           TZ=UTC flutter test --tags=golden test/app/ -r compact
+
+  export-linux-goldens:
+    name: Export Canonical Linux Golden Baselines (Manual Review Only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.export_linux_goldens == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
+
+      - name: Setup Flutter 3.44.4 (pinned)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Generate canonical Linux (ubuntu-24.04 + Flutter 3.44.4) golden PNGs
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: |
+          flutter pub get --enforce-lockfile
+          mkdir -p test/app/goldens/linux
+          TZ=UTC flutter test --tags=golden --update-goldens test/app/ -r compact
+          TZ=UTC flutter test --tags=golden test/app/ -r compact
+
+      - name: Upload Linux golden baselines for visual review
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: linux-golden-baselines
+          path: ${{ steps.layout.outputs.mobile_prefix }}test/app/goldens/linux/*.png
+          retention-days: 7
 
   pr-size-hygiene:
     name: PR Diff Size Advisory (Google Eng Practices)
@@ -253,7 +305,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout repository with base history
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
 

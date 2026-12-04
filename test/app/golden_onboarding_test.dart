@@ -8,6 +8,8 @@ import 'package:school_mobile/features/auth/presentation/pages/onboarding_page.d
 import 'package:school_mobile/features/auth/presentation/widgets/brand_mark.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
+import 'golden_test_helpers.dart';
+
 Future<void> _loadFonts() async {
   final loader = FontLoader('Nunito');
   for (final weight in const ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
@@ -86,14 +88,14 @@ void main() {
       await precacheImage(const AssetImage(HoaNangBrandAssets.onboardingArt3), ctx);
     });
     await tester.pumpAndSettle();
-    await expectLater(find.byType(OnboardingPage), matchesGoldenFile('goldens/onboarding_1.png'));
+    await expectLater(find.byType(OnboardingPage), matchesGoldenFile(goldenAssetPath('onboarding_1.png')));
 
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(OnboardingPage), matchesGoldenFile('goldens/onboarding_2.png'));
+    await expectLater(find.byType(OnboardingPage), matchesGoldenFile(goldenAssetPath('onboarding_2.png')));
 
     await tester.tap(find.text('Tiếp tục'));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(OnboardingPage), matchesGoldenFile('goldens/onboarding_3.png'));
+    await expectLater(find.byType(OnboardingPage), matchesGoldenFile(goldenAssetPath('onboarding_3.png')));
   });
 }

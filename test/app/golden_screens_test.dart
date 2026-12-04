@@ -22,6 +22,8 @@ import 'package:school_mobile/features/auth/presentation/pages/splash_page.dart'
 import 'package:school_mobile/features/auth/presentation/widgets/brand_mark.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
+import 'golden_test_helpers.dart';
+
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 class _MockPrefs extends Mock implements PreferencesStorage {}
@@ -89,7 +91,7 @@ void main() {
       await precacheImage(const AssetImage(HoaNangBrandAssets.glassAppIconTransparent), ctx);
     });
     await tester.pumpAndSettle();
-    await expectLater(find.byType(LoginPage), matchesGoldenFile('goldens/login_light.png'));
+    await expectLater(find.byType(LoginPage), matchesGoldenFile(goldenAssetPath('login_light.png')));
   });
 
   testWidgets('Golden (UI-T26): LoginPage Green & Sunshine dark mode (390x844, Nunito)', tags: const ['golden'], (
@@ -112,7 +114,7 @@ void main() {
       await precacheImage(const AssetImage(HoaNangBrandAssets.glassAppIconTransparent), ctx);
     });
     await tester.pumpAndSettle();
-    await expectLater(find.byType(LoginPage), matchesGoldenFile('goldens/login_dark.png'));
+    await expectLater(find.byType(LoginPage), matchesGoldenFile(goldenAssetPath('login_dark.png')));
   });
 
   testWidgets('Golden (UI-T26): Design System components (Green & Sunshine light, Nunito)', tags: const ['golden'], (
@@ -173,7 +175,7 @@ void main() {
     );
     await tester.pumpWidget(_frame(gallery, role: RoleTheme.teacher));
     await tester.pumpAndSettle();
-    await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/components_teacher.png'));
+    await expectLater(find.byType(Scaffold), matchesGoldenFile(goldenAssetPath('components_teacher.png')));
   });
 
   testWidgets(
@@ -240,7 +242,7 @@ void main() {
       );
       await tester.pumpWidget(_frame(gallery, role: RoleTheme.parent, mode: ThemeMode.dark));
       await tester.pumpAndSettle();
-      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/sunny_garden_gallery_dark.png'));
+      await expectLater(find.byType(Scaffold), matchesGoldenFile(goldenAssetPath('sunny_garden_gallery_dark.png')));
     },
   );
 
@@ -259,7 +261,7 @@ void main() {
           precacheImage(const AssetImage(HoaNangBrandAssets.splashWelcomeArt), tester.element(find.byType(SplashPage))),
     );
     await tester.pump(const Duration(milliseconds: 900));
-    await expectLater(find.byType(SplashPage), matchesGoldenFile('goldens/splash_light.png'));
+    await expectLater(find.byType(SplashPage), matchesGoldenFile(goldenAssetPath('splash_light.png')));
   });
 
   testWidgets('Golden (S01): SplashPage xanh da trời Dark mode (390x844, Nunito)', tags: const ['golden'], (
@@ -282,6 +284,6 @@ void main() {
           precacheImage(const AssetImage(HoaNangBrandAssets.splashWelcomeArt), tester.element(find.byType(SplashPage))),
     );
     await tester.pump(const Duration(milliseconds: 900));
-    await expectLater(find.byType(SplashPage), matchesGoldenFile('goldens/splash_dark.png'));
+    await expectLater(find.byType(SplashPage), matchesGoldenFile(goldenAssetPath('splash_dark.png')));
   });
 }
