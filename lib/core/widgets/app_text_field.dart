@@ -124,11 +124,15 @@ class _AppTextFieldState extends State<AppTextField> {
           maxLength: widget.maxLength,
           enabled: widget.enabled,
           textCapitalization: widget.textCapitalization,
+          textAlignVertical: (widget.obscure || widget.maxLines == 1)
+              ? TextAlignVertical.center
+              : TextAlignVertical.top,
           decoration: InputDecoration(
             labelText: widget.label,
             hintText: widget.hint,
             errorText: widget.errorText,
             helperText: widget.helperText,
+            alignLabelWithHint: !widget.obscure && widget.maxLines > 1,
             helperMaxLines: 3,
             errorMaxLines: 3,
             prefixIcon: widget.prefixIcon == null ? null : Icon(widget.prefixIcon, color: iconColor),

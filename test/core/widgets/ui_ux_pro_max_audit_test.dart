@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/assets/app_assets.dart';
+import 'package:school_mobile/core/storage/preferences_storage.dart';
 import 'package:school_mobile/core/theme/app_colors.dart';
 import 'package:school_mobile/core/widgets/app_inputs.dart';
 import 'package:school_mobile/core/widgets/hn_icon_pod.dart';
 import 'package:school_mobile/core/widgets/hn_tactile_button.dart';
 import 'package:school_mobile/core/widgets/lucian_bottom_sheet.dart';
 import 'package:school_mobile/core/widgets/lucian_unsaved_bar.dart';
+import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_header.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
+
+class _MockPrefs extends Mock implements PreferencesStorage {}
 
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) => MaterialApp(
   theme: AppTheme.build(RoleTheme.parent, brightness),
@@ -141,5 +147,91 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.text, isEmpty);
     expect(latest, isEmpty);
+  });
+
+  testWidgets(
+    'AppSearchBar căn chữ tìm kiếm đúng giữa dọc với kính lúp và tự hỗ trợ nút xóa khi không truyền controller',
+    (tester) async {
+      var latest = '';
+      await tester.pumpWidget(
+        _app(
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: AppSearchBar(hint: 'Tìm học sinh', onChanged: (v) => latest = v),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(SearchBar), 'Minh Khôi');
+      await tester.pumpAndSettle();
+      expect(latest, 'Minh Khôi');
+
+      final barCenterY = tester.getCenter(find.byType(SearchBar)).dy;
+      final textCenterY = tester.getCenter(find.byType(EditableText)).dy;
+      final iconCenterY = tester.getCenter(find.byIcon(Icons.search_rounded)).dy;
+      final closeCenterY = tester.getCenter(find.byIcon(Icons.close_rounded)).dy;
+
+      expect((textCenterY - barCenterY).abs(), lessThanOrEqualTo(1.5));
+      expect((iconCenterY - barCenterY).abs(), lessThanOrEqualTo(1.5));
+      expect((closeCenterY - barCenterY).abs(), lessThanOrEqualTo(1.5));
+
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+      expect(latest, isEmpty);
+    },
+  );
+
+  testWidgets('FacebookMenuTopBar căn giữa dọc chữ trong ô tìm kiếm và nút xóa phản hồi tức thì', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    var latest = '';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: FacebookMenuTopBar(
+            title: 'Menu',
+            searchOpen: true,
+            searchController: controller,
+            onToggleSearch: () {},
+            onQueryChanged: (v) => latest = v,
+            onOpenQuickMenu: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Điểm danh');
+    await tester.pumpAndSettle();
+    expect(latest, 'Điểm danh');
+
+    final fieldCenterY = tester.getCenter(find.byType(TextField)).dy;
+    final textCenterY = tester.getCenter(find.byType(EditableText)).dy;
+    expect((textCenterY - fieldCenterY).abs(), lessThanOrEqualTo(2.0));
+    expect(find.byIcon(Icons.cancel_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.cancel_rounded));
+    await tester.pumpAndSettle();
+    expect(controller.text, isEmpty);
+    expect(latest, isEmpty);
+  });
+
+  test('Giao diện mặc định ban đầu luôn là chế độ Sáng (ThemeMode.light) khi chưa lưu cài đặt', () {
+    expect(const SettingsState().themeMode, ThemeMode.light);
+
+    final prefs = _MockPrefs();
+    when(() => prefs.themeMode).thenReturn(null);
+    when(() => prefs.localeCode).thenReturn(null);
+    when(() => prefs.textScale).thenReturn(null);
+    when(() => prefs.hapticsEnabled).thenReturn(true);
+
+    final state = SettingsState.fromPrefs(prefs);
+    expect(state.themeMode, ThemeMode.light);
   });
 }

@@ -2,14 +2,14 @@ part of 'settings_bloc.dart';
 
 final class SettingsState extends Equatable {
   const SettingsState({
-    this.themeMode = ThemeMode.system,
+    this.themeMode = ThemeMode.light,
     this.locale = const Locale('vi'),
     this.textScale = AppTextScale.medium,
     this.hapticsEnabled = true,
   });
 
   factory SettingsState.fromPrefs(PreferencesStorage prefs) {
-    final mode = ThemeMode.values.where((m) => m.name == prefs.themeMode).firstOrNull ?? ThemeMode.system;
+    final mode = ThemeMode.values.where((m) => m.name == prefs.themeMode).firstOrNull ?? ThemeMode.light;
     final code = prefs.localeCode;
     return SettingsState(
       themeMode: mode,

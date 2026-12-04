@@ -93,26 +93,41 @@ class FacebookMenuTopBar extends StatelessWidget {
                   controller: searchController,
                   onChanged: onQueryChanged,
                   textInputAction: TextInputAction.search,
+                  textAlignVertical: TextAlignVertical.center,
+                  style: theme.textTheme.bodyLarge?.copyWith(height: 1.25),
                   decoration: InputDecoration(
                     hintText: l10n.settingsMenuSearchHint,
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                    suffixIcon: searchController.text.isNotEmpty
-                        ? IconButton(
-                            tooltip: l10n.settingsMenuClearQuery,
-                            constraints: const BoxConstraints(
-                              minWidth: AppSizes.minTouch,
-                              minHeight: AppSizes.minTouch,
-                            ),
-                            onPressed: () {
-                              searchController.clear();
-                              onQueryChanged('');
-                            },
-                            icon: const Icon(Icons.cancel_rounded, size: 18),
-                          )
-                        : null,
+                    hintStyle: theme.textTheme.bodyLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      height: 1.25,
+                    ),
+                    isDense: true,
+                    constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                    prefixIcon: Icon(Icons.search_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                    prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    suffixIconConstraints: const BoxConstraints(
+                      minWidth: AppSizes.minTouch,
+                      minHeight: AppSizes.minTouch,
+                    ),
+                    suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: searchController,
+                      builder: (_, value, _) {
+                        if (value.text.isEmpty) return const SizedBox.shrink();
+                        return IconButton(
+                          tooltip: l10n.settingsMenuClearQuery,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                          onPressed: () {
+                            searchController.clear();
+                            onQueryChanged('');
+                          },
+                          icon: const Icon(Icons.cancel_rounded, size: 18),
+                        );
+                      },
+                    ),
                     filled: true,
                     fillColor: circleBg,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: AppRadius.chip,
                       borderSide: BorderSide(color: tactile.outlineSubtle, width: 1.5),
@@ -120,6 +135,13 @@ class FacebookMenuTopBar extends StatelessWidget {
                     enabledBorder: OutlineInputBorder(
                       borderRadius: AppRadius.chip,
                       borderSide: BorderSide(color: tactile.outlineSubtle, width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: AppRadius.chip,
+                      borderSide: BorderSide(
+                        color: isDark ? AppPalette.darkFocusRing : AppPalette.focusRing,
+                        width: AppSizes.borderWidth,
+                      ),
                     ),
                   ),
                 ),

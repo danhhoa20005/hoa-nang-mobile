@@ -113,7 +113,11 @@ Future<void> showChildPicker(BuildContext context) {
               HnSelectionCard(
                 title: bloc.state.children[i].fullName,
                 subtitle: bloc.state.children[i].className,
-                leading: AppAvatar(name: bloc.state.children[i].fullName, size: AppSizes.avatarSm),
+                leading: AppAvatar(
+                  name: bloc.state.children[i].fullName,
+                  photoUrl: bloc.state.children[i].avatarUrl,
+                  size: AppSizes.avatarSm,
+                ),
                 selected: bloc.state.children[i].id == bloc.state.selectedId,
                 onTap: () {
                   bloc.add(ChildSelected(bloc.state.children[i].id));

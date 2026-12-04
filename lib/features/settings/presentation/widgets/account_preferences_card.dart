@@ -90,7 +90,7 @@ class AccountPreferencesCard extends StatelessWidget {
             ),
             onTap: () => _pickTheme(context, bloc),
           ),
-          const Divider(height: 1, indent: 66),
+          const Divider(height: 1, thickness: 1, indent: 66, endIndent: AppSpacing.md),
           ListTile(
             minTileHeight: AppSizes.minTouch + 8,
             contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
@@ -148,7 +148,7 @@ class AccountPreferencesCard extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, indent: 66),
+          const Divider(height: 1, thickness: 1, indent: 66, endIndent: AppSpacing.md),
           ListTile(
             minTileHeight: AppSizes.minTouch + 8,
             contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
@@ -161,7 +161,7 @@ class AccountPreferencesCard extends StatelessWidget {
             trailing: Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
             onTap: () => _pickLanguage(context, bloc),
           ),
-          const Divider(height: 1, indent: 66),
+          const Divider(height: 1, thickness: 1, indent: 66, endIndent: AppSpacing.md),
           ListTile(
             minTileHeight: AppSizes.minTouch + 8,
             contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
@@ -204,10 +204,15 @@ class AccountPreferencesCard extends StatelessWidget {
             for (final opt in options)
               ListTile(
                 minTileHeight: AppSizes.minTouch + 4,
-                leading: Text(
-                  'Aa',
-                  textScaler: TextScaler.linear(opt.$1.factor),
-                  style: Theme.of(sheetCtx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                leading: SizedBox(
+                  width: 38,
+                  child: Center(
+                    child: Text(
+                      'Aa',
+                      textScaler: TextScaler.linear(opt.$1.factor),
+                      style: Theme.of(sheetCtx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
                 ),
                 title: AppReadableText(opt.$2, textScaler: TextScaler.linear(opt.$1.factor)),
                 subtitle: AppReadableText(
@@ -232,9 +237,9 @@ class AccountPreferencesCard extends StatelessWidget {
   Future<void> _pickTheme(BuildContext context, SettingsBloc bloc) {
     final l10n = context.l10n;
     final options = [
-      (ThemeMode.system, l10n.settingsThemeSystem, Icons.brightness_auto_outlined),
       (ThemeMode.light, l10n.settingsThemeLight, Icons.light_mode_outlined),
       (ThemeMode.dark, l10n.settingsThemeDark, Icons.dark_mode_outlined),
+      (ThemeMode.system, l10n.settingsThemeSystem, Icons.brightness_auto_outlined),
     ];
     return showAppBottomSheet<void>(
       context,
