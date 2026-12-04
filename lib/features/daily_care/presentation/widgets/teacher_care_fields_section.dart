@@ -71,11 +71,7 @@ class TeacherCareStatusHeader extends StatelessWidget {
               : l10n.dailyCareNotSentYet,
           message: l10n.dailyCareAllergyReminderMessage,
           action: isDirty
-              ? TextButton(
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                  onPressed: submitting ? null : onDiscard,
-                  child: Text(l10n.dailyCareDiscardChanges),
-                )
+              ? TextButton(onPressed: submitting ? null : onDiscard, child: Text(l10n.dailyCareDiscardChanges))
               : null,
         ),
       ],

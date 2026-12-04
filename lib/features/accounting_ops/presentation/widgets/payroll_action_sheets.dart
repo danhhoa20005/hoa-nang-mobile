@@ -5,6 +5,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -134,10 +135,7 @@ class _PayrollAdjustFormState extends State<_PayrollAdjustForm> {
             ),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(label: l10n.acctAccountantNoteField, controller: _noteCtrl, maxLines: 2),
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
+            if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
             const SizedBox(height: AppSpacing.md),
             AppButton(label: l10n.acctSavePayrollAdjustBtn, icon: Icons.save_outlined, onPressed: _submit),
           ],
@@ -267,7 +265,7 @@ class _PayrollPayFormState extends State<_PayrollPayForm> {
             AppTextField(label: l10n.acctVoucherOrRefRequiredField, controller: _refCtrl),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+              AppInlineErrorText(message: _error!),
             ] else if (!_canConfirm) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(

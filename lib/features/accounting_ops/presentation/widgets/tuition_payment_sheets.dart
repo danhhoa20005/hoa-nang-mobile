@@ -8,6 +8,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -241,7 +242,7 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
       AppTextField(label: l10n.acctNoteOptionalField, controller: _noteCtrl, maxLines: 2),
       if (_error != null) ...[
         const SizedBox(height: AppSpacing.xs),
-        Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+        AppInlineErrorText(message: _error!),
       ] else if (!_canConfirm) ...[
         const SizedBox(height: AppSpacing.xs),
         Text(

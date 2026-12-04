@@ -1,8 +1,16 @@
-# Design System Changelog — Hoa Nắng Sunny Garden
+# Design System Changelog — Hoa Nắng Green & Sunshine
+
+## 7.1.0 — 2026-12-04 (UI/UX Micro Design Standard v1.0 Adoption)
+
+- **Bổ sung chuẩn vi mô [HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md](./HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md)** cùng `AppTypography` (`ThemeExtension<AppTypography>` / `context.appText`) tại `lib/core/theme/app_typography.dart`:
+  - Ánh xạ tường minh toàn bộ **16 semantic text styles** (`display`, `pageTitle`, `section`, `subpageTitle`, `appBarTitle`, `cardTitle`, `bodyEmphasis`, `body`, `rowTitle`, `formLabel`, `button`, `supporting`, `smallLabel`, `caption`, `tab`, `financial`) và đủ **15 slot** của Flutter `TextTheme` từ một nguồn duy nhất (không rơi về default Material 2021).
+  - Mở rộng `AppSpacing`, `AppBreakpoints` (`wideMin: 1200`) và `AppSizes` (`searchMinHeight`, `textAreaMinHeight`, `rowOneLine/TwoLine/ThreeLineMinHeight`, `dividerWidth`, `iconMetadata`, `iconFeature`, `avatarCompact`, `dialogMaxWidthPhone/Wide`, `gridTileMinWidthDefault`) khớp 1:1 với `design-system/tokens.json` v7.1.0.
+  - Sửa đường dẫn tài liệu lỗi `HOA_NANG_UI_UX_MANIFESTO.md` → `HOA_NANG_UI_UX_MASTER_SPEC.md` trong `mobile/AGENTS.md` và `CHANGELOG.md`.
+  - Bổ sung cổng kiểm định tự động chống trôi token (`ui_micro_standard_verification_test.dart`): đối chiếu 1:1 `tokens.json` ↔ Dart, đo tương phản WCAG composited, kiểm tra Flutter accessibility guidelines và ma trận stress `320dp + 200%` VI/EN Light/Dark.
 
 ## 1.0.0 — 2026-12-01 (Sunny Garden / Vườn Hoa Nắng Adoption)
 
-- **Chuyển đổi nhận diện sang Sunny Garden / Vườn Hoa Nắng** theo [HOA_NANG_UI_UX_MANIFESTO.md](./HOA_NANG_UI_UX_MANIFESTO.md):
+- **Chuyển đổi nhận diện sang Sunny Garden / Vườn Hoa Nắng** theo [HOA_NANG_UI_UX_MASTER_SPEC.md](./HOA_NANG_UI_UX_MASTER_SPEC.md):
   - Bảng màu semantic Light (`#FFFAF2` nền kem ấm, `#FFFFFF` bề mặt, `#28382F` chữ chính 11.91:1, `#B54D28` cam đất CTA 5.18:1, `#32654A` xanh lá vai trò giáo viên 6.78:1) và Dark (`#202A23` nền tối vườn đêm, `#303D34` bề mặt, `#FFF8EB` chữ chính 14.03:1, `#F7B66F` CTA 8.64:1, `#B2DCAC` xanh lá 9.69:1).
   - Bổ sung `ActivityColors` (`ThemeExtension`) với đủ 6 nhóm hoạt động mầm non (`meal`, `sleep`, `care`, `learning`, `attendance`, `emotion`) cho cả Light và Dark mode.
   - Chuẩn hóa đủ 5 cặp trạng thái semantic trong `SemanticColors` (`success`, `info`, `warning`, `danger`, `neutral`) đạt chuẩn WCAG 2.2 AA (`39/39` cặp kiểm chứng tự động qua `sunny_garden_tokens_test.dart`).

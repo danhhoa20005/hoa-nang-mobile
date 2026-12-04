@@ -7,6 +7,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/accounting_inputs.dart';
@@ -138,10 +139,7 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
             ),
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
+            if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: submitting ? l10n.acctSubmittingProposal : l10n.acctSubmitProposalForApproval,

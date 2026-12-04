@@ -238,7 +238,13 @@ class GrowthChartPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: labelColor, fontSize: 11),
+        style: TextStyle(
+          fontFamily: 'Nunito',
+          color: labelColor,
+          fontSize: 12,
+          height: 16 / 12,
+          fontWeight: FontWeight.w600,
+        ),
       ),
       textAlign: align,
       textDirection: TextDirection.ltr,

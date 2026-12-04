@@ -15,6 +15,11 @@ abstract final class AppSpacing {
   static const double sectionLarge = 64;
 
   static const double authPreferredGutter = xl;
+  static const double paragraphNormal = sm;
+  static const double paragraphLong = md;
+  static const double gridGap = sm;
+  static const double cardPaddingCompact = sm;
+  static const double cardPaddingStandard = md;
 
   static const EdgeInsets page = EdgeInsets.fromLTRB(lg, xs, lg, xl);
   static const EdgeInsets card = EdgeInsets.all(md);
@@ -27,11 +32,12 @@ abstract final class AppSpacing {
   }
 }
 
-/// Breakpoints responsive theo cửa sổ hiển thị (Spec §5).
+/// Breakpoints responsive theo cửa sổ hiển thị (Spec §5 & Micro Standard §5.3).
 abstract final class AppBreakpoints {
   static const double compactMax = 360;
   static const double mediumMin = 600;
   static const double expandedMin = 840;
+  static const double wideMin = 1200;
 }
 
 /// Độ bo góc chuẩn Green & Sunshine (Spec §6 & tokens.json).
@@ -53,22 +59,39 @@ abstract final class AppRadius {
   static const BorderRadius chip = BorderRadius.all(Radius.circular(pill));
 }
 
-/// Kích thước chuẩn cross-platform (Spec §6 & §15 — tất cả là logical minimum).
+/// Kích thước chuẩn cross-platform (Spec §6, §15 & Micro Standard §6 — tất cả là logical minimum).
 abstract final class AppSizes {
   static const double minTouch = 48;
   static const double buttonFaceMinHeight = 50;
   static const double buttonDepth = 4;
   static const double buttonMinHeight = 54;
   static const double inputMinHeight = 54;
+  static const double searchMinHeight = 48;
+  static const double textAreaMinHeight = 112;
+  static const double rowOneLineMinHeight = 56;
+  static const double rowTwoLineMinHeight = 72;
+  static const double rowThreeLineMinHeight = 88;
+  static const double statusBadgeVisualMinHeight = 24;
+  static const double chipVisualMinHeight = 32;
+  static const double fabMinSize = 56;
+  static const double dividerWidth = 1;
   static const double borderWidth = 2;
+  static const double focusRingWidth = 2;
+  static const double focusRingOffset = 2;
+  static const double iconMetadata = 16;
   static const double iconSm = 18;
   static const double icon = 24;
+  static const double iconFeature = 32;
   static const double featureIcon = 48;
+  static const double avatarCompact = 32;
   static const double avatarSm = 40;
   static const double avatarMd = 48;
   static const double avatarLg = 64;
   static const double mascotAuth = 128;
   static const double mascotWelcome = 192;
+  static const double gridTileMinWidthDefault = 152;
+  static const double dialogMaxWidthPhone = 400;
+  static const double dialogMaxWidthWide = 480;
   static const double maxFormWidth = 560;
   static const double maxContentWidth = 640;
   static const double tabBarMinHeight = 56;

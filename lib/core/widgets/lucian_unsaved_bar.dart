@@ -92,7 +92,10 @@ class LucianUnsavedBar extends StatelessWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: saving ? null : onDiscard,
-                        child: Text(discardLabel!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                        child: Text(
+                          discardLabel!,
+                          style: theme.textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w800),
+                        ),
                       ),
                     ],
                     if (onSave != null && saveLabel != null) ...[
@@ -112,7 +115,13 @@ class LucianUnsavedBar extends StatelessWidget {
                                 dimension: 14,
                                 child: CircularProgressIndicator(strokeWidth: 2, color: AppPalette.textPrimary),
                               )
-                            : Text(saveLabel!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                            : Text(
+                                saveLabel!,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: AppPalette.textPrimary,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
                       ),
                     ],
                   ],

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/widgets/app_inputs.dart';
 import 'package:school_mobile/core/widgets/app_states.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/guard_ops/domain/entities/guard_dashboard_entities.dart';
@@ -471,7 +472,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(SearchBar), 'VNPT');
+    await tester.enterText(find.byType(AppSearchBar), 'VNPT');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Anh Khánh'));
     await tester.pumpAndSettle();

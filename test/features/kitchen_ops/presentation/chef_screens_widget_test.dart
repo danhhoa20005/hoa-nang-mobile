@@ -8,6 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/app_inputs.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_daily_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_inventory_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_menu_entities.dart';
@@ -171,7 +172,7 @@ void main() {
     expect(find.textContaining('Thay bằng thịt nạc'), findsOneWidget);
     expect(find.textContaining('Hen phế quản nhẹ'), findsOneWidget);
 
-    await tester.enterText(find.byType(SearchBar), 'khong_ton_tai');
+    await tester.enterText(find.byType(AppSearchBar), 'khong_ton_tai');
     await tester.pumpAndSettle();
     expect(find.text('Xóa bộ lọc'), findsOneWidget);
 
@@ -298,7 +299,7 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, 300));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(SearchBar), 'khong_co');
+    await tester.enterText(find.byType(AppSearchBar), 'khong_co');
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Xóa bộ lọc'));
     await tester.pumpAndSettle();

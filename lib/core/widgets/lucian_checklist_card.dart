@@ -316,11 +316,7 @@ class _ChecklistRow extends StatelessWidget {
                           ),
                           child: AppReadableText(
                             item.tag!,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: tagColor,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11.5,
-                            ),
+                            style: theme.textTheme.labelSmall?.copyWith(color: tagColor, fontWeight: FontWeight.w800),
                             preferSingleLine: true,
                             minSingleLineScale: 0.76,
                           ),

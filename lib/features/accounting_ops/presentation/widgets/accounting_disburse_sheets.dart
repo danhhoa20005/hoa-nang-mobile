@@ -7,6 +7,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -294,7 +295,7 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
             AppTextField(label: l10n.acctNoteLabel, controller: _noteCtrl),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+              AppInlineErrorText(message: _error!),
             ] else if (!_canConfirm) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(

@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/session/tenant_modules.dart';
+import 'package:school_mobile/core/widgets/app_inputs.dart';
 import 'package:school_mobile/core/widgets/app_states.dart';
 import 'package:school_mobile/core/widgets/lucian_bell_button.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
@@ -308,7 +309,7 @@ void main() {
     expect(find.text('Đã đón về'), findsNothing);
     expect(find.text('Có lịch đón'), findsNothing);
 
-    await tester.enterText(find.byType(SearchBar), 'Không tồn tại');
+    await tester.enterText(find.byType(AppSearchBar), 'Không tồn tại');
     await tester.pumpAndSettle();
 
     expect(find.byType(AppFilterEmptyState), findsOneWidget);

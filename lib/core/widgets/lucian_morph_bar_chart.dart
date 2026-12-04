@@ -154,7 +154,6 @@ class _LucianMorphBarChartState extends State<LucianMorphBarChart> {
                               widget.averageLabel,
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: scheme.onPrimary,
-                                fontSize: 11,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
@@ -269,7 +268,6 @@ class _BarColumn extends StatelessWidget {
               AppReadableText(
                 bar.shortLabel,
                 style: theme.textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
                   fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
                   color: isActive ? scheme.onSurface : scheme.onSurfaceVariant,
                 ),

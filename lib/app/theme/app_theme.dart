@@ -30,7 +30,8 @@ abstract final class AppTheme {
     final activity = isDark ? ActivityColors.dark : ActivityColors.light;
     final background = isDark ? AppPalette.darkBackground : AppPalette.background;
     final focusRing = isDark ? AppPalette.darkFocusRing : AppPalette.focusRing;
-    final text = _textTheme(scheme.onSurface);
+    final typography = AppTypography.forColor(scheme.onSurface);
+    final text = typography.toTextTheme();
     const duoBorderWidth = AppSizes.borderWidth;
 
     return ThemeData(
@@ -40,7 +41,7 @@ abstract final class AppTheme {
       brightness: brightness,
       scaffoldBackgroundColor: background,
       textTheme: text,
-      extensions: [semantic, activity, tactile],
+      extensions: [semantic, activity, tactile, typography],
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
@@ -51,7 +52,7 @@ abstract final class AppTheme {
         toolbarHeight: AppSizes.headerMinHeight,
         centerTitle: false,
         titleSpacing: AppSpacing.md,
-        titleTextStyle: text.titleMedium?.copyWith(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.35),
+        titleTextStyle: typography.appBarTitle,
         foregroundColor: scheme.onSurface,
         systemOverlayStyle: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         shape: Border(bottom: BorderSide(color: tactile.outlineSubtle, width: 1.5)),
@@ -277,39 +278,6 @@ abstract final class AppTheme {
       scrim: AppPalette.scrimDark,
       shadow: TactileTheme.dark.cardShadow,
       surfaceTint: Colors.transparent,
-    );
-  }
-
-  /// Thang chữ chuẩn Duolingo × Hoa Nắng v7.0 (`design-system/tokens.json`) với font `Nunito` (400–800).
-  static TextTheme _textTheme(Color color) {
-    final base = Typography.material2021().black.apply(
-      fontFamily: brandFontFamily,
-      bodyColor: color,
-      displayColor: color,
-    );
-    return base.copyWith(
-      displaySmall: base.displaySmall?.copyWith(fontSize: 32, height: 40 / 32, fontWeight: FontWeight.w800),
-      headlineMedium: base.headlineMedium?.copyWith(
-        fontSize: 28,
-        height: 36 / 28,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
-      ),
-      headlineSmall: base.headlineSmall?.copyWith(
-        fontSize: 21,
-        height: 28 / 21,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.15,
-      ),
-      titleLarge: base.titleLarge?.copyWith(fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w800),
-      titleMedium: base.titleMedium?.copyWith(fontSize: 18, height: 25 / 18, fontWeight: FontWeight.w800),
-      titleSmall: base.titleSmall?.copyWith(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w700),
-      bodyLarge: base.bodyLarge?.copyWith(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w400),
-      bodyMedium: base.bodyMedium?.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500),
-      bodySmall: base.bodySmall?.copyWith(fontSize: 12, height: 18 / 12, fontWeight: FontWeight.w600),
-      labelLarge: base.labelLarge?.copyWith(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w800),
-      labelMedium: base.labelMedium?.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600),
-      labelSmall: base.labelSmall?.copyWith(fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w700),
     );
   }
 }

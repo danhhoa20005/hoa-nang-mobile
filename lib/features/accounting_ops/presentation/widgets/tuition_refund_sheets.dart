@@ -8,6 +8,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -110,10 +111,7 @@ class _CreateRefundFormState extends State<_CreateRefundForm> {
             ),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(label: l10n.acctRefundReasonField, controller: _reasonCtrl, maxLines: 2),
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
+            if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
             const SizedBox(height: AppSpacing.md),
             AppButton(label: l10n.acctSubmitRefundRequestBtn, icon: Icons.send_outlined, onPressed: _submit),
           ],
@@ -281,7 +279,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
             ],
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+              AppInlineErrorText(message: _error!),
             ] else if (!_canConfirm) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(

@@ -5,6 +5,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/cashbook_audit_entities.dart';
@@ -172,10 +173,7 @@ class _DailyReconciliationFormState extends State<_DailyReconciliationForm> {
               const SizedBox(height: AppSpacing.xs),
               AppTextField(label: l10n.acctReconUpdateReasonField, controller: _reasonCtrl),
             ],
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ],
+            if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
             const SizedBox(height: AppSpacing.md),
             AppButton(label: l10n.acctSaveDailyReconBtn, icon: Icons.fact_check_outlined, onPressed: _submit),
           ],

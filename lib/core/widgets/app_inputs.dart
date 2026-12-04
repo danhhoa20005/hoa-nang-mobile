@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsInputType;
+
 import 'package:flutter/material.dart';
 
 import '../formatting/formatters.dart';
@@ -6,11 +8,11 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_readable_text.dart';
 
-/// Thanh tìm kiếm phẳng chuẩn Green & Sunshine (Spec §6: min54, radius12, border2, không shadow mờ).
+/// Thanh tìm kiếm phẳng chuẩn Green & Sunshine (`tokens.json` v7.1.0: `searchMinHeight: 54`, `radius: 12`, `border: 2`).
 ///
-/// NOTE: Tách riêng `InputDecorationTheme` cục bộ (`constraints: BoxConstraints()`, `filled: false`,
-/// `contentPadding: EdgeInsets.zero`) để [SearchBar] không kế thừa `minHeight: 54` từ `AppTheme`,
-/// đảm bảo chữ nhập, gợi ý, biểu tượng kính lúp và nút xóa luôn căn giữa dọc tuyệt đối.
+/// NOTE: Dùng trực tiếp [TextField] với `OutlineInputBorder` + `TextAlignVertical.center` thay vì
+/// `SearchBar` mặc định của Material (vốn ép `isDense: true` khiến semantics rect < 48dp trên Android/iOS).
+/// Đảm bảo vùng chạm trường tìm kiếm >= 54dp, chữ/placeholder/biểu tượng căn giữa dọc tuyệt đối ở mọi mức phóng chữ.
 class AppSearchBar extends StatefulWidget {
   const AppSearchBar({super.key, required this.onChanged, this.hint, this.controller});
 
@@ -51,33 +53,37 @@ class _AppSearchBarState extends State<AppSearchBar> {
     final focusRing = isDark ? AppPalette.darkFocusRing : AppPalette.focusRing;
     final ctrl = _effectiveController;
     final baseTextStyle = theme.textTheme.bodyLarge?.copyWith(height: 1.25);
+    final enabledBorder = OutlineInputBorder(
+      borderRadius: AppRadius.input,
+      borderSide: BorderSide(color: tactile.outlineInteractive, width: AppSizes.borderWidth),
+    );
+    final focusedBorder = OutlineInputBorder(
+      borderRadius: AppRadius.input,
+      borderSide: BorderSide(color: focusRing, width: AppSizes.borderWidth),
+    );
 
-    return Theme(
-      data: theme.copyWith(
-        inputDecorationTheme: const InputDecorationTheme(
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          focusedErrorBorder: InputBorder.none,
-          filled: false,
-          fillColor: Colors.transparent,
-          isDense: true,
-          contentPadding: EdgeInsets.zero,
-          constraints: BoxConstraints(),
-        ),
-      ),
-      child: SearchBar(
+    return Semantics(
+      inputType: SemanticsInputType.search,
+      child: TextField(
         controller: ctrl,
-        hintText: widget.hint ?? context.l10n.commonSearch,
-        textStyle: WidgetStatePropertyAll(baseTextStyle?.copyWith(color: theme.colorScheme.onSurface)),
-        hintStyle: WidgetStatePropertyAll(baseTextStyle?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        leading: ExcludeSemantics(
-          child: Icon(Icons.search_rounded, size: 22, color: theme.colorScheme.onSurfaceVariant),
-        ),
-        trailing: [
-          ValueListenableBuilder<TextEditingValue>(
+        onChanged: widget.onChanged,
+        textInputAction: TextInputAction.search,
+        textAlignVertical: TextAlignVertical.center,
+        style: baseTextStyle?.copyWith(color: theme.colorScheme.onSurface),
+        decoration: InputDecoration(
+          hintText: widget.hint ?? context.l10n.commonSearch,
+          hintStyle: baseTextStyle?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          filled: true,
+          fillColor: fill,
+          isDense: false,
+          constraints: const BoxConstraints(minHeight: AppSizes.searchMinHeight),
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 14),
+          prefixIcon: ExcludeSemantics(
+            child: Icon(Icons.search_rounded, size: 22, color: theme.colorScheme.onSurfaceVariant),
+          ),
+          prefixIconConstraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+          suffixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+          suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: ctrl,
             builder: (ctx, value, _) {
               if (value.text.isEmpty) return const SizedBox.shrink();
@@ -93,19 +99,10 @@ class _AppSearchBarState extends State<AppSearchBar> {
               );
             },
           ),
-        ],
-        backgroundColor: WidgetStatePropertyAll(fill),
-        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-        shape: const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: AppRadius.input)),
-        onChanged: widget.onChanged,
-        elevation: const WidgetStatePropertyAll(0),
-        side: WidgetStateProperty.resolveWith((states) {
-          final active = states.contains(WidgetState.focused);
-          return BorderSide(color: active ? focusRing : tactile.outlineInteractive, width: AppSizes.borderWidth);
-        }),
-        constraints: const BoxConstraints(minHeight: AppSizes.inputMinHeight),
-        padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+          border: enabledBorder,
+          enabledBorder: enabledBorder,
+          focusedBorder: focusedBorder,
+        ),
       ),
     );
   }

@@ -142,3 +142,38 @@ class AppErrorState extends StatelessWidget {
     );
   }
 }
+
+/// Thông báo lỗi nội tuyến chuẩn Micro Standard (`14/20` semantic + biểu tượng lỗi + `liveRegion`):
+/// luôn kết hợp icon và chữ (không dùng màu làm tín hiệu duy nhất — WCAG 2.2 / MIC-007).
+class AppInlineErrorText extends StatelessWidget {
+  const AppInlineErrorText({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final errorColor = theme.colorScheme.error;
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: ExcludeSemantics(
+              child: Icon(Icons.error_outline_rounded, size: AppSizes.iconSm, color: errorColor),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: Text(
+              message,
+              style: theme.textTheme.bodyMedium?.copyWith(color: errorColor, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

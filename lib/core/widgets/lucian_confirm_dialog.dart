@@ -150,11 +150,7 @@ class _LucianConfirmDialogState extends State<LucianConfirmDialog> with SingleTi
             animation: _trashController,
           ),
           const SizedBox(height: AppSpacing.md),
-          AppReadableText(
-            widget.title,
-            style: theme.textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w800),
-            preferSingleLine: true,
-          ),
+          AppReadableText(widget.title, style: theme.textTheme.titleMedium, preferSingleLine: true),
         ],
       ),
       content: SingleChildScrollView(
@@ -283,11 +279,7 @@ class _LucianReasonDialogState extends State<LucianReasonDialog> {
             child: Icon(Icons.edit_note_rounded, size: 30, color: semantic.warning),
           ),
           const SizedBox(height: AppSpacing.md),
-          AppReadableText(
-            widget.title,
-            style: theme.textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w800),
-            preferSingleLine: true,
-          ),
+          AppReadableText(widget.title, style: theme.textTheme.titleMedium, preferSingleLine: true),
         ],
       ),
       content: SingleChildScrollView(

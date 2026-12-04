@@ -163,11 +163,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(SearchBar), 'Minh Khôi');
+      await tester.enterText(find.byType(AppSearchBar), 'Minh Khôi');
       await tester.pumpAndSettle();
       expect(latest, 'Minh Khôi');
 
-      final barCenterY = tester.getCenter(find.byType(SearchBar)).dy;
+      final barCenterY = tester.getCenter(find.byType(AppSearchBar)).dy;
       final textCenterY = tester.getCenter(find.byType(EditableText)).dy;
       final iconCenterY = tester.getCenter(find.byIcon(Icons.search_rounded)).dy;
       final closeCenterY = tester.getCenter(find.byIcon(Icons.close_rounded)).dy;

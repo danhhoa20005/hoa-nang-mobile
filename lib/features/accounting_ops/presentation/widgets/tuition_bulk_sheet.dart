@@ -8,6 +8,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/accounting_inputs.dart';
@@ -197,10 +198,7 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
                   onChanged: (v) => setState(() => _deductPriorMeal = v),
                 ),
                 AppTextField(label: l10n.acctGeneralNoteField, controller: _noteCtrl),
-                if (_error != null) ...[
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-                ],
+                if (_error != null) ...[const SizedBox(height: AppSpacing.xs), AppInlineErrorText(message: _error!)],
                 if (preview != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   AppCard(
