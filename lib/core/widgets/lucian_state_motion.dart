@@ -89,10 +89,13 @@ class _LucianEmptyFloatMotionState extends State<LucianEmptyFloatMotion> with Si
               right: 6,
               child: _SparkleDot(progress: (s * 1.2 - 0.2).clamp(0.0, 1.0), color: AppPalette.macawBlue, size: 5),
             ),
-            Opacity(
-              opacity: opacity,
-              child: Transform.translate(offset: Offset(0, _float.value), child: child),
-            ),
+            if (_controller.isCompleted)
+              child!
+            else
+              FadeTransition(
+                opacity: AlwaysStoppedAnimation<double>(opacity),
+                child: Transform.translate(offset: Offset(0, _float.value), child: child),
+              ),
           ],
         );
       },
@@ -114,16 +117,16 @@ class _SparkleDot extends StatelessWidget {
     final opacity = (0.35 + 0.65 * progress).clamp(0.0, 1.0);
     return IgnorePointer(
       child: ExcludeSemantics(
-        child: Opacity(
-          opacity: opacity,
-          child: Transform.scale(
-            scale: scale,
-            child: Transform.rotate(
-              angle: math.pi / 4,
-              child: Container(
-                width: size,
-                height: size,
-                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+        child: Transform.scale(
+          scale: scale,
+          child: Transform.rotate(
+            angle: math.pi / 4,
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: opacity),
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
@@ -190,18 +193,18 @@ class _LucianErrorPlugMotionState extends State<LucianErrorPlugMotion> with Sing
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    if (MediaQuery.disableAnimationsOf(context) || _controller.isCompleted) return widget.child;
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
+        if (_controller.isCompleted) return child!;
         final t = _controller.value;
         final wobble = widget.pulseCount > 0 ? math.sin(t * math.pi * 4) * (1 - t) * 5.0 : 0.0;
-        return Opacity(
-          opacity: (t * 1.5).clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(wobble, 0),
-            child: Transform.scale(scale: _scale.value, child: child),
-          ),
+        final matrix = Matrix4.translationValues(wobble, 0, 0)
+          ..multiply(Matrix4.diagonal3Values(_scale.value, _scale.value, 1.0));
+        return FadeTransition(
+          opacity: AlwaysStoppedAnimation<double>((t * 1.5).clamp(0.0, 1.0)),
+          child: Transform(transform: matrix, alignment: Alignment.center, child: child),
         );
       },
       child: widget.child,

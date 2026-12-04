@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../assets/app_kit_image.dart';
 import '../assets/hoa_nang_kit_assets.dart';
+import 'async_content.dart';
 
 /// Chủ đề nền bình minh theo vai trò cho [HnSunlitBackdrop].
 enum HnBackdropTone { dawn, parent, teacher }
@@ -67,7 +68,7 @@ class _HnStaggerRevealState extends State<HnStaggerReveal> with SingleTickerProv
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (MediaQuery.disableAnimationsOf(context) || AsyncContentTransitionScope.shouldSuppressStagger(context)) {
       _controller.value = 1.0;
     } else {
       _controller.forward();
@@ -82,7 +83,11 @@ class _HnStaggerRevealState extends State<HnStaggerReveal> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context) || _controller.isCompleted) return widget.child;
+    if (MediaQuery.disableAnimationsOf(context) ||
+        AsyncContentTransitionScope.shouldSuppressStagger(context) ||
+        _controller.isCompleted) {
+      return widget.child;
+    }
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {

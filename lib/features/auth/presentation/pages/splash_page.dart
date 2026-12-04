@@ -103,7 +103,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
               child: AnimatedBuilder(
                 animation: _controller,
                 builder: (context, child) {
-                  if (reducedMotion) return child!;
+                  if (reducedMotion || _controller.isCompleted) return child!;
                   return Transform.scale(scale: _artScale.value, child: child);
                 },
                 child: Image.asset(
@@ -183,9 +183,9 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                         AnimatedBuilder(
                           animation: _controller,
                           builder: (context, child) {
-                            if (reducedMotion) return child!;
-                            return Opacity(
-                              opacity: _titleFade.value.clamp(0.0, 1.0),
+                            if (reducedMotion || _controller.isCompleted) return child!;
+                            return FadeTransition(
+                              opacity: _titleFade,
                               child: Transform.translate(offset: Offset(0, _titleSlide.value), child: child),
                             );
                           },

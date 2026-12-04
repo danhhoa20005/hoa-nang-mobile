@@ -1,4 +1,5 @@
 // Lucian UX/UI Prompt #079 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#079
+// Lucian UX/UI Prompt #439 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#439
 
 import 'package:flutter/material.dart';
 
@@ -13,10 +14,139 @@ import '../theme/app_tokens.dart';
 import 'app_skeleton.dart';
 import 'app_states.dart';
 
-/// Khung hiển thị dữ liệu bất đồng bộ theo [LoadStatus] chuẩn.
-///
-/// Bao gồm pull-to-refresh, skeleton, empty, error (giữ dữ liệu cũ khi lỗi
-/// refresh) và tùy chọn tự hiển thị [LastUpdatedLabel] qua [showLastUpdated].
+/// Bốn pha hiển thị trực quan của [AsyncContent] — gộp `initial`+`loading` và `success`+`refreshing`
+/// thành cùng một khóa duy nhất để tuyệt đối không xảy ra xung đột crossfade hai `AppSkeleton` chồng nhau.
+enum _AsyncPhase { loading, empty, error, content }
+
+/// Ngữ cảnh báo cho các widget con (như `HnStaggerReveal`) biết pha chuyển cảnh từ skeleton sang
+/// nội dung đã được [AsyncContent] điều phối, tránh chạy chồng hai nhịp fade/slide song song.
+class AsyncContentTransitionScope extends InheritedWidget {
+  const AsyncContentTransitionScope({super.key, required this.suppressChildStagger, required super.child});
+
+  final bool suppressChildStagger;
+
+  static bool shouldSuppressStagger(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AsyncContentTransitionScope>()?.suppressChildStagger ?? false;
+
+  @override
+  bool updateShouldNotify(AsyncContentTransitionScope oldWidget) =>
+      suppressChildStagger != oldWidget.suppressChildStagger;
+}
+
+/// Chuyển cảnh trạng thái cho từng phần tử trong [AnimatedSwitcher] chuẩn **Lucian #079 & #439**:
+/// - Chỉ lắng nghe đổi pha (`addStatusListener`) — không rebuild cây widget theo từng khung hình.
+/// - Khi đã hoàn tất (`completed`): trả thẳng [child] không bọc `FadeTransition`/`SlideTransition` thừa.
+/// - Khi đi ra (`reverse`/`dismissed`): khóa chạm bằng [IgnorePointer] và mờ nhanh tại chỗ, không trượt va chạm.
+/// - Khi đi vào (`forward`): mờ mượt theo `--ux-ease` và chỉ trượt tinh tế `6px` khi [slideIn] bật.
+class _LucianBloomTransition extends StatefulWidget {
+  const _LucianBloomTransition({required this.animation, required this.slideIn, required this.child});
+
+  final Animation<double> animation;
+  final bool slideIn;
+  final Widget child;
+
+  @override
+  State<_LucianBloomTransition> createState() => _LucianBloomTransitionState();
+}
+
+class _LucianBloomTransitionState extends State<_LucianBloomTransition> {
+  static final Tween<Offset> _contentSlide = Tween<Offset>(begin: const Offset(0, 0.012), end: Offset.zero);
+
+  late AnimationStatus _status;
+
+  @override
+  void initState() {
+    super.initState();
+    _status = widget.animation.status;
+    widget.animation.addStatusListener(_onStatusChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant _LucianBloomTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation) {
+      oldWidget.animation.removeStatusListener(_onStatusChanged);
+      _status = widget.animation.status;
+      widget.animation.addStatusListener(_onStatusChanged);
+    }
+  }
+
+  void _onStatusChanged(AnimationStatus next) {
+    if (_status != next && mounted) {
+      setState(() => _status = next);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.animation.removeStatusListener(_onStatusChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_status == AnimationStatus.completed) return widget.child;
+    if (_status == AnimationStatus.reverse || _status == AnimationStatus.dismissed) {
+      return IgnorePointer(
+        child: FadeTransition(opacity: widget.animation, child: widget.child),
+      );
+    }
+    if (!widget.slideIn) {
+      return FadeTransition(opacity: widget.animation, child: widget.child);
+    }
+    return FadeTransition(
+      opacity: widget.animation,
+      child: SlideTransition(position: _contentSlide.animate(widget.animation), child: widget.child),
+    );
+  }
+}
+
+/// Khung chuyển pha gọn cho các thẻ section (trang chủ, tab nội bộ) theo chuẩn **Lucian #439**:
+/// - Mờ vào `240ms` theo `--ux-ease` (`Cubic(0.2, 0.8, 0.2, 1.0)`), mờ ra nhanh `150ms` tại chỗ.
+/// - Căn đỉnh trái (`AlignmentDirectional.topStart`) để thẻ và chữ không nhảy ngang/dọc khi đổi pha.
+/// - Tôn trọng Reduced Motion (`Duration.zero`) và không để lại compositor layer sau khi ổn định.
+class LucianSectionSwitcher extends StatelessWidget {
+  const LucianSectionSwitcher({
+    super.key,
+    required this.child,
+    this.duration = const Duration(milliseconds: 240),
+    this.reverseDuration = const Duration(milliseconds: 150),
+  });
+
+  static const Curve lucianEase = Cubic(0.2, 0.8, 0.2, 1.0);
+
+  final Widget child;
+  final Duration duration;
+  final Duration reverseDuration;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return AnimatedSwitcher(
+      duration: reduced ? Duration.zero : duration,
+      reverseDuration: reduced ? Duration.zero : reverseDuration,
+      switchInCurve: lucianEase,
+      switchOutCurve: Curves.easeOut,
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        alignment: AlignmentDirectional.topStart,
+        fit: StackFit.passthrough,
+        children: [...previousChildren, ?currentChild],
+      ),
+      transitionBuilder: (entry, animation) {
+        if (reduced) return entry;
+        return _LucianBloomTransition(animation: animation, slideIn: false, child: entry);
+      },
+      child: child,
+    );
+  }
+}
+
+/// Khung hiển thị dữ liệu bất đồng bộ theo [LoadStatus] chuẩn Lucian #079 & #439:
+/// - Gộp `initial`/`loading` vào 1 khóa chung để không nhấp nháy/chồng 2 skeleton lúc mở trang.
+/// - Dùng đúng đường cong `--ux-ease` (`Cubic(0.2, 0.8, 0.2, 1.0)`) cho độ mờ (không overshoot > 1.0).
+/// - Căn đỉnh trái `AlignmentDirectional.topStart` giữ nguyên vị trí cuộn, không nhảy dọc giữa skeleton và danh sách.
+/// - Phần tử đi ra mờ nhanh tại chỗ (`150ms`) và khóa chạm (`IgnorePointer`) không va chạm nội dung mới.
+/// - Không áp thêm `SlideTransition` lên `empty`/`error` (vì đã có motion riêng Lucian #440/#090).
 class AsyncContent extends StatelessWidget {
   const AsyncContent({
     super.key,
@@ -34,6 +164,10 @@ class AsyncContent extends StatelessWidget {
     this.skeleton,
   });
 
+  static const Curve _lucianEase = LucianSectionSwitcher.lucianEase;
+  static const Duration _inDuration = Duration(milliseconds: 300);
+  static const Duration _outDuration = Duration(milliseconds: 150);
+
   final LoadStatus status;
   final Failure? failure;
   final WidgetBuilder builder;
@@ -50,8 +184,15 @@ class AsyncContent extends StatelessWidget {
   final bool showLastUpdated;
   final Widget? skeleton;
 
+  _AsyncPhase get _phase => switch (status) {
+    LoadStatus.initial || LoadStatus.loading => _AsyncPhase.loading,
+    LoadStatus.empty => _AsyncPhase.empty,
+    LoadStatus.failure => _AsyncPhase.error,
+    LoadStatus.success || LoadStatus.refreshing => _AsyncPhase.content,
+  };
+
   Widget _buildSuccessBody(BuildContext context) {
-    final child = builder(context);
+    final child = AsyncContentTransitionScope(suppressChildStagger: true, child: Builder(builder: builder));
     if (!showLastUpdated || lastUpdated == null) return child;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,9 +212,10 @@ class AsyncContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final Widget body = switch (status) {
-      LoadStatus.initial || LoadStatus.loading => _scrollable(skeleton ?? const AppSkeleton()),
-      LoadStatus.empty => _scrollable(
+    final phase = _phase;
+    final Widget body = switch (phase) {
+      _AsyncPhase.loading => _scrollable(skeleton ?? const AppSkeleton()),
+      _AsyncPhase.empty => _scrollable(
         AppEmptyState(
           title: emptyTitle ?? l10n.commonEmptyTitle,
           message: emptyMessage,
@@ -81,23 +223,29 @@ class AsyncContent extends StatelessWidget {
           illustrationAsset: emptyIllustrationAsset,
         ),
       ),
-      LoadStatus.failure => _scrollable(AppErrorState(failure: failure ?? const UnknownFailure(), onRetry: onRetry)),
-      _ => _buildSuccessBody(context),
+      _AsyncPhase.error => _scrollable(AppErrorState(failure: failure ?? const UnknownFailure(), onRetry: onRetry)),
+      _AsyncPhase.content => _buildSuccessBody(context),
     };
     final reduced = MediaQuery.disableAnimationsOf(context);
     final content = AnimatedSwitcher(
-      duration: reduced ? Duration.zero : const Duration(milliseconds: 420),
-      switchInCurve: const Cubic(0.34, 1.32, 0.64, 1.0),
-      switchOutCurve: const Cubic(0.2, 0.8, 0.2, 1.0),
+      duration: reduced ? Duration.zero : _inDuration,
+      reverseDuration: reduced ? Duration.zero : _outDuration,
+      switchInCurve: _lucianEase,
+      switchOutCurve: Curves.easeOut,
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        alignment: AlignmentDirectional.topStart,
+        fit: StackFit.passthrough,
+        children: [...previousChildren, ?currentChild],
+      ),
       transitionBuilder: (child, animation) {
         if (reduced) return child;
-        final slide = Tween<Offset>(begin: const Offset(0, 0.025), end: Offset.zero).animate(animation);
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(position: slide, child: child),
+        return _LucianBloomTransition(
+          animation: animation,
+          slideIn: child.key == const ValueKey<_AsyncPhase>(_AsyncPhase.content),
+          child: child,
         );
       },
-      child: KeyedSubtree(key: ValueKey(status == LoadStatus.refreshing ? LoadStatus.success : status), child: body),
+      child: KeyedSubtree(key: ValueKey<_AsyncPhase>(phase), child: body),
     );
     if (onRefresh == null) return content;
     return RefreshIndicator(onRefresh: onRefresh!, child: content);

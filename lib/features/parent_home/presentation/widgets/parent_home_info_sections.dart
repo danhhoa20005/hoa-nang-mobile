@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/lucian_rolling_banner.dart';
 import '../../domain/entities/parent_home_entities.dart';
 import '../bloc/parent_home_bloc.dart';
@@ -91,32 +92,47 @@ class AnnouncementsHomeSection extends StatelessWidget {
     final layoutKey = '$width-$textScale-${Localizations.localeOf(context).languageCode}';
 
     final Widget body = switch (section.status) {
-      LoadStatus.initial || LoadStatus.loading => const AppCard(child: AppSkeleton(lines: 2, showAvatar: false)),
-      LoadStatus.failure when section.failure != null => AppCard(
-        child: AppErrorState(failure: section.failure!, onRetry: onRetry, compact: true),
+      LoadStatus.initial || LoadStatus.loading => const KeyedSubtree(
+        key: ValueKey('loading'),
+        child: AppCard(child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 1)),
       ),
-      LoadStatus.empty => AppCard(
-        onTap: onTap,
-        child: Text(l10n.parentHomeAnnouncementsEmpty, style: muted),
+      LoadStatus.failure when section.failure != null => KeyedSubtree(
+        key: const ValueKey('error'),
+        child: AppCard(
+          child: AppErrorState(failure: section.failure!, onRetry: onRetry, compact: true),
+        ),
       ),
-      _ when section.data != null && section.data!.isNotEmpty => LucianRollingBanner(
-        key: ValueKey('hn-banner-$layoutKey'),
-        autoRotate: false,
-        dismissible: true,
-        onTapAll: onTap,
-        messages: [
-          for (final item in section.data!)
-            LucianBannerMessage(
-              title: item.title,
-              subtitle: item.content,
-              tag: item.className.isNotEmpty ? item.className : l10n.commonNewTag,
-              onTap: onTap,
-            ),
-        ],
+      LoadStatus.empty => KeyedSubtree(
+        key: const ValueKey('empty'),
+        child: AppCard(
+          onTap: onTap,
+          child: Text(l10n.parentHomeAnnouncementsEmpty, style: muted),
+        ),
       ),
-      _ => AppCard(
-        onTap: onTap,
-        child: Text(l10n.parentHomeAnnouncementsEmpty, style: muted),
+      _ when section.data != null && section.data!.isNotEmpty => KeyedSubtree(
+        key: const ValueKey('content'),
+        child: LucianRollingBanner(
+          key: ValueKey('hn-banner-$layoutKey'),
+          autoRotate: false,
+          dismissible: true,
+          onTapAll: onTap,
+          messages: [
+            for (final item in section.data!)
+              LucianBannerMessage(
+                title: item.title,
+                subtitle: item.content,
+                tag: item.className.isNotEmpty ? item.className : l10n.commonNewTag,
+                onTap: onTap,
+              ),
+          ],
+        ),
+      ),
+      _ => KeyedSubtree(
+        key: const ValueKey('empty'),
+        child: AppCard(
+          onTap: onTap,
+          child: Text(l10n.parentHomeAnnouncementsEmpty, style: muted),
+        ),
       ),
     };
 
@@ -129,7 +145,7 @@ class AnnouncementsHomeSection extends StatelessWidget {
           onAction: onTap,
           topPadding: AppSpacing.md,
         ),
-        body,
+        LucianSectionSwitcher(child: body),
       ],
     );
   }

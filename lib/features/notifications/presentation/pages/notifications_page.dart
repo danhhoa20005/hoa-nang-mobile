@@ -13,7 +13,6 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/domain_cards.dart';
-import '../../../../core/widgets/hn_motion.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -291,18 +290,15 @@ class _NotificationsList extends StatelessWidget {
               : null;
           final showDateHeader = itemIndex == 0 || currKey != prevKey;
           final marking = state.markingIds.contains(item.id);
-          final tile = HnStaggerReveal(
-            index: itemIndex.clamp(0, 6),
-            child: Opacity(
-              opacity: marking ? 0.65 : 1,
-              child: NotificationTile(
-                title: item.title,
-                message: item.message,
-                time: item.createdAt,
-                isRead: item.isRead,
-                icon: _iconFor(item.type),
-                onTap: marking ? null : () => onTapItem(item),
-              ),
+          final tile = Opacity(
+            opacity: marking ? 0.65 : 1,
+            child: NotificationTile(
+              title: item.title,
+              message: item.message,
+              time: item.createdAt,
+              isRead: item.isRead,
+              icon: _iconFor(item.type),
+              onTap: marking ? null : () => onTapItem(item),
             ),
           );
           if (!showDateHeader) return tile;

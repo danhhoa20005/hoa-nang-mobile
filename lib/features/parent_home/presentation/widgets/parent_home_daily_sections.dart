@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../domain/entities/parent_home_entities.dart';
@@ -48,15 +49,26 @@ class HomeSectionCard<T> extends StatelessWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
     final Widget content = switch (section.status) {
-      LoadStatus.initial || LoadStatus.loading => const AppSkeleton(lines: 2, showAvatar: false, itemCount: 1),
-      LoadStatus.failure when section.failure != null => AppErrorState(
-        failure: section.failure!,
-        onRetry: onRetry,
-        compact: true,
+      LoadStatus.initial || LoadStatus.loading => const KeyedSubtree(
+        key: ValueKey('loading'),
+        child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 1),
       ),
-      LoadStatus.empty => emptyBuilder?.call(context) ?? Text(emptyText, style: muted),
-      _ when section.data != null => builder(context, section.data as T),
-      _ => Text(emptyText, style: muted),
+      LoadStatus.failure when section.failure != null => KeyedSubtree(
+        key: const ValueKey('error'),
+        child: AppErrorState(failure: section.failure!, onRetry: onRetry, compact: true),
+      ),
+      LoadStatus.empty => KeyedSubtree(
+        key: const ValueKey('empty'),
+        child: emptyBuilder?.call(context) ?? Text(emptyText, style: muted),
+      ),
+      _ when section.data != null => KeyedSubtree(
+        key: const ValueKey('content'),
+        child: builder(context, section.data as T),
+      ),
+      _ => KeyedSubtree(
+        key: const ValueKey('empty'),
+        child: Text(emptyText, style: muted),
+      ),
     };
 
     return AppCard(
@@ -92,7 +104,7 @@ class HomeSectionCard<T> extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          content,
+          LucianSectionSwitcher(child: content),
         ],
       ),
     );

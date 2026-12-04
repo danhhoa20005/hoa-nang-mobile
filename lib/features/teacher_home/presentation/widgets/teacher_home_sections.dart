@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../domain/entities/teacher_home_entities.dart';
 import '../../teacher_home_routes.dart';
@@ -32,24 +33,35 @@ class TeacherSectionFrame<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget child;
     if (slice.status == LoadStatus.initial || (slice.status == LoadStatus.loading && !slice.hasData)) {
-      return AppSkeleton(itemCount: 1, lines: skeletonLines, showAvatar: false);
-    }
-    if (slice.status == LoadStatus.failure && slice.failure != null && !slice.hasData) {
-      return AppCard(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: AppErrorState(failure: slice.failure!, compact: true, onRetry: onRetry),
+      child = KeyedSubtree(
+        key: const ValueKey('loading'),
+        child: AppSkeleton(itemCount: 1, lines: skeletonLines, showAvatar: false),
       );
-    }
-    if (slice.status == LoadStatus.empty && emptyMessage != null) {
-      return AppCard(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Text(emptyMessage!, style: Theme.of(context).textTheme.bodyMedium),
+    } else if (slice.status == LoadStatus.failure && slice.failure != null && !slice.hasData) {
+      child = KeyedSubtree(
+        key: const ValueKey('error'),
+        child: AppCard(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: AppErrorState(failure: slice.failure!, compact: true, onRetry: onRetry),
+        ),
       );
+    } else if (slice.status == LoadStatus.empty && emptyMessage != null) {
+      child = KeyedSubtree(
+        key: const ValueKey('empty'),
+        child: AppCard(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Text(emptyMessage!, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+      );
+    } else {
+      final data = slice.data;
+      child = data == null
+          ? const SizedBox.shrink(key: ValueKey('none'))
+          : KeyedSubtree(key: const ValueKey('content'), child: builder(context, data));
     }
-    final data = slice.data;
-    if (data == null) return const SizedBox.shrink();
-    return builder(context, data);
+    return LucianSectionSwitcher(child: child);
   }
 }
 

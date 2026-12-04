@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -79,87 +80,101 @@ class ParentTodayRibbonSection extends StatelessWidget {
           onAction: onSeeDetail,
           topPadding: AppSpacing.md,
         ),
-        if (loading)
-          const AppSkeleton(lines: 3, showAvatar: true, itemCount: 1)
-        else ...[
-          if (showAttendance && showAttendanceBadge) ...[
-            if (attLoadFailed)
-              _UnverifiedErrorCard(message: l10n.parentHomeUnverifiedAttendanceBody, onRetry: onRetryAttendance)
-            else
-              _AttendanceStatusRow(data: attData, locale: locale, onTap: onAttendanceTap),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          if (showCare)
-            if (careLoadFailed)
-              _UnverifiedErrorCard(message: l10n.parentHomeUnverifiedCareBody, onRetry: onRetryCare)
-            else
-              HnGroupedCard(
-                children: [
-                  HnGroupedRow(
-                    title: l10n.parentHomeActivityShort,
-                    subtitle: activityVal,
-                    imageAsset: AppAssets.careActivity,
-                    icon: Icons.palette_rounded,
-                    tintContainer: act.learning.container,
-                    tintForeground: act.learning.foreground,
-                    showChevron: true,
-                    onTap: onCareTap,
+        LucianSectionSwitcher(
+          child: loading
+              ? const KeyedSubtree(
+                  key: ValueKey('loading'),
+                  child: AppSkeleton(lines: 3, showAvatar: true, itemCount: 1),
+                )
+              : KeyedSubtree(
+                  key: const ValueKey('content'),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (showAttendance && showAttendanceBadge) ...[
+                        if (attLoadFailed)
+                          _UnverifiedErrorCard(
+                            message: l10n.parentHomeUnverifiedAttendanceBody,
+                            onRetry: onRetryAttendance,
+                          )
+                        else
+                          _AttendanceStatusRow(data: attData, locale: locale, onTap: onAttendanceTap),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (showCare)
+                        if (careLoadFailed)
+                          _UnverifiedErrorCard(message: l10n.parentHomeUnverifiedCareBody, onRetry: onRetryCare)
+                        else
+                          HnGroupedCard(
+                            children: [
+                              HnGroupedRow(
+                                title: l10n.parentHomeActivityShort,
+                                subtitle: activityVal,
+                                imageAsset: AppAssets.careActivity,
+                                icon: Icons.palette_rounded,
+                                tintContainer: act.learning.container,
+                                tintForeground: act.learning.foreground,
+                                showChevron: true,
+                                onTap: onCareTap,
+                              ),
+                              HnGroupedRow(
+                                title: l10n.parentHomeMealsShort,
+                                subtitle: mealVal,
+                                imageAsset: AppAssets.careMeal,
+                                icon: Icons.restaurant_rounded,
+                                tintContainer: act.meal.container,
+                                tintForeground: act.meal.foreground,
+                                showChevron: true,
+                                onTap: onCareTap,
+                              ),
+                              HnGroupedRow(
+                                title: l10n.parentHomeSleepShort,
+                                subtitle: sleepVal,
+                                imageAsset: AppAssets.careSleep,
+                                icon: Icons.bedtime_rounded,
+                                tintContainer: act.sleep.container,
+                                tintForeground: act.sleep.foreground,
+                                showChevron: true,
+                                onTap: onCareTap,
+                              ),
+                              HnGroupedRow(
+                                title: l10n.parentHomeCareHealth,
+                                subtitle: healthVal,
+                                imageAsset: AppAssets.careHealth,
+                                icon: Icons.health_and_safety_rounded,
+                                tintContainer: act.care.container,
+                                tintForeground: act.care.foreground,
+                                showChevron: true,
+                                onTap: onHealthTap ?? onCareTap,
+                              ),
+                            ],
+                          ),
+                      if (showCare && careData != null && careData.privateNote.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        LucianInlineAlert(
+                          key: ValueKey('hn-note-${MediaQuery.sizeOf(context).width.round()}-$locale'),
+                          title: l10n.parentHomeCarePrivateNote,
+                          message: careData.privateNote,
+                          tone: LucianAlertTone.info,
+                          icon: Icons.favorite_outline_rounded,
+                        ),
+                      ],
+                      if (showAttendance &&
+                          showAttendanceBadge &&
+                          !attLoadFailed &&
+                          attendance.status == LoadStatus.failure &&
+                          attendance.failure != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        AppErrorState(failure: attendance.failure!, onRetry: onRetryAttendance, compact: true),
+                      ],
+                      if (showCare && !careLoadFailed && care.status == LoadStatus.failure && care.failure != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        AppErrorState(failure: care.failure!, onRetry: onRetryCare, compact: true),
+                      ],
+                    ],
                   ),
-                  HnGroupedRow(
-                    title: l10n.parentHomeMealsShort,
-                    subtitle: mealVal,
-                    imageAsset: AppAssets.careMeal,
-                    icon: Icons.restaurant_rounded,
-                    tintContainer: act.meal.container,
-                    tintForeground: act.meal.foreground,
-                    showChevron: true,
-                    onTap: onCareTap,
-                  ),
-                  HnGroupedRow(
-                    title: l10n.parentHomeSleepShort,
-                    subtitle: sleepVal,
-                    imageAsset: AppAssets.careSleep,
-                    icon: Icons.bedtime_rounded,
-                    tintContainer: act.sleep.container,
-                    tintForeground: act.sleep.foreground,
-                    showChevron: true,
-                    onTap: onCareTap,
-                  ),
-                  HnGroupedRow(
-                    title: l10n.parentHomeCareHealth,
-                    subtitle: healthVal,
-                    imageAsset: AppAssets.careHealth,
-                    icon: Icons.health_and_safety_rounded,
-                    tintContainer: act.care.container,
-                    tintForeground: act.care.foreground,
-                    showChevron: true,
-                    onTap: onHealthTap ?? onCareTap,
-                  ),
-                ],
-              ),
-          if (showCare && careData != null && careData.privateNote.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
-            LucianInlineAlert(
-              key: ValueKey('hn-note-${MediaQuery.sizeOf(context).width.round()}-$locale'),
-              title: l10n.parentHomeCarePrivateNote,
-              message: careData.privateNote,
-              tone: LucianAlertTone.info,
-              icon: Icons.favorite_outline_rounded,
-            ),
-          ],
-          if (showAttendance &&
-              showAttendanceBadge &&
-              !attLoadFailed &&
-              attendance.status == LoadStatus.failure &&
-              attendance.failure != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            AppErrorState(failure: attendance.failure!, onRetry: onRetryAttendance, compact: true),
-          ],
-          if (showCare && !careLoadFailed && care.status == LoadStatus.failure && care.failure != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            AppErrorState(failure: care.failure!, onRetry: onRetryCare, compact: true),
-          ],
-        ],
+                ),
+        ),
       ],
     );
   }

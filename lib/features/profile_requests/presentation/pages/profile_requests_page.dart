@@ -11,7 +11,6 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/hn_motion.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
@@ -125,10 +124,7 @@ class _RequestList extends StatelessWidget {
         }
         final itemIndex = lastUpdated != null ? index - 1 : index;
         final item = requests[itemIndex];
-        return HnStaggerReveal(
-          index: itemIndex.clamp(0, 6),
-          child: _ProfileRequestCard(request: item, locale: locale),
-        );
+        return _ProfileRequestCard(request: item, locale: locale);
       },
     );
   }

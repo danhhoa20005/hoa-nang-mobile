@@ -12,7 +12,6 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/hn_motion.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
@@ -116,10 +115,7 @@ class AnnouncementsView extends StatelessWidget {
                   child: LastUpdatedLabel(time: state.lastUpdated),
                 );
               }
-              return HnStaggerReveal(
-                index: (index - 1).clamp(0, 6),
-                child: _AnnouncementCard(item: state.items[index - 1]),
-              );
+              return _AnnouncementCard(item: state.items[index - 1]);
             },
           ),
         );

@@ -112,25 +112,19 @@ class _TimekeepingViewState extends State<TimekeepingView> {
                         final bloc = context.read<MyTimekeepingBloc>()..add(const MyTimekeepingRefreshed());
                         await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                       },
-                      builder: (context) {
-                        final reduced = MediaQuery.disableAnimationsOf(context);
-                        return AnimatedSwitcher(
-                          duration: reduced ? Duration.zero : const Duration(milliseconds: 320),
-                          switchInCurve: const Cubic(0.34, 1.22, 0.5, 1.0),
-                          switchOutCurve: const Cubic(0.2, 0.8, 0.2, 1.0),
-                          child: _tab == 0
-                              ? TimekeepingRecordsList(
-                                  key: const ValueKey('tk-records'),
-                                  records: state.data.records,
-                                  lastUpdated: state.lastUpdated,
-                                )
-                              : TimekeepingCorrectionsList(
-                                  key: const ValueKey('tk-corrections'),
-                                  corrections: state.data.corrections,
-                                  lastUpdated: state.lastUpdated,
-                                ),
-                        );
-                      },
+                      builder: (context) => LucianSectionSwitcher(
+                        child: _tab == 0
+                            ? TimekeepingRecordsList(
+                                key: const ValueKey('tk-records'),
+                                records: state.data.records,
+                                lastUpdated: state.lastUpdated,
+                              )
+                            : TimekeepingCorrectionsList(
+                                key: const ValueKey('tk-corrections'),
+                                corrections: state.data.corrections,
+                                lastUpdated: state.lastUpdated,
+                              ),
+                      ),
                     );
                   },
                 ),
