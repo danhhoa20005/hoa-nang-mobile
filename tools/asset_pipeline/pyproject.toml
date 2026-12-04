@@ -5,7 +5,7 @@ description = "Build-time AI SVG & multi-density raster asset pipeline for Hoa N
 requires-python = ">=3.9"
 dependencies = [
     "pillow>=11.0,<12.0",
-    "vtracer>=0.6.11,<1.0",
+    "vtracer>=0.6.11,<2.0",
     "defusedxml>=0.7.1,<1.0",
 ]
 
