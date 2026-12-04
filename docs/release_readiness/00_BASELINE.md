@@ -4,7 +4,7 @@
 **Phạm vi:** Ứng dụng di động Flutter Android/iOS **Hoa Nắng School** (`school_mobile`)  
 **Phiên bản `pubspec.yaml`:** `0.1.0+1`  
 **Application ID / Bundle ID:** Android `vn.hoanang.school.school_mobile` | iOS `$(PRODUCT_BUNDLE_IDENTIFIER)` (khóa chính thức trước lần publish đầu trên App Store Connect)  
-**Trạng thái phát hành hiện tại:** **`NO-GO PRODUCTION`** (chờ CI xanh sau push và xử lý các cổng phụ thuộc bên ngoài `BLOCKED_EXTERNAL`)
+**Trạng thái phát hành hiện tại:** **`NO-GO PRODUCTION`** *(cả 2 GitHub Actions CI đều đã XANH 100% trên `a24e5ab`; chỉ còn các cổng phụ thuộc bên ngoài `BLOCKED_EXTERNAL`)*
 
 ---
 
@@ -17,8 +17,9 @@ Dự án tồn tại dưới hai bố cục Git cần đồng bộ chặt chẽ 
 | **Nhánh baseline** | `feat/green-sunshine-rebuild-v3` | `main` |
 | **Baseline Commit SHA** | `4a8d02d8361b67f6c7fee3ed2cc6facfdc4f1329` | `e704df6b408260b2c7fafae631e9fb57a31e50ad` |
 | **Vị trí mã nguồn Flutter** | Thư mục con `mobile/` (song song `backend/`, `frontend/`, `.github/`, `.githooks/`) | Gốc repository (`lib/`, `test/`, `android/`, `ios/`) |
-| **Trạng thái Wave 1** | Đã hoàn thiện chỉnh sửa cục bộ, sẵn sàng commit & push | Chờ đồng bộ commit Wave 1 từ monorepo |
-| **FINAL_COMMIT & Live CI URLs** | *Lead sẽ bổ sung ngay sau khi push nhánh và thu kết quả GitHub Actions trực tiếp.* | *Lead sẽ bổ sung sau khi đồng bộ mirror.* |
+| **Trạng thái Wave 1–3** | Đã hoàn thiện, kiểm chứng cục bộ và commit sạch | Đã đồng bộ fast-forward và xác minh 2/2 CI workflow xanh |
+| **Verified Code Commit SHA** | `4c73588e14e0bc4d69f8f65d0e969984846bdbd3` | `a24e5ab68d60babb14e190d91996328663b5e9d5` |
+| **Live Green CI Runs (`a24e5ab`)** | — | Engineering Quality Gates: `https://github.com/danhhoa20005/hoa-nang-mobile/actions/runs/47272463362` (`success`)<br>Production Hardening & Asset Pipeline CI: `https://github.com/danhhoa20005/hoa-nang-mobile/actions/runs/47272463391` (`success`, 6/6 jobs xanh kể cả Android 16 KB ELF & iOS macOS 26 / Xcode 26) |
 
 > [!IMPORTANT]
 > Mọi số liệu cũ trong tài liệu lịch sử `docs/production_hardening/09_FINAL_SCORECARD.md` (94,5/100 hay coverage 75,44% ngày 01/12) **không được coi là hiện hành**. Toàn bộ bảng dưới đây chỉ dùng kết quả đo trực tiếp từ baseline `4a8d02d` / `e704df6` và kết quả thực chạy sau Wave 1 ngày `2026-12-04`.
@@ -116,8 +117,8 @@ Tại thời điểm kiểm toán baseline (`e704df6`), **12/12 lượt GitHub A
 
 ---
 
-## 7. Hạng mục chờ Lead cập nhật sau Push
+## 7. Trạng thái Cập nhật sau Push & Hạng mục Chặn Ngoài
 
-- [ ] Ghi `FINAL_COMMIT` trên monorepo (`feat/green-sunshine-rebuild-v3`) và standalone mirror (`hoa-nang-mobile` `main`).
-- [ ] Gắn URL trực tiếp của các lượt GitHub Actions xanh cho `mobile-quality-gates.yml` và `mobile-asset-pipeline-ci.yml`.
+- [x] Ghi mã commit xác minh trên monorepo (`4c73588e14e0bc4d69f8f65d0e969984846bdbd3`) và standalone (`a24e5ab68d60babb14e190d91996328663b5e9d5`).
+- [x] Gắn URL trực tiếp 2 lượt GitHub Actions xanh 100% (`47272463362` & `47272463391`).
 - [ ] Gắn SHA-256 của Android AAB và iOS IPA đã ký bằng chứng chỉ Organization sau khi tháo gỡ `HN-015`.
