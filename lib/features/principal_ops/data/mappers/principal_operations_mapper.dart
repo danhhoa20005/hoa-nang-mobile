@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 
 /// Mapper thuần cho phân hệ Điều hành trường (Lớp & HS, PH & Hồ sơ, An ninh cổng).
@@ -23,7 +24,7 @@ abstract final class PrincipalOperationsMapper {
       fullName: json.strOr('fullName'),
       ageGroup: json.strOr('ageGroup'),
       schoolYear: json.strOr('schoolYear'),
-      campus: json.strOr('campus', 'Cơ sở chính'),
+      campus: json.strOr('campus', PureL10n.pPrinMainCampus()),
       maxSize: json.intOr('maxSize', 25),
       currentStudents: stats.intOr('currentStudents'),
       status: json.strOr('status', 'active'),
@@ -148,7 +149,7 @@ abstract final class PrincipalOperationsMapper {
         .objList('managementNotes')
         .map(
           (n) => IncidentManagementNote(
-            authorName: n.strOr('authorName', 'Ban Giám hiệu'),
+            authorName: n.strOr('authorName', PureL10n.pPrinRolePrincipal()),
             authorRole: n.strOr('authorRole', 'principal'),
             note: n.strOr('note'),
             createdAt: n.dateTime('createdAt'),

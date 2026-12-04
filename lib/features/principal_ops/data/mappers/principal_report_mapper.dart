@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_report_entities.dart';
 
 /// Mapper thuần cho phân hệ Báo cáo điều hành (Hiệu trưởng & Phó Hiệu trưởng).
@@ -28,7 +29,7 @@ abstract final class PrincipalReportMapper {
           .objList('byClass')
           .map(
             (e) => ClassFinanceBreakdown(
-              className: e.strOr('className', 'Chưa xếp lớp'),
+              className: e.strOr('className', PureL10n.pPrinUnassignedClass()),
               invoices: e.intOr('invoices'),
               billed: e.optionalMoney('billed'),
               paidToDate: e.optionalMoney('paidToDate'),
@@ -68,7 +69,7 @@ abstract final class PrincipalReportMapper {
               classroomId: e.id('classroomId') ?? '',
               className: e.strOr('className'),
               totalEnrolled: e.intOr('totalEnrolled'),
-              attendanceRateLabel: att.strOr('attendanceRate', 'Chưa đủ dữ liệu'),
+              attendanceRateLabel: att.strOr('attendanceRate', PureL10n.pPrinInsufficientData()),
               schoolDaysCount: att.intOr('schoolDaysCount'),
               presentCount: att.intOr('presentCount'),
               lateCount: att.intOr('lateCount'),
@@ -106,7 +107,7 @@ abstract final class PrincipalReportMapper {
         .map(
           (e) => HrAuditEntry(
             id: e.id('_id') ?? '',
-            actorName: e.strOr('actorName', 'Hệ thống'),
+            actorName: e.strOr('actorName', PureL10n.pPrinRoleSystem()),
             actorRole: e.strOr('actorRole'),
             action: e.strOr('action'),
             category: e.strOr('category'),

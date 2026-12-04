@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -74,21 +75,22 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
   }
 
   BulkTuitionInput? _buildInput() {
+    final l10n = context.l10n;
     final tuition = AccountingStatusHelpers.parseVnd(_tuitionCtrl.text);
     final meal = AccountingStatusHelpers.parseVnd(_mealCtrl.text);
     final bus = AccountingStatusHelpers.parseVnd(_busCtrl.text);
     final extra = AccountingStatusHelpers.parseVnd(_extraCtrl.text);
     final discount = AccountingStatusHelpers.parseVnd(_discountCtrl.text);
     if ([tuition, meal, bus, extra, discount].any((v) => v == null)) {
-      setState(() => _error = 'Các khoản tiền phải là số nguyên không âm');
+      setState(() => _error = l10n.acctErrAmountsNonNegative);
       return null;
     }
     if (!_applyToAll && (_classroomId == null || _classroomId!.isEmpty)) {
-      setState(() => _error = 'Vui lòng chọn lớp áp dụng');
+      setState(() => _error = l10n.acctErrSelectClassroom);
       return null;
     }
     if (SchoolTime.parseDateKey(_dueDateCtrl.text.trim()) == null) {
-      setState(() => _error = 'Hạn đóng phải có dạng YYYY-MM-DD');
+      setState(() => _error = l10n.acctErrDueDateFormat);
       return null;
     }
     setState(() => _error = null);
@@ -109,6 +111,7 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return BlocBuilder<AccountantTuitionBloc, AccountantTuitionState>(
@@ -126,18 +129,18 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Lập hóa đơn hàng loạt · Kỳ ${widget.month.periodKey}', style: theme.textTheme.titleMedium),
+                Text(l10n.acctBulkCreateTitle(widget.month.periodKey), style: theme.textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: AppSpacing.xs,
                   children: [
                     AppFilterChip(
-                      label: 'Toàn trường',
+                      label: l10n.acctScopeWholeSchool,
                       selected: _applyToAll,
                       onSelected: (_) => setState(() => _applyToAll = true),
                     ),
                     AppFilterChip(
-                      label: 'Theo lớp',
+                      label: l10n.acctScopeByClass,
                       selected: !_applyToAll,
                       onSelected: (_) => setState(() => _applyToAll = false),
                     ),
@@ -160,28 +163,40 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
                 ],
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
-                  label: 'Học phí chính (VNĐ)',
+                  label: l10n.acctTuitionBaseVndField,
                   controller: _tuitionCtrl,
                   keyboardType: TextInputType.number,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                AppTextField(label: 'Tiền ăn (VNĐ)', controller: _mealCtrl, keyboardType: TextInputType.number),
+                AppTextField(
+                  label: l10n.acctMealFeeVndField,
+                  controller: _mealCtrl,
+                  keyboardType: TextInputType.number,
+                ),
                 const SizedBox(height: AppSpacing.xs),
-                AppTextField(label: 'Tiền xe (VNĐ)', controller: _busCtrl, keyboardType: TextInputType.number),
+                AppTextField(label: l10n.acctBusFeeVndField, controller: _busCtrl, keyboardType: TextInputType.number),
                 const SizedBox(height: AppSpacing.xs),
-                AppTextField(label: 'Phụ thu khác (VNĐ)', controller: _extraCtrl, keyboardType: TextInputType.number),
+                AppTextField(
+                  label: l10n.acctOtherExtraVndField,
+                  controller: _extraCtrl,
+                  keyboardType: TextInputType.number,
+                ),
                 const SizedBox(height: AppSpacing.xs),
-                AppTextField(label: 'Giảm trừ (VNĐ)', controller: _discountCtrl, keyboardType: TextInputType.number),
+                AppTextField(
+                  label: l10n.acctDiscountVndField,
+                  controller: _discountCtrl,
+                  keyboardType: TextInputType.number,
+                ),
                 const SizedBox(height: AppSpacing.xs),
-                AppTextField(label: 'Hạn thanh toán (YYYY-MM-DD)', controller: _dueDateCtrl),
+                AppTextField(label: l10n.acctDueDateFieldFormat, controller: _dueDateCtrl),
                 const SizedBox(height: AppSpacing.xs),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Tự khấu trừ tiền ăn nghỉ có phép tháng trước'),
+                  title: Text(l10n.acctDeductPriorMealSwitch),
                   value: _deductPriorMeal,
                   onChanged: (v) => setState(() => _deductPriorMeal = v),
                 ),
-                AppTextField(label: 'Ghi chú chung', controller: _noteCtrl),
+                AppTextField(label: l10n.acctGeneralNoteField, controller: _noteCtrl),
                 if (_error != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
@@ -193,24 +208,34 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Kết quả xem trước', style: theme.textTheme.titleSmall),
-                        MoneyRow(label: 'Số học sinh', value: '${preview.studentCount} bé'),
-                        MoneyRow(label: 'Đã có hóa đơn kỳ này', value: '${preview.existingCount} bé'),
-                        MoneyRow(label: 'Mức chuẩn / bé', value: Formatters.money(preview.perStudent)),
+                        Text(l10n.acctPreviewResultHeader, style: theme.textTheme.titleSmall),
+                        MoneyRow(
+                          label: l10n.acctStudentCountLabel,
+                          value: l10n.acctStudentsCountUnit(preview.studentCount),
+                        ),
+                        MoneyRow(
+                          label: l10n.acctAlreadyInvoicedLabel,
+                          value: l10n.acctStudentsCountUnit(preview.existingCount),
+                        ),
+                        MoneyRow(label: l10n.acctStandardPerStudentLabel, value: Formatters.money(preview.perStudent)),
                         if (preview.totalMealCreditDeduction > 0)
                           MoneyRow(
-                            label: 'Khấu trừ tiền ăn (${preview.mealCreditStudents} bé)',
+                            label: l10n.acctMealCreditDeductionLabel(preview.mealCreditStudents),
                             value: '-${Formatters.money(preview.totalMealCreditDeduction)}',
                             valueColor: semantic.info,
                           ),
-                        MoneyRow(label: 'Tổng dự thu', value: Formatters.money(preview.totalAmount), emphasize: true),
+                        MoneyRow(
+                          label: l10n.acctEstimatedTotalLabel,
+                          value: Formatters.money(preview.totalAmount),
+                          emphasize: true,
+                        ),
                       ],
                     ),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
                 AppButton(
-                  label: 'Bước 1: Xem trước hóa đơn',
+                  label: l10n.acctStep1PreviewBtn,
                   icon: Icons.preview_outlined,
                   variant: AppButtonVariant.outlined,
                   loading: state.bulkPreviewLoading,
@@ -223,8 +248,8 @@ class _BulkTuitionFormState extends State<_BulkTuitionForm> {
                   const SizedBox(height: AppSpacing.xs),
                   AppButton(
                     label: preview.canCreate
-                        ? 'Bước 2: Xác nhận lập ${preview.studentCount} hóa đơn'
-                        : 'Không thể lập (đã trùng hóa đơn)',
+                        ? l10n.acctStep2ConfirmCreateBtn(preview.studentCount)
+                        : l10n.acctCannotCreateDuplicate,
                     icon: Icons.check_circle_outline_rounded,
                     onPressed: preview.canCreate
                         ? () {

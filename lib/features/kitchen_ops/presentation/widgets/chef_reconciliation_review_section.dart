@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../../domain/entities/kitchen_inventory_entities.dart';
 import '../../domain/entities/kitchen_safety_entities.dart';
@@ -18,6 +20,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final tactile = context.tactile;
@@ -27,7 +30,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
       children: [
         if (report.rows.isNotEmpty) ...[
           Text(
-            'Đối chiếu suất theo lớp (${report.rows.length} lớp)',
+            l10n.kitchRecTableTitle(report.rows.length),
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -48,10 +51,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
         ],
         if (report.safety.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Sẵn sàng kiểm thực 3 bước theo bữa',
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-          ),
+          Text(l10n.kitchRecSafetyTitle, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
@@ -60,8 +60,8 @@ class ChefReconciliationReviewSection extends StatelessWidget {
               for (final s in report.safety)
                 AppStatusChip(
                   label:
-                      '${KitchenMealSlot.labelFor(s.mealType)}: ${s.ready ? 'Đạt' : 'Chưa xong'}'
-                      '${s.allergyConflicts > 0 ? ' · ${s.allergyConflicts} dị ứng' : ''}',
+                      '${l10n.kitchRecSafetyChip(KitchenMealSlot.labelFor(s.mealType), s.ready ? l10n.kitchPass : l10n.kitchIncomplete)}'
+                      '${s.allergyConflicts > 0 ? l10n.kitchAllergyConflictSuffix(s.allergyConflicts) : ''}',
                   tone: s.allergyConflicts > 0
                       ? StatusTone.danger
                       : (s.ready ? StatusTone.success : StatusTone.warning),
@@ -74,7 +74,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
         if (report.stockMovements.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Biến động kho trong ngày (${report.stockMovements.length} nguyên liệu)',
+            l10n.kitchRecStockTitle(report.stockMovements.length),
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -101,7 +101,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.xs),
                         Text(
-                          _movementSummary(item),
+                          _movementSummary(l10n, item),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: item.spoiled > 0 ? sem.danger : theme.colorScheme.onSurfaceVariant,
                           ),
@@ -118,13 +118,13 @@ class ChefReconciliationReviewSection extends StatelessWidget {
     );
   }
 
-  static String _movementSummary(ReconciliationStockMovement item) {
+  static String _movementSummary(AppLocalizations l10n, ReconciliationStockMovement item) {
     final unit = KitchenIngredient.unitLabel(item.unit);
     final parts = <String>[
-      if (item.exported > 0) 'Xuất ${_fmtNum(item.exported)} $unit',
-      if (item.returned > 0) 'Hoàn ${_fmtNum(item.returned)} $unit',
-      if (item.spoiled > 0) 'Hủy ${_fmtNum(item.spoiled)} $unit',
-      if (item.adjusted != 0) 'ĐC ${_fmtNum(item.adjusted)} $unit',
+      if (item.exported > 0) l10n.kitchMoveExport(_fmtNum(item.exported), unit),
+      if (item.returned > 0) l10n.kitchMoveReturn(_fmtNum(item.returned), unit),
+      if (item.spoiled > 0) l10n.kitchMoveSpoil(_fmtNum(item.spoiled), unit),
+      if (item.adjusted != 0) l10n.kitchMoveAdjust(_fmtNum(item.adjusted), unit),
     ];
     return parts.isEmpty ? '0 $unit' : parts.join(' · ');
   }
@@ -139,6 +139,7 @@ class _TableHeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final style = theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 8),
@@ -148,18 +149,18 @@ class _TableHeaderRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(flex: 3, child: Text('Lớp', style: style)),
+          Expanded(flex: 3, child: Text(l10n.kitchColClass, style: style)),
           Expanded(
-            child: Text('KH', style: style, textAlign: TextAlign.center),
+            child: Text(l10n.kitchColPlan, style: style, textAlign: TextAlign.center),
           ),
           Expanded(
-            child: Text('Nấu', style: style, textAlign: TextAlign.center),
+            child: Text(l10n.kitchColCook, style: style, textAlign: TextAlign.center),
           ),
           Expanded(
-            child: Text('Giao', style: style, textAlign: TextAlign.center),
+            child: Text(l10n.kitchColDeliver, style: style, textAlign: TextAlign.center),
           ),
           Expanded(
-            child: Text('Nhận', style: style, textAlign: TextAlign.center),
+            child: Text(l10n.kitchColReceive, style: style, textAlign: TextAlign.center),
           ),
         ],
       ),
@@ -174,13 +175,14 @@ class _VarianceDataRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final hasDiff = row.hasVariance;
     final timestamps = <String>[
-      if (row.cookedAt != null) 'Nấu ${Formatters.time(row.cookedAt)}',
-      if (row.deliveredAt != null) 'Giao ${Formatters.time(row.deliveredAt)}',
-      if (row.receivedAt != null) 'Nhận ${Formatters.time(row.receivedAt)}',
+      if (row.cookedAt != null) l10n.kitchTimeCooked(Formatters.time(row.cookedAt)),
+      if (row.deliveredAt != null) l10n.kitchTimeDelivered(Formatters.time(row.deliveredAt)),
+      if (row.receivedAt != null) l10n.kitchTimeReceived(Formatters.time(row.receivedAt)),
     ];
 
     return Container(
@@ -255,6 +257,7 @@ class _TableTotalsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final style = theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800);
     return Container(
@@ -266,7 +269,7 @@ class _TableTotalsRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(flex: 3, child: Text('Tổng cộng', style: style)),
+          Expanded(flex: 3, child: Text(l10n.kitchTotal, style: style)),
           Expanded(
             child: Text('${report.totalPlanned}', style: style, textAlign: TextAlign.center),
           ),

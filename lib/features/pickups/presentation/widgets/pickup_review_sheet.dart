@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -54,7 +55,10 @@ class _PickupReviewSheet extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final date = SchoolTime.parseDateKey(pickupDate);
-    final pickerDetail = [picker.fullName, if (picker.relationship.isNotEmpty) picker.relationship].join(' · ');
+    final pickerDetail = [
+      picker.fullName,
+      if (picker.relationship.isNotEmpty) PreschoolEnums.pickerRelationLabel(picker.relationship),
+    ].join(' · ');
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -63,13 +67,10 @@ class _PickupReviewSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Kiểm tra thông tin đăng ký đón',
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            Text(l10n.pickupsReviewTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Vui lòng xác nhận đúng bé, người đón và ngày giờ trước khi gửi cho nhà trường.',
+              l10n.pickupsReviewSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -78,10 +79,10 @@ class _PickupReviewSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  InfoRow(icon: Icons.child_care_outlined, label: 'Học sinh', value: childName),
-                  InfoRow(icon: Icons.person_outline_rounded, label: 'Người đón', value: pickerDetail),
+                  InfoRow(icon: Icons.child_care_outlined, label: l10n.pickupsReviewStudentLabel, value: childName),
+                  InfoRow(icon: Icons.person_outline_rounded, label: l10n.pickupsPickerLabel, value: pickerDetail),
                   if (picker.phone.isNotEmpty)
-                    InfoRow(icon: Icons.phone_outlined, label: 'Điện thoại', value: picker.phone),
+                    InfoRow(icon: Icons.phone_outlined, label: l10n.pickupsReviewPhoneLabel, value: picker.phone),
                   InfoRow(
                     icon: Icons.event_outlined,
                     label: l10n.pickupsDateLabel,
@@ -92,7 +93,7 @@ class _PickupReviewSheet extends StatelessWidget {
                     label: l10n.pickupsExpectedTimeLabel,
                     value: (expectedPickupTime != null && expectedPickupTime!.isNotEmpty)
                         ? expectedPickupTime!
-                        : 'Chưa chỉ định',
+                        : l10n.pickupsReviewTimeUnspecified,
                   ),
                   if (note.trim().isNotEmpty)
                     InfoRow(icon: Icons.sticky_note_2_outlined, label: l10n.pickupsNoteLabel, value: note.trim()),
@@ -104,7 +105,7 @@ class _PickupReviewSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Chỉnh sửa',
+                    label: l10n.commonEdit,
                     variant: AppButtonVariant.outlined,
                     onPressed: () => Navigator.of(context).pop(false),
                   ),
@@ -112,7 +113,7 @@ class _PickupReviewSheet extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: AppButton(
-                    label: 'Xác nhận gửi',
+                    label: l10n.commonConfirmSend,
                     icon: Icons.check_rounded,
                     onPressed: () => Navigator.of(context).pop(true),
                   ),

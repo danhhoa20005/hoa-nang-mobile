@@ -275,13 +275,10 @@ class _StaffLeaveReviewSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Kiểm tra đơn xin nghỉ phép',
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            Text(l10n.staffLeaveReviewTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Vui lòng xác nhận lại loại nghỉ, thời gian và lý do trước khi gửi duyệt.',
+              l10n.staffLeaveReviewSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -291,8 +288,12 @@ class _StaffLeaveReviewSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   InfoRow(icon: Icons.category_outlined, label: l10n.staffLeaveTypeLabel, value: leaveTypeLabel),
-                  InfoRow(icon: Icons.date_range_outlined, label: 'Thời gian nghỉ', value: dateRange),
-                  InfoRow(icon: Icons.timelapse_outlined, label: 'Tổng số ngày', value: '$totalDays ngày'),
+                  InfoRow(icon: Icons.date_range_outlined, label: l10n.staffLeaveReviewPeriod, value: dateRange),
+                  InfoRow(
+                    icon: Icons.timelapse_outlined,
+                    label: l10n.staffLeaveReviewTotalDays,
+                    value: l10n.staffLeaveTotalDaysValue(totalDays),
+                  ),
                   InfoRow(icon: Icons.notes_outlined, label: l10n.staffLeaveReason, value: reason),
                 ],
               ),
@@ -302,7 +303,7 @@ class _StaffLeaveReviewSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Chỉnh sửa',
+                    label: l10n.commonEdit,
                     variant: AppButtonVariant.outlined,
                     onPressed: () => Navigator.of(context).pop(false),
                   ),
@@ -310,7 +311,7 @@ class _StaffLeaveReviewSheet extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: AppButton(
-                    label: 'Xác nhận gửi',
+                    label: l10n.commonConfirmSend,
                     icon: Icons.send_outlined,
                     onPressed: () => Navigator.of(context).pop(true),
                   ),

@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_drilldown_entities.dart';
 import 'hr_staffing_mapper.dart';
 
@@ -53,7 +54,7 @@ abstract final class HrDrilldownMapper {
       category: data.strOr('category'),
       operation: data.strOr('operation'),
       action: data.strOr('action'),
-      actorName: data.strOr('actorName', 'Tác vụ hệ thống'),
+      actorName: data.strOr('actorName', PureL10n.pHrSystemTask()),
       actorRole: data.strOr('actorRole'),
       targetType: data.strOr('targetType'),
       targetLabel: data.strOr('targetLabel'),
@@ -78,12 +79,12 @@ abstract final class HrDrilldownMapper {
 
   static String _formatAuditValue(Object? value) {
     if (value == null) return '—';
-    if (value is bool) return value ? 'Có' : 'Không';
+    if (value is bool) return value ? PureL10n.pHrBoolYes() : PureL10n.pHrBoolNo();
     if (value is List<Object?>) {
-      return value.isEmpty ? 'Trống' : value.map(_formatAuditValue).join(', ');
+      return value.isEmpty ? PureL10n.pHrAuditValueEmpty() : value.map(_formatAuditValue).join(', ');
     }
     if (value is Map<Object?, Object?>) {
-      if (value.isEmpty) return 'Trống';
+      if (value.isEmpty) return PureL10n.pHrAuditValueEmpty();
       return value.entries.map((e) => '${e.key}: ${_formatAuditValue(e.value)}').join(' · ');
     }
     final text = '$value'.trim();

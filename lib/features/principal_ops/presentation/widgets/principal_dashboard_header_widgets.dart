@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -20,20 +21,21 @@ class EmergencyActiveBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final details = emergency.activatedByName.isNotEmpty
-        ? 'Kích hoạt bởi: ${emergency.activatedByName}'
+        ? '${l10n.prinActivatedByLabel(emergency.activatedByName)}'
               '${emergency.activatedAt != null ? ' · ${Formatters.dateTime(emergency.activatedAt)}' : ''}'
         : null;
 
     return LucianInlineAlert(
       tone: LucianAlertTone.danger,
       icon: Icons.emergency_rounded,
-      title: 'KHẨN CẤP: ${emergency.title}',
+      title: l10n.prinEmergencyBannerTitle(emergency.title),
       message: emergency.instructions,
       details: details,
-      detailsLabel: 'Thông tin kích hoạt',
+      detailsLabel: l10n.prinActivationDetailsLabel,
       action: AppButton(
-        label: 'Kết thúc khẩn cấp',
+        label: l10n.prinEndEmergencyBtn,
         icon: Icons.verified_user_outlined,
         variant: AppButtonVariant.danger,
         loading: busy,
@@ -60,34 +62,35 @@ class PrincipalUrgentRollingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final messages = <LucianBannerMessage>[
       if (alerts.openSecurityIncidents > 0)
         LucianBannerMessage(
-          tag: 'AN NINH',
-          title: '${alerts.openSecurityIncidents} sự cố an ninh cổng đang mở',
-          subtitle: 'Mở tab Điều hành để tiếp nhận và theo dõi xử lý.',
+          tag: l10n.prinTagSecurity,
+          title: l10n.prinRollingSecurityTitle(alerts.openSecurityIncidents),
+          subtitle: l10n.prinRollingSecuritySub,
           onTap: onOpenOperations,
         ),
       if (alerts.missingTeacherTotal > 0)
         LucianBannerMessage(
-          tag: 'NHÂN SỰ',
-          title: 'Thiếu ${alerts.missingTeacherTotal} giáo viên đứng lớp hôm nay',
-          subtitle: 'Kiểm tra phân công lớp học và điều phối nhân sự thay thế.',
+          tag: l10n.prinTagHr,
+          title: l10n.prinRollingHrTitle(alerts.missingTeacherTotal),
+          subtitle: l10n.prinRollingHrSub,
           onTap: onOpenOperations,
         ),
       if (alerts.mealDiscrepanciesCount > 0)
         LucianBannerMessage(
-          tag: 'BẾP ĂN',
-          title: 'Có ${alerts.mealDiscrepanciesCount} sai lệch suất ăn bán trú',
-          subtitle: 'Đối chiếu thực đơn và số suất thực nhận tại các lớp.',
+          tag: l10n.prinTagKitchen,
+          title: l10n.prinRollingKitchenTitle(alerts.mealDiscrepanciesCount),
+          subtitle: l10n.prinRollingKitchenSub,
           onTap: onOpenApprovals,
         ),
       for (final item in alerts.overdueItems)
         if (!isVicePrincipal || (item.type != 'payroll' && item.type != 'refund' && item.type != 'expense'))
           LucianBannerMessage(
-            tag: 'QUÁ HẠN',
+            tag: l10n.prinTagOverdue,
             title: '${item.typeLabel}: ${item.title}',
-            subtitle: 'Quá hạn ${item.daysOverdue} ngày — cần xử lý ưu tiên.',
+            subtitle: l10n.prinRollingOverdueSub(item.daysOverdue),
             onTap: onOpenApprovals,
           ),
     ];
@@ -124,6 +127,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
     final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
@@ -133,7 +137,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
     final items = <HnQuickTileItem>[
       if (onOpenApprovals != null)
         HnQuickTileItem(
-          label: 'Phê duyệt',
+          label: l10n.navApprovals,
           icon: Icons.fact_check_rounded,
           imageAsset: HoaNangKitAssets.moduleFees,
           tintContainer: wBg,
@@ -143,7 +147,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
         ),
       if (onOpenOperations != null)
         HnQuickTileItem(
-          label: 'Điều hành',
+          label: l10n.navOperations,
           icon: Icons.school_rounded,
           imageAsset: HoaNangKitAssets.moduleSchool,
           tintContainer: sBg,
@@ -152,7 +156,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
         ),
       if (onOpenReports != null)
         HnQuickTileItem(
-          label: 'Báo cáo',
+          label: l10n.navReports,
           icon: Icons.bar_chart_rounded,
           imageAsset: HoaNangKitAssets.moduleGrowth,
           tintContainer: iBg,
@@ -160,7 +164,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
           onTap: onOpenReports!,
         ),
       HnQuickTileItem(
-        label: 'Giao việc',
+        label: l10n.prinQuickAssignTasks,
         icon: Icons.assignment_ind_rounded,
         imageAsset: HoaNangKitAssets.moduleCalendar,
         tintContainer: pBg,
@@ -168,7 +172,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
         onTap: onOpenTasks,
       ),
       HnQuickTileItem(
-        label: 'Thông báo lớp',
+        label: l10n.prinQuickClassNotices,
         icon: Icons.campaign_rounded,
         imageAsset: HoaNangKitAssets.moduleMessages,
         tintContainer: iBg,
@@ -177,7 +181,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
       ),
       if (showInternalDirective)
         HnQuickTileItem(
-          label: 'Chỉ đạo nội bộ',
+          label: l10n.prinQuickInternalDirective,
           icon: Icons.record_voice_over_rounded,
           imageAsset: HoaNangKitAssets.moduleNotifications,
           tintContainer: dBg,
@@ -186,7 +190,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
         )
       else
         HnQuickTileItem(
-          label: 'Thông báo',
+          label: l10n.prinQuickNotifications,
           icon: Icons.notifications_active_rounded,
           imageAsset: HoaNangKitAssets.moduleNotifications,
           tintContainer: context.semantic.warningContainer,

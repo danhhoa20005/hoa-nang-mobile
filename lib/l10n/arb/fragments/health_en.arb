@@ -43,5 +43,7 @@
   "healthRecordDisclaimer": "Measurements are shown as recorded by the school and do not constitute medical advice.",
   "healthVaccinationDose": "Dose {dose}",
   "@healthVaccinationDose": {"placeholders": {"dose": {"type": "int"}}},
-  "healthGenderOther": "Other"
+  "healthGenderOther": "Other",
+  "healthLatestMeasuredDate": "Last measured: {date}",
+  "@healthLatestMeasuredDate": {"placeholders": {"date": {"type": "String"}}}
 }

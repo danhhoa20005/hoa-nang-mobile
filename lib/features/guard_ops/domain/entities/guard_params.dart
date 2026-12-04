@@ -164,7 +164,7 @@ class CreateGuardDeliveryParams extends Equatable {
     this.purchaseOrderId = '',
     this.phone = '',
     this.vehiclePlate = '',
-    this.allowedArea = 'Khu vực giao nhận',
+    this.allowedArea = '',
     this.note = '',
   });
 

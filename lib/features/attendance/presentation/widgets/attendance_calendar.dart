@@ -152,8 +152,8 @@ class AttendanceLegend extends StatelessWidget {
               return AppStatusChip(label: '$short · ${p.label}', tone: p.tone, icon: p.icon, dense: true);
             },
           ),
-        const AppStatusChip(
-          label: 'Chưa ghi',
+        AppStatusChip(
+          label: l10n.commonNotRecordedShort,
           tone: StatusTone.neutral,
           icon: Icons.remove_circle_outline_rounded,
           dense: true,
@@ -197,13 +197,13 @@ Future<void> showAttendanceDayDetailSheet(
                   if (pres != null)
                     pres.chip(dense: true)
                   else
-                    const AppStatusChip(label: 'Chưa ghi', tone: StatusTone.neutral, dense: true),
+                    AppStatusChip(label: l10n.commonNotRecordedShort, tone: StatusTone.neutral, dense: true),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
               if (record == null)
                 Text(
-                  'Chưa có bản ghi điểm danh cho ngày này',
+                  l10n.attendanceNoRecordForDay,
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 )
               else ...[

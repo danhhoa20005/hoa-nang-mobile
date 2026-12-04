@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -7,6 +8,7 @@ import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import 'principal_kpi_widgets.dart';
 
@@ -43,18 +45,16 @@ class OpsClassesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
     final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: 'Danh sách lớp học (${classrooms.length})', topPadding: AppSpacing.xs),
+        AppSectionHeader(title: l10n.prinClassListHeader(classrooms.length), topPadding: AppSpacing.xs),
         if (classrooms.isEmpty)
-          const PrincipalEmptyQueueCard(
-            message: 'Chưa có lớp học nào đang hoạt động.',
-            icon: Icons.meeting_room_outlined,
-          )
+          PrincipalEmptyQueueCard(message: l10n.prinEmptyClassList, icon: Icons.meeting_room_outlined)
         else
           HnGroupedCard(
             children: [
@@ -66,13 +66,16 @@ class OpsClassesSection extends StatelessWidget {
                     children: [
                       HnGroupedRow(
                         title: cls.name,
-                        subtitle:
-                            '${cls.ageGroup} · ${cls.schoolYear} · GVCN: ${cls.homeroomTeacherName.isEmpty ? 'Chưa phân công' : cls.homeroomTeacherName}',
+                        subtitle: l10n.prinClassRowSubtitle(
+                          cls.ageGroup,
+                          cls.schoolYear,
+                          cls.homeroomTeacherName.isEmpty ? l10n.prinUnassignedLabel : cls.homeroomTeacherName,
+                        ),
                         icon: Icons.meeting_room_rounded,
                         tintContainer: pBg,
                         tintForeground: pFg,
                         trailing: AppStatusChip(
-                          label: '${cls.currentStudents}/${cls.maxSize} bé',
+                          label: l10n.prinRatioChildren(cls.currentStudents, cls.maxSize),
                           tone: cls.currentStudents >= cls.maxSize ? StatusTone.warning : StatusTone.primary,
                           dense: true,
                         ),
@@ -80,7 +83,9 @@ class OpsClassesSection extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerRight,
                         child: AppButton(
-                          label: cls.homeroomTeacherName.isEmpty ? 'Phân công GVCN' : 'Đổi GVCN',
+                          label: cls.homeroomTeacherName.isEmpty
+                              ? l10n.prinAssignHomeroomBtn
+                              : l10n.prinChangeHomeroomBtn,
                           icon: Icons.person_add_alt_1_rounded,
                           variant: AppButtonVariant.outlined,
                           expand: false,
@@ -92,19 +97,15 @@ class OpsClassesSection extends StatelessWidget {
                 ),
             ],
           ),
-        AppSectionHeader(title: 'Danh sách học sinh (${students.length})', topPadding: AppSpacing.md),
-        AppSearchBar(
-          controller: searchController,
-          hint: 'Tìm theo họ tên hoặc mã học sinh...',
-          onChanged: onSearchChanged,
-        ),
+        AppSectionHeader(title: l10n.prinStudentListHeader(students.length), topPadding: AppSpacing.md),
+        AppSearchBar(controller: searchController, hint: l10n.prinStudentSearchHint, onChanged: onSearchChanged),
         const SizedBox(height: AppSpacing.xs),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
               AppFilterChip(
-                label: 'Tất cả lớp',
+                label: l10n.prinAllClassesChip,
                 selected: selectedClassroomId == null,
                 onSelected: (_) => onSelectClassroomFilter(null),
               ),
@@ -124,16 +125,13 @@ class OpsClassesSection extends StatelessWidget {
         if (students.isEmpty &&
             (selectedClassroomId != null || searchQuery.trim().isNotEmpty || searchController.text.trim().isNotEmpty))
           AppFilterEmptyState(
-            title: 'Không tìm thấy học sinh phù hợp',
-            message: 'Thử đổi lớp học hoặc xóa từ khóa tìm kiếm để xem lại toàn bộ danh sách.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.prinNoMatchingStudentsTitle,
+            message: l10n.prinNoMatchingStudentsMsg,
+            clearLabel: l10n.prinClearFilters,
             onClearFilter: onClearStudentFilters,
           )
         else if (students.isEmpty)
-          const PrincipalEmptyQueueCard(
-            message: 'Chưa có học sinh nào trong danh sách.',
-            icon: Icons.child_care_outlined,
-          )
+          PrincipalEmptyQueueCard(message: l10n.prinEmptyStudentList, icon: Icons.child_care_outlined)
         else
           HnGroupedCard(
             children: [
@@ -145,25 +143,26 @@ class OpsClassesSection extends StatelessWidget {
                     children: [
                       HnGroupedRow(
                         title: st.fullName,
-                        subtitle: '${st.studentCode} · ${st.className.isEmpty ? 'Chưa xếp lớp' : st.className}',
+                        subtitle:
+                            '${st.studentCode} · ${st.className.isEmpty ? l10n.prinUnassignedClassLabel : st.className}',
                         icon: Icons.child_care_rounded,
                         tintContainer: iBg,
                         tintForeground: iFg,
-                        trailing: _studentStatusChip(st.status),
+                        trailing: _studentStatusChip(l10n, st.status),
                       ),
                       Wrap(
                         spacing: AppSpacing.xs,
                         runSpacing: AppSpacing.xs,
                         children: [
                           AppButton(
-                            label: 'Đổi trạng thái',
+                            label: l10n.prinChangeStatusBtn,
                             icon: Icons.swap_horiz_rounded,
                             variant: AppButtonVariant.outlined,
                             expand: false,
                             onPressed: busy ? null : () => onChangeStudentStatus(st),
                           ),
                           AppButton(
-                            label: 'Chuyển lớp',
+                            label: l10n.prinTransferClassBtn,
                             icon: Icons.drive_file_move_outlined,
                             variant: AppButtonVariant.tonal,
                             expand: false,
@@ -180,12 +179,16 @@ class OpsClassesSection extends StatelessWidget {
     );
   }
 
-  static AppStatusChip _studentStatusChip(String status) => switch (status) {
-    'enrolled' => const AppStatusChip(label: 'Đang học', tone: StatusTone.success, dense: true),
-    'temporarily_absent' => const AppStatusChip(label: 'Tạm nghỉ', tone: StatusTone.warning, dense: true),
-    'pending_admission' => const AppStatusChip(label: 'Chờ nhập học', tone: StatusTone.info, dense: true),
-    'transferred' => const AppStatusChip(label: 'Chuyển trường', tone: StatusTone.neutral, dense: true),
-    'graduated' => const AppStatusChip(label: 'Đã tốt nghiệp', tone: StatusTone.primary, dense: true),
-    _ => const AppStatusChip(label: 'Thôi học', tone: StatusTone.danger, dense: true),
+  static AppStatusChip _studentStatusChip(AppLocalizations l10n, String status) => switch (status) {
+    'enrolled' => AppStatusChip(label: l10n.prinStudentStatusEnrolled, tone: StatusTone.success, dense: true),
+    'temporarily_absent' => AppStatusChip(
+      label: l10n.prinStudentStatusTempAbsent,
+      tone: StatusTone.warning,
+      dense: true,
+    ),
+    'pending_admission' => AppStatusChip(label: l10n.prinStudentStatusPending, tone: StatusTone.info, dense: true),
+    'transferred' => AppStatusChip(label: l10n.prinStudentStatusTransferred, tone: StatusTone.neutral, dense: true),
+    'graduated' => AppStatusChip(label: l10n.prinStudentStatusGraduated, tone: StatusTone.primary, dense: true),
+    _ => AppStatusChip(label: l10n.prinStudentStatusWithdrawn, tone: StatusTone.danger, dense: true),
   };
 }

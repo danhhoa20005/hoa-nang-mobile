@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/accounting_period.dart';
 import '../../domain/entities/expense_payroll_entities.dart';
@@ -173,26 +174,27 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
   Future<void> _onPayrollAdjusted(AccountantPayrollAdjusted event, Emitter<AccountantExpensesState> emit) =>
       _runMutation(
         emit,
-        () async => (await _repo.updatePayrollAdjustments(event.input)).map((_) => 'Đã cập nhật điều chỉnh bảng lương'),
+        () async =>
+            (await _repo.updatePayrollAdjustments(event.input)).map((_) => PureL10n.pAcctPayrollAdjustedSuccess()),
       );
 
   Future<void> _onPayrollReviewed(AccountantPayrollMarkedReviewed event, Emitter<AccountantExpensesState> emit) =>
       _runMutation(
         emit,
-        () async => (await _repo.markPayrollReviewed(
-          event.payrollId,
-        )).map((_) => 'Đã chuyển phiếu lương chờ Hiệu trưởng xác nhận'),
+        () async =>
+            (await _repo.markPayrollReviewed(event.payrollId)).map((_) => PureL10n.pAcctPayrollReviewedSuccess()),
       );
 
   Future<void> _onPayrollPaid(AccountantPayrollMarkedPaid event, Emitter<AccountantExpensesState> emit) => _runMutation(
     emit,
-    () async => (await _repo.markPayrollPaid(event.input)).map((_) => 'Đã xác nhận chi trả bảng lương'),
+    () async => (await _repo.markPayrollPaid(event.input)).map((_) => PureL10n.pAcctPayrollPaidSuccess()),
   );
 
   Future<void> _onPurchaseRecorded(AccountantPurchaseExpenseRecorded event, Emitter<AccountantExpensesState> emit) =>
       _runMutation(
         emit,
-        () async => (await _repo.recordPurchaseExpense(event.input)).map((_) => 'Đã ghi nhận khoản chi mua sắm'),
+        () async =>
+            (await _repo.recordPurchaseExpense(event.input)).map((_) => PureL10n.pAcctPurchaseRecordedSuccess()),
       );
 
   Future<void> _onOperatingRequestCreated(
@@ -200,7 +202,9 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
     Emitter<AccountantExpensesState> emit,
   ) => _runMutation(
     emit,
-    () async => (await _repo.createOperatingExpenseRequest(event.input)).map((_) => 'Đã gửi đề xuất chi vận hành'),
+    () async => (await _repo.createOperatingExpenseRequest(
+      event.input,
+    )).map((_) => PureL10n.pAcctOperatingRequestCreatedSuccess()),
   );
 
   Future<void> _onOperatingExpenseRecorded(
@@ -208,6 +212,7 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
     Emitter<AccountantExpensesState> emit,
   ) => _runMutation(
     emit,
-    () async => (await _repo.recordOperatingExpense(event.input)).map((_) => 'Đã ghi sổ chi vận hành'),
+    () async =>
+        (await _repo.recordOperatingExpense(event.input)).map((_) => PureL10n.pAcctOperatingExpenseRecordedSuccess()),
   );
 }

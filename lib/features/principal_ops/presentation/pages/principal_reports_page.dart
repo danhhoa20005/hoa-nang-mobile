@@ -46,18 +46,17 @@ class PrincipalReportsView extends StatelessWidget {
 
   final bool isVicePrincipal;
 
-  static const _execSegments = [
-    (ExecutiveReportSegment.finance, 'Tài chính'),
-    (ExecutiveReportSegment.quality, 'Chất lượng'),
-    (ExecutiveReportSegment.absence, 'Vắng mặt'),
-    (ExecutiveReportSegment.servings, 'Suất ăn'),
-    (ExecutiveReportSegment.securityAudit, 'An ninh & HR'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final execSegments = [
+      (ExecutiveReportSegment.finance, l10n.prinTabFinance),
+      (ExecutiveReportSegment.quality, l10n.prinReportTabQuality),
+      (ExecutiveReportSegment.absence, l10n.prinReportTabAbsence),
+      (ExecutiveReportSegment.servings, l10n.prinReportTabServings),
+      (ExecutiveReportSegment.securityAudit, l10n.prinReportTabSecurityHr),
+    ];
 
     return BlocBuilder<PrincipalReportsBloc, PrincipalReportsState>(
       builder: (context, state) {
@@ -66,12 +65,12 @@ class PrincipalReportsView extends StatelessWidget {
           body: Column(
             children: [
               HnManagementTopBar(
-                title: isVicePrincipal ? 'Báo cáo Chuyên môn' : 'Báo cáo Điều hành',
+                title: isVicePrincipal ? l10n.prinVpReportsBarTitle : l10n.prinReportsBarTitle,
                 showBrandLogo: false,
                 actions: [
                   HnTopBarIconButton(
                     icon: Icons.folder_copy_outlined,
-                    tooltip: 'Báo cáo đã lưu',
+                    tooltip: l10n.prinSavedReportsTooltip,
                     onTap: () => showPrincipalSavedReportsSheet(context, isVicePrincipal: isVicePrincipal),
                   ),
                 ],
@@ -94,13 +93,11 @@ class PrincipalReportsView extends StatelessWidget {
                         padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, AppSpacing.xl),
                         children: [
                           HnPageHeading(
-                            eyebrow: isVicePrincipal ? 'PHÓ HIỆU TRƯỞNG · BÁO CÁO' : 'BAN GIÁM ĐỐC · BÁO CÁO',
-                            title: isVicePrincipal ? 'Báo cáo Chuyên môn & Suất ăn' : 'Báo cáo Tổng hợp Toàn trường',
-                            subtitle: isVicePrincipal
-                                ? 'Theo dõi chất lượng lớp học, tình hình vắng mặt và kế hoạch suất ăn hằng ngày.'
-                                : 'Kế toán thu-chi, chất lượng lớp, vắng mặt, suất ăn, an ninh cổng và kiểm toán HR.',
+                            eyebrow: isVicePrincipal ? l10n.prinVpReportsEyebrow : l10n.prinReportsEyebrow,
+                            title: isVicePrincipal ? l10n.prinVpReportsTitle : l10n.prinReportsTitle,
+                            subtitle: isVicePrincipal ? l10n.prinVpReportsSubtitle : l10n.prinReportsSubtitle,
                             trailing: AppButton(
-                              label: 'Bản đã lưu',
+                              label: l10n.prinSavedReportsBtn,
                               icon: Icons.folder_copy_outlined,
                               variant: AppButtonVariant.outlined,
                               expand: false,
@@ -117,7 +114,7 @@ class PrincipalReportsView extends StatelessWidget {
                             Align(
                               alignment: Alignment.centerLeft,
                               child: AppStatusChip(
-                                label: 'Ngày suất ăn: ${Formatters.dateKeyDisplay(SchoolTime.todayKey())}',
+                                label: l10n.prinMealDateChip(Formatters.dateKeyDisplay(SchoolTime.todayKey())),
                                 tone: StatusTone.info,
                                 icon: Icons.today_rounded,
                               ),
@@ -127,10 +124,19 @@ class PrincipalReportsView extends StatelessWidget {
                             HnSegmentedTabs<VicePrincipalReportSegment>(
                               selected: state.vpSegment,
                               onChanged: (seg) => bloc.add(VpReportSegmentChanged(seg)),
-                              options: const [
-                                HnSegmentOption(value: VicePrincipalReportSegment.quality, label: 'Chất lượng'),
-                                HnSegmentOption(value: VicePrincipalReportSegment.absence, label: 'Vắng mặt'),
-                                HnSegmentOption(value: VicePrincipalReportSegment.servings, label: 'Suất ăn'),
+                              options: [
+                                HnSegmentOption(
+                                  value: VicePrincipalReportSegment.quality,
+                                  label: l10n.prinReportTabQuality,
+                                ),
+                                HnSegmentOption(
+                                  value: VicePrincipalReportSegment.absence,
+                                  label: l10n.prinReportTabAbsence,
+                                ),
+                                HnSegmentOption(
+                                  value: VicePrincipalReportSegment.servings,
+                                  label: l10n.prinReportTabServings,
+                                ),
                               ],
                             )
                           else
@@ -138,7 +144,7 @@ class PrincipalReportsView extends StatelessWidget {
                               scrollDirection: Axis.horizontal,
                               child: Row(
                                 children: [
-                                  for (final (seg, label) in _execSegments) ...[
+                                  for (final (seg, label) in execSegments) ...[
                                     AppFilterChip(
                                       label: label,
                                       selected: state.executiveSegment == seg,
@@ -153,9 +159,9 @@ class PrincipalReportsView extends StatelessWidget {
                             const SizedBox(height: AppSpacing.sm),
                             AppNoticeBanner(
                               tone: StatusTone.warning,
-                              title: 'Một phần dữ liệu báo cáo chưa tải được',
+                              title: l10n.prinReportsPartialError,
                               message: failureMessage(l10n, state.partialFailure!),
-                              actionLabel: 'Thử lại',
+                              actionLabel: l10n.commonRetry,
                               onAction: () => bloc.add(const ReportsRefreshed()),
                             ),
                           ],

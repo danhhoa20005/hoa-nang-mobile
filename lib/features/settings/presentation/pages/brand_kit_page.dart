@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/presentation/widgets/brand_mark.dart';
 import '../widgets/brand_kit_sections.dart';
 
@@ -23,112 +25,112 @@ class BrandKitPage extends StatefulWidget {
 class _BrandKitPageState extends State<BrandKitPage> {
   int _tab = 0;
 
-  static const _tabs = <HnSegmentOption<int>>[
-    HnSegmentOption(value: 0, label: 'Logo'),
-    HnSegmentOption(value: 1, label: 'Linh vật'),
-    HnSegmentOption(value: 2, label: 'Đồ họa'),
-    HnSegmentOption(value: 3, label: 'Nền'),
+  static List<HnSegmentOption<int>> _tabs(AppLocalizations l) => [
+    HnSegmentOption(value: 0, label: l.brandKitTabLogo),
+    HnSegmentOption(value: 1, label: l.brandKitTabMascot),
+    HnSegmentOption(value: 2, label: l.brandKitTabGraphics),
+    HnSegmentOption(value: 3, label: l.brandKitTabBackgrounds),
   ];
 
-  static const _logoCoreEntries = <BrandKitEntry>[
-    BrandKitEntry('App Icon Bo góc', HoaNangKitAssets.appIconRounded),
-    BrandKitEntry('App Icon Đầy khung', HoaNangKitAssets.appIconFullBleed),
-    BrandKitEntry('Glass 3D', HoaNangKitAssets.mascotGlass),
-    BrandKitEntry('Phẳng 2D', HoaNangKitAssets.mascotFlat),
-    BrandKitEntry('Đơn sắc Xanh', HoaNangKitAssets.mascotMonoGreen),
-    BrandKitEntry('Đơn sắc Trắng', HoaNangKitAssets.mascotMonoWhite, darkBackdrop: true),
-    BrandKitEntry('Đơn sắc Đen', HoaNangKitAssets.mascotMonoBlack),
-    BrandKitEntry('Logo Ngang Sáng', HoaNangKitAssets.logoHorizontalLight),
-    BrandKitEntry('Logo Ngang Tối', HoaNangKitAssets.logoHorizontalDark, darkBackdrop: true),
-    BrandKitEntry('Logo Ngang Đen', HoaNangKitAssets.logoHorizontalMonoBlack),
-    BrandKitEntry('Logo Ngang Trắng', HoaNangKitAssets.logoHorizontalMonoWhite, darkBackdrop: true),
-    BrandKitEntry('Logo Dọc Sáng', HoaNangKitAssets.logoVerticalLight),
-    BrandKitEntry('Logo Dọc Tối', HoaNangKitAssets.logoVerticalDark, darkBackdrop: true),
-    BrandKitEntry('Logo Dọc Đen', HoaNangKitAssets.logoVerticalMonoBlack),
-    BrandKitEntry('Logo Dọc Trắng', HoaNangKitAssets.logoVerticalMonoWhite, darkBackdrop: true),
-    BrandKitEntry('Chữ Sáng', HoaNangKitAssets.logoWordmarkLight),
-    BrandKitEntry('Chữ Tối', HoaNangKitAssets.logoWordmarkDark, darkBackdrop: true),
-    BrandKitEntry('Chữ Đen', HoaNangKitAssets.logoWordmarkMonoBlack),
-    BrandKitEntry('Chữ Trắng', HoaNangKitAssets.logoWordmarkMonoWhite, darkBackdrop: true),
+  static List<BrandKitEntry> _logoCoreEntries(AppLocalizations l) => [
+    BrandKitEntry(l.brandKitLogoAppIconRounded, HoaNangKitAssets.appIconRounded),
+    BrandKitEntry(l.brandKitLogoAppIconFullBleed, HoaNangKitAssets.appIconFullBleed),
+    BrandKitEntry(l.brandKitLogoGlass3d, HoaNangKitAssets.mascotGlass),
+    BrandKitEntry(l.brandKitLogoFlat2d, HoaNangKitAssets.mascotFlat),
+    BrandKitEntry(l.brandKitLogoMonoGreen, HoaNangKitAssets.mascotMonoGreen),
+    BrandKitEntry(l.brandKitLogoMonoWhite, HoaNangKitAssets.mascotMonoWhite, darkBackdrop: true),
+    BrandKitEntry(l.brandKitLogoMonoBlack, HoaNangKitAssets.mascotMonoBlack),
+    BrandKitEntry(l.brandKitLogoHorizontalLight, HoaNangKitAssets.logoHorizontalLight),
+    BrandKitEntry(l.brandKitLogoHorizontalDark, HoaNangKitAssets.logoHorizontalDark, darkBackdrop: true),
+    BrandKitEntry(l.brandKitLogoHorizontalBlack, HoaNangKitAssets.logoHorizontalMonoBlack),
+    BrandKitEntry(l.brandKitLogoHorizontalWhite, HoaNangKitAssets.logoHorizontalMonoWhite, darkBackdrop: true),
+    BrandKitEntry(l.brandKitLogoVerticalLight, HoaNangKitAssets.logoVerticalLight),
+    BrandKitEntry(l.brandKitLogoVerticalDark, HoaNangKitAssets.logoVerticalDark, darkBackdrop: true),
+    BrandKitEntry(l.brandKitLogoVerticalBlack, HoaNangKitAssets.logoVerticalMonoBlack),
+    BrandKitEntry(l.brandKitLogoVerticalWhite, HoaNangKitAssets.logoVerticalMonoWhite, darkBackdrop: true),
+    BrandKitEntry(l.brandKitLogoWordmarkLight, HoaNangKitAssets.logoWordmarkLight),
+    BrandKitEntry(l.brandKitLogoWordmarkDark, HoaNangKitAssets.logoWordmarkDark, darkBackdrop: true),
+    BrandKitEntry(l.brandKitLogoWordmarkBlack, HoaNangKitAssets.logoWordmarkMonoBlack),
+    BrandKitEntry(l.brandKitLogoWordmarkWhite, HoaNangKitAssets.logoWordmarkMonoWhite, darkBackdrop: true),
   ];
 
-  static const _standaloneEntries = <BrandKitEntry>[
-    BrandKitEntry('Mầm Non 3D Toàn thân', HoaNangKitAssets.glassFullBody),
-    BrandKitEntry('Huy hiệu Hoa Nắng', HoaNangKitAssets.glassBadge),
-    BrandKitEntry('App Icon 3D Trong suốt', HoaNangKitAssets.glassAppIconTransparent),
-    BrandKitEntry('App Icon 3D Nền sáng', HoaNangKitAssets.glassAppIconLight),
-    BrandKitEntry('Lockup Ngang 3D', HoaNangKitAssets.glassHorizontal),
-    BrandKitEntry('Lockup Dọc 3D', HoaNangKitAssets.glassVertical),
-    BrandKitEntry('Tham chiếu Mập tròn', HoaNangKitAssets.flatChubbyRef),
-    BrandKitEntry('Tham chiếu Khuôn mặt', HoaNangKitAssets.flatFaceRef),
-    BrandKitEntry('Tham chiếu Toàn thân', HoaNangKitAssets.flatFullBodyRef),
-    BrandKitEntry('Tham chiếu Nửa thân', HoaNangKitAssets.flatHalfBodyRef),
+  static List<BrandKitEntry> _standaloneEntries(AppLocalizations l) => [
+    BrandKitEntry(l.brandKitGlassFullBody, HoaNangKitAssets.glassFullBody),
+    BrandKitEntry(l.brandKitGlassBadge, HoaNangKitAssets.glassBadge),
+    BrandKitEntry(l.brandKitGlassAppIconTransparent, HoaNangKitAssets.glassAppIconTransparent),
+    BrandKitEntry(l.brandKitGlassAppIconLight, HoaNangKitAssets.glassAppIconLight),
+    BrandKitEntry(l.brandKitGlassHorizontal, HoaNangKitAssets.glassHorizontal),
+    BrandKitEntry(l.brandKitGlassVertical, HoaNangKitAssets.glassVertical),
+    BrandKitEntry(l.brandKitRefChubby, HoaNangKitAssets.flatChubbyRef),
+    BrandKitEntry(l.brandKitRefFace, HoaNangKitAssets.flatFaceRef),
+    BrandKitEntry(l.brandKitRefFullBody, HoaNangKitAssets.flatFullBodyRef),
+    BrandKitEntry(l.brandKitRefHalfBody, HoaNangKitAssets.flatHalfBodyRef),
   ];
 
-  static const _mascotPoseEntries = <BrandKitEntry>[
-    BrandKitEntry('Khuôn mặt', HoaNangKitAssets.mascotFace),
-    BrandKitEntry('Nửa thân', HoaNangKitAssets.mascotHalfBody),
-    BrandKitEntry('Toàn thân', HoaNangKitAssets.mascotFullBody),
-    BrandKitEntry('Vẫy chào', HoaNangKitAssets.mascotWave),
-    BrandKitEntry('Đọc sách', HoaNangKitAssets.mascotReading),
-    BrandKitEntry('Ăn mừng', HoaNangKitAssets.mascotCelebrate),
-    BrandKitEntry('Ôm trái tim', HoaNangKitAssets.mascotHoldingHeart),
-    BrandKitEntry('Khám phá', HoaNangKitAssets.mascotSearching),
+  static List<BrandKitEntry> _mascotPoseEntries(AppLocalizations l) => [
+    BrandKitEntry(l.brandKitPoseFace, HoaNangKitAssets.mascotFace),
+    BrandKitEntry(l.brandKitPoseHalfBody, HoaNangKitAssets.mascotHalfBody),
+    BrandKitEntry(l.brandKitPoseFullBody, HoaNangKitAssets.mascotFullBody),
+    BrandKitEntry(l.brandKitPoseWave, HoaNangKitAssets.mascotWave),
+    BrandKitEntry(l.brandKitPoseReading, HoaNangKitAssets.mascotReading),
+    BrandKitEntry(l.brandKitPoseCelebrate, HoaNangKitAssets.mascotCelebrate),
+    BrandKitEntry(l.brandKitPoseHoldingHeart, HoaNangKitAssets.mascotHoldingHeart),
+    BrandKitEntry(l.brandKitPoseSearching, HoaNangKitAssets.mascotSearching),
   ];
 
-  static const _mascotExpressionEntries = <BrandKitEntry>[
-    BrandKitEntry('Vui vẻ', HoaNangKitAssets.expHappy),
-    BrandKitEntry('Phấn khởi', HoaNangKitAssets.expExcited),
-    BrandKitEntry('Tò mò', HoaNangKitAssets.expCurious),
-    BrandKitEntry('Buồn ngủ', HoaNangKitAssets.expSleep),
-    BrandKitEntry('Tự hào', HoaNangKitAssets.expProud),
-    BrandKitEntry('Ngại ngùng', HoaNangKitAssets.expShy),
-    BrandKitEntry('Yêu thương', HoaNangKitAssets.expLove),
-    BrandKitEntry('Buồn nhẹ', HoaNangKitAssets.expSad),
-    BrandKitEntry('Nháy mắt', HoaNangKitAssets.expWink),
+  static List<BrandKitEntry> _mascotExpressionEntries(AppLocalizations l) => [
+    BrandKitEntry(l.brandKitExpHappy, HoaNangKitAssets.expHappy),
+    BrandKitEntry(l.brandKitExpExcited, HoaNangKitAssets.expExcited),
+    BrandKitEntry(l.brandKitExpCurious, HoaNangKitAssets.expCurious),
+    BrandKitEntry(l.brandKitExpSleep, HoaNangKitAssets.expSleep),
+    BrandKitEntry(l.brandKitExpProud, HoaNangKitAssets.expProud),
+    BrandKitEntry(l.brandKitExpShy, HoaNangKitAssets.expShy),
+    BrandKitEntry(l.brandKitExpLove, HoaNangKitAssets.expLove),
+    BrandKitEntry(l.brandKitExpSad, HoaNangKitAssets.expSad),
+    BrandKitEntry(l.brandKitExpWink, HoaNangKitAssets.expWink),
   ];
 
-  static const _mascotStateEntries = <BrandKitEntry>[
-    BrandKitEntry('Trống dữ liệu', HoaNangKitAssets.stateEmpty),
-    BrandKitEntry('Báo lỗi', HoaNangKitAssets.stateError),
-    BrandKitEntry('Đang tải', HoaNangKitAssets.stateLoading),
-    BrandKitEntry('Không tìm thấy', HoaNangKitAssets.stateNoResults),
-    BrandKitEntry('Ngoại tuyến', HoaNangKitAssets.stateOffline),
-    BrandKitEntry('Thành công', HoaNangKitAssets.stateSuccess),
-    BrandKitEntry('Logo Squircle', HoaNangKitAssets.logoSquircle),
-    BrandKitEntry('Logo Tròn Sáng', HoaNangKitAssets.logoRoundLight),
-    BrandKitEntry('Logo Tròn Tối', HoaNangKitAssets.logoRoundDark, darkBackdrop: true),
-    BrandKitEntry('Logo Vuông', HoaNangKitAssets.logoSquare),
-    BrandKitEntry('Đơn sắc Xanh 2D', HoaNangKitAssets.logoMonoGreen2d),
-    BrandKitEntry('Đơn sắc Navy 2D', HoaNangKitAssets.logoMonoNavy2d),
+  static List<BrandKitEntry> _mascotStateEntries(AppLocalizations l) => [
+    BrandKitEntry(l.brandKitStateEmpty, HoaNangKitAssets.stateEmpty),
+    BrandKitEntry(l.brandKitStateError, HoaNangKitAssets.stateError),
+    BrandKitEntry(l.brandKitStateLoading, HoaNangKitAssets.stateLoading),
+    BrandKitEntry(l.brandKitStateNoResults, HoaNangKitAssets.stateNoResults),
+    BrandKitEntry(l.brandKitStateOffline, HoaNangKitAssets.stateOffline),
+    BrandKitEntry(l.brandKitStateSuccess, HoaNangKitAssets.stateSuccess),
+    BrandKitEntry(l.brandKitLogoSquircle, HoaNangKitAssets.logoSquircle),
+    BrandKitEntry(l.brandKitLogoRoundLight, HoaNangKitAssets.logoRoundLight),
+    BrandKitEntry(l.brandKitLogoRoundDark, HoaNangKitAssets.logoRoundDark, darkBackdrop: true),
+    BrandKitEntry(l.brandKitLogoSquare, HoaNangKitAssets.logoSquare),
+    BrandKitEntry(l.brandKitLogoMonoGreen2d, HoaNangKitAssets.logoMonoGreen2d),
+    BrandKitEntry(l.brandKitLogoMonoNavy2d, HoaNangKitAssets.logoMonoNavy2d),
   ];
 
-  static const _moduleEntries = <BrandKitEntry>[
-    BrandKitEntry('Điểm danh', HoaNangKitAssets.moduleAttendance),
-    BrandKitEntry('Lịch / Xin nghỉ', HoaNangKitAssets.moduleCalendar),
-    BrandKitEntry('Học phí', HoaNangKitAssets.moduleFees),
-    BrandKitEntry('Thư viện ảnh', HoaNangKitAssets.moduleGallery),
-    BrandKitEntry('Phát triển', HoaNangKitAssets.moduleGrowth),
-    BrandKitEntry('Sức khỏe', HoaNangKitAssets.moduleHealth),
-    BrandKitEntry('Trang chủ', HoaNangKitAssets.moduleHome),
-    BrandKitEntry('Học tập', HoaNangKitAssets.moduleLearning),
-    BrandKitEntry('Bữa ăn', HoaNangKitAssets.moduleMeal),
-    BrandKitEntry('Tin nhắn', HoaNangKitAssets.moduleMessages),
-    BrandKitEntry('Thông báo', HoaNangKitAssets.moduleNotifications),
-    BrandKitEntry('Hồ sơ', HoaNangKitAssets.moduleProfile),
-    BrandKitEntry('Ngôi trường', HoaNangKitAssets.moduleSchool),
-    BrandKitEntry('Cài đặt', HoaNangKitAssets.moduleSettings),
+  static List<BrandKitEntry> _moduleEntries(AppLocalizations l) => [
+    BrandKitEntry(l.brandKitModAttendance, HoaNangKitAssets.moduleAttendance),
+    BrandKitEntry(l.brandKitModCalendar, HoaNangKitAssets.moduleCalendar),
+    BrandKitEntry(l.brandKitModFees, HoaNangKitAssets.moduleFees),
+    BrandKitEntry(l.brandKitModGallery, HoaNangKitAssets.moduleGallery),
+    BrandKitEntry(l.brandKitModGrowth, HoaNangKitAssets.moduleGrowth),
+    BrandKitEntry(l.brandKitModHealth, HoaNangKitAssets.moduleHealth),
+    BrandKitEntry(l.brandKitModHome, HoaNangKitAssets.moduleHome),
+    BrandKitEntry(l.brandKitModLearning, HoaNangKitAssets.moduleLearning),
+    BrandKitEntry(l.brandKitModMeal, HoaNangKitAssets.moduleMeal),
+    BrandKitEntry(l.brandKitModMessages, HoaNangKitAssets.moduleMessages),
+    BrandKitEntry(l.brandKitModNotifications, HoaNangKitAssets.moduleNotifications),
+    BrandKitEntry(l.brandKitModProfile, HoaNangKitAssets.moduleProfile),
+    BrandKitEntry(l.brandKitModSchool, HoaNangKitAssets.moduleSchool),
+    BrandKitEntry(l.brandKitModSettings, HoaNangKitAssets.moduleSettings),
   ];
 
-  static const _stickerEntries = <BrandKitEntry>[
-    BrandKitEntry('Sách học', HoaNangKitAssets.stickerBook),
-    BrandKitEntry('Đám mây', HoaNangKitAssets.stickerCloud),
-    BrandKitEntry('Hoa cúc', HoaNangKitAssets.stickerFlower),
-    BrandKitEntry('Trái tim', HoaNangKitAssets.stickerHeart),
-    BrandKitEntry('Đồi cỏ', HoaNangKitAssets.stickerHills),
-    BrandKitEntry('Cặp lá mầm', HoaNangKitAssets.stickerLeafPair),
-    BrandKitEntry('Ngôi sao', HoaNangKitAssets.stickerStar),
-    BrandKitEntry('Mặt trời', HoaNangKitAssets.stickerSun),
+  static List<BrandKitEntry> _stickerEntries(AppLocalizations l) => [
+    BrandKitEntry(l.brandKitStickerBook, HoaNangKitAssets.stickerBook),
+    BrandKitEntry(l.brandKitStickerCloud, HoaNangKitAssets.stickerCloud),
+    BrandKitEntry(l.brandKitStickerFlower, HoaNangKitAssets.stickerFlower),
+    BrandKitEntry(l.brandKitStickerHeart, HoaNangKitAssets.stickerHeart),
+    BrandKitEntry(l.brandKitStickerHills, HoaNangKitAssets.stickerHills),
+    BrandKitEntry(l.brandKitStickerLeafPair, HoaNangKitAssets.stickerLeafPair),
+    BrandKitEntry(l.brandKitStickerStar, HoaNangKitAssets.stickerStar),
+    BrandKitEntry(l.brandKitStickerSun, HoaNangKitAssets.stickerSun),
   ];
 
   void _openOnboarding() {
@@ -141,16 +143,17 @@ class _BrandKitPageState extends State<BrandKitPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BrandMark(size: 30, variant: BrandMarkVariant.appIcon),
-            SizedBox(width: AppSpacing.xs),
-            Flexible(child: Text('Bộ nhận diện Hoa Nắng', overflow: TextOverflow.ellipsis)),
+            const BrandMark(size: 30, variant: BrandMarkVariant.appIcon),
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(child: Text(l10n.brandKitTitle, overflow: TextOverflow.ellipsis)),
           ],
         ),
       ),
@@ -162,25 +165,29 @@ class _BrandKitPageState extends State<BrandKitPage> {
             children: [
               BrandKitHeroBanner(onReplayOnboarding: _openOnboarding),
               const SizedBox(height: AppSpacing.md),
-              HnSegmentedTabs<int>(options: _tabs, selected: _tab, onChanged: (index) => setState(() => _tab = index)),
+              HnSegmentedTabs<int>(
+                options: _tabs(l10n),
+                selected: _tab,
+                onChanged: (index) => setState(() => _tab = index),
+              ),
               const SizedBox(height: AppSpacing.sm),
               if (_tab == 0) ...[
-                const AppSectionHeader(title: 'Minh họa 3D Glass & Lockup (10 PNG)', topPadding: AppSpacing.xs),
-                const BrandKitAssetGrid(entries: _standaloneEntries, columns: 2, imageHeight: 84, aspectRatio: 1.02),
-                const AppSectionHeader(title: 'Bộ Logo & Kích cỡ (19 PNG)', topPadding: AppSpacing.md),
-                const BrandKitAssetGrid(entries: _logoCoreEntries, columns: 3, imageHeight: 56, aspectRatio: 0.9),
+                AppSectionHeader(title: l10n.brandKitSectionGlass, topPadding: AppSpacing.xs),
+                BrandKitAssetGrid(entries: _standaloneEntries(l10n), columns: 2, imageHeight: 84, aspectRatio: 1.02),
+                AppSectionHeader(title: l10n.brandKitSectionLogoCore, topPadding: AppSpacing.md),
+                BrandKitAssetGrid(entries: _logoCoreEntries(l10n), columns: 3, imageHeight: 56, aspectRatio: 0.9),
               ] else if (_tab == 1) ...[
-                const AppSectionHeader(title: 'Tư thế & Định dạng cốt lõi (8 PNG)', topPadding: AppSpacing.xs),
-                const BrandKitAssetGrid(entries: _mascotPoseEntries, columns: 3),
-                const AppSectionHeader(title: 'Biểu cảm linh vật (9 PNG)', topPadding: AppSpacing.md),
-                const BrandKitAssetGrid(entries: _mascotExpressionEntries, columns: 3),
-                const AppSectionHeader(title: 'Trạng thái & Logo 2D (12 PNG)', topPadding: AppSpacing.md),
-                const BrandKitAssetGrid(entries: _mascotStateEntries, columns: 3),
+                AppSectionHeader(title: l10n.brandKitSectionMascotPose, topPadding: AppSpacing.xs),
+                BrandKitAssetGrid(entries: _mascotPoseEntries(l10n), columns: 3),
+                AppSectionHeader(title: l10n.brandKitSectionMascotExpression, topPadding: AppSpacing.md),
+                BrandKitAssetGrid(entries: _mascotExpressionEntries(l10n), columns: 3),
+                AppSectionHeader(title: l10n.brandKitSectionMascotState, topPadding: AppSpacing.md),
+                BrandKitAssetGrid(entries: _mascotStateEntries(l10n), columns: 3),
               ] else if (_tab == 2) ...[
-                const AppSectionHeader(title: 'Icon Module ứng dụng (14 PNG)', topPadding: AppSpacing.xs),
-                const BrandKitAssetGrid(entries: _moduleEntries, columns: 3, imageHeight: 52),
-                const AppSectionHeader(title: 'Sticker đồ họa trang trí (8 PNG)', topPadding: AppSpacing.md),
-                const BrandKitAssetGrid(entries: _stickerEntries, columns: 4, imageHeight: 46, aspectRatio: 0.86),
+                AppSectionHeader(title: l10n.brandKitSectionModules, topPadding: AppSpacing.xs),
+                BrandKitAssetGrid(entries: _moduleEntries(l10n), columns: 3, imageHeight: 52),
+                AppSectionHeader(title: l10n.brandKitSectionStickers, topPadding: AppSpacing.md),
+                BrandKitAssetGrid(entries: _stickerEntries(l10n), columns: 4, imageHeight: 46, aspectRatio: 0.86),
               ] else ...[
                 const BrandKitPatternsAndBackgrounds(),
                 const BrandKitColorAndShapes(),

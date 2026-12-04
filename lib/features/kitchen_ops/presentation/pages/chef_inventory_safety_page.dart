@@ -73,26 +73,26 @@ class _ChefInventorySafetyViewState extends State<ChefInventorySafetyView> {
       child: Scaffold(
         body: Column(
           children: [
-            const HnManagementTopBar(title: 'Kho & ATTP', showBrandLogo: false),
+            HnManagementTopBar(title: l10n.kitchInventorySafetyTitle, showBrandLogo: false),
             Padding(
               padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
               child: HnSegmentedTabs<_InventorySafetySegment>(
                 selected: _segment,
                 onChanged: (next) => setState(() => _segment = next),
-                options: const [
+                options: [
                   HnSegmentOption(
                     value: _InventorySafetySegment.safety,
-                    label: 'ATTP & Mẫu',
+                    label: l10n.kitchTabSafetySamples,
                     icon: Icons.verified_user_outlined,
                   ),
                   HnSegmentOption(
                     value: _InventorySafetySegment.inventory,
-                    label: 'Kho FEFO',
+                    label: l10n.kitchTabFefoStock,
                     icon: Icons.inventory_2_outlined,
                   ),
                   HnSegmentOption(
                     value: _InventorySafetySegment.resources,
-                    label: 'Đề xuất & TB',
+                    label: l10n.kitchTabRequestsEquip,
                     icon: Icons.build_circle_outlined,
                   ),
                 ],

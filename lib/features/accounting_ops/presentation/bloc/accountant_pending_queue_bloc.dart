@@ -7,6 +7,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_detail_entities.dart';
 import '../../domain/entities/accounting_period.dart';
 import '../../domain/entities/cashbook_audit_entities.dart';
@@ -119,14 +120,14 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
   }
 
   List<String> _collectFailedSources(_QueueBundle b) => [
-    if (!b.$1.isSuccess) 'Hoàn học phí',
-    if (!b.$2.isSuccess) 'Đơn mua sắm',
-    if (!b.$3.isSuccess) 'Đề xuất chi vận hành',
-    if (!b.$4.isSuccess) 'Bảng lương',
-    if (!b.$5.isSuccess) 'Sổ quỹ',
-    if (!b.$6.isSuccess) 'Kỳ kế toán',
-    if (!b.$7.isSuccess) 'Công nợ học phí',
-    if (!b.$8.isSuccess) 'Tổng hợp kế toán',
+    if (!b.$1.isSuccess) PureL10n.pAcctSourceRefund(),
+    if (!b.$2.isSuccess) PureL10n.pAcctSourcePurchaseOrder(),
+    if (!b.$3.isSuccess) PureL10n.pAcctSourceOperatingRequest(),
+    if (!b.$4.isSuccess) PureL10n.pAcctSourcePayroll(),
+    if (!b.$5.isSuccess) PureL10n.pAcctSourceCashbook(),
+    if (!b.$6.isSuccess) PureL10n.pAcctSourcePeriod(),
+    if (!b.$7.isSuccess) PureL10n.pAcctSourceTuitionDebt(),
+    if (!b.$8.isSuccess) PureL10n.pAcctSourceSummary(),
   ];
 
   List<AccountantTransactionItem> _mapDisbursementItems({
@@ -138,8 +139,10 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
       AccountantTransactionItem(
         id: 'refund:${r.id}',
         kind: AccountantTxKind.refund,
-        title: 'Hoàn học phí đã duyệt',
-        counterparty: r.studentName.isEmpty ? 'Hóa đơn #${r.invoiceId}' : '${r.studentName} · ${r.className}',
+        title: PureL10n.pAcctTxRefundApproved(),
+        counterparty: r.studentName.isEmpty
+            ? PureL10n.pAcctTxInvoiceNumber(r.invoiceId)
+            : '${r.studentName} · ${r.className}',
         amount: r.amount,
         statusCode: r.status,
         code: r.invoiceId,
@@ -152,7 +155,7 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
       AccountantTransactionItem(
         id: 'po:${o.id}',
         kind: AccountantTxKind.purchaseOrder,
-        title: 'Đơn mua sắm đã giao chờ chi',
+        title: PureL10n.pAcctTxPurchaseDelivered(),
         counterparty: o.supplierName,
         amount: o.remainingAmount,
         statusCode: o.status,
@@ -164,7 +167,7 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
       AccountantTransactionItem(
         id: 'op:${req.id}',
         kind: AccountantTxKind.operatingRequest,
-        title: 'Chi vận hành đã duyệt chờ giải ngân',
+        title: PureL10n.pAcctTxOperatingApproved(),
         counterparty: req.payee,
         amount: req.amount,
         statusCode: req.status,
@@ -182,7 +185,7 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
       AccountantTransactionItem(
         id: 'payroll:${p.id}',
         kind: AccountantTxKind.payroll,
-        title: 'Phiếu lương đã xác nhận chờ chi',
+        title: PureL10n.pAcctTxPayrollConfirmed(),
         counterparty: '${p.employeeName} (${p.employeeCode})',
         amount: p.netSalary,
         statusCode: p.status,
@@ -194,7 +197,7 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
       AccountantTransactionItem(
         id: 'cashbook:${c.source}:${c.id}',
         kind: AccountantTxKind.cashbookEntry,
-        title: 'Bút toán sổ quỹ cần rà chứng từ',
+        title: PureL10n.pAcctTxCashbookReview(),
         counterparty: c.party,
         amount: c.amount,
         statusCode: 'needs_review',
@@ -220,17 +223,18 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
     final alerts = <FinancialAlertItem>[];
     if (debt != null && debt.overdueDebt > 0) {
       final overdueCount = debt.items.where((i) => i.overdue).length;
+      final amountText = Formatters.money(debt.overdueDebt);
       alerts.add(
         FinancialAlertItem(
           id: 'overdue-debt',
           severity: FinancialAlertSeverity.high,
-          category: 'Công nợ học phí',
-          title: 'Có khoản học phí quá hạn thanh toán',
-          detail:
-              'Tổng nợ quá hạn ${Formatters.money(debt.overdueDebt)}'
-              '${overdueCount > 0 ? ' ($overdueCount hóa đơn trong trang hiện tại)' : ''}. Cần rà soát và gửi nhắc đóng.',
+          category: PureL10n.pAcctSourceTuitionDebt(),
+          title: PureL10n.pAcctAlertOverdueTitle(),
+          detail: overdueCount > 0
+              ? PureL10n.pAcctAlertOverdueDetailWithCount(amountText, overdueCount)
+              : PureL10n.pAcctAlertOverdueDetail(amountText),
           target: FinancialAlertTarget.tuition,
-          metricText: Formatters.money(debt.overdueDebt),
+          metricText: amountText,
         ),
       );
     }
@@ -240,11 +244,11 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
         FinancialAlertItem(
           id: 'cashbook-issues',
           severity: FinancialAlertSeverity.high,
-          category: 'Chứng từ sổ quỹ',
-          title: '${issueRows.length} bút toán thiếu chứng từ hoặc mã giao dịch',
-          detail: 'Một số giao dịch chưa đủ chứng từ/mã đối soát (${issueRows.first.issue}). Cần bổ sung đối chiếu.',
+          category: PureL10n.pAcctAlertCashbookCategory(),
+          title: PureL10n.pAcctAlertCashbookTitle(issueRows.length),
+          detail: PureL10n.pAcctAlertCashbookDetail(issueRows.first.issue),
           target: FinancialAlertTarget.cashbook,
-          metricText: '${issueRows.length} bút toán',
+          metricText: PureL10n.pAcctAlertEntriesMetric(issueRows.length),
         ),
       );
     }
@@ -269,28 +273,26 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
         FinancialAlertItem(
           id: 'cashbook-reconciliation',
           severity: diffDays > 0 || staleDays > 0 ? FinancialAlertSeverity.high : FinancialAlertSeverity.medium,
-          category: 'Đối soát quỹ cuối ngày',
+          category: PureL10n.pAcctAlertReconCategory(),
           title: diffDays > 0 || staleDays > 0
-              ? 'Có ngày chênh lệch hoặc cần đối soát lại'
-              : 'Còn ngày chưa ghi nhận đối soát quỹ',
-          detail:
-              'Ghi nhận $diffDays ngày chênh lệch, $staleDays ngày thay đổi sau đối soát và $notRecDays ngày chưa kiểm quỹ.',
+              ? PureL10n.pAcctAlertReconDiffTitle()
+              : PureL10n.pAcctAlertReconMissingTitle(),
+          detail: PureL10n.pAcctAlertReconDetail(diffDays, staleDays, notRecDays),
           target: FinancialAlertTarget.cashbook,
-          metricText: '${diffDays + staleDays + notRecDays} ngày',
+          metricText: PureL10n.pAcctAlertDaysMetric(diffDays + staleDays + notRecDays),
         ),
       );
     }
     if (period?.sourceChanged ?? false) {
       alerts.add(
-        const FinancialAlertItem(
+        FinancialAlertItem(
           id: 'period-source-changed',
           severity: FinancialAlertSeverity.medium,
-          category: 'Kỳ kế toán',
-          title: 'Dữ liệu nguồn thay đổi sau thời điểm chốt kỳ',
-          detail:
-              'Hệ thống phát hiện biến động dữ liệu nguồn của kỳ này. Cần rà soát và phối hợp Ban Giám hiệu kiểm tra.',
+          category: PureL10n.pAcctSourcePeriod(),
+          title: PureL10n.pAcctAlertPeriodChangedTitle(),
+          detail: PureL10n.pAcctAlertPeriodChangedDetail(),
           target: FinancialAlertTarget.cashbook,
-          metricText: 'Cần rà soát',
+          metricText: PureL10n.pAcctAlertNeedsReview(),
         ),
       );
     }
@@ -305,13 +307,11 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
         FinancialAlertItem(
           id: 'payroll-review-flags',
           severity: shortfalls.isNotEmpty ? FinancialAlertSeverity.medium : FinancialAlertSeverity.info,
-          category: 'Bảng lương tháng',
-          title: 'Có phiếu lương cần rà soát trước khi chi trả',
-          detail:
-              '${payroll.salaryReviewCount} mục cần xem lại mức lương, ${shortfalls.length} phiếu thiếu hụt khấu trừ, '
-              '$unconfirmedBhxh phiếu nháp chưa xác nhận BHXH.',
+          category: PureL10n.pAcctAlertPayrollCategory(),
+          title: PureL10n.pAcctAlertPayrollTitle(),
+          detail: PureL10n.pAcctAlertPayrollDetail(payroll.salaryReviewCount, shortfalls.length, unconfirmedBhxh),
           target: FinancialAlertTarget.expenses,
-          metricText: '${payroll.salaryReviewCount + shortfalls.length + unconfirmedBhxh} mục',
+          metricText: PureL10n.pAcctAlertItemsMetric(payroll.salaryReviewCount + shortfalls.length + unconfirmedBhxh),
         ),
       );
     }

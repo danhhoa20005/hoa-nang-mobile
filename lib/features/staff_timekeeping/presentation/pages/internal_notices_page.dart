@@ -143,7 +143,7 @@ class _NoticeCard extends StatelessWidget {
               children: [
                 for (final role in notice.targetRoles)
                   AppStatusChip(
-                    label: _targetRoleLabel(role),
+                    label: _targetRoleLabel(context, role),
                     tone: StatusTone.neutral,
                     icon: Icons.groups_outlined,
                     dense: true,
@@ -163,16 +163,19 @@ class _NoticeCard extends StatelessWidget {
     );
   }
 
-  static String _targetRoleLabel(String role) => switch (role.trim().toLowerCase()) {
-    'all' => 'Toàn trường',
-    'teacher' => 'Giáo viên',
-    'principal' => 'Ban Giám hiệu',
-    'hr' => 'Nhân sự',
-    'accountant' => 'Kế toán',
-    'chef' => 'Bếp / Dinh dưỡng',
-    'guard' => 'Bảo vệ',
-    'parent' => 'Phụ huynh',
-    'admin' => 'Quản trị',
-    _ => role,
-  };
+  static String _targetRoleLabel(BuildContext context, String role) {
+    final l10n = context.l10n;
+    return switch (role.trim().toLowerCase()) {
+      'all' => l10n.timekeepingRoleAll,
+      'teacher' => l10n.timekeepingRoleTeacher,
+      'principal' => l10n.timekeepingRolePrincipal,
+      'hr' => l10n.timekeepingRoleHr,
+      'accountant' => l10n.timekeepingRoleAccountant,
+      'chef' => l10n.timekeepingRoleChef,
+      'guard' => l10n.timekeepingRoleGuard,
+      'parent' => l10n.timekeepingRoleParent,
+      'admin' => l10n.timekeepingRoleAdmin,
+      _ => role,
+    };
+  }
 }

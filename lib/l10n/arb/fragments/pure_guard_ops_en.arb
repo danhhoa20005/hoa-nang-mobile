@@ -1,0 +1,231 @@
+{
+  "pGuardLiveScanDefaultTitle": "Gate event",
+  "pGuardDefaultDeliveryArea": "Delivery zone",
+  "pGuardDefaultIncidentLocation": "Main gate",
+
+  "pGuardEmergencyLevelSecurity": "Security",
+  "pGuardEmergencyLevelFire": "Fire / Smoke",
+  "pGuardEmergencyLevelMedical": "Medical",
+  "pGuardEmergencyLevelEvacuation": "Evacuation",
+  "pGuardEmergencyLevelLockdown": "Gate lockdown",
+
+  "pGuardShiftMorning": "Morning shift",
+  "pGuardShiftAfternoon": "Afternoon shift",
+  "pGuardShiftEvening": "Evening shift",
+
+  "pGuardIncidentStatusInProgress": "In progress",
+  "pGuardIncidentStatusHandedOver": "Handed over to management",
+
+  "pGuardIncidentCatUnauthorized": "Unauthorized intruder",
+  "pGuardIncidentCatInvalidPicker": "Unauthorized picker",
+  "pGuardIncidentCatChildSafety": "Child safety",
+  "pGuardIncidentCatAccident": "Accident / collision",
+  "pGuardIncidentCatLostProperty": "Lost property",
+  "pGuardIncidentCatEquipment": "Equipment issue",
+  "pGuardIncidentCatFire": "Fire / smoke",
+  "pGuardIncidentCatTraffic": "School gate traffic",
+  "pGuardIncidentCatOther": "Other incident",
+  "pGuardOnSiteEmergencyNotice": "In an emergency, immediately follow on-site safety protocols (contact the Principal / emergency services) — this app is not the sole emergency response channel.",
+
+  "pGuardErrLoadDashboard": "Unable to load gate duty overview",
+  "pGuardErrLoadClassrooms": "Unable to load classroom list",
+  "pGuardErrLoadLogs": "Unable to load visitor and delivery logs",
+  "pGuardErrLoadSafety": "Unable to load incidents and shift handovers",
+  "pGuardErrIncidentLocked": "This incident has already been handed over or closed and cannot be edited.",
+
+  "pGuardFeedbackVisitorCheckedOutShort": "Checked out {name} from campus.",
+  "@pGuardFeedbackVisitorCheckedOutShort": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackVisitorCheckedIn": "Checked in visitor {name}.",
+  "@pGuardFeedbackVisitorCheckedIn": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackVisitorCheckedOut": "Checked out visitor {name}.",
+  "@pGuardFeedbackVisitorCheckedOut": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackDeliveryCheckedIn": "Checked in delivery vehicle from {supplierName}.",
+  "@pGuardFeedbackDeliveryCheckedIn": {
+    "placeholders": {
+      "supplierName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackDeliveryCheckedOut": "Checked out delivery vehicle from {supplierName}.",
+  "@pGuardFeedbackDeliveryCheckedOut": {
+    "placeholders": {
+      "supplierName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackIncidentCreated": "Security incident logged and relevant alerts sent.",
+  "pGuardFeedbackIncidentUpdated": "Incident status updated to \"{status}\".",
+  "@pGuardFeedbackIncidentUpdated": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackHandoverCreated": "Shift handover log saved.",
+  "pGuardFeedbackHandoverAccepted": "Shift handover accepted.",
+  "pGuardFeedbackEmergencyActivated": "School-wide emergency mode activated.",
+
+  "pGuardActionRecordArrival": "recording gate arrival for {studentName}",
+  "@pGuardActionRecordArrival": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackArrivalRecorded": "Recorded gate arrival for {studentName}.",
+  "@pGuardFeedbackArrivalRecorded": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardUnknownOutcomeMsg": "The result of {action} is uncertain due to a connection drop or timeout. Please reload status from the server before retrying to avoid duplicate entries.",
+  "@pGuardUnknownOutcomeMsg": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardValIdentityRequired": "Please confirm the picker identity has been verified before handover.",
+  "pGuardValPhotoRequired": "Please compare the picker photo before handover.",
+  "pGuardValVehicleRequired": "Please verify the vehicle and license plate before handover.",
+  "pGuardActionConfirmHandover": "confirming student handover",
+  "pGuardFeedbackPickupConfirmed": "Confirmed handover of {studentName} to {pickerName}.",
+  "@pGuardFeedbackPickupConfirmed": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      },
+      "pickerName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardActionDirectHandover": "direct handover for {studentName}",
+  "@pGuardActionDirectHandover": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackDirectHandover": "Completed direct handover of {studentName} to {pickerName}.",
+  "@pGuardFeedbackDirectHandover": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      },
+      "pickerName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardValUndoReasonRequired": "Please enter a reason to undo this handover.",
+  "pGuardActionUndoHandover": "undoing student handover",
+  "pGuardFeedbackHandoverReverted": "Reverted handover for {studentName}.",
+  "@pGuardFeedbackHandoverReverted": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardValQrRequired": "Please enter or paste a QR code before checking.",
+  "pGuardFeedbackQrValidPickup": "Valid QR code — pickup schedule for {studentName}.",
+  "@pGuardFeedbackQrValidPickup": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardFeedbackQrValidStudent": "Valid QR code — student profile for {studentName}.",
+  "@pGuardFeedbackQrValidStudent": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pGuardActionRequestOtp": "sending proxy pickup OTP",
+  "pGuardFeedbackOtpSentFallback": "A 6-digit OTP code has been sent to the parent account.",
+  "pGuardValOtpSixDigits": "OTP code must be exactly 6 digits.",
+  "pGuardActionVerifyOtp": "verifying proxy pickup OTP",
+  "pGuardFeedbackOtpVerified": "Valid OTP — ready to verify and hand over {studentName}.",
+  "@pGuardFeedbackOtpVerified": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+
+  "pGuardSupportShortcutTimekeepingTitle": "Personal timekeeping",
+  "pGuardSupportShortcutTimekeepingSub": "Log daily shift check-in and check-out",
+  "pGuardSupportShortcutScheduleTitle": "Duty schedule",
+  "pGuardSupportShortcutScheduleSub": "View today's shift and assigned area",
+  "pGuardSupportShortcutTimesheetTitle": "Monthly timesheet",
+  "pGuardSupportShortcutTimesheetSub": "Review and confirm monthly workdays",
+  "pGuardSupportShortcutPayrollTitle": "Payroll",
+  "pGuardSupportShortcutPayrollSub": "View workdays, allowances, and net pay",
+  "pGuardSupportShortcutLeaveTitle": "Leave request",
+  "pGuardSupportShortcutLeaveSub": "Submit leave requests and track approval",
+  "pGuardSupportShortcutInternalNoticeTitle": "Internal notices",
+  "pGuardSupportShortcutInternalNoticeSub": "Read school announcements and guidelines",
+  "pGuardSupportShortcutTasksTitle": "Board tasks",
+  "pGuardSupportShortcutTasksSub": "Track and update assigned tasks",
+  "pGuardSupportShortcutNotifsTitle": "Notifications",
+  "pGuardSupportShortcutNotifsSub": "View all alerts and account updates",
+
+  "pGuardSupportNurseBadge": "School Nurse",
+  "pGuardSupportNurseSub": "Track infirmary shifts, health alerts, attendance, and payroll.",
+  "pGuardSupportNurseChecklistTitle": "Daily infirmary checklist",
+  "pGuardSupportNurseCheck1": "Check first-aid kit, thermometers, and medical supplies at morning shift start.",
+  "pGuardSupportNurseCheck2": "Coordinate with teachers if a child shows fever or food allergy symptoms.",
+  "pGuardSupportNurseCheck3": "Clock in and out on time for accurate automated attendance tracking.",
+
+  "pGuardSupportMaintBadge": "Technical / Maintenance",
+  "pGuardSupportMaintSub": "Track utilities & equipment shifts, repair requests, attendance, and payroll.",
+  "pGuardSupportMaintChecklistTitle": "Daily safety & maintenance checklist",
+  "pGuardSupportMaintCheck1": "Inspect power, lighting, AC, and water supply at the start of the day.",
+  "pGuardSupportMaintCheck2": "Check internal notices from the Board to handle classroom repair requests.",
+  "pGuardSupportMaintCheck3": "Clock your shift and hand over tools/equipment at end of day.",
+
+  "pGuardSupportDriverBadge": "Driver",
+  "pGuardSupportDriverSub": "View daily route schedules, dispatch updates, attendance, and payslips.",
+  "pGuardSupportDriverChecklistTitle": "Pre- & post-trip vehicle safety rules",
+  "pGuardSupportDriverCheck1": "Inspect vehicle condition, seats, and seatbelts before departure.",
+  "pGuardSupportDriverCheck2": "Inspect every row to the back of the vehicle to ensure no child is left behind.",
+  "pGuardSupportDriverCheck3": "Clock your shift completely and review new Board announcements.",
+
+  "pGuardSupportCleanerBadge": "Housekeeping",
+  "pGuardSupportCleanerSub": "Log shifts, view area assignments, request leave, and check payslips.",
+  "pGuardSupportCleanerChecklistTitle": "Daily cleaning & sanitation checklist",
+  "pGuardSupportCleanerCheck1": "Clean and sanitize hallways, play areas, and restrooms before drop-off.",
+  "pGuardSupportCleanerCheck2": "Collect waste and clean up thoroughly after classroom lunches.",
+  "pGuardSupportCleanerCheck3": "Verify shift check-in/out or scan face at the gate terminal."
+}

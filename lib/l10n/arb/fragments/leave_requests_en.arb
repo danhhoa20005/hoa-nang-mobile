@@ -26,5 +26,14 @@
   "@leaveRequestsReviewer": {"placeholders": {"name": {"type": "String"}}},
   "leaveRequestsFilterAll": "All",
   "leaveRequestsTeacherReadOnlyHint": "View-only for teachers; leave approvals are handled by school management.",
-  "leaveRequestsMaxDaysError": "Leave request cannot exceed 60 school days."
+  "leaveRequestsMaxDaysError": "Leave request cannot exceed 60 school days.",
+  "leaveRequestsHeroEyebrow": "Leave requests",
+  "leaveRequestsHeroTitle": "Child's leave requests",
+  "leaveRequestsHeroSubtitle": "Submit before 08:00 so teachers and the kitchen can plan ahead",
+  "leaveRequestsCutoffTitle": "Submission & approval cutoff",
+  "leaveRequestsCutoffMessage": "Requests submitted before 08:00 will update attendance and meal counts as soon as the school approves.",
+  "leaveRequestsStatTotal": "Total",
+  "leaveRequestsSubmittedHeader": "Submitted requests",
+  "leaveRequestsEmptyFilterTitle": "No matching requests",
+  "leaveRequestsEmptyFilterMessage": "Try another status or clear the filter to view all submitted requests."
 }

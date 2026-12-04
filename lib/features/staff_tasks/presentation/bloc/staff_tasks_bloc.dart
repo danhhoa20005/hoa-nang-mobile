@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_task.dart';
 import '../../domain/repositories/staff_tasks_repository.dart';
 
@@ -103,7 +104,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     );
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã giao nhiệm vụ mới cho bộ phận.'));
+      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pTaskCreatedFeedback()));
       await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -120,7 +121,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     );
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã cập nhật tiến độ nhiệm vụ.'));
+      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pTaskUpdatedFeedback()));
       await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));

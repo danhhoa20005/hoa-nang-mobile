@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -34,6 +35,7 @@ class _HrEmployeeHistorySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
@@ -42,7 +44,7 @@ class _HrEmployeeHistorySheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Lịch sử biến động — ${employee.fullName}',
+            l10n.hrOpsHistorySheetTitle(employee.fullName),
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -56,9 +58,9 @@ class _HrEmployeeHistorySheet extends StatelessWidget {
                 );
               }
               if (state.historyEntries.isEmpty) {
-                return const AppEmptyState(
-                  title: 'Chưa có lịch sử biến động',
-                  message: 'Các thay đổi hợp đồng, chức danh và lương sẽ được ghi nhận tại đây.',
+                return AppEmptyState(
+                  title: l10n.hrOpsNoHistoryTitle,
+                  message: l10n.hrOpsHistoryEmptyMsg,
                   icon: Icons.history_rounded,
                 );
               }
@@ -78,19 +80,19 @@ class _HrEmployeeHistorySheet extends StatelessWidget {
                               AppCardHeader(
                                 title: Text(actionTitle, style: theme.textTheme.titleSmall),
                                 subtitle: Text(
-                                  'Bởi @${entry.actorUsername} · ${Formatters.dateTime(entry.occurredAt)}',
+                                  l10n.hrOpsByActorAt(entry.actorUsername, Formatters.dateTime(entry.occurredAt)),
                                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                                 ),
                                 trailing: AppStatusChip(label: actionBadge, tone: actionTone, dense: true),
                               ),
                               if (entry.reason.isNotEmpty) ...[
                                 const SizedBox(height: AppSpacing.xxs),
-                                Text('Lý do: ${entry.reason}', style: theme.textTheme.bodySmall),
+                                Text(l10n.hrOpsReasonPrefix(entry.reason), style: theme.textTheme.bodySmall),
                               ],
                               if (entry.changedFields.isNotEmpty) ...[
                                 const SizedBox(height: AppSpacing.xxs),
                                 Text(
-                                  'Trường thay đổi: ${entry.changedFields.join(', ')}',
+                                  l10n.hrOpsHistoryChangedFields(entry.changedFields.join(', ')),
                                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                                 ),
                               ],

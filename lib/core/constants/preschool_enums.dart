@@ -1,31 +1,36 @@
+import '../../l10n/gen/pure_l10n.dart';
+
 /// Danh mục chuẩn hóa đồng bộ `backend/src/constants/preschoolEnums.js` (nhánh Khoa).
 ///
 /// NOTE: Thuần Dart (không import Flutter) để tầng domain & presentation dùng chung.
 abstract final class PreschoolEnums {
-  static const Map<String, String> staffPositionLabels = {
-    'principal': 'Hiệu trưởng',
-    'vice_principal': 'Phó hiệu trưởng',
-    'youth_leader': 'Tổng phụ trách',
-    'head_teacher': 'Tổ trưởng chuyên môn',
-    'teacher': 'Giáo viên mầm non',
-    'assistant_teacher': 'Giáo viên hỗ trợ / Bảo mẫu',
-    'chief_accountant': 'Kế toán trưởng',
-    'accountant': 'Kế toán',
-    'hr': 'Nhân sự',
-    'office_admin': 'Hành chính văn phòng',
-    'head_chef': 'Bếp trưởng',
-    'chef': 'Nhân viên cấp dưỡng',
-    'kitchen_helper': 'Phụ bếp',
-    'nurse': 'Y tế học đường',
-    'security': 'Bảo vệ',
-    'guard': 'Bảo vệ',
-    'cleaner': 'Tạp vụ',
-    'maintenance': 'Kỹ thuật / Bảo trì',
-    'driver': 'Tài xế',
-    'admin': 'Quản trị hệ thống',
+  static Map<String, String> staffPositionLabelsFor([String? locale]) => {
+    'principal': PureL10n.pEnumPosPrincipal(locale),
+    'vice_principal': PureL10n.pEnumPosVicePrincipal(locale),
+    'youth_leader': PureL10n.pEnumPosYouthLeader(locale),
+    'head_teacher': PureL10n.pEnumPosHeadTeacher(locale),
+    'teacher': PureL10n.pEnumPosTeacher(locale),
+    'assistant_teacher': PureL10n.pEnumPosAssistantTeacher(locale),
+    'chief_accountant': PureL10n.pEnumPosChiefAccountant(locale),
+    'accountant': PureL10n.pEnumPosAccountant(locale),
+    'hr': PureL10n.pEnumPosHr(locale),
+    'office_admin': PureL10n.pEnumPosOfficeAdmin(locale),
+    'head_chef': PureL10n.pEnumPosHeadChef(locale),
+    'chef': PureL10n.pEnumPosChef(locale),
+    'kitchen_helper': PureL10n.pEnumPosKitchenHelper(locale),
+    'nurse': PureL10n.pEnumPosNurse(locale),
+    'security': PureL10n.pEnumPosGuard(locale),
+    'guard': PureL10n.pEnumPosGuard(locale),
+    'cleaner': PureL10n.pEnumPosCleaner(locale),
+    'maintenance': PureL10n.pEnumPosMaintenance(locale),
+    'driver': PureL10n.pEnumPosDriver(locale),
+    'admin': PureL10n.pEnumPosAdmin(locale),
   };
 
-  static const List<String> ethnicities = [
+  static Map<String, String> get staffPositionLabels => staffPositionLabelsFor();
+
+  /// Tên dân tộc chuẩn hóa gửi backend (tên riêng tiếng Việt + mục "Khác").
+  static List<String> get ethnicities => [
     'Kinh',
     'Tày',
     'Thái',
@@ -44,49 +49,67 @@ abstract final class PreschoolEnums {
     'Chăm',
     'Sán Dìu',
     'Hrê',
-    'Khác',
+    PureL10n.pEnumOther('vi'),
   ];
 
   static const List<String> bloodTypes = ['A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
-  static const List<String> pickerRelations = [
-    'Bố',
-    'Mẹ',
-    'Ông nội',
-    'Bà nội',
-    'Ông ngoại',
-    'Bà ngoại',
-    'Ông',
-    'Bà',
-    'Anh/Chị ruột',
-    'Cô/Dì/Chú/Bác',
-    'Người giám hộ',
-    'Người thân',
-    'Phụ huynh',
-    'Khác',
+  /// Giá trị quan hệ mặc định khi gửi API đón trả trẻ.
+  static String get defaultPickerRelation => PureL10n.pEnumPickerRelative('vi');
+
+  /// Giá trị phương tiện mặc định khi gửi API đón trả trẻ.
+  static String get defaultVehicleType => PureL10n.pEnumVehicleMotorbike('vi');
+
+  /// Giá trị enum quan hệ người đón chuẩn hóa gửi backend.
+  static List<String> get pickerRelations => [
+    PureL10n.pEnumPickerFather('vi'),
+    PureL10n.pEnumPickerMother('vi'),
+    PureL10n.pEnumPickerPaternalGrandfather('vi'),
+    PureL10n.pEnumPickerPaternalGrandmother('vi'),
+    PureL10n.pEnumPickerMaternalGrandfather('vi'),
+    PureL10n.pEnumPickerMaternalGrandmother('vi'),
+    PureL10n.pEnumPickerGrandfather('vi'),
+    PureL10n.pEnumPickerGrandmother('vi'),
+    PureL10n.pEnumPickerSibling('vi'),
+    PureL10n.pEnumPickerAuntUncle('vi'),
+    PureL10n.pEnumPickerGuardian('vi'),
+    PureL10n.pEnumPickerRelative('vi'),
+    PureL10n.pEnumPickerParent('vi'),
+    PureL10n.pEnumOther('vi'),
   ];
 
-  static const List<String> vehicleTypes = ['Xe máy', 'Ô tô', 'Xe đạp / Xe điện', 'Đi bộ', 'Khác'];
+  /// Giá trị enum phương tiện đón trả chuẩn hóa gửi backend.
+  static List<String> get vehicleTypes => [
+    PureL10n.pEnumVehicleMotorbike('vi'),
+    PureL10n.pEnumVehicleCar('vi'),
+    PureL10n.pEnumVehicleBikeElectric('vi'),
+    PureL10n.pEnumVehicleWalking('vi'),
+    PureL10n.pEnumOther('vi'),
+  ];
 
-  static const Map<String, String> familyRelationLabels = {
-    'spouse': 'Vợ / Chồng',
-    'father': 'Bố',
-    'mother': 'Mẹ',
-    'child': 'Con',
-    'sibling': 'Anh / Chị / Em',
-    'grandparent': 'Ông / Bà',
-    'guardian': 'Người giám hộ',
-    'relative': 'Người thân',
-    'other': 'Khác',
+  static Map<String, String> familyRelationLabelsFor([String? locale]) => {
+    'spouse': PureL10n.pEnumFamilySpouse(locale),
+    'father': PureL10n.pEnumPickerFather(locale),
+    'mother': PureL10n.pEnumPickerMother(locale),
+    'child': PureL10n.pEnumFamilyChild(locale),
+    'sibling': PureL10n.pEnumFamilySibling(locale),
+    'grandparent': PureL10n.pEnumFamilyGrandparent(locale),
+    'guardian': PureL10n.pEnumPickerGuardian(locale),
+    'relative': PureL10n.pEnumPickerRelative(locale),
+    'other': PureL10n.pEnumOther(locale),
   };
 
-  static const Map<String, String> maritalStatusLabels = {
-    'single': 'Độc thân',
-    'married': 'Đã kết hôn',
-    'other': 'Khác',
+  static Map<String, String> get familyRelationLabels => familyRelationLabelsFor();
+
+  static Map<String, String> maritalStatusLabelsFor([String? locale]) => {
+    'single': PureL10n.pEnumMaritalSingle(locale),
+    'married': PureL10n.pEnumMaritalMarried(locale),
+    'other': PureL10n.pEnumOther(locale),
   };
 
-  static const Map<String, String> bankLabels = {
+  static Map<String, String> get maritalStatusLabels => maritalStatusLabelsFor();
+
+  static Map<String, String> bankLabelsFor([String? locale]) => {
     'VCB': 'Vietcombank (VCB)',
     'BIDV': 'BIDV',
     'CTG': 'VietinBank (CTG)',
@@ -105,38 +128,80 @@ abstract final class PreschoolEnums {
     'SSB': 'SeABank (SSB)',
     'LPB': 'LPBank (LPB)',
     'EIB': 'Eximbank (EIB)',
-    'OTHER': 'Ngân hàng khác',
+    'OTHER': PureL10n.pEnumBankOther(locale),
   };
 
-  static const Map<String, String> degreeLabels = {
-    'postgraduate': 'Sau đại học',
-    'bachelor': 'Đại học',
-    'college': 'Cao đẳng',
-    'intermediate': 'Trung cấp',
-    'vocational': 'Sơ cấp / Nghề',
-    'high_school': 'THPT',
-    'other': 'Khác',
+  static Map<String, String> get bankLabels => bankLabelsFor();
+
+  static Map<String, String> degreeLabelsFor([String? locale]) => {
+    'postgraduate': PureL10n.pEnumDegreePostgraduate(locale),
+    'bachelor': PureL10n.pEnumDegreeBachelor(locale),
+    'college': PureL10n.pEnumDegreeCollege(locale),
+    'intermediate': PureL10n.pEnumDegreeIntermediate(locale),
+    'vocational': PureL10n.pEnumDegreeVocational(locale),
+    'high_school': PureL10n.pEnumDegreeHighSchool(locale),
+    'other': PureL10n.pEnumOther(locale),
   };
 
-  static const Map<String, String> idCardIssuePlaceLabels = {
-    'CUC_CS_QLHC_TTXH': 'Cục CS QLHC về TTXH',
-    'BO_CONG_AN': 'Bộ Công an',
-    'CONG_AN_TINH_TP': 'Công an tỉnh / thành phố',
-    'OTHER': 'Nơi cấp khác',
+  static Map<String, String> get degreeLabels => degreeLabelsFor();
+
+  static Map<String, String> idCardIssuePlaceLabelsFor([String? locale]) => {
+    'CUC_CS_QLHC_TTXH': PureL10n.pEnumIdPlaceCucCs(locale),
+    'BO_CONG_AN': PureL10n.pEnumIdPlaceBoCongAn(locale),
+    'CONG_AN_TINH_TP': PureL10n.pEnumIdPlaceProvincial(locale),
+    'OTHER': PureL10n.pEnumIdPlaceOther(locale),
   };
 
-  static const Map<String, String> contractTypeLabels = {
-    'probation': 'Thử việc',
-    'fixed_1_year': 'HĐ xác định 1 năm',
-    'fixed_3_year': 'HĐ xác định 3 năm',
-    'indefinite': 'HĐ không xác định thời hạn',
+  static Map<String, String> get idCardIssuePlaceLabels => idCardIssuePlaceLabelsFor();
+
+  static Map<String, String> contractTypeLabelsFor([String? locale]) => {
+    'probation': PureL10n.pEnumContractProbation(locale),
+    'fixed_1_year': PureL10n.pEnumContractFixed1Year(locale),
+    'fixed_3_year': PureL10n.pEnumContractFixed3Year(locale),
+    'indefinite': PureL10n.pEnumContractIndefinite(locale),
   };
 
-  static String positionLabel(String code) => staffPositionLabels[code] ?? code;
-  static String familyRelationLabel(String code) => familyRelationLabels[code] ?? code;
-  static String maritalStatusLabel(String code) => maritalStatusLabels[code] ?? code;
-  static String bankLabel(String code) => bankLabels[code] ?? code;
-  static String degreeLabel(String code) => degreeLabels[code] ?? code;
-  static String idCardIssuePlaceLabel(String code) => idCardIssuePlaceLabels[code] ?? code;
-  static String contractTypeLabel(String code) => contractTypeLabels[code] ?? code;
+  static Map<String, String> get contractTypeLabels => contractTypeLabelsFor();
+
+  static String positionLabel(String code, [String? locale]) => staffPositionLabelsFor(locale)[code] ?? code;
+  static String familyRelationLabel(String code, [String? locale]) => familyRelationLabelsFor(locale)[code] ?? code;
+  static String maritalStatusLabel(String code, [String? locale]) => maritalStatusLabelsFor(locale)[code] ?? code;
+  static String bankLabel(String code, [String? locale]) => bankLabelsFor(locale)[code] ?? code;
+  static String degreeLabel(String code, [String? locale]) => degreeLabelsFor(locale)[code] ?? code;
+  static String idCardIssuePlaceLabel(String code, [String? locale]) => idCardIssuePlaceLabelsFor(locale)[code] ?? code;
+  static String contractTypeLabel(String code, [String? locale]) => contractTypeLabelsFor(locale)[code] ?? code;
+
+  static String ethnicityLabel(String raw, [String? locale]) =>
+      raw == PureL10n.pEnumOther('vi') ? PureL10n.pEnumOther(locale) : raw;
+
+  static String pickerRelationLabel(String raw, [String? locale]) {
+    final map = <String, String>{
+      PureL10n.pEnumPickerFather('vi'): PureL10n.pEnumPickerFather(locale),
+      PureL10n.pEnumPickerMother('vi'): PureL10n.pEnumPickerMother(locale),
+      PureL10n.pEnumPickerPaternalGrandfather('vi'): PureL10n.pEnumPickerPaternalGrandfather(locale),
+      PureL10n.pEnumPickerPaternalGrandmother('vi'): PureL10n.pEnumPickerPaternalGrandmother(locale),
+      PureL10n.pEnumPickerMaternalGrandfather('vi'): PureL10n.pEnumPickerMaternalGrandfather(locale),
+      PureL10n.pEnumPickerMaternalGrandmother('vi'): PureL10n.pEnumPickerMaternalGrandmother(locale),
+      PureL10n.pEnumPickerGrandfather('vi'): PureL10n.pEnumPickerGrandfather(locale),
+      PureL10n.pEnumPickerGrandmother('vi'): PureL10n.pEnumPickerGrandmother(locale),
+      PureL10n.pEnumPickerSibling('vi'): PureL10n.pEnumPickerSibling(locale),
+      PureL10n.pEnumPickerAuntUncle('vi'): PureL10n.pEnumPickerAuntUncle(locale),
+      PureL10n.pEnumPickerGuardian('vi'): PureL10n.pEnumPickerGuardian(locale),
+      PureL10n.pEnumPickerRelative('vi'): PureL10n.pEnumPickerRelative(locale),
+      PureL10n.pEnumPickerParent('vi'): PureL10n.pEnumPickerParent(locale),
+      PureL10n.pEnumOther('vi'): PureL10n.pEnumOther(locale),
+    };
+    return map[raw] ?? raw;
+  }
+
+  static String vehicleTypeLabel(String raw, [String? locale]) {
+    final map = <String, String>{
+      PureL10n.pEnumVehicleMotorbike('vi'): PureL10n.pEnumVehicleMotorbike(locale),
+      PureL10n.pEnumVehicleCar('vi'): PureL10n.pEnumVehicleCar(locale),
+      PureL10n.pEnumVehicleBikeElectric('vi'): PureL10n.pEnumVehicleBikeElectric(locale),
+      PureL10n.pEnumVehicleWalking('vi'): PureL10n.pEnumVehicleWalking(locale),
+      PureL10n.pEnumOther('vi'): PureL10n.pEnumOther(locale),
+    };
+    return map[raw] ?? raw;
+  }
 }

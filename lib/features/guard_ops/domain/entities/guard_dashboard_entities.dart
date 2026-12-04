@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
 import 'guard_handover_entities.dart';
 import 'guard_logs_entities.dart';
 
@@ -7,16 +8,23 @@ export 'guard_handover_entities.dart';
 
 /// Mức độ chế độ khẩn cấp tại cổng trường (`GuardEmergencyMode.level`).
 enum GuardEmergencyLevel {
-  security('security', 'An ninh'),
-  fire('fire', 'Cháy / khói'),
-  medical('medical', 'Y tế'),
-  evacuation('evacuation', 'Sơ tán'),
-  lockdown('lockdown', 'Phong tỏa cổng');
+  security('security'),
+  fire('fire'),
+  medical('medical'),
+  evacuation('evacuation'),
+  lockdown('lockdown');
 
-  const GuardEmergencyLevel(this.apiValue, this.label);
+  const GuardEmergencyLevel(this.apiValue);
 
   final String apiValue;
-  final String label;
+
+  String get label => switch (this) {
+    GuardEmergencyLevel.security => PureL10n.pGuardEmergencyLevelSecurity(),
+    GuardEmergencyLevel.fire => PureL10n.pGuardEmergencyLevelFire(),
+    GuardEmergencyLevel.medical => PureL10n.pGuardEmergencyLevelMedical(),
+    GuardEmergencyLevel.evacuation => PureL10n.pGuardEmergencyLevelEvacuation(),
+    GuardEmergencyLevel.lockdown => PureL10n.pGuardEmergencyLevelLockdown(),
+  };
 
   static GuardEmergencyLevel fromApi(String? value) => switch (value) {
     'fire' => GuardEmergencyLevel.fire,

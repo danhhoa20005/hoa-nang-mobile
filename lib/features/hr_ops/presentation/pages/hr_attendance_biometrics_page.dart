@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -34,6 +35,7 @@ class HrAttendanceBiometricsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrAttendanceBloc>();
+    final l10n = context.l10n;
 
     return BlocListener<HrAttendanceBloc, HrAttendanceState>(
       listenWhen: (p, c) => p.actionMessage != c.actionMessage || p.actionFailure != c.actionFailure,
@@ -46,7 +48,7 @@ class HrAttendanceBiometricsView extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const HnManagementTopBar(title: 'Chấm công & Sinh trắc học', showBrandLogo: false),
+            HnManagementTopBar(title: l10n.hrOpsAttendanceTopTitle, showBrandLogo: false),
             Expanded(
               child: BlocBuilder<HrAttendanceBloc, HrAttendanceState>(
                 builder: (context, state) {
@@ -78,6 +80,7 @@ class _AttendanceBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrAttendanceBloc>();
+    final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return Center(
@@ -89,28 +92,28 @@ class _AttendanceBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const HnPageHeading(
-                eyebrow: 'NHÂN SỰ · CHẤM CÔNG',
-                title: 'Chấm công, Nghỉ phép & Sinh trắc',
-                subtitle: 'Theo dõi công toàn trường, cảnh báo thiếu hụt và quản trị ánh xạ thiết bị.',
+              HnPageHeading(
+                eyebrow: l10n.hrOpsAttendanceEyebrow,
+                title: l10n.hrOpsAttendanceTitle,
+                subtitle: l10n.hrOpsAttendanceSubtitle,
               ),
               HnSegmentedTabs<HrAttendanceSegment>(
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrAttendanceSegmentChanged(seg)),
-                options: const [
+                options: [
                   HnSegmentOption(
                     value: HrAttendanceSegment.daily,
-                    label: 'Chấm công',
+                    label: l10n.hrOpsAttendanceTab,
                     icon: Icons.access_time_rounded,
                   ),
                   HnSegmentOption(
                     value: HrAttendanceSegment.leave,
-                    label: 'Nghỉ phép',
+                    label: l10n.hrOpsLeaveTab,
                     icon: Icons.event_note_outlined,
                   ),
                   HnSegmentOption(
                     value: HrAttendanceSegment.biometrics,
-                    label: 'Sinh trắc',
+                    label: l10n.hrOpsSegBiometrics,
                     icon: Icons.face_retouching_natural_rounded,
                   ),
                 ],

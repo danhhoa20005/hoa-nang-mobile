@@ -42,17 +42,17 @@ class TeacherCareStatusHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LucianSegmentedMeter(
-          title: 'Tiến độ hôm nay',
-          summaryText: '$filled/4 mục · $notesCount lưu ý',
+          title: l10n.dailyCareTeacherProgressTitle,
+          summaryText: l10n.dailyCareTeacherProgressSummary(filled, notesCount),
           segments: [
             LucianMeterSegment(
-              label: 'Đã ghi',
+              label: l10n.commonRecordedShort,
               value: filled.toDouble(),
               valueText: '$filled',
               color: context.semantic.success,
             ),
             LucianMeterSegment(
-              label: 'Chưa ghi',
+              label: l10n.commonNotRecordedShort,
               value: rem.toDouble(),
               valueText: '$rem',
               color: Theme.of(context).colorScheme.outlineVariant,
@@ -69,7 +69,7 @@ class TeacherCareStatusHeader extends StatelessWidget {
               : existing != null
               ? l10n.dailyCareSentInfo(Formatters.time(existing.sentAt), existing.recordedByName)
               : l10n.dailyCareNotSentYet,
-          message: 'Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ.',
+          message: l10n.dailyCareAllergyReminderMessage,
           action: isDirty
               ? TextButton(
                   style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
@@ -125,7 +125,7 @@ class TeacherCareFieldsSection extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: ActionChip(
                   avatar: Icon(Icons.schedule_rounded, size: 18, color: theme.colorScheme.primary),
-                  label: const Text('Chọn giờ ngủ'),
+                  label: Text(l10n.dailyCareSleepPickAction),
                   onPressed: submitting ? null : onPickSleepTime,
                 ),
               ),

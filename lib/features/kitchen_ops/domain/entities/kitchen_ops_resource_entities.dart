@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Nhà cung cấp thực phẩm & vật tư nhà bếp (`GET /nutrition/suppliers`).
 class KitchenSupplier extends Equatable {
   const KitchenSupplier({
@@ -28,13 +30,13 @@ class KitchenSupplier extends Equatable {
   final String status;
   final String note;
 
-  /// Nhãn tiếng Việt cho trạng thái hợp tác nhà cung cấp.
+  /// Nhãn bản địa hóa cho trạng thái hợp tác nhà cung cấp.
   String get statusLabel => switch (status.toLowerCase().trim()) {
-    'active' => 'Đang hợp tác',
-    'inactive' => 'Ngừng hợp tác',
-    'suspended' => 'Tạm ngưng',
-    'blacklisted' => 'Cảnh báo',
-    _ => 'Khác',
+    'active' => PureL10n.pKitchSupActive(),
+    'inactive' => PureL10n.pKitchSupInactive(),
+    'suspended' => PureL10n.pKitchSupSuspended(),
+    'blacklisted' => PureL10n.pKitchSupBlacklisted(),
+    _ => PureL10n.pKitchOther(),
   };
 
   @override
@@ -69,7 +71,7 @@ class KitchenEquipment extends Equatable {
     required this.code,
     required this.category,
     this.condition = 'good',
-    this.location = 'Bếp ăn chính',
+    this.location = '',
     this.notes = '',
     this.maintenanceLogs = const [],
   });
@@ -96,20 +98,20 @@ class KitchenEquipment extends Equatable {
   static const List<String> conditions = ['good', 'maintenance_needed', 'broken', 'repairing'];
 
   static String categoryLabel(String code) => switch (code) {
-    'cooking' => 'Bếp nấu',
-    'cooling_freezer' => 'Tủ mát / Đông',
-    'storage' => 'Lưu trữ / Giá kệ',
-    'sanitization' => 'Sấy / Khử khuẩn',
-    'processing' => 'Sơ chế',
-    'water_filter' => 'Lọc nước',
-    _ => 'Khác',
+    'cooking' => PureL10n.pKitchEqCatCooking(),
+    'cooling_freezer' => PureL10n.pKitchEqCatCooling(),
+    'storage' => PureL10n.pKitchEqCatStorage(),
+    'sanitization' => PureL10n.pKitchEqCatSanitization(),
+    'processing' => PureL10n.pKitchEqCatProcessing(),
+    'water_filter' => PureL10n.pKitchEqCatWaterFilter(),
+    _ => PureL10n.pKitchOther(),
   };
 
   static String conditionLabel(String value) => switch (value) {
-    'good' => 'Hoạt động tốt',
-    'maintenance_needed' => 'Cần bảo dưỡng',
-    'broken' => 'Hư hỏng',
-    'repairing' => 'Đang sửa chữa',
+    'good' => PureL10n.pKitchEqCondGood(),
+    'maintenance_needed' => PureL10n.pKitchEqCondMaintenance(),
+    'broken' => PureL10n.pKitchEqCondBroken(),
+    'repairing' => PureL10n.pKitchEqCondRepairing(),
     _ => value,
   };
 
@@ -170,19 +172,19 @@ class KitchenRequest extends Equatable {
   final DateTime? createdAt;
 
   static String typeLabel(String value) => switch (value) {
-    'ingredient_purchase' => 'Mua thực phẩm',
-    'equipment_repair' => 'Sửa thiết bị',
-    'equipment_new' => 'Mua thiết bị mới',
-    'special_diet' => 'Chế độ ăn đặc biệt',
-    'cleaning_supplies' => 'Vật tư vệ sinh',
+    'ingredient_purchase' => PureL10n.pKitchReqTypeIngredient(),
+    'equipment_repair' => PureL10n.pKitchReqTypeEqRepair(),
+    'equipment_new' => PureL10n.pKitchReqTypeEqNew(),
+    'special_diet' => PureL10n.pKitchReqTypeSpecialDiet(),
+    'cleaning_supplies' => PureL10n.pKitchReqTypeCleaning(),
     _ => value,
   };
 
   String get statusLabel => switch (status) {
-    'pending' => 'Chờ duyệt',
-    'approved' => 'Đã duyệt',
-    'rejected' => 'Từ chối',
-    'completed' => 'Hoàn tất',
+    'pending' => PureL10n.pKitchStatusPending(),
+    'approved' => PureL10n.pKitchStatusApproved(),
+    'rejected' => PureL10n.pKitchStatusRejected(),
+    'completed' => PureL10n.pKitchStatusCompleted(),
     _ => status,
   };
 
@@ -277,11 +279,11 @@ class KitchenProcurementRequest extends Equatable {
   final DateTime? createdAt;
 
   String get statusLabel => switch (status) {
-    'pending' => 'Chờ duyệt',
-    'approved_l1' => 'Đã duyệt cấp 1',
-    'approved_l2' => 'Đã duyệt cấp 2',
-    'purchased' => 'Đã đặt hàng',
-    'rejected' => 'Từ chối',
+    'pending' => PureL10n.pKitchStatusPending(),
+    'approved_l1' => PureL10n.pKitchProcApprovedL1(),
+    'approved_l2' => PureL10n.pKitchProcApprovedL2(),
+    'purchased' => PureL10n.pKitchProcPurchased(),
+    'rejected' => PureL10n.pKitchStatusRejected(),
     _ => status,
   };
 

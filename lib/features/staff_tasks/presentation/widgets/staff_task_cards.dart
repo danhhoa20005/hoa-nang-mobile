@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -19,6 +20,7 @@ class StaffTasksSummarySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final sem = context.semantic;
     final pendingCount = tasks.where((t) => t.status == PrincipalTaskStatus.pendingAcceptance).length;
@@ -35,40 +37,40 @@ class StaffTasksSummarySection extends StatelessWidget {
         HnStatStrip(
           items: [
             HnStatItem(
-              label: 'Chờ xử lý',
+              label: l10n.staffTasksStatPending,
               value: '$pendingCount',
               accentColor: pendingCount > 0 ? sem.warning : scheme.onSurface,
             ),
-            HnStatItem(label: 'Đang làm', value: '$activeCount', accentColor: sem.info),
-            HnStatItem(label: 'Hoàn thành', value: '$completedCount', accentColor: sem.success),
+            HnStatItem(label: l10n.staffTasksStatActive, value: '$activeCount', accentColor: sem.info),
+            HnStatItem(label: l10n.staffTasksStatCompleted, value: '$completedCount', accentColor: sem.success),
           ],
         ),
         if (tasks.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           LucianSegmentedMeter(
-            title: 'Tiến độ hoàn thành công việc',
-            summaryText: '$completedCount/${tasks.length} xong',
+            title: l10n.staffTasksProgressTitle,
+            summaryText: l10n.staffTasksProgressSummary(completedCount, tasks.length),
             segments: [
               LucianMeterSegment(
-                label: 'Hoàn thành',
+                label: l10n.staffTasksStatCompleted,
                 value: completedCount.toDouble(),
                 valueText: '$completedCount',
                 color: sem.success,
               ),
               LucianMeterSegment(
-                label: 'Đang làm',
+                label: l10n.staffTasksStatActive,
                 value: inProgressCount.toDouble(),
                 valueText: '$inProgressCount',
                 color: sem.info,
               ),
               LucianMeterSegment(
-                label: 'Xem lại',
+                label: l10n.staffTasksMeterReview,
                 value: needsReviewCount.toDouble(),
                 valueText: '$needsReviewCount',
                 color: sem.danger,
               ),
               LucianMeterSegment(
-                label: 'Chờ nhận',
+                label: l10n.staffTasksMeterPending,
                 value: pendingCount.toDouble(),
                 valueText: '$pendingCount',
                 color: scheme.surfaceContainerHighest,
@@ -104,17 +106,16 @@ class StaffTasksChecklistCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tasks.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final sem = context.semantic;
     final preview = tasks.take(5).toList(growable: false);
 
     return LucianChecklistCard(
-      title: 'Danh sách đầu việc ưu tiên',
+      title: l10n.staffTasksChecklistTitle,
       subtitle: onOpenDetail != null
-          ? 'Chạm vào đầu việc bất kỳ để xem chi tiết, lịch sử xử lý và cập nhật tiến độ'
-          : (isExecutive
-                ? 'Theo dõi trạng thái hoàn tất của các bộ phận'
-                : 'Chạm đầu việc đang xử lý để tiếp nhận hoặc báo cáo hoàn tất'),
-      allDoneSubtitle: 'Tất cả đầu việc trong danh sách đã hoàn thành',
+          ? l10n.staffTasksChecklistDetailSubtitle
+          : (isExecutive ? l10n.staffTasksChecklistExecutiveSubtitle : l10n.staffTasksChecklistStaffSubtitle),
+      allDoneSubtitle: l10n.staffTasksChecklistAllDone,
       items: [
         for (final task in preview)
           LucianChecklistItem(
@@ -123,7 +124,7 @@ class StaffTasksChecklistCard extends StatelessWidget {
             subtitle: [
               PrincipalTask.departmentLabel(task.department),
               if (task.assignedToName.isNotEmpty) task.assignedToName,
-              if (task.dueDate != null) 'Hạn ${Formatters.date(task.dueDate)}',
+              if (task.dueDate != null) l10n.staffTasksDueShort(Formatters.date(task.dueDate)),
             ].join(' · '),
             completed: task.status == PrincipalTaskStatus.completed,
             tag: task.status.label,
@@ -174,6 +175,7 @@ class StaffTaskDetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final statusTone = switch (task.status) {
       PrincipalTaskStatus.completed => StatusTone.success,
@@ -196,9 +198,9 @@ class StaffTaskDetailCard extends StatelessWidget {
             title: Text(task.title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
             subtitle: Text(
               [
-                'Bộ phận: ${PrincipalTask.departmentLabel(task.department)}',
+                l10n.staffTasksDepartmentMeta(PrincipalTask.departmentLabel(task.department)),
                 if (task.assignedToName.isNotEmpty) task.assignedToName,
-                if (task.assignedByName.isNotEmpty) 'Người giao: ${task.assignedByName}',
+                if (task.assignedByName.isNotEmpty) l10n.staffTasksAssignedByMeta(task.assignedByName),
               ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -212,7 +214,7 @@ class StaffTaskDetailCard extends StatelessWidget {
               AppStatusChip(label: task.priority.label, tone: priorityTone, dense: true),
               if (task.dueDate != null)
                 AppStatusChip(
-                  label: 'Hạn: ${Formatters.date(task.dueDate)}',
+                  label: l10n.staffTasksDueColon(Formatters.date(task.dueDate)),
                   tone: task.isOverdue ? StatusTone.danger : StatusTone.neutral,
                   icon: Icons.schedule_rounded,
                   dense: true,
@@ -226,7 +228,7 @@ class StaffTaskDetailCard extends StatelessWidget {
           if (task.resultNote.isNotEmpty) ...[
             const Divider(height: AppSpacing.md),
             Text(
-              'Kết quả báo cáo: ${task.resultNote}',
+              l10n.staffTasksResultReportMeta(task.resultNote),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
             ),
           ],
@@ -237,7 +239,7 @@ class StaffTaskDetailCard extends StatelessWidget {
             children: [
               if (!isExecutive && task.status == PrincipalTaskStatus.pendingAcceptance)
                 AppButton(
-                  label: 'Tiếp nhận',
+                  label: l10n.staffTasksActionAccept,
                   icon: Icons.play_arrow_rounded,
                   expand: false,
                   onPressed: busy ? null : onAccept,
@@ -245,14 +247,14 @@ class StaffTaskDetailCard extends StatelessWidget {
               if (!isExecutive &&
                   (task.status == PrincipalTaskStatus.inProgress || task.status == PrincipalTaskStatus.needsReview))
                 AppButton(
-                  label: 'Báo cáo hoàn tất',
+                  label: l10n.staffTasksActionReportComplete,
                   icon: Icons.check_circle_outline,
                   expand: false,
                   onPressed: busy ? null : onComplete,
                 ),
               if (isExecutive && task.status == PrincipalTaskStatus.completed)
                 AppButton(
-                  label: 'Yêu cầu xem lại',
+                  label: l10n.staffTasksActionRequestReview,
                   icon: Icons.replay_rounded,
                   variant: AppButtonVariant.outlined,
                   expand: false,

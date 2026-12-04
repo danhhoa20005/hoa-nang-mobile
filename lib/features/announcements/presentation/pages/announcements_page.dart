@@ -164,7 +164,7 @@ class _PrincipalScopeBar extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.xs),
                 child: AppFilterChip(
-                  label: 'Tất cả lớp',
+                  label: context.l10n.announcementsAllClasses,
                   selected: selectedClassroomId == null,
                   onSelected: (_) => bloc.add(const AnnouncementsClassroomChanged(null)),
                 ),

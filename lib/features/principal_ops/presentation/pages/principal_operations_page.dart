@@ -11,10 +11,9 @@ import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../domain/entities/principal_dashboard_entities.dart';
-import '../../domain/entities/principal_operations_entities.dart';
 import '../bloc/principal_operations_bloc.dart';
 import '../widgets/approval_vice_principal_section.dart';
+import '../widgets/ops_action_dialogs.dart';
 import '../widgets/ops_classes_section.dart';
 import '../widgets/ops_classroom_sheets.dart';
 import '../widgets/ops_module_drilldown_strip.dart';
@@ -48,91 +47,6 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
-  }
-
-  Future<void> _reviewStudentLeave(BuildContext context, StudentLeaveItem item, bool approve) async {
-    final note = approve
-        ? (await showAppConfirmDialog(
-                context,
-                title: 'Duyệt đơn nghỉ học sinh?',
-                message: 'Bé ${item.studentName} (${item.className})',
-                confirmLabel: 'Duyệt đơn',
-              )
-              ? ''
-              : null)
-        : await showAppReasonDialog(
-            context,
-            title: 'Từ chối đơn nghỉ học sinh',
-            label: 'Ghi chú phản hồi',
-            confirmLabel: 'Từ chối',
-          );
-    if (note != null && context.mounted) {
-      context.read<PrincipalOperationsBloc>().add(
-        OpsStudentLeaveReviewed(id: item.id, decision: approve ? 'approved' : 'rejected', reviewNote: note.trim()),
-      );
-    }
-  }
-
-  Future<void> _respondFeedback(BuildContext context, ParentFeedbackItem item) async {
-    final reply = await showAppReasonDialog(
-      context,
-      title: 'Phản hồi phụ huynh',
-      label: 'Nội dung phản hồi (tối thiểu 3 ký tự) *',
-      message: '${item.studentName}: ${item.subject}',
-      confirmLabel: 'Gửi phản hồi',
-    );
-    if (reply != null && reply.trim().isNotEmpty && context.mounted) {
-      context.read<PrincipalOperationsBloc>().add(OpsFeedbackResponded(id: item.id, response: reply.trim()));
-    }
-  }
-
-  Future<void> _reviewProfileChange(BuildContext context, ProfileChangeRequestItem item, bool approve) async {
-    final note = approve
-        ? (await showAppConfirmDialog(
-                context,
-                title: 'Duyệt sửa hồ sơ học sinh?',
-                message: 'Áp dụng thông tin mới cho bé ${item.studentName}?',
-                confirmLabel: 'Phê duyệt',
-              )
-              ? ''
-              : null)
-        : await showAppReasonDialog(
-            context,
-            title: 'Từ chối sửa hồ sơ',
-            label: 'Lý do từ chối *',
-            confirmLabel: 'Từ chối',
-          );
-    if (note != null && context.mounted) {
-      context.read<PrincipalOperationsBloc>().add(
-        OpsProfileChangeReviewed(id: item.id, decision: approve ? 'approved' : 'rejected', reviewNote: note.trim()),
-      );
-    }
-  }
-
-  Future<void> _closeIncident(BuildContext context, SecurityIncidentItem item) async {
-    final note = await showAppReasonDialog(
-      context,
-      title: 'Đóng sự cố an ninh',
-      label: 'Kết quả xử lý sự cố *',
-      message: item.location,
-      confirmLabel: 'Xác nhận đóng',
-    );
-    if (note != null && note.trim().isNotEmpty && context.mounted) {
-      context.read<PrincipalOperationsBloc>().add(SecurityIncidentClosed(id: item.id, resolutionNote: note.trim()));
-    }
-  }
-
-  Future<void> _resolveEmergency(BuildContext context, EmergencyModeInfo emergency) async {
-    final note = await showAppReasonDialog(
-      context,
-      title: 'Kết thúc chế độ khẩn cấp',
-      label: 'Ghi chú kết quả xử lý *',
-      message: emergency.title,
-      confirmLabel: 'Kết thúc khẩn cấp',
-    );
-    if (note != null && note.trim().isNotEmpty && context.mounted) {
-      context.read<PrincipalOperationsBloc>().add(OpsEmergencyResolved(id: emergency.id, resolutionNote: note.trim()));
-    }
   }
 
   bool _isVicePrincipal(BuildContext context) {
@@ -170,12 +84,12 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
               ? FloatingActionButton.extended(
                   onPressed: busy ? null : () => showCreateClassroomSheet(context, bloc: bloc),
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Tạo lớp'),
+                  label: Text(l10n.prinCreateClassBtn),
                 )
               : null,
           body: Column(
             children: [
-              const HnManagementTopBar(title: 'Điều hành nhà trường', showBrandLogo: false),
+              HnManagementTopBar(title: l10n.prinOpsBarTitle, showBrandLogo: false),
               Expanded(
                 child: AsyncContent(
                   status: state.status,
@@ -199,10 +113,10 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                           state.segment == PrincipalOpsSegment.classes ? 88 : AppSpacing.xl,
                         ),
                         children: [
-                          const HnPageHeading(
-                            eyebrow: 'BAN GIÁM ĐỐC · VẬN HÀNH',
-                            title: 'Lớp học, Phụ huynh & Cổng',
-                            subtitle: 'Quản lý lớp học, chuyển lớp, phản hồi phụ huynh và giám sát an ninh cổng.',
+                          HnPageHeading(
+                            eyebrow: l10n.prinOpsEyebrow,
+                            title: l10n.prinOpsTitle,
+                            subtitle: l10n.prinOpsSubtitle,
                           ),
                           OpsModuleDrilldownStrip(
                             isVicePrincipal: isVp,
@@ -214,10 +128,10 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                           HnSegmentedTabs<PrincipalOpsSegment>(
                             selected: state.segment,
                             onChanged: (seg) => bloc.add(OperationsSegmentChanged(seg)),
-                            options: const [
-                              HnSegmentOption(value: PrincipalOpsSegment.classes, label: 'Lớp & HS'),
-                              HnSegmentOption(value: PrincipalOpsSegment.parents, label: 'PH & Hồ sơ'),
-                              HnSegmentOption(value: PrincipalOpsSegment.security, label: 'An ninh'),
+                            options: [
+                              HnSegmentOption(value: PrincipalOpsSegment.classes, label: l10n.prinOpsTabClasses),
+                              HnSegmentOption(value: PrincipalOpsSegment.parents, label: l10n.prinOpsTabParents),
+                              HnSegmentOption(value: PrincipalOpsSegment.security, label: l10n.prinOpsTabSecurity),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.sm),
@@ -236,14 +150,15 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
   }
 
   Widget _buildSegmentStats(BuildContext context, PrincipalOperationsState state) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     return switch (state.segment) {
       PrincipalOpsSegment.classes => HnStatStrip(
         items: [
-          HnStatItem(label: 'Lớp học', value: '${state.classrooms.length}', accentColor: sem.success),
-          HnStatItem(label: 'Học sinh', value: '${state.students.length}', accentColor: sem.info),
+          HnStatItem(label: l10n.prinStatClassrooms, value: '${state.classrooms.length}', accentColor: sem.success),
+          HnStatItem(label: l10n.prinStatStudents, value: '${state.students.length}', accentColor: sem.info),
           HnStatItem(
-            label: 'Chưa GVCN',
+            label: l10n.prinStatNoHomeroom,
             value: '${state.classrooms.where((c) => c.homeroomTeacherName.isEmpty).length}',
             accentColor: state.classrooms.any((c) => c.homeroomTeacherName.isEmpty) ? sem.warning : sem.success,
           ),
@@ -252,17 +167,17 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
       PrincipalOpsSegment.parents => HnStatStrip(
         items: [
           HnStatItem(
-            label: 'Đơn nghỉ HS',
+            label: l10n.prinStatStudentLeaves,
             value: '${state.studentLeaves.where((e) => e.status == 'pending').length}',
             accentColor: sem.warning,
           ),
           HnStatItem(
-            label: 'Góp ý PH',
+            label: l10n.prinStatParentFeedback,
             value: '${state.parentFeedbacks.where((e) => e.status != 'closed').length}',
             accentColor: sem.info,
           ),
           HnStatItem(
-            label: 'Sửa hồ sơ',
+            label: l10n.prinStatProfileChanges,
             value: '${state.profileChanges.where((e) => e.status == 'pending').length}',
             accentColor: Theme.of(context).colorScheme.primary,
           ),
@@ -271,13 +186,17 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
       PrincipalOpsSegment.security => HnStatStrip(
         items: [
           HnStatItem(
-            label: 'Qua cổng',
+            label: l10n.prinStatGateArrived,
             value: '${state.guardDashboard?.arrived ?? 0}/${state.guardDashboard?.enrolled ?? 0}',
             accentColor: sem.success,
           ),
-          HnStatItem(label: 'Khách vào', value: '${state.guardDashboard?.visitorsInside ?? 0}', accentColor: sem.info),
           HnStatItem(
-            label: 'Sự cố mở',
+            label: l10n.prinStatVisitorsInside,
+            value: '${state.guardDashboard?.visitorsInside ?? 0}',
+            accentColor: sem.info,
+          ),
+          HnStatItem(
+            label: l10n.prinStatOpenIncidents,
             value: '${state.incidents.where((i) => i.status != 'closed').length}',
             accentColor: state.incidents.any((i) => i.status != 'closed') ? sem.danger : sem.success,
           ),
@@ -314,17 +233,17 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
             StudentLeaveListSection(
               items: state.studentLeaves,
               busy: busy,
-              onReview: (item, approve) => _reviewStudentLeave(context, item, approve),
+              onReview: (item, approve) => OpsActionDialogs.reviewStudentLeave(context, item, approve),
             ),
             ParentFeedbackListSection(
               items: state.parentFeedbacks,
               busy: busy,
-              onRespond: (item) => _respondFeedback(context, item),
+              onRespond: (item) => OpsActionDialogs.respondFeedback(context, item),
             ),
             ProfileChangeListSection(
               items: state.profileChanges,
               busy: busy,
-              onReview: (item, approve) => _reviewProfileChange(context, item, approve),
+              onReview: (item, approve) => OpsActionDialogs.reviewProfileChange(context, item, approve),
             ),
           ],
         ),
@@ -334,8 +253,8 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
           incidents: state.incidents,
           activeEmergency: state.activeEmergency,
           onAcknowledgeIncident: (item) => bloc.add(SecurityIncidentAcknowledged(item.id)),
-          onCloseIncident: (item) => _closeIncident(context, item),
-          onResolveEmergency: (em) => _resolveEmergency(context, em),
+          onCloseIncident: (item) => OpsActionDialogs.closeIncident(context, item),
+          onResolveEmergency: (em) => OpsActionDialogs.resolveEmergency(context, em),
           onIncidentMutated: () => bloc.add(const OperationsRefreshed()),
         ),
       };

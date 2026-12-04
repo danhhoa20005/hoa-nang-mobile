@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -37,6 +38,7 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<GuardGatePickupBloc>();
     final theme = Theme.of(context);
     final state = widget.state;
@@ -47,16 +49,16 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
       children: [
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm tên bé, mã học sinh hoặc mã thẻ...',
+          hint: l10n.guardArrivalSearchHint,
           onChanged: (q) => bloc.add(GuardGateStudentSearchChanged(q)),
         ),
         const SizedBox(height: AppSpacing.xs),
-        const LucianInlineAlert(
+        LucianInlineAlert(
           tone: LucianAlertTone.info,
-          title: 'Quy tắc ghi nhận qua cổng',
-          message: 'Tại đây bảo vệ chỉ ghi nhận bé ĐẾN cổng. Trả trẻ rời trường thực hiện ở mục Đón trả lớp.',
+          title: l10n.guardArrivalRuleTitle,
+          message: l10n.guardArrivalRuleMsg,
         ),
-        const AppSectionHeader(title: 'Tra cứu học sinh & người đón'),
+        AppSectionHeader(title: l10n.guardArrivalLookupSection),
         if (state.studentsLoading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
@@ -64,16 +66,16 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
           )
         else if (state.students.isEmpty && (state.searchQuery.trim().isNotEmpty || _searchCtrl.text.trim().isNotEmpty))
           AppFilterEmptyState(
-            title: 'Không tìm thấy học sinh phù hợp',
-            message: 'Kiểm tra lại tên bé, mã học sinh hoặc xóa bộ lọc tìm kiếm.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.guardNoMatchingStudentsTitle,
+            message: l10n.guardArrivalEmptySearchMsg,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: () {
               _searchCtrl.clear();
               bloc.add(const GuardGateStudentSearchChanged(''));
             },
           )
         else if (state.students.isEmpty)
-          const AppCard(child: Text('Chưa có danh sách học sinh để tra cứu.'))
+          AppCard(child: Text(l10n.guardArrivalNoStudentsCard))
         else ...[
           for (final student in state.students) ...[
             _StudentArrivalCard(
@@ -87,7 +89,7 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
           if (state.studentsHasMore) ...[
             const SizedBox(height: AppSpacing.xs),
             AppButton(
-              label: 'Tải thêm',
+              label: l10n.guardLoadMore,
               icon: Icons.expand_more_rounded,
               variant: AppButtonVariant.outlined,
               loading: state.studentsLoadingMore,
@@ -98,12 +100,12 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
           ],
         ],
         AppSectionHeader(
-          title: 'Nhật ký cổng hôm nay (${state.gateEvents.length})',
-          actionLabel: 'Nhật ký cổng',
+          title: l10n.guardGateLogTodaySection(state.gateEvents.length),
+          actionLabel: l10n.guardGateLogTitle,
           onAction: () => showGuardGateLogSheet(context, initialDateKey: state.dateKey),
         ),
         if (state.gateEvents.isEmpty)
-          const AppCard(child: Text('Chưa có lượt qua cổng nào trong ngày hôm nay.'))
+          AppCard(child: Text(l10n.guardGateLogEmptyToday))
         else
           for (final evt in state.gateEvents) ...[
             AppCard(
@@ -120,7 +122,7 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 trailing: AppStatusChip(
-                  label: evt.isArrival ? 'Đến cổng' : 'Ra cổng',
+                  label: evt.isArrival ? l10n.guardGateDirectionArrival : l10n.guardGateDirectionDeparture,
                   tone: evt.isArrival ? StatusTone.info : StatusTone.success,
                   dense: true,
                 ),
@@ -142,7 +144,11 @@ class _StudentArrivalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final emergencyContact =
+        '${student.emergencyContactName}'
+        '${student.emergencyContactRelation.isEmpty ? '' : ' (${student.emergencyContactRelation})'}';
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,9 +166,7 @@ class _StudentArrivalCard extends StatelessWidget {
           if (student.emergencyPhoneLast4.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              'Liên hệ khẩn cấp: ${student.emergencyContactName}'
-              '${student.emergencyContactRelation.isEmpty ? '' : ' (${student.emergencyContactRelation})'}'
-              ' · ***${student.emergencyPhoneLast4}',
+              l10n.guardEmergencyContactLine(emergencyContact, student.emergencyPhoneLast4),
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -177,7 +181,7 @@ class _StudentArrivalCard extends StatelessWidget {
                     label: [
                       picker.fullName,
                       if (picker.phoneLast4.isNotEmpty) '***${picker.phoneLast4}',
-                      if (picker.identityCardLast4.isNotEmpty) 'CCCD ***${picker.identityCardLast4}',
+                      if (picker.identityCardLast4.isNotEmpty) l10n.guardIdLast4Chip(picker.identityCardLast4),
                     ].join(' · '),
                     tone: StatusTone.neutral,
                     dense: true,
@@ -187,7 +191,7 @@ class _StudentArrivalCard extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.sm),
           LucianMorphActionButton(
-            label: 'Ghi nhận bé đến cổng',
+            label: l10n.guardRecordArrivalBtn,
             icon: Icons.login_rounded,
             phase: busy ? LucianActionButtonPhase.busy : LucianActionButtonPhase.idle,
             onPressed: busy ? null : onRecordArrival,

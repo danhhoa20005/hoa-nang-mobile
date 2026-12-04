@@ -119,18 +119,18 @@ class _CarePreviewSheet extends StatelessWidget {
                 padding: AppSpacing.page,
                 children: [
                   if (dietaryAlertsFailure != null) ...[
-                    const LucianInlineAlert(
+                    LucianInlineAlert(
                       tone: LucianAlertTone.danger,
                       icon: Icons.warning_amber_rounded,
-                      title: 'Chưa xác minh cảnh báo dị ứng lớp',
-                      message: 'Không tải được dữ liệu dị ứng — vui lòng kiểm tra lại hồ sơ trẻ trước khi gửi sổ.',
+                      title: l10n.dailyCarePreviewAllergyUnverifiedTitle,
+                      message: l10n.dailyCarePreviewAllergyUnverifiedMessage,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                   ] else if (dietaryAlerts != null && dietaryAlerts!.alerts.isNotEmpty) ...[
                     LucianInlineAlert(
                       tone: LucianAlertTone.warning,
                       icon: Icons.warning_amber_rounded,
-                      title: 'Lớp có ${dietaryAlerts!.alerts.length} trẻ cần lưu ý dị ứng/y tế',
+                      title: l10n.dailyCarePreviewAllergyCountTitle(dietaryAlerts!.alerts.length),
                       message: dietaryAlerts!.alerts.map((a) => a.studentName).join(', '),
                     ),
                     const SizedBox(height: AppSpacing.sm),

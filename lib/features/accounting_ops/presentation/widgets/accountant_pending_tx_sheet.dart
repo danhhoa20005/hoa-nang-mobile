@@ -6,6 +6,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
@@ -54,14 +55,17 @@ class _PendingTransactionsBody extends StatefulWidget {
 class _PendingTransactionsBodyState extends State<_PendingTransactionsBody> {
   AccountantTxKind? _filter;
 
-  static const _filters = <(AccountantTxKind?, String)>[
-    (null, 'Tất cả'),
-    (AccountantTxKind.refund, 'Hoàn phí'),
-    (AccountantTxKind.purchaseOrder, 'Mua sắm'),
-    (AccountantTxKind.operatingRequest, 'Vận hành'),
-    (AccountantTxKind.payroll, 'Lương'),
-    (AccountantTxKind.cashbookEntry, 'Sổ quỹ'),
-  ];
+  List<(AccountantTxKind?, String)> _filters(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      (null, l10n.acctFilterAll),
+      (AccountantTxKind.refund, l10n.acctRefundLabel),
+      (AccountantTxKind.purchaseOrder, l10n.acctProcurementLabel),
+      (AccountantTxKind.operatingRequest, l10n.acctOperatingLabel),
+      (AccountantTxKind.payroll, l10n.acctBarPayrollShort),
+      (AccountantTxKind.cashbookEntry, l10n.acctQuickTileCashbook),
+    ];
+  }
 
   String _routeForKind(AccountantTxKind kind) => switch (kind) {
     AccountantTxKind.refund => AppPaths.accountantTuition,
@@ -71,16 +75,20 @@ class _PendingTransactionsBodyState extends State<_PendingTransactionsBody> {
     AccountantTxKind.cashbookEntry => AppPaths.accountantCashbook,
   };
 
-  String _actionLabelForKind(AccountantTxKind kind) => switch (kind) {
-    AccountantTxKind.refund => 'Mở mục Hoàn học phí',
-    AccountantTxKind.purchaseOrder => 'Mở Chi mua sắm',
-    AccountantTxKind.operatingRequest => 'Mở Chi vận hành',
-    AccountantTxKind.payroll => 'Mở Bảng lương',
-    AccountantTxKind.cashbookEntry => 'Mở Sổ quỹ & Đối soát',
-  };
+  String _actionLabelForKind(BuildContext context, AccountantTxKind kind) {
+    final l10n = context.l10n;
+    return switch (kind) {
+      AccountantTxKind.refund => l10n.acctOpenRefundsAction,
+      AccountantTxKind.purchaseOrder => l10n.acctOpenPurchaseAction,
+      AccountantTxKind.operatingRequest => l10n.acctOpenOperatingAction,
+      AccountantTxKind.payroll => l10n.acctOpenPayrollAction,
+      AccountantTxKind.cashbookEntry => l10n.acctOpenCashbookTab,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return BlocBuilder<AccountantPendingQueueBloc, AccountantPendingQueueState>(
@@ -98,26 +106,22 @@ class _PendingTransactionsBodyState extends State<_PendingTransactionsBody> {
               children: [
                 AppCardHeader(
                   title: Text(
-                    'Giao dịch cần xử lý',
+                    l10n.acctPendingTxTitle,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   subtitle: Text(
-                    '${widget.month.displayLabel} · ${state.transactions.length} khoản chờ giải ngân / rà soát',
+                    l10n.acctPendingTxCountSubtitle(widget.month.displayLabel, state.transactions.length),
                     style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                const AppNoticeBanner(
-                  tone: StatusTone.info,
-                  message:
-                      'Chỉ tổng hợp các khoản đã được Ban Giám hiệu duyệt chờ chi và bút toán cần rà chứng từ. Không tự động đối chiếu ngân hàng.',
-                ),
+                AppNoticeBanner(tone: StatusTone.info, message: l10n.acctPendingTxInfoBanner),
                 if (state.hasPartialFailures) ...[
                   const SizedBox(height: AppSpacing.xs),
                   AppNoticeBanner(
                     tone: StatusTone.warning,
-                    message: 'Chưa tải được một phần dữ liệu: ${state.failedSources.join(', ')}.',
-                    actionLabel: 'Thử lại',
+                    message: l10n.acctPartialSourcesFail(state.failedSources.join(', ')),
+                    actionLabel: l10n.acctRetry,
                     onAction: () =>
                         context.read<AccountantPendingQueueBloc>().add(AccountantPendingQueueLoaded(widget.month)),
                   ),
@@ -127,7 +131,7 @@ class _PendingTransactionsBodyState extends State<_PendingTransactionsBody> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      for (final (kind, label) in _filters) ...[
+                      for (final (kind, label) in _filters(context)) ...[
                         AppFilterChip(
                           label: label,
                           selected: _filter == kind,
@@ -151,10 +155,9 @@ class _PendingTransactionsBodyState extends State<_PendingTransactionsBody> {
                         context.read<AccountantPendingQueueBloc>().add(AccountantPendingQueueLoaded(widget.month)),
                   )
                 else if (visible.isEmpty)
-                  const AppEmptyState(
-                    title: 'Không có giao dịch chờ xử lý',
-                    message:
-                        'Mọi khoản đã duyệt đều đã giải ngân và không có bút toán cần rà chứng từ trong bộ lọc này.',
+                  AppEmptyState(
+                    title: l10n.acctPendingTxEmptyTitle,
+                    message: l10n.acctPendingTxEmptyMsg,
                     icon: Icons.task_alt_rounded,
                   )
                 else
@@ -167,7 +170,7 @@ class _PendingTransactionsBodyState extends State<_PendingTransactionsBody> {
                           context,
                           item: tx,
                           isPeriodClosed: state.isPeriodClosed,
-                          primaryActionLabel: _actionLabelForKind(tx.kind),
+                          primaryActionLabel: _actionLabelForKind(context, tx.kind),
                           onPrimaryAction: () {
                             Navigator.of(context).pop();
                             GoRouter.maybeOf(parentCtx)?.go(_routeForKind(tx.kind));
@@ -194,16 +197,17 @@ class _PendingTxCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final isPayroll = item.kind == AccountantTxKind.payroll;
     final amountText = isPayroll ? PrivacyMask.money(item.amount, revealed: false) : Formatters.money(item.amount);
     final (badgeLabel, badgeTone) = switch (item.kind) {
-      AccountantTxKind.refund => ('Hoàn phí', StatusTone.danger),
-      AccountantTxKind.purchaseOrder => ('Mua sắm', StatusTone.info),
-      AccountantTxKind.operatingRequest => ('Vận hành', StatusTone.warning),
-      AccountantTxKind.payroll => ('Lương', StatusTone.primary),
-      AccountantTxKind.cashbookEntry => ('Cần rà', StatusTone.warning),
+      AccountantTxKind.refund => (l10n.acctRefundLabel, StatusTone.danger),
+      AccountantTxKind.purchaseOrder => (l10n.acctProcurementLabel, StatusTone.info),
+      AccountantTxKind.operatingRequest => (l10n.acctOperatingLabel, StatusTone.warning),
+      AccountantTxKind.payroll => (l10n.acctBarPayrollShort, StatusTone.primary),
+      AccountantTxKind.cashbookEntry => (l10n.acctNeedsReviewShort, StatusTone.warning),
     };
 
     return AppCard(
@@ -227,7 +231,7 @@ class _PendingTxCard extends StatelessWidget {
                 child: Text(
                   item.issueWarning.isNotEmpty
                       ? item.issueWarning
-                      : (item.note.isNotEmpty ? item.note : 'Chạm để xem chi tiết chứng từ'),
+                      : (item.note.isNotEmpty ? item.note : l10n.acctTapToViewVoucher),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(

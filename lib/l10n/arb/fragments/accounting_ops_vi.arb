@@ -1,0 +1,1496 @@
+{
+  "acctNotifications": "Thông báo",
+  "acctFinanceNotificationsSemantic": "Thông báo tài chính",
+  "acctPendingTxTitle": "Giao dịch cần xử lý",
+  "acctPendingTxSubtitle": "Hoàn phí, mua sắm, vận hành, lương đã duyệt chờ giải ngân & bút toán cần rà",
+  "acctAlertsTitle": "Cảnh báo tài chính",
+  "acctAlertsSubtitle": "Rà soát nợ quá hạn, chứng từ thiếu, chênh lệch đối soát và phiếu lương cần kiểm tra",
+  "acctQuickReportTitle": "Báo cáo nhanh",
+  "acctQuickReportSubtitle": "So sánh thu chi 3 tháng gần nhất và xem kho báo cáo định kỳ đã lưu",
+  "acctStudentTuitionLookupTitle": "Tra cứu học phí trẻ",
+  "acctStudentTuitionLookupSubtitle": "Mở danh sách hóa đơn kỳ này để xem hồ sơ học phí nhiều kỳ của từng bé",
+  "acctFinanceSystemNotifsTitle": "Thông báo tài chính & hệ thống",
+  "acctFinanceSystemNotifsSubtitle": "Xem thông báo duyệt hoàn phí, duyệt chi và nhắc việc",
+  "acctBoardTasksTitle": "Nhiệm vụ Ban Giám hiệu",
+  "acctBoardTasksSubtitle": "Theo dõi và cập nhật tiến độ đầu việc được giao cho phòng Kế toán",
+  "acctHomeEyebrow": "KẾ TOÁN HỌC PHÍ",
+  "acctHomeTitle": "Tổng quan tài chính",
+  "acctHomeSubtitle": "Theo dõi thu học phí, công nợ, mua sắm & quỹ lương theo từng kỳ.",
+  "acctHeroCollectedEyebrow": "TỔNG THỰC THU KỲ NÀY",
+  "acctNotLoaded": "Chưa tải được",
+  "acctHeroInvoiceSummary": "{paid}/{total} hóa đơn thu đủ · {partial} thu một phần",
+  "@acctHeroInvoiceSummary": {
+    "placeholders": {
+      "paid": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      },
+      "partial": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctHeroFinanceReportFailed": "Chưa tải được báo cáo học phí kỳ {period}",
+  "@acctHeroFinanceReportFailed": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctHeroDefaultSubtitle": "Cân đối thu học phí, công nợ và quỹ chi tiêu tháng",
+  "acctPeriodBadge": "Kỳ {period}",
+  "@acctPeriodBadge": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctKpiTotalBilled": "Tổng phải thu",
+  "acctKpiTuitionCollected": "Đã thu học phí",
+  "acctKpiRemainingDebt": "Công nợ còn lại",
+  "acctKpiTotalOutflow": "Tổng chi & Lương",
+  "acctSectionControlQuick": "Điều hành & Kiểm soát nhanh",
+  "acctSectionQuickActions": "Tác vụ kế toán nhanh",
+  "acctQuickTileTuition": "Học phí",
+  "acctQuickTileExpensesPayroll": "Chi & Lương",
+  "acctQuickTileCashbook": "Sổ quỹ",
+  "acctQuickTileTimekeeping": "Chấm công",
+  "acctQuickTileWorkSchedule": "Lịch làm việc",
+  "acctSectionClassCollection": "Tỷ lệ thu học phí theo lớp",
+  "acctSectionCommitments": "Cam kết mua sắm & Chi trả kỳ",
+  "acctSectionQuickLinks": "Lối tắt nhanh",
+  "acctRemindOverdueTitle": "Nhắc học phí quá hạn",
+  "acctRemindDebtTitle": "Nhắc đóng học phí",
+  "acctRemindOverdueMsg": "Gửi thông báo nhắc phụ huynh các hóa đơn đã quá hạn trong kỳ {period}?",
+  "@acctRemindOverdueMsg": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRemindAllDebtMsg": "Gửi thông báo nhắc phụ huynh tất cả hóa đơn còn nợ trong kỳ {period}?",
+  "@acctRemindAllDebtMsg": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSendNotification": "Gửi thông báo",
+  "acctDeleteFeeScheduleTitle": "Xóa biểu phí mẫu?",
+  "acctDeleteFeeScheduleMsg": "Xóa biểu phí {scope} kỳ {period}. Hóa đơn đã lập sẽ không bị ảnh hưởng.",
+  "@acctDeleteFeeScheduleMsg": {
+    "placeholders": {
+      "scope": {
+        "type": "Object"
+      },
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDeleteFeeScheduleConfirm": "Xóa biểu phí",
+  "acctTuitionPageTitle": "Học phí & Thu tiền",
+  "acctInvoicesLabel": "Hóa đơn",
+  "acctUnpaidDebtLabel": "Còn nợ",
+  "acctRefundLabel": "Hoàn phí",
+  "acctDebtsAndFeesTab": "Công nợ · Phí",
+  "acctPayRefundAction": "Chi trả hoàn phí",
+  "acctSubmitForPrincipalTitle": "Chuyển chờ Hiệu trưởng duyệt?",
+  "acctSubmitForPrincipalMsg": "Xác nhận đã đối soát đầy đủ phiếu lương của {employee} kỳ {month}/{year}?",
+  "@acctSubmitForPrincipalMsg": {
+    "placeholders": {
+      "employee": {
+        "type": "Object"
+      },
+      "month": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSubmitForApproval": "Chuyển duyệt",
+  "acctPayrollProgressTitle": "Tiến độ xử lý phiếu lương",
+  "acctPayslipsCount": "{count} phiếu",
+  "@acctPayslipsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctMeterPaid": "Đã chi",
+  "acctMeterAwaitingPay": "Chờ chi",
+  "acctMeterAwaitingPrincipal": "Chờ HT",
+  "acctMeterDraft": "Nháp",
+  "acctExpenseBreakdownTitle": "Phân bổ chi mua sắm & vận hành",
+  "acctProcurementLabel": "Mua sắm",
+  "acctOperatingLabel": "Vận hành",
+  "acctExpensesPayrollPageTitle": "Chi phí & Bảng lương",
+  "acctPayslipsStatLabel": "Phiếu lương",
+  "acctPurchaseOrdersStatLabel": "Đơn mua",
+  "acctExpenseRequestsStatLabel": "Đề xuất chi",
+  "acctPayrollLabel": "Bảng lương",
+  "acctPurchaseExpensesLabel": "Chi mua sắm",
+  "acctOperatingExpensesLabel": "Chi vận hành",
+  "acctPoDeliveredWaitingTitle": "Đơn mua sắm đã giao chờ chi",
+  "acctRecordPurchaseExpense": "Ghi nhận chi mua sắm",
+  "acctOperatingRequestTitle": "Đề xuất chi vận hành",
+  "acctDisburseApprovedAction": "Chi khoản đã duyệt",
+  "acctCashbookPageTitle": "Sổ quỹ & Đối soát",
+  "acctEntriesStatLabel": "Bút toán",
+  "acctReconciliationStatLabel": "Đối soát",
+  "acctAuditLogStatLabel": "Nhật ký",
+  "acctPendingTxButton": "Giao dịch chờ xử lý",
+  "acctCashbookReconTab": "Sổ quỹ · Đối soát",
+  "acctPayrollAuditTab": "Nhật ký lương",
+  "acctPartialLoadBanner": "Chưa tải được một phần dữ liệu: {sources}. Các chỉ số thiếu không hiển thị 0 đ.",
+  "@acctPartialLoadBanner": {
+    "placeholders": {
+      "sources": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRetry": "Thử lại",
+  "acctActionRequired": "Cần xử lý",
+  "acctPeriodPriority": "Ưu tiên kỳ này",
+  "acctStatusStable": "Ổn định",
+  "acctOverdueNotLoaded": "Quá hạn: Chưa tải được",
+  "acctOverdueValue": "Quá hạn: {amount}",
+  "@acctOverdueValue": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctProcurementNotLoaded": "Mua sắm: Chưa tải được",
+  "acctProcurementSummaryChip": "Mua sắm: {reqCount} đề xuất · {orderCount} đơn ({amount})",
+  "@acctProcurementSummaryChip": {
+    "placeholders": {
+      "reqCount": {
+        "type": "Object"
+      },
+      "orderCount": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctFindTuition": "Tìm học phí",
+  "acctOverduePriorityHint": "Ưu tiên rà soát công nợ quá hạn và gửi nhắc đóng học phí trước khi chốt kỳ.",
+  "acctCashflowNotLoaded": "Chưa tải được dữ liệu cơ cấu Thu · Nợ · Chi cho kỳ này.",
+  "acctCashflowMixTitle": "Cơ cấu Thu · Nợ · Chi",
+  "acctPartialData": "Một phần dữ liệu",
+  "acctCollectedShort": "Đã thu",
+  "acctDebtShort": "Công nợ",
+  "acctExpensesShort": "Chi phí",
+  "acctCollectionByClassChart": "Thu học phí theo lớp",
+  "acctPeriodCashflowChart": "Dòng tiền thu chi kỳ này",
+  "acctClassPrefix": "Lớp ",
+  "acctStudentsPaidDelta": "{paid}/{total} bé",
+  "@acctStudentsPaidDelta": {
+    "placeholders": {
+      "paid": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctBarTuitionShort": "Thu HP",
+  "acctBarTuitionFull": "Thu học phí",
+  "acctBarOperatingShort": "V.Hành",
+  "acctBarPayrollShort": "Lương",
+  "acctBarPayrollFull": "Chi lương",
+  "acctClassRateSummary": "{percent}% · {paid}/{total} bé",
+  "@acctClassRateSummary": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      },
+      "paid": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCollectedAmount": "Đã thu: {amount}",
+  "@acctCollectedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRemainingAmount": "Còn nợ: {amount}",
+  "@acctRemainingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPendingPurchaseReq": "Đề xuất mua chờ duyệt",
+  "acctPendingPurchaseReqCount": "Đề xuất mua chờ duyệt ({count})",
+  "@acctPendingPurchaseReqCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCommittedPo": "Đơn đặt mua cam kết",
+  "acctCommittedPoCount": "Đơn đặt mua cam kết ({count})",
+  "@acctCommittedPoCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPurchaseSpentPeriod": "Đã chi mua sắm kỳ này",
+  "acctOperatingSpentPeriod": "Đã chi vận hành kỳ này",
+  "acctTotalPayrollFund": "Tổng quỹ lương",
+  "acctTotalPayrollFundCount": "Tổng quỹ lương ({count} NV)",
+  "@acctTotalPayrollFundCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOpenTuitionTab": "Mở Học phí & Công nợ",
+  "acctOpenExpensesTab": "Mở Chi phí & Bảng lương",
+  "acctOpenCashbookTab": "Mở Sổ quỹ & Đối soát",
+  "acctAlertsCountSubtitle": "{period} · {count} mục cần rà soát",
+  "@acctAlertsCountSubtitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAlertsNotesCount": "{count} lưu ý",
+  "@acctAlertsNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAlertsInfoBanner": "Tổng hợp các mục cần đối chiếu và bổ sung chứng từ theo số liệu hệ thống hiện tại.",
+  "acctAlertsPartialFail": "Một số nguồn cảnh báo chưa tải được: {sources}.",
+  "@acctAlertsPartialFail": {
+    "placeholders": {
+      "sources": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAlertsEmptyTitle": "Không ghi nhận cảnh báo tài chính",
+  "acctAlertsEmptyMsg": "Các nguồn đã tải trong kỳ này chưa phát sinh công nợ quá hạn hay chênh lệch đối soát.",
+  "acctNoteBadge": "Lưu ý",
+  "acctFilterAll": "Tất cả",
+  "acctOpenRefundsAction": "Mở mục Hoàn học phí",
+  "acctOpenPurchaseAction": "Mở Chi mua sắm",
+  "acctOpenOperatingAction": "Mở Chi vận hành",
+  "acctOpenPayrollAction": "Mở Bảng lương",
+  "acctPendingTxCountSubtitle": "{period} · {count} khoản chờ giải ngân / rà soát",
+  "@acctPendingTxCountSubtitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPendingTxInfoBanner": "Chỉ tổng hợp các khoản đã được Ban Giám hiệu duyệt chờ chi và bút toán cần rà chứng từ. Không tự động đối chiếu ngân hàng.",
+  "acctPartialSourcesFail": "Chưa tải được một phần dữ liệu: {sources}.",
+  "@acctPartialSourcesFail": {
+    "placeholders": {
+      "sources": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPendingTxEmptyTitle": "Không có giao dịch chờ xử lý",
+  "acctPendingTxEmptyMsg": "Mọi khoản đã duyệt đều đã giải ngân và không có bút toán cần rà chứng từ trong bộ lọc này.",
+  "acctNeedsReviewShort": "Cần rà",
+  "acctTapToViewVoucher": "Chạm để xem chi tiết chứng từ",
+  "acctQuickReportSubtitleMonth": "So sánh 3 tháng gần nhất đến {month}",
+  "@acctQuickReportSubtitleMonth": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctQuickReportInfoBanner": "Báo cáo nhanh hỗ trợ theo dõi số liệu trên di động. Xuất Excel và đối chiếu sổ chi tiết được thực hiện trên bản Web.",
+  "acctCompareLast3Months": "So sánh 3 tháng gần nhất",
+  "acctSavedReportsHeader": "Báo cáo định kỳ đã lưu ({count})",
+  "@acctSavedReportsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSavedReportsLoadFail": "Chưa tải được kho báo cáo đã lưu: {error}",
+  "@acctSavedReportsLoadFail": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSavedReportsEmptyTitle": "Chưa có báo cáo định kỳ đã lưu",
+  "acctSavedReportsEmptyMsg": "Các báo cáo tổng hợp được lưu từ hệ thống sẽ xuất hiện tại đây.",
+  "acctReportDetailLoadFail": "Không tải được chi tiết báo cáo: {error}",
+  "@acctReportDetailLoadFail": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNetPositive": "Ròng dương",
+  "acctNetNegative": "Ròng âm",
+  "acctMonthDataLoadFailed": "Không thể tải dữ liệu tháng này",
+  "acctNetDifference": "Chênh lệch ròng",
+  "acctOverdueTuitionLabel": "Học phí quá hạn",
+  "acctStatusPublished": "Đã công bố",
+  "acctStatusDraft": "Bản nháp",
+  "acctYes": "Có",
+  "acctNo": "Không",
+  "acctCountItems": "{count} mục",
+  "@acctCountItems": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCountFields": "{count} trường",
+  "@acctCountFields": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReportDetailTitle": "Chi tiết báo cáo {type} ({period})",
+  "@acctReportDetailTitle": {
+    "placeholders": {
+      "type": {
+        "type": "Object"
+      },
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCreatedBy": "Người lập",
+  "acctSavedAt": "Thời điểm lưu",
+  "acctNoteLabel": "Ghi chú",
+  "acctPreviousMonth": "Tháng trước",
+  "acctNextMonth": "Tháng sau",
+  "acctPeriodClosedChip": "Kỳ kế toán đã khóa",
+  "acctPeriodOpenChip": "Kỳ kế toán đang mở",
+  "acctPeriodClosedBannerMsg": "{month} đã được Ban Giám hiệu chốt sổ. Các thao tác lập hóa đơn, ghi thu/chi, điều chỉnh và đối soát thuộc kỳ này tạm khóa.",
+  "@acctPeriodClosedBannerMsg": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctConflictTitle": "Dữ liệu đã thay đổi trên hệ thống",
+  "acctConflictFallback": "Chứng từ hoặc kỳ kế toán đã được cập nhật từ phiên khác. Hãy tải lại trạng thái mới nhất trước khi thao tác tiếp.",
+  "acctReloadStatus": "Tải lại trạng thái",
+  "acctUnknownWriteTitle": "Chưa rõ kết quả thao tác ghi",
+  "acctUnknownWriteWithDetail": "{detail} Vui lòng tải lại trạng thái để kiểm tra trước khi gửi lại nhằm tránh ghi trùng.",
+  "@acctUnknownWriteWithDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctUnknownWriteFallback": "Kết nối bị gián đoạn hoặc hết thời gian chờ. Hệ thống có thể đã ghi nhận yêu cầu — hãy tải lại trạng thái trước khi thử lại.",
+  "acctStudentFallback": "Học sinh",
+  "acctStudentTuitionTitle": "Hồ sơ học phí bé",
+  "acctTuitionScopeChip": "Phạm vi học phí",
+  "acctNoTuitionInvoicesTitle": "Chưa có hóa đơn học phí",
+  "acctStudentNoInvoicesMsg": "Học sinh này chưa phát sinh hóa đơn nào trong hệ thống.",
+  "acctMultiPeriodSummary": "Tổng hợp đa kỳ ({count} hóa đơn)",
+  "@acctMultiPeriodSummary": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOverdueCountChip": "{count} quá hạn",
+  "@acctOverdueCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctHasBalanceChip": "Còn công nợ",
+  "acctFullyPaidChip": "Đã đóng đủ",
+  "acctTotalBilledMulti": "Tổng phải thu nhiều kỳ",
+  "acctTotalCollected": "Tổng đã thu",
+  "acctTotalRemainingDebt": "Tổng công nợ còn lại",
+  "acctInvoiceHistoryByPeriod": "Lịch sử hóa đơn theo kỳ",
+  "acctDueDatePrefix": " · Hạn {date}",
+  "@acctDueDatePrefix": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOverdueChip": "Quá hạn",
+  "acctPaidSlashRemaining": "Đã thu / Còn nợ",
+  "acctTapToOpenInvoiceDetail": "Chạm để mở chi tiết hóa đơn",
+  "acctPoDeliveredChip": "Đã giao · Chờ chi",
+  "acctNeedsVoucherReviewChip": "Cần rà chứng từ",
+  "acctRecordedInCashbookChip": "Đã ghi sổ quỹ",
+  "acctVoucherWarningTitle": "Cảnh báo chứng từ / đối soát",
+  "acctAmountInflow": "Số tiền thu",
+  "acctAmountTransaction": "Số tiền giao dịch",
+  "acctRevealShow": "Hiện",
+  "acctRevealHide": "Ẩn",
+  "acctCounterpartyLabel": "Đối tượng",
+  "acctReferenceCodeLabel": "Mã tham chiếu",
+  "acctPeriodLabel": "Kỳ",
+  "acctTimeLabel": "Thời gian",
+  "acctMethodLabel": "Phương thức",
+  "acctDocumentNumberLabel": "Số chứng từ",
+  "acctNotRecorded": "Chưa ghi nhận",
+  "acctTransactionRefLabel": "Mã giao dịch (Ref)",
+  "acctDescriptionLabel": "Diễn giải",
+  "acctApprovedByLabel": "Người phê duyệt",
+  "acctActionWithClosedPeriod": "{action} (Kỳ đã khóa)",
+  "@acctActionWithClosedPeriod": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctFeeBreakdownTitle": "Chi tiết khoản thu",
+  "acctTuitionBaseLabel": "Học phí chính",
+  "acctMealFeeLabel": "Tiền ăn",
+  "acctBusFeeFullLabel": "Tiền xe đưa đón",
+  "acctOtherFeeLabel": "Khoản thu khác",
+  "acctDiscountLabel": "Miễn giảm",
+  "acctRemainingToCollect": "Còn phải thu",
+  "acctDueDateLabel": "Hạn đóng",
+  "acctReasonWithText": "Lý do: {reason}",
+  "@acctReasonWithText": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctInvoiceTotalTransition": "Tổng hóa đơn: {before} → {after}",
+  "@acctInvoiceTotalTransition": {
+    "placeholders": {
+      "before": {
+        "type": "Object"
+      },
+      "after": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctClassPeriodSubtitle": "{className} · Kỳ {period}",
+  "@acctClassPeriodSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      },
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCollectTuitionClosed": "Thu học phí (Kỳ đã khóa)",
+  "acctCollectTuition": "Thu học phí",
+  "acctAdjustFeeClosed": "Điều chỉnh khoản phí (Kỳ đã khóa)",
+  "acctAdjustFee": "Điều chỉnh khoản phí",
+  "acctAdjustmentLogCount": "Nhật ký điều chỉnh ({count})",
+  "@acctAdjustmentLogCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAdjustmentLoadFail": "Chưa tải được lịch sử điều chỉnh: {error}",
+  "@acctAdjustmentLoadFail": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoAdjustmentsYet": "Chưa phát sinh điều chỉnh miễn giảm, phụ thu hay hoàn phí.",
+  "acctPaymentsAndReceiptsCount": "Lịch sử thanh toán & Biên lai ({count})",
+  "@acctPaymentsAndReceiptsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPaymentsLoadFail": "Chưa tải được lịch sử thanh toán: {error}",
+  "@acctPaymentsLoadFail": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoPaymentsYet": "Chưa có lần thu tiền nào cho hóa đơn này.",
+  "acctReceiptFallbackTitle": "Phiếu thu",
+  "acctTxnRefShort": " · GD {ref}",
+  "@acctTxnRefShort": {
+    "placeholders": {
+      "ref": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctViewReceipt": "Xem biên lai",
+  "acctPurchaseDetailTitle": "Chi tiết chi mua sắm",
+  "acctRecordedBadge": "Đã ghi sổ",
+  "acctExpenseAmountLabel": "Số tiền chi",
+  "acctPurchaseOrderCodeLabel": "Mã đơn mua",
+  "acctSupplierLabel": "Nhà cung cấp",
+  "acctCategoryTypeLabel": "Phân loại",
+  "acctTxnIdLabel": "Mã giao dịch",
+  "acctNoneLabel": "Không có",
+  "acctRecordedByLabel": "Người ghi sổ",
+  "acctPaidDateLabel": "Ngày chi",
+  "acctOperatingDetailTitle": "Chi tiết chi vận hành",
+  "acctDisbursedBadge": "Đã giải ngân",
+  "acctPayeeLabel": "Đơn vị thụ hưởng",
+  "acctCategoryLabel": "Danh mục",
+  "acctExpenseContentLabel": "Nội dung chi",
+  "acctApprovalBasisLabel": "Căn cứ phê duyệt",
+  "acctPaidTimeLabel": "Thời gian chi",
+  "acctPayrollPeriodSuffix": " · Lương {month}/{year}",
+  "@acctPayrollPeriodSuffix": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctShowSalary": "Hiện lương",
+  "acctHideSalary": "Ẩn lương",
+  "acctDeductionShortfallTitle": "Thiếu hụt khấu trừ",
+  "acctDeductionShortfallDetail": "Phiếu lương còn thiếu hụt khấu trừ {amount}. Cần kiểm tra trước khi chuyển duyệt.",
+  "@acctDeductionShortfallDetail": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAdjustAndInsurance": "Điều chỉnh & BHXH",
+  "acctSendToPrincipalReview": "Chuyển chờ HT duyệt",
+  "acctPeriodClosedShort": "Kỳ đã khóa",
+  "acctConfirmPaySalary": "Xác nhận chi lương",
+  "acctWorkAndIncomeHeader": "Công & Thu nhập",
+  "acctWorkDaysLabel": "Ngày công",
+  "acctWorkDaysDetail": "{actual}/{standard} (Nghỉ phép: {paidLeave}, Không lương: {unpaidLeave})",
+  "@acctWorkDaysDetail": {
+    "placeholders": {
+      "actual": {
+        "type": "Object"
+      },
+      "standard": {
+        "type": "Object"
+      },
+      "paidLeave": {
+        "type": "Object"
+      },
+      "unpaidLeave": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctBaseSalaryLabel": "Lương cơ bản",
+  "acctPositionAllowanceLabel": "Phụ cấp chức vụ",
+  "acctLunchAllowanceLabel": "Phụ cấp ăn trưa",
+  "acctOtherAllowanceLabel": "Phụ cấp khác",
+  "acctOvertimeLabel": "Tăng ca ({minutes} phút)",
+  "@acctOvertimeLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctGrossSalaryLabel": "Lương gộp (Gross)",
+  "acctDeductionsAndInsuranceHeader": "Khấu trừ & Bảo hiểm",
+  "acctSocialInsuranceDeduction": "Khấu trừ BHXH",
+  "acctSalaryAdvanceLabel": "Tạm ứng",
+  "acctOtherDeductionLabel": "Khấu trừ khác",
+  "acctInsuranceBasisLabel": "Căn cứ BHXH",
+  "acctConfirmedLabel": "Đã xác nhận",
+  "acctUnconfirmedLabel": "Chưa xác nhận",
+  "acctNetSalaryLabel": "Thực lĩnh (Net)",
+  "acctPaidAtLabel": "Chi trả lúc",
+  "acctStatusUnpaidFilter": "Chưa thu",
+  "acctStatusPartialFilter": "Thu 1 phần",
+  "acctStatusPaidFilter": "Đã thu đủ",
+  "acctInvoiceListCount": "Danh sách hóa đơn ({count})",
+  "@acctInvoiceListCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctBulkCreateBtn": "Lập hàng loạt",
+  "acctInvoiceSearchHint": "Tìm theo tên học sinh hoặc lớp...",
+  "acctAllClassesFilter": "Tất cả lớp",
+  "acctNoMatchingInvoicesTitle": "Không tìm thấy hóa đơn phù hợp",
+  "acctNoMatchingInvoicesMsg": "Thử điều chỉnh từ khóa, lớp hoặc trạng thái lọc hiện tại.",
+  "acctClearFilters": "Xóa bộ lọc",
+  "acctNoInvoicesInPeriodTitle": "Chưa có hóa đơn trong kỳ này",
+  "acctNoInvoicesInPeriodMsg": "Bấm Lập hàng loạt để tạo hóa đơn học phí cho kỳ đang chọn.",
+  "acctShowingInvoicesPage": "Đang hiển thị {shown}/{total} hóa đơn (Trang {page}/{totalPages})",
+  "@acctShowingInvoicesPage": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      },
+      "page": {
+        "type": "Object"
+      },
+      "totalPages": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctLoadMore": "Tải thêm",
+  "acctDueAndTapHint": "Hạn đóng: {date} · Chạm để thu tiền / biên lai",
+  "@acctDueAndTapHint": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDebtSummaryPeriod": "Tổng hợp công nợ kỳ {period}",
+  "@acctDebtSummaryPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctInvoicesCountChip": "{count} hóa đơn",
+  "@acctInvoicesCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOfWhichOverdue": "Trong đó quá hạn",
+  "acctRemindAllDebts": "Nhắc tất cả nợ",
+  "acctRemindOverdueOnly": "Chỉ nhắc quá hạn",
+  "acctDebtListCount": "Danh sách công nợ ({count})",
+  "@acctDebtListCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoDebtPeriodTitle": "Không còn công nợ trong kỳ này",
+  "acctNoDebtPeriodMsg": "Tất cả hóa đơn hợp lệ đã được thanh toán đủ.",
+  "acctDebtRowSubtitle": "{className} · Hạn {dueDate} · Nợ {amount}",
+  "@acctDebtRowSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      },
+      "dueDate": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctFeeSchedulesCount": "Biểu phí mẫu ({count})",
+  "@acctFeeSchedulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAddFeeScheduleAction": "+ Thêm mức thu",
+  "acctNoFeeSchedulePeriodTitle": "Chưa có biểu phí cho kỳ {period}",
+  "@acctNoFeeSchedulePeriodTitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoFeeSchedulePeriodMsg": "Thiết lập mức thu mẫu theo lớp để lập hóa đơn nhanh và chính xác.",
+  "acctCreateFeeScheduleBtn": "Tạo biểu phí mẫu",
+  "acctFeeScheduleRulesTitle": "Quy tắc áp dụng biểu phí & miễn giảm",
+  "acctFeeScheduleRulesSubtitle": "Hướng dẫn kế toán lập hóa đơn hàng loạt",
+  "acctFeeScheduleRulesBody": "Biểu phí theo từng lớp được ưu tiên hơn mức chung toàn trường. Khi kỳ kế toán đã chốt sổ, biểu phí không thể sửa hoặc xóa để bảo toàn đối chiếu.",
+  "acctDefaultDueDate": "Hạn đóng mặc định: {date}",
+  "@acctDefaultDueDate": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctBusFeeShortLabel": "Tiền xe",
+  "acctExtraFeeShortLabel": "Khoản khác",
+  "acctDeductionDiscountLabel": "Giảm trừ",
+  "acctEdit": "Sửa",
+  "acctDelete": "Xóa",
+  "acctRefundRequestsCount": "Yêu cầu hoàn học phí ({count})",
+  "@acctRefundRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCreateRequestBtn": "Tạo đề nghị",
+  "acctRefundEligibleHint": "Chỉ có thể lập yêu cầu hoàn học phí cho hóa đơn đã phát sinh thu tiền trong kỳ đang xem.",
+  "acctNoRefundRequestsTitle": "Chưa có yêu cầu hoàn học phí",
+  "acctNoRefundRequestsMsg": "Các yêu cầu chờ duyệt hoặc đã được Ban Giám hiệu phê duyệt sẽ hiển thị tại đây.",
+  "acctInvoiceNumberHash": "Hóa đơn #{id}",
+  "@acctInvoiceNumberHash": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPeriodPrefixDot": " · Kỳ {period}",
+  "@acctPeriodPrefixDot": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRefundAmountLabel": "Số tiền hoàn",
+  "acctRequestedByPrefix": "Người đề nghị: {name}",
+  "@acctRequestedByPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctApprovedBySuffix": " · Duyệt bởi: {name}",
+  "@acctApprovedBySuffix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReviewNoteWithText": "Ghi chú duyệt: {note}",
+  "@acctReviewNoteWithText": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrAmountsNonNegative": "Các khoản tiền phải là số nguyên không âm",
+  "acctErrSelectClassroom": "Vui lòng chọn lớp áp dụng",
+  "acctErrDueDateFormat": "Hạn đóng phải có dạng YYYY-MM-DD",
+  "acctBulkCreateTitle": "Lập hóa đơn hàng loạt · Kỳ {period}",
+  "@acctBulkCreateTitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctScopeWholeSchool": "Toàn trường",
+  "acctScopeByClass": "Theo lớp",
+  "acctTuitionBaseVndField": "Học phí chính (VNĐ)",
+  "acctMealFeeVndField": "Tiền ăn (VNĐ)",
+  "acctBusFeeVndField": "Tiền xe (VNĐ)",
+  "acctOtherExtraVndField": "Phụ thu khác (VNĐ)",
+  "acctDiscountVndField": "Giảm trừ (VNĐ)",
+  "acctDueDateFieldFormat": "Hạn thanh toán (YYYY-MM-DD)",
+  "acctDeductPriorMealSwitch": "Tự khấu trừ tiền ăn nghỉ có phép tháng trước",
+  "acctGeneralNoteField": "Ghi chú chung",
+  "acctPreviewResultHeader": "Kết quả xem trước",
+  "acctStudentCountLabel": "Số học sinh",
+  "acctStudentsCountUnit": "{count} bé",
+  "@acctStudentsCountUnit": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAlreadyInvoicedLabel": "Đã có hóa đơn kỳ này",
+  "acctStandardPerStudentLabel": "Mức chuẩn / bé",
+  "acctMealCreditDeductionLabel": "Khấu trừ tiền ăn ({count} bé)",
+  "@acctMealCreditDeductionLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctEstimatedTotalLabel": "Tổng dự thu",
+  "acctStep1PreviewBtn": "Bước 1: Xem trước hóa đơn",
+  "acctStep2ConfirmCreateBtn": "Bước 2: Xác nhận lập {count} hóa đơn",
+  "@acctStep2ConfirmCreateBtn": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCannotCreateDuplicate": "Không thể lập (đã trùng hóa đơn)",
+  "acctErrFeesNonNegative": "Các khoản phí phải là số nguyên không âm",
+  "acctErrDueDateFormatFull": "Hạn đóng phải có định dạng YYYY-MM-DD",
+  "acctAddFeeSchedulePeriodTitle": "Thêm biểu phí kỳ {period}",
+  "@acctAddFeeSchedulePeriodTitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctUpdateFeeScheduleTitle": "Cập nhật biểu phí mẫu",
+  "acctScopeSchoolDefault": "Mặc định toàn trường",
+  "acctExtraFeeVndField": "Phụ thu (VNĐ)",
+  "acctDueDateShortFormatField": "Hạn đóng (YYYY-MM-DD)",
+  "acctSaveFeeScheduleBtn": "Lưu biểu phí",
+  "acctRecordPaymentClosed": "Ghi nhận thanh toán (Kỳ đã khóa)",
+  "acctRecordPayment": "Ghi nhận thanh toán",
+  "acctAdjustDiscountSurcharge": "Điều chỉnh miễn giảm / phụ thu",
+  "acctViewPaymentsAndReceipts": "Xem lịch sử thu & biên lai",
+  "acctErrPaymentRange": "Số tiền thu phải từ 1 đến {max}",
+  "@acctErrPaymentRange": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrNonCashRefRequired": "Chuyển khoản / ví điện tử bắt buộc nhập mã giao dịch đối soát",
+  "acctStudentRemainingSubtitle": "{student} · Còn nợ {amount}",
+  "@acctStudentRemainingSubtitle": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctIdempotentPaymentTitle": "Ghi thu an toàn có khóa chống trùng",
+  "acctIdempotentRetryMsg": "Khóa chống trùng được giữ nguyên khi thử lại trong cùng hộp thoại này.",
+  "acctAmountPaidVndField": "Số tiền thu (VNĐ)",
+  "acctBankQrRefRequiredField": "Mã giao dịch ngân hàng / QR *",
+  "acctNoteOptionalField": "Ghi chú (tùy chọn)",
+  "acctSlideUnlockPaymentHint": "Nhập số tiền hợp lệ để mở khóa thanh trượt xác nhận.",
+  "acctSlideUnlockPaymentRefHint": "Nhập số tiền hợp lệ và mã giao dịch để mở khóa thanh trượt xác nhận.",
+  "acctSlideConfirmPayment": "Trượt để xác nhận ghi thu",
+  "acctSlideSubmittingPayment": "Đang gửi ghi nhận thu",
+  "acctPaymentFailedFallback": "Không thể ghi nhận thanh toán học phí",
+  "acctErrAdjustPositive": "Nhập số tiền điều chỉnh lớn hơn 0",
+  "acctErrDiscountExceedsRemaining": "Giảm trừ không được vượt số tiền còn phải thu",
+  "acctErrAdjustReasonMinLen": "Lý do điều chỉnh phải từ 5 ký tự trở lên",
+  "acctAdjustInvoiceTitle": "Điều chỉnh hóa đơn",
+  "acctSurchargeLabel": "Phụ thu",
+  "acctAmountVndField": "Số tiền (VNĐ)",
+  "acctAdjustReasonField": "Lý do điều chỉnh (tối thiểu 5 ký tự)",
+  "acctSaveAdjustmentBtn": "Lưu điều chỉnh",
+  "acctPaymentsAndReceiptsTitle": "Lịch sử thu & Biên lai",
+  "acctStudentClassPeriodSubtitle": "{student} · {className} · Kỳ {period}",
+  "@acctStudentClassPeriodSubtitle": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      },
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoPaymentsTitle": "Chưa có giao dịch thanh toán",
+  "acctInvoiceNoPaymentsMsg": "Hóa đơn này chưa phát sinh lần thu tiền nào.",
+  "acctTxnCodeLine": "Mã GD: {ref}",
+  "@acctTxnCodeLine": {
+    "placeholders": {
+      "ref": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTapToViewReceiptDetail": "Chạm để xem chi tiết biên lai",
+  "acctReceiptHeaderTitle": "Biên lai thu tiền",
+  "acctReceiptNumberLabel": "Số phiếu",
+  "acctPaymentTypeLabel": "Hình thức",
+  "acctThisPaymentAmount": "Số tiền lần thu này",
+  "acctCumulativePaidTotal": "Lũy kế đã thu / Tổng",
+  "acctErrRefundRange": "Số tiền hoàn phải từ 1 đến {max}",
+  "@acctErrRefundRange": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrRefundReasonMinLen": "Lý do hoàn phí tối thiểu 5 ký tự",
+  "acctCreateRefundTitle": "Tạo yêu cầu hoàn học phí",
+  "acctSelectPaidInvoiceField": "Chọn hóa đơn đã thu",
+  "acctInvoiceDropdownItem": "{student} ({className}) · Đã thu {paid}",
+  "@acctInvoiceDropdownItem": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      },
+      "paid": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctProposedRefundVndField": "Số tiền đề nghị hoàn (VNĐ)",
+  "acctRefundReasonField": "Lý do hoàn phí (tối thiểu 5 ký tự)",
+  "acctSubmitRefundRequestBtn": "Gửi đề nghị hoàn phí",
+  "acctErrPaidDateFormat": "Ngày chi phải có định dạng YYYY-MM-DD",
+  "acctErrRefundDocRequired": "Cần nhập số chứng từ chi hoàn tiền",
+  "acctErrBankTransferRefRequired": "Chuyển khoản bắt buộc nhập mã giao dịch",
+  "acctPayTuitionRefundTitle": "Chi trả hoàn học phí",
+  "acctConfirmRefundPayoutTitle": "Xác nhận chi hoàn tiền",
+  "acctActualPaidDateField": "Ngày chi thực tế (YYYY-MM-DD)",
+  "acctExpenseVoucherRequiredField": "Số chứng từ chi *",
+  "acctBankRefRequiredField": "Mã giao dịch chuyển khoản *",
+  "acctSlideUnlockRefundHint": "Nhập đủ ngày chi, số chứng từ để mở khóa thanh trượt.",
+  "acctSlideUnlockRefundRefHint": "Nhập đủ ngày chi, số chứng từ và mã giao dịch để mở khóa thanh trượt.",
+  "acctSlideConfirmRefund": "Trượt để xác nhận chi hoàn phí",
+  "acctSlideSubmittingRefund": "Đang gửi lệnh chi hoàn",
+  "acctRefundPayFailedFallback": "Không thể ghi nhận chi hoàn học phí",
+  "acctDeliveredOrdersCount": "Đơn đã giao chờ chi ({count})",
+  "@acctDeliveredOrdersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoPendingOrdersTitle": "Không có đơn mua sắm chờ thanh toán",
+  "acctNoPendingOrdersMsg": "Mọi đơn đã giao đều đã được ghi chi đầy đủ.",
+  "acctOrderDateLine": "Ngày đặt: {date}",
+  "@acctOrderDateLine": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDeliveredBadge": "Đã giao",
+  "acctOrderTotalLabel": "Tổng đơn",
+  "acctRemainingToPayLabel": "Còn phải chi",
+  "acctPurchaseLedgerHeader": "Sổ chi mua sắm kỳ {period} ({count})",
+  "@acctPurchaseLedgerHeader": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTotalPaidInPeriod": "Tổng đã chi trong kỳ",
+  "acctNoPurchaseVouchersPeriod": "Chưa có chứng từ chi mua sắm trong kỳ",
+  "acctDocShort": " · CT {doc}",
+  "@acctDocShort": {
+    "placeholders": {
+      "doc": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOperatingRequestsCount": "Đề xuất chi vận hành ({count})",
+  "@acctOperatingRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCreateProposalBtn": "Tạo đề xuất",
+  "acctNoOperatingRequestsTitle": "Chưa có đề xuất chi vận hành",
+  "acctNoOperatingRequestsMsg": "Tạo đề xuất chi điện, nước, bảo trì để Ban Giám hiệu phê duyệt trước khi chi.",
+  "acctOperatingLedgerHeader": "Sổ chi vận hành {month} ({count})",
+  "@acctOperatingLedgerHeader": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTotalOperatingMonth": "Tổng chi vận hành tháng",
+  "acctNoOperatingExpensesMonth": "Chưa có khoản chi vận hành trong tháng",
+  "acctProposedAmountLabel": "Số tiền đề xuất",
+  "acctReviewCommentLine": "Ý kiến duyệt: {note}",
+  "@acctReviewCommentLine": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSalaryProtectedTitle": "Số liệu lương đang được bảo vệ",
+  "acctSalaryProtectedMsg": "Nhấn \"Hiện lương\" để đối chiếu tạm thời; hệ thống tự ẩn lại sau khi không thao tác.",
+  "acctTotalPayrollMonthHeader": "Tổng quỹ lương {month}",
+  "@acctTotalPayrollMonthHeader": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPayslipsFullCount": "{count} phiếu lương",
+  "@acctPayslipsFullCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTotalNetPayLabel": "Tổng thực lĩnh",
+  "acctNoPayrollMonthTitle": "Chưa có bảng lương tháng này",
+  "acctNoPayrollMonthMsg": "Bộ phận Nhân sự cần lập bảng lương nháp trước khi Kế toán đối soát và chi trả.",
+  "acctGrossShortLabel": "Lương gộp",
+  "acctNetShortLabel": "Thực lĩnh",
+  "acctWorkAndInsuranceLine": "Công: {actual}/{standard} · BHXH: {status}",
+  "@acctWorkAndInsuranceLine": {
+    "placeholders": {
+      "actual": {
+        "type": "Object"
+      },
+      "standard": {
+        "type": "Object"
+      },
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctInsuranceConfirmHint": "Cần xác nhận BHXH và ghi căn cứ trong mục Điều chỉnh trước khi chuyển chờ HT duyệt.",
+  "acctPaidOnDate": "Đã chi {date}",
+  "@acctPaidOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrPayeeRequired": "Nhập tên đơn vị / người nhận tiền",
+  "acctErrExpenseDescRequired": "Nhập nội dung khoản chi",
+  "acctErrProposedAmountPositive": "Số tiền đề xuất phải là số nguyên dương",
+  "acctCreateOperatingRequestTitle": "Tạo đề xuất chi vận hành",
+  "acctPayeeRequiredField": "Đơn vị / người nhận tiền *",
+  "acctExpenseDescRequiredField": "Nội dung khoản chi *",
+  "acctProposedAmountVndField": "Số tiền đề xuất (VNĐ) *",
+  "acctSubmittingProposal": "Đang gửi đề xuất...",
+  "acctSubmitProposalForApproval": "Gửi đề xuất chờ duyệt",
+  "acctOperatingRequestFailedFallback": "Không thể gửi đề xuất chi vận hành",
+  "acctErrAdjustmentsNonNegative": "Các khoản điều chỉnh phải là số nguyên không âm",
+  "acctErrInsuranceBasisRequired": "Khi xác nhận BHXH, cần nhập căn cứ đối soát bảo hiểm",
+  "acctAdjustPayslipTitle": "Điều chỉnh phiếu lương",
+  "acctBonusAllowanceVndField": "Thưởng / phụ cấp khác (VNĐ)",
+  "acctInsuranceDedVndField": "Khấu trừ BHXH (VNĐ)",
+  "acctSalaryAdvanceVndField": "Tạm ứng lương (VNĐ)",
+  "acctOtherDedVndField": "Khấu trừ khác (VNĐ)",
+  "acctConfirmInsuranceSwitch": "Xác nhận đã đối soát khoản BHXH",
+  "acctInsuranceBasisField": "Căn cứ đối soát BHXH",
+  "acctInsuranceBasisHint": "VD: Mức đóng 10.5% theo HĐLĐ",
+  "acctAccountantNoteField": "Ghi chú kế toán",
+  "acctSavePayrollAdjustBtn": "Lưu điều chỉnh lương",
+  "acctErrPayrollPaidDateFormat": "Ngày chi trả phải có định dạng YYYY-MM-DD",
+  "acctErrPayrollRefRequired": "Bắt buộc nhập số chứng từ / mã giao dịch chi lương",
+  "acctConfirmPayrollPayTitle": "Xác nhận chi trả lương",
+  "acctEmployeePeriodSubtitle": "{employee} · Kỳ {month}/{year}",
+  "@acctEmployeePeriodSubtitle": {
+    "placeholders": {
+      "employee": {
+        "type": "Object"
+      },
+      "month": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctConfirmApprovedPayrollAlertTitle": "Xác nhận chi trả lương đã duyệt",
+  "acctConfirmApprovedPayrollAlertMsg": "Sau khi gửi máy chủ xác nhận, trạng thái phiếu lương sẽ chuyển sang Đã chi và ghi sổ quỹ.",
+  "acctPayrollPaidDateField": "Ngày chi lương (YYYY-MM-DD)",
+  "acctVoucherOrRefRequiredField": "Số chứng từ / Mã giao dịch *",
+  "acctSlideUnlockPayrollHint": "Nhập ngày chi và số chứng từ / mã giao dịch để mở khóa thanh trượt xác nhận.",
+  "acctSlideConfirmPayroll": "Trượt để xác nhận chi lương",
+  "acctSlideSubmittingPayroll": "Đang gửi lệnh chi lương",
+  "acctPoDisburseSubtitle": "{code} · {supplier} (Còn {remaining})",
+  "@acctPoDisburseSubtitle": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "supplier": {
+        "type": "Object"
+      },
+      "remaining": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSlideConfirmPurchase": "Trượt để xác nhận chi mua sắm",
+  "acctSlideSubmittingPurchase": "Đang gửi lệnh chi mua sắm",
+  "acctRecordApprovedOperatingTitle": "Ghi sổ chi vận hành đã duyệt",
+  "acctSlideConfirmOperating": "Trượt để xác nhận chi vận hành",
+  "acctSlideSubmittingOperating": "Đang gửi lệnh chi vận hành",
+  "acctErrDisburseRange": "Số tiền chi phải từ 1 đến {max}",
+  "@acctErrDisburseRange": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrExpenseDocRequired": "Bắt buộc nhập số chứng từ chi",
+  "acctIdempotentDisburseTitle": "Chi tiền có khóa chống trùng phiên giao dịch",
+  "acctIdempotentDisburseMsg": "Khóa chống trùng được giữ nguyên khi thử lại trong cùng hộp thoại này. Kiểm tra chứng từ trước khi trượt.",
+  "acctExpenseAmountVndField": "Số tiền chi (VNĐ)",
+  "acctDisburseFailedFallback": "Không thể ghi nhận khoản chi",
+  "acctCashbookIssuesAlertTitle": "Phát hiện {count} bút toán cần kiểm tra chứng từ",
+  "@acctCashbookIssuesAlertTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctUnreconciledDaysAlertTitle": "Còn {count} ngày chưa đối soát quỹ cuối ngày",
+  "@acctUnreconciledDaysAlertTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCashbookVerifyAlertMsg": "Kiểm tra sao kê ngân hàng và biên bản kiểm quỹ để đảm bảo khớp sổ trước khi chốt kỳ.",
+  "acctCashflowDistributionTitle": "Phân bổ dòng tiền sổ quỹ",
+  "acctNetDiffColon": "Chênh lệch ròng: {amount}",
+  "@acctNetDiffColon": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTotalInflowLabel": "Tổng thu",
+  "acctTotalOutflowLabel": "Tổng chi",
+  "acctInOutByChannelTitle": "Cân đối Thu · Chi theo kênh thanh toán",
+  "acctPeriodTotalInflow": "Tổng thu trong kỳ",
+  "acctPeriodTotalOutflow": "Tổng chi trong kỳ",
+  "acctPeriodEndingNet": "Chênh lệch ròng cuối kỳ",
+  "acctCashInOutLabel": "Tiền mặt (Thu / Chi)",
+  "acctBankInOutLabel": "Chuyển khoản (Thu / Chi)",
+  "acctWalletInOutLabel": "Ví điện tử (Thu / Chi)",
+  "acctDailyReconCountTitle": "Đối soát quỹ cuối ngày ({count} ngày)",
+  "@acctDailyReconCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDaysUnreconciledCount": "{count} ngày chưa đối soát",
+  "@acctDaysUnreconciledCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAllActiveDaysReconciled": "Đã đối soát đủ các ngày phát sinh",
+  "acctPendingCountShort": "{count} chờ",
+  "@acctPendingCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCompleteShort": "Đủ",
+  "acctCashbookEntriesCount": "Bút toán sổ quỹ ({count})",
+  "@acctCashbookEntriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoCashbookEntriesTitle": "Chưa phát sinh bút toán trong tháng",
+  "acctNoCashbookEntriesMsg": "Các khoản thu học phí, hoàn tiền, chi mua sắm, chi vận hành và chi lương sẽ tự động lên sổ.",
+  "acctShowingCashbookPage": "Đang hiển thị {shown}/{total} bút toán (Trang {page}/{totalPages})",
+  "@acctShowingCashbookPage": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      },
+      "page": {
+        "type": "Object"
+      },
+      "totalPages": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDayTitle": "Ngày {date}",
+  "@acctDayTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDaySummarySubtitle": "{count} GD · Thu {inflow} · Chi {outflow}",
+  "@acctDaySummarySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "inflow": {
+        "type": "Object"
+      },
+      "outflow": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReconEvidenceLine": "Chứng từ: {ref} · Bởi {actor} (Lần {rev})",
+  "@acctReconEvidenceLine": {
+    "placeholders": {
+      "ref": {
+        "type": "Object"
+      },
+      "actor": {
+        "type": "Object"
+      },
+      "rev": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctHistoryCountBtn": "Lịch sử ({count})",
+  "@acctHistoryCountBtn": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReconcileCashBtn": "Đối soát quỹ",
+  "acctUpdateReconBtn": "Cập nhật đối soát",
+  "acctAuditBannerTitle": "Nhật ký kiểm toán lương & kỳ kế toán",
+  "acctAuditBannerMsg": "Mọi thao tác điều chỉnh BHXH, chuyển duyệt, chi trả lương và chốt/mở kỳ đều được lưu vết bất biến.",
+  "acctAuditMobileScopeMsg": "Trên di động xem nhật ký lương, lịch sử chốt/mở kỳ và nhật ký con (điều chỉnh hóa đơn, đối soát ngày). Nhật ký kiểm toán tài chính toàn trường nằm trên bản Web.",
+  "acctPeriodHistoryCount": "Lịch sử chốt / mở kỳ kế toán ({count})",
+  "@acctPeriodHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPayrollAuditCount": "Nhật ký kiểm toán lương ({count})",
+  "@acctPayrollAuditCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoPayrollAuditTitle": "Chưa có nhật ký kiểm toán lương",
+  "acctNoPayrollAuditMsg": "Lịch sử điều chỉnh, đối soát và chi trả bảng lương sẽ được ghi nhận đầy đủ tại đây.",
+  "acctNoteWithText": "Ghi chú: {note}",
+  "@acctNoteWithText": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctChangedFieldsLine": "Trường thay đổi: {fields}",
+  "@acctChangedFieldsLine": {
+    "placeholders": {
+      "fields": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctShowingRecordsCount": "Đang hiển thị {shown}/{total} bản ghi",
+  "@acctShowingRecordsCount": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctActionWithRevision": "{action} (Lần {rev})",
+  "@acctActionWithRevision": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      },
+      "rev": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoAdditionalNote": "Không có ghi chú bổ sung.",
+  "acctErrReconNonNegative": "Các số liệu kiểm kê phải là số nguyên không âm",
+  "acctErrReconEvidenceRequired": "Bắt buộc nhập mã sao kê ngân hàng hoặc số biên bản kiểm quỹ",
+  "acctErrReconReasonMinLen": "Cập nhật đối soát cần ghi lý do thay đổi tối thiểu 5 ký tự",
+  "acctReconSheetTitle": "Đối soát quỹ ngày {date}",
+  "@acctReconSheetTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReconBookSummary": "Sổ sách: TM {cashIn}/{cashOut} · NH {bankIn}/{bankOut}",
+  "@acctReconBookSummary": {
+    "placeholders": {
+      "cashIn": {
+        "type": "Object"
+      },
+      "cashOut": {
+        "type": "Object"
+      },
+      "bankIn": {
+        "type": "Object"
+      },
+      "bankOut": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctActualCashInField": "Thực thu Tiền mặt (VNĐ)",
+  "acctActualCashOutField": "Thực chi Tiền mặt (VNĐ)",
+  "acctActualBankInField": "Thực thu Ngân hàng (VNĐ)",
+  "acctActualBankOutField": "Thực chi Ngân hàng (VNĐ)",
+  "acctActualWalletInField": "Thực thu Ví điện tử (VNĐ)",
+  "acctActualWalletOutField": "Thực chi Ví điện tử (VNĐ)",
+  "acctReconEvidenceField": "Mã sao kê / Chứng từ đối chiếu *",
+  "acctReconEvidenceHint": "VD: SK-VCB-20261203",
+  "acctReconNoteField": "Ghi chú đối soát",
+  "acctReconUpdateReasonField": "Lý do cập nhật lại (tối thiểu 5 ký tự) *",
+  "acctSaveDailyReconBtn": "Lưu đối soát cuối ngày",
+  "acctReconHistoryTitle": "Lịch sử đối soát ngày {date}",
+  "@acctReconHistoryTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReconHistorySubtitle": "{count} phiên bản kiểm quỹ đã lưu (đối chiếu thủ công với sao kê)",
+  "@acctReconHistorySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRevisionNumber": "Phiên bản #{rev}",
+  "@acctRevisionNumber": {
+    "placeholders": {
+      "rev": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctActualInOutLabel": "Thực tế (Thu / Chi)",
+  "acctBookInOutLabel": "Sổ sách (Thu / Chi)",
+  "acctEditReasonLine": "Lý do sửa: {reason}",
+  "@acctEditReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      }
+    }
+  }
+}

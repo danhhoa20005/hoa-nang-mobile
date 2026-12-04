@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -48,6 +49,7 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<GuardGatePickupBloc>();
     final state = widget.state;
     final theme = Theme.of(context);
@@ -64,23 +66,23 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Kiểm tra mã QR tại cổng', style: theme.textTheme.titleMedium),
+              Text(l10n.guardQrCardTitle, style: theme.textTheme.titleMedium),
               const SizedBox(height: 4),
               Text(
-                'Nhập hoặc dán mã QR lịch đón (PICKUP:...) hoặc mã thẻ học sinh (STUDENT:...).',
+                l10n.guardQrCardSubtitle,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
-                label: 'Mã QR / Mã thẻ',
+                label: l10n.guardQrInputLabel,
                 controller: _qrCtrl,
-                hint: 'VD: PICKUP:A1B2C3D4 hoặc HS001',
+                hint: l10n.guardQrInputHint,
                 prefixIcon: Icons.qr_code_scanner_rounded,
                 textCapitalization: TextCapitalization.characters,
               ),
               const SizedBox(height: AppSpacing.sm),
               AppButton(
-                label: 'Kiểm tra mã QR',
+                label: l10n.guardQrCheckBtn,
                 icon: Icons.search_rounded,
                 loading: state.isSubmitting,
                 onPressed: state.isSubmitting ? null : () => bloc.add(GuardGateQrResolved(_qrCtrl.text)),
@@ -92,7 +94,7 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
             ],
           ),
         ),
-        const AppSectionHeader(title: 'OTP đón hộ cho người chưa ủy quyền'),
+        AppSectionHeader(title: l10n.guardOtpSectionTitle),
         if (state.verifiedOtpPickup != null)
           GuardVerifiedOtpPickupCard(record: state.verifiedOtpPickup!, bloc: bloc, busy: state.isSubmitting)
         else if (state.otpChallenge != null)
@@ -152,6 +154,7 @@ class _QrResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     if (result.isPickup && result.pickup != null) {
       final rec = result.pickup!;
@@ -162,13 +165,16 @@ class _QrResultCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppCardHeader(
-              title: Text('Lịch đón: ${rec.studentName}', style: theme.textTheme.titleSmall),
-              subtitle: Text('Người đón: ${rec.picker.fullName} · ${rec.className}', style: theme.textTheme.bodySmall),
-              trailing: const AppStatusChip(label: 'Hợp lệ', tone: StatusTone.success, dense: true),
+              title: Text(l10n.guardQrPickupResultTitle(rec.studentName), style: theme.textTheme.titleSmall),
+              subtitle: Text(
+                '${l10n.guardPickerPrefix(rec.picker.fullName)} · ${rec.className}',
+                style: theme.textTheme.bodySmall,
+              ),
+              trailing: AppStatusChip(label: l10n.guardQrValidChip, tone: StatusTone.success, dense: true),
             ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Đối chiếu & xác nhận giao trẻ',
+              label: l10n.guardVerifyConfirmHandoverBtn,
               icon: Icons.verified_user_rounded,
               loading: busy,
               onPressed: busy ? null : () => showGuardConfirmPickupSheet(context, bloc: bloc, record: rec),
@@ -189,10 +195,10 @@ class _QrResultCard extends StatelessWidget {
             subtitle: Text('${result.studentCode} · ${result.className}', style: theme.textTheme.bodySmall),
             trailing: AppStatusChip(
               label: result.gateStatus == 'arrival'
-                  ? 'Đã vào trường'
+                  ? l10n.guardGateStatusArrived
                   : result.gateStatus == 'departure'
-                  ? 'Đã bàn giao'
-                  : 'Chưa qua cổng',
+                  ? l10n.statusConfirmed
+                  : l10n.guardGateStatusNotRecorded,
               tone: result.gateStatus == 'arrival' ? StatusTone.info : StatusTone.neutral,
               dense: true,
             ),
@@ -200,7 +206,7 @@ class _QrResultCard extends StatelessWidget {
           if (result.gateStatus == 'not_recorded') ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Ghi nhận bé đến cổng',
+              label: l10n.guardRecordArrivalBtn,
               icon: Icons.login_rounded,
               loading: busy,
               onPressed: busy

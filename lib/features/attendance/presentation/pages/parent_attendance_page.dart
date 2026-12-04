@@ -195,7 +195,7 @@ class _BodyState extends State<_Body> {
         HnPageHeading(
           eyebrow: DateFormat.yMMMM(locale).format(month),
           title: l10n.attendanceSummaryTitle,
-          subtitle: 'Thống kê chuyên cần, giờ đến lớp và lịch sử điểm danh',
+          subtitle: l10n.attendanceParentSummarySubtitle,
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
         LastUpdatedLabel(time: state.lastUpdated),
@@ -214,32 +214,32 @@ class _BodyState extends State<_Body> {
         ),
         const SizedBox(height: AppSpacing.sm),
         LucianSegmentedMeter(
-          title: 'Tỷ lệ chuyên cần tháng',
-          summaryText: total == 0 ? 'Chưa có dữ liệu' : '$rate% · $attended/$total ngày',
+          title: l10n.attendanceMonthlyRateTitle,
+          summaryText: total == 0 ? l10n.commonEmptyTitle : l10n.attendanceRateSummary(rate, attended, total),
           segments: [
             LucianMeterSegment(
               label: l10n.statusPresent,
               value: tally.present.toDouble(),
-              valueText: '${tally.present} ngày',
+              valueText: l10n.attendanceDaysCount(tally.present),
               color: sem.success,
             ),
             LucianMeterSegment(
               label: l10n.statusLate,
               value: tally.late.toDouble(),
-              valueText: '${tally.late} ngày',
+              valueText: l10n.attendanceDaysCount(tally.late),
               color: sem.warning,
             ),
             LucianMeterSegment(
               label: l10n.statusAbsentPermission,
               value: tally.absentPermission.toDouble(),
-              valueText: '${tally.absentPermission} ngày',
+              valueText: l10n.attendanceDaysCount(tally.absentPermission),
               color: sem.info,
             ),
             if (tally.absent > 0)
               LucianMeterSegment(
                 label: l10n.statusAbsent,
                 value: tally.absent.toDouble(),
-                valueText: '${tally.absent} ngày',
+                valueText: l10n.attendanceDaysCount(tally.absent),
                 color: sem.danger,
               ),
           ],

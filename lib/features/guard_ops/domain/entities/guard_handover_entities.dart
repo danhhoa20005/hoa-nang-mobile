@@ -1,15 +1,22 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Ca trực bàn giao (`morning | afternoon | evening`).
 enum GuardShiftName {
-  morning('morning', 'Ca sáng'),
-  afternoon('afternoon', 'Ca chiều'),
-  evening('evening', 'Ca tối');
+  morning('morning'),
+  afternoon('afternoon'),
+  evening('evening');
 
-  const GuardShiftName(this.apiValue, this.label);
+  const GuardShiftName(this.apiValue);
 
   final String apiValue;
-  final String label;
+
+  String get label => switch (this) {
+    GuardShiftName.morning => PureL10n.pGuardShiftMorning(),
+    GuardShiftName.afternoon => PureL10n.pGuardShiftAfternoon(),
+    GuardShiftName.evening => PureL10n.pGuardShiftEvening(),
+  };
 
   static GuardShiftName fromApi(String? value) => switch (value) {
     'afternoon' => GuardShiftName.afternoon,

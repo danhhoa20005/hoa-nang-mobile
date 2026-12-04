@@ -239,16 +239,16 @@ class _CareBookList extends StatelessWidget {
     ];
     final done = entries.where((e) => e.$2).length;
     return LucianSegmentedMeter(
-      title: 'Mức cập nhật sổ hôm nay',
-      summaryText: '$done/4 mục',
+      title: l10n.dailyCareTodayProgressTitle,
+      summaryText: l10n.dailyCareSectionsFraction(done),
       segments: [
         for (final (label, has, color) in entries)
-          if (has) LucianMeterSegment(label: label, value: 1, valueText: 'Đã ghi', color: color),
+          if (has) LucianMeterSegment(label: label, value: 1, valueText: l10n.commonRecordedShort, color: color),
         if (done < 4)
           LucianMeterSegment(
             label: l10n.dailyCareNotRecorded,
             value: (4 - done).toDouble(),
-            valueText: '${4 - done} mục',
+            valueText: l10n.dailyCareSectionsRemaining(4 - done),
             color: Theme.of(context).colorScheme.outlineVariant,
             isRemainder: true,
           ),

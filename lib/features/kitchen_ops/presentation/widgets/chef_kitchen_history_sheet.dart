@@ -4,21 +4,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../bloc/chef_kitchen_history_bloc.dart';
 import 'chef_kitchen_history_views.dart';
 
 /// 4 nhánh tra cứu lịch sử bếp chỉ đọc (`CH11`).
 enum KitchenHistoryTab {
-  transactions('Xuất/Nhập kho'),
-  inspections('Kiểm thực 3 bước'),
-  samples('Mẫu lưu 24h'),
-  reconciliation('Đối soát ngày');
+  transactions,
+  inspections,
+  samples,
+  reconciliation;
 
-  const KitchenHistoryTab(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    KitchenHistoryTab.transactions => PureL10n.pKitchHistoryTabTx(),
+    KitchenHistoryTab.inspections => PureL10n.pKitchHistoryTabInspections(),
+    KitchenHistoryTab.samples => PureL10n.pKitchHistoryTabSamples(),
+    KitchenHistoryTab.reconciliation => PureL10n.pKitchHistoryTabReconciliation(),
+  };
 }
 
 /// Mở bottom sheet **Lịch sử bếp (`CH11`)** tách bạch hoàn toàn khỏi kho tồn đang hoạt động.
@@ -80,6 +85,7 @@ class _ChefKitchenHistoryBodyState extends State<_ChefKitchenHistoryBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
@@ -92,10 +98,10 @@ class _ChefKitchenHistoryBodyState extends State<_ChefKitchenHistoryBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Lịch sử bếp (chỉ đọc)', style: theme.textTheme.titleLarge),
+                Text(l10n.kitchHistorySheetTitle, style: theme.textTheme.titleLarge),
                 const SizedBox(height: 2),
                 Text(
-                  'Tra cứu phiếu xuất/nhập kho, sổ kiểm thực 3 bước, sổ mẫu lưu 24h và đối soát ngày.',
+                  l10n.kitchHistorySheetSub,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: AppSpacing.sm),

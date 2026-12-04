@@ -5,6 +5,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -37,16 +38,20 @@ Future<void> showGuardGateLogSheet(BuildContext context, {GuardGateLogBloc? bloc
 class _GuardGateLogBody extends StatelessWidget {
   const _GuardGateLogBody();
 
-  String _methodLabel(String method) => switch (method.toLowerCase()) {
-    'qr' => 'Quét QR',
-    'otp' => 'Mã OTP',
-    'face' || 'hikvision' || 'biometric' => 'Thiết bị cổng',
-    'pickup' => 'Bàn giao trẻ',
-    _ => 'Thủ công',
-  };
+  String _methodLabel(BuildContext context, String method) {
+    final l10n = context.l10n;
+    return switch (method.toLowerCase()) {
+      'qr' => l10n.guardMethodQr,
+      'otp' => l10n.guardMethodOtp,
+      'face' || 'hikvision' || 'biometric' => l10n.guardMethodGateDevice,
+      'pickup' => l10n.guardMethodPickup,
+      _ => l10n.guardMethodManual,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final bloc = context.read<GuardGateLogBloc>();
     final today = SchoolTime.now();
@@ -63,13 +68,13 @@ class _GuardGateLogBody extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               AppCardHeader(
-                title: Text('Nhật ký cổng', style: theme.textTheme.titleLarge),
+                title: Text(l10n.guardGateLogTitle, style: theme.textTheme.titleLarge),
                 subtitle: Text(
-                  'Lịch sử lượt học sinh đến cổng và bàn giao ra cổng theo ngày.',
+                  l10n.guardGateLogSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
-                trailing: const AppStatusChip(
-                  label: 'Chỉ đọc',
+                trailing: AppStatusChip(
+                  label: l10n.guardReadOnlyChip,
                   tone: StatusTone.neutral,
                   icon: Icons.lock_outline_rounded,
                   dense: true,
@@ -87,19 +92,19 @@ class _GuardGateLogBody extends StatelessWidget {
                 runSpacing: AppSpacing.xs,
                 children: [
                   AppFilterChip(
-                    label: 'Tất cả',
+                    label: l10n.guardFilterAll,
                     count: state.events.length,
                     selected: state.filter == GuardGateLogFilter.all,
                     onSelected: (_) => bloc.add(const GuardGateLogFilterChanged(GuardGateLogFilter.all)),
                   ),
                   AppFilterChip(
-                    label: 'Đến cổng',
+                    label: l10n.guardGateDirectionArrival,
                     count: state.arrivalCount,
                     selected: state.filter == GuardGateLogFilter.arrival,
                     onSelected: (_) => bloc.add(const GuardGateLogFilterChanged(GuardGateLogFilter.arrival)),
                   ),
                   AppFilterChip(
-                    label: 'Ra cổng',
+                    label: l10n.guardGateDirectionDeparture,
                     count: state.departureCount,
                     selected: state.filter == GuardGateLogFilter.departure,
                     onSelected: (_) => bloc.add(const GuardGateLogFilterChanged(GuardGateLogFilter.departure)),
@@ -123,6 +128,7 @@ class _GuardGateLogBody extends StatelessWidget {
     required List<GuardGateEvent> filtered,
     required GuardGateLogBloc bloc,
   }) {
+    final l10n = context.l10n;
     if (state.status == LoadStatus.loading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
@@ -136,17 +142,17 @@ class _GuardGateLogBody extends StatelessWidget {
       );
     }
     if (state.events.isEmpty) {
-      return const AppEmptyState(
+      return AppEmptyState(
         icon: Icons.history_rounded,
-        title: 'Chưa có lượt qua cổng',
-        message: 'Không có ghi nhận lượt đến cổng hay ra cổng trong ngày đang chọn.',
+        title: l10n.guardGateLogEmptyTitle,
+        message: l10n.guardGateLogEmptyMsg,
       );
     }
     if (filtered.isEmpty) {
       return AppFilterEmptyState(
-        title: 'Không có lượt phù hợp bộ lọc',
-        message: 'Thử chọn lại bộ lọc để xem toàn bộ nhật ký cổng trong ngày.',
-        clearLabel: 'Xóa bộ lọc',
+        title: l10n.guardGateLogFilterEmptyTitle,
+        message: l10n.guardGateLogFilterEmptyMsg,
+        clearLabel: l10n.commonClearFilter,
         onClearFilter: () => bloc.add(const GuardGateLogFilterChanged(GuardGateLogFilter.all)),
       );
     }
@@ -154,7 +160,8 @@ class _GuardGateLogBody extends StatelessWidget {
     return ListView.separated(
       itemCount: filtered.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
-      itemBuilder: (_, index) => _GateLogEventCard(event: filtered[index], methodLabel: _methodLabel),
+      itemBuilder: (itemCtx, index) =>
+          _GateLogEventCard(event: filtered[index], methodLabel: (m) => _methodLabel(itemCtx, m)),
     );
   }
 }
@@ -167,6 +174,7 @@ class _GateLogEventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -183,7 +191,7 @@ class _GateLogEventCard extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: event.isArrival ? 'Đến cổng' : 'Ra cổng',
+              label: event.isArrival ? l10n.guardGateDirectionArrival : l10n.guardGateDirectionDeparture,
               tone: event.isArrival ? StatusTone.info : StatusTone.success,
               icon: event.isArrival ? Icons.login_rounded : Icons.logout_rounded,
               dense: true,
@@ -194,13 +202,13 @@ class _GateLogEventCard extends StatelessWidget {
             [
               if (event.occurredAt != null) Formatters.time(event.occurredAt),
               methodLabel(event.method),
-              if (event.recordedByName.isNotEmpty) 'Ghi nhận: ${event.recordedByName}',
+              if (event.recordedByName.isNotEmpty) l10n.guardRecordedByPrefix(event.recordedByName),
             ].join(' · '),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           if (event.note.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text('Ghi chú: ${event.note}', style: theme.textTheme.bodySmall),
+            Text(l10n.guardNotePrefix(event.note), style: theme.textTheme.bodySmall),
           ],
         ],
       ),

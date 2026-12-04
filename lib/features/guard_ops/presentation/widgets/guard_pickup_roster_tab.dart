@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -84,6 +85,7 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<GuardGatePickupBloc>();
     final theme = Theme.of(context);
     final state = widget.state;
@@ -105,7 +107,7 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xl),
       children: [
         if (state.classrooms.isEmpty)
-          const AppCard(child: Text('Hiện chưa có lớp học hoạt động nào để theo dõi đón trả.'))
+          AppCard(child: Text(l10n.guardNoActiveClassrooms))
         else ...[
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -134,7 +136,7 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
               const SizedBox(height: AppSpacing.sm),
               AppSearchBar(
                 controller: _searchCtrl,
-                hint: 'Tìm tên bé, mã học sinh hoặc người đón...',
+                hint: l10n.guardRosterSearchHint,
                 onChanged: (value) => setState(() => _query = value),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -143,35 +145,35 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
                 child: Row(
                   children: [
                     AppFilterChip(
-                      label: 'Tất cả',
+                      label: l10n.guardFilterAll,
                       count: items.length,
                       selected: _statusFilter == _RosterStatusFilter.all,
                       onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.all),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     AppFilterChip(
-                      label: 'Chờ đón',
+                      label: l10n.guardStatusWaitingPickup,
                       count: waitingCount,
                       selected: _statusFilter == _RosterStatusFilter.waiting,
                       onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.waiting),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     AppFilterChip(
-                      label: 'Đã đăng ký',
+                      label: l10n.statusScheduled,
                       count: scheduledCount,
                       selected: _statusFilter == _RosterStatusFilter.scheduled,
                       onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.scheduled),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     AppFilterChip(
-                      label: 'Đã bàn giao',
+                      label: l10n.statusConfirmed,
                       count: departedCount,
                       selected: _statusFilter == _RosterStatusFilter.departed,
                       onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.departed),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     AppFilterChip(
-                      label: 'Vắng mặt',
+                      label: l10n.guardStatusAbsent,
                       count: absentCount,
                       selected: _statusFilter == _RosterStatusFilter.absent,
                       onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.absent),
@@ -181,7 +183,7 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
               ),
             ],
             if (scheduledOnly.isNotEmpty) ...[
-              const AppSectionHeader(title: 'Lịch đón đăng ký trước'),
+              AppSectionHeader(title: l10n.guardScheduledPickupsHeader),
               for (final rec in scheduledOnly) ...[
                 GuardScheduledPickupCard(
                   record: rec,
@@ -197,14 +199,14 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
                 const SizedBox(height: AppSpacing.xs),
               ],
             ],
-            AppSectionHeader(title: 'Danh sách học sinh (${filteredItems.length})'),
+            AppSectionHeader(title: l10n.guardStudentListHeader(filteredItems.length)),
             if (roster.items.isEmpty)
-              const AppCard(child: Text('Lớp chưa có học sinh đang theo học.'))
+              AppCard(child: Text(l10n.guardClassroomNoStudents))
             else if (filteredItems.isEmpty)
               AppFilterEmptyState(
-                title: 'Không tìm thấy học sinh phù hợp',
-                message: 'Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh sách lớp.',
-                clearLabel: 'Xóa bộ lọc',
+                title: l10n.guardNoMatchingStudentsTitle,
+                message: l10n.guardRosterFilterEmptyMsg,
+                clearLabel: l10n.commonClearFilter,
                 onClearFilter: _clearFilters,
               )
             else
@@ -213,7 +215,7 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
                 const SizedBox(height: AppSpacing.xs),
               ],
           ] else
-            AppCard(child: Text('Chọn một lớp để xem danh sách trả trẻ hôm nay.', style: theme.textTheme.bodyMedium)),
+            AppCard(child: Text(l10n.guardSelectClassroomPrompt, style: theme.textTheme.bodyMedium)),
         ],
       ],
     );
@@ -227,12 +229,17 @@ class _RosterSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     return HnStatStrip(
       items: [
-        HnStatItem(label: 'Có mặt', value: '${roster.presentCount}/${roster.totalStudents}', accentColor: sem.info),
-        HnStatItem(label: 'Đã bàn giao', value: '${roster.departedCount}', accentColor: sem.success),
-        HnStatItem(label: 'Chờ đón', value: '${roster.waitingCount}', accentColor: sem.warning),
+        HnStatItem(
+          label: l10n.statusPresent,
+          value: '${roster.presentCount}/${roster.totalStudents}',
+          accentColor: sem.info,
+        ),
+        HnStatItem(label: l10n.statusConfirmed, value: '${roster.departedCount}', accentColor: sem.success),
+        HnStatItem(label: l10n.guardStatusWaitingPickup, value: '${roster.waitingCount}', accentColor: sem.warning),
       ],
     );
   }

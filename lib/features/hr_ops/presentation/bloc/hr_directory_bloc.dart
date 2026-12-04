@@ -4,6 +4,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_directory_entities.dart';
 import '../../domain/entities/hr_guards.dart';
 import '../../domain/repositories/hr_ops_repository.dart';
@@ -90,7 +91,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          actionFailure: const ForbiddenFailure(message: 'HR không có quyền bổ nhiệm chức vụ Hiệu trưởng / Admin.'),
+          actionFailure: ForbiddenFailure(message: PureL10n.pHrGuardBlocPositionForbidden()),
         ),
       );
       return;
@@ -104,7 +105,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          actionMessage: event.employeeId == null ? 'Đã thêm hồ sơ nhân sự mới' : 'Đã cập nhật hồ sơ nhân sự',
+          actionMessage: event.employeeId == null ? PureL10n.pHrEmployeeCreated() : PureL10n.pHrEmployeeUpdated(),
         ),
       );
       await _fetchAll(emit, refreshing: true);
@@ -136,7 +137,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          actionMessage: 'Đã chuyển trạng thái nghỉ việc cho ${event.employee.fullName}',
+          actionMessage: PureL10n.pHrEmployeeResigned(event.employee.fullName),
         ),
       );
       await _fetchAll(emit, refreshing: true);
@@ -172,7 +173,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          actionFailure: const ForbiddenFailure(message: 'HR không có quyền tạo tài khoản Admin hoặc Hiệu trưởng.'),
+          actionFailure: ForbiddenFailure(message: PureL10n.pHrGuardBlocCreateAccountForbidden()),
         ),
       );
       return;
@@ -183,7 +184,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       acc,
     ) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã tạo tài khoản @${acc.username}'));
+      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: PureL10n.pHrAccountCreated(acc.username)));
       await _fetchAll(emit, refreshing: true);
     });
   }
@@ -210,7 +211,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       acc,
     ) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã cập nhật @${acc.username}'));
+      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: PureL10n.pHrAccountUpdated(acc.username)));
       await _fetchAll(emit, refreshing: true);
     });
   }
@@ -226,7 +227,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          actionFailure: ForbiddenFailure(message: blocked ?? 'HR không có quyền gán vai trò Admin hoặc Hiệu trưởng.'),
+          actionFailure: ForbiddenFailure(message: blocked ?? PureL10n.pHrGuardBlocAssignRoleForbidden()),
         ),
       );
       return;
@@ -242,7 +243,9 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       acc,
     ) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã đổi vai trò @${acc.username}'));
+      emit(
+        state.copyWith(submitStatus: SubmitStatus.success, actionMessage: PureL10n.pHrAccountRoleChanged(acc.username)),
+      );
       await _fetchAll(emit, refreshing: true);
     });
   }
@@ -269,7 +272,9 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       acc,
     ) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã vô hiệu hóa @${acc.username}'));
+      emit(
+        state.copyWith(submitStatus: SubmitStatus.success, actionMessage: PureL10n.pHrAccountDeactivated(acc.username)),
+      );
       await _fetchAll(emit, refreshing: true);
     });
   }

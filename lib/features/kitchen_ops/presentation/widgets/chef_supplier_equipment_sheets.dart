@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_ops_resource_entities.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
+
+export 'chef_equipment_maintenance_sheet.dart';
 
 /// Bottom sheet thêm mới nhà cung cấp thực phẩm (`POST /nutrition/suppliers`).
 Future<void> showCreateSupplierSheet(BuildContext context, {required ChefSafetyInventoryBloc bloc}) {
@@ -41,7 +45,7 @@ class _CreateSupplierBodyState extends State<_CreateSupplierBody> {
 
   void _submit() {
     if (_nameCtrl.text.trim().isEmpty || _codeCtrl.text.trim().isEmpty || _phoneCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng nhập đầy đủ tên, mã NCC và số điện thoại.');
+      setState(() => _error = context.l10n.kitchErrSupplierFields);
       return;
     }
     widget.bloc.add(
@@ -58,6 +62,7 @@ class _CreateSupplierBodyState extends State<_CreateSupplierBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -69,19 +74,19 @@ class _CreateSupplierBodyState extends State<_CreateSupplierBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Thêm nhà cung cấp mới', style: Theme.of(context).textTheme.titleLarge),
+          Text(l10n.kitchCreateSupplierTitle, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Tên nhà cung cấp *', controller: _nameCtrl),
+          AppTextField(label: l10n.kitchFieldSupplierNameReq, controller: _nameCtrl),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
               Expanded(
-                child: AppTextField(label: 'Mã NCC *', controller: _codeCtrl),
+                child: AppTextField(label: l10n.kitchFieldSupplierCodeReq, controller: _codeCtrl),
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: AppTextField(
-                  label: 'Số điện thoại *',
+                  label: l10n.kitchFieldPhoneReq,
                   controller: _phoneCtrl,
                   keyboardType: TextInputType.phone,
                 ),
@@ -89,11 +94,11 @@ class _CreateSupplierBodyState extends State<_CreateSupplierBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Người liên hệ', controller: _contactCtrl),
+          AppTextField(label: l10n.kitchFieldContactPerson, controller: _contactCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Địa chỉ', controller: _addressCtrl, errorText: _error),
+          AppTextField(label: l10n.kitchFieldAddress, controller: _addressCtrl, errorText: _error),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Lưu nhà cung cấp', icon: Icons.storefront_rounded, onPressed: _submit),
+          AppButton(label: l10n.kitchBtnSaveSupplier, icon: Icons.storefront_rounded, onPressed: _submit),
         ],
       ),
     );
@@ -117,7 +122,7 @@ class _CreateEquipmentBody extends StatefulWidget {
 class _CreateEquipmentBodyState extends State<_CreateEquipmentBody> {
   final _nameCtrl = TextEditingController();
   final _codeCtrl = TextEditingController();
-  final _locCtrl = TextEditingController(text: 'Bếp ăn chính');
+  final _locCtrl = TextEditingController(text: PureL10n.pKitchDefaultMainKitchen());
   final _notesCtrl = TextEditingController();
   String _category = 'cooking';
   String _condition = 'good';
@@ -134,7 +139,7 @@ class _CreateEquipmentBodyState extends State<_CreateEquipmentBody> {
 
   void _submit() {
     if (_nameCtrl.text.trim().isEmpty || _codeCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng nhập tên và mã thiết bị.');
+      setState(() => _error = context.l10n.kitchErrEquipmentFields);
       return;
     }
     widget.bloc.add(
@@ -152,6 +157,7 @@ class _CreateEquipmentBodyState extends State<_CreateEquipmentBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -163,11 +169,11 @@ class _CreateEquipmentBodyState extends State<_CreateEquipmentBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Thêm thiết bị nhà bếp', style: Theme.of(context).textTheme.titleLarge),
+          Text(l10n.kitchCreateEquipmentTitle, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Tên thiết bị *', controller: _nameCtrl),
+          AppTextField(label: l10n.kitchFieldEquipNameReq, controller: _nameCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Mã thiết bị *', controller: _codeCtrl),
+          AppTextField(label: l10n.kitchFieldEquipCodeReq, controller: _codeCtrl),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
@@ -175,7 +181,7 @@ class _CreateEquipmentBodyState extends State<_CreateEquipmentBody> {
                 child: DropdownButtonFormField<String>(
                   initialValue: _category,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Nhóm thiết bị'),
+                  decoration: InputDecoration(labelText: l10n.kitchFieldEquipCat),
                   items: [
                     for (final c in KitchenEquipment.categories)
                       DropdownMenuItem(value: c, child: Text(KitchenEquipment.categoryLabel(c))),
@@ -190,7 +196,7 @@ class _CreateEquipmentBodyState extends State<_CreateEquipmentBody> {
                 child: DropdownButtonFormField<String>(
                   initialValue: _condition,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Tình trạng'),
+                  decoration: InputDecoration(labelText: l10n.kitchFieldCondition),
                   items: [
                     for (final c in KitchenEquipment.conditions)
                       DropdownMenuItem(value: c, child: Text(KitchenEquipment.conditionLabel(c))),
@@ -203,118 +209,11 @@ class _CreateEquipmentBodyState extends State<_CreateEquipmentBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Vị trí đặt thiết bị', controller: _locCtrl),
+          AppTextField(label: l10n.kitchFieldEquipLocation, controller: _locCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú', controller: _notesCtrl, errorText: _error),
+          AppTextField(label: l10n.kitchFieldNote, controller: _notesCtrl, errorText: _error),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Lưu thiết bị', icon: Icons.kitchen_rounded, onPressed: _submit),
-        ],
-      ),
-    );
-  }
-}
-
-/// Bottom sheet ghi nhận bảo dưỡng thiết bị (`POST /nutrition/equipment/:id/maintenance`).
-Future<void> showEquipmentMaintenanceSheet(
-  BuildContext context, {
-  required ChefSafetyInventoryBloc bloc,
-  required KitchenEquipment equipment,
-}) {
-  return showAppBottomSheet<void>(
-    context,
-    builder: (_) => _MaintenanceLogBody(bloc: bloc, equipment: equipment),
-  );
-}
-
-class _MaintenanceLogBody extends StatefulWidget {
-  const _MaintenanceLogBody({required this.bloc, required this.equipment});
-
-  final ChefSafetyInventoryBloc bloc;
-  final KitchenEquipment equipment;
-
-  @override
-  State<_MaintenanceLogBody> createState() => _MaintenanceLogBodyState();
-}
-
-class _MaintenanceLogBodyState extends State<_MaintenanceLogBody> {
-  final _descCtrl = TextEditingController();
-  final _costCtrl = TextEditingController(text: '0');
-  final _techCtrl = TextEditingController();
-  final _notesCtrl = TextEditingController();
-  late String _newCondition = widget.equipment.condition;
-  String? _error;
-
-  @override
-  void dispose() {
-    _descCtrl.dispose();
-    _costCtrl.dispose();
-    _techCtrl.dispose();
-    _notesCtrl.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    if (_descCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng mô tả nội dung bảo dưỡng/sửa chữa.');
-      return;
-    }
-    widget.bloc.add(
-      ChefEquipmentMaintenanceLogged(
-        equipmentId: widget.equipment.id,
-        description: _descCtrl.text.trim(),
-        cost: int.tryParse(_costCtrl.text.trim()) ?? 0,
-        technician: _techCtrl.text.trim(),
-        notes: _notesCtrl.text.trim(),
-        newCondition: _newCondition,
-      ),
-    );
-    Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xs,
-        AppSpacing.lg,
-        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Bảo dưỡng · ${widget.equipment.name}', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Nội dung bảo dưỡng / kiểm tra *', controller: _descCtrl, maxLines: 2, errorText: _error),
-          const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: AppTextField(label: 'Chi phí (₫)', controller: _costCtrl, keyboardType: TextInputType.number),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: AppTextField(label: 'Kỹ thuật viên / Đơn vị', controller: _techCtrl),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          DropdownButtonFormField<String>(
-            initialValue: _newCondition,
-            decoration: const InputDecoration(labelText: 'Tình trạng sau bảo dưỡng'),
-            items: [
-              for (final c in KitchenEquipment.conditions)
-                DropdownMenuItem(value: c, child: Text(KitchenEquipment.conditionLabel(c))),
-            ],
-            onChanged: (v) {
-              if (v != null) setState(() => _newCondition = v);
-            },
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú thêm', controller: _notesCtrl),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Lưu nhật ký bảo dưỡng', icon: Icons.build_circle_outlined, onPressed: _submit),
+          AppButton(label: l10n.kitchBtnSaveEquipment, icon: Icons.kitchen_rounded, onPressed: _submit),
         ],
       ),
     );

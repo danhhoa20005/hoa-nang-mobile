@@ -8,6 +8,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -120,11 +121,12 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
   }
 
   String _resolveError(BuildContext context, Failure failure) {
-    // NOTE: 409 trùng ngày luôn ưu tiên hiển thị thông điệp từ server (theo yêu cầu nghiệp vụ).
-    if (failure is ConflictFailure && failure.message != null && failure.message!.isNotEmpty) {
-      return failure.message!;
+    final l10n = context.l10n;
+    // NOTE: 409 trùng ngày ưu tiên thông điệp server khi ở tiếng Việt; ở tiếng Anh dùng bản dịch chuẩn.
+    if (failure is ConflictFailure) {
+      return AppLocale.serverMessageOr(failure.message, l10n.errorConflict, locale: l10n.localeName);
     }
-    return failureMessage(context.l10n, failure);
+    return failureMessage(l10n, failure);
   }
 
   @override

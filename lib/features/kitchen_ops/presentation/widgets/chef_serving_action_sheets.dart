@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../../../core/widgets/lucian_slide_confirm.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../bloc/chef_daily_bloc.dart';
 import 'chef_reconciliation_review_section.dart';
@@ -65,19 +67,18 @@ class _ServingCountSheetBodyState extends State<_ServingCountSheetBody> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     final parsed = int.tryParse(_countCtrl.text.trim());
     final note = _noteCtrl.text.trim();
     String? cErr;
     String? nErr;
 
     if (parsed == null || parsed < 0) {
-      cErr = 'Số suất phải là số nguyên không âm';
+      cErr = l10n.kitchErrNonNegativePortions;
     } else if (widget.isDelivery && parsed > widget.expectedCount) {
-      cErr = 'Số suất giao không thể vượt quá số suất đã nấu (${widget.expectedCount})';
+      cErr = l10n.kitchErrDeliveryExceedsCooked(widget.expectedCount);
     } else if (parsed != widget.expectedCount && note.isEmpty) {
-      nErr = widget.isDelivery
-          ? 'Số suất giao khác số đã nấu; vui lòng nhập lý do'
-          : 'Số suất nấu khác số điểm danh; vui lòng nhập lý do';
+      nErr = widget.isDelivery ? l10n.kitchErrDeliveryDiffReason : l10n.kitchErrCookedDiffReason;
     }
 
     if (cErr != null || nErr != null) {
@@ -99,11 +100,12 @@ class _ServingCountSheetBodyState extends State<_ServingCountSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final title = widget.isDelivery ? 'Ghi nhận đã giao lớp' : 'Ghi nhận đã nấu xong';
+    final title = widget.isDelivery ? l10n.kitchSheetRecordDeliveryTitle : l10n.kitchSheetRecordCookedTitle;
     final hintText = widget.isDelivery
-        ? 'Số suất đã nấu: ${widget.expectedCount} suất'
-        : 'Số suất khuyến nghị theo điểm danh: ${widget.expectedCount} suất';
+        ? l10n.kitchHintCookedCount(widget.expectedCount)
+        : l10n.kitchHintRecommendedCount(widget.expectedCount);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -121,7 +123,7 @@ class _ServingCountSheetBodyState extends State<_ServingCountSheetBody> {
           Text(hintText, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: AppSpacing.md),
           AppTextField(
-            label: widget.isDelivery ? 'Số suất thực giao *' : 'Số suất thực nấu *',
+            label: widget.isDelivery ? l10n.kitchFieldActualDelivered : l10n.kitchFieldActualCooked,
             controller: _countCtrl,
             keyboardType: TextInputType.number,
             errorText: _countError,
@@ -129,8 +131,8 @@ class _ServingCountSheetBodyState extends State<_ServingCountSheetBody> {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
-            label: 'Ghi chú / Lý do chênh lệch',
-            hint: 'Bắt buộc nếu số suất khác kế hoạch',
+            label: l10n.kitchFieldVarianceNote,
+            hint: l10n.kitchFieldVarianceHint,
             controller: _noteCtrl,
             maxLines: 2,
             maxLength: 500,
@@ -138,7 +140,12 @@ class _ServingCountSheetBodyState extends State<_ServingCountSheetBody> {
             onChanged: (_) => setState(() => _noteError = null),
           ),
           const SizedBox(height: AppSpacing.md),
-          LucianMorphActionButton(label: 'Xác nhận lưu', icon: Icons.check_rounded, phase: _phase, onPressed: _submit),
+          LucianMorphActionButton(
+            label: l10n.kitchBtnConfirmSave,
+            icon: Icons.check_rounded,
+            phase: _phase,
+            onPressed: _submit,
+          ),
         ],
       ),
     );
@@ -182,26 +189,26 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
     super.dispose();
   }
 
-  String? _validate() {
+  String? _validate(AppLocalizations l10n) {
     final leftover = int.tryParse(_leftoverCtrl.text.trim());
     final disposed = int.tryParse(_disposedCtrl.text.trim());
     final note = _noteCtrl.text.trim();
     final undelivered = widget.report.undeliveredCookedCount;
 
     if (leftover == null || disposed == null || leftover < 0 || disposed < 0) {
-      return 'Số suất còn lại và số suất hủy phải là số nguyên không âm.';
+      return l10n.kitchErrCloseNonNegative;
     }
     if (leftover + disposed != undelivered) {
-      return 'Tổng suất còn lại + hủy phải bằng đúng $undelivered suất nấu chưa giao.';
+      return l10n.kitchErrCloseSumMismatch(undelivered);
     }
     if ((widget.report.hasVariance || disposed > 0) && note.isEmpty) {
-      return 'Có chênh lệch suất hoặc suất hủy; cần ghi rõ lý do trước khi chốt.';
+      return l10n.kitchErrCloseVarianceNote;
     }
     return null;
   }
 
   void _submitConfirmed() {
-    if (_validate() != null) return;
+    if (_validate(context.l10n) != null) return;
     final leftover = int.parse(_leftoverCtrl.text.trim());
     final disposed = int.parse(_disposedCtrl.text.trim());
     final note = _noteCtrl.text.trim();
@@ -213,9 +220,10 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final undelivered = widget.report.undeliveredCookedCount;
-    final validationError = _validate();
+    final validationError = _validate(l10n);
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -228,19 +236,22 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Chốt đối soát suất ăn cuối ngày', style: theme.textTheme.titleLarge),
+          Text(l10n.kitchSheetCloseRecTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xxs),
           Text(
-            'Nấu: ${widget.report.totalCooked} · Giao: ${widget.report.totalDelivered} · '
-            'Nhận: ${widget.report.totalReceived} · Chưa giao: $undelivered suất',
+            l10n.kitchCloseRecSummary(
+              widget.report.totalCooked,
+              widget.report.totalDelivered,
+              widget.report.totalReceived,
+              undelivered,
+            ),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.sm),
           LucianInlineAlert(
             tone: LucianAlertTone.warning,
-            title: 'Khóa dữ liệu sau khi chốt sổ',
-            message:
-                'Sau khi chốt sổ ngày ${widget.report.dateKey}, bếp sẽ không thể chỉnh sửa số suất nấu/giao của ngày này.',
+            title: l10n.kitchCloseLockAlertTitle,
+            message: l10n.kitchCloseLockAlertMsg(widget.report.dateKey),
           ),
           if (widget.report.rows.isNotEmpty ||
               widget.report.safety.isNotEmpty ||
@@ -253,7 +264,7 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
             children: [
               Expanded(
                 child: AppTextField(
-                  label: 'Suất còn lại',
+                  label: l10n.kitchFieldLeftoverPortions,
                   controller: _leftoverCtrl,
                   keyboardType: TextInputType.number,
                   onChanged: (_) => setState(() {}),
@@ -262,7 +273,7 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: AppTextField(
-                  label: 'Suất đã hủy',
+                  label: l10n.kitchFieldDisposedPortions,
                   controller: _disposedCtrl,
                   keyboardType: TextInputType.number,
                   onChanged: (_) => setState(() {}),
@@ -272,7 +283,7 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
           ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
-            label: widget.report.hasVariance ? 'Ghi chú giải trình chênh lệch *' : 'Ghi chú cuối ngày',
+            label: widget.report.hasVariance ? l10n.kitchFieldVarianceExplainReq : l10n.kitchFieldEndOfDayNote,
             controller: _noteCtrl,
             maxLines: 3,
             maxLength: 2000,
@@ -281,8 +292,8 @@ class _CloseReconciliationSheetBodyState extends State<_CloseReconciliationSheet
           ),
           const SizedBox(height: AppSpacing.md),
           LucianSlideConfirm(
-            label: 'Trượt để chốt đối soát cuối ngày',
-            confirmedLabel: 'Đã chốt đối soát',
+            label: l10n.kitchSlideToCloseRec,
+            confirmedLabel: l10n.kitchSlideConfirmedRec,
             enabled: validationError == null,
             onConfirmed: _submitConfirmed,
           ),

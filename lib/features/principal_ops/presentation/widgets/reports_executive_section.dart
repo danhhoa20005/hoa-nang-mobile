@@ -3,12 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_accordion.dart';
 import '../../../../core/widgets/lucian_morph_bar_chart.dart';
 import '../../../../core/widgets/lucian_period_control.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/principal_report_entities.dart';
 import 'principal_kpi_widgets.dart';
 import 'principal_report_detail_sheet.dart';
@@ -24,8 +26,9 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (accounting == null && finance == null) {
-      return const PrincipalEmptyQueueCard(message: 'Chưa có dữ liệu báo cáo tài chính cho tháng này.');
+      return PrincipalEmptyQueueCard(message: l10n.prinEmptyFinanceReport);
     }
     final acc = accounting;
     final fin = finance;
@@ -34,44 +37,46 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (acc != null) ...[
-          LucianPeriodControl(series: _buildPeriodSeries(acc)),
+          LucianPeriodControl(series: _buildPeriodSeries(l10n, acc)),
           const SizedBox(height: AppSpacing.sm),
           LucianMorphBarChart(
             title: acc.byClass.isNotEmpty
-                ? 'Thu học phí theo lớp'
-                : 'Cơ cấu thu chi kỳ ${Formatters.period(acc.month)}',
+                ? l10n.prinTuitionByClassTitle
+                : l10n.prinCashflowChartTitle(Formatters.period(acc.month)),
             summaryValueText: Formatters.money(acc.paidToDate),
-            summaryDeltaText: acc.billed > 0 ? '${((acc.paidToDate / acc.billed) * 100).round()}% đạt' : null,
-            bars: _buildBars(acc),
+            summaryDeltaText: acc.billed > 0
+                ? l10n.prinPercentAchievedShort(((acc.paidToDate / acc.billed) * 100).round())
+                : null,
+            bars: _buildBars(l10n, acc),
           ),
           const SizedBox(height: AppSpacing.sm),
           PrincipalKpiGrid(
             items: [
               PrincipalKpiData(
-                label: 'Tổng phải thu',
+                label: l10n.prinKpiTotalReceivable,
                 value: Formatters.money(acc.billed),
-                subtitle: '${acc.invoiceCount} hóa đơn',
+                subtitle: l10n.prinCountInvoices(acc.invoiceCount),
                 icon: Icons.receipt_long_rounded,
                 tone: StatusTone.primary,
               ),
               PrincipalKpiData(
-                label: 'Đã thu lũy kế',
+                label: l10n.prinKpiCumulativeCollected,
                 value: Formatters.money(acc.paidToDate),
-                subtitle: 'Còn lại: ${Formatters.money(acc.remaining)}',
+                subtitle: l10n.prinRemainingSubtitle(Formatters.money(acc.remaining)),
                 icon: Icons.payments_rounded,
                 tone: StatusTone.success,
               ),
               PrincipalKpiData(
-                label: 'Dòng tiền ròng',
+                label: l10n.prinKpiNetCashflow,
                 value: Formatters.money(acc.recordedNet),
-                subtitle: 'Thu: ${Formatters.money(acc.tuitionIncome)}',
+                subtitle: l10n.prinIncomeSubtitle(Formatters.money(acc.tuitionIncome)),
                 icon: Icons.account_balance_rounded,
                 tone: acc.recordedNet >= 0 ? StatusTone.info : StatusTone.danger,
               ),
               PrincipalKpiData(
-                label: 'Quỹ lương tháng',
+                label: l10n.prinKpiMonthlyPayroll,
                 value: Formatters.money(acc.payrollTotalNet),
-                subtitle: '${acc.payrollCount} phiếu lương',
+                subtitle: l10n.prinCountPayslips(acc.payrollCount),
                 icon: Icons.badge_rounded,
                 tone: StatusTone.warning,
               ),
@@ -83,18 +88,24 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
           items: [
             if (acc != null)
               LucianAccordionItem(
-                title: 'Cơ cấu dòng tiền trong kỳ',
-                subtitle: 'Kỳ ${Formatters.period(acc.month)} · Thu-Chi chi tiết',
+                title: l10n.prinCashflowAccordionTitle,
+                subtitle: l10n.prinCashflowAccordionSub(Formatters.period(acc.month)),
                 body: Column(
                   children: [
-                    PrincipalKeyValueRow(label: 'Thu học phí', value: Formatters.money(acc.tuitionIncome)),
-                    PrincipalKeyValueRow(label: 'Chi lương', value: Formatters.money(acc.payrollOutflow)),
-                    PrincipalKeyValueRow(label: 'Chi vận hành', value: Formatters.money(acc.operatingOutflow)),
-                    PrincipalKeyValueRow(label: 'Chi mua sắm', value: Formatters.money(acc.purchaseOutflow)),
-                    PrincipalKeyValueRow(label: 'Hoàn học phí', value: Formatters.money(acc.refundOutflow)),
+                    PrincipalKeyValueRow(label: l10n.prinRowTuitionIncome, value: Formatters.money(acc.tuitionIncome)),
+                    PrincipalKeyValueRow(
+                      label: l10n.prinRowPayrollOutflow,
+                      value: Formatters.money(acc.payrollOutflow),
+                    ),
+                    PrincipalKeyValueRow(label: l10n.prinFilterExpense, value: Formatters.money(acc.operatingOutflow)),
+                    PrincipalKeyValueRow(
+                      label: l10n.prinRowProcurementOutflow,
+                      value: Formatters.money(acc.purchaseOutflow),
+                    ),
+                    PrincipalKeyValueRow(label: l10n.prinRowRefundOutflow, value: Formatters.money(acc.refundOutflow)),
                     if (acc.overdue > 0)
                       PrincipalKeyValueRow(
-                        label: 'Công nợ quá hạn',
+                        label: l10n.prinKpiOverdueDebt,
                         value: Formatters.money(acc.overdue),
                         valueColor: context.semantic.danger,
                       ),
@@ -103,24 +114,28 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
               ),
             if (fin != null)
               LucianAccordionItem(
-                title: 'Trạng thái hóa đơn kỳ ${fin.period}',
-                subtitle: '${fin.totalInvoices} hóa đơn học phí',
-                trailingBadge: AppStatusChip(label: '${fin.paidCount} đủ', tone: StatusTone.success, dense: true),
+                title: l10n.prinInvoiceStatusTitle(fin.period),
+                subtitle: l10n.prinCountTuitionInvoices(fin.totalInvoices),
+                trailingBadge: AppStatusChip(
+                  label: l10n.prinPaidCountChip(fin.paidCount),
+                  tone: StatusTone.success,
+                  dense: true,
+                ),
                 body: Column(
                   children: [
-                    PrincipalKeyValueRow(label: 'Tổng hóa đơn', value: '${fin.totalInvoices}'),
+                    PrincipalKeyValueRow(label: l10n.prinRowTotalInvoices, value: '${fin.totalInvoices}'),
                     PrincipalKeyValueRow(
-                      label: 'Đã đóng đủ',
+                      label: l10n.prinRowPaidFull,
                       value: '${fin.paidCount}',
                       valueColor: context.semantic.success,
                     ),
                     PrincipalKeyValueRow(
-                      label: 'Đóng một phần',
+                      label: l10n.prinRowPartialPaid,
                       value: '${fin.partialCount}',
                       valueColor: context.semantic.warning,
                     ),
                     PrincipalKeyValueRow(
-                      label: 'Chưa đóng',
+                      label: l10n.prinRowUnpaid,
                       value: '${fin.unpaidCount}',
                       valueColor: context.semantic.danger,
                     ),
@@ -129,8 +144,8 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
               ),
             if (acc != null && acc.byClass.isNotEmpty)
               LucianAccordionItem(
-                title: 'Chi tiết học phí theo lớp',
-                subtitle: '${acc.byClass.length} lớp trong kỳ',
+                title: l10n.prinClassTuitionAccordionTitle,
+                subtitle: l10n.prinClassesInPeriodSub(acc.byClass.length),
                 body: Column(
                   children: [
                     for (var i = 0; i < acc.byClass.length; i++) ...[
@@ -143,13 +158,13 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
                           child: Column(
                             children: [
                               PrincipalKeyValueRow(
-                                label: '${acc.byClass[i].className} (${acc.byClass[i].invoices} HĐ)',
+                                label: l10n.prinClassInvoiceCount(acc.byClass[i].className, acc.byClass[i].invoices),
                                 value:
                                     '${Formatters.money(acc.byClass[i].paidToDate)} / ${Formatters.money(acc.byClass[i].billed)}',
                               ),
                               if (acc.byClass[i].remaining > 0)
                                 PrincipalKeyValueRow(
-                                  label: 'Còn nợ · Chạm xem chi tiết',
+                                  label: l10n.prinRemainingTapDetail,
                                   value: Formatters.money(acc.byClass[i].remaining),
                                   valueColor: context.semantic.warning,
                                 ),
@@ -168,21 +183,26 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
   }
 
   static void _openClassFinanceDetail(BuildContext context, String month, ClassFinanceBreakdown cls) {
+    final l10n = context.l10n;
     final pct = cls.billed > 0 ? ((cls.paidToDate / cls.billed) * 100).round() : 0;
     showPrincipalReportDetailSheet(
       context,
-      title: 'Học phí lớp ${cls.className}',
-      subtitle: 'Kỳ ${Formatters.period(month)} · ${cls.invoices} hóa đơn',
-      badge: AppStatusChip(label: 'Đạt $pct%', tone: pct >= 85 ? StatusTone.success : StatusTone.warning, dense: true),
+      title: l10n.prinClassTuitionSheetTitle(cls.className),
+      subtitle: l10n.prinPeriodInvoiceCount(Formatters.period(month), cls.invoices),
+      badge: AppStatusChip(
+        label: l10n.prinAchievedPercent(pct),
+        tone: pct >= 85 ? StatusTone.success : StatusTone.warning,
+        dense: true,
+      ),
       rows: [
-        ('Tổng phải thu', Formatters.money(cls.billed)),
-        ('Đã thu lũy kế', Formatters.money(cls.paidToDate)),
-        ('Còn phải thu', Formatters.money(cls.remaining)),
+        (l10n.prinKpiTotalReceivable, Formatters.money(cls.billed)),
+        (l10n.prinKpiCumulativeCollected, Formatters.money(cls.paidToDate)),
+        (l10n.prinRemainingReceivable, Formatters.money(cls.remaining)),
       ],
     );
   }
 
-  List<LucianPeriodSeries> _buildPeriodSeries(AccountingSummaryReport acc) {
+  List<LucianPeriodSeries> _buildPeriodSeries(AppLocalizations l10n, AccountingSummaryReport acc) {
     final totalOut = acc.payrollOutflow + acc.operatingOutflow + acc.purchaseOutflow + acc.refundOutflow;
     final collectPct = acc.billed > 0 ? ((acc.paidToDate / acc.billed) * 100).round() : 0;
     final classRatios = acc.byClass.length >= 2
@@ -214,39 +234,39 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
     return [
       LucianPeriodSeries(
         key: 'income',
-        label: 'Thực thu',
-        caption: 'Học phí đã thu · Kỳ ${Formatters.period(acc.month)}',
+        label: l10n.prinStatCollected,
+        caption: l10n.prinTuitionCollectedCaption(Formatters.period(acc.month)),
         valueText: Formatters.money(acc.paidToDate),
-        deltaText: '$collectPct% kế hoạch',
+        deltaText: l10n.prinPercentOfPlan(collectPct),
         points: classRatios,
       ),
       LucianPeriodSeries(
         key: 'outflow',
-        label: 'Tổng chi',
-        caption: 'Lương, vận hành, mua sắm & hoàn phí',
+        label: l10n.prinSeriesTotalOutflow,
+        caption: l10n.prinOutflowCaption,
         valueText: Formatters.money(totalOut),
-        deltaText: '${acc.payrollCount} phiếu lương',
+        deltaText: l10n.prinCountPayslips(acc.payrollCount),
         isDown: true,
         points: outPoints,
       ),
       LucianPeriodSeries(
         key: 'net',
-        label: 'Ròng',
-        caption: 'Chênh lệch dòng tiền ghi nhận',
+        label: l10n.prinSeriesNet,
+        caption: l10n.prinNetCaption,
         valueText: Formatters.money(acc.recordedNet),
-        deltaText: acc.recordedNet >= 0 ? 'Dương' : 'Âm kỳ',
+        deltaText: acc.recordedNet >= 0 ? l10n.prinPositiveNet : l10n.prinNegativeNet,
         isDown: acc.recordedNet < 0,
         points: netSteps,
       ),
     ];
   }
 
-  List<LucianBarDatum> _buildBars(AccountingSummaryReport acc) {
+  List<LucianBarDatum> _buildBars(AppLocalizations l10n, AccountingSummaryReport acc) {
     if (acc.byClass.isNotEmpty) {
       return [
         for (final cls in acc.byClass.take(7))
           LucianBarDatum(
-            shortLabel: cls.className.replaceFirst('Lớp ', ''),
+            shortLabel: cls.className.replaceFirst(l10n.prinClassPrefixStrip, ''),
             fullLabel: cls.className,
             value: cls.paidToDate.toDouble(),
             formattedValue: Formatters.money(cls.paidToDate),
@@ -256,28 +276,28 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
     }
     return [
       LucianBarDatum(
-        shortLabel: 'Thu HP',
-        fullLabel: 'Thu học phí',
+        shortLabel: l10n.prinBarShortTuition,
+        fullLabel: l10n.prinRowTuitionIncome,
         value: acc.tuitionIncome.toDouble(),
         formattedValue: Formatters.money(acc.tuitionIncome),
       ),
       LucianBarDatum(
-        shortLabel: 'Lương',
-        fullLabel: 'Chi lương',
+        shortLabel: l10n.prinTypePayrollShort,
+        fullLabel: l10n.prinRowPayrollOutflow,
         value: acc.payrollOutflow.toDouble(),
         formattedValue: Formatters.money(acc.payrollOutflow),
         isDown: true,
       ),
       LucianBarDatum(
-        shortLabel: 'V.Hành',
-        fullLabel: 'Chi vận hành',
+        shortLabel: l10n.prinBarShortOps,
+        fullLabel: l10n.prinFilterExpense,
         value: acc.operatingOutflow.toDouble(),
         formattedValue: Formatters.money(acc.operatingOutflow),
         isDown: true,
       ),
       LucianBarDatum(
-        shortLabel: 'Mua sắm',
-        fullLabel: 'Chi mua sắm',
+        shortLabel: l10n.prinFilterProcurement,
+        fullLabel: l10n.prinRowProcurementOutflow,
         value: acc.purchaseOutflow.toDouble(),
         formattedValue: Formatters.money(acc.purchaseOutflow),
         isDown: true,

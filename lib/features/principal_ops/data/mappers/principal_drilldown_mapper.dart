@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_alert_detail_entities.dart';
 import '../../domain/entities/principal_drilldown_entities.dart';
 
@@ -14,7 +15,7 @@ abstract final class PrincipalDrilldownMapper {
     type: json.strOr('type'),
     title: json.strOr('title'),
     subject: json.strOr('subject'),
-    actor: json.strOr('actor', 'Ban Giám hiệu'),
+    actor: json.strOr('actor', PureL10n.pPrinRolePrincipal()),
     status: json.strOr('status'),
     at: json.dateTime('at'),
   );

@@ -6,6 +6,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/utils/privacy_mask.dart';
@@ -189,7 +190,7 @@ class _ProfileBody extends StatelessWidget {
                 InfoRow(
                   icon: Icons.diversity_3_outlined,
                   label: l10n.profileReqFieldEthnicity,
-                  value: detail.ethnicity,
+                  value: PreschoolEnums.ethnicityLabel(detail.ethnicity, locale),
                 ),
               if (detail.birthPlace.isNotEmpty)
                 InfoRow(
@@ -246,12 +247,13 @@ class _PickerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
     final details = [
-      if (picker.relationship.isNotEmpty) picker.relationship,
+      if (picker.relationship.isNotEmpty) PreschoolEnums.pickerRelationLabel(picker.relationship, locale),
       if (picker.phone.isNotEmpty) picker.phone,
     ].join(' · ');
     final vehicle = [
-      if (picker.vehicleType.isNotEmpty) picker.vehicleType,
+      if (picker.vehicleType.isNotEmpty) PreschoolEnums.vehicleTypeLabel(picker.vehicleType, locale),
       if (picker.vehiclePlate.isNotEmpty) picker.vehiclePlate,
     ].join(' · ');
     return Row(

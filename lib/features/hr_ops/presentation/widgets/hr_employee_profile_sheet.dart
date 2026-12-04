@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -90,6 +91,7 @@ class _HrEmployeeProfileSheetState extends State<_HrEmployeeProfileSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final emp = widget.employee;
     final theme = Theme.of(context);
     final (statusLabel, statusTone) = HrStatusDisplay.employeeStatus(emp.status);
@@ -139,55 +141,66 @@ class _HrEmployeeProfileSheetState extends State<_HrEmployeeProfileSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Thông tin công tác', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                Text(
+                  l10n.hrOpsProfileWorkInfo,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 HrInfoLine(
                   icon: Icons.badge_outlined,
-                  label: 'Vai trò khối',
+                  label: l10n.hrOpsProfileRoleGroup,
                   value: HrHierarchyGuard.roleLabel(emp.payrollRole),
                 ),
                 HrInfoLine(
                   icon: Icons.apartment_outlined,
-                  label: 'Tổ / bộ phận',
-                  value: emp.departmentName.isNotEmpty ? emp.departmentName : 'Chưa gán bộ phận',
+                  label: l10n.hrOpsDepartmentLabel,
+                  value: emp.departmentName.isNotEmpty ? emp.departmentName : l10n.hrOpsProfileNoDept,
                 ),
                 if (emp.campus.isNotEmpty)
-                  HrInfoLine(icon: Icons.location_city_outlined, label: 'Cơ sở', value: emp.campus),
+                  HrInfoLine(icon: Icons.location_city_outlined, label: l10n.hrOpsProfileCampus, value: emp.campus),
                 if (emp.contractType.isNotEmpty)
                   HrInfoLine(
                     icon: Icons.description_outlined,
-                    label: 'Hợp đồng',
+                    label: l10n.hrOpsContractLabel,
                     value: PreschoolEnums.contractTypeLabel(emp.contractType),
                   ),
                 if (emp.phone.isNotEmpty)
                   HrInfoLine(
                     icon: Icons.phone_outlined,
-                    label: 'SĐT công việc',
+                    label: l10n.hrOpsProfileWorkPhone,
                     value: PrivacyMask.phone(emp.phone, revealed: widget.revealed),
                   ),
                 if (emp.email.isNotEmpty)
                   HrInfoLine(
                     icon: Icons.email_outlined,
-                    label: 'Email công việc',
+                    label: l10n.hrOpsProfileWorkEmail,
                     value: PrivacyMask.email(emp.email, revealed: widget.revealed),
                   ),
                 if (assignedClasses.isNotEmpty)
-                  HrInfoLine(icon: Icons.school_outlined, label: 'Lớp phụ trách', value: assignedClasses.join(', ')),
+                  HrInfoLine(
+                    icon: Icons.school_outlined,
+                    label: l10n.hrOpsProfileClasses,
+                    value: assignedClasses.join(', '),
+                  ),
                 if (assignedShifts.isNotEmpty)
-                  HrInfoLine(icon: Icons.schedule_outlined, label: 'Ca trực', value: assignedShifts.join(', ')),
+                  HrInfoLine(
+                    icon: Icons.schedule_outlined,
+                    label: l10n.hrOpsProfileShifts,
+                    value: assignedShifts.join(', '),
+                  ),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          const LucianInlineAlert(
+          LucianInlineAlert(
             tone: LucianAlertTone.info,
             icon: Icons.verified_user_outlined,
-            title: 'Chế độ bảo vệ quyền riêng tư',
-            message: 'CCCD, tài khoản ngân hàng và mức lương được ẩn trên hồ sơ điều hành này.',
+            title: l10n.hrOpsProfilePrivacyTitle,
+            message: l10n.hrOpsProfilePrivacyMsg,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Xem lịch sử biến động hồ sơ',
+            label: l10n.hrOpsProfileViewHistoryBtn,
             icon: Icons.history_rounded,
             variant: AppButtonVariant.outlined,
             onPressed: emp.id.isNotEmpty ? _handleHistoryTap : null,
@@ -209,6 +222,7 @@ class _InlineHistorySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return BlocBuilder<HrQuickActionBloc, HrQuickActionState>(
       bloc: bloc,
@@ -223,7 +237,7 @@ class _InlineHistorySection extends StatelessWidget {
           return AppErrorState(failure: state.failure ?? const UnknownFailure(), compact: true);
         }
         if (state.history.isEmpty) {
-          return const AppEmptyState(icon: Icons.history_rounded, title: 'Chưa có lịch sử biến động');
+          return AppEmptyState(icon: Icons.history_rounded, title: l10n.hrOpsNoHistoryTitle);
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -237,7 +251,7 @@ class _InlineHistorySection extends StatelessWidget {
                     style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(
-                    'Bởi @${entry.actorUsername} · ${Formatters.dateTime(entry.occurredAt)}',
+                    l10n.hrOpsByActorAt(entry.actorUsername, Formatters.dateTime(entry.occurredAt)),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ),

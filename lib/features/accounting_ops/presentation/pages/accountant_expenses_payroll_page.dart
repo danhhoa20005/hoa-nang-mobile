@@ -44,11 +44,12 @@ class AccountantExpensesPayrollView extends StatelessWidget {
   const AccountantExpensesPayrollView({super.key});
 
   Future<void> _confirmMarkReviewed(BuildContext context, PayrollRecord record) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Chuyển chờ Hiệu trưởng duyệt?',
-      message: 'Xác nhận đã đối soát đầy đủ phiếu lương của ${record.employeeName} kỳ ${record.month}/${record.year}?',
-      confirmLabel: 'Chuyển duyệt',
+      title: l10n.acctSubmitForPrincipalTitle,
+      message: l10n.acctSubmitForPrincipalMsg(record.employeeName, record.month, record.year),
+      confirmLabel: l10n.acctSubmitForApproval,
       icon: Icons.send_outlined,
     );
     if (ok && context.mounted) {
@@ -57,6 +58,7 @@ class AccountantExpensesPayrollView extends StatelessWidget {
   }
 
   Widget? _buildSegmentMeter(BuildContext context, AccountantExpensesState state) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     if (state.segment == ExpensesSegment.payroll) {
       final list = state.payrollSummary?.payrolls ?? const <PayrollRecord>[];
@@ -66,14 +68,24 @@ class AccountantExpensesPayrollView extends StatelessWidget {
       final confirmed = list.where((e) => e.status == 'confirmed').length;
       final paid = list.where((e) => e.status == 'paid').length;
       return LucianSegmentedMeter(
-        title: 'Tiến độ xử lý phiếu lương',
-        summaryText: '${list.length} phiếu',
+        title: l10n.acctPayrollProgressTitle,
+        summaryText: l10n.acctPayslipsCount(list.length),
         segments: [
-          LucianMeterSegment(label: 'Đã chi', value: paid.toDouble(), valueText: '$paid', color: sem.success),
-          LucianMeterSegment(label: 'Chờ chi', value: confirmed.toDouble(), valueText: '$confirmed', color: sem.info),
-          LucianMeterSegment(label: 'Chờ HT', value: reviewed.toDouble(), valueText: '$reviewed', color: sem.warning),
+          LucianMeterSegment(label: l10n.acctMeterPaid, value: paid.toDouble(), valueText: '$paid', color: sem.success),
           LucianMeterSegment(
-            label: 'Nháp',
+            label: l10n.acctMeterAwaitingPay,
+            value: confirmed.toDouble(),
+            valueText: '$confirmed',
+            color: sem.info,
+          ),
+          LucianMeterSegment(
+            label: l10n.acctMeterAwaitingPrincipal,
+            value: reviewed.toDouble(),
+            valueText: '$reviewed',
+            color: sem.warning,
+          ),
+          LucianMeterSegment(
+            label: l10n.acctMeterDraft,
             value: draft.toDouble(),
             valueText: '$draft',
             color: sem.neutral,
@@ -87,17 +99,17 @@ class AccountantExpensesPayrollView extends StatelessWidget {
     final operatingTotal = state.operatingExpenses?.total ?? 0;
     if (purchaseTotal <= 0 && operatingTotal <= 0) return null;
     return LucianSegmentedMeter(
-      title: 'Phân bổ chi mua sắm & vận hành',
+      title: l10n.acctExpenseBreakdownTitle,
       summaryText: Formatters.money(purchaseTotal + operatingTotal),
       segments: [
         LucianMeterSegment(
-          label: 'Mua sắm',
+          label: l10n.acctProcurementLabel,
           value: purchaseTotal.toDouble(),
           valueText: Formatters.money(purchaseTotal),
           color: sem.info,
         ),
         LucianMeterSegment(
-          label: 'Vận hành',
+          label: l10n.acctOperatingLabel,
           value: operatingTotal.toDouble(),
           valueText: Formatters.money(operatingTotal),
           color: sem.warning,
@@ -132,11 +144,11 @@ class AccountantExpensesPayrollView extends StatelessWidget {
       body: Column(
         children: [
           HnManagementTopBar(
-            title: 'Chi phí & Bảng lương',
+            title: l10n.acctExpensesPayrollPageTitle,
             showBrandLogo: false,
             actions: [
               IconButton(
-                tooltip: 'Giao dịch cần xử lý',
+                tooltip: l10n.acctPendingTxTitle,
                 constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
                 icon: const Icon(Icons.pending_actions_rounded),
                 onPressed: () => showAccountantPendingTransactionsSheet(context, month: bloc.state.month),
@@ -195,17 +207,17 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                           HnStatStrip(
                             items: [
                               HnStatItem(
-                                label: 'Phiếu lương',
+                                label: l10n.acctPayslipsStatLabel,
                                 value: '${state.payrollSummary?.totalEmployees ?? 0}',
                                 accentColor: sem.success,
                               ),
                               HnStatItem(
-                                label: 'Đơn mua',
+                                label: l10n.acctPurchaseOrdersStatLabel,
                                 value: '${state.expenseOrders.length}',
                                 accentColor: sem.info,
                               ),
                               HnStatItem(
-                                label: 'Đề xuất chi',
+                                label: l10n.acctExpenseRequestsStatLabel,
                                 value: '${state.operatingRequests.length}',
                                 accentColor: sem.warning,
                               ),
@@ -216,10 +228,10 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                           HnSegmentedTabs<ExpensesSegment>(
                             selected: state.segment,
                             onChanged: (seg) => bloc.add(AccountantExpensesSegmentChanged(seg)),
-                            options: const [
-                              HnSegmentOption(value: ExpensesSegment.payroll, label: 'Bảng lương'),
-                              HnSegmentOption(value: ExpensesSegment.purchase, label: 'Chi mua sắm'),
-                              HnSegmentOption(value: ExpensesSegment.operating, label: 'Chi vận hành'),
+                            options: [
+                              HnSegmentOption(value: ExpensesSegment.payroll, label: l10n.acctPayrollLabel),
+                              HnSegmentOption(value: ExpensesSegment.purchase, label: l10n.acctPurchaseExpensesLabel),
+                              HnSegmentOption(value: ExpensesSegment.operating, label: l10n.acctOperatingExpensesLabel),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
@@ -252,7 +264,7 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                                 item: AccountantTransactionItem(
                                   id: 'po:${order.id}',
                                   kind: AccountantTxKind.purchaseOrder,
-                                  title: 'Đơn mua sắm đã giao chờ chi',
+                                  title: l10n.acctPoDeliveredWaitingTitle,
                                   counterparty: order.supplierName,
                                   amount: order.remainingAmount,
                                   statusCode: order.status,
@@ -261,7 +273,7 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                                   purchaseOrder: order,
                                 ),
                                 isPeriodClosed: state.isPeriodClosed,
-                                primaryActionLabel: 'Ghi nhận chi mua sắm',
+                                primaryActionLabel: l10n.acctRecordPurchaseExpense,
                                 onPrimaryAction: () =>
                                     showRecordPurchaseExpenseSheet(context, order: order, bloc: bloc),
                               ),
@@ -283,7 +295,7 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                                 item: AccountantTransactionItem(
                                   id: 'op:${req.id}',
                                   kind: AccountantTxKind.operatingRequest,
-                                  title: 'Đề xuất chi vận hành',
+                                  title: l10n.acctOperatingRequestTitle,
                                   counterparty: req.payee,
                                   amount: req.amount,
                                   statusCode: req.status,
@@ -292,7 +304,7 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                                   operatingRequest: req,
                                 ),
                                 isPeriodClosed: state.isPeriodClosed,
-                                primaryActionLabel: req.canDisburse ? 'Chi khoản đã duyệt' : null,
+                                primaryActionLabel: req.canDisburse ? l10n.acctDisburseApprovedAction : null,
                                 onPrimaryAction: req.canDisburse
                                     ? () => showRecordOperatingExpenseSheet(context, request: req, bloc: bloc)
                                     : null,

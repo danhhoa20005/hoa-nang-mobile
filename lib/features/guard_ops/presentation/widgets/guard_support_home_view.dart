@@ -6,6 +6,7 @@ import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -50,6 +51,7 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final user = widget.user;
     final meta = GuardSupportPositionMeta.fromPosition(user.position);
     final shortcuts = GuardSupportShortcut.defaults()
@@ -75,31 +77,35 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(eyebrow: 'NHÂN VIÊN HỖ TRỢ', title: 'Không gian nhân viên hỗ trợ', subtitle: meta.subtitle),
+              HnPageHeading(
+                eyebrow: l10n.guardSupportEyebrow,
+                title: l10n.guardSupportHomeTitle,
+                subtitle: meta.subtitle,
+              ),
               if (hasEmergency) ...[
                 GuardEmergencyBanner(emergency: widget.activeEmergency!),
                 const SizedBox(height: AppSpacing.sm),
               ],
               HnStatusHeroCard(
                 tone: HnHeroTone.mint,
-                eyebrow: 'HỒ SƠ CÔNG TÁC',
-                headline: 'Xin chào, ${user.displayName}',
+                eyebrow: l10n.guardSupportHeroEyebrow,
+                headline: l10n.guardSupportHelloHeadline(user.displayName),
                 subtitle: [
-                  if (user.employeeCode.isNotEmpty) 'Mã: ${user.employeeCode}',
+                  if (user.employeeCode.isNotEmpty) l10n.guardSupportCodePrefix(user.employeeCode),
                   if (user.campus.isNotEmpty) user.campus,
                 ].join(' · '),
                 badge: AppStatusChip(label: meta.badgeLabel, tone: StatusTone.info, icon: meta.badgeIcon, dense: true),
                 mascotAsset: HoaNangKitAssets.mascotWave,
               ),
               if (shortcuts.isNotEmpty) ...[
-                const AppSectionHeader(title: 'Tiện ích công việc hằng ngày', topPadding: AppSpacing.md),
+                AppSectionHeader(title: l10n.guardSupportDailyToolsSection, topPadding: AppSpacing.md),
                 HnGroupedCard(children: [for (final item in shortcuts) _buildShortcutRow(context, item)]),
               ],
-              const AppSectionHeader(title: 'Nhắc việc trong ngày', topPadding: AppSpacing.md),
+              AppSectionHeader(title: l10n.guardSupportDailyChecklistSection, topPadding: AppSpacing.md),
               LucianChecklistCard(
                 title: meta.checklistTitle,
-                subtitle: 'Chạm từng mục để đánh dấu công việc đã kiểm tra hôm nay',
-                allDoneSubtitle: 'Hoàn tất mọi đầu việc nhắc nhở hôm nay',
+                subtitle: l10n.guardSupportChecklistSubtitle,
+                allDoneSubtitle: l10n.guardSupportChecklistAllDone,
                 items: [
                   for (var i = 0; i < meta.checklist.length; i++)
                     LucianChecklistItem(
@@ -125,8 +131,8 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 LucianBellButton(
                   unreadCount: notificationUnread,
-                  tooltip: 'Thông báo',
-                  semanticLabel: 'Thông báo',
+                  tooltip: l10n.guardNotifications,
+                  semanticLabel: l10n.guardNotifications,
                   onTap: () async {
                     await context.push(NotificationsPaths.forRole(UserRole.guard));
                     if (context.mounted) refreshUnreadBadges(context);

@@ -1,0 +1,1896 @@
+{
+  "kitchFilterAll": "Tất cả",
+  "kitchFilterAllCount": "Tất cả ({count})",
+  "@kitchFilterAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClearFilter": "Xóa bộ lọc",
+  "kitchRetry": "Thử lại",
+  "kitchDetails": "Chi tiết",
+  "kitchEdit": "Chỉnh sửa",
+  "kitchDelete": "Xóa",
+  "kitchConfirmDelete": "Xác nhận xóa",
+  "kitchToday": "Hôm nay",
+  "kitchNoData": "Chưa có dữ liệu",
+  "kitchPass": "Đạt",
+  "kitchIncomplete": "Chưa xong",
+  "kitchTotal": "Tổng cộng",
+  "kitchNoteColon": "Ghi chú: {note}",
+  "@kitchNoteColon": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldNote": "Ghi chú",
+  "kitchFieldUnit": "Đơn vị",
+  "kitchFieldUnitReq": "Đơn vị *",
+  "kitchFieldUnitLong": "Đơn vị tính",
+  "kitchFieldQtyReq": "Số lượng *",
+  "kitchFieldUnitPriceVnd": "Đơn giá (₫)",
+  "kitchBtnPickDate": "Chọn ngày",
+  "kitchWeekNumber": "Tuần {week}",
+  "@kitchWeekNumber": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchWeekClassHeader": "Tuần {week} · {className}",
+  "@kitchWeekClassHeader": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchWeekDateRange": "Tuần {week} ({start} – {end})",
+  "@kitchWeekDateRange": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      },
+      "start": {
+        "type": "Object"
+      },
+      "end": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSchoolYearLabel": "Năm học {year}",
+  "@kitchSchoolYearLabel": {
+    "placeholders": {
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchLotPrefix": "Lô {batch}",
+  "@kitchLotPrefix": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCodeColon": "Mã: {code}",
+  "@kitchCodeColon": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSupplierChip": "NCC: {supplier}",
+  "@kitchSupplierChip": {
+    "placeholders": {
+      "supplier": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchUnitMismatchWarn": "Cảnh báo khác đơn vị tính",
+  "kitchUnitMismatchShort": "Khác đơn vị tính",
+  "kitchNotificationsTooltip": "Thông báo nhà bếp",
+  "kitchEmptyActiveClassesTitle": "Chưa có lớp học hoạt động",
+  "kitchEmptyServingPlanMsg": "Không có kế hoạch suất ăn nào cho ngày đã chọn.",
+  "kitchEyebrow": "BẾP & DINH DƯỠNG",
+  "kitchHomeTitleHelper": "Ca phụ bếp hôm nay",
+  "kitchHomeTitleChef": "Điều phối nhà bếp hôm nay",
+  "kitchHomeSubtitleHelper": "Tập trung số suất theo lớp, khay dị ứng và xác nhận nấu/giao lớp.",
+  "kitchHomeSubtitleChef": "Theo dõi điểm danh, nấu & giao suất từng lớp và chốt đối soát cuối ngày.",
+  "kitchQuickActionsHeader": "Tác vụ nhà bếp nhanh",
+  "kitchServingsByClassHeader": "Suất ăn theo lớp",
+  "kitchBreakdownAction": "Bảng chi tiết",
+  "kitchFilterEmptyClassesTitle": "Không có lớp phù hợp bộ lọc",
+  "kitchFilterEmptyClassesMsg": "Thử chọn lại toàn bộ lớp để xem đủ danh sách suất ăn.",
+  "kitchShortcutsHeader": "Lối tắt nhanh",
+  "kitchFilterMissingAttendance": "Chưa đủ ĐD",
+  "kitchFilterHasAllergy": "Có dị ứng",
+  "kitchFilterNotCooked": "Chưa nấu",
+  "kitchFilterNotDelivered": "Chưa giao",
+  "kitchInventorySafetyTitle": "Kho & ATTP",
+  "kitchTabSafetySamples": "ATTP & Mẫu",
+  "kitchTabFefoStock": "Kho FEFO",
+  "kitchTabRequestsEquip": "Đề xuất & TB",
+  "kitchMenusDishesTitle": "Thực đơn & Món ăn",
+  "kitchTabWeeklyMenus": "Thực đơn tuần",
+  "kitchTabDishesCatalog": "Danh mục món ăn",
+  "kitchChecklistTitle": "Tiến độ phục vụ suất ăn hôm nay",
+  "kitchChecklistSubtitle": "Theo dõi điểm danh, nấu suất và bàn giao từng lớp",
+  "kitchChecklistAllDone": "Hoàn tất đủ 3 chặng phục vụ suất ăn hôm nay",
+  "kitchChecklistStep1Title": "Bước 1 · Đủ điểm danh các lớp",
+  "kitchChecklistStep1Done": "Toàn bộ {count} lớp đã chốt điểm danh hôm nay",
+  "@kitchChecklistStep1Done": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChecklistStep1Pending": "{confirmed}/{total} lớp đã chốt · còn lớp chưa hoàn tất điểm danh",
+  "@kitchChecklistStep1Pending": {
+    "placeholders": {
+      "confirmed": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChecklistStep1Tag": "Đủ điểm danh",
+  "kitchChecklistStep2Title": "Bước 2 · Đã nấu suất ăn theo lớp",
+  "kitchChecklistStep2Sub": "Đã nấu {cooked}/{planned} suất theo kế hoạch",
+  "@kitchChecklistStep2Sub": {
+    "placeholders": {
+      "cooked": {
+        "type": "Object"
+      },
+      "planned": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChecklistStep2Tag": "Đã nấu suất",
+  "kitchChecklistStep3Title": "Bước 3 · Đã giao suất tới lớp & đối soát",
+  "kitchChecklistStep3Sub": "Đã giao {delivered}/{planned} suất · Lớp nhận: {received}",
+  "@kitchChecklistStep3Sub": {
+    "placeholders": {
+      "delivered": {
+        "type": "Object"
+      },
+      "planned": {
+        "type": "Object"
+      },
+      "received": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChecklistStep3Tag": "Giao lớp",
+  "kitchQuickAllergyDirectory": "Sổ dị ứng",
+  "kitchQuickMenus": "Thực đơn",
+  "kitchQuickTasks": "Nhiệm vụ",
+  "kitchQuickTimekeeping": "Chấm công",
+  "kitchQuickSchedule": "Lịch làm việc",
+  "kitchReconciliationTitle": "Đối soát suất ăn cuối ngày",
+  "kitchReconciliationStatusClosed": "Đã chốt",
+  "kitchReconciliationStatusReady": "Sẵn sàng chốt",
+  "kitchReconciliationStatusBlocked": "Còn vướng mắc",
+  "kitchReconciliationClosedMsg": "Ngày {date} đã được chốt sổ an toàn.",
+  "@kitchReconciliationClosedMsg": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReconciliationClosedAtMsg": "Ngày {date} đã được chốt sổ an toàn lúc {time}.",
+  "@kitchReconciliationClosedAtMsg": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReconciliationHeadChefOnly": "Thao tác chốt đối soát cuối ngày dành cho Bếp trưởng.",
+  "kitchReconciliationCloseAction": "Chốt đối soát suất ăn",
+  "kitchShortcutSafetyTitle": "Sổ kiểm thực 3 bước & Lưu mẫu 24h",
+  "kitchShortcutSafetySub": "Ghi nhận kiểm thực theo bữa và theo dõi khóa hủy 24 giờ",
+  "kitchShortcutNotifTitle": "Thông báo nhà bếp & hệ thống",
+  "kitchShortcutNotifSub": "Cập nhật phê duyệt thực đơn, mua sắm và nhắc việc từ BGH",
+  "kitchPortionsRatio": "{cooked}/{planned} suất",
+  "@kitchPortionsRatio": {
+    "placeholders": {
+      "cooked": {
+        "type": "Object"
+      },
+      "planned": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHeroAllergyMissing": "Thiếu dữ liệu dị ứng ({count} lớp)",
+  "@kitchHeroAllergyMissing": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyStudentsBadge": "{count} bé dị ứng/bệnh lý",
+  "@kitchAllergyStudentsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHeroEyebrow": "SUẤT ĂN HÔM NAY",
+  "kitchHeroSubtitle": "Đã giao: {delivered} · Lớp nhận: {received} · {allergyText}",
+  "@kitchHeroSubtitle": {
+    "placeholders": {
+      "delivered": {
+        "type": "Object"
+      },
+      "received": {
+        "type": "Object"
+      },
+      "allergyText": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStatusClosedBook": "Đã chốt sổ",
+  "kitchStatusOperating": "Đang vận hành",
+  "kitchAllergyFailTitle": "Chưa tải được dữ liệu dị ứng ({count} lớp)",
+  "@kitchAllergyFailTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyFailMessage": "Chưa tải được dữ liệu dị ứng của {count} lớp ({names}) — KHÔNG suy diễn là không có dị ứng.",
+  "@kitchAllergyFailMessage": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "names": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyNoticeTitle": "Lưu ý {count} bé dị ứng / chế độ ăn riêng",
+  "@kitchAllergyNoticeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyNoticeMessage": "Tách khay và dán nhãn tên bé rõ ràng trước khi bàn giao suất ăn cho giáo viên lớp.",
+  "kitchOpenAllergyDirectoryBtn": "Tra cứu sổ dị ứng",
+  "kitchStatConfirmedAtt": "Đã chốt ĐD",
+  "kitchStatProjected": "Dự kiến",
+  "kitchStatCooked": "Đã nấu",
+  "kitchServingsTableBtn": "Bảng suất theo lớp & lịch sử",
+  "kitchMeterTitle": "Tiến độ nấu & chia suất",
+  "kitchMeterSummary": "{received}/{planned} nhận",
+  "@kitchMeterSummary": {
+    "placeholders": {
+      "received": {
+        "type": "Object"
+      },
+      "planned": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMeterReceived": "Lớp nhận",
+  "kitchMeterInTransit": "Đang giao",
+  "kitchMeterWaitingDeliver": "Chờ giao",
+  "kitchClosedBannerTitle": "Đã chốt đối soát suất ăn cuối ngày",
+  "kitchClosedAtPrefix": "Chốt lúc {time} · ",
+  "@kitchClosedAtPrefix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClosedCounts": "Còn lại: {leftover} suất · Hủy: {disposed} suất",
+  "@kitchClosedCounts": {
+    "placeholders": {
+      "leftover": {
+        "type": "Object"
+      },
+      "disposed": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMissingAttTitle": "{classCount} lớp chưa hoàn tất điểm danh ({unmarked} trẻ)",
+  "@kitchMissingAttTitle": {
+    "placeholders": {
+      "classCount": {
+        "type": "Object"
+      },
+      "unmarked": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMissingAttClassItem": "{className} (còn {count})",
+  "@kitchMissingAttClassItem": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMissingAttDetails": "Số suất dự kiến sẽ tự cập nhật ngay khi giáo viên hoàn tất điểm danh. Bếp nên kiểm tra lại trước khi nấu mẻ cuối.",
+  "kitchMissingAttDetailsLabel": "Lưu ý chia suất",
+  "kitchMeterAllergyFailed": "Chưa tải đủ dữ liệu dị ứng ({count} lớp lỗi) — KHÔNG suy diễn là không có dị ứng.",
+  "@kitchMeterAllergyFailed": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMeterAllergyPresent": "Có {count} bé cần khay dị ứng/bệnh lý riêng hôm nay.",
+  "@kitchMeterAllergyPresent": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMeterAllergyNone": "Không có cảnh báo khay dị ứng phát sinh hôm nay.",
+  "kitchMealShortBreakfast": "Sáng",
+  "kitchMealMorningSnack": "Phụ sáng",
+  "kitchMealShortLunch": "Trưa",
+  "kitchMealShortAfternoon": "Phụ chiều",
+  "kitchTodayMenuTitle": "Thực đơn hôm nay",
+  "kitchViewWeeklyMenuBtn": "Xem thực đơn tuần",
+  "kitchAllergyDirTitle": "Sổ theo dõi dị ứng & chế độ ăn riêng",
+  "kitchAllergyDirSubtitle": "Chỉ hiển thị thông tin tối thiểu cho nhà bếp để tách khay an toàn.",
+  "kitchAllergyDirSearchHint": "Tìm theo lớp, tên bé hoặc dị nguyên...",
+  "kitchAllergyDirPartialTitle": "Chưa tải đủ dữ liệu dị ứng ({count} lớp)",
+  "@kitchAllergyDirPartialTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyDirEmptyFilterTitle": "Không có học sinh dị ứng phù hợp bộ lọc",
+  "kitchAllergyDirEmptyFilterMsg": "Thử xóa từ khóa hoặc chọn lại toàn bộ lớp.",
+  "kitchAllergyDirEmptyTitle": "Không có cảnh báo dị ứng trong danh sách lớp",
+  "kitchAllergyDirEmptyMsg": "Tất cả lớp đã tải thành công và chưa ghi nhận học sinh dị ứng hoặc bệnh lý dinh dưỡng.",
+  "kitchPresentTodayBadge": "Có mặt hôm nay",
+  "kitchClassRecordBadge": "Hồ sơ lớp",
+  "kitchAllergyInstruction": "Chỉ dẫn cần thiết ({allergen}): {note}",
+  "@kitchAllergyInstruction": {
+    "placeholders": {
+      "allergen": {
+        "type": "Object"
+      },
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMedicalNoteLine": "Lưu ý bệnh lý: {note}",
+  "@kitchMedicalNoteLine": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassPresentCount": "Có mặt: {present}/{enrolled}",
+  "@kitchClassPresentCount": {
+    "placeholders": {
+      "present": {
+        "type": "Object"
+      },
+      "enrolled": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAbsentSuffix": " · Nghỉ: {count}",
+  "@kitchClassAbsentSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassUnmarkedSuffix": " · Chưa ĐD: {count}",
+  "@kitchClassUnmarkedSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchRecommendedServings": "Khuyến nghị: {count} suất",
+  "@kitchRecommendedServings": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyPortionsUnknown": "Chưa rõ suất dị ứng",
+  "kitchRegularPortions": "Suất thường: {count}",
+  "@kitchRegularPortions": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSpecialPortions": "Suất đặc biệt: {count}",
+  "@kitchSpecialPortions": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCookedChip": "Đã nấu: {count}",
+  "@kitchCookedChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeliveredChip": "Đã giao: {count}",
+  "@kitchDeliveredChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReceivedChip": "Lớp nhận: {count}",
+  "@kitchReceivedChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeliveredAtTime": "Giao lớp lúc {time}",
+  "@kitchDeliveredAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReceivedAtTime": "Lớp nhận lúc {time}",
+  "@kitchReceivedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchActionNoteLine": "Ghi chú ({action}): {note}",
+  "@kitchActionNoteLine": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      },
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAllergyFailMsg": "Chưa tải được dữ liệu dị ứng của lớp này — KHÔNG suy diễn là không có dị ứng.",
+  "kitchSeparateTraysNote": "Lưu ý khay riêng cho {count} học sinh",
+  "@kitchSeparateTraysNote": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchExcludeAllergensLine": "Loại trừ: {allergens}",
+  "@kitchExcludeAllergensLine": {
+    "placeholders": {
+      "allergens": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMedicalNoteInline": " · Bệnh lý: {note}",
+  "@kitchMedicalNoteInline": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnCookedDone": "Đã nấu xong",
+  "kitchBtnEditCooked": "Sửa số nấu",
+  "kitchBtnUpdateDelivery": "Cập nhật giao lớp",
+  "kitchBtnDelivered": "Đã giao lớp",
+  "kitchStatusWaitingCook": "Chờ nấu",
+  "kitchStatusClassReceived": "Lớp đã nhận",
+  "kitchRecTableTitle": "Đối chiếu suất theo lớp ({count} lớp)",
+  "@kitchRecTableTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchRecSafetyTitle": "Sẵn sàng kiểm thực 3 bước theo bữa",
+  "kitchRecSafetyChip": "{meal}: {status}",
+  "@kitchRecSafetyChip": {
+    "placeholders": {
+      "meal": {
+        "type": "Object"
+      },
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyConflictSuffix": " · {count} dị ứng",
+  "@kitchAllergyConflictSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchRecStockTitle": "Biến động kho trong ngày ({count} nguyên liệu)",
+  "@kitchRecStockTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMoveExport": "Xuất {qty} {unit}",
+  "@kitchMoveExport": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMoveReturn": "Hoàn {qty} {unit}",
+  "@kitchMoveReturn": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMoveSpoil": "Hủy {qty} {unit}",
+  "@kitchMoveSpoil": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMoveAdjust": "ĐC {qty} {unit}",
+  "@kitchMoveAdjust": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchColClass": "Lớp",
+  "kitchColPlan": "KH",
+  "kitchColCook": "Nấu",
+  "kitchColDeliver": "Giao",
+  "kitchColReceive": "Nhận",
+  "kitchTimeCooked": "Nấu {time}",
+  "@kitchTimeCooked": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchTimeDelivered": "Giao {time}",
+  "@kitchTimeDelivered": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchTimeReceived": "Nhận {time}",
+  "@kitchTimeReceived": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchErrNonNegativePortions": "Số suất phải là số nguyên không âm",
+  "kitchErrDeliveryExceedsCooked": "Số suất giao không thể vượt quá số suất đã nấu ({max})",
+  "@kitchErrDeliveryExceedsCooked": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchErrDeliveryDiffReason": "Số suất giao khác số đã nấu; vui lòng nhập lý do",
+  "kitchErrCookedDiffReason": "Số suất nấu khác số điểm danh; vui lòng nhập lý do",
+  "kitchSheetRecordDeliveryTitle": "Ghi nhận đã giao lớp",
+  "kitchSheetRecordCookedTitle": "Ghi nhận đã nấu xong",
+  "kitchHintCookedCount": "Số suất đã nấu: {count} suất",
+  "@kitchHintCookedCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHintRecommendedCount": "Số suất khuyến nghị theo điểm danh: {count} suất",
+  "@kitchHintRecommendedCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldActualDelivered": "Số suất thực giao *",
+  "kitchFieldActualCooked": "Số suất thực nấu *",
+  "kitchFieldVarianceNote": "Ghi chú / Lý do chênh lệch",
+  "kitchFieldVarianceHint": "Bắt buộc nếu số suất khác kế hoạch",
+  "kitchBtnConfirmSave": "Xác nhận lưu",
+  "kitchErrCloseNonNegative": "Số suất còn lại và số suất hủy phải là số nguyên không âm.",
+  "kitchErrCloseSumMismatch": "Tổng suất còn lại + hủy phải bằng đúng {count} suất nấu chưa giao.",
+  "@kitchErrCloseSumMismatch": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchErrCloseVarianceNote": "Có chênh lệch suất hoặc suất hủy; cần ghi rõ lý do trước khi chốt.",
+  "kitchSheetCloseRecTitle": "Chốt đối soát suất ăn cuối ngày",
+  "kitchCloseRecSummary": "Nấu: {cooked} · Giao: {delivered} · Nhận: {received} · Chưa giao: {undelivered} suất",
+  "@kitchCloseRecSummary": {
+    "placeholders": {
+      "cooked": {
+        "type": "Object"
+      },
+      "delivered": {
+        "type": "Object"
+      },
+      "received": {
+        "type": "Object"
+      },
+      "undelivered": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCloseLockAlertTitle": "Khóa dữ liệu sau khi chốt sổ",
+  "kitchCloseLockAlertMsg": "Sau khi chốt sổ ngày {date}, bếp sẽ không thể chỉnh sửa số suất nấu/giao của ngày này.",
+  "@kitchCloseLockAlertMsg": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldLeftoverPortions": "Suất còn lại",
+  "kitchFieldDisposedPortions": "Suất đã hủy",
+  "kitchFieldVarianceExplainReq": "Ghi chú giải trình chênh lệch *",
+  "kitchFieldEndOfDayNote": "Ghi chú cuối ngày",
+  "kitchSlideToCloseRec": "Trượt để chốt đối soát cuối ngày",
+  "kitchSlideConfirmedRec": "Đã chốt đối soát",
+  "kitchBreakdownTitle": "Bảng suất ăn theo lớp · {date}",
+  "@kitchBreakdownTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBreakdownSubtitle": "Phân tách suất đã chốt điểm danh, suất dự kiến và khay dị ứng có mặt theo từng lớp.",
+  "kitchStatTotalCooked": "Tổng nấu",
+  "kitchClosedEndOfDayTitle": "Đã chốt sổ cuối ngày",
+  "kitchClosedBreakdownMsg": "Thời điểm chốt: {time} · Còn lại: {leftover} · Hủy: {disposed}",
+  "@kitchClosedBreakdownMsg": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      },
+      "leftover": {
+        "type": "Object"
+      },
+      "disposed": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSpecialDietIncompleteTitle": "Chưa đủ dữ liệu suất đặc biệt",
+  "kitchBreakdownEmpty": "Chưa có dữ liệu suất ăn theo lớp",
+  "kitchChipPlan": "KH: {count}",
+  "@kitchChipPlan": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChipCook": "Nấu: {value}",
+  "@kitchChipCook": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChipDeliver": "Giao: {value}",
+  "@kitchChipDeliver": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChipReceive": "Nhận: {value}",
+  "@kitchChipReceive": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyAbsentTodayNote": "Lớp có {count} bé thuộc hồ sơ dị ứng (hôm nay không có mặt trong danh sách điểm danh).",
+  "@kitchAllergyAbsentTodayNote": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeliveredColonTime": "Giao lớp: {time}",
+  "@kitchDeliveredColonTime": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassConfirmedColonTime": "Lớp xác nhận: {time}",
+  "@kitchClassConfirmedColonTime": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchRecordHistoryLabel": "Lịch sử ghi nhận:",
+  "kitchHistoryBulletPortions": "• {action}: {count} suất",
+  "@kitchHistoryBulletPortions": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchNoAgeGroup": "Chưa gắn độ tuổi",
+  "kitchDishDetailSubtitle": "{category} · Định lượng {grams}g/suất",
+  "@kitchDishDetailSubtitle": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "grams": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchNutritionPerServingTitle": "Giá trị dinh dưỡng (1 khẩu phần)",
+  "kitchNoNutritionData": "Chưa có dữ liệu dinh dưỡng",
+  "kitchMacroProtein": "Đạm {value}g",
+  "@kitchMacroProtein": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMacroFat": "Béo {value}g",
+  "@kitchMacroFat": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMacroCarbs": "Bột {value}g",
+  "@kitchMacroCarbs": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergenWarningTitle": "Cảnh báo dị nguyên",
+  "kitchNoMajorAllergens": "Không khai báo dị nguyên chính.",
+  "kitchDishIngredientsTitle": "Thành phần nguyên liệu ({count})",
+  "@kitchDishIngredientsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchNoIngredientsDeclared": "Chưa khai báo định mức nguyên liệu.",
+  "kitchRecipeTitle": "Hướng dẫn chế biến",
+  "kitchNoRecipeYet": "Chưa cập nhật công thức chế biến.",
+  "kitchErrDishNameRequired": "Vui lòng nhập tên món ăn",
+  "kitchAddDishTitle": "Thêm món ăn mới",
+  "kitchEditDishTitle": "Chỉnh sửa món ăn",
+  "kitchFieldDishName": "Tên món ăn *",
+  "kitchFieldDishCategory": "Nhóm món",
+  "kitchFieldCalories": "Năng lượng (kcal)",
+  "kitchFieldServingSize": "Khẩu phần (g)",
+  "kitchFieldProtein": "Đạm (g)",
+  "kitchFieldFat": "Béo (g)",
+  "kitchFieldCarbs": "Tinh bột (g)",
+  "kitchFieldDishAllergens": "Dị nguyên có trong món (chọn để tự cảnh báo)",
+  "kitchFieldRecipeNotes": "Cách chế biến / ghi chú",
+  "kitchBtnSaveDish": "Lưu món ăn",
+  "kitchSearchDishesHint": "Tìm kiếm món ăn...",
+  "kitchDishesFilterEmptyTitle": "Không tìm thấy món ăn phù hợp",
+  "kitchDishesFilterEmptyMsg": "Thử xóa từ khóa hoặc đổi nhóm món để xem toàn bộ danh mục.",
+  "kitchDishesEmptyTitle": "Chưa có món ăn trong danh mục",
+  "kitchDishCardSubtitle": "{category} · {grams}g/suất",
+  "@kitchDishCardSubtitle": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "grams": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDishIngCountSuffix": " · {count} nguyên liệu",
+  "@kitchDishIngCountSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeleteDishConfirmTitle": "Xóa món \"{name}\"?",
+  "@kitchDeleteDishConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeleteDishConfirmMsg": "Nếu món đã nằm trong thực đơn cũ, hệ thống sẽ chuyển sang ngừng sử dụng để giữ lịch sử dị ứng.",
+  "kitchDailyCaloriesChip": "Năng lượng ngày: {value}",
+  "@kitchDailyCaloriesChip": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDayAllergyWarningsTitle": "Cảnh báo dị ứng trong ngày ({count})",
+  "@kitchDayAllergyWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDayAllergyWarningLine": "• {student}: dị ứng {allergen} ({severity}) — món \"{dish}\"",
+  "@kitchDayAllergyWarningLine": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "allergen": {
+        "type": "Object"
+      },
+      "severity": {
+        "type": "Object"
+      },
+      "dish": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMealBreakfast": "Bữa sáng",
+  "kitchMealBreakfastItems": "Món sáng",
+  "kitchMealMorningSnackItems": "Món phụ sáng",
+  "kitchMealLunch4Groups": "Bữa trưa (4 nhóm món)",
+  "kitchDishMainCourse": "Món mặn chính",
+  "kitchDishStirFry": "Món xào / Rau",
+  "kitchDishSoup": "Món canh",
+  "kitchDishDessert": "Tráng miệng",
+  "kitchMealAfternoonSnack": "Xế chiều",
+  "kitchMealAfternoonSnackItems": "Món xế chiều",
+  "kitchNutritionExclusionsTitle": "Ghi chú dinh dưỡng & loại trừ dị nguyên",
+  "kitchMealNoteLine": "Ghi chú bữa: {note}",
+  "@kitchMealNoteLine": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCloneMenuTitle": "Sao chép thực đơn tuần {week}",
+  "@kitchCloneMenuTitle": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCloneMenuSubtitle": "Nguồn: {className} · Tạo bản nháp mới và tự động quét dị ứng lớp đích.",
+  "@kitchCloneMenuSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldTargetClass": "Lớp học đích *",
+  "kitchBtnPickWeek": "Chọn tuần",
+  "kitchBtnCloneMenu": "Sao chép thực đơn",
+  "kitchErrMenuNoDish": "Vui lòng chọn ít nhất một món ăn cho thực đơn.",
+  "kitchCreateMenuTitle": "Tạo thực đơn tuần · {className}",
+  "@kitchCreateMenuTitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchEditMenuTitle": "Sửa thực đơn · {className}",
+  "@kitchEditMenuTitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMenuMondayStart": "Thứ Hai bắt đầu: {date} (Tuần {week})",
+  "@kitchMenuMondayStart": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "week": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnChangeWeek": "Đổi tuần",
+  "kitchFieldDietaryType": "Chế độ dinh dưỡng",
+  "kitchDietStandard": "Tiêu chuẩn",
+  "kitchDietAllergyAdjusted": "Điều chỉnh dị ứng",
+  "kitchDietMedical": "Chế độ bệnh lý",
+  "kitchDietCustom": "Tùy chỉnh",
+  "kitchSlotLunchMain": "Trưa · Món mặn chính",
+  "kitchSlotLunchStirFry": "Trưa · Món xào / Rau",
+  "kitchSlotLunchSoup": "Trưa · Món canh",
+  "kitchSlotLunchDessert": "Trưa · Tráng miệng",
+  "kitchFieldMedicalAllergyNote": "Ghi chú y tế / dị ứng",
+  "kitchBtnCheckAllergies": "Kiểm dị ứng",
+  "kitchBtnSaveMenu": "Lưu thực đơn",
+  "kitchDropdownUnselected": "— Chưa chọn —",
+  "kitchApprovalNoteTitle": "Ghi chú phê duyệt từ Ban Giám hiệu",
+  "kitchLunchUnset": "Chưa cập nhật món trưa",
+  "kitchLunchPreview": "Trưa: {dishes}",
+  "@kitchLunchPreview": {
+    "placeholders": {
+      "dishes": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnClone": "Sao chép",
+  "kitchBtnSubmitForApproval": "Gửi BGH duyệt",
+  "kitchDayShortMon": "T2",
+  "kitchDayShortTue": "T3",
+  "kitchDayShortWed": "T4",
+  "kitchDayShortThu": "T5",
+  "kitchDayShortFri": "T6",
+  "kitchDayShortSat": "T7",
+  "kitchDayShortFallback": "NG",
+  "kitchSubmitMenuConfirmTitle": "Gửi Ban Giám hiệu duyệt?",
+  "kitchSubmitMenuConfirmMsg": "Thực đơn tuần {week} lớp {className} sẽ chuyển sang trạng thái chờ phê duyệt.",
+  "@kitchSubmitMenuConfirmMsg": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnSendApproval": "Gửi duyệt",
+  "kitchLunchMainShort": "Trưa chính",
+  "kitchLunchStirFryShort": "Món xào",
+  "kitchLunchSoupShort": "Canh trưa",
+  "kitchViewDayDetailsBtn": "Xem chi tiết ngày",
+  "kitchStatClasses": "Lớp học",
+  "kitchStatMenus": "Thực đơn",
+  "kitchStatDishes": "Món ăn",
+  "kitchAllergyCheckSafeTitle": "Kết quả kiểm tra dị ứng: An toàn (0 xung đột)",
+  "kitchAllergyCheckFoundTitle": "Phát hiện {count} xung đột dị ứng",
+  "@kitchAllergyCheckFoundTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyCheckSafeMsg": "Thực đơn phù hợp với danh sách dị ứng của lớp đang chọn.",
+  "kitchAllergyCheckFoundMsg": "Cần điều chỉnh món ăn hoặc đánh dấu khay thay thế cho các bé sau.",
+  "kitchAllergyCheckLine": "• {student}: dị ứng {allergen} ({severity}) — món \"{dish}\" ({day})",
+  "@kitchAllergyCheckLine": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "allergen": {
+        "type": "Object"
+      },
+      "severity": {
+        "type": "Object"
+      },
+      "dish": {
+        "type": "Object"
+      },
+      "day": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchViewConflictsLabel": "Xem danh sách xung đột",
+  "kitchBtnCreateWeeklyMenu": "Tạo thực đơn tuần mới",
+  "kitchNoMenusForClass": "Lớp {className} chưa có thực đơn tuần nào.",
+  "@kitchNoMenusForClass": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAllergyBannerTitle": "Cảnh báo dị ứng lớp {className} ({count} học sinh)",
+  "@kitchClassAllergyBannerTitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAllergyBannerGeneric": "Có {count} học sinh cần theo dõi chế độ ăn riêng.",
+  "@kitchClassAllergyBannerGeneric": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAllergyBannerBlocked": "Nhóm dị nguyên cần loại trừ: {allergens}.",
+  "@kitchClassAllergyBannerBlocked": {
+    "placeholders": {
+      "allergens": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyStudentsListLabel": "Danh sách học sinh dị ứng",
+  "kitchStat3StepPassed": "Đạt 3 bước",
+  "kitchStatSamples": "Mẫu lưu",
+  "kitchStatLocked24h": "Khóa 24h",
+  "kitchPartialSafetyTitle": "Một phần dữ liệu ATTP/kho chưa tải đủ",
+  "kitchPartialLoadListMsg": "Không tải được: {items}.",
+  "@kitchPartialLoadListMsg": {
+    "placeholders": {
+      "items": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchKitchenHistoryFullBtn": "Lịch sử bếp (kiểm thực · mẫu 24h · kho · đối soát)",
+  "kitchMissingPublishedMenuTitle": "Thiếu thực đơn công bố trong ngày",
+  "kitchMissingPublishedMenuMsg": "Còn {count} lớp chưa có thực đơn công bố cho ngày này.",
+  "@kitchMissingPublishedMenuMsg": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSampleLock24hTitle": "Khóa hủy mẫu trước 24 giờ",
+  "kitchSampleLock24hMsg": "Hiện có {count} mẫu thức ăn đang trong thời hạn lưu mẫu bắt buộc 24 giờ; chỉ có thể niêm phong hoặc gửi xét nghiệm trước thời hạn.",
+  "@kitchSampleLock24hMsg": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSafety3StepHeader": "Kiểm thực 3 bước theo bữa",
+  "kitchSampleLogHeader": "Sổ lưu mẫu thức ăn 24h ({count})",
+  "@kitchSampleLogHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddSampleAction": "+ Lưu mẫu mới",
+  "kitchNoFoodSamplesMsg": "Chưa có mẫu thức ăn nào được ghi nhận.",
+  "kitchNoPublishedDishesSub": "Chưa có món trong thực đơn công bố",
+  "kitchSafetyAll3Done": "Hoàn tất đủ 3 bước kiểm thực · Sẵn sàng chia suất",
+  "kitchStep1DoneTitle": "B1 · Nguyên liệu (Đạt)",
+  "kitchStep1TodoTitle": "B1 · Nguyên liệu đầu vào",
+  "kitchStep1Sub": "Nguồn gốc, bao bì & cảm quan nguyên liệu tươi mới",
+  "kitchTagInspect": "Kiểm tra",
+  "kitchTagLocked": "Khóa",
+  "kitchStep2DoneTitle": "B2 · Chế biến (Đạt)",
+  "kitchStep2TodoTitle": "B2 · Quá trình chế biến",
+  "kitchStep2Sub": "Vệ sinh bếp, dụng cụ, tách sống-chín & nhiệt độ nấu",
+  "kitchTagWaitS1": "Chờ B1",
+  "kitchStep3DoneTitle": "B3 · Chia suất (Đạt)",
+  "kitchStep3TodoTitle": "B3 · Trước khi chia suất & ăn",
+  "kitchStep3Sub": "Cảm quan món chín, khử khuẩn khay & đã lưu mẫu 24h",
+  "kitchTagWaitS2": "Chờ B2",
+  "kitchSafetyAllergyConflictTitle": "{count} xung đột dị ứng cần xử lý trước B3",
+  "@kitchSafetyAllergyConflictTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSafetyAllergyConflictMsg": "Kiểm tra thực đơn {meal} và ghi nhận món thay thế cho bé dị ứng.",
+  "@kitchSafetyAllergyConflictMsg": {
+    "placeholders": {
+      "meal": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSampleStoredChip": "Lưu: {time}",
+  "@kitchSampleStoredChip": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSampleDisposeBtnReady": "Hủy mẫu sau 24h / Xử lý",
+  "kitchSampleDisposeBtnLocked": "Niêm phong / Gửi xét nghiệm (khóa hủy 24h)",
+  "kitchCheckS1Source": "Nguồn gốc, hóa đơn & chứng từ nguyên liệu hợp lệ",
+  "kitchCheckS1Packaging": "Bao bì nguyên vẹn, còn hạn sử dụng rõ ràng",
+  "kitchCheckS1Sensory": "Cảm quan nguyên liệu tươi mới, không mùi lạ",
+  "kitchCheckS2Kitchen": "Khu vực chế biến sạch sẽ, sàn khô ráo",
+  "kitchCheckS2Equipment": "Dụng cụ, dao thớt vệ sinh đúng quy trình",
+  "kitchCheckS2Staff": "Nhân viên bếp đủ bảo hộ, găng tay, tạp dề",
+  "kitchCheckS2Separated": "Phân tách nghiêm ngặt thực phẩm sống và chín",
+  "kitchCheckS2Cooking": "Kiểm soát nhiệt độ nấu chín kỹ đạt yêu cầu",
+  "kitchCheckS3Sensory": "Món ăn chín đều, màu sắc & mùi vị đạt chuẩn",
+  "kitchCheckS3Utensils": "Khay, thìa, bát chia suất sạch và đã khử khuẩn",
+  "kitchStep1FullTitle": "Bước 1 · Nguyên liệu đầu vào",
+  "kitchStep2FullTitle": "Bước 2 · Quá trình chế biến",
+  "kitchStep3FullTitle": "Bước 3 · Trước khi chia suất & ăn",
+  "kitchErrSafetyFailedNoteReq": "Có mục chưa đạt; bắt buộc nhập ghi chú xử lý",
+  "kitchStep3SampleReqTitle": "Điều kiện lưu mẫu trước Bước 3",
+  "kitchStep3SampleReqMsg": "Hệ thống yêu cầu đã lưu mẫu đủ các món trong thực đơn bữa này trước khi xác nhận đạt Bước 3.",
+  "kitchFieldSafetyNoteOptional": "Ghi chú kiểm thực (không bắt buộc)",
+  "kitchFieldSafetyNoteRequired": "Ghi chú xử lý mục chưa đạt *",
+  "kitchBtnConfirmStepPass": "Xác nhận đạt Bước {step}",
+  "@kitchBtnConfirmStepPass": {
+    "placeholders": {
+      "step": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnRecordHeld": "Ghi nhận tạm giữ (chưa đạt)",
+  "kitchErrSampleFieldsReq": "Vui lòng nhập đầy đủ mã mẫu, tên món và tủ bảo quản.",
+  "kitchErrSampleMinWeight": "Mẫu đặc tối thiểu 100 g, mẫu lỏng tối thiểu 150 ml.",
+  "kitchErrSampleTempRange": "Nhiệt độ tủ lưu mẫu phải trong khoảng 2–8°C.",
+  "kitchCreateSampleTitle": "Lưu mẫu thức ăn 24 giờ",
+  "kitchFieldMealRequired": "Bữa ăn *",
+  "kitchFieldSampleCode": "Mã mẫu *",
+  "kitchFieldSampleDishName": "Tên món lưu mẫu *",
+  "kitchFieldSampleVolume": "Thể tích (≥150ml)",
+  "kitchFieldSampleWeight": "Khối lượng (≥100g)",
+  "kitchFieldSampleTemp": "Nhiệt độ (2-8°C)",
+  "kitchFieldSampleFridge": "Tủ lưu mẫu *",
+  "kitchFieldSensoryNote": "Ghi chú cảm quan",
+  "kitchBtnSaveSample24h": "Lưu mẫu 24h",
+  "kitchErrSampleIncidentReason": "Vui lòng nhập lý do sự cố khi niêm phong hoặc gửi xét nghiệm.",
+  "kitchDisposeSampleTitle": "Xử lý mẫu · {dishName}",
+  "@kitchDisposeSampleTitle": {
+    "placeholders": {
+      "dishName": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDisposeSampleSub": "Mã {code} · Lưu lúc {time}",
+  "@kitchDisposeSampleSub": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDisposeSampleLockedBanner": "{remaining}. Hệ thống khóa hủy mẫu thường trước 24 giờ; chỉ cho phép niêm phong kiểm tra hoặc gửi xét nghiệm khi nghi ngờ sự cố ATTP.",
+  "@kitchDisposeSampleLockedBanner": {
+    "placeholders": {
+      "remaining": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSampleOptDisposeNormal": "Hủy thường (sau 24h)",
+  "kitchSampleOptSeal": "Niêm phong kiểm tra",
+  "kitchSampleOptLab": "Gửi xét nghiệm ATTP",
+  "kitchFieldSampleDisposeNote": "Ghi chú hủy mẫu",
+  "kitchFieldSampleSealReason": "Lý do sự cố / niêm phong *",
+  "kitchBtnConfirmDispose24h": "Xác nhận hủy mẫu sau 24h",
+  "kitchBtnConfirmUpdateSample": "Xác nhận cập nhật mẫu",
+  "kitchStatLots": "Lô tồn",
+  "kitchStatAlerts": "Cảnh báo",
+  "kitchStatIngredients": "Nguyên liệu",
+  "kitchPartialInventoryTitle": "Một phần dữ liệu kho/ATTP chưa tải đủ",
+  "kitchBtnImportStock": "Nhập kho",
+  "kitchBtnExportFefo": "Xuất bếp FEFO",
+  "kitchBtnAddIngredient": "+ Nguyên liệu",
+  "kitchSearchInventoryHint": "Tìm nguyên liệu, mã hoặc nhà cung cấp...",
+  "kitchInventoryLotsHeader": "Danh sách lô tồn kho ({count})",
+  "@kitchInventoryLotsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchInvFilterEmptyTitle": "Không tìm thấy nguyên liệu phù hợp",
+  "kitchInvFilterEmptyMsg": "Thử xóa từ khóa hoặc chọn lại bộ lọc kho.",
+  "kitchInvEmptyTitle": "Chưa có lô nguyên liệu nào trong kho",
+  "kitchZeroLotLowStockSub": "Còn {current} {unit} (ngưỡng {min}) · Chưa có lô tồn",
+  "@kitchZeroLotLowStockSub": {
+    "placeholders": {
+      "current": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      },
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFilterLowStock": "Sắp hết",
+  "kitchFilterExpiring": "Sắp hết hạn",
+  "kitchFilterExpired": "Hết hạn",
+  "kitchKitchenHistoryCardTitle": "Lịch sử bếp",
+  "kitchKitchenHistoryCardSub": "Tra cứu phiếu xuất/nhập kho, sổ kiểm thực 3 bước, mẫu lưu 24h & đối soát ngày",
+  "kitchAlertExpiredLots": "{count} lô hết hạn",
+  "@kitchAlertExpiredLots": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAlertExpiringLots": "{count} lô cận date",
+  "@kitchAlertExpiringLots": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAlertLowStockCount": "{count} nguyên liệu tồn thấp",
+  "@kitchAlertLowStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAlertLowStockBullet": "• {name}: còn {current} {unit} (ngưỡng {min})",
+  "@kitchAlertLowStockBullet": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "current": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      },
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFefoAlertsTitle": "Cảnh báo kho FEFO ({count})",
+  "@kitchFefoAlertsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchViewLowStockLabel": "Xem nguyên liệu tồn thấp",
+  "kitchLotBatchExpiry": "Lô {batch} · HSD: {expiry}",
+  "@kitchLotBatchExpiry": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      },
+      "expiry": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchLotStockQty": "Tồn kho: {qty} {unit}",
+  "@kitchLotStockQty": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchLotSupplierSuffix": " · NCC: {supplier}",
+  "@kitchLotSupplierSuffix": {
+    "placeholders": {
+      "supplier": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnReturnLot": "Hoàn trả kho",
+  "kitchBtnDisposeLot": "Hủy lô",
+  "kitchStdUnitColon": "ĐVT chuẩn: {unit}",
+  "@kitchStdUnitColon": {
+    "placeholders": {
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCurrentStockChip": "Tồn hiện tại: {qty} {unit}",
+  "@kitchCurrentStockChip": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMinStockChip": "Ngưỡng cảnh báo: {qty} {unit}",
+  "@kitchMinStockChip": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchUnitMismatchDetailMsg": "Có {count} lô có đơn vị tính khác với ĐVT chuẩn ({unit}). Tổng tồn ở trên chỉ cộng các lô cùng đơn vị.",
+  "@kitchUnitMismatchDetailMsg": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchIngredientLotsHeader": "Các lô hàng trong kho ({count})",
+  "@kitchIngredientLotsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchIngredientNoLotsMsg": "Hiện không có lô hàng tồn kho nào (không hiển thị hạn sử dụng giả định).",
+  "kitchRecentTxHeader": "Giao dịch kho gần đây ({count})",
+  "@kitchRecentTxHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchNoRecentTxMsg": "Chưa có giao dịch gần đây cho nguyên liệu này.",
+  "kitchLotDetailSub": "HSD: {expiry} · Tồn: {qty} {unit}",
+  "@kitchLotDetailSub": {
+    "placeholders": {
+      "expiry": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchUnitPriceChip": "Đơn giá: {price}",
+  "@kitchUnitPriceChip": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchLocationChip": "Vị trí: {location}",
+  "@kitchLocationChip": {
+    "placeholders": {
+      "location": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchUpdatedAtColon": "Cập nhật: {time}",
+  "@kitchUpdatedAtColon": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchErrIngredientNameReq": "Vui lòng nhập tên nguyên liệu",
+  "kitchCreateIngredientTitle": "Thêm nguyên liệu mới",
+  "kitchFieldIngredientName": "Tên nguyên liệu *",
+  "kitchFieldIngredientCat": "Nhóm nguyên liệu",
+  "kitchFieldMinStockAlert": "Cảnh báo tồn thấp",
+  "kitchFieldDescSpec": "Mô tả / quy cách",
+  "kitchBtnSaveIngredient": "Lưu nguyên liệu",
+  "kitchErrImportInvalid": "Vui lòng chọn nguyên liệu, số lượng > 0, nhà cung cấp và vị trí bảo quản.",
+  "kitchImportTitle": "Nhập kho nguyên liệu",
+  "kitchFieldIngredientReq": "Nguyên liệu *",
+  "kitchFieldImportQty": "Số lượng nhập *",
+  "kitchExpiryDateColon": "Hạn sử dụng: {date}",
+  "@kitchExpiryDateColon": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldSelectSupplier": "Chọn NCC có sẵn",
+  "kitchDropdownEnterSupplierBelow": "— Nhập tên NCC bên dưới —",
+  "kitchFieldSupplierNameReq": "Tên nhà cung cấp *",
+  "kitchFieldStorageLocReq": "Vị trí bảo quản *",
+  "kitchFieldBatchOptional": "Số lô (để trống hệ thống tự sinh)",
+  "kitchBtnConfirmImport": "Xác nhận nhập kho",
+  "kitchErrExportInvalid": "Vui lòng chọn nguyên liệu và số lượng xuất lớn hơn 0.",
+  "kitchExportTitle": "Xuất bếp theo FEFO",
+  "kitchExportSubtitle": "Hệ thống tự động ưu tiên trừ các lô còn hạn có ngày hết hạn sớm nhất.",
+  "kitchFieldExportIngredient": "Nguyên liệu xuất *",
+  "kitchExportAvailLine": "Đơn vị tính: {unit} · Tồn khả dụng: {qty} {unit}",
+  "@kitchExportAvailLine": {
+    "placeholders": {
+      "unit": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldExportQty": "Số lượng xuất *",
+  "kitchFieldExportQtyUnit": "Số lượng xuất ({unit}) *",
+  "@kitchFieldExportQtyUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldMeal": "Bữa ăn",
+  "kitchMealGeneralAllDay": "Chung cả ngày",
+  "kitchFieldExportReason": "Lý do xuất kho",
+  "kitchBtnConfirmExportFefo": "Xác nhận xuất FEFO",
+  "kitchErrReturnSourceReq": "Cần chọn phiếu xuất nguồn hợp lệ của lô hàng này.",
+  "kitchErrReturnRawSafeReq": "Chỉ hoàn trả nguyên liệu chưa chế biến, còn nguyên trạng và ATTP.",
+  "kitchErrReturnQtyPositive": "Số lượng hoàn trả phải lớn hơn 0.",
+  "kitchReturnLotTitle": "Hoàn trả về lô · {name}",
+  "@kitchReturnLotTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReturnLotSub": "Lô {batch} · Còn {qty} {unit}",
+  "@kitchReturnLotSub": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReturnNoSourceTx": "Chưa tìm thấy phiếu xuất FEFO gần đây thuộc lô {batch} để đối chiếu hoàn trả.",
+  "@kitchReturnNoSourceTx": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldSourceExportTx": "Phiếu xuất nguồn *",
+  "kitchExportTxOption": "{time} · Xuất {qty} {unit}",
+  "@kitchExportTxOption": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldReturnQty": "Số lượng hoàn trả *",
+  "kitchCheckReturnRawSafe": "Xác nhận nguyên liệu chưa chế biến, còn nguyên trạng và bảo đảm ATTP",
+  "kitchFieldReturnReason": "Lý do hoàn trả",
+  "kitchBtnConfirmReturn": "Xác nhận hoàn trả",
+  "kitchDisposeLotConfirmTitle": "Hủy lô {batch}?",
+  "@kitchDisposeLotConfirmTitle": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldDisposeReasonReq": "Lý do xử lý hàng hết hạn / hư hỏng *",
+  "kitchDisposeLotConfirmMsg": "{name} · Tồn hiện tại: {qty} {unit}",
+  "@kitchDisposeLotConfirmMsg": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnConfirmDisposeLot": "Xác nhận hủy lô",
+  "kitchHistorySheetTitle": "Lịch sử bếp (chỉ đọc)",
+  "kitchHistorySheetSub": "Tra cứu phiếu xuất/nhập kho, sổ kiểm thực 3 bước, sổ mẫu lưu 24h và đối soát ngày.",
+  "kitchFilterExportShort": "Xuất bếp",
+  "kitchFilterReturnShort": "Hoàn trả",
+  "kitchFromDate": "Từ ngày",
+  "kitchFromDateValue": "Từ {date}",
+  "@kitchFromDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchToDate": "Đến ngày",
+  "kitchToDateValue": "Đến {date}",
+  "@kitchToDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClearDates": "Xóa ngày",
+  "kitchHistoryTxFilterEmptyTitle": "Không có giao dịch kho phù hợp bộ lọc",
+  "kitchHistoryTxFilterEmptyMsg": "Thử xóa loại phiếu hoặc khoảng ngày để xem toàn bộ lịch sử.",
+  "kitchHistoryTxEmptyTitle": "Chưa có giao dịch kho nào",
+  "kitchHistoryTxEmptyMsg": "Các phiếu nhập, xuất FEFO, hoàn trả và hủy lô sẽ hiển thị tại đây.",
+  "kitchHistoryInspEmpty": "Chưa có lịch sử sổ kiểm thực 3 bước",
+  "kitchInspectorColon": "Người kiểm: {name}",
+  "@kitchInspectorColon": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStepShort": "B{step}",
+  "@kitchStepShort": {
+    "placeholders": {
+      "step": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStepChipPass": "{code}: Đạt",
+  "@kitchStepChipPass": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStepChipFail": "{code}: Chưa đạt",
+  "@kitchStepChipFail": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStepChipNone": "{code}: —",
+  "@kitchStepChipNone": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHistorySampleEmpty": "Chưa có lịch sử mẫu lưu 24h",
+  "kitchByPerson": "Bởi {name}",
+  "@kitchByPerson": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDisposedAtColon": "Hủy/xử lý: {time}",
+  "@kitchDisposedAtColon": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHistoryRecEmpty": "Chưa có dữ liệu đối soát cho ngày này",
+  "kitchHistoryRecClosedTitle": "Đã chốt sổ ngày {date}",
+  "@kitchHistoryRecClosedTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAtTimePrefix": "Lúc {time} · ",
+  "@kitchAtTimePrefix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHistoryRecClosedCounts": "Còn lại: {leftover} · Hủy: {disposed}",
+  "@kitchHistoryRecClosedCounts": {
+    "placeholders": {
+      "leftover": {
+        "type": "Object"
+      },
+      "disposed": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchKitchenRequestsHeader": "Đề xuất nhà bếp ({count})",
+  "@kitchKitchenRequestsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddRequestAction": "+ Tạo đề xuất",
+  "kitchNoKitchenRequestsMsg": "Chưa có phiếu đề xuất nhà bếp.",
+  "kitchProcurementRequestsHeader": "Đề xuất mua sắm ({count})",
+  "@kitchProcurementRequestsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddProcurementAction": "+ Đề xuất mua",
+  "kitchNoProcurementMsg": "Chưa có đề xuất mua sắm tập trung.",
+  "kitchSuppliersHeader": "Nhà cung cấp ({count})",
+  "@kitchSuppliersHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddSupplierAction": "+ Thêm NCC",
+  "kitchNoSuppliersMsg": "Chưa có danh sách nhà cung cấp.",
+  "kitchEquipmentsHeader": "Thiết bị nhà bếp ({count})",
+  "@kitchEquipmentsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddEquipmentAction": "+ Thêm thiết bị",
+  "kitchNoEquipmentsMsg": "Chưa có thiết bị nhà bếp được khai báo.",
+  "kitchResponseColon": "Phản hồi: {note}",
+  "@kitchResponseColon": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchProcurementEstSub": "{reason} · Dự kiến {cost}",
+  "@kitchProcurementEstSub": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      },
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchEquipmentSub": "{category} · {location} · {count} lần bảo dưỡng",
+  "@kitchEquipmentSub": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "location": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnLogMaintenance": "Ghi nhật ký bảo dưỡng",
+  "kitchErrKitchenReqFields": "Vui lòng nhập đầy đủ mã phiếu, tiêu đề và thông tin hạng mục.",
+  "kitchCreateKitchenReqTitle": "Tạo phiếu đề xuất nhà bếp",
+  "kitchFieldRequestCode": "Mã phiếu *",
+  "kitchFieldRequestTitle": "Tiêu đề đề xuất *",
+  "kitchFieldRequestType": "Loại đề xuất",
+  "kitchReqTypeIngredient": "Mua thực phẩm",
+  "kitchReqTypeEqRepair": "Sửa thiết bị",
+  "kitchReqTypeBuyEquipShort": "Mua thiết bị",
+  "kitchReqTypeSpecialDietShort": "Chế độ ăn riêng",
+  "kitchReqTypeCleaning": "Vật tư vệ sinh",
+  "kitchFieldPriority": "Mức ưu tiên",
+  "kitchPriorityLow": "Thấp",
+  "kitchPriorityNormal": "Bình thường",
+  "kitchPriorityHigh": "Cao",
+  "kitchPriorityUrgent": "Khẩn cấp",
+  "kitchFieldItemNameReq": "Tên hạng mục *",
+  "kitchFieldEstCostVnd": "Dự kiến (₫)",
+  "kitchBtnSendKitchenReq": "Gửi đề xuất bếp",
+  "kitchErrProcurementFields": "Vui lòng nhập tên mặt hàng, số lượng > 0 và lý do mua sắm.",
+  "kitchCreateProcurementTitle": "Đề xuất mua sắm chung",
+  "kitchFieldCatalogOptional": "Chọn từ danh mục vật tư (tùy chọn)",
+  "kitchDropdownManualItem": "— Nhập tay mặt hàng —",
+  "kitchFieldCategory": "Danh mục",
+  "kitchProcCatFood": "Thực phẩm",
+  "kitchProcCatEquip": "Thiết bị",
+  "kitchProcCatOther": "Vật tư khác",
+  "kitchFieldUrgency": "Độ khẩn",
+  "kitchUrgencyUrgent": "Gấp",
+  "kitchUrgencyCritical": "Rất khẩn",
+  "kitchFieldProcItemNameReq": "Tên mặt hàng *",
+  "kitchFieldProcReasonReq": "Lý do đề xuất mua sắm *",
+  "kitchBtnSendProcurement": "Gửi đề xuất mua sắm",
+  "kitchErrSupplierFields": "Vui lòng nhập đầy đủ tên, mã NCC và số điện thoại.",
+  "kitchCreateSupplierTitle": "Thêm nhà cung cấp mới",
+  "kitchFieldSupplierCodeReq": "Mã NCC *",
+  "kitchFieldPhoneReq": "Số điện thoại *",
+  "kitchFieldContactPerson": "Người liên hệ",
+  "kitchFieldAddress": "Địa chỉ",
+  "kitchBtnSaveSupplier": "Lưu nhà cung cấp",
+  "kitchErrEquipmentFields": "Vui lòng nhập tên và mã thiết bị.",
+  "kitchCreateEquipmentTitle": "Thêm thiết bị nhà bếp",
+  "kitchFieldEquipNameReq": "Tên thiết bị *",
+  "kitchFieldEquipCodeReq": "Mã thiết bị *",
+  "kitchFieldEquipCat": "Nhóm thiết bị",
+  "kitchFieldCondition": "Tình trạng",
+  "kitchFieldEquipLocation": "Vị trí đặt thiết bị",
+  "kitchBtnSaveEquipment": "Lưu thiết bị",
+  "kitchErrMaintDescReq": "Vui lòng mô tả nội dung bảo dưỡng/sửa chữa.",
+  "kitchMaintenanceTitle": "Bảo dưỡng · {name}",
+  "@kitchMaintenanceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldMaintDescReq": "Nội dung bảo dưỡng / kiểm tra *",
+  "kitchFieldCostVnd": "Chi phí (₫)",
+  "kitchFieldTechnician": "Kỹ thuật viên / Đơn vị",
+  "kitchFieldConditionAfter": "Tình trạng sau bảo dưỡng",
+  "kitchFieldExtraNote": "Ghi chú thêm",
+  "kitchBtnSaveMaintenance": "Lưu nhật ký bảo dưỡng"
+}

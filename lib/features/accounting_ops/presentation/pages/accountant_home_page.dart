@@ -9,6 +9,7 @@ import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -16,15 +17,12 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
-import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../bloc/accountant_overview_bloc.dart';
-import '../widgets/accountant_alerts_sheet.dart';
+import '../widgets/accountant_home_shortcuts.dart';
 import '../widgets/accountant_overview_sections.dart';
-import '../widgets/accountant_pending_tx_sheet.dart';
-import '../widgets/accountant_quick_report_sheet.dart';
 import '../widgets/accounting_shared_widgets.dart';
 
 /// Tab 1 (`/accountant/home`) — Tổng quan tài chính theo tháng dành cho Kế toán (`AC01`).
@@ -47,6 +45,7 @@ class AccountantHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<AccountantOverviewBloc>();
+    final l10n = context.l10n;
     final notificationUnread = watchNotificationUnreadCount(context);
     return Scaffold(
       body: Column(
@@ -56,8 +55,8 @@ class AccountantHomeView extends StatelessWidget {
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 LucianBellButton(
                   unreadCount: notificationUnread,
-                  tooltip: 'Thông báo',
-                  semanticLabel: 'Thông báo tài chính',
+                  tooltip: l10n.acctNotifications,
+                  semanticLabel: l10n.acctFinanceNotificationsSemantic,
                   onTap: () async {
                     await context.push(NotificationsPaths.forRole(UserRole.accountant));
                     if (context.mounted) refreshUnreadBadges(context);
@@ -96,6 +95,7 @@ class _OverviewBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<AccountantOverviewBloc>();
+    final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final finance = state.financeReport;
@@ -106,74 +106,6 @@ class _OverviewBody extends StatelessWidget {
     final totalOutflow = state.resolvedTotalOutflow;
     final heroTitleColor = isDark ? AppPalette.sunGlow : context.semantic.warning;
 
-    final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
-    final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
-    final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
-    final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
-    final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
-
-    final drilldownRows = <Widget>[
-      HnGroupedRow(
-        title: 'Giao dịch cần xử lý',
-        subtitle: 'Hoàn phí, mua sắm, vận hành, lương đã duyệt chờ giải ngân & bút toán cần rà',
-        icon: Icons.pending_actions_rounded,
-        tintContainer: wBg,
-        tintForeground: wFg,
-        showChevron: true,
-        onTap: () => showAccountantPendingTransactionsSheet(context, month: state.month),
-      ),
-      HnGroupedRow(
-        title: 'Cảnh báo tài chính',
-        subtitle: 'Rà soát nợ quá hạn, chứng từ thiếu, chênh lệch đối soát và phiếu lương cần kiểm tra',
-        icon: Icons.warning_amber_rounded,
-        tintContainer: dBg,
-        tintForeground: dFg,
-        showChevron: true,
-        onTap: () => showAccountantFinancialAlertsSheet(context, month: state.month),
-      ),
-      HnGroupedRow(
-        title: 'Báo cáo nhanh',
-        subtitle: 'So sánh thu chi 3 tháng gần nhất và xem kho báo cáo định kỳ đã lưu',
-        icon: Icons.bar_chart_rounded,
-        tintContainer: iBg,
-        tintForeground: iFg,
-        showChevron: true,
-        onTap: () => showAccountantQuickReportSheet(context, month: state.month),
-      ),
-      HnGroupedRow(
-        title: 'Tra cứu học phí trẻ',
-        subtitle: 'Mở danh sách hóa đơn kỳ này để xem hồ sơ học phí nhiều kỳ của từng bé',
-        icon: Icons.person_search_outlined,
-        tintContainer: sBg,
-        tintForeground: sFg,
-        showChevron: true,
-        onTap: () => context.go(AppPaths.accountantTuition),
-      ),
-    ];
-
-    final shortcutRows = <Widget>[
-      if (isTenantModuleEnabled(context, TenantModules.notifications))
-        HnGroupedRow(
-          title: 'Thông báo tài chính & hệ thống',
-          subtitle: 'Xem thông báo duyệt hoàn phí, duyệt chi và nhắc việc',
-          icon: Icons.notifications_active_outlined,
-          tintContainer: iBg,
-          tintForeground: iFg,
-          showChevron: true,
-          onTap: () => context.push(NotificationsPaths.forRole(UserRole.accountant)),
-        ),
-      if (isTenantModuleEnabled(context, TenantModules.reports))
-        HnGroupedRow(
-          title: 'Nhiệm vụ Ban Giám hiệu',
-          subtitle: 'Theo dõi và cập nhật tiến độ đầu việc được giao cho phòng Kế toán',
-          icon: Icons.assignment_turned_in_outlined,
-          tintContainer: pBg,
-          tintForeground: pFg,
-          showChevron: true,
-          onTap: () => context.push(StaffTasksPaths.forRole(UserRole.accountant)),
-        ),
-    ];
-
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
@@ -183,11 +115,7 @@ class _OverviewBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const HnPageHeading(
-                eyebrow: 'KẾ TOÁN HỌC PHÍ',
-                title: 'Tổng quan tài chính',
-                subtitle: 'Theo dõi thu học phí, công nợ, mua sắm & quỹ lương theo từng kỳ.',
-              ),
+              HnPageHeading(eyebrow: l10n.acctHomeEyebrow, title: l10n.acctHomeTitle, subtitle: l10n.acctHomeSubtitle),
               AccountingMonthSwitcher(
                 month: state.month,
                 periodInfo: state.periodInfo,
@@ -201,13 +129,13 @@ class _OverviewBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               HnStatusHeroCard(
                 tone: HnHeroTone.warm,
-                eyebrow: 'TỔNG THỰC THU KỲ NÀY',
-                headline: totalPaid == null ? 'Chưa tải được' : Formatters.money(totalPaid),
+                eyebrow: l10n.acctHeroCollectedEyebrow,
+                headline: totalPaid == null ? l10n.acctNotLoaded : Formatters.money(totalPaid),
                 headlineWidget: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: LucianRollingMetric(
-                    value: totalPaid == null ? 'Chưa tải được' : Formatters.money(totalPaid),
+                    value: totalPaid == null ? l10n.acctNotLoaded : Formatters.money(totalPaid),
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontSize: 23,
                       height: 1.18,
@@ -218,13 +146,13 @@ class _OverviewBody extends StatelessWidget {
                   ),
                 ),
                 subtitle: finance != null
-                    ? '${finance.paidCount}/${finance.totalInvoices} hóa đơn thu đủ · ${finance.partialCount} thu một phần'
+                    ? l10n.acctHeroInvoiceSummary(finance.paidCount, finance.totalInvoices, finance.partialCount)
                     : (state.financeReportFailure != null
-                          ? 'Chưa tải được báo cáo học phí kỳ ${state.month.periodKey}'
-                          : 'Cân đối thu học phí, công nợ và quỹ chi tiêu tháng'),
+                          ? l10n.acctHeroFinanceReportFailed(state.month.periodKey)
+                          : l10n.acctHeroDefaultSubtitle),
                 badge: AppStatusChip(
                   dense: true,
-                  label: totalPaid == null ? 'Chưa tải được' : 'Kỳ ${state.month.periodKey}',
+                  label: totalPaid == null ? l10n.acctNotLoaded : l10n.acctPeriodBadge(state.month.periodKey),
                   tone: StatusTone.warning,
                 ),
                 mascotAsset: HoaNangKitAssets.mascotWave,
@@ -239,103 +167,43 @@ class _OverviewBody extends StatelessWidget {
               FinanceKpiGrid(
                 items: [
                   FinanceKpiItem(
-                    label: 'Tổng phải thu',
-                    value: totalBilled == null ? 'Chưa tải được' : Formatters.money(totalBilled),
+                    label: l10n.acctKpiTotalBilled,
+                    value: totalBilled == null ? l10n.acctNotLoaded : Formatters.money(totalBilled),
                     icon: Icons.receipt_long_outlined,
                     tone: totalBilled == null ? StatusTone.warning : StatusTone.primary,
                   ),
                   FinanceKpiItem(
-                    label: 'Đã thu học phí',
-                    value: totalPaid == null ? 'Chưa tải được' : Formatters.money(totalPaid),
+                    label: l10n.acctKpiTuitionCollected,
+                    value: totalPaid == null ? l10n.acctNotLoaded : Formatters.money(totalPaid),
                     icon: Icons.check_circle_outline_rounded,
                     tone: totalPaid == null ? StatusTone.warning : StatusTone.success,
                   ),
                   FinanceKpiItem(
-                    label: 'Công nợ còn lại',
-                    value: totalRemaining == null ? 'Chưa tải được' : Formatters.money(totalRemaining),
+                    label: l10n.acctKpiRemainingDebt,
+                    value: totalRemaining == null ? l10n.acctNotLoaded : Formatters.money(totalRemaining),
                     icon: Icons.account_balance_wallet_outlined,
                     tone: totalRemaining == null
                         ? StatusTone.warning
                         : (totalRemaining > 0 ? StatusTone.danger : StatusTone.neutral),
                   ),
                   FinanceKpiItem(
-                    label: 'Tổng chi & Lương',
-                    value: totalOutflow == null ? 'Chưa tải được' : Formatters.money(totalOutflow),
+                    label: l10n.acctKpiTotalOutflow,
+                    value: totalOutflow == null ? l10n.acctNotLoaded : Formatters.money(totalOutflow),
                     icon: Icons.payments_outlined,
                     tone: StatusTone.warning,
                   ),
                 ],
               ),
-              const AppSectionHeader(title: 'Điều hành & Kiểm soát nhanh', topPadding: AppSpacing.md),
-              HnGroupedCard(children: drilldownRows),
-              const AppSectionHeader(title: 'Tác vụ kế toán nhanh', topPadding: AppSpacing.md),
-              HnQuickTileGrid(
-                items: [
-                  HnQuickTileItem(
-                    label: 'Học phí',
-                    icon: Icons.receipt_long_rounded,
-                    imageAsset: HoaNangKitAssets.moduleFees,
-                    tintContainer: sBg,
-                    tintForeground: sFg,
-                    onTap: () => context.go(AppPaths.accountantTuition),
-                  ),
-                  HnQuickTileItem(
-                    label: 'Chi & Lương',
-                    icon: Icons.payments_rounded,
-                    imageAsset: HoaNangKitAssets.moduleCalendar,
-                    tintContainer: wBg,
-                    tintForeground: wFg,
-                    onTap: () => context.go(AppPaths.accountantExpenses),
-                  ),
-                  HnQuickTileItem(
-                    label: 'Sổ quỹ',
-                    icon: Icons.account_balance_rounded,
-                    imageAsset: HoaNangKitAssets.moduleGrowth,
-                    tintContainer: iBg,
-                    tintForeground: iFg,
-                    onTap: () => context.go(AppPaths.accountantCashbook),
-                  ),
-                  if (isTenantModuleEnabled(context, TenantModules.timekeeping))
-                    HnQuickTileItem(
-                      label: 'Chấm công',
-                      icon: Icons.fingerprint_rounded,
-                      imageAsset: HoaNangKitAssets.moduleAttendance,
-                      tintContainer: pBg,
-                      tintForeground: pFg,
-                      onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.accountant)),
-                    ),
-                  if (isTenantModuleEnabled(context, TenantModules.hr))
-                    HnQuickTileItem(
-                      label: 'Lịch làm việc',
-                      icon: Icons.calendar_month_rounded,
-                      imageAsset: HoaNangKitAssets.moduleSchool,
-                      tintContainer: iBg,
-                      tintForeground: iFg,
-                      onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.accountant)),
-                    ),
-                  if (isTenantModuleEnabled(context, TenantModules.notifications))
-                    HnQuickTileItem(
-                      label: 'Thông báo',
-                      icon: Icons.notifications_rounded,
-                      imageAsset: HoaNangKitAssets.moduleNotifications,
-                      tintContainer: wBg,
-                      tintForeground: wFg,
-                      onTap: () => context.push(NotificationsPaths.forRole(UserRole.accountant)),
-                    ),
-                ],
-              ),
+              AccountantHomeQuickSections(month: state.month),
               const SizedBox(height: AppSpacing.sm),
               AccountantCashflowChartsSection(state: state),
               if (finance != null && finance.byClass.isNotEmpty) ...[
-                const AppSectionHeader(title: 'Tỷ lệ thu học phí theo lớp'),
+                AppSectionHeader(title: l10n.acctSectionClassCollection),
                 AccountantClassCollectionCard(byClass: finance.byClass),
               ],
-              const AppSectionHeader(title: 'Cam kết mua sắm & Chi trả kỳ'),
+              AppSectionHeader(title: l10n.acctSectionCommitments),
               AccountantCommitmentsCard(state: state),
-              if (shortcutRows.isNotEmpty) ...[
-                const AppSectionHeader(title: 'Lối tắt nhanh'),
-                HnGroupedCard(children: shortcutRows),
-              ],
+              const AccountantHomeShortcutsSection(),
               if (state.lastUpdated != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 LastUpdatedLabel(time: state.lastUpdated),

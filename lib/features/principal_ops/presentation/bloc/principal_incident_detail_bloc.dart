@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import '../../domain/repositories/principal_drilldown_repository.dart';
 import '../../domain/repositories/principal_ops_repository.dart';
@@ -105,7 +106,7 @@ class PrincipalIncidentDetailBloc extends Bloc<PrincipalIncidentDetailEvent, Pri
           state.copyWith(
             incident: value,
             submitStatus: SubmitStatus.success,
-            feedbackMessage: 'Đã ghi chỉ đạo quản lý cho sự cố',
+            feedbackMessage: PureL10n.pPrinMsgIncidentInstructionAdded(),
             actionTick: state.actionTick + 1,
             didMutate: true,
           ),

@@ -46,5 +46,6 @@
   "personalProfileErrorFullName": "Họ và tên phải từ 2 đến 120 ký tự.",
   "personalProfileErrorPhone": "Số điện thoại chưa đúng định dạng (8–20 ký tự).",
   "personalProfileErrorEmail": "Địa chỉ email chưa đúng định dạng.",
-  "personalProfileErrorBirthDate": "Ngày sinh không hợp lệ hoặc nằm trong tương lai."
+  "personalProfileErrorBirthDate": "Ngày sinh không hợp lệ hoặc nằm trong tương lai.",
+  "personalProfileCopyEmployeeCode": "Sao chép mã nhân sự"
 }

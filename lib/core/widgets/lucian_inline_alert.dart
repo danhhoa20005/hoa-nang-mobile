@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -172,13 +173,13 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                                           context,
                                                           AppLocalizations,
                                                         )?.commonCollapse ??
-                                                        'Thu gọn')
+                                                        PureL10n.pCoreCollapse())
                                                   : (widget.detailsLabel ??
                                                         Localizations.of<AppLocalizations>(
                                                           context,
                                                           AppLocalizations,
                                                         )?.commonDetails ??
-                                                        'Chi tiết'),
+                                                        PureL10n.pCoreDetails()),
                                               style: theme.textTheme.labelSmall?.copyWith(
                                                 color: accent,
                                                 fontWeight: FontWeight.w800,
@@ -229,7 +230,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                             IconButton(
                               tooltip:
                                   Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonDismissAlert ??
-                                  'Ẩn thông báo',
+                                  PureL10n.pCoreDismissAlert(),
                               constraints: const BoxConstraints(
                                 minWidth: AppSizes.minTouch,
                                 minHeight: AppSizes.minTouch,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -35,6 +36,7 @@ class AttendanceReviewSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     var present = 0;
@@ -67,12 +69,12 @@ class AttendanceReviewSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Kiểm tra trước khi lưu', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            Text(l10n.attendanceReviewTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
             Text(
               [
-                if (dateDisplay != null && dateDisplay!.isNotEmpty) 'Ngày $dateDisplay',
-                'Sẽ lưu $dirtyCount thay đổi cho ${rows.length} học sinh.',
+                if (dateDisplay != null && dateDisplay!.isNotEmpty) l10n.attendanceReviewDate(dateDisplay!),
+                l10n.attendanceReviewSummary(dirtyCount, rows.length),
               ].join(' · '),
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -81,7 +83,7 @@ class AttendanceReviewSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: _ReviewCountTile(
-                    label: 'Có mặt',
+                    label: l10n.statusPresent,
                     count: present,
                     bg: semantic.successContainer,
                     fg: semantic.success,
@@ -91,7 +93,7 @@ class AttendanceReviewSheet extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: _ReviewCountTile(
-                    label: 'Đi muộn',
+                    label: l10n.statusLate,
                     count: late,
                     bg: semantic.warningContainer,
                     fg: semantic.warning,
@@ -105,9 +107,9 @@ class AttendanceReviewSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: _ReviewCountTile(
-                    label: 'Vắng',
+                    label: l10n.statusAbsent,
                     count: absentTotal,
-                    note: permission > 0 ? '$permission có phép' : null,
+                    note: permission > 0 ? l10n.attendanceReviewPermissionCount(permission) : null,
                     bg: semantic.dangerContainer,
                     fg: semantic.danger,
                     icon: Icons.cancel_outlined,
@@ -116,7 +118,7 @@ class AttendanceReviewSheet extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: _ReviewCountTile(
-                    label: 'Chưa chấm',
+                    label: l10n.attendanceReviewUnmarked,
                     count: unmarked,
                     bg: semantic.neutralContainer,
                     fg: semantic.neutral,
@@ -130,18 +132,18 @@ class AttendanceReviewSheet extends StatelessWidget {
               AppNoticeBanner(
                 tone: StatusTone.info,
                 icon: Icons.info_outline_rounded,
-                message: 'Còn $unmarked bé chưa chọn trạng thái sẽ giữ nguyên và không bị ghi đè.',
+                message: l10n.attendanceReviewUnmarkedHint(unmarked),
               ),
             ],
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: 'Xác nhận lưu điểm danh',
+              label: l10n.attendanceReviewConfirmSave,
               icon: Icons.check_circle_outline_rounded,
               onPressed: () => Navigator.of(context).pop(true),
             ),
             const SizedBox(height: AppSpacing.xs),
             AppButton(
-              label: 'Quay lại kiểm tra',
+              label: l10n.attendanceReviewBack,
               variant: AppButtonVariant.outlined,
               onPressed: () => Navigator.of(context).pop(false),
             ),

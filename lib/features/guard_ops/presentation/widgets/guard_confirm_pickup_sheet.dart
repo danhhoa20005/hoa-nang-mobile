@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -62,6 +63,7 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final picker = widget.record.picker;
 
@@ -76,21 +78,22 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Xác nhận đối chiếu & giao trẻ', style: theme.textTheme.titleLarge),
+          Text(l10n.guardConfirmPickupTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(
-            'Bé ${widget.record.studentName}'
-            '${widget.record.className.isEmpty ? '' : ' · ${widget.record.className}'}',
+            widget.record.className.isEmpty
+                ? l10n.guardChildLabel(widget.record.studentName)
+                : l10n.guardChildWithClass(widget.record.studentName, widget.record.className),
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.sm),
           _PickerSummaryBox(picker: picker, isOtp: widget.record.isOtp),
           const SizedBox(height: AppSpacing.sm),
-          const LucianInlineAlert(
+          LucianInlineAlert(
             tone: LucianAlertTone.warning,
             icon: Icons.badge_outlined,
-            title: 'Bắt buộc đối chiếu trước khi bàn giao',
-            message: 'Chỉ mở khóa xác nhận khi bảo vệ đã kiểm tra đủ giấy tờ, ảnh và biển số (nếu có).',
+            title: l10n.guardConfirmMandatoryAlertTitle,
+            message: l10n.guardConfirmMandatoryAlertMsg,
           ),
           const SizedBox(height: AppSpacing.xs),
           CheckboxListTile(
@@ -98,7 +101,7 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
             controlAffinity: ListTileControlAffinity.leading,
             value: _identityVerified,
             onChanged: (v) => setState(() => _identityVerified = v ?? false),
-            title: const Text('Đã đối chiếu danh tính & giấy tờ người đón (Bắt buộc)'),
+            title: Text(l10n.guardConfirmIdentityCheck),
           ),
           if (_requiresPhoto) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -108,7 +111,7 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _photoCompared,
               onChanged: (v) => setState(() => _photoCompared = v ?? false),
-              title: const Text('Đã đối chiếu ảnh chân dung người đón (Bắt buộc)'),
+              title: Text(l10n.guardPhotoComparedCheckbox),
             ),
           ],
           if (_requiresVehicle)
@@ -117,7 +120,7 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _vehicleCompared,
               onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
-              title: Text('Đã đối chiếu phương tiện & biển số ${picker.vehiclePlate} (Bắt buộc)'),
+              title: Text(l10n.guardConfirmVehicleCheck(picker.vehiclePlate)),
             ),
           if (widget.isStudentAbsent)
             CheckboxListTile(
@@ -125,13 +128,13 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _forceAbsent,
               onChanged: (v) => setState(() => _forceAbsent = v ?? false),
-              title: const Text('Bé có mặt thực tế hôm nay (bàn giao ngoại lệ)'),
+              title: Text(l10n.guardConfirmAbsentOverride),
             ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú bàn giao (tùy chọn)', controller: _noteCtrl, maxLength: 500, maxLines: 2),
+          AppTextField(label: l10n.guardHandoverNoteOptional, controller: _noteCtrl, maxLength: 500, maxLines: 2),
           const SizedBox(height: AppSpacing.md),
           LucianMorphActionButton(
-            label: 'Xác nhận giao trẻ',
+            label: l10n.guardConfirmPickupSubmitBtn,
             icon: Icons.verified_user_rounded,
             onPressed: !_canSubmit
                 ? null
@@ -165,7 +168,10 @@ class _PickerSummaryBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final vehicleInfo =
+        '${picker.vehicleType.isEmpty ? l10n.guardVehicleShortFallback : picker.vehicleType} · ${picker.vehiclePlate}';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -185,21 +191,18 @@ class _PickerSummaryBox extends StatelessWidget {
               Text(picker.fullName, style: theme.textTheme.titleSmall),
               if (picker.relationship.isNotEmpty)
                 AppStatusChip(label: picker.relationship, tone: StatusTone.info, dense: true),
-              if (isOtp) const AppStatusChip(label: 'OTP đón hộ', tone: StatusTone.warning, dense: true),
+              if (isOtp) AppStatusChip(label: l10n.guardOtpProxyChip, tone: StatusTone.warning, dense: true),
             ],
           ),
           const SizedBox(height: 6),
-          if (picker.phone.isNotEmpty) Text('SĐT: ${picker.phone}', style: theme.textTheme.bodySmall),
+          if (picker.phone.isNotEmpty) Text(l10n.guardPhonePrefix(picker.phone), style: theme.textTheme.bodySmall),
           if (picker.identityCardLast4.isNotEmpty)
-            Text('CCCD 4 số cuối: ****${picker.identityCardLast4}', style: theme.textTheme.bodySmall),
+            Text(l10n.guardConfirmIdLast4Line(picker.identityCardLast4), style: theme.textTheme.bodySmall),
           if (picker.vehiclePlate.isNotEmpty)
-            Text(
-              'Phương tiện: ${picker.vehicleType.isEmpty ? 'Xe' : picker.vehicleType} · ${picker.vehiclePlate}',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(l10n.guardVehicleInfoLine(vehicleInfo), style: theme.textTheme.bodySmall),
           if (picker.requiresPhotoComparison)
             Text(
-              'Hồ sơ có ảnh nhận diện người đón — cần đối chiếu trực tiếp.',
+              l10n.guardPickerHasPhotoHint,
               style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.info),
             ),
         ],

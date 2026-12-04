@@ -1,127 +1,128 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 
-/// Các hàm ánh xạ nhãn tiếng Việt, icon và tông màu chuẩn cho trạng thái tài chính & bảng lương.
+/// Các hàm ánh xạ nhãn bản địa hóa, icon và tông màu chuẩn cho trạng thái tài chính & bảng lương.
 abstract final class AccountingStatusHelpers {
   static (String, StatusTone, IconData) payrollStatus(String status) => switch (status) {
-    'draft' => ('Bản nháp', StatusTone.neutral, Icons.edit_note_rounded),
-    'reviewed' => ('Đã đối soát', StatusTone.warning, Icons.hourglass_top_rounded),
-    'confirmed' => ('Đã xác nhận', StatusTone.info, Icons.verified_outlined),
-    'paid' => ('Đã chi trả', StatusTone.success, Icons.check_circle_outline_rounded),
-    _ => ('Không xác định', StatusTone.neutral, Icons.help_outline_rounded),
+    'draft' => (PureL10n.pAcctStatusDraft(), StatusTone.neutral, Icons.edit_note_rounded),
+    'reviewed' => (PureL10n.pAcctStatusReviewed(), StatusTone.warning, Icons.hourglass_top_rounded),
+    'confirmed' => (PureL10n.pAcctStatusConfirmed(), StatusTone.info, Icons.verified_outlined),
+    'paid' => (PureL10n.pAcctStatusPaid(), StatusTone.success, Icons.check_circle_outline_rounded),
+    _ => (PureL10n.pAcctStatusUnknown(), StatusTone.neutral, Icons.help_outline_rounded),
   };
 
   static (String, StatusTone, IconData) requestStatus(String status) => switch (status) {
-    'pending' => ('Chờ duyệt', StatusTone.warning, Icons.hourglass_top_rounded),
-    'approved' => ('Đã duyệt · Chờ chi', StatusTone.info, Icons.verified_outlined),
-    'paid' => ('Đã chi trả', StatusTone.success, Icons.check_circle_outline_rounded),
-    'rejected' => ('Từ chối', StatusTone.danger, Icons.block_rounded),
-    _ => ('Không xác định', StatusTone.neutral, Icons.help_outline_rounded),
+    'pending' => (PureL10n.pAcctStatusPending(), StatusTone.warning, Icons.hourglass_top_rounded),
+    'approved' => (PureL10n.pAcctStatusApprovedWaiting(), StatusTone.info, Icons.verified_outlined),
+    'paid' => (PureL10n.pAcctStatusPaid(), StatusTone.success, Icons.check_circle_outline_rounded),
+    'rejected' => (PureL10n.pAcctStatusRejected(), StatusTone.danger, Icons.block_rounded),
+    _ => (PureL10n.pAcctStatusUnknown(), StatusTone.neutral, Icons.help_outline_rounded),
   };
 
   static (String, StatusTone, IconData) reconciliationStatus(String status) => switch (status) {
-    'matched' => ('Khớp sổ', StatusTone.success, Icons.check_circle_outline_rounded),
-    'difference' => ('Chênh lệch', StatusTone.danger, Icons.warning_amber_rounded),
-    'stale' => ('Cần đối soát lại', StatusTone.warning, Icons.sync_problem_rounded),
-    'needs_review' => ('Cần rà chứng từ', StatusTone.warning, Icons.fact_check_outlined),
-    _ => ('Chưa đối soát', StatusTone.neutral, Icons.radio_button_unchecked_rounded),
+    'matched' => (PureL10n.pAcctReconMatched(), StatusTone.success, Icons.check_circle_outline_rounded),
+    'difference' => (PureL10n.pAcctReconDifference(), StatusTone.danger, Icons.warning_amber_rounded),
+    'stale' => (PureL10n.pAcctReconStale(), StatusTone.warning, Icons.sync_problem_rounded),
+    'needs_review' => (PureL10n.pAcctReconNeedsReview(), StatusTone.warning, Icons.fact_check_outlined),
+    _ => (PureL10n.pAcctReconNotRecorded(), StatusTone.neutral, Icons.radio_button_unchecked_rounded),
   };
 
   static String paymentMethodLabel(String method) => switch (method) {
-    'cash' => 'Tiền mặt',
-    'bank_transfer' => 'Chuyển khoản / QR',
-    'ewallet' => 'Ví điện tử',
-    _ => 'Khác',
+    'cash' => PureL10n.pAcctMethodCash(),
+    'bank_transfer' => PureL10n.pAcctMethodBankTransfer(),
+    'ewallet' => PureL10n.pAcctMethodEwallet(),
+    _ => PureL10n.pAcctMethodOther(),
   };
 
   static String operatingCategoryLabel(String category) => switch (category) {
-    'utilities' => 'Điện · Nước · Internet',
-    'rent' => 'Thuê mặt bằng',
-    'maintenance' => 'Sửa chữa · Bảo trì',
-    'services' => 'Dịch vụ thuê ngoài',
-    _ => 'Chi vận hành khác',
+    'utilities' => PureL10n.pAcctOpCatUtilities(),
+    'rent' => PureL10n.pAcctOpCatRent(),
+    'maintenance' => PureL10n.pAcctOpCatMaintenance(),
+    'services' => PureL10n.pAcctOpCatServices(),
+    _ => PureL10n.pAcctOpCatOther(),
   };
 
   static String cashbookSourceLabel(String source) => switch (source) {
-    'tuition' => 'Thu học phí',
-    'tuition_refund' => 'Hoàn học phí',
-    'purchase' => 'Chi mua sắm',
-    'operating' => 'Chi vận hành',
-    'payroll' => 'Chi trả lương',
-    _ => 'Giao dịch khác',
+    'tuition' => PureL10n.pAcctCashSourceTuition(),
+    'tuition_refund' => PureL10n.pAcctSourceRefund(),
+    'purchase' => PureL10n.pAcctCashSourcePurchase(),
+    'operating' => PureL10n.pAcctCashSourceOperating(),
+    'payroll' => PureL10n.pAcctCashSourcePayroll(),
+    _ => PureL10n.pAcctCashSourceOther(),
   };
 
   static (String, StatusTone, IconData) adjustmentType(String type) => switch (type) {
-    'discount' => ('Miễn giảm', StatusTone.success, Icons.discount_outlined),
-    'surcharge' => ('Phụ thu', StatusTone.warning, Icons.add_circle_outline_rounded),
-    'refund' => ('Hoàn phí', StatusTone.danger, Icons.currency_exchange_rounded),
-    _ => ('Điều chỉnh', StatusTone.info, Icons.tune_rounded),
+    'discount' => (PureL10n.pAcctAdjDiscount(), StatusTone.success, Icons.discount_outlined),
+    'surcharge' => (PureL10n.pAcctAdjSurcharge(), StatusTone.warning, Icons.add_circle_outline_rounded),
+    'refund' => (PureL10n.pAcctAdjRefund(), StatusTone.danger, Icons.currency_exchange_rounded),
+    _ => (PureL10n.pAcctAdjOther(), StatusTone.info, Icons.tune_rounded),
   };
 
   static String reportTypeLabel(String type) => switch (type) {
-    'finance' => 'Tài chính',
-    'hr' => 'Nhân sự & Lương',
-    'attendance' => 'Chuyên cần',
-    'student' => 'Học sinh',
-    'class' => 'Lớp học',
+    'finance' => PureL10n.pAcctReportFinance(),
+    'hr' => PureL10n.pAcctReportHr(),
+    'attendance' => PureL10n.pAcctReportAttendance(),
+    'student' => PureL10n.pAcctReportStudent(),
+    'class' => PureL10n.pAcctReportClass(),
     _ => type,
   };
 
   static String reportPeriodLabel(String period) => switch (period) {
-    'daily' => 'Theo ngày',
-    'weekly' => 'Theo tuần',
-    'monthly' => 'Theo tháng',
-    'quarterly' => 'Theo quý',
-    'yearly' => 'Theo năm',
+    'daily' => PureL10n.pAcctReportDaily(),
+    'weekly' => PureL10n.pAcctReportWeekly(),
+    'monthly' => PureL10n.pAcctReportMonthly(),
+    'quarterly' => PureL10n.pAcctReportQuarterly(),
+    'yearly' => PureL10n.pAcctReportYearly(),
     _ => period,
   };
 
   static (String, StatusTone) periodActionLabel(String action) => switch (action) {
-    'close' => ('Chốt khóa kỳ', StatusTone.danger),
-    'reopen' => ('Mở lại kỳ', StatusTone.warning),
-    _ => (action.isEmpty ? 'Cập nhật kỳ' : action, StatusTone.info),
+    'close' => (PureL10n.pAcctPeriodClose(), StatusTone.danger),
+    'reopen' => (PureL10n.pAcctPeriodReopen(), StatusTone.warning),
+    _ => (action.isEmpty ? PureL10n.pAcctPeriodUpdate() : action, StatusTone.info),
   };
 
-  /// Đảm bảo danh mục cảnh báo tài chính luôn hiển thị tiếng Việt, kể cả khi nhận mã enum tiếng Anh.
+  /// Đảm bảo danh mục cảnh báo tài chính luôn hiển thị bản địa hóa, kể cả khi nhận mã enum tiếng Anh.
   static String alertCategoryLabel(String category) => switch (category.toLowerCase().trim()) {
-    'overdue_debt' || 'debt' || 'tuition' => 'Công nợ học phí',
-    'cashbook' || 'cashbook_issues' || 'voucher' => 'Chứng từ sổ quỹ',
-    'reconciliation' || 'cashbook_reconciliation' => 'Đối soát quỹ cuối ngày',
-    'period' || 'period_source_changed' => 'Kỳ kế toán',
-    'payroll' || 'payroll_review' => 'Bảng lương tháng',
-    'expenses' || 'procurement' => 'Chi phí & Mua sắm',
-    '' => 'Cảnh báo tài chính',
+    'overdue_debt' || 'debt' || 'tuition' => PureL10n.pAcctSourceTuitionDebt(),
+    'cashbook' || 'cashbook_issues' || 'voucher' => PureL10n.pAcctAlertCashbookCategory(),
+    'reconciliation' || 'cashbook_reconciliation' => PureL10n.pAcctAlertReconCategory(),
+    'period' || 'period_source_changed' => PureL10n.pAcctSourcePeriod(),
+    'payroll' || 'payroll_review' => PureL10n.pAcctAlertPayrollCategory(),
+    'expenses' || 'procurement' => PureL10n.pAcctAlertExpensesCategory(),
+    '' => PureL10n.pAcctAlertDefaultCategory(),
     _ => category,
   };
 
-  /// Dịch loại thao tác kiểm toán sang tiếng Việt (`read` / `change` / `export` / `blocked`).
+  /// Dịch loại thao tác kiểm toán (`read` / `change` / `export` / `blocked`).
   static String auditOperationLabel(String operation) => switch (operation.toLowerCase().trim()) {
-    'read' => 'Truy cập xem',
-    'change' => 'Thay đổi dữ liệu',
-    'export' => 'Xuất dữ liệu',
-    'blocked' => 'Bị chặn quyền',
-    '' => 'Lương',
-    _ => 'Lương',
+    'read' => PureL10n.pAcctAuditRead(),
+    'change' => PureL10n.pAcctAuditChange(),
+    'export' => PureL10n.pAcctAuditExport(),
+    'blocked' => PureL10n.pAcctAuditBlocked(),
+    '' => PureL10n.pAcctAuditPayrollDefault(),
+    _ => PureL10n.pAcctAuditPayrollDefault(),
   };
 
-  /// Dịch mã vai trò người thực hiện trong nhật ký kiểm toán sang tiếng Việt.
+  /// Dịch mã vai trò người thực hiện trong nhật ký kiểm toán.
   static String actorRoleLabel(String role) => switch (role.toLowerCase().trim()) {
-    'admin' => 'Quản trị trường',
-    'principal' => 'Ban Giám hiệu',
-    'vice_principal' => 'Phó Hiệu trưởng',
-    'accountant' || 'chief_accountant' => 'Kế toán',
-    'hr' => 'Nhân sự (HR)',
-    'teacher' => 'Giáo viên',
-    'chef' => 'Bếp / Dinh dưỡng',
-    'guard' => 'Bảo vệ / Hỗ trợ',
-    '' => 'Hệ thống',
+    'admin' => PureL10n.pAcctRoleAdmin(),
+    'principal' => PureL10n.pAcctRolePrincipal(),
+    'vice_principal' => PureL10n.pAcctRoleVicePrincipal(),
+    'accountant' || 'chief_accountant' => PureL10n.pAcctRoleAccountant(),
+    'hr' => PureL10n.pAcctRoleHr(),
+    'teacher' => PureL10n.pAcctRoleTeacher(),
+    'chef' => PureL10n.pAcctRoleChef(),
+    'guard' => PureL10n.pAcctRoleGuard(),
+    '' => PureL10n.pAcctRoleSystem(),
     _ => role,
   };
 
   /// Parse chuỗi tiền VND (bỏ dấu chấm/phẩy/khoảng trắng) thành số nguyên không âm.
   static int? parseVnd(String raw) {
-    final digits = raw.replaceAll(RegExp(r'[\s.,₫đ]'), '').trim();
+    final digits = raw.replaceAll(RegExp('[\\s.,\u20ab\u0111]'), '').trim();
     if (digits.isEmpty) return 0;
     final value = int.tryParse(digits);
     if (value == null || value < 0) return null;

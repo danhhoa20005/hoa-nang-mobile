@@ -26,5 +26,14 @@
   "@leaveRequestsReviewer": {"placeholders": {"name": {"type": "String"}}},
   "leaveRequestsFilterAll": "Tất cả",
   "leaveRequestsTeacherReadOnlyHint": "Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện.",
-  "leaveRequestsMaxDaysError": "Đơn xin nghỉ tối đa 60 ngày học."
+  "leaveRequestsMaxDaysError": "Đơn xin nghỉ tối đa 60 ngày học.",
+  "leaveRequestsHeroEyebrow": "Xin nghỉ phép",
+  "leaveRequestsHeroTitle": "Đơn xin nghỉ của bé",
+  "leaveRequestsHeroSubtitle": "Gửi đơn trước 08:00 để cô giáo và nhà bếp chủ động sắp xếp",
+  "leaveRequestsCutoffTitle": "Thời gian tiếp nhận & duyệt đơn",
+  "leaveRequestsCutoffMessage": "Đơn gửi trước 08:00 sẽ được cập nhật vào điểm danh và suất ăn ngay sau khi nhà trường duyệt.",
+  "leaveRequestsStatTotal": "Tổng đơn",
+  "leaveRequestsSubmittedHeader": "Danh sách đơn đã gửi",
+  "leaveRequestsEmptyFilterTitle": "Không có đơn phù hợp bộ lọc",
+  "leaveRequestsEmptyFilterMessage": "Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi."
 }

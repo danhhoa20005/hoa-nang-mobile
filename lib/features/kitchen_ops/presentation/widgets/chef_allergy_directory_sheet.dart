@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -96,6 +97,7 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final state = widget.state;
     final classes = state.servingPlan?.classBreakdown ?? const <ClassroomServingPlan>[];
@@ -114,16 +116,16 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Sổ theo dõi dị ứng & chế độ ăn riêng', style: theme.textTheme.titleLarge),
+                Text(l10n.kitchAllergyDirTitle, style: theme.textTheme.titleLarge),
                 const SizedBox(height: 2),
                 Text(
-                  'Chỉ hiển thị thông tin tối thiểu cho nhà bếp để tách khay an toàn.',
+                  l10n.kitchAllergyDirSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppSearchBar(
                   controller: _searchCtrl,
-                  hint: 'Tìm theo lớp, tên bé hoặc dị nguyên...',
+                  hint: l10n.kitchAllergyDirSearchHint,
                   onChanged: (v) => setState(() => _query = v),
                 ),
                 if (classes.isNotEmpty) ...[
@@ -133,7 +135,7 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
                     child: Row(
                       children: [
                         AppFilterChip(
-                          label: 'Tất cả (${allEntries.length})',
+                          label: l10n.kitchFilterAllCount(allEntries.length),
                           selected: _selectedClassId == null,
                           onSelected: (_) => setState(() => _selectedClassId = null),
                         ),
@@ -169,18 +171,20 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
     required List<_AllergyDirectoryEntry> filtered,
     required bool hasFilter,
   }) {
+    final l10n = context.l10n;
     final alertBanner = state.allergyLoadFailed
         ? LucianInlineAlert(
             tone: LucianAlertTone.danger,
             icon: Icons.error_outline_rounded,
-            title: 'Chưa tải đủ dữ liệu dị ứng (${state.failedAllergyClassroomNames.length} lớp)',
-            message:
-                'Chưa tải được dữ liệu dị ứng của ${state.failedAllergyClassroomNames.length} lớp '
-                '(${state.failedAllergyClassroomNames.join(', ')}) — KHÔNG suy diễn là không có dị ứng.',
+            title: l10n.kitchAllergyDirPartialTitle(state.failedAllergyClassroomNames.length),
+            message: l10n.kitchAllergyFailMessage(
+              state.failedAllergyClassroomNames.length,
+              state.failedAllergyClassroomNames.join(', '),
+            ),
             action: widget.onRetryAllergies == null
                 ? null
                 : AppButton(
-                    label: 'Thử lại',
+                    label: l10n.kitchRetry,
                     icon: Icons.refresh_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -203,9 +207,9 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
             if (alertBanner != null) ...[alertBanner, const SizedBox(height: AppSpacing.sm)],
             if (hasFilter)
               AppFilterEmptyState(
-                title: 'Không có học sinh dị ứng phù hợp bộ lọc',
-                message: 'Thử xóa từ khóa hoặc chọn lại toàn bộ lớp.',
-                clearLabel: 'Xóa bộ lọc',
+                title: l10n.kitchAllergyDirEmptyFilterTitle,
+                message: l10n.kitchAllergyDirEmptyFilterMsg,
+                clearLabel: l10n.kitchClearFilter,
                 onClearFilter: () {
                   _searchCtrl.clear();
                   setState(() {
@@ -215,9 +219,9 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
                 },
               )
             else if (!state.allergyLoadFailed)
-              const AppEmptyState(
-                title: 'Không có cảnh báo dị ứng trong danh sách lớp',
-                message: 'Tất cả lớp đã tải thành công và chưa ghi nhận học sinh dị ứng hoặc bệnh lý dinh dưỡng.',
+              AppEmptyState(
+                title: l10n.kitchAllergyDirEmptyTitle,
+                message: l10n.kitchAllergyDirEmptyMsg,
                 icon: Icons.verified_outlined,
               ),
           ],
@@ -260,6 +264,7 @@ class _AllergyDirectoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final alert = entry.alert;
@@ -276,8 +281,8 @@ class _AllergyDirectoryCard extends StatelessWidget {
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: entry.isPresentToday
-                ? const AppStatusChip(label: 'Có mặt hôm nay', tone: StatusTone.danger, dense: true)
-                : const AppStatusChip(label: 'Hồ sơ lớp', tone: StatusTone.neutral, dense: true),
+                ? AppStatusChip(label: l10n.kitchPresentTodayBadge, tone: StatusTone.danger, dense: true)
+                : AppStatusChip(label: l10n.kitchClassRecordBadge, tone: StatusTone.neutral, dense: true),
           ),
           if (alert.allergies.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -298,7 +303,7 @@ class _AllergyDirectoryCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'Chỉ dẫn cần thiết (${KitchenAllergenCatalog.label(a.allergen)}): ${a.note}',
+                  l10n.kitchAllergyInstruction(KitchenAllergenCatalog.label(a.allergen), a.note),
                   style: theme.textTheme.bodySmall?.copyWith(color: sem.danger, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -306,7 +311,7 @@ class _AllergyDirectoryCard extends StatelessWidget {
           if (alert.medicalNote.trim().isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              'Lưu ý bệnh lý: ${alert.medicalNote}',
+              l10n.kitchMedicalNoteLine(alert.medicalNote),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),
             ),
           ],

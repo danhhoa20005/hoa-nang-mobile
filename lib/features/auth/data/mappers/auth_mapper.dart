@@ -38,17 +38,17 @@ abstract final class AuthMapper {
   static Tenant tenant(JsonMap json) {
     final rawGate = json['moduleGateConfigured'];
     if (rawGate != null && rawGate is! bool) {
-      throw const AppException(MalformedResponseFailure(message: 'Cấu hình phân quyền module không hợp lệ'));
+      throw const AppException(MalformedResponseFailure(message: 'Invalid module permission configuration'));
     }
     final rawModules = json['enabledModules'];
     final enabledModules = <String>[];
     if (rawModules != null) {
       if (rawModules is! List<Object?>) {
-        throw const AppException(MalformedResponseFailure(message: 'Danh sách module trường học không hợp lệ'));
+        throw const AppException(MalformedResponseFailure(message: 'Invalid school modules list'));
       }
       for (final item in rawModules) {
         if (item is! String) {
-          throw const AppException(MalformedResponseFailure(message: 'Phần tử module trường học không hợp lệ'));
+          throw const AppException(MalformedResponseFailure(message: 'Invalid school module entry'));
         }
         final trimmed = item.trim();
         if (trimmed.isNotEmpty) enabledModules.add(trimmed);
@@ -56,7 +56,7 @@ abstract final class AuthMapper {
     }
     final rawStatus = json['status'];
     if (rawStatus != null && rawStatus is! String) {
-      throw const AppException(MalformedResponseFailure(message: 'Trạng thái trường học không hợp lệ'));
+      throw const AppException(MalformedResponseFailure(message: 'Invalid school status'));
     }
     final status = (rawStatus is String && rawStatus.trim().isNotEmpty) ? rawStatus.trim() : 'active';
 
@@ -91,7 +91,7 @@ abstract final class AuthMapper {
   static AuthSession session({required JsonMap userMap, required JsonMap? tenantMap}) {
     final parsedUser = user(userMap);
     if (parsedUser.id.isEmpty) {
-      throw const AppException(MalformedResponseFailure(message: 'Thiếu mã định danh người dùng'));
+      throw const AppException(MalformedResponseFailure(message: 'Missing user identifier'));
     }
     if (parsedUser.role == UserRole.unsupported) {
       final parsedTenant = tenantMap == null
@@ -100,11 +100,11 @@ abstract final class AuthMapper {
       return AuthSession(user: parsedUser, tenant: parsedTenant);
     }
     if (tenantMap == null) {
-      throw const AppException(MalformedResponseFailure(message: 'Thiếu thông tin trường học'));
+      throw const AppException(MalformedResponseFailure(message: 'Missing school information'));
     }
     final parsedTenant = tenant(tenantMap);
     if (parsedTenant.id.isEmpty) {
-      throw const AppException(MalformedResponseFailure(message: 'Thiếu mã định danh trường học'));
+      throw const AppException(MalformedResponseFailure(message: 'Missing school identifier'));
     }
     if (_blockedTenantStatuses.contains(parsedTenant.status.toLowerCase())) {
       throw const AppException(ForbiddenFailure(code: 'TENANT_SUSPENDED'));

@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_ops_resource_entities.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
 import 'chef_requests_sheets.dart';
@@ -21,6 +23,7 @@ class ChefOpsResourcesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<ChefSafetyInventoryBloc>();
     final theme = Theme.of(context);
     final busy = state.submitStatus == SubmitStatus.submitting;
@@ -30,14 +33,14 @@ class ChefOpsResourcesTab extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 96),
       children: [
         AppSectionHeader(
-          title: 'Đề xuất nhà bếp (${state.kitchenRequests.length})',
-          actionLabel: isKitchenHelper ? null : '+ Tạo đề xuất',
+          title: l10n.kitchKitchenRequestsHeader(state.kitchenRequests.length),
+          actionLabel: isKitchenHelper ? null : l10n.kitchAddRequestAction,
           onAction: isKitchenHelper || busy ? null : () => showCreateKitchenRequestSheet(context, bloc: bloc),
         ),
         if (state.kitchenRequests.isEmpty)
           AppCard(
             child: Text(
-              'Chưa có phiếu đề xuất nhà bếp.',
+              l10n.kitchNoKitchenRequestsMsg,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           )
@@ -48,8 +51,8 @@ class ChefOpsResourcesTab extends StatelessWidget {
           ],
         if (state.procurementAvailable) ...[
           AppSectionHeader(
-            title: 'Đề xuất mua sắm (${state.procurementRequests.length})',
-            actionLabel: isKitchenHelper ? null : '+ Đề xuất mua',
+            title: l10n.kitchProcurementRequestsHeader(state.procurementRequests.length),
+            actionLabel: isKitchenHelper ? null : l10n.kitchAddProcurementAction,
             onAction: isKitchenHelper || busy
                 ? null
                 : () => showCreateProcurementRequestSheet(context, bloc: bloc, catalogItems: state.procurementItems),
@@ -57,7 +60,7 @@ class ChefOpsResourcesTab extends StatelessWidget {
           if (state.procurementRequests.isEmpty)
             AppCard(
               child: Text(
-                'Chưa có đề xuất mua sắm tập trung.',
+                l10n.kitchNoProcurementMsg,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             )
@@ -68,14 +71,14 @@ class ChefOpsResourcesTab extends StatelessWidget {
             ],
         ],
         AppSectionHeader(
-          title: 'Nhà cung cấp (${state.suppliers.length})',
-          actionLabel: isKitchenHelper ? null : '+ Thêm NCC',
+          title: l10n.kitchSuppliersHeader(state.suppliers.length),
+          actionLabel: isKitchenHelper ? null : l10n.kitchAddSupplierAction,
           onAction: isKitchenHelper || busy ? null : () => showCreateSupplierSheet(context, bloc: bloc),
         ),
         if (state.suppliers.isEmpty)
           AppCard(
             child: Text(
-              'Chưa có danh sách nhà cung cấp.',
+              l10n.kitchNoSuppliersMsg,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           )
@@ -100,14 +103,14 @@ class ChefOpsResourcesTab extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
           ],
         AppSectionHeader(
-          title: 'Thiết bị nhà bếp (${state.equipments.length})',
-          actionLabel: isKitchenHelper ? null : '+ Thêm thiết bị',
+          title: l10n.kitchEquipmentsHeader(state.equipments.length),
+          actionLabel: isKitchenHelper ? null : l10n.kitchAddEquipmentAction,
           onAction: isKitchenHelper || busy ? null : () => showCreateEquipmentSheet(context, bloc: bloc),
         ),
         if (state.equipments.isEmpty)
           AppCard(
             child: Text(
-              'Chưa có thiết bị nhà bếp được khai báo.',
+              l10n.kitchNoEquipmentsMsg,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           )
@@ -128,6 +131,7 @@ class _KitchenRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final tone = switch (req.status) {
       'approved' || 'completed' => StatusTone.success,
@@ -149,7 +153,7 @@ class _KitchenRequestCard extends StatelessWidget {
           ),
           if (req.approvalNotes.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xxs),
-            Text('Phản hồi: ${req.approvalNotes}', style: theme.textTheme.bodySmall),
+            Text(l10n.kitchResponseColon(req.approvalNotes), style: theme.textTheme.bodySmall),
           ],
         ],
       ),
@@ -164,6 +168,7 @@ class _ProcurementRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final tone = switch (req.status) {
       'approved_l2' || 'purchased' => StatusTone.success,
@@ -179,7 +184,7 @@ class _ProcurementRequestCard extends StatelessWidget {
           style: theme.textTheme.titleSmall,
         ),
         subtitle: Text(
-          '${req.reason} · Dự kiến ${Formatters.money(req.totalEstimatedCost)}',
+          l10n.kitchProcurementEstSub(req.reason, Formatters.money(req.totalEstimatedCost)),
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
         trailing: AppStatusChip(label: req.statusLabel, tone: tone, dense: true),
@@ -197,8 +202,10 @@ class _EquipmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final bloc = context.read<ChefSafetyInventoryBloc>();
+    final location = equipment.location.isNotEmpty ? equipment.location : PureL10n.pKitchDefaultMainKitchen();
     final tone = switch (equipment.condition) {
       'good' => StatusTone.success,
       'maintenance_needed' || 'repairing' => StatusTone.warning,
@@ -214,8 +221,11 @@ class _EquipmentCard extends StatelessWidget {
           AppCardHeader(
             title: Text('${equipment.name} (${equipment.code})', style: theme.textTheme.titleSmall),
             subtitle: Text(
-              '${KitchenEquipment.categoryLabel(equipment.category)} · ${equipment.location}'
-              ' · ${equipment.maintenanceLogs.length} lần bảo dưỡng',
+              l10n.kitchEquipmentSub(
+                KitchenEquipment.categoryLabel(equipment.category),
+                location,
+                equipment.maintenanceLogs.length,
+              ),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
@@ -227,7 +237,7 @@ class _EquipmentCard extends StatelessWidget {
           if (!isKitchenHelper) ...[
             const SizedBox(height: AppSpacing.xs),
             AppButton(
-              label: 'Ghi nhật ký bảo dưỡng',
+              label: l10n.kitchBtnLogMaintenance,
               icon: Icons.build_outlined,
               variant: AppButtonVariant.outlined,
               expand: false,

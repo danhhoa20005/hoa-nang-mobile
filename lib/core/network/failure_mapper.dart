@@ -23,7 +23,7 @@ Failure mapDioException(DioException error, {DateTime Function()? now}) {
       return const NetworkFailure();
     case DioExceptionType.badCertificate:
       // SECURITY: không bao giờ bỏ qua lỗi chứng chỉ.
-      return const NetworkFailure(message: 'Chứng chỉ máy chủ không hợp lệ');
+      return const NetworkFailure(message: 'Invalid server TLS certificate');
     case DioExceptionType.badResponse:
       return mapStatus(
         error.response?.statusCode ?? 0,

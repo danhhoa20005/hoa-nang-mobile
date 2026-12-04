@@ -55,5 +55,11 @@
   "staffLeaveSubmit": "Submit leave request",
   "staffLeaveSubmitSuccess": "Leave request submitted for approval.",
   "staffLeaveRejectionReason": "Rejection reason",
-  "staffLeaveApprovedBy": "Reviewed by"
+  "staffLeaveApprovedBy": "Reviewed by",
+  "staffLeaveReviewTitle": "Review leave request",
+  "staffLeaveReviewSubtitle": "Please confirm the leave type, dates, and reason before submitting for approval.",
+  "staffLeaveReviewPeriod": "Leave period",
+  "staffLeaveReviewTotalDays": "Total days",
+  "staffLeaveTotalDaysValue": "{days, plural, =1{1 day} other{{days} days}}",
+  "@staffLeaveTotalDaysValue": {"placeholders": {"days": {"type": "int"}}}
 }

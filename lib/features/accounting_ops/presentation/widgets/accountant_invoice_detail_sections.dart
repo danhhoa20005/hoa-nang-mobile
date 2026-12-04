@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -19,6 +20,7 @@ class AccountantInvoiceBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return AppCard(
@@ -26,27 +28,36 @@ class AccountantInvoiceBreakdownCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Chi tiết khoản thu', style: theme.textTheme.titleSmall),
+          Text(l10n.acctFeeBreakdownTitle, style: theme.textTheme.titleSmall),
           const Divider(height: AppSpacing.md),
-          MoneyRow(label: 'Học phí chính', value: Formatters.money(invoice.tuitionBase)),
-          MoneyRow(label: 'Tiền ăn', value: Formatters.money(invoice.mealFee)),
-          if (invoice.busFee > 0) MoneyRow(label: 'Tiền xe đưa đón', value: Formatters.money(invoice.busFee)),
-          if (invoice.extraFee > 0) MoneyRow(label: 'Khoản thu khác', value: Formatters.money(invoice.extraFee)),
+          MoneyRow(label: l10n.acctTuitionBaseLabel, value: Formatters.money(invoice.tuitionBase)),
+          MoneyRow(label: l10n.acctMealFeeLabel, value: Formatters.money(invoice.mealFee)),
+          if (invoice.busFee > 0) MoneyRow(label: l10n.acctBusFeeFullLabel, value: Formatters.money(invoice.busFee)),
+          if (invoice.extraFee > 0) MoneyRow(label: l10n.acctOtherFeeLabel, value: Formatters.money(invoice.extraFee)),
           for (final item in invoice.additionalItems) MoneyRow(label: item.name, value: Formatters.money(item.amount)),
           if (invoice.discount > 0)
-            MoneyRow(label: 'Miễn giảm', value: '-${Formatters.money(invoice.discount)}', valueColor: semantic.success),
+            MoneyRow(
+              label: l10n.acctDiscountLabel,
+              value: '-${Formatters.money(invoice.discount)}',
+              valueColor: semantic.success,
+            ),
           const Divider(height: AppSpacing.md),
-          MoneyRow(label: 'Tổng phải thu', value: Formatters.money(invoice.totalAmount), emphasize: true),
-          MoneyRow(label: 'Đã thu', value: Formatters.money(invoice.paidAmount), valueColor: semantic.success),
+          MoneyRow(label: l10n.acctKpiTotalBilled, value: Formatters.money(invoice.totalAmount), emphasize: true),
           MoneyRow(
-            label: 'Còn phải thu',
+            label: l10n.acctCollectedShort,
+            value: Formatters.money(invoice.paidAmount),
+            valueColor: semantic.success,
+          ),
+          MoneyRow(
+            label: l10n.acctRemainingToCollect,
             value: Formatters.money(invoice.remainingAmount),
             emphasize: true,
             valueColor: invoice.remainingAmount > 0 ? semantic.danger : semantic.success,
           ),
           if (invoice.dueDate != null)
-            InfoRow(icon: Icons.event_outlined, label: 'Hạn đóng', value: Formatters.date(invoice.dueDate)),
-          if (invoice.note.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: 'Ghi chú', value: invoice.note),
+            InfoRow(icon: Icons.event_outlined, label: l10n.acctDueDateLabel, value: Formatters.date(invoice.dueDate)),
+          if (invoice.note.isNotEmpty)
+            InfoRow(icon: Icons.notes_rounded, label: l10n.acctNoteLabel, value: invoice.note),
         ],
       ),
     );
@@ -61,6 +72,7 @@ class AccountantInvoiceAdjustmentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final (label, tone, icon) = AccountingStatusHelpers.adjustmentType(record.type);
@@ -79,11 +91,14 @@ class AccountantInvoiceAdjustmentRow extends StatelessWidget {
           ),
           if (record.reason.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xxs),
-            Text('Lý do: ${record.reason}', style: theme.textTheme.bodySmall),
+            Text(l10n.acctReasonWithText(record.reason), style: theme.textTheme.bodySmall),
           ],
           if (record.beforeTotal != null && record.afterTotal != null)
             Text(
-              'Tổng hóa đơn: ${Formatters.money(record.beforeTotal)} → ${Formatters.money(record.afterTotal)}',
+              l10n.acctInvoiceTotalTransition(
+                Formatters.money(record.beforeTotal),
+                Formatters.money(record.afterTotal),
+              ),
               style: theme.textTheme.labelSmall?.copyWith(color: semantic.muted),
             ),
         ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -20,6 +21,7 @@ class HrBiometricsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrAttendanceBloc>();
+    final l10n = context.l10n;
     final overview = state.biometricOverview;
     final theme = Theme.of(context);
 
@@ -30,25 +32,25 @@ class HrBiometricsTab extends StatelessWidget {
           HrKpiGrid(
             items: [
               HrKpiItem(
-                label: 'Thiết bị chấm công',
+                label: l10n.hrOpsBioKpiDevices,
                 value: '${overview.totalDevices}',
                 icon: Icons.devices_other_rounded,
                 tone: StatusTone.primary,
               ),
               HrKpiItem(
-                label: 'Hồ sơ có khuôn mặt',
+                label: l10n.hrOpsBioKpiFaces,
                 value: '${overview.withBiometricFaceCount}/${overview.activeWithCodeCount}',
                 icon: Icons.face_rounded,
                 tone: StatusTone.success,
               ),
               HrKpiItem(
-                label: 'Slot đã nạp máy',
+                label: l10n.hrOpsBioKpiSlots,
                 value: '${overview.storedOnDevicesCount}/${overview.totalSlotCapacity}',
                 icon: Icons.memory_rounded,
                 tone: StatusTone.info,
               ),
               HrKpiItem(
-                label: 'Chưa khớp hồ sơ',
+                label: l10n.hrOpsBioKpiUnmatched,
                 value: '${overview.unmatchedOnDevicesCount}',
                 icon: Icons.link_off_rounded,
                 tone: overview.unmatchedOnDevicesCount > 0 ? StatusTone.warning : StatusTone.success,
@@ -56,11 +58,11 @@ class HrBiometricsTab extends StatelessWidget {
             ],
           ),
         ],
-        const AppSectionHeader(title: 'Danh sách thiết bị', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.hrOpsBioDevicesHeader, topPadding: AppSpacing.md),
         if (state.devices.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có thiết bị chấm công',
-            message: 'Quản trị trường sẽ khai báo máy Hikvision/chấm công để HR ánh xạ nhân sự.',
+          AppEmptyState(
+            title: l10n.hrOpsBioDevicesEmptyTitle,
+            message: l10n.hrOpsBioDevicesEmptyMsg,
             icon: Icons.devices_other_rounded,
           )
         else
@@ -68,23 +70,27 @@ class HrBiometricsTab extends StatelessWidget {
             _DeviceCard(device: dev, onOpenMappings: () => _openMappings(context, bloc, dev)),
             const SizedBox(height: AppSpacing.xs),
           ],
-        const AppSectionHeader(title: 'Sự kiện quét chưa ánh xạ', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.hrOpsBioUnmappedHeader, topPadding: AppSpacing.md),
         if (state.unmappedEvents.isEmpty)
-          const AppCard(child: Text('Tất cả sự kiện quét từ thiết bị đã được ánh xạ đầy đủ.'))
+          AppCard(child: Text(l10n.hrOpsBioUnmappedEmpty))
         else
           for (final ev in state.unmappedEvents) ...[
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: AppCardHeader(
                 title: Text(
-                  'ID máy: ${ev.externalPersonId}',
+                  l10n.hrOpsBioDeviceIdPrefix(ev.externalPersonId),
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 subtitle: Text(
-                  'Thiết bị ${ev.deviceCode} · ${ev.authenticationMethod} · ${Formatters.dateTime(ev.occurredAt)}',
+                  l10n.hrOpsBioEventSubtitle(
+                    ev.deviceCode,
+                    ev.authenticationMethod,
+                    Formatters.dateTime(ev.occurredAt),
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
-                trailing: const AppStatusChip(label: 'Chưa ánh xạ', tone: StatusTone.warning, dense: true),
+                trailing: AppStatusChip(label: l10n.hrOpsBioUnmappedChip, tone: StatusTone.warning, dense: true),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -112,6 +118,7 @@ class _DeviceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (statusLabel, statusTone) = HrStatusDisplay.deviceStatus(device.status);
 
@@ -129,14 +136,18 @@ class _DeviceCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Bộ nhớ: ${device.currentStoredUsers}/${device.maxUserCapacity} người · '
-            '${device.currentStoredFaces} khuôn mặt · Chưa ánh xạ: ${device.unmappedCount}',
+            l10n.hrOpsBioMemoryLine(
+              device.currentStoredUsers,
+              device.maxUserCapacity,
+              device.currentStoredFaces,
+              device.unmappedCount,
+            ),
             style: theme.textTheme.bodySmall,
           ),
           if (device.lastSeenAt != null) ...[
             const SizedBox(height: 2),
             Text(
-              'Kết nối gần nhất: ${Formatters.dateTime(device.lastSeenAt)}',
+              l10n.hrOpsBioLastSeen(Formatters.dateTime(device.lastSeenAt)),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
@@ -144,7 +155,7 @@ class _DeviceCard extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onOpenMappings,
             icon: const Icon(Icons.link_rounded, size: 16),
-            label: const Text('Quản lý ánh xạ khuôn mặt / ID máy'),
+            label: Text(l10n.hrOpsBioManageMappingsBtn),
           ),
         ],
       ),

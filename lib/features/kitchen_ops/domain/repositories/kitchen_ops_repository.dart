@@ -115,7 +115,7 @@ abstract interface class KitchenOpsRepository {
     required String mealDateKey,
     required KitchenMealSlot mealType,
     required String dishName,
-    String dishCategory = 'Món chính',
+    String? dishCategory,
     required double sampleWeightGram,
     String sampleUnit = 'g',
     required double storageTemperature,
@@ -188,7 +188,7 @@ abstract interface class KitchenOpsRepository {
     required String reason,
     required List<ProcurementRequestItem> items,
     String urgency = 'normal',
-    String requesterDepartment = 'Bếp ăn',
+    String? requesterDepartment,
   });
   Future<Result<List<KitchenSupplier>>> getSuppliers({Cancellation? cancellation});
   Future<Result<KitchenSupplier>> createSupplier({
@@ -207,7 +207,7 @@ abstract interface class KitchenOpsRepository {
     required String code,
     required String category,
     String condition = 'good',
-    String location = 'Bếp ăn chính',
+    String? location,
     String notes = '',
   });
   Future<Result<KitchenEquipment>> logEquipmentMaintenance({

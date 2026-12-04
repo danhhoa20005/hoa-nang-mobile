@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -68,6 +69,7 @@ class _HomeroomSheetState extends State<_HomeroomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
       child: Column(
@@ -75,16 +77,16 @@ class _HomeroomSheetState extends State<_HomeroomSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'GV chủ nhiệm — ${widget.classroom.name}',
+            l10n.hrOpsHomeroomSheetTitle(widget.classroom.name),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<String?>(
             initialValue: _teacherId,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Chọn giáo viên chủ nhiệm'),
+            decoration: InputDecoration(labelText: l10n.hrOpsHomeroomSelectLabel),
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('Bỏ phân công GV chủ nhiệm')),
+              DropdownMenuItem<String?>(value: null, child: Text(l10n.hrOpsHomeroomUnassignOption)),
               for (final c in widget.candidates)
                 DropdownMenuItem<String?>(
                   value: c.userId,
@@ -95,7 +97,7 @@ class _HomeroomSheetState extends State<_HomeroomSheet> {
           ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Lưu GV chủ nhiệm',
+            label: l10n.hrOpsHomeroomSaveBtn,
             onPressed: () => Navigator.of(context).pop(HomeroomSelectionResult(_teacherId)),
           ),
         ],
@@ -123,6 +125,7 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
@@ -131,16 +134,16 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Phân công GV lớp — ${widget.classroom.name}',
+            l10n.hrOpsClassStaffSheetTitle(widget.classroom.name),
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<String?>(
             initialValue: _homeroomId,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Giáo viên chủ nhiệm'),
+            decoration: InputDecoration(labelText: l10n.hrOpsHomeroomLabel),
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('Chưa gán')),
+              DropdownMenuItem<String?>(value: null, child: Text(l10n.hrOpsNotAssigned)),
               for (final c in widget.candidates)
                 DropdownMenuItem<String?>(value: c.userId, child: Text('${c.fullName} (${c.employeeCode})')),
             ],
@@ -152,12 +155,14 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<int>(
             initialValue: _requiredTeachers,
-            decoration: const InputDecoration(labelText: 'Định biên số giáo viên / lớp'),
-            items: [for (var i = 1; i <= 5; i++) DropdownMenuItem(value: i, child: Text('$i giáo viên'))],
+            decoration: InputDecoration(labelText: l10n.hrOpsQuotaPerClassLabel),
+            items: [
+              for (var i = 1; i <= 5; i++) DropdownMenuItem(value: i, child: Text(l10n.hrOpsTeachersCountOption(i))),
+            ],
             onChanged: (v) => setState(() => _requiredTeachers = v ?? 1),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('Giáo viên hỗ trợ / phụ trách cùng', style: theme.textTheme.labelMedium),
+          Text(l10n.hrOpsSupportTeachersLabel, style: theme.textTheme.labelMedium),
           const SizedBox(height: AppSpacing.xxs),
           Wrap(
             spacing: 6,
@@ -179,7 +184,7 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
           ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Lưu phân công lớp',
+            label: l10n.hrOpsSaveClassStaffBtn,
             onPressed: () => Navigator.of(context).pop(
               ClassroomStaffSelectionResult(
                 homeroomTeacherId: _homeroomId,

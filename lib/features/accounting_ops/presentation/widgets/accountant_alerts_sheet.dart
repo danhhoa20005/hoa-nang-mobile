@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -53,14 +54,18 @@ class _FinancialAlertsBody extends StatelessWidget {
     FinancialAlertTarget.cashbook => AppPaths.accountantCashbook,
   };
 
-  String _ctaForTarget(FinancialAlertTarget target) => switch (target) {
-    FinancialAlertTarget.tuition => 'Mở Học phí & Công nợ',
-    FinancialAlertTarget.expenses => 'Mở Chi phí & Bảng lương',
-    FinancialAlertTarget.cashbook => 'Mở Sổ quỹ & Đối soát',
-  };
+  String _ctaForTarget(BuildContext context, FinancialAlertTarget target) {
+    final l10n = context.l10n;
+    return switch (target) {
+      FinancialAlertTarget.tuition => l10n.acctOpenTuitionTab,
+      FinancialAlertTarget.expenses => l10n.acctOpenExpensesTab,
+      FinancialAlertTarget.cashbook => l10n.acctOpenCashbookTab,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return BlocBuilder<AccountantPendingQueueBloc, AccountantPendingQueueState>(
@@ -74,30 +79,29 @@ class _FinancialAlertsBody extends StatelessWidget {
               children: [
                 AppCardHeader(
                   title: Text(
-                    'Cảnh báo tài chính',
+                    l10n.acctAlertsTitle,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   subtitle: Text(
-                    '${month.displayLabel} · ${state.alerts.length} mục cần rà soát',
+                    l10n.acctAlertsCountSubtitle(month.displayLabel, state.alerts.length),
                     style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                   ),
                   trailing: AppStatusChip(
                     dense: true,
-                    label: state.alerts.isEmpty ? 'Ổn định' : '${state.alerts.length} lưu ý',
+                    label: state.alerts.isEmpty
+                        ? l10n.acctStatusStable
+                        : l10n.acctAlertsNotesCount(state.alerts.length),
                     tone: state.alerts.isEmpty ? StatusTone.success : StatusTone.warning,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                const AppNoticeBanner(
-                  tone: StatusTone.info,
-                  message: 'Tổng hợp các mục cần đối chiếu và bổ sung chứng từ theo số liệu hệ thống hiện tại.',
-                ),
+                AppNoticeBanner(tone: StatusTone.info, message: l10n.acctAlertsInfoBanner),
                 if (state.hasPartialFailures) ...[
                   const SizedBox(height: AppSpacing.xs),
                   AppNoticeBanner(
                     tone: StatusTone.warning,
-                    message: 'Một số nguồn cảnh báo chưa tải được: ${state.failedSources.join(', ')}.',
-                    actionLabel: 'Thử lại',
+                    message: l10n.acctAlertsPartialFail(state.failedSources.join(', ')),
+                    actionLabel: l10n.acctRetry,
                     onAction: () => context.read<AccountantPendingQueueBloc>().add(AccountantPendingQueueLoaded(month)),
                   ),
                 ],
@@ -113,16 +117,16 @@ class _FinancialAlertsBody extends StatelessWidget {
                     onRetry: () => context.read<AccountantPendingQueueBloc>().add(AccountantPendingQueueLoaded(month)),
                   )
                 else if (state.alerts.isEmpty)
-                  const AppEmptyState(
-                    title: 'Không ghi nhận cảnh báo tài chính',
-                    message: 'Các nguồn đã tải trong kỳ này chưa phát sinh công nợ quá hạn hay chênh lệch đối soát.',
+                  AppEmptyState(
+                    title: l10n.acctAlertsEmptyTitle,
+                    message: l10n.acctAlertsEmptyMsg,
                     icon: Icons.verified_outlined,
                   )
                 else ...[
                   for (final alert in state.alerts) ...[
                     _FinancialAlertCard(
                       alert: alert,
-                      ctaLabel: _ctaForTarget(alert.target),
+                      ctaLabel: _ctaForTarget(context, alert.target),
                       onOpen: () {
                         final parentCtx = Navigator.of(context).context;
                         Navigator.of(context).pop();
@@ -154,6 +158,7 @@ class _FinancialAlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final (tone, icon) = switch (alert.severity) {
@@ -175,7 +180,7 @@ class _FinancialAlertCard extends StatelessWidget {
             ),
             trailing: AppStatusChip(
               dense: true,
-              label: alert.metricText.isEmpty ? 'Lưu ý' : alert.metricText,
+              label: alert.metricText.isEmpty ? l10n.acctNoteBadge : alert.metricText,
               tone: tone,
               icon: icon,
             ),

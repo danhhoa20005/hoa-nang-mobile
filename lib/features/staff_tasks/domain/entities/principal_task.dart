@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Trạng thái công việc giao từ Ban Giám hiệu (`/reports/principal-tasks`).
 enum PrincipalTaskStatus {
   pendingAcceptance,
@@ -22,10 +24,10 @@ enum PrincipalTaskStatus {
   };
 
   String get label => switch (this) {
-    PrincipalTaskStatus.pendingAcceptance => 'Chờ tiếp nhận',
-    PrincipalTaskStatus.inProgress => 'Đang xử lý',
-    PrincipalTaskStatus.completed => 'Đã hoàn tất',
-    PrincipalTaskStatus.needsReview => 'Cần xem lại',
+    PrincipalTaskStatus.pendingAcceptance => PureL10n.pTaskStatusPendingAcceptance(),
+    PrincipalTaskStatus.inProgress => PureL10n.pTaskStatusInProgress(),
+    PrincipalTaskStatus.completed => PureL10n.pTaskStatusCompleted(),
+    PrincipalTaskStatus.needsReview => PureL10n.pTaskStatusNeedsReview(),
   };
 }
 
@@ -42,9 +44,9 @@ enum PrincipalTaskPriority {
   };
 
   String get label => switch (this) {
-    PrincipalTaskPriority.normal => 'Bình thường',
-    PrincipalTaskPriority.high => 'Ưu tiên cao',
-    PrincipalTaskPriority.urgent => 'Khẩn cấp',
+    PrincipalTaskPriority.normal => PureL10n.pTaskPriorityNormal(),
+    PrincipalTaskPriority.high => PureL10n.pTaskPriorityHigh(),
+    PrincipalTaskPriority.urgent => PureL10n.pTaskPriorityUrgent(),
   };
 }
 
@@ -77,13 +79,13 @@ class PrincipalTaskHistoryItem extends Equatable {
   final DateTime? at;
 
   String get actionLabel => switch (action) {
-    'created' => 'Tạo nhiệm vụ',
-    'assigned' => 'Phân công',
-    'accepted' => 'Tiếp nhận',
-    'progress_updated' => 'Cập nhật tiến độ',
-    'completed' => 'Hoàn tất',
-    'reviewed' => 'Yêu cầu xem lại',
-    'reopened' => 'Mở lại',
+    'created' => PureL10n.pTaskActionCreated(),
+    'assigned' => PureL10n.pTaskActionAssigned(),
+    'accepted' => PureL10n.pTaskActionAccepted(),
+    'progress_updated' => PureL10n.pTaskActionProgressUpdated(),
+    'completed' => PureL10n.pTaskActionCompleted(),
+    'reviewed' => PureL10n.pTaskActionReviewed(),
+    'reopened' => PureL10n.pTaskActionReopened(),
     _ => action,
   };
 
@@ -127,24 +129,24 @@ class PrincipalTask extends Equatable {
   final bool isOverdue;
   final List<PrincipalTaskHistoryItem> history;
 
-  static String departmentLabel(String code) => switch (code) {
-    'hr' => 'Nhân sự (HR)',
-    'accountant' => 'Kế toán',
-    'chef' => 'Bếp / Dinh dưỡng',
-    'guard' => 'Bảo vệ cổng',
-    'teacher' => 'Giáo viên',
+  static String departmentLabel(String code, [String? locale]) => switch (code) {
+    'hr' => PureL10n.pTaskDeptHr(locale),
+    'accountant' => PureL10n.pTaskDeptAccountant(locale),
+    'chef' => PureL10n.pTaskDeptChef(locale),
+    'guard' => PureL10n.pTaskDeptGuard(locale),
+    'teacher' => PureL10n.pTaskDeptTeacher(locale),
     _ => code,
   };
 
-  static String sourceTypeLabel(String code) => switch (code) {
-    'refund' => 'Hoàn học phí',
-    'operating_expense' => 'Chi vận hành',
-    'leave' => 'Nghỉ phép',
-    'payroll' => 'Bảng lương',
-    'recruitment' => 'Tuyển dụng',
-    'profile_change' => 'Cập nhật hồ sơ',
-    'incident' => 'Sự cố',
-    'general' => 'Nhiệm vụ chung',
+  static String sourceTypeLabel(String code, [String? locale]) => switch (code) {
+    'refund' => PureL10n.pTaskSourceRefund(locale),
+    'operating_expense' => PureL10n.pTaskSourceOperatingExpense(locale),
+    'leave' => PureL10n.pTaskSourceLeave(locale),
+    'payroll' => PureL10n.pTaskSourcePayroll(locale),
+    'recruitment' => PureL10n.pTaskSourceRecruitment(locale),
+    'profile_change' => PureL10n.pTaskSourceProfileChange(locale),
+    'incident' => PureL10n.pTaskSourceIncident(locale),
+    'general' => PureL10n.pTaskSourceGeneral(locale),
     _ => code,
   };
 

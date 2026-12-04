@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import 'kitchen_json_helpers.dart';
 
@@ -9,7 +10,7 @@ abstract final class KitchenDailyMapper {
 
   static KitchenClassroomSummary classroom(JsonMap json) => KitchenClassroomSummary(
     id: json.id('_id') ?? json.strOr('id'),
-    name: json.strOr('name', json.strOr('fullName', 'Chưa rõ')),
+    name: json.strOr('name', json.strOr('fullName', PureL10n.pKitchUnknown())),
     ageGroup: json.strOr('ageGroup'),
     schoolYear: json.strOr('schoolYear'),
     status: json.strOr('status', 'active'),
@@ -30,7 +31,7 @@ abstract final class KitchenDailyMapper {
 
   static ClassroomServingPlan _classroomPlan(JsonMap json) => ClassroomServingPlan(
     classroomId: json.id('classroomId') ?? '',
-    className: json.strOr('className', 'Chưa rõ'),
+    className: json.strOr('className', PureL10n.pKitchUnknown()),
     totalEnrolledStudents: json.intOr('totalEnrolledStudents'),
     actualPresentStudents: json.intOr('actualPresentStudents'),
     lateStudents: json.intOr('lateStudents'),
@@ -88,7 +89,7 @@ abstract final class KitchenDailyMapper {
 
   static ReconciliationRow _reconciliationRow(JsonMap json) => ReconciliationRow(
     classroomId: json.id('classroomId') ?? '',
-    className: json.strOr('className', 'Chưa rõ'),
+    className: json.strOr('className', PureL10n.pKitchUnknown()),
     planned: json.intOr('planned'),
     unmarked: json.intOr('unmarked'),
     cooked: json.integer('cooked'),

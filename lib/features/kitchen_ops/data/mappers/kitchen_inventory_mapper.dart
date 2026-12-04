@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_inventory_entities.dart';
 import '../../domain/entities/kitchen_ops_resource_entities.dart';
 import 'kitchen_json_helpers.dart';
@@ -119,7 +120,7 @@ abstract final class KitchenInventoryMapper {
     code: json.strOr('code'),
     category: json.strOr('category', 'other'),
     condition: json.strOr('condition', 'good'),
-    location: json.strOr('location', 'Bếp ăn chính'),
+    location: json.strOr('location', PureL10n.pKitchDefaultMainKitchen()),
     notes: json.strOr('notes'),
     maintenanceLogs: json
         .objList('maintenanceLogs')
@@ -171,7 +172,7 @@ abstract final class KitchenInventoryMapper {
           id: j.id('_id') ?? '',
           name: j.strOr('name'),
           category: j.strOr('category', 'food'),
-          unit: j.strOr('unit', 'cái'),
+          unit: j.strOr('unit', PureL10n.pKitchDefaultUnitPiece()),
           defaultUnitPrice: j.intOr('defaultUnitPrice', j.intOr('referencePrice')),
         ),
       )
@@ -193,7 +194,7 @@ abstract final class KitchenInventoryMapper {
             itemId: i.id('itemId'),
             itemName: i.strOr('itemName'),
             quantity: i.doubleOr('quantity'),
-            unit: i.strOr('unit', 'cái'),
+            unit: i.strOr('unit', PureL10n.pKitchDefaultUnitPiece()),
             estimatedPrice: i.intOr('estimatedPrice'),
             totalEstimated: i.intOr('totalEstimated'),
             note: i.strOr('note'),

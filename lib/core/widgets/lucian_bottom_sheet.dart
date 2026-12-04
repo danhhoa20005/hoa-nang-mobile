@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -83,8 +84,8 @@ class _LucianDetentSheetShellState extends State<_LucianDetentSheetShell> {
                   builder: (ctx) {
                     final l10n = Localizations.of<AppLocalizations>(ctx, AppLocalizations);
                     final handleLabel = _expanded
-                        ? (l10n?.commonSheetCollapse ?? 'Thu gọn bảng')
-                        : (l10n?.commonSheetExpand ?? 'Mở rộng bảng');
+                        ? (l10n?.commonSheetCollapse ?? PureL10n.pCoreSheetCollapse())
+                        : (l10n?.commonSheetExpand ?? PureL10n.pCoreSheetExpand());
                     return Semantics(
                       button: true,
                       toggled: _expanded,

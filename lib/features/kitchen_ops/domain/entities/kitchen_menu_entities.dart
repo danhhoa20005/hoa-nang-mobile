@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 export 'kitchen_dish_entities.dart';
 
 /// Tham chiếu một món ăn trong từng bữa của thực đơn tuần.
@@ -78,12 +80,12 @@ class KitchenMenuDay extends Equatable {
       !breakfast.isEmpty && !morningSnack.isEmpty && lunch.isReadyForSubmit && !afternoonSnack.isEmpty;
 
   static String dayLabel(String dayOfWeek) => switch (dayOfWeek.toLowerCase()) {
-    'monday' => 'Thứ Hai',
-    'tuesday' => 'Thứ Ba',
-    'wednesday' => 'Thứ Tư',
-    'thursday' => 'Thứ Năm',
-    'friday' => 'Thứ Sáu',
-    'saturday' => 'Thứ Bảy',
+    'monday' => PureL10n.pKitchDayMon(),
+    'tuesday' => PureL10n.pKitchDayTue(),
+    'wednesday' => PureL10n.pKitchDayWed(),
+    'thursday' => PureL10n.pKitchDayThu(),
+    'friday' => PureL10n.pKitchDayFri(),
+    'saturday' => PureL10n.pKitchDaySat(),
     _ => dayOfWeek,
   };
 
@@ -170,18 +172,18 @@ class KitchenWeeklyMenu extends Equatable {
   bool get hasUnresolvedWarnings => allergyWarnings.any((w) => !w.resolved);
 
   String get dietaryTypeLabel => switch (dietaryType) {
-    'standard' => 'Tiêu chuẩn',
-    'allergy_free' => 'Loại trừ dị ứng',
-    'medical' => 'Chế độ bệnh lý',
-    'vegetarian' => 'Ăn chay',
+    'standard' => PureL10n.pKitchDietStandard(),
+    'allergy_free' => PureL10n.pKitchDietAllergyFree(),
+    'medical' => PureL10n.pKitchDietMedical(),
+    'vegetarian' => PureL10n.pKitchDietVegetarian(),
     _ => dietaryType,
   };
 
   String get statusLabel => switch (status) {
-    'draft' => 'Bản nháp',
-    'pending_approval' => 'Chờ BGH duyệt',
-    'published' => 'Đã công bố',
-    'archived' => 'Đã lưu trữ',
+    'draft' => PureL10n.pKitchMenuDraft(),
+    'pending_approval' => PureL10n.pKitchMenuPending(),
+    'published' => PureL10n.pKitchMenuPublished(),
+    'archived' => PureL10n.pKitchMenuArchived(),
     _ => status,
   };
 

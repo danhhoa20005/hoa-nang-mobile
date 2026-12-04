@@ -147,14 +147,14 @@ class _InvoiceListState extends State<_InvoiceList> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
       children: [
-        const HnPageHeading(
-          eyebrow: 'Tài chính học đường',
-          title: 'Tổng quan học phí',
-          subtitle: 'Tra cứu hóa đơn từng kỳ và biên lai đã xác nhận',
-          padding: EdgeInsets.only(bottom: AppSpacing.sm),
+        HnPageHeading(
+          eyebrow: l10n.tuitionHeroEyebrow,
+          title: l10n.tuitionHeroTitle,
+          subtitle: l10n.tuitionHeroSubtitle,
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
         HnStatusHeroCard(
-          eyebrow: hasDue ? 'Học phí cần đối soát' : 'Hoàn tất học phí',
+          eyebrow: hasDue ? l10n.tuitionHeroNeedsReconcile : l10n.tuitionHeroSettled,
           headline: Formatters.money(state.totalRemaining, locale),
           subtitle: l10n.tuitionSummaryDueLabel,
           tone: hasDue ? HnHeroTone.warm : HnHeroTone.mint,
@@ -175,13 +175,13 @@ class _InvoiceListState extends State<_InvoiceList> {
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Tổng hóa đơn', value: '${state.invoices.length}'),
+            HnStatItem(label: l10n.tuitionStatTotal, value: '${state.invoices.length}'),
             HnStatItem(
-              label: 'Chưa đóng đủ',
+              label: l10n.tuitionStatUnpaid,
               value: '${state.unpaidCount}',
               accentColor: hasDue ? sem.warning : sem.neutral,
             ),
-            HnStatItem(label: 'Đã hoàn tất', value: '$paidCount', accentColor: sem.success),
+            HnStatItem(label: l10n.tuitionStatPaid, value: '$paidCount', accentColor: sem.success),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -192,9 +192,9 @@ class _InvoiceListState extends State<_InvoiceList> {
           child: Row(
             children: [
               for (final (f, label) in [
-                (_TuitionFilter.all, 'Tất cả (${state.invoices.length})'),
-                (_TuitionFilter.unpaid, 'Chưa đóng ($unpaidCount)'),
-                (_TuitionFilter.paid, 'Đã đóng ($paidCount)'),
+                (_TuitionFilter.all, l10n.tuitionFilterAllCount(state.invoices.length)),
+                (_TuitionFilter.unpaid, l10n.tuitionFilterUnpaidCount(unpaidCount)),
+                (_TuitionFilter.paid, l10n.tuitionFilterPaidCount(paidCount)),
               ])
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -207,12 +207,12 @@ class _InvoiceListState extends State<_InvoiceList> {
             ],
           ),
         ),
-        const AppSectionHeader(title: 'Danh sách hóa đơn', topPadding: AppSpacing.sm),
+        AppSectionHeader(title: l10n.tuitionInvoiceListHeader, topPadding: AppSpacing.sm),
         if (visible.isEmpty)
           AppFilterEmptyState(
-            title: 'Không có hóa đơn phù hợp bộ lọc',
-            message: 'Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ hóa đơn.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.tuitionEmptyFilterTitle,
+            message: l10n.tuitionEmptyFilterMessage,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: () => setState(() => _filter = _TuitionFilter.all),
           )
         else
@@ -226,28 +226,25 @@ class _InvoiceListState extends State<_InvoiceList> {
                 ),
             ],
           ),
-        const AppSectionHeader(title: 'Hướng dẫn & cơ cấu phí', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.tuitionGuideSectionHeader, topPadding: AppSpacing.md),
         LucianAccordion(
           initialOpenIndex: null,
           items: [
             if (latest != null)
               LucianAccordionItem(
-                title: 'Cơ cấu khoản thu (${l10n.tuitionPeriod(latest.period)})',
-                subtitle: 'Tổng ${Formatters.money(latest.totalAmount, locale)}',
+                title: l10n.tuitionBreakdownAccordionTitle(l10n.tuitionPeriod(latest.period)),
+                subtitle: l10n.tuitionBreakdownTotalSubtitle(Formatters.money(latest.totalAmount, locale)),
                 body: _buildBreakdown(context, latest, locale),
               ),
             LucianAccordionItem(
-              title: 'Hướng dẫn thanh toán & biên lai',
-              subtitle: 'Tra cứu chỉ đọc, đối soát trực tiếp với kế toán',
+              title: l10n.tuitionPaymentGuideTitle,
+              subtitle: l10n.tuitionPaymentGuideSubtitle,
               body: Text(l10n.tuitionReadOnlyNotice, style: mutedBody),
             ),
             LucianAccordionItem(
-              title: 'Lưu ý hạn đóng & biên lai điện tử',
-              subtitle: 'Tự động cập nhật sau khi nhà trường xác nhận thu',
-              body: Text(
-                'Chạm vào từng hóa đơn trong danh sách để xem đầy đủ lịch sử giao dịch, khoản điều chỉnh và biên lai thu tiền chính thức.',
-                style: mutedBody,
-              ),
+              title: l10n.tuitionDueDateNoteTitle,
+              subtitle: l10n.tuitionDueDateNoteSubtitle,
+              body: Text(l10n.tuitionDueDateNoteBody, style: mutedBody),
             ),
           ],
         ),

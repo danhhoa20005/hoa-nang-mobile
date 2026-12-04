@@ -54,12 +54,12 @@ final class AccountantOverviewState extends Equatable {
 
   /// Danh sách nhãn các nguồn chưa tải được để hiển thị rõ trong banner thử lại.
   List<String> get failedSourceLabels => [
-    if (periodFailure != null) 'Kỳ kế toán',
-    if (financeReportFailure != null) 'Báo cáo học phí',
-    if (summaryFailure != null) 'Tổng hợp kế toán',
-    if (debtFailure != null) 'Công nợ học phí',
-    if (procurementFailure != null) 'Mua sắm',
-    if (payrollFailure != null) 'Bảng lương',
+    if (periodFailure != null) PureL10n.pAcctSourcePeriod(),
+    if (financeReportFailure != null) PureL10n.pAcctSourceFinanceReport(),
+    if (summaryFailure != null) PureL10n.pAcctSourceSummary(),
+    if (debtFailure != null) PureL10n.pAcctSourceTuitionDebt(),
+    if (procurementFailure != null) PureL10n.pAcctSourceProcurement(),
+    if (payrollFailure != null) PureL10n.pAcctSourcePayroll(),
   ];
 
   /// Tổng phải thu kỳ hiện tại; `null` khi cả báo cáo học phí và tổng hợp kế toán đều chưa tải được.

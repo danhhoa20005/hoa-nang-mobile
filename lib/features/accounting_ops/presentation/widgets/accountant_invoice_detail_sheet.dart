@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -77,6 +78,7 @@ class _InvoiceDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final statusPres = StatusPresentation.invoice(context, invoice.status);
@@ -95,14 +97,14 @@ class _InvoiceDetailBody extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               subtitle: Text(
-                '${invoice.className} · Kỳ ${invoice.period}',
+                l10n.acctClassPeriodSubtitle(invoice.className, invoice.period),
                 style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
               ),
               trailing: Wrap(
                 spacing: AppSpacing.xxs,
                 children: [
                   statusPres.chip(dense: true),
-                  if (overdue) const AppStatusChip(dense: true, label: 'Quá hạn', tone: StatusTone.danger),
+                  if (overdue) AppStatusChip(dense: true, label: l10n.acctOverdueChip, tone: StatusTone.danger),
                 ],
               ),
             ),
@@ -111,7 +113,7 @@ class _InvoiceDetailBody extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: AppButton(
-                  label: 'Hồ sơ học phí bé',
+                  label: l10n.acctStudentTuitionTitle,
                   icon: Icons.person_search_outlined,
                   variant: AppButtonVariant.tonal,
                   expand: false,
@@ -147,7 +149,7 @@ class _InvoiceDetailBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               if (invoice.canCollect && onCollect != null)
                 AppButton(
-                  label: isPeriodClosed ? 'Thu học phí (Kỳ đã khóa)' : 'Thu học phí',
+                  label: isPeriodClosed ? l10n.acctCollectTuitionClosed : l10n.acctCollectTuition,
                   icon: Icons.payments_outlined,
                   onPressed: isPeriodClosed
                       ? null
@@ -160,7 +162,7 @@ class _InvoiceDetailBody extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
               if (invoice.canAdjust && onAdjust != null)
                 AppButton(
-                  label: isPeriodClosed ? 'Điều chỉnh khoản phí (Kỳ đã khóa)' : 'Điều chỉnh khoản phí',
+                  label: isPeriodClosed ? l10n.acctAdjustFeeClosed : l10n.acctAdjustFee,
                   icon: Icons.tune_rounded,
                   variant: AppButtonVariant.outlined,
                   onPressed: isPeriodClosed
@@ -186,6 +188,7 @@ class _InvoiceServerHistorySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return BlocBuilder<AccountantInvoiceDetailBloc, AccountantInvoiceDetailState>(
@@ -199,42 +202,36 @@ class _InvoiceServerHistorySection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Nhật ký điều chỉnh (${state.adjustments.length})', style: theme.textTheme.titleSmall),
+            Text(l10n.acctAdjustmentLogCount(state.adjustments.length), style: theme.textTheme.titleSmall),
             const SizedBox(height: AppSpacing.xs),
             if (state.adjustmentsFailure != null)
               AppNoticeBanner(
                 tone: StatusTone.warning,
-                message: 'Chưa tải được lịch sử điều chỉnh: ${state.adjustmentsFailure!.message}',
-                actionLabel: 'Thử lại',
+                message: l10n.acctAdjustmentLoadFail(failureMessage(l10n, state.adjustmentsFailure!)),
+                actionLabel: l10n.acctRetry,
                 onAction: () =>
                     context.read<AccountantInvoiceDetailBloc>().add(AccountantInvoiceDetailLoaded(invoiceId)),
               )
             else if (state.adjustments.isEmpty)
-              Text(
-                'Chưa phát sinh điều chỉnh miễn giảm, phụ thu hay hoàn phí.',
-                style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
-              )
+              Text(l10n.acctNoAdjustmentsYet, style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted))
             else
               for (final adj in state.adjustments) ...[
                 AccountantInvoiceAdjustmentRow(record: adj),
                 const SizedBox(height: AppSpacing.xs),
               ],
             const SizedBox(height: AppSpacing.sm),
-            Text('Lịch sử thanh toán & Biên lai (${state.payments.length})', style: theme.textTheme.titleSmall),
+            Text(l10n.acctPaymentsAndReceiptsCount(state.payments.length), style: theme.textTheme.titleSmall),
             const SizedBox(height: AppSpacing.xs),
             if (state.paymentsFailure != null)
               AppNoticeBanner(
                 tone: StatusTone.warning,
-                message: 'Chưa tải được lịch sử thanh toán: ${state.paymentsFailure!.message}',
-                actionLabel: 'Thử lại',
+                message: l10n.acctPaymentsLoadFail(failureMessage(l10n, state.paymentsFailure!)),
+                actionLabel: l10n.acctRetry,
                 onAction: () =>
                     context.read<AccountantInvoiceDetailBloc>().add(AccountantInvoiceDetailLoaded(invoiceId)),
               )
             else if (state.payments.isEmpty)
-              Text(
-                'Chưa có lần thu tiền nào cho hóa đơn này.',
-                style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
-              )
+              Text(l10n.acctNoPaymentsYet, style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted))
             else
               for (final pay in state.payments) ...[
                 AppCard(
@@ -247,12 +244,12 @@ class _InvoiceServerHistorySection extends StatelessWidget {
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   child: AppCardHeader(
                     title: Text(
-                      pay.receiptNumber.isEmpty ? 'Phiếu thu' : pay.receiptNumber,
+                      pay.receiptNumber.isEmpty ? l10n.acctReceiptFallbackTitle : pay.receiptNumber,
                       style: theme.textTheme.titleSmall,
                     ),
                     subtitle: Text(
                       '${Formatters.dateTime(pay.paidAt)} · ${AccountingStatusHelpers.paymentMethodLabel(pay.method)}'
-                      '${pay.txnRef.isNotEmpty ? ' · GD ${pay.txnRef}' : ''}',
+                      '${pay.txnRef.isNotEmpty ? l10n.acctTxnRefShort(pay.txnRef) : ''}',
                       style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                     ),
                     trailing: Column(
@@ -267,7 +264,7 @@ class _InvoiceServerHistorySection extends StatelessWidget {
                         ),
                         if (onOpenReceipt != null)
                           Text(
-                            'Xem biên lai',
+                            l10n.acctViewReceipt,
                             style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary),
                           ),
                       ],

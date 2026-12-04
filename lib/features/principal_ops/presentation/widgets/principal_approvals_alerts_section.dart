@@ -53,32 +53,32 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppSectionHeader(title: 'Hàng đợi chờ phê duyệt', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinApprovalQueueHeader, topPadding: AppSpacing.md),
         if (queueRows.isEmpty && workFailure != null)
           AppNoticeBanner(
             tone: StatusTone.warning,
-            title: 'Không thể tải danh sách chờ duyệt',
+            title: l10n.prinApprovalQueueLoadError,
             message: failureMessage(l10n, workFailure!),
-            actionLabel: onRetry != null ? 'Thử lại' : null,
+            actionLabel: onRetry != null ? l10n.commonRetry : null,
             onAction: onRetry,
           )
         else if (queueRows.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Hiện không có hồ sơ tồn đọng cần phê duyệt.')
+          PrincipalEmptyQueueCard(message: l10n.prinApprovalQueueEmpty)
         else
           HnGroupedCard(children: queueRows),
-        const AppSectionHeader(title: 'Cảnh báo ưu tiên hôm nay', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinTodayPriorityAlertsHeader, topPadding: AppSpacing.md),
         if (alertsFailure != null) ...[
           AppNoticeBanner(
             tone: StatusTone.warning,
-            title: 'Không thể tải cảnh báo điều hành',
+            title: l10n.prinOperationalAlertsLoadError,
             message: failureMessage(l10n, alertsFailure!),
-            actionLabel: onRetry != null ? 'Thử lại' : null,
+            actionLabel: onRetry != null ? l10n.commonRetry : null,
             onAction: onRetry,
           ),
           if (alerts != null) const SizedBox(height: AppSpacing.xs),
         ],
         if (alerts == null && alertsFailure == null)
-          const PrincipalEmptyQueueCard(message: 'Chưa ghi nhận cảnh báo điều hành.')
+          PrincipalEmptyQueueCard(message: l10n.prinNoOperationalAlerts)
         else if (alerts != null) ...[
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.sm + 2),
@@ -91,21 +91,25 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
                   runSpacing: AppSpacing.xs,
                   children: [
                     AppStatusChip(
-                      label: 'Thiếu GV: ${alerts!.missingTeacherTotal}',
+                      label: l10n.prinChipMissingTeachers(alerts!.missingTeacherTotal),
                       tone: alerts!.missingTeacherTotal > 0 ? StatusTone.danger : StatusTone.success,
                       dense: true,
                     ),
                     AppStatusChip(
-                      label: 'Sự cố an ninh: ${alerts!.openSecurityIncidents}',
+                      label: l10n.prinChipSecurityIncidents(alerts!.openSecurityIncidents),
                       tone: alerts!.openSecurityIncidents > 0 ? StatusTone.danger : StatusTone.success,
                       dense: true,
                     ),
                     AppStatusChip(
-                      label: 'Lệch suất ăn: ${alerts!.mealDiscrepanciesCount}',
+                      label: l10n.prinChipMealDiscrepancies(alerts!.mealDiscrepanciesCount),
                       tone: alerts!.mealDiscrepanciesCount > 0 ? StatusTone.warning : StatusTone.success,
                       dense: true,
                     ),
-                    AppStatusChip(label: 'Chưa đón: ${alerts!.totalAtSchool} bé', tone: StatusTone.info, dense: true),
+                    AppStatusChip(
+                      label: l10n.prinChipWaitingPickup(alerts!.totalAtSchool),
+                      tone: StatusTone.info,
+                      dense: true,
+                    ),
                   ],
                 ),
                 if (alertsAction != null) ...[
@@ -114,7 +118,7 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        'Xem chi tiết cảnh báo',
+                        l10n.prinViewAlertDetails,
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -134,6 +138,7 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
   }
 
   List<Widget> _buildQueueRows(BuildContext context, List<ApprovalCounterItem> counters) {
+    final l10n = context.l10n;
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
     final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
     if (counters.isNotEmpty) {
@@ -146,7 +151,7 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
             tintContainer: item.count > 0 ? wBg : iBg,
             tintForeground: item.count > 0 ? wFg : iFg,
             trailing: AppStatusChip(
-              label: '${item.count} hồ sơ',
+              label: l10n.prinRecordsCount(item.count),
               tone: item.count > 0 ? StatusTone.warning : StatusTone.neutral,
               dense: true,
             ),
@@ -158,13 +163,13 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
     if (workCounts == null) return const [];
     final items = <(String, int, IconData)>[
       if (!isVicePrincipal) ...[
-        ('Bảng lương chờ duyệt', workCounts!.payroll, Icons.payments_outlined),
-        ('Chi vận hành chờ duyệt', workCounts!.operatingExpenses, Icons.receipt_long_outlined),
-        ('Hoàn học phí chờ duyệt', workCounts!.refunds, Icons.currency_exchange_rounded),
+        (l10n.prinQueuePayroll, workCounts!.payroll, Icons.payments_outlined),
+        (l10n.prinQueueOperatingExpenses, workCounts!.operatingExpenses, Icons.receipt_long_outlined),
+        (l10n.prinQueueRefunds, workCounts!.refunds, Icons.currency_exchange_rounded),
       ],
-      ('Đơn nghỉ phép nhân sự', workCounts!.leave, Icons.event_busy_outlined),
-      ('Đổi hồ sơ học sinh', workCounts!.profileChanges, Icons.manage_accounts_outlined),
-      ('Góp ý phụ huynh', workCounts!.parentFeedback, Icons.forum_outlined),
+      (l10n.prinQueueStaffLeaves, workCounts!.leave, Icons.event_busy_outlined),
+      (l10n.prinQueueProfileChanges, workCounts!.profileChanges, Icons.manage_accounts_outlined),
+      (l10n.prinQueueParentFeedback, workCounts!.parentFeedback, Icons.forum_outlined),
     ];
     return [
       for (final (label, count, icon) in items)
@@ -186,6 +191,7 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
 
   List<Widget> _buildAlertRows(BuildContext context) {
     if (alerts == null || alerts!.overdueItems.isEmpty) return const [];
+    final l10n = context.l10n;
     final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
     final onTap = onOpenAlertsSheet ?? onOpenOperations;
     return [
@@ -196,7 +202,11 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
             icon: Icons.schedule_rounded,
             tintContainer: dBg,
             tintForeground: dFg,
-            trailing: AppStatusChip(label: 'Trễ ${item.daysOverdue}n', tone: StatusTone.danger, dense: true),
+            trailing: AppStatusChip(
+              label: l10n.prinOverdueDaysShort(item.daysOverdue),
+              tone: StatusTone.danger,
+              dense: true,
+            ),
             showChevron: onTap != null,
             onTap: onTap,
           ),

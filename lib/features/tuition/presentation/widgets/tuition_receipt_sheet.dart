@@ -97,7 +97,7 @@ class _ReceiptContent extends StatelessWidget {
                   value: receipt.receiptNumber,
                 ),
               ),
-              LucianCopyButton(text: receipt.receiptNumber, tooltip: 'Sao chép số biên lai'),
+              LucianCopyButton(text: receipt.receiptNumber, tooltip: l10n.tuitionCopyReceiptNumber),
             ],
           ),
         InfoRow(
@@ -116,7 +116,7 @@ class _ReceiptContent extends StatelessWidget {
               Expanded(
                 child: InfoRow(icon: Icons.tag_rounded, label: l10n.tuitionReceiptTxnRef, value: receipt.txnRef),
               ),
-              LucianCopyButton(text: receipt.txnRef, tooltip: 'Sao chép mã giao dịch'),
+              LucianCopyButton(text: receipt.txnRef, tooltip: l10n.tuitionCopyTxnRef),
             ],
           ),
         const Divider(height: AppSpacing.lg),

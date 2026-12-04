@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/principal_approval_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
@@ -17,27 +18,30 @@ abstract final class PrincipalApprovalDetailSheets {
     required bool busy,
     required VoidCallback onConfirm,
     required VoidCallback onReopen,
-  }) => showPrincipalApprovalDetailSheet(
-    context,
-    title: 'Phiếu lương · ${item.employeeName}',
-    subtitle: 'Mã NV: ${item.employeeCode} · Kỳ ${item.month}/${item.year}',
-    statusChip: AppStatusChip(
-      label: isSelf ? 'Tự lập' : PrincipalApprovalLabels.payrollStatus(item.status),
-      tone: isSelf ? StatusTone.danger : (item.status == 'reviewed' ? StatusTone.warning : StatusTone.success),
-      dense: true,
-    ),
-    rows: [
-      ('Phòng ban', item.departmentName.isEmpty ? 'Chưa phân bộ phận' : item.departmentName),
-      ('Vai trò tính lương', PrincipalApprovalLabels.roleLabel(item.payrollRole)),
-      ('Ngày công thực tế', '${item.actualWorkDays}/${item.standardWorkDays} công'),
-      ('Trạng thái hiện tại', PrincipalApprovalLabels.payrollStatus(item.status)),
-    ],
-    maskedGrossSalary: item.grossSalary,
-    maskedNetSalary: item.netSalary,
-    footerWarning: isSelf ? 'Bạn không thể tự duyệt phiếu lương của chính mình.' : null,
-    approveLabel: item.status == 'reviewed' ? 'Xác nhận duyệt lương' : 'Mở lại phiếu lương',
-    onApprove: item.status == 'reviewed' ? ((busy || isSelf) ? null : onConfirm) : (busy ? null : onReopen),
-  );
+  }) {
+    final l10n = context.l10n;
+    return showPrincipalApprovalDetailSheet(
+      context,
+      title: l10n.prinDetailPayrollTitle(item.employeeName),
+      subtitle: l10n.prinDetailPayrollSubtitle(item.employeeCode, item.month, item.year),
+      statusChip: AppStatusChip(
+        label: isSelf ? l10n.prinSelfCreatedTag : PrincipalApprovalLabels.payrollStatus(item.status),
+        tone: isSelf ? StatusTone.danger : (item.status == 'reviewed' ? StatusTone.warning : StatusTone.success),
+        dense: true,
+      ),
+      rows: [
+        (l10n.prinFieldDepartment, item.departmentName.isEmpty ? l10n.prinNoDepartment : item.departmentName),
+        (l10n.prinFieldPayrollRole, PrincipalApprovalLabels.roleLabel(item.payrollRole)),
+        (l10n.prinFieldActualWorkdays, l10n.prinWorkdaysRatioValue(item.actualWorkDays, item.standardWorkDays)),
+        (l10n.prinFieldCurrentStatus, PrincipalApprovalLabels.payrollStatus(item.status)),
+      ],
+      maskedGrossSalary: item.grossSalary,
+      maskedNetSalary: item.netSalary,
+      footerWarning: isSelf ? l10n.prinNoSelfApproveOwnPayroll : null,
+      approveLabel: item.status == 'reviewed' ? l10n.prinConfirmPayrollApprovalBtn : l10n.prinReopenPayrollTitle,
+      onApprove: item.status == 'reviewed' ? ((busy || isSelf) ? null : onConfirm) : (busy ? null : onReopen),
+    );
+  }
 
   static Future<void> expense(
     BuildContext context, {
@@ -46,21 +50,24 @@ abstract final class PrincipalApprovalDetailSheets {
     required bool busy,
     required VoidCallback onApprove,
     required VoidCallback onReject,
-  }) => showPrincipalApprovalDetailSheet(
-    context,
-    title: 'Đề xuất chi · ${item.payee}',
-    subtitle: 'Người lập: ${item.requestedByName}',
-    statusChip: AppStatusChip(label: Formatters.money(item.amount), tone: StatusTone.warning, dense: true),
-    rows: [
-      ('Nhóm chi', PrincipalApprovalLabels.operatingExpenseCategory(item.category)),
-      ('Số tiền đề nghị', Formatters.money(item.amount)),
-      ('Nội dung chi', item.description),
-      if (item.createdAt != null) ('Ngày lập', Formatters.dateTime(item.createdAt)),
-    ],
-    footerWarning: isSelf ? 'Người lập không được tự duyệt đề xuất của mình.' : null,
-    onApprove: (busy || isSelf) ? null : onApprove,
-    onReject: (busy || isSelf) ? null : onReject,
-  );
+  }) {
+    final l10n = context.l10n;
+    return showPrincipalApprovalDetailSheet(
+      context,
+      title: l10n.prinDetailExpenseTitle(item.payee),
+      subtitle: l10n.prinCreatedByLabel(item.requestedByName),
+      statusChip: AppStatusChip(label: Formatters.money(item.amount), tone: StatusTone.warning, dense: true),
+      rows: [
+        (l10n.prinFieldExpenseCategory, PrincipalApprovalLabels.operatingExpenseCategory(item.category)),
+        (l10n.prinFieldRequestedAmount, Formatters.money(item.amount)),
+        (l10n.prinFieldExpenseDesc, item.description),
+        if (item.createdAt != null) (l10n.prinFieldCreatedDate, Formatters.dateTime(item.createdAt)),
+      ],
+      footerWarning: isSelf ? l10n.prinNoSelfApproveProposal : null,
+      onApprove: (busy || isSelf) ? null : onApprove,
+      onReject: (busy || isSelf) ? null : onReject,
+    );
+  }
 
   static Future<void> refund(
     BuildContext context, {
@@ -69,23 +76,26 @@ abstract final class PrincipalApprovalDetailSheets {
     required bool busy,
     required VoidCallback onApprove,
     required VoidCallback onReject,
-  }) => showPrincipalApprovalDetailSheet(
-    context,
-    title: 'Hoàn học phí · ${item.studentName}',
-    subtitle: '${item.className} · Kỳ ${item.period}',
-    statusChip: AppStatusChip(label: Formatters.money(item.amount), tone: StatusTone.info, dense: true),
-    rows: [
-      ('Số tiền hoàn', Formatters.money(item.amount)),
-      ('Lý do hoàn phí', item.reason),
-      ('Người đề nghị', item.requestedByName),
-      if (item.invoiceId.isNotEmpty) ('Mã hóa đơn', item.invoiceId),
-      if (item.createdAt != null) ('Ngày tạo', Formatters.dateTime(item.createdAt)),
-    ],
-    footerWarning: isSelf ? 'Người lập không được tự duyệt yêu cầu của mình.' : null,
-    approveLabel: 'Duyệt hoàn phí',
-    onApprove: (busy || isSelf) ? null : onApprove,
-    onReject: (busy || isSelf) ? null : onReject,
-  );
+  }) {
+    final l10n = context.l10n;
+    return showPrincipalApprovalDetailSheet(
+      context,
+      title: l10n.prinDetailRefundTitle(item.studentName),
+      subtitle: l10n.prinClassPeriodSubtitle(item.className, item.period),
+      statusChip: AppStatusChip(label: Formatters.money(item.amount), tone: StatusTone.info, dense: true),
+      rows: [
+        (l10n.prinFieldRefundAmount, Formatters.money(item.amount)),
+        (l10n.prinFieldRefundReason, item.reason),
+        (l10n.prinFieldRequester, item.requestedByName),
+        if (item.invoiceId.isNotEmpty) (l10n.prinFieldInvoiceCode, item.invoiceId),
+        if (item.createdAt != null) (l10n.prinFieldCreatedAt, Formatters.dateTime(item.createdAt)),
+      ],
+      footerWarning: isSelf ? l10n.prinNoSelfApproveRequest : null,
+      approveLabel: l10n.prinApproveRefundBtn,
+      onApprove: (busy || isSelf) ? null : onApprove,
+      onReject: (busy || isSelf) ? null : onReject,
+    );
+  }
 
   static Future<void> staffLeave(
     BuildContext context, {
@@ -93,24 +103,27 @@ abstract final class PrincipalApprovalDetailSheets {
     required bool busy,
     required VoidCallback onApprove,
     required VoidCallback onReject,
-  }) => showPrincipalApprovalDetailSheet(
-    context,
-    title: 'Đơn nghỉ phép · ${item.employeeName}',
-    subtitle: '${item.employeeCode} · ${item.departmentName}',
-    statusChip: AppStatusChip(
-      label: PrincipalApprovalLabels.staffLeaveType(item.leaveType),
-      tone: StatusTone.info,
-      dense: true,
-    ),
-    rows: [
-      ('Thời gian nghỉ', '${Formatters.date(item.startDate)} → ${Formatters.date(item.endDate)}'),
-      ('Số ngày nghỉ', '${item.totalDays} ngày'),
-      ('Lý do', item.reason),
-    ],
-    approveLabel: 'Duyệt nghỉ',
-    onApprove: busy ? null : onApprove,
-    onReject: busy ? null : onReject,
-  );
+  }) {
+    final l10n = context.l10n;
+    return showPrincipalApprovalDetailSheet(
+      context,
+      title: l10n.prinDetailStaffLeaveTitle(item.employeeName),
+      subtitle: '${item.employeeCode} · ${item.departmentName}',
+      statusChip: AppStatusChip(
+        label: PrincipalApprovalLabels.staffLeaveType(item.leaveType),
+        tone: StatusTone.info,
+        dense: true,
+      ),
+      rows: [
+        (l10n.prinFieldLeaveDuration, '${Formatters.date(item.startDate)} → ${Formatters.date(item.endDate)}'),
+        (l10n.prinFieldLeaveDays, l10n.prinDaysCount(item.totalDays)),
+        (l10n.prinFieldReason, item.reason),
+      ],
+      approveLabel: l10n.prinApproveLeaveBtn,
+      onApprove: busy ? null : onApprove,
+      onReject: busy ? null : onReject,
+    );
+  }
 
   static Future<void> correction(
     BuildContext context, {
@@ -119,20 +132,23 @@ abstract final class PrincipalApprovalDetailSheets {
     required bool busy,
     required VoidCallback onApprove,
     required VoidCallback onReject,
-  }) => showPrincipalApprovalDetailSheet(
-    context,
-    title: 'Bổ sung chấm công · ${item.employeeName}',
-    subtitle: PrincipalApprovalLabels.adjustmentType(item.adjustmentType),
-    statusChip: AppStatusChip(label: 'Phiên bản v${item.version}', tone: StatusTone.neutral, dense: true),
-    rows: [
-      ('Ngày công', Formatters.date(item.workDate)),
-      ('Giờ đề nghị', item.requestedTime),
-      ('Lý do điều chỉnh', item.reason),
-    ],
-    footerWarning: isSelf ? 'Không thể tự duyệt phiếu bổ sung chấm công của mình.' : null,
-    onApprove: (busy || isSelf) ? null : onApprove,
-    onReject: (busy || isSelf) ? null : onReject,
-  );
+  }) {
+    final l10n = context.l10n;
+    return showPrincipalApprovalDetailSheet(
+      context,
+      title: l10n.prinDetailCorrectionTitle(item.employeeName),
+      subtitle: PrincipalApprovalLabels.adjustmentType(item.adjustmentType),
+      statusChip: AppStatusChip(label: l10n.prinVersionLabel(item.version), tone: StatusTone.neutral, dense: true),
+      rows: [
+        (l10n.prinFieldWorkDate, Formatters.date(item.workDate)),
+        (l10n.prinFieldRequestedTime, item.requestedTime),
+        (l10n.prinFieldAdjustmentReason, item.reason),
+      ],
+      footerWarning: isSelf ? l10n.prinNoSelfApproveOwnCorrection : null,
+      onApprove: (busy || isSelf) ? null : onApprove,
+      onReject: (busy || isSelf) ? null : onReject,
+    );
+  }
 
   static Future<void> menu(
     BuildContext context, {
@@ -157,20 +173,21 @@ abstract final class PrincipalApprovalDetailSheets {
     required VoidCallback onApprove,
     required VoidCallback onReject,
   }) {
+    final l10n = context.l10n;
     final (prioLabel, prioTone) = PrincipalApprovalLabels.priorityBadge(item.priority);
     return showPrincipalApprovalDetailSheet(
       context,
       title: '${item.requestCode} · ${item.title}',
-      subtitle: 'Người lập: ${item.requestedByName}',
+      subtitle: l10n.prinCreatedByLabel(item.requestedByName),
       statusChip: AppStatusChip(label: prioLabel, tone: prioTone, dense: true),
       rows: [
-        ('Loại đề xuất', PrincipalApprovalLabels.kitchenRequestType(item.requestType)),
-        ('Tổng dự toán', Formatters.money(item.totalEstimatedCost)),
-        if (item.neededByDate != null) ('Cần trước ngày', Formatters.date(item.neededByDate)),
-        if (item.createdAt != null) ('Ngày tạo', Formatters.dateTime(item.createdAt)),
+        (l10n.prinFieldRequestType, PrincipalApprovalLabels.kitchenRequestType(item.requestType)),
+        (l10n.prinFieldTotalEstimate, Formatters.money(item.totalEstimatedCost)),
+        if (item.neededByDate != null) (l10n.prinFieldNeededBy, Formatters.date(item.neededByDate)),
+        if (item.createdAt != null) (l10n.prinFieldCreatedAt, Formatters.dateTime(item.createdAt)),
       ],
       lineItems: item.items,
-      approveLabel: 'Duyệt đề xuất',
+      approveLabel: l10n.prinApproveProposalBtn,
       onApprove: busy ? null : onApprove,
       onReject: busy ? null : onReject,
     );
@@ -183,6 +200,7 @@ abstract final class PrincipalApprovalDetailSheets {
     required VoidCallback onApprove,
     required VoidCallback onReject,
   }) {
+    final l10n = context.l10n;
     final (urgLabel, urgTone) = PrincipalApprovalLabels.priorityBadge(item.urgency);
     return showPrincipalApprovalDetailSheet(
       context,
@@ -190,13 +208,13 @@ abstract final class PrincipalApprovalDetailSheets {
       subtitle: item.requesterDepartment,
       statusChip: AppStatusChip(label: urgLabel, tone: urgTone, dense: true),
       rows: [
-        ('Tổng dự toán', Formatters.money(item.totalEstimatedCost)),
-        ('Lý do mua sắm', item.reason),
-        if (item.neededByDate != null) ('Cần trước ngày', Formatters.date(item.neededByDate)),
-        if (item.createdAt != null) ('Ngày tạo', Formatters.dateTime(item.createdAt)),
+        (l10n.prinFieldTotalEstimate, Formatters.money(item.totalEstimatedCost)),
+        (l10n.prinFieldProcurementReason, item.reason),
+        if (item.neededByDate != null) (l10n.prinFieldNeededBy, Formatters.date(item.neededByDate)),
+        if (item.createdAt != null) (l10n.prinFieldCreatedAt, Formatters.dateTime(item.createdAt)),
       ],
       lineItems: item.items,
-      approveLabel: 'Duyệt mua sắm',
+      approveLabel: l10n.prinApproveProcurementBtn,
       onApprove: busy ? null : onApprove,
       onReject: busy ? null : onReject,
     );
@@ -208,19 +226,25 @@ abstract final class PrincipalApprovalDetailSheets {
     required bool busy,
     required VoidCallback onApprove,
     required VoidCallback onReject,
-  }) => showPrincipalApprovalDetailSheet(
-    context,
-    title: 'Đơn nghỉ HS · ${item.studentName}',
-    subtitle: '${item.className} · PH: ${item.requesterName}',
-    rows: [
-      ('Thời gian nghỉ', '${Formatters.dateKeyDisplay(item.startDate)} → ${Formatters.dateKeyDisplay(item.endDate)}'),
-      ('Lý do', item.reason),
-      if (item.reviewNote.isNotEmpty) ('Ghi chú duyệt', item.reviewNote),
-    ],
-    approveLabel: 'Duyệt đơn',
-    onApprove: (busy || item.status != 'pending') ? null : onApprove,
-    onReject: (busy || item.status != 'pending') ? null : onReject,
-  );
+  }) {
+    final l10n = context.l10n;
+    return showPrincipalApprovalDetailSheet(
+      context,
+      title: l10n.prinDetailStudentLeaveTitle(item.studentName),
+      subtitle: l10n.prinClassParentSubtitle(item.className, item.requesterName),
+      rows: [
+        (
+          l10n.prinFieldLeaveDuration,
+          '${Formatters.dateKeyDisplay(item.startDate)} → ${Formatters.dateKeyDisplay(item.endDate)}',
+        ),
+        (l10n.prinFieldReason, item.reason),
+        if (item.reviewNote.isNotEmpty) (l10n.prinFieldReviewNote, item.reviewNote),
+      ],
+      approveLabel: l10n.prinApproveRequest,
+      onApprove: (busy || item.status != 'pending') ? null : onApprove,
+      onReject: (busy || item.status != 'pending') ? null : onReject,
+    );
+  }
 
   static Future<void> profileChange(
     BuildContext context, {
@@ -228,19 +252,22 @@ abstract final class PrincipalApprovalDetailSheets {
     required bool busy,
     required VoidCallback onApprove,
     required VoidCallback onReject,
-  }) => showPrincipalApprovalDetailSheet(
-    context,
-    title: 'Cập nhật hồ sơ · ${item.studentName}',
-    subtitle: '${item.className} · PH: ${item.requesterName}',
-    rows: [
-      if (item.createdAt != null) ('Ngày gửi', Formatters.dateTime(item.createdAt)),
-      if (item.reviewNote.isNotEmpty) ('Ghi chú duyệt', item.reviewNote),
-    ],
-    profileChanges: item.changes.isNotEmpty
-        ? item.changes
-        : {for (final f in item.changedFields) f: 'Đề nghị cập nhật'},
-    approveLabel: 'Duyệt cập nhật',
-    onApprove: (busy || item.status != 'pending') ? null : onApprove,
-    onReject: (busy || item.status != 'pending') ? null : onReject,
-  );
+  }) {
+    final l10n = context.l10n;
+    return showPrincipalApprovalDetailSheet(
+      context,
+      title: l10n.prinDetailProfileChangeTitle(item.studentName),
+      subtitle: l10n.prinClassParentSubtitle(item.className, item.requesterName),
+      rows: [
+        if (item.createdAt != null) (l10n.prinFieldSubmittedAt, Formatters.dateTime(item.createdAt)),
+        if (item.reviewNote.isNotEmpty) (l10n.prinFieldReviewNote, item.reviewNote),
+      ],
+      profileChanges: item.changes.isNotEmpty
+          ? item.changes
+          : {for (final f in item.changedFields) f: l10n.prinRequestedUpdateFallback},
+      approveLabel: l10n.prinApproveUpdateBtn,
+      onApprove: (busy || item.status != 'pending') ? null : onApprove,
+      onReject: (busy || item.status != 'pending') ? null : onReject,
+    );
+  }
 }

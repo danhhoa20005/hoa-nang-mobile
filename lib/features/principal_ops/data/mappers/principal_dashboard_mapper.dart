@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
 import 'principal_drilldown_mapper.dart';
 import 'principal_operations_mapper.dart';
@@ -17,8 +18,8 @@ abstract final class PrincipalDashboardMapper {
       selectedMonth: json.strOr('selectedMonth'),
       today: json.strOr('today'),
       actorName: actor.strOr('fullName'),
-      actorPositionLabel: actor.strOr('positionLabel', 'Ban Giám hiệu'),
-      campus: actor.strOr('campus', 'Cơ sở chính'),
+      actorPositionLabel: actor.strOr('positionLabel', PureL10n.pPrinRolePrincipal()),
+      campus: actor.strOr('campus', PureL10n.pPrinMainCampus()),
       students: _studentsFromJson(json.obj('studentsAndAttendance') ?? const <String, Object?>{}),
       hr: _hrFromJson(json.obj('hrAndPayroll') ?? const <String, Object?>{}),
       finance: fin == null ? null : _financeFromJson(fin),
@@ -71,7 +72,7 @@ abstract final class PrincipalDashboardMapper {
     className: c.strOr('className'),
     ageGroup: c.strOr('ageGroup'),
     ageBucket: c.strOr('ageBucket', 'kindergarten'),
-    homeroomTeacherName: c.strOr('homeroomTeacherName', 'Chưa phân công'),
+    homeroomTeacherName: c.strOr('homeroomTeacherName', PureL10n.pPrinUnassigned()),
     enrolled: c.intOr('enrolled'),
     capacity: c.intOr('capacity'),
     attendedToday: c.intOr('attendedToday'),
@@ -123,7 +124,7 @@ abstract final class PrincipalDashboardMapper {
   static BoardingOverview _boardingFromJson(JsonMap boarding) {
     final sample = boarding.obj('sample24h') ?? const <String, Object?>{};
     return BoardingOverview(
-      activeMenuName: boarding.strOr('activeMenuName', 'Chưa công bố thực đơn tuần này'),
+      activeMenuName: boarding.strOr('activeMenuName', PureL10n.pPrinNoWeeklyMenuPublished()),
       hasApprovedMenuToday: boarding.boolOr('hasApprovedMenuToday'),
       plannedMealsToday: boarding.intOr('plannedMealsToday'),
       cookedMealsToday: boarding.intOr('cookedMealsToday'),
@@ -255,7 +256,7 @@ abstract final class PrincipalDashboardMapper {
 
   static KitchenDiscrepancyAlert _discrepancyFromJson(JsonMap e) => KitchenDiscrepancyAlert(
     classroomId: e.id('classroomId') ?? '',
-    className: e.strOr('className', 'Lớp'),
+    className: e.strOr('className', PureL10n.pPrinFallbackClass()),
     type: e.strOr('type', 'discrepancy'),
     message: e.strOr('message'),
   );
@@ -295,7 +296,7 @@ abstract final class PrincipalDashboardMapper {
     return EmergencyModeInfo(
       id: id,
       level: data.strOr('level', 'security'),
-      title: data.strOr('title', 'Chế độ khẩn cấp'),
+      title: data.strOr('title', PureL10n.pPrinEmergencyMode()),
       instructions: data.strOr('instructions'),
       status: data.strOr('status', 'active'),
       activatedByName: data.strOr('activatedByName'),

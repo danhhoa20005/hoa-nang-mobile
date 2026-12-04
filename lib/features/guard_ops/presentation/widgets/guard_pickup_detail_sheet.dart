@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -28,7 +29,7 @@ Future<void> showGuardPickupDetailSheet(
   GuardPickupRecord? scheduledRecord,
   bool busy = false,
 }) {
-  assert(item != null || scheduledRecord != null, 'Cần truyền item hoặc scheduledRecord cho G03');
+  assert(item != null || scheduledRecord != null, 'Either item or scheduledRecord must be provided for G03');
   return showAppBottomSheet<void>(
     context,
     builder: (_) => _GuardPickupDetailBody(
@@ -63,17 +64,19 @@ class _GuardPickupDetailBody extends StatelessWidget {
   bool get _isAbsent => (item?.isAbsent ?? false) || (scheduledRecord?.isStudentAbsent ?? false);
   bool get _hasScheduled => scheduledRecord != null && scheduledRecord!.isScheduled && !_isDeparted;
 
-  (String, StatusTone, IconData) get _statusMeta {
-    if (_isDeparted) return ('Đã bàn giao', StatusTone.success, Icons.check_circle_outline_rounded);
-    if (_hasScheduled) return ('Đã đăng ký', StatusTone.info, Icons.event_available_rounded);
-    if (_isAbsent) return ('Vắng mặt', StatusTone.neutral, Icons.person_off_outlined);
-    return ('Chờ đón', StatusTone.warning, Icons.schedule_rounded);
+  (String, StatusTone, IconData) _statusMeta(BuildContext context) {
+    final l10n = context.l10n;
+    if (_isDeparted) return (l10n.statusConfirmed, StatusTone.success, Icons.check_circle_outline_rounded);
+    if (_hasScheduled) return (l10n.statusScheduled, StatusTone.info, Icons.event_available_rounded);
+    if (_isAbsent) return (l10n.guardStatusAbsent, StatusTone.neutral, Icons.person_off_outlined);
+    return (l10n.guardStatusWaitingPickup, StatusTone.warning, Icons.schedule_rounded);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final (statusLabel, statusTone, statusIcon) = _statusMeta;
+    final (statusLabel, statusTone, statusIcon) = _statusMeta(context);
     final pickerOptions = item?.pickerOptions ?? const <GuardPickerOption>[];
     final scheduled = scheduledRecord;
 
@@ -97,20 +100,19 @@ class _GuardPickupDetailBody extends StatelessWidget {
             trailing: AppStatusChip(label: statusLabel, tone: statusTone, icon: statusIcon),
           ),
           const SizedBox(height: AppSpacing.sm),
-          const AppNoticeBanner(
+          AppNoticeBanner(
             tone: StatusTone.warning,
             icon: Icons.verified_user_outlined,
-            title: 'Lưu ý an toàn bàn giao trẻ',
-            message:
-                'Đăng ký người đón chưa phải xác minh — vui lòng đối chiếu giấy tờ, ảnh và biển số tại cổng trước khi bàn giao.',
+            title: l10n.guardPickupSafetyAlertTitle,
+            message: l10n.guardPickupSafetyAlertMsg,
           ),
           if (scheduled != null) ...[
-            const AppSectionHeader(title: 'Thông tin lịch đón đã đăng ký', topPadding: AppSpacing.md),
+            AppSectionHeader(title: l10n.guardScheduledPickupSection, topPadding: AppSpacing.md),
             _ScheduledPickupDetailCard(record: scheduled),
           ],
           if (pickerOptions.isNotEmpty) ...[
             AppSectionHeader(
-              title: 'Danh sách người đón đã đăng ký (${pickerOptions.length})',
+              title: l10n.guardRegisteredPickersSection(pickerOptions.length),
               topPadding: AppSpacing.md,
             ),
             for (final opt in pickerOptions) ...[
@@ -119,17 +121,17 @@ class _GuardPickupDetailBody extends StatelessWidget {
             ],
           ] else if (scheduled == null) ...[
             const SizedBox(height: AppSpacing.sm),
-            const AppCard(
-              child: Text('Học sinh chưa có người đón đăng ký sẵn — cần OTP từ phụ huynh hoặc xác minh Ban Giám hiệu.'),
-            ),
+            AppCard(child: Text(l10n.guardNoRegisteredPickersMsg)),
           ],
           if (_isDeparted && item != null) ...[
             const SizedBox(height: AppSpacing.sm),
             AppCard(
               child: Text(
-                'Đã bàn giao cho ${item!.departedPickerName.isEmpty ? 'phụ huynh' : item!.departedPickerName}'
-                '${item!.departedAt == null ? '' : ' lúc ${Formatters.time(item!.departedAt)}'}'
-                '${item!.departedConfirmedBy.isEmpty ? '' : ' · Xác nhận: ${item!.departedConfirmedBy}'}',
+                l10n.guardHandedOverToLine(
+                  item!.departedPickerName.isEmpty ? l10n.guardParentFallback : item!.departedPickerName,
+                  item!.departedAt == null ? '' : l10n.guardAtTimeSuffix(Formatters.time(item!.departedAt)),
+                  item!.departedConfirmedBy.isEmpty ? '' : l10n.guardConfirmedBySuffix(item!.departedConfirmedBy),
+                ),
                 style: theme.textTheme.bodyMedium,
               ),
             ),
@@ -138,7 +140,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             if (_hasScheduled) ...[
               AppButton(
-                label: 'Tiến hành đối chiếu & bàn giao',
+                label: l10n.guardProceedVerifyHandoverBtn,
                 icon: Icons.verified_user_rounded,
                 loading: busy,
                 onPressed: busy
@@ -157,7 +159,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
               if (item != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 AppButton(
-                  label: 'Bàn giao trực tiếp (người đón khác)',
+                  label: l10n.guardDirectHandoverOtherPickerBtn,
                   icon: Icons.how_to_reg_rounded,
                   variant: AppButtonVariant.outlined,
                   loading: busy,
@@ -172,7 +174,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
               ],
             ] else if (item != null)
               AppButton(
-                label: 'Tiến hành đối chiếu & bàn giao trực tiếp',
+                label: l10n.guardProceedDirectHandoverBtn,
                 icon: Icons.how_to_reg_rounded,
                 loading: busy,
                 onPressed: busy
@@ -197,8 +199,12 @@ class _ScheduledPickupDetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final picker = record.picker;
+    final vehicleInfo =
+        '${picker.vehicleType.isEmpty ? l10n.guardPersonalVehicleFallback : picker.vehicleType}'
+        '${picker.vehiclePlate.isEmpty ? '' : ' · ${picker.vehiclePlate}'}';
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,7 +218,7 @@ class _ScheduledPickupDetailCard extends StatelessWidget {
               if (picker.relationship.isNotEmpty)
                 AppStatusChip(label: picker.relationship, tone: StatusTone.info, dense: true),
               AppStatusChip(
-                label: record.isOtp ? 'OTP đón hộ' : 'Ủy quyền đăng ký',
+                label: record.isOtp ? l10n.guardOtpProxyChip : l10n.guardAuthorizedRegisteredChip,
                 tone: record.isOtp ? StatusTone.warning : StatusTone.primary,
                 icon: record.isOtp ? Icons.pin_outlined : Icons.verified_outlined,
                 dense: true,
@@ -221,20 +227,16 @@ class _ScheduledPickupDetailCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           if (record.expectedPickupTime.isNotEmpty)
-            Text('Giờ đón dự kiến: ${record.expectedPickupTime}', style: theme.textTheme.bodySmall),
-          if (picker.phone.isNotEmpty) Text('Số điện thoại: ${picker.phone}', style: theme.textTheme.bodySmall),
+            Text(l10n.guardExpectedPickupTimeLine(record.expectedPickupTime), style: theme.textTheme.bodySmall),
+          if (picker.phone.isNotEmpty) Text(l10n.guardPhoneFullPrefix(picker.phone), style: theme.textTheme.bodySmall),
           if (picker.identityCardLast4.isNotEmpty)
-            Text('CCCD (4 số cuối): ****${picker.identityCardLast4}', style: theme.textTheme.bodySmall),
+            Text(l10n.guardIdLast4ParensPrefix(picker.identityCardLast4), style: theme.textTheme.bodySmall),
           if (picker.vehiclePlate.isNotEmpty || picker.vehicleType.isNotEmpty)
-            Text(
-              'Phương tiện: ${picker.vehicleType.isEmpty ? 'Xe cá nhân' : picker.vehicleType}'
-              '${picker.vehiclePlate.isEmpty ? '' : ' · ${picker.vehiclePlate}'}',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(l10n.guardVehicleInfoLine(vehicleInfo), style: theme.textTheme.bodySmall),
           if (record.note.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              'Ghi chú phụ huynh: ${record.note}',
+              l10n.guardParentNotePrefix(record.note),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
@@ -255,7 +257,11 @@ class _RegisteredPickerOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final vehicleInfo =
+        '${option.vehicleType.isEmpty ? l10n.guardPersonalVehicleFallback : option.vehicleType}'
+        '${option.vehiclePlate.isEmpty ? '' : ' · ${option.vehiclePlate}'}';
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
@@ -277,13 +283,9 @@ class _RegisteredPickerOptionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          if (option.phone.isNotEmpty) Text('SĐT: ${option.phone}', style: theme.textTheme.bodySmall),
+          if (option.phone.isNotEmpty) Text(l10n.guardPhonePrefix(option.phone), style: theme.textTheme.bodySmall),
           if (option.vehicleType.isNotEmpty || option.vehiclePlate.isNotEmpty)
-            Text(
-              'Phương tiện: ${option.vehicleType.isEmpty ? 'Xe cá nhân' : option.vehicleType}'
-              '${option.vehiclePlate.isEmpty ? '' : ' · ${option.vehiclePlate}'}',
-              style: theme.textTheme.bodySmall,
-            ),
+            Text(l10n.guardVehicleInfoLine(vehicleInfo), style: theme.textTheme.bodySmall),
           if (option.requiresPhotoComparison) ...[
             const SizedBox(height: AppSpacing.xs),
             GuardPickerPhotoCard(photoUrl: option.photoUrl, pickerName: option.fullName),

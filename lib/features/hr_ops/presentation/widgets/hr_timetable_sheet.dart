@@ -5,6 +5,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -36,6 +37,7 @@ class _HrTimetableSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final bloc = context.read<HrTimetableBloc>();
 
@@ -53,7 +55,7 @@ class _HrTimetableSheet extends StatelessWidget {
             children: [
               AppCardHeader(
                 title: Text(
-                  'Lịch làm việc ${state.days} ngày',
+                  l10n.hrOpsTimetableTitle(state.days),
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 subtitle: Text(
@@ -62,18 +64,20 @@ class _HrTimetableSheet extends StatelessWidget {
                 ),
                 trailing: report != null
                     ? AppStatusChip(
-                        label: report.totalShortages > 0 ? '${report.totalShortages} cảnh báo thiếu' : 'Đủ lịch',
+                        label: report.totalShortages > 0
+                            ? l10n.hrOpsTimetableShortagesChip(report.totalShortages)
+                            : l10n.hrOpsTimetableFullChip,
                         tone: report.totalShortages > 0 ? StatusTone.warning : StatusTone.success,
                         dense: true,
                       )
                     : null,
               ),
               const SizedBox(height: AppSpacing.xs),
-              const LucianInlineAlert(
+              LucianInlineAlert(
                 tone: LucianAlertTone.info,
                 icon: Icons.calendar_month_outlined,
-                title: 'Lịch nhiều ngày chỉ xem trên di động',
-                message: 'Lập và chỉnh sửa lịch phân công hàng loạt được thực hiện trên giao diện Web.',
+                title: l10n.hrOpsTimetableReadOnlyTitle,
+                message: l10n.hrOpsTimetableReadOnlyMsg,
               ),
               const SizedBox(height: AppSpacing.xs),
               AppCard(
@@ -81,7 +85,7 @@ class _HrTimetableSheet extends StatelessWidget {
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: '7 ngày trước',
+                      tooltip: l10n.hrOpsTimetablePrev7d,
                       onPressed: () => bloc.add(HrTimetableRangeShifted(-state.days)),
                       icon: const Icon(Icons.chevron_left_rounded),
                     ),
@@ -93,7 +97,7 @@ class _HrTimetableSheet extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: '7 ngày sau',
+                      tooltip: l10n.hrOpsTimetableNext7d,
                       onPressed: () => bloc.add(HrTimetableRangeShifted(state.days)),
                       icon: const Icon(Icons.chevron_right_rounded),
                     ),
@@ -112,10 +116,10 @@ class _HrTimetableSheet extends StatelessWidget {
                   onRetry: () => bloc.add(const HrTimetableRefreshed()),
                 )
               else if (report == null || report.days.isEmpty)
-                const AppEmptyState(
+                AppEmptyState(
                   icon: Icons.event_available_outlined,
-                  title: 'Chưa có dữ liệu lịch làm việc',
-                  message: 'Không có phân công lớp học hoặc ca trực trong khoảng ngày đã chọn.',
+                  title: l10n.hrOpsTimetableEmptyTitle,
+                  message: l10n.hrOpsTimetableEmptyMsg,
                 )
               else ...[
                 SingleChildScrollView(
@@ -153,6 +157,7 @@ class _DayPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final shortDate = day.date.length >= 10 ? '${day.date.substring(8, 10)}/${day.date.substring(5, 7)}' : day.date;
@@ -185,7 +190,7 @@ class _DayPill extends StatelessWidget {
               if (day.hasShortage) ...[
                 const SizedBox(height: 2),
                 Text(
-                  'Thiếu ${day.shortages}',
+                  l10n.hrOpsTriageShortageChip(day.shortages),
                   style: theme.textTheme.labelSmall?.copyWith(color: sem.danger, fontWeight: FontWeight.w800),
                 ),
               ],
@@ -204,23 +209,24 @@ class _TimetableDayDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sortedClasses = [...day.classrooms]..sort((a, b) => (b.hasShortage ? 1 : 0).compareTo(a.hasShortage ? 1 : 0));
     final sortedDuties = [...day.duties]..sort((a, b) => (b.uncovered ? 1 : 0).compareTo(a.uncovered ? 1 : 0));
 
     if (sortedClasses.isEmpty && sortedDuties.isEmpty) {
-      return const AppEmptyState(icon: Icons.event_note_outlined, title: 'Không có lịch phân công trong ngày này');
+      return AppEmptyState(icon: Icons.event_note_outlined, title: l10n.hrOpsTimetableDayEmpty);
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (sortedClasses.isNotEmpty) ...[
-          AppSectionHeader(title: 'Lớp học (${sortedClasses.length})', topPadding: AppSpacing.xxs),
+          AppSectionHeader(title: l10n.hrOpsTimetableClassesHeader(sortedClasses.length), topPadding: AppSpacing.xxs),
           for (final cls in sortedClasses) ...[_TimetableClassRow(cls: cls), const SizedBox(height: AppSpacing.xs)],
         ],
         if (sortedDuties.isNotEmpty) ...[
-          AppSectionHeader(title: 'Ca trực hỗ trợ (${sortedDuties.length})', topPadding: AppSpacing.xs),
+          AppSectionHeader(title: l10n.hrOpsTimetableDutiesHeader(sortedDuties.length), topPadding: AppSpacing.xs),
           for (final duty in sortedDuties) ...[
             AppCard(
               padding: const EdgeInsets.all(AppSpacing.sm),
@@ -231,11 +237,11 @@ class _TimetableDayDetails extends StatelessWidget {
                 ),
                 subtitle: Text(
                   '${duty.employeeName} · ${HrHierarchyGuard.roleLabel(duty.role)}'
-                  '${duty.replacementName != null ? ' · Thay: ${duty.replacementName}' : ''}',
+                  '${duty.replacementName != null ? ' · ${l10n.hrOpsReplacedByShort(duty.replacementName!)}' : ''}',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 trailing: AppStatusChip(
-                  label: duty.uncovered ? 'Chưa phủ' : 'Đủ ca',
+                  label: duty.uncovered ? l10n.hrOpsUncovered : l10n.hrOpsTimetableShiftCovered,
                   tone: duty.uncovered ? StatusTone.danger : StatusTone.success,
                   dense: true,
                 ),
@@ -256,14 +262,15 @@ class _TimetableClassRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (label, tone) = switch (cls.quotaStatus) {
-      'shortage' => ('Thiếu ${cls.missingTeachers} GV', StatusTone.danger),
-      'off' => ('Nghỉ lớp', StatusTone.neutral),
-      'surplus' => ('Dư định biên', StatusTone.info),
-      _ => ('Đủ GV', StatusTone.success),
+      'shortage' => (l10n.hrOpsMissingTeachersChip(cls.missingTeachers), StatusTone.danger),
+      'off' => (l10n.hrOpsTimetableClassOff, StatusTone.neutral),
+      'surplus' => (l10n.hrOpsQuotaSurplus, StatusTone.info),
+      _ => (l10n.hrOpsTimetableClassOk, StatusTone.success),
     };
-    final staffText = cls.assigned.map((a) => a.absent ? '${a.name} (vắng)' : a.name).join(', ');
+    final staffText = cls.assigned.map((a) => a.absent ? l10n.hrOpsAbsentSuffix(a.name) : a.name).join(', ');
     final replText = cls.replacements.map((r) => r.name).join(', ');
 
     return AppCard(
@@ -274,13 +281,13 @@ class _TimetableClassRow extends StatelessWidget {
           AppCardHeader(
             title: Text(cls.name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
             subtitle: Text(
-              'Hiện diện ${cls.presentTeachers}/${cls.requiredTeachers} GV',
+              l10n.hrOpsPresentTeachersRatio(cls.presentTeachers, cls.requiredTeachers),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(label: label, tone: tone, dense: true),
           ),
-          HrInfoLine(label: 'Giáo viên', value: staffText.isEmpty ? 'Chưa phân công' : staffText),
-          if (replText.isNotEmpty) HrInfoLine(label: 'Dạy thay', value: replText),
+          HrInfoLine(label: l10n.hrOpsTeachersLabel, value: staffText.isEmpty ? l10n.hrOpsUnassigned : staffText),
+          if (replText.isNotEmpty) HrInfoLine(label: l10n.hrOpsSubKindClassroom, value: replText),
         ],
       ),
     );

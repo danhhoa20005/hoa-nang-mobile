@@ -36,13 +36,11 @@ class ParentMenuBody extends StatelessWidget {
         if (state.lastUpdated != null) ...[LastUpdatedLabel(time: state.lastUpdated), const SizedBox(height: 6)],
         LucianInlineAlert(
           title: allergens.isNotEmpty
-              ? 'Cảnh báo dị ứng thực phẩm'
-              : (hasDiet ? 'Chế độ ăn điều chỉnh riêng' : 'Lưu ý dị ứng & khẩu phần'),
+              ? l10n.nutritionAllergyAlertTitle
+              : (hasDiet ? l10n.nutritionSpecialDietTitle : l10n.nutritionAllergyNoteTitle),
           message: allergens.isNotEmpty
-              ? 'Bếp đã ghi nhận loại trừ: ${allergens.join(', ')} khỏi khẩu phần của bé.'
-              : (hasDiet
-                    ? 'Thực đơn đã được điều chỉnh phù hợp chế độ dinh dưỡng/dị ứng của lớp.'
-                    : 'Nếu bé có dị ứng món ăn mới, phụ huynh hãy cập nhật mục Sức khỏe hoặc nhắn cô giáo.'),
+              ? l10n.nutritionAllergensExcludedMessage(allergens.join(', '))
+              : (hasDiet ? l10n.nutritionSpecialDietMessage : l10n.nutritionNewAllergyHint),
           tone: allergens.isNotEmpty
               ? LucianAlertTone.danger
               : (hasDiet ? LucianAlertTone.warning : LucianAlertTone.info),

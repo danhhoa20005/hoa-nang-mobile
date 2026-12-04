@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -31,8 +32,9 @@ class ReportsClassQualitySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (report == null || report!.classes.isEmpty) {
-      return const PrincipalEmptyQueueCard(message: 'Chưa có dữ liệu chất lượng lớp học trong kỳ.');
+      return PrincipalEmptyQueueCard(message: l10n.prinEmptyClassQuality);
     }
     final classes = report!.classes;
     final avgRate =
@@ -47,82 +49,92 @@ class ReportsClassQualitySection extends StatelessWidget {
           series: [
             LucianPeriodSeries(
               key: 'attendance',
-              label: 'Chuyên cần',
-              caption:
-                  'Tỷ lệ đi học TB (${Formatters.dateKeyDisplay(report!.startDate)} – ${Formatters.dateKeyDisplay(report!.endDate)})',
+              label: l10n.prinStatAttendanceRate,
+              caption: l10n.prinAvgAttendanceCaption(
+                Formatters.dateKeyDisplay(report!.startDate),
+                Formatters.dateKeyDisplay(report!.endDate),
+              ),
               valueText: '${avgRate.round()}%',
-              deltaText: '${classes.length} lớp',
+              deltaText: l10n.prinCountClasses(classes.length),
               points: classes.map((c) => (_parseRate(c.attendanceRateLabel) / 100).clamp(0.08, 1.0)).toList(),
             ),
             LucianPeriodSeries(
               key: 'care',
-              label: 'Sổ chăm sóc',
-              caption: 'Tổng nhật ký chăm sóc đã ghi nhận',
-              valueText: '$totalCare ngày',
-              deltaText: '${classes.fold<int>(0, (s, c) => s + c.flaggedNotesCount)} lưu ý',
+              label: l10n.prinCareLogSeriesLabel,
+              caption: l10n.prinCareLogCaption,
+              valueText: l10n.prinDaysCount(totalCare),
+              deltaText: l10n.prinCountFlaggedNotes(classes.fold<int>(0, (s, c) => s + c.flaggedNotesCount)),
               points: classes.map((c) => (c.totalCareReports / maxCare).clamp(0.08, 1.0)).toList(),
             ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
         LucianMorphBarChart(
-          title: 'So sánh chuyên cần từng lớp',
+          title: l10n.prinClassAttendanceChartTitle,
           summaryValueText: '${avgRate.round()}%',
           bars: [
             for (final cls in classes.take(7))
               LucianBarDatum(
-                shortLabel: cls.className.replaceFirst('Lớp ', ''),
+                shortLabel: cls.className.replaceFirst(l10n.prinClassPrefixStrip, ''),
                 fullLabel: cls.className,
                 value: _parseRate(cls.attendanceRateLabel),
                 formattedValue: cls.attendanceRateLabel,
-                deltaText: '${cls.totalEnrolled} bé',
+                deltaText: l10n.prinCountChildren(cls.totalEnrolled),
               ),
           ],
         ),
-        AppSectionHeader(title: 'Chi tiết chất lượng theo lớp (${classes.length})', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinClassQualityDetailHeader(classes.length), topPadding: AppSpacing.md),
         LucianAccordion(
           initialOpenIndex: 0,
           items: [
             for (final cls in classes)
               LucianAccordionItem(
                 title: cls.className,
-                subtitle: 'Sĩ số: ${cls.totalEnrolled} bé · ${cls.schoolDaysCount} ngày điểm danh',
+                subtitle: l10n.prinClassQualityRowSub(cls.totalEnrolled, cls.schoolDaysCount),
                 trailingBadge: AppStatusChip(label: cls.attendanceRateLabel, tone: StatusTone.primary, dense: true),
                 body: Column(
                   children: [
                     PrincipalKeyValueRow(
-                      label: 'Có mặt / Đi muộn / Vắng',
+                      label: l10n.prinPresentLateAbsentLabel,
                       value: '${cls.presentCount} / ${cls.lateCount} / ${cls.totalAbsent}',
                     ),
                     PrincipalKeyValueRow(
-                      label: 'Sổ chăm sóc đã ghi',
-                      value: '${cls.totalCareReports} ngày (${cls.flaggedNotesCount} lưu ý)',
+                      label: l10n.prinCareReportsRecordedLabel,
+                      value: l10n.prinCareDaysAndFlags(cls.totalCareReports, cls.flaggedNotesCount),
                     ),
                     PrincipalKeyValueRow(
-                      label: 'Phản hồi phụ huynh',
-                      value: '${cls.feedbackTotal} (${cls.feedbackPending} chờ xử lý)',
+                      label: l10n.prinRespondParentTitle,
+                      value: l10n.prinFeedbackTotalPending(cls.feedbackTotal, cls.feedbackPending),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Align(
                       alignment: Alignment.centerRight,
                       child: AppButton(
-                        label: 'Xem chi tiết lớp',
+                        label: l10n.prinViewClassDetailBtn,
                         icon: Icons.visibility_outlined,
                         variant: AppButtonVariant.outlined,
                         expand: false,
                         onPressed: () => showPrincipalReportDetailSheet(
                           context,
-                          title: 'Chất lượng lớp ${cls.className}',
-                          subtitle:
-                              'Kỳ ${Formatters.dateKeyDisplay(report!.startDate)} – ${Formatters.dateKeyDisplay(report!.endDate)}',
+                          title: l10n.prinClassQualitySheetTitle(cls.className),
+                          subtitle: l10n.prinPeriodDateRange(
+                            Formatters.dateKeyDisplay(report!.startDate),
+                            Formatters.dateKeyDisplay(report!.endDate),
+                          ),
                           badge: AppStatusChip(label: cls.attendanceRateLabel, tone: StatusTone.primary, dense: true),
                           rows: [
-                            ('Sĩ số lớp', '${cls.totalEnrolled} bé'),
-                            ('Số ngày điểm danh', '${cls.schoolDaysCount} ngày'),
-                            ('Có mặt / Đi muộn / Vắng', '${cls.presentCount} / ${cls.lateCount} / ${cls.totalAbsent}'),
-                            ('Sổ chăm sóc đã ghi', '${cls.totalCareReports} ngày'),
-                            ('Lưu ý chăm sóc', '${cls.flaggedNotesCount} mục'),
-                            ('Phản hồi phụ huynh', '${cls.feedbackTotal} (${cls.feedbackPending} chờ xử lý)'),
+                            (l10n.prinFieldClassEnrollment, l10n.prinCountChildren(cls.totalEnrolled)),
+                            (l10n.prinFieldAttendanceDays, l10n.prinDaysCount(cls.schoolDaysCount)),
+                            (
+                              l10n.prinPresentLateAbsentLabel,
+                              '${cls.presentCount} / ${cls.lateCount} / ${cls.totalAbsent}',
+                            ),
+                            (l10n.prinCareReportsRecordedLabel, l10n.prinDaysCount(cls.totalCareReports)),
+                            (l10n.prinFieldCareFlags, l10n.prinCountItems(cls.flaggedNotesCount)),
+                            (
+                              l10n.prinRespondParentTitle,
+                              l10n.prinFeedbackTotalPending(cls.feedbackTotal, cls.feedbackPending),
+                            ),
                           ],
                         ),
                       ),
@@ -145,8 +157,9 @@ class ReportsAbsenceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (report == null) {
-      return const PrincipalEmptyQueueCard(message: 'Chưa có dữ liệu báo cáo vắng mặt học sinh.');
+      return PrincipalEmptyQueueCard(message: l10n.prinEmptyAbsenceReport);
     }
     final sem = context.semantic;
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
@@ -154,28 +167,32 @@ class ReportsAbsenceSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppSectionHeader(title: 'Tổng hợp vắng mặt & đi muộn', topPadding: AppSpacing.xs),
+        AppSectionHeader(title: l10n.prinAbsenceSummaryHeader, topPadding: AppSpacing.xs),
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Không phép', value: '${report!.totalAbsent}', accentColor: sem.danger),
-            HnStatItem(label: 'Có phép', value: '${report!.totalPermitted}', accentColor: sem.warning),
-            HnStatItem(label: 'Đi muộn', value: '${report!.totalLate}', accentColor: sem.info),
+            HnStatItem(label: l10n.prinUnexcusedShort, value: '${report!.totalAbsent}', accentColor: sem.danger),
+            HnStatItem(label: l10n.prinExcusedShort, value: '${report!.totalPermitted}', accentColor: sem.warning),
+            HnStatItem(label: l10n.statusLate, value: '${report!.totalLate}', accentColor: sem.info),
           ],
         ),
-        AppSectionHeader(title: 'Học sinh vắng / muộn nhiều (${report!.students.length})', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinFrequentAbsencesHeader(report!.students.length), topPadding: AppSpacing.md),
         if (report!.students.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Không có học sinh vắng mặt hoặc đi muộn trong kỳ.')
+          PrincipalEmptyQueueCard(message: l10n.prinNoStudentAbsences)
         else
           HnGroupedCard(
             children: [
               for (final st in report!.students.take(25))
                 HnGroupedRow(
                   title: '${st.studentName} · ${st.className}',
-                  subtitle: 'Không phép: ${st.absent} · Có phép: ${st.permitted} · Muộn: ${st.late}',
+                  subtitle: l10n.prinStudentAbsenceRowSub(st.absent, st.permitted, st.late),
                   icon: Icons.event_busy_rounded,
                   tintContainer: wBg,
                   tintForeground: wFg,
-                  trailing: AppStatusChip(label: '${st.total} lượt', tone: StatusTone.warning, dense: true),
+                  trailing: AppStatusChip(
+                    label: l10n.prinCountOccurrences(st.total),
+                    tone: StatusTone.warning,
+                    dense: true,
+                  ),
                 ),
             ],
           ),
@@ -192,36 +209,35 @@ class ReportsDailyServingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (report == null) {
-      return const PrincipalEmptyQueueCard(message: 'Chưa có dữ liệu kế hoạch suất ăn hôm nay.');
+      return PrincipalEmptyQueueCard(message: l10n.prinEmptyDailyServings);
     }
     final sem = context.semantic;
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
+    final dateDisplay = Formatters.dateKeyDisplay(report!.dateKey);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(
-          title: 'Suất ăn ngày ${Formatters.dateKeyDisplay(report!.dateKey)}',
-          topPadding: AppSpacing.xs,
-        ),
-        AppNoticeBanner(
-          tone: StatusTone.info,
-          message:
-              'Đang hiển thị số liệu suất ăn ngày hôm nay (${Formatters.dateKeyDisplay(report!.dateKey)}) — độc lập với tháng báo cáo đang chọn.',
-        ),
+        AppSectionHeader(title: l10n.prinDailyServingsHeader(dateDisplay), topPadding: AppSpacing.xs),
+        AppNoticeBanner(tone: StatusTone.info, message: l10n.prinDailyServingsBanner(dateDisplay)),
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Suất đề xuất', value: '${report!.totalRecommendedServings}', accentColor: sem.success),
             HnStatItem(
-              label: 'Có mặt',
+              label: l10n.prinRecommendedServingsStat,
+              value: '${report!.totalRecommendedServings}',
+              accentColor: sem.success,
+            ),
+            HnStatItem(
+              label: l10n.statusPresent,
               value: '${report!.totalPresent}/${report!.totalEnrolled}',
               accentColor: sem.info,
             ),
             HnStatItem(
-              label: 'Chưa ĐD',
+              label: l10n.prinUnmarkedShort,
               value: '${report!.totalUnmarked}',
               accentColor: report!.totalUnmarked > 0 ? sem.warning : sem.success,
             ),
@@ -230,32 +246,32 @@ class ReportsDailyServingsSection extends StatelessWidget {
         if (report!.classBreakdown.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           LucianMorphBarChart(
-            title: 'Suất ăn đề xuất theo lớp',
-            summaryValueText: '${report!.totalRecommendedServings} suất',
+            title: l10n.prinServingsByClassChartTitle,
+            summaryValueText: l10n.prinCountServings(report!.totalRecommendedServings),
             bars: [
               for (final cls in report!.classBreakdown.take(7))
                 LucianBarDatum(
-                  shortLabel: cls.className.replaceFirst('Lớp ', ''),
+                  shortLabel: cls.className.replaceFirst(l10n.prinClassPrefixStrip, ''),
                   fullLabel: cls.className,
                   value: cls.recommendedServings.toDouble(),
-                  formattedValue: '${cls.recommendedServings} suất',
-                  deltaText: '${cls.present}/${cls.enrolled} bé',
+                  formattedValue: l10n.prinCountServings(cls.recommendedServings),
+                  deltaText: l10n.prinRatioChildren(cls.present, cls.enrolled),
                 ),
             ],
           ),
         ],
-        const AppSectionHeader(title: 'Phân bổ suất ăn từng lớp', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinServingsBreakdownHeader, topPadding: AppSpacing.md),
         HnGroupedCard(
           children: [
             for (final cls in report!.classBreakdown)
               HnGroupedRow(
                 title: cls.className,
-                subtitle: 'Có mặt: ${cls.present}/${cls.enrolled} · Suất đề xuất: ${cls.recommendedServings}',
+                subtitle: l10n.prinClassServingRowSub(cls.present, cls.enrolled, cls.recommendedServings),
                 icon: Icons.restaurant_menu_rounded,
                 tintContainer: cls.attendanceComplete ? sBg : wBg,
                 tintForeground: cls.attendanceComplete ? sFg : wFg,
                 trailing: AppStatusChip(
-                  label: cls.attendanceComplete ? 'Đủ điểm danh' : 'Chưa xong',
+                  label: cls.attendanceComplete ? l10n.prinAttendanceCompleteChip : l10n.prinIncompleteChip,
                   tone: cls.attendanceComplete ? StatusTone.success : StatusTone.warning,
                   dense: true,
                 ),

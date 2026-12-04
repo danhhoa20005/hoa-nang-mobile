@@ -1,0 +1,1896 @@
+{
+  "kitchFilterAll": "All",
+  "kitchFilterAllCount": "All ({count})",
+  "@kitchFilterAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClearFilter": "Clear filter",
+  "kitchRetry": "Retry",
+  "kitchDetails": "Details",
+  "kitchEdit": "Edit",
+  "kitchDelete": "Delete",
+  "kitchConfirmDelete": "Confirm Delete",
+  "kitchToday": "Today",
+  "kitchNoData": "No data",
+  "kitchPass": "Pass",
+  "kitchIncomplete": "Incomplete",
+  "kitchTotal": "Total",
+  "kitchNoteColon": "Note: {note}",
+  "@kitchNoteColon": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldNote": "Notes",
+  "kitchFieldUnit": "Unit",
+  "kitchFieldUnitReq": "Unit *",
+  "kitchFieldUnitLong": "Unit of measure",
+  "kitchFieldQtyReq": "Quantity *",
+  "kitchFieldUnitPriceVnd": "Unit price (₫)",
+  "kitchBtnPickDate": "Pick date",
+  "kitchWeekNumber": "Week {week}",
+  "@kitchWeekNumber": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchWeekClassHeader": "Week {week} · {className}",
+  "@kitchWeekClassHeader": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchWeekDateRange": "Week {week} ({start} – {end})",
+  "@kitchWeekDateRange": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      },
+      "start": {
+        "type": "Object"
+      },
+      "end": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSchoolYearLabel": "School year {year}",
+  "@kitchSchoolYearLabel": {
+    "placeholders": {
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchLotPrefix": "Lot {batch}",
+  "@kitchLotPrefix": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCodeColon": "Code: {code}",
+  "@kitchCodeColon": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSupplierChip": "Supplier: {supplier}",
+  "@kitchSupplierChip": {
+    "placeholders": {
+      "supplier": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchUnitMismatchWarn": "Unit mismatch warning",
+  "kitchUnitMismatchShort": "Unit mismatch",
+  "kitchNotificationsTooltip": "Kitchen notifications",
+  "kitchEmptyActiveClassesTitle": "No active classes yet",
+  "kitchEmptyServingPlanMsg": "No meal serving plan for the selected date.",
+  "kitchEyebrow": "KITCHEN & NUTRITION",
+  "kitchHomeTitleHelper": "Today's Kitchen Assistant Shift",
+  "kitchHomeTitleChef": "Today's Kitchen Operations",
+  "kitchHomeSubtitleHelper": "Focus on class portions, allergy trays, and cook/delivery confirmations.",
+  "kitchHomeSubtitleChef": "Track attendance, cook & deliver class portions, and finalize end-of-day reconciliation.",
+  "kitchQuickActionsHeader": "Quick Kitchen Actions",
+  "kitchServingsByClassHeader": "Portions by Class",
+  "kitchBreakdownAction": "Detailed Table",
+  "kitchFilterEmptyClassesTitle": "No classes match the filter",
+  "kitchFilterEmptyClassesMsg": "Try selecting all classes to view the full serving list.",
+  "kitchShortcutsHeader": "Quick Shortcuts",
+  "kitchFilterMissingAttendance": "Incomplete att.",
+  "kitchFilterHasAllergy": "Has allergies",
+  "kitchFilterNotCooked": "Not cooked",
+  "kitchFilterNotDelivered": "Not delivered",
+  "kitchInventorySafetyTitle": "Stock & Food Safety",
+  "kitchTabSafetySamples": "Safety & Samples",
+  "kitchTabFefoStock": "FEFO Stock",
+  "kitchTabRequestsEquip": "Requests & Equip.",
+  "kitchMenusDishesTitle": "Menus & Dishes",
+  "kitchTabWeeklyMenus": "Weekly Menus",
+  "kitchTabDishesCatalog": "Dish Catalog",
+  "kitchChecklistTitle": "Today's Meal Service Progress",
+  "kitchChecklistSubtitle": "Track attendance, cooking, and class delivery",
+  "kitchChecklistAllDone": "All 3 meal service stages completed today",
+  "kitchChecklistStep1Title": "Step 1 · Class Attendance Complete",
+  "kitchChecklistStep1Done": "All {count} classes have finalized attendance today",
+  "@kitchChecklistStep1Done": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChecklistStep1Pending": "{confirmed}/{total} classes finalized · some classes still pending attendance",
+  "@kitchChecklistStep1Pending": {
+    "placeholders": {
+      "confirmed": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChecklistStep1Tag": "Attendance ready",
+  "kitchChecklistStep2Title": "Step 2 · Class Portions Cooked",
+  "kitchChecklistStep2Sub": "Cooked {cooked}/{planned} planned portions",
+  "@kitchChecklistStep2Sub": {
+    "placeholders": {
+      "cooked": {
+        "type": "Object"
+      },
+      "planned": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChecklistStep2Tag": "Cooked",
+  "kitchChecklistStep3Title": "Step 3 · Delivered & Reconciled",
+  "kitchChecklistStep3Sub": "Delivered {delivered}/{planned} portions · Class received: {received}",
+  "@kitchChecklistStep3Sub": {
+    "placeholders": {
+      "delivered": {
+        "type": "Object"
+      },
+      "planned": {
+        "type": "Object"
+      },
+      "received": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChecklistStep3Tag": "Delivered",
+  "kitchQuickAllergyDirectory": "Allergy Log",
+  "kitchQuickMenus": "Menus",
+  "kitchQuickTasks": "Tasks",
+  "kitchQuickTimekeeping": "Timekeeping",
+  "kitchQuickSchedule": "Work Schedule",
+  "kitchReconciliationTitle": "End-of-Day Meal Reconciliation",
+  "kitchReconciliationStatusClosed": "Closed",
+  "kitchReconciliationStatusReady": "Ready to close",
+  "kitchReconciliationStatusBlocked": "Has blockers",
+  "kitchReconciliationClosedMsg": "{date} has been safely closed.",
+  "@kitchReconciliationClosedMsg": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReconciliationClosedAtMsg": "{date} was safely closed at {time}.",
+  "@kitchReconciliationClosedAtMsg": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReconciliationHeadChefOnly": "End-of-day reconciliation closing is restricted to the Head Chef.",
+  "kitchReconciliationCloseAction": "Finalize Meal Reconciliation",
+  "kitchShortcutSafetyTitle": "3-Step Inspection & 24h Samples",
+  "kitchShortcutSafetySub": "Record meal inspections and track 24-hour sample retention lock",
+  "kitchShortcutNotifTitle": "Kitchen & System Notifications",
+  "kitchShortcutNotifSub": "Menu approvals, procurement updates, and leadership reminders",
+  "kitchPortionsRatio": "{cooked}/{planned} portions",
+  "@kitchPortionsRatio": {
+    "placeholders": {
+      "cooked": {
+        "type": "Object"
+      },
+      "planned": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHeroAllergyMissing": "Missing allergy data ({count} classes)",
+  "@kitchHeroAllergyMissing": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyStudentsBadge": "{count} allergy/medical diet",
+  "@kitchAllergyStudentsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHeroEyebrow": "TODAY'S PORTIONS",
+  "kitchHeroSubtitle": "Delivered: {delivered} · Received: {received} · {allergyText}",
+  "@kitchHeroSubtitle": {
+    "placeholders": {
+      "delivered": {
+        "type": "Object"
+      },
+      "received": {
+        "type": "Object"
+      },
+      "allergyText": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStatusClosedBook": "Closed",
+  "kitchStatusOperating": "In progress",
+  "kitchAllergyFailTitle": "Could not load allergy data ({count} classes)",
+  "@kitchAllergyFailTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyFailMessage": "Could not load allergy data for {count} class(es) ({names}) — DO NOT assume there are no allergies.",
+  "@kitchAllergyFailMessage": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "names": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyNoticeTitle": "Note: {count} child(ren) with allergies / special diet",
+  "@kitchAllergyNoticeTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyNoticeMessage": "Separate trays and clearly label each child's name before handing meals to class teachers.",
+  "kitchOpenAllergyDirectoryBtn": "View allergy directory",
+  "kitchStatConfirmedAtt": "Confirmed",
+  "kitchStatProjected": "Projected",
+  "kitchStatCooked": "Cooked",
+  "kitchServingsTableBtn": "Class portions table & history",
+  "kitchMeterTitle": "Cooking & Delivery Progress",
+  "kitchMeterSummary": "{received}/{planned} received",
+  "@kitchMeterSummary": {
+    "placeholders": {
+      "received": {
+        "type": "Object"
+      },
+      "planned": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMeterReceived": "Received",
+  "kitchMeterInTransit": "In transit",
+  "kitchMeterWaitingDeliver": "Awaiting delivery",
+  "kitchClosedBannerTitle": "End-of-day meal reconciliation closed",
+  "kitchClosedAtPrefix": "Closed at {time} · ",
+  "@kitchClosedAtPrefix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClosedCounts": "Leftover: {leftover} portions · Disposed: {disposed} portions",
+  "@kitchClosedCounts": {
+    "placeholders": {
+      "leftover": {
+        "type": "Object"
+      },
+      "disposed": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMissingAttTitle": "{classCount} class(es) have incomplete attendance ({unmarked} children)",
+  "@kitchMissingAttTitle": {
+    "placeholders": {
+      "classCount": {
+        "type": "Object"
+      },
+      "unmarked": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMissingAttClassItem": "{className} ({count} unmarked)",
+  "@kitchMissingAttClassItem": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMissingAttDetails": "Projected portions update automatically once teachers finish attendance. Check again before cooking the final batch.",
+  "kitchMissingAttDetailsLabel": "Portioning note",
+  "kitchMeterAllergyFailed": "Incomplete allergy data ({count} failed class(es)) — DO NOT assume there are no allergies.",
+  "@kitchMeterAllergyFailed": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMeterAllergyPresent": "{count} child(ren) need separate allergy/medical trays today.",
+  "@kitchMeterAllergyPresent": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMeterAllergyNone": "No allergy tray alerts for today.",
+  "kitchMealShortBreakfast": "Breakfast",
+  "kitchMealMorningSnack": "Morning snack",
+  "kitchMealShortLunch": "Lunch",
+  "kitchMealShortAfternoon": "Afternoon",
+  "kitchTodayMenuTitle": "Today's Menu",
+  "kitchViewWeeklyMenuBtn": "View weekly menu",
+  "kitchAllergyDirTitle": "Allergy & Special Diet Directory",
+  "kitchAllergyDirSubtitle": "Displays only essential kitchen info for safe tray separation.",
+  "kitchAllergyDirSearchHint": "Search by class, child name, or allergen...",
+  "kitchAllergyDirPartialTitle": "Incomplete allergy data ({count} classes)",
+  "@kitchAllergyDirPartialTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyDirEmptyFilterTitle": "No allergic students match this filter",
+  "kitchAllergyDirEmptyFilterMsg": "Try clearing the search query or selecting all classes.",
+  "kitchAllergyDirEmptyTitle": "No allergy alerts across classes",
+  "kitchAllergyDirEmptyMsg": "All classes loaded successfully with no recorded food allergies or medical diets.",
+  "kitchPresentTodayBadge": "Present today",
+  "kitchClassRecordBadge": "Class roster",
+  "kitchAllergyInstruction": "Important note ({allergen}): {note}",
+  "@kitchAllergyInstruction": {
+    "placeholders": {
+      "allergen": {
+        "type": "Object"
+      },
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMedicalNoteLine": "Medical note: {note}",
+  "@kitchMedicalNoteLine": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassPresentCount": "Present: {present}/{enrolled}",
+  "@kitchClassPresentCount": {
+    "placeholders": {
+      "present": {
+        "type": "Object"
+      },
+      "enrolled": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAbsentSuffix": " · Absent: {count}",
+  "@kitchClassAbsentSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassUnmarkedSuffix": " · Unmarked: {count}",
+  "@kitchClassUnmarkedSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchRecommendedServings": "Recommended: {count} portions",
+  "@kitchRecommendedServings": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyPortionsUnknown": "Allergy portions unknown",
+  "kitchRegularPortions": "Standard: {count}",
+  "@kitchRegularPortions": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSpecialPortions": "Special diet: {count}",
+  "@kitchSpecialPortions": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCookedChip": "Cooked: {count}",
+  "@kitchCookedChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeliveredChip": "Delivered: {count}",
+  "@kitchDeliveredChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReceivedChip": "Received: {count}",
+  "@kitchReceivedChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeliveredAtTime": "Delivered at {time}",
+  "@kitchDeliveredAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReceivedAtTime": "Class received at {time}",
+  "@kitchReceivedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchActionNoteLine": "Note ({action}): {note}",
+  "@kitchActionNoteLine": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      },
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAllergyFailMsg": "Could not load allergy data for this class — DO NOT assume there are no allergies.",
+  "kitchSeparateTraysNote": "Separate trays needed for {count} student(s)",
+  "@kitchSeparateTraysNote": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchExcludeAllergensLine": "Exclude: {allergens}",
+  "@kitchExcludeAllergensLine": {
+    "placeholders": {
+      "allergens": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMedicalNoteInline": " · Medical: {note}",
+  "@kitchMedicalNoteInline": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnCookedDone": "Mark Cooked",
+  "kitchBtnEditCooked": "Edit Cooked",
+  "kitchBtnUpdateDelivery": "Update Delivery",
+  "kitchBtnDelivered": "Delivered to Class",
+  "kitchStatusWaitingCook": "Pending cook",
+  "kitchStatusClassReceived": "Class received",
+  "kitchRecTableTitle": "Portion Reconciliation by Class ({count} classes)",
+  "@kitchRecTableTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchRecSafetyTitle": "3-Step Food Safety Readiness by Meal",
+  "kitchRecSafetyChip": "{meal}: {status}",
+  "@kitchRecSafetyChip": {
+    "placeholders": {
+      "meal": {
+        "type": "Object"
+      },
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyConflictSuffix": " · {count} allergy",
+  "@kitchAllergyConflictSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchRecStockTitle": "Daily Stock Movements ({count} ingredients)",
+  "@kitchRecStockTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMoveExport": "Out {qty} {unit}",
+  "@kitchMoveExport": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMoveReturn": "Ret {qty} {unit}",
+  "@kitchMoveReturn": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMoveSpoil": "Disp {qty} {unit}",
+  "@kitchMoveSpoil": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMoveAdjust": "Adj {qty} {unit}",
+  "@kitchMoveAdjust": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchColClass": "Class",
+  "kitchColPlan": "Plan",
+  "kitchColCook": "Cook",
+  "kitchColDeliver": "Deliv",
+  "kitchColReceive": "Recv",
+  "kitchTimeCooked": "Cooked {time}",
+  "@kitchTimeCooked": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchTimeDelivered": "Delivered {time}",
+  "@kitchTimeDelivered": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchTimeReceived": "Received {time}",
+  "@kitchTimeReceived": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchErrNonNegativePortions": "Portion count must be a non-negative integer",
+  "kitchErrDeliveryExceedsCooked": "Delivered portions cannot exceed cooked portions ({max})",
+  "@kitchErrDeliveryExceedsCooked": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchErrDeliveryDiffReason": "Delivered count differs from cooked count; please enter a reason",
+  "kitchErrCookedDiffReason": "Cooked count differs from attendance count; please enter a reason",
+  "kitchSheetRecordDeliveryTitle": "Record Class Delivery",
+  "kitchSheetRecordCookedTitle": "Record Cooked Portions",
+  "kitchHintCookedCount": "Cooked portions: {count}",
+  "@kitchHintCookedCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHintRecommendedCount": "Recommended portions by attendance: {count}",
+  "@kitchHintRecommendedCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldActualDelivered": "Actual portions delivered *",
+  "kitchFieldActualCooked": "Actual portions cooked *",
+  "kitchFieldVarianceNote": "Note / Reason for variance",
+  "kitchFieldVarianceHint": "Required if count differs from plan",
+  "kitchBtnConfirmSave": "Confirm & Save",
+  "kitchErrCloseNonNegative": "Leftover and disposed counts must be non-negative integers.",
+  "kitchErrCloseSumMismatch": "Leftover + disposed must equal exactly {count} undelivered cooked portions.",
+  "@kitchErrCloseSumMismatch": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchErrCloseVarianceNote": "There is a portion variance or disposal; a reason is required before closing.",
+  "kitchSheetCloseRecTitle": "Finalize End-of-Day Reconciliation",
+  "kitchCloseRecSummary": "Cooked: {cooked} · Delivered: {delivered} · Received: {received} · Undelivered: {undelivered}",
+  "@kitchCloseRecSummary": {
+    "placeholders": {
+      "cooked": {
+        "type": "Object"
+      },
+      "delivered": {
+        "type": "Object"
+      },
+      "received": {
+        "type": "Object"
+      },
+      "undelivered": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCloseLockAlertTitle": "Data locks after closing",
+  "kitchCloseLockAlertMsg": "After closing {date}, the kitchen can no longer edit cooked or delivered portion counts for this day.",
+  "@kitchCloseLockAlertMsg": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldLeftoverPortions": "Leftover portions",
+  "kitchFieldDisposedPortions": "Disposed portions",
+  "kitchFieldVarianceExplainReq": "Variance explanation note *",
+  "kitchFieldEndOfDayNote": "End-of-day note",
+  "kitchSlideToCloseRec": "Slide to finalize daily reconciliation",
+  "kitchSlideConfirmedRec": "Reconciliation finalized",
+  "kitchBreakdownTitle": "Class Portions Table · {date}",
+  "@kitchBreakdownTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBreakdownSubtitle": "Breakdown of confirmed, projected, and allergy trays present per class.",
+  "kitchStatTotalCooked": "Total cooked",
+  "kitchClosedEndOfDayTitle": "End-of-day closed",
+  "kitchClosedBreakdownMsg": "Closed at: {time} · Leftover: {leftover} · Disposed: {disposed}",
+  "@kitchClosedBreakdownMsg": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      },
+      "leftover": {
+        "type": "Object"
+      },
+      "disposed": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSpecialDietIncompleteTitle": "Incomplete special-diet data",
+  "kitchBreakdownEmpty": "No class serving data yet",
+  "kitchChipPlan": "Plan: {count}",
+  "@kitchChipPlan": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChipCook": "Cooked: {value}",
+  "@kitchChipCook": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChipDeliver": "Delivered: {value}",
+  "@kitchChipDeliver": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchChipReceive": "Received: {value}",
+  "@kitchChipReceive": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyAbsentTodayNote": "Class has {count} child(ren) on allergy record (not marked present today).",
+  "@kitchAllergyAbsentTodayNote": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeliveredColonTime": "Delivered: {time}",
+  "@kitchDeliveredColonTime": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassConfirmedColonTime": "Class confirmed: {time}",
+  "@kitchClassConfirmedColonTime": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchRecordHistoryLabel": "Recorded history:",
+  "kitchHistoryBulletPortions": "• {action}: {count} portions",
+  "@kitchHistoryBulletPortions": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchNoAgeGroup": "No age group assigned",
+  "kitchDishDetailSubtitle": "{category} · Portion {grams}g/serving",
+  "@kitchDishDetailSubtitle": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "grams": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchNutritionPerServingTitle": "Nutrition Facts (1 serving)",
+  "kitchNoNutritionData": "No nutrition data yet",
+  "kitchMacroProtein": "Protein {value}g",
+  "@kitchMacroProtein": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMacroFat": "Fat {value}g",
+  "@kitchMacroFat": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMacroCarbs": "Carbs {value}g",
+  "@kitchMacroCarbs": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergenWarningTitle": "Allergen Warnings",
+  "kitchNoMajorAllergens": "No major allergens declared.",
+  "kitchDishIngredientsTitle": "Ingredients ({count})",
+  "@kitchDishIngredientsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchNoIngredientsDeclared": "No ingredient quantities specified.",
+  "kitchRecipeTitle": "Preparation Instructions",
+  "kitchNoRecipeYet": "No recipe added yet.",
+  "kitchErrDishNameRequired": "Please enter a dish name",
+  "kitchAddDishTitle": "Add New Dish",
+  "kitchEditDishTitle": "Edit Dish",
+  "kitchFieldDishName": "Dish name *",
+  "kitchFieldDishCategory": "Dish category",
+  "kitchFieldCalories": "Calories (kcal)",
+  "kitchFieldServingSize": "Serving size (g)",
+  "kitchFieldProtein": "Protein (g)",
+  "kitchFieldFat": "Fat (g)",
+  "kitchFieldCarbs": "Carbs (g)",
+  "kitchFieldDishAllergens": "Allergens in this dish (select for auto-alerts)",
+  "kitchFieldRecipeNotes": "Preparation / notes",
+  "kitchBtnSaveDish": "Save Dish",
+  "kitchSearchDishesHint": "Search dishes...",
+  "kitchDishesFilterEmptyTitle": "No matching dishes found",
+  "kitchDishesFilterEmptyMsg": "Try clearing the search query or changing the category filter.",
+  "kitchDishesEmptyTitle": "No dishes in catalog yet",
+  "kitchDishCardSubtitle": "{category} · {grams}g/serving",
+  "@kitchDishCardSubtitle": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "grams": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDishIngCountSuffix": " · {count} ingredients",
+  "@kitchDishIngCountSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeleteDishConfirmTitle": "Delete \"{name}\"?",
+  "@kitchDeleteDishConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDeleteDishConfirmMsg": "If this dish was used in past menus, it will be archived to preserve allergy history.",
+  "kitchDailyCaloriesChip": "Daily energy: {value}",
+  "@kitchDailyCaloriesChip": {
+    "placeholders": {
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDayAllergyWarningsTitle": "Daily Allergy Warnings ({count})",
+  "@kitchDayAllergyWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDayAllergyWarningLine": "• {student}: allergic to {allergen} ({severity}) — dish \"{dish}\"",
+  "@kitchDayAllergyWarningLine": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "allergen": {
+        "type": "Object"
+      },
+      "severity": {
+        "type": "Object"
+      },
+      "dish": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMealBreakfast": "Breakfast",
+  "kitchMealBreakfastItems": "Breakfast dishes",
+  "kitchMealMorningSnackItems": "Morning snack dishes",
+  "kitchMealLunch4Groups": "Lunch (4 dish groups)",
+  "kitchDishMainCourse": "Main dish",
+  "kitchDishStirFry": "Stir-fry / Vegetables",
+  "kitchDishSoup": "Soup",
+  "kitchDishDessert": "Dessert",
+  "kitchMealAfternoonSnack": "Afternoon snack",
+  "kitchMealAfternoonSnackItems": "Afternoon snack dishes",
+  "kitchNutritionExclusionsTitle": "Nutrition & Allergen Exclusion Notes",
+  "kitchMealNoteLine": "Meal note: {note}",
+  "@kitchMealNoteLine": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCloneMenuTitle": "Clone Week {week} Menu",
+  "@kitchCloneMenuTitle": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCloneMenuSubtitle": "Source: {className} · Creates a new draft and auto-scans target class allergies.",
+  "@kitchCloneMenuSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldTargetClass": "Target class *",
+  "kitchBtnPickWeek": "Pick week",
+  "kitchBtnCloneMenu": "Clone Menu",
+  "kitchErrMenuNoDish": "Please select at least one dish for the menu.",
+  "kitchCreateMenuTitle": "Create Weekly Menu · {className}",
+  "@kitchCreateMenuTitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchEditMenuTitle": "Edit Menu · {className}",
+  "@kitchEditMenuTitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMenuMondayStart": "Start Monday: {date} (Week {week})",
+  "@kitchMenuMondayStart": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      },
+      "week": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnChangeWeek": "Change week",
+  "kitchFieldDietaryType": "Dietary plan",
+  "kitchDietStandard": "Standard",
+  "kitchDietAllergyAdjusted": "Allergy adjusted",
+  "kitchDietMedical": "Medical diet",
+  "kitchDietCustom": "Custom",
+  "kitchSlotLunchMain": "Lunch · Main dish",
+  "kitchSlotLunchStirFry": "Lunch · Stir-fry / Veg",
+  "kitchSlotLunchSoup": "Lunch · Soup",
+  "kitchSlotLunchDessert": "Lunch · Dessert",
+  "kitchFieldMedicalAllergyNote": "Medical / allergy notes",
+  "kitchBtnCheckAllergies": "Check Allergies",
+  "kitchBtnSaveMenu": "Save Menu",
+  "kitchDropdownUnselected": "— Not selected —",
+  "kitchApprovalNoteTitle": "Leadership approval note",
+  "kitchLunchUnset": "Lunch dishes not set",
+  "kitchLunchPreview": "Lunch: {dishes}",
+  "@kitchLunchPreview": {
+    "placeholders": {
+      "dishes": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnClone": "Clone",
+  "kitchBtnSubmitForApproval": "Submit for Approval",
+  "kitchDayShortMon": "Mon",
+  "kitchDayShortTue": "Tue",
+  "kitchDayShortWed": "Wed",
+  "kitchDayShortThu": "Thu",
+  "kitchDayShortFri": "Fri",
+  "kitchDayShortSat": "Sat",
+  "kitchDayShortFallback": "Day",
+  "kitchSubmitMenuConfirmTitle": "Submit to school leadership?",
+  "kitchSubmitMenuConfirmMsg": "Week {week} menu for {className} will be moved to pending approval.",
+  "@kitchSubmitMenuConfirmMsg": {
+    "placeholders": {
+      "week": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnSendApproval": "Submit",
+  "kitchLunchMainShort": "Main",
+  "kitchLunchStirFryShort": "Stir-fry",
+  "kitchLunchSoupShort": "Soup",
+  "kitchViewDayDetailsBtn": "View day details",
+  "kitchStatClasses": "Classes",
+  "kitchStatMenus": "Menus",
+  "kitchStatDishes": "Dishes",
+  "kitchAllergyCheckSafeTitle": "Allergy check: Safe (0 conflicts)",
+  "kitchAllergyCheckFoundTitle": "Detected {count} allergy conflict(s)",
+  "@kitchAllergyCheckFoundTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyCheckSafeMsg": "The menu complies with the selected class's allergy list.",
+  "kitchAllergyCheckFoundMsg": "Adjust dishes or mark substitute trays for the following children.",
+  "kitchAllergyCheckLine": "• {student}: allergic to {allergen} ({severity}) — dish \"{dish}\" ({day})",
+  "@kitchAllergyCheckLine": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "allergen": {
+        "type": "Object"
+      },
+      "severity": {
+        "type": "Object"
+      },
+      "dish": {
+        "type": "Object"
+      },
+      "day": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchViewConflictsLabel": "View conflict list",
+  "kitchBtnCreateWeeklyMenu": "Create Weekly Menu",
+  "kitchNoMenusForClass": "Class {className} has no weekly menus yet.",
+  "@kitchNoMenusForClass": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAllergyBannerTitle": "Class {className} allergy alert ({count} students)",
+  "@kitchClassAllergyBannerTitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAllergyBannerGeneric": "{count} student(s) require special diet monitoring.",
+  "@kitchClassAllergyBannerGeneric": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClassAllergyBannerBlocked": "Allergens to exclude: {allergens}.",
+  "@kitchClassAllergyBannerBlocked": {
+    "placeholders": {
+      "allergens": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAllergyStudentsListLabel": "List of allergic students",
+  "kitchStat3StepPassed": "3-step passed",
+  "kitchStatSamples": "Samples",
+  "kitchStatLocked24h": "24h locked",
+  "kitchPartialSafetyTitle": "Some food safety/stock data failed to load",
+  "kitchPartialLoadListMsg": "Failed to load: {items}.",
+  "@kitchPartialLoadListMsg": {
+    "placeholders": {
+      "items": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchKitchenHistoryFullBtn": "Kitchen History (inspections · 24h samples · stock · reconciliation)",
+  "kitchMissingPublishedMenuTitle": "Missing published menus for today",
+  "kitchMissingPublishedMenuMsg": "{count} class(es) do not have a published menu for this date.",
+  "@kitchMissingPublishedMenuMsg": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSampleLock24hTitle": "24-hour sample retention lock",
+  "kitchSampleLock24hMsg": "{count} food sample(s) are within the mandatory 24-hour retention period; they can only be sealed or sent to a lab early.",
+  "@kitchSampleLock24hMsg": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSafety3StepHeader": "3-Step Food Inspection by Meal",
+  "kitchSampleLogHeader": "24h Food Sample Log ({count})",
+  "@kitchSampleLogHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddSampleAction": "+ Add sample",
+  "kitchNoFoodSamplesMsg": "No food samples recorded yet.",
+  "kitchNoPublishedDishesSub": "No dishes in published menu yet",
+  "kitchSafetyAll3Done": "All 3 inspection steps complete · Ready to serve",
+  "kitchStep1DoneTitle": "S1 · Ingredients (Passed)",
+  "kitchStep1TodoTitle": "S1 · Raw Ingredients",
+  "kitchStep1Sub": "Origin, packaging & freshness sensory check",
+  "kitchTagInspect": "Inspect",
+  "kitchTagLocked": "Locked",
+  "kitchStep2DoneTitle": "S2 · Cooking (Passed)",
+  "kitchStep2TodoTitle": "S2 · Cooking Process",
+  "kitchStep2Sub": "Kitchen & utensil hygiene, raw/cooked separation & temperature",
+  "kitchTagWaitS1": "Wait S1",
+  "kitchStep3DoneTitle": "S3 · Portioning (Passed)",
+  "kitchStep3TodoTitle": "S3 · Before Serving",
+  "kitchStep3Sub": "Cooked dish sensory check, sanitized trays & 24h sample saved",
+  "kitchTagWaitS2": "Wait S2",
+  "kitchSafetyAllergyConflictTitle": "{count} allergy conflict(s) to resolve before S3",
+  "@kitchSafetyAllergyConflictTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSafetyAllergyConflictMsg": "Review the {meal} menu and record substitute dishes for allergic children.",
+  "@kitchSafetyAllergyConflictMsg": {
+    "placeholders": {
+      "meal": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSampleStoredChip": "Stored: {time}",
+  "@kitchSampleStoredChip": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSampleDisposeBtnReady": "Dispose after 24h / Manage",
+  "kitchSampleDisposeBtnLocked": "Seal / Send to Lab (24h locked)",
+  "kitchCheckS1Source": "Valid ingredient origin, invoices & certificates",
+  "kitchCheckS1Packaging": "Intact packaging with clear expiration dates",
+  "kitchCheckS1Sensory": "Fresh sensory appearance with no off-odors",
+  "kitchCheckS2Kitchen": "Clean cooking area with dry floors",
+  "kitchCheckS2Equipment": "Utensils, knives & cutting boards properly sanitized",
+  "kitchCheckS2Staff": "Kitchen staff wearing full PPE, gloves & aprons",
+  "kitchCheckS2Separated": "Strict separation of raw and cooked foods",
+  "kitchCheckS2Cooking": "Thorough cooking temperature verified",
+  "kitchCheckS3Sensory": "Evenly cooked food with standard color & flavor",
+  "kitchCheckS3Utensils": "Serving trays, spoons & bowls clean and sterilized",
+  "kitchStep1FullTitle": "Step 1 · Raw Ingredients",
+  "kitchStep2FullTitle": "Step 2 · Cooking Process",
+  "kitchStep3FullTitle": "Step 3 · Before Serving",
+  "kitchErrSafetyFailedNoteReq": "Some items failed; corrective action note is required",
+  "kitchStep3SampleReqTitle": "Sample requirement before Step 3",
+  "kitchStep3SampleReqMsg": "All dishes in this meal's menu must have 24h samples saved before confirming Step 3.",
+  "kitchFieldSafetyNoteOptional": "Inspection note (optional)",
+  "kitchFieldSafetyNoteRequired": "Corrective action note for failed items *",
+  "kitchBtnConfirmStepPass": "Confirm Step {step} Passed",
+  "@kitchBtnConfirmStepPass": {
+    "placeholders": {
+      "step": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnRecordHeld": "Place on Hold (Failed)",
+  "kitchErrSampleFieldsReq": "Please enter sample code, dish name, and storage fridge.",
+  "kitchErrSampleMinWeight": "Solid samples require at least 100 g; liquid samples require at least 150 ml.",
+  "kitchErrSampleTempRange": "Sample fridge temperature must be between 2–8°C.",
+  "kitchCreateSampleTitle": "Save 24-Hour Food Sample",
+  "kitchFieldMealRequired": "Meal *",
+  "kitchFieldSampleCode": "Sample code *",
+  "kitchFieldSampleDishName": "Sampled dish name *",
+  "kitchFieldSampleVolume": "Volume (≥150ml)",
+  "kitchFieldSampleWeight": "Weight (≥100g)",
+  "kitchFieldSampleTemp": "Temp (2-8°C)",
+  "kitchFieldSampleFridge": "Sample fridge *",
+  "kitchFieldSensoryNote": "Sensory notes",
+  "kitchBtnSaveSample24h": "Save 24h Sample",
+  "kitchErrSampleIncidentReason": "Please enter an incident reason when sealing or sending to lab.",
+  "kitchDisposeSampleTitle": "Manage Sample · {dishName}",
+  "@kitchDisposeSampleTitle": {
+    "placeholders": {
+      "dishName": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDisposeSampleSub": "Code {code} · Stored at {time}",
+  "@kitchDisposeSampleSub": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDisposeSampleLockedBanner": "{remaining}. Normal disposal is locked for 24 hours; only sealing or lab testing is permitted for suspected food safety incidents.",
+  "@kitchDisposeSampleLockedBanner": {
+    "placeholders": {
+      "remaining": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchSampleOptDisposeNormal": "Normal disposal (after 24h)",
+  "kitchSampleOptSeal": "Seal for inspection",
+  "kitchSampleOptLab": "Send for food safety lab test",
+  "kitchFieldSampleDisposeNote": "Disposal notes",
+  "kitchFieldSampleSealReason": "Incident / sealing reason *",
+  "kitchBtnConfirmDispose24h": "Confirm 24h Sample Disposal",
+  "kitchBtnConfirmUpdateSample": "Confirm Sample Update",
+  "kitchStatLots": "Stock lots",
+  "kitchStatAlerts": "Alerts",
+  "kitchStatIngredients": "Ingredients",
+  "kitchPartialInventoryTitle": "Some stock/food safety data failed to load",
+  "kitchBtnImportStock": "Stock In",
+  "kitchBtnExportFefo": "FEFO Issue",
+  "kitchBtnAddIngredient": "+ Ingredient",
+  "kitchSearchInventoryHint": "Search ingredients, codes, or suppliers...",
+  "kitchInventoryLotsHeader": "Inventory Stock Lots ({count})",
+  "@kitchInventoryLotsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchInvFilterEmptyTitle": "No matching ingredients found",
+  "kitchInvFilterEmptyMsg": "Try clearing the search query or changing the stock filter.",
+  "kitchInvEmptyTitle": "No inventory lots in stock yet",
+  "kitchZeroLotLowStockSub": "Left {current} {unit} (min {min}) · No active lot",
+  "@kitchZeroLotLowStockSub": {
+    "placeholders": {
+      "current": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      },
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFilterLowStock": "Low stock",
+  "kitchFilterExpiring": "Expiring soon",
+  "kitchFilterExpired": "Expired",
+  "kitchKitchenHistoryCardTitle": "Kitchen History",
+  "kitchKitchenHistoryCardSub": "Browse stock receipts/issues, 3-step inspections, 24h samples & daily reconciliation",
+  "kitchAlertExpiredLots": "{count} expired lot(s)",
+  "@kitchAlertExpiredLots": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAlertExpiringLots": "{count} expiring lot(s)",
+  "@kitchAlertExpiringLots": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAlertLowStockCount": "{count} low-stock item(s)",
+  "@kitchAlertLowStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAlertLowStockBullet": "• {name}: {current} {unit} left (min {min})",
+  "@kitchAlertLowStockBullet": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "current": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      },
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFefoAlertsTitle": "FEFO Stock Alerts ({count})",
+  "@kitchFefoAlertsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchViewLowStockLabel": "View low-stock ingredients",
+  "kitchLotBatchExpiry": "Lot {batch} · Exp: {expiry}",
+  "@kitchLotBatchExpiry": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      },
+      "expiry": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchLotStockQty": "In stock: {qty} {unit}",
+  "@kitchLotStockQty": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchLotSupplierSuffix": " · Supplier: {supplier}",
+  "@kitchLotSupplierSuffix": {
+    "placeholders": {
+      "supplier": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnReturnLot": "Return to Stock",
+  "kitchBtnDisposeLot": "Dispose Lot",
+  "kitchStdUnitColon": "Std. unit: {unit}",
+  "@kitchStdUnitColon": {
+    "placeholders": {
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchCurrentStockChip": "Current stock: {qty} {unit}",
+  "@kitchCurrentStockChip": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchMinStockChip": "Alert threshold: {qty} {unit}",
+  "@kitchMinStockChip": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchUnitMismatchDetailMsg": "{count} lot(s) use a different unit than the standard unit ({unit}). Total stock above includes matching units only.",
+  "@kitchUnitMismatchDetailMsg": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchIngredientLotsHeader": "Stock Lots ({count})",
+  "@kitchIngredientLotsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchIngredientNoLotsMsg": "No stock lots currently on hand (no assumed expiry date shown).",
+  "kitchRecentTxHeader": "Recent Stock Transactions ({count})",
+  "@kitchRecentTxHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchNoRecentTxMsg": "No recent transactions for this ingredient.",
+  "kitchLotDetailSub": "Exp: {expiry} · Stock: {qty} {unit}",
+  "@kitchLotDetailSub": {
+    "placeholders": {
+      "expiry": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchUnitPriceChip": "Unit price: {price}",
+  "@kitchUnitPriceChip": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchLocationChip": "Location: {location}",
+  "@kitchLocationChip": {
+    "placeholders": {
+      "location": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchUpdatedAtColon": "Updated: {time}",
+  "@kitchUpdatedAtColon": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchErrIngredientNameReq": "Please enter an ingredient name",
+  "kitchCreateIngredientTitle": "Add New Ingredient",
+  "kitchFieldIngredientName": "Ingredient name *",
+  "kitchFieldIngredientCat": "Ingredient category",
+  "kitchFieldMinStockAlert": "Low-stock threshold",
+  "kitchFieldDescSpec": "Description / specifications",
+  "kitchBtnSaveIngredient": "Save Ingredient",
+  "kitchErrImportInvalid": "Please select an ingredient, quantity > 0, supplier, and storage location.",
+  "kitchImportTitle": "Import Stock",
+  "kitchFieldIngredientReq": "Ingredient *",
+  "kitchFieldImportQty": "Import quantity *",
+  "kitchExpiryDateColon": "Expiry date: {date}",
+  "@kitchExpiryDateColon": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldSelectSupplier": "Select existing supplier",
+  "kitchDropdownEnterSupplierBelow": "— Enter supplier name below —",
+  "kitchFieldSupplierNameReq": "Supplier name *",
+  "kitchFieldStorageLocReq": "Storage location *",
+  "kitchFieldBatchOptional": "Batch number (auto-generated if blank)",
+  "kitchBtnConfirmImport": "Confirm Stock In",
+  "kitchErrExportInvalid": "Please select an ingredient and issue quantity > 0.",
+  "kitchExportTitle": "FEFO Kitchen Issue",
+  "kitchExportSubtitle": "Automatically deducts from unexpired lots with the earliest expiration dates first.",
+  "kitchFieldExportIngredient": "Ingredient to issue *",
+  "kitchExportAvailLine": "Unit: {unit} · Available stock: {qty} {unit}",
+  "@kitchExportAvailLine": {
+    "placeholders": {
+      "unit": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldExportQty": "Issue quantity *",
+  "kitchFieldExportQtyUnit": "Issue quantity ({unit}) *",
+  "@kitchFieldExportQtyUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldMeal": "Meal",
+  "kitchMealGeneralAllDay": "All-day / General",
+  "kitchFieldExportReason": "Issue reason",
+  "kitchBtnConfirmExportFefo": "Confirm FEFO Issue",
+  "kitchErrReturnSourceReq": "Please select a valid source issue slip for this lot.",
+  "kitchErrReturnRawSafeReq": "Only raw, unopened, and food-safe ingredients may be returned.",
+  "kitchErrReturnQtyPositive": "Return quantity must be greater than 0.",
+  "kitchReturnLotTitle": "Return to Lot · {name}",
+  "@kitchReturnLotTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReturnLotSub": "Lot {batch} · Remaining {qty} {unit}",
+  "@kitchReturnLotSub": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchReturnNoSourceTx": "No recent FEFO issue slips found for lot {batch} to link this return.",
+  "@kitchReturnNoSourceTx": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldSourceExportTx": "Source issue slip *",
+  "kitchExportTxOption": "{time} · Issued {qty} {unit}",
+  "@kitchExportTxOption": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldReturnQty": "Return quantity *",
+  "kitchCheckReturnRawSafe": "Confirm ingredient is raw, intact, and meets food safety standards",
+  "kitchFieldReturnReason": "Return reason",
+  "kitchBtnConfirmReturn": "Confirm Return",
+  "kitchDisposeLotConfirmTitle": "Dispose lot {batch}?",
+  "@kitchDisposeLotConfirmTitle": {
+    "placeholders": {
+      "batch": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldDisposeReasonReq": "Reason for expired / spoiled disposal *",
+  "kitchDisposeLotConfirmMsg": "{name} · Current stock: {qty} {unit}",
+  "@kitchDisposeLotConfirmMsg": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnConfirmDisposeLot": "Confirm Disposal",
+  "kitchHistorySheetTitle": "Kitchen History (Read-only)",
+  "kitchHistorySheetSub": "Review stock movements, 3-step inspections, 24h food samples, and daily reconciliations.",
+  "kitchFilterExportShort": "Issue",
+  "kitchFilterReturnShort": "Return",
+  "kitchFromDate": "From date",
+  "kitchFromDateValue": "From {date}",
+  "@kitchFromDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchToDate": "To date",
+  "kitchToDateValue": "To {date}",
+  "@kitchToDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchClearDates": "Clear dates",
+  "kitchHistoryTxFilterEmptyTitle": "No stock transactions match this filter",
+  "kitchHistoryTxFilterEmptyMsg": "Try clearing the transaction type or date range to see all history.",
+  "kitchHistoryTxEmptyTitle": "No stock transactions yet",
+  "kitchHistoryTxEmptyMsg": "Imports, FEFO issues, returns, and lot disposals will appear here.",
+  "kitchHistoryInspEmpty": "No 3-step inspection history yet",
+  "kitchInspectorColon": "Inspector: {name}",
+  "@kitchInspectorColon": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStepShort": "S{step}",
+  "@kitchStepShort": {
+    "placeholders": {
+      "step": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStepChipPass": "{code}: Pass",
+  "@kitchStepChipPass": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStepChipFail": "{code}: Fail",
+  "@kitchStepChipFail": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchStepChipNone": "{code}: —",
+  "@kitchStepChipNone": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHistorySampleEmpty": "No 24h food sample history yet",
+  "kitchByPerson": "By {name}",
+  "@kitchByPerson": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchDisposedAtColon": "Disposed/handled: {time}",
+  "@kitchDisposedAtColon": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHistoryRecEmpty": "No reconciliation data for this date",
+  "kitchHistoryRecClosedTitle": "Closed for {date}",
+  "@kitchHistoryRecClosedTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAtTimePrefix": "At {time} · ",
+  "@kitchAtTimePrefix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchHistoryRecClosedCounts": "Leftover: {leftover} · Disposed: {disposed}",
+  "@kitchHistoryRecClosedCounts": {
+    "placeholders": {
+      "leftover": {
+        "type": "Object"
+      },
+      "disposed": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchKitchenRequestsHeader": "Kitchen Requests ({count})",
+  "@kitchKitchenRequestsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddRequestAction": "+ New request",
+  "kitchNoKitchenRequestsMsg": "No kitchen requests yet.",
+  "kitchProcurementRequestsHeader": "Procurement Requests ({count})",
+  "@kitchProcurementRequestsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddProcurementAction": "+ New order",
+  "kitchNoProcurementMsg": "No centralized procurement requests yet.",
+  "kitchSuppliersHeader": "Suppliers ({count})",
+  "@kitchSuppliersHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddSupplierAction": "+ Add supplier",
+  "kitchNoSuppliersMsg": "No suppliers added yet.",
+  "kitchEquipmentsHeader": "Kitchen Equipment ({count})",
+  "@kitchEquipmentsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchAddEquipmentAction": "+ Add equipment",
+  "kitchNoEquipmentsMsg": "No kitchen equipment registered yet.",
+  "kitchResponseColon": "Response: {note}",
+  "@kitchResponseColon": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchProcurementEstSub": "{reason} · Est. {cost}",
+  "@kitchProcurementEstSub": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      },
+      "cost": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchEquipmentSub": "{category} · {location} · {count} maintenance log(s)",
+  "@kitchEquipmentSub": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "location": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchBtnLogMaintenance": "Log Maintenance",
+  "kitchErrKitchenReqFields": "Please fill in request code, title, and item details.",
+  "kitchCreateKitchenReqTitle": "Create Kitchen Request",
+  "kitchFieldRequestCode": "Request code *",
+  "kitchFieldRequestTitle": "Request title *",
+  "kitchFieldRequestType": "Request type",
+  "kitchReqTypeIngredient": "Ingredient purchase",
+  "kitchReqTypeEqRepair": "Equipment repair",
+  "kitchReqTypeBuyEquipShort": "Buy equipment",
+  "kitchReqTypeSpecialDietShort": "Special diet",
+  "kitchReqTypeCleaning": "Cleaning supplies",
+  "kitchFieldPriority": "Priority",
+  "kitchPriorityLow": "Low",
+  "kitchPriorityNormal": "Normal",
+  "kitchPriorityHigh": "High",
+  "kitchPriorityUrgent": "Urgent",
+  "kitchFieldItemNameReq": "Item name *",
+  "kitchFieldEstCostVnd": "Est. cost (₫)",
+  "kitchBtnSendKitchenReq": "Submit Kitchen Request",
+  "kitchErrProcurementFields": "Please enter item name, quantity > 0, and procurement reason.",
+  "kitchCreateProcurementTitle": "Centralized Procurement Request",
+  "kitchFieldCatalogOptional": "Select from catalog (optional)",
+  "kitchDropdownManualItem": "— Enter item manually —",
+  "kitchFieldCategory": "Category",
+  "kitchProcCatFood": "Food",
+  "kitchProcCatEquip": "Equipment",
+  "kitchProcCatOther": "Other supplies",
+  "kitchFieldUrgency": "Urgency",
+  "kitchUrgencyUrgent": "Urgent",
+  "kitchUrgencyCritical": "Critical",
+  "kitchFieldProcItemNameReq": "Product name *",
+  "kitchFieldProcReasonReq": "Procurement reason *",
+  "kitchBtnSendProcurement": "Submit Procurement Request",
+  "kitchErrSupplierFields": "Please enter supplier name, code, and phone number.",
+  "kitchCreateSupplierTitle": "Add New Supplier",
+  "kitchFieldSupplierCodeReq": "Supplier code *",
+  "kitchFieldPhoneReq": "Phone number *",
+  "kitchFieldContactPerson": "Contact person",
+  "kitchFieldAddress": "Address",
+  "kitchBtnSaveSupplier": "Save Supplier",
+  "kitchErrEquipmentFields": "Please enter equipment name and code.",
+  "kitchCreateEquipmentTitle": "Add Kitchen Equipment",
+  "kitchFieldEquipNameReq": "Equipment name *",
+  "kitchFieldEquipCodeReq": "Equipment code *",
+  "kitchFieldEquipCat": "Equipment category",
+  "kitchFieldCondition": "Condition",
+  "kitchFieldEquipLocation": "Equipment location",
+  "kitchBtnSaveEquipment": "Save Equipment",
+  "kitchErrMaintDescReq": "Please describe the maintenance or repair work.",
+  "kitchMaintenanceTitle": "Maintenance · {name}",
+  "@kitchMaintenanceTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "kitchFieldMaintDescReq": "Maintenance / inspection details *",
+  "kitchFieldCostVnd": "Cost (₫)",
+  "kitchFieldTechnician": "Technician / Vendor",
+  "kitchFieldConditionAfter": "Condition after maintenance",
+  "kitchFieldExtraNote": "Additional notes",
+  "kitchBtnSaveMaintenance": "Save Maintenance Log"
+}

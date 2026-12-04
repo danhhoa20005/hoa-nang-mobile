@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -17,6 +18,7 @@ class ChefTodayMenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final lunchDishes = [
@@ -27,14 +29,14 @@ class ChefTodayMenuCard extends StatelessWidget {
     ].map((e) => e.dishName).where((n) => n.isNotEmpty).join(', ');
 
     final meals = <(String, String)>[
-      if (day.breakfast.summaryText.isNotEmpty) ('Sáng', day.breakfast.summaryText),
-      if (day.morningSnack.summaryText.isNotEmpty) ('Phụ sáng', day.morningSnack.summaryText),
-      if (lunchDishes.isNotEmpty) ('Trưa', lunchDishes),
-      if (day.afternoonSnack.summaryText.isNotEmpty) ('Phụ chiều', day.afternoonSnack.summaryText),
+      if (day.breakfast.summaryText.isNotEmpty) (l10n.kitchMealShortBreakfast, day.breakfast.summaryText),
+      if (day.morningSnack.summaryText.isNotEmpty) (l10n.kitchMealMorningSnack, day.morningSnack.summaryText),
+      if (lunchDishes.isNotEmpty) (l10n.kitchMealShortLunch, lunchDishes),
+      if (day.afternoonSnack.summaryText.isNotEmpty) (l10n.kitchMealShortAfternoon, day.afternoonSnack.summaryText),
     ];
 
     final subtitleParts = <String>[
-      if (menu != null && menu!.weekNumber > 0) 'Tuần ${menu!.weekNumber}',
+      if (menu != null && menu!.weekNumber > 0) l10n.kitchWeekNumber(menu!.weekNumber),
       if (menu != null && menu!.className.isNotEmpty) menu!.className,
       KitchenMenuDay.dayLabel(day.dayOfWeek),
     ];
@@ -52,11 +54,14 @@ class ChefTodayMenuCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text('Thực đơn hôm nay', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            title: Text(
+              l10n.kitchTodayMenuTitle,
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
             subtitle: subtitleParts.isNotEmpty
                 ? Text(subtitleParts.join(' · '), style: theme.textTheme.bodySmall?.copyWith(color: sem.muted))
                 : null,
-            trailing: AppStatusChip(dense: true, label: menu?.statusLabel ?? 'Hôm nay', tone: statusTone),
+            trailing: AppStatusChip(dense: true, label: menu?.statusLabel ?? l10n.kitchToday, tone: statusTone),
           ),
           if (meals.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -91,7 +96,7 @@ class ChefTodayMenuCard extends StatelessWidget {
               style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
               onPressed: onOpenMenus,
               icon: const Icon(Icons.restaurant_menu_rounded, size: 16),
-              label: const Text('Xem thực đơn tuần'),
+              label: Text(l10n.kitchViewWeeklyMenuBtn),
             ),
           ),
         ],

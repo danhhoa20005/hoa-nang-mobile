@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -59,7 +60,7 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
     final extId = _externalIdCtrl.text.trim();
     final subjectId = _selectedCandidate?.effectiveMappingId ?? _subjectIdCtrl.text.trim();
     if (extId.isEmpty || subjectId.isEmpty) {
-      setState(() => _error = 'Vui lòng nhập ID trên máy và chọn hồ sơ nhân sự/học sinh.');
+      setState(() => _error = context.l10n.hrOpsMapValidationErr);
       return;
     }
     setState(() => _error = null);
@@ -80,6 +81,7 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrAttendanceBloc>();
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final filteredCandidates = widget.candidates.where((c) => c.subjectType == _subjectType).toList(growable: false);
 
@@ -95,7 +97,7 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Ánh xạ ID máy — ${widget.device.name}',
+            l10n.hrOpsMapSheetTitle(widget.device.name),
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -105,10 +107,10 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
           ],
           DropdownButtonFormField<String>(
             initialValue: _subjectType,
-            decoration: const InputDecoration(labelText: 'Đối tượng ánh xạ'),
-            items: const [
-              DropdownMenuItem(value: 'EMPLOYEE', child: Text('Nhân sự (EMPLOYEE)')),
-              DropdownMenuItem(value: 'STUDENT', child: Text('Học sinh (STUDENT)')),
+            decoration: InputDecoration(labelText: l10n.hrOpsMapSubjectTypeLabel),
+            items: [
+              DropdownMenuItem(value: 'EMPLOYEE', child: Text(l10n.hrOpsMapSubjectEmployee)),
+              DropdownMenuItem(value: 'STUDENT', child: Text(l10n.hrOpsMapSubjectStudent)),
             ],
             onChanged: (v) => setState(() {
               _subjectType = v ?? 'EMPLOYEE';
@@ -116,12 +118,12 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
             }),
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Mã ID trên máy chấm công (externalPersonId) *', controller: _externalIdCtrl),
+          AppTextField(label: l10n.hrOpsMapExternalIdLabel, controller: _externalIdCtrl),
           const SizedBox(height: AppSpacing.xs),
           if (filteredCandidates.isNotEmpty)
             DropdownButtonFormField<QuickLinkCandidate?>(
               initialValue: _selectedCandidate,
-              decoration: const InputDecoration(labelText: 'Chọn hồ sơ trên hệ thống *'),
+              decoration: InputDecoration(labelText: l10n.hrOpsMapSelectProfileLabel),
               items: [
                 for (final c in filteredCandidates)
                   DropdownMenuItem(
@@ -132,13 +134,13 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
               onChanged: (v) => setState(() => _selectedCandidate = v),
             )
           else
-            AppTextField(label: 'Mã đối tượng hệ thống (User/Student ObjectId) *', controller: _subjectIdCtrl),
+            AppTextField(label: l10n.hrOpsMapObjectIdLabel, controller: _subjectIdCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú (tùy chọn)', controller: _noteCtrl),
+          AppTextField(label: l10n.hrOpsMapNoteLabel, controller: _noteCtrl),
           const SizedBox(height: AppSpacing.sm),
-          AppButton(label: 'Lưu ánh xạ', icon: Icons.add_link_rounded, onPressed: () => _save(bloc)),
+          AppButton(label: l10n.hrOpsMapSaveBtn, icon: Icons.add_link_rounded, onPressed: () => _save(bloc)),
           const SizedBox(height: AppSpacing.md),
-          Text('Danh sách ánh xạ hiện có', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text(l10n.hrOpsMapListHeader, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: AppSpacing.xs),
           BlocBuilder<HrAttendanceBloc, HrAttendanceState>(
             buildWhen: (p, c) => p.mappingsStatus != c.mappingsStatus || p.deviceMappings != c.deviceMappings,
@@ -150,7 +152,7 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
                 );
               }
               if (state.deviceMappings.isEmpty) {
-                return const AppEmptyState(title: 'Chưa có ánh xạ nào trên thiết bị này', icon: Icons.link_off_rounded);
+                return AppEmptyState(title: l10n.hrOpsMapEmpty, icon: Icons.link_off_rounded);
               }
               return Column(
                 children: [
@@ -176,19 +178,19 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
                             ),
                           ),
                           AppStatusChip(
-                            label: m.subjectType == 'STUDENT' ? 'HS' : 'NV',
+                            label: m.subjectType == 'STUDENT' ? l10n.hrOpsStudentShort : l10n.hrOpsStaffShort,
                             tone: StatusTone.info,
                             dense: true,
                           ),
                           IconButton(
-                            tooltip: 'Xóa ánh xạ',
+                            tooltip: l10n.hrOpsMapDeleteBtn,
                             icon: const Icon(Icons.delete_outline_rounded),
                             onPressed: () async {
                               final ok = await showAppConfirmDialog(
                                 context,
-                                title: 'Xóa bản ghi ánh xạ',
-                                message: 'Gỡ ánh xạ ID máy "${m.externalPersonId}" khỏi ${m.displayName}?',
-                                confirmLabel: 'Xóa ánh xạ',
+                                title: l10n.hrOpsMapDeleteTitle,
+                                message: l10n.hrOpsMapDeleteMsg(m.externalPersonId, m.displayName),
+                                confirmLabel: l10n.hrOpsMapDeleteBtn,
                                 destructive: true,
                               );
                               if (ok && context.mounted) {

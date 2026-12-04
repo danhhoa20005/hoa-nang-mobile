@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_approval_card.dart';
 import '../../domain/entities/principal_approval_entities.dart';
@@ -27,6 +28,7 @@ class ExpenseApprovalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final phase = switch (item.status) {
       'approved' => LucianApprovalPhase.approved,
       'rejected' => LucianApprovalPhase.rejected,
@@ -44,21 +46,23 @@ class ExpenseApprovalCard extends StatelessWidget {
       ),
       child: LucianApprovalCard(
         title: item.payee,
-        subtitle:
-            'Người lập: ${item.requestedByName} · Nhóm: ${PrincipalApprovalLabels.operatingExpenseCategory(item.category)}',
+        subtitle: l10n.prinExpenseCardSubtitle(
+          item.requestedByName,
+          PrincipalApprovalLabels.operatingExpenseCategory(item.category),
+        ),
         highlightText: '${Formatters.money(item.amount)} — ${item.description}',
         icon: Icons.receipt_long_outlined,
         phase: phase,
-        approveLabel: 'Phê duyệt',
-        rejectLabel: 'Từ chối',
+        approveLabel: l10n.commonApprove,
+        rejectLabel: l10n.commonReject,
         onApprove: (busy || isSelf) ? null : onApprove,
         onReject: (busy || isSelf) ? null : onReject,
         metaChip: AppStatusChip(
-          label: isSelf ? 'Tự lập' : Formatters.money(item.amount),
+          label: isSelf ? l10n.prinSelfCreatedTag : Formatters.money(item.amount),
           tone: isSelf ? StatusTone.danger : StatusTone.warning,
           dense: true,
         ),
-        footerNote: isSelf ? 'Người lập không được tự duyệt đề xuất của mình.' : null,
+        footerNote: isSelf ? l10n.prinNoSelfApproveProposal : null,
       ),
     );
   }
@@ -83,6 +87,7 @@ class RefundApprovalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final phase = switch (item.status) {
       'approved' => LucianApprovalPhase.approved,
       'rejected' => LucianApprovalPhase.rejected,
@@ -100,20 +105,20 @@ class RefundApprovalCard extends StatelessWidget {
       ),
       child: LucianApprovalCard(
         title: '${item.studentName} · ${item.className}',
-        subtitle: 'Kỳ ${item.period} · Đề nghị bởi: ${item.requestedByName}',
-        highlightText: 'Hoàn ${Formatters.money(item.amount)} — ${item.reason}',
+        subtitle: l10n.prinRefundCardSubtitle(item.period, item.requestedByName),
+        highlightText: l10n.prinRefundHighlight(Formatters.money(item.amount), item.reason),
         icon: Icons.currency_exchange_rounded,
         phase: phase,
-        approveLabel: 'Duyệt hoàn phí',
-        rejectLabel: 'Từ chối',
+        approveLabel: l10n.prinApproveRefundBtn,
+        rejectLabel: l10n.commonReject,
         onApprove: (busy || isSelf) ? null : onApprove,
         onReject: (busy || isSelf) ? null : onReject,
         metaChip: AppStatusChip(
-          label: isSelf ? 'Tự lập' : Formatters.money(item.amount),
+          label: isSelf ? l10n.prinSelfCreatedTag : Formatters.money(item.amount),
           tone: isSelf ? StatusTone.danger : StatusTone.info,
           dense: true,
         ),
-        footerNote: isSelf ? 'Người lập không được tự duyệt yêu cầu của mình.' : null,
+        footerNote: isSelf ? l10n.prinNoSelfApproveRequest : null,
       ),
     );
   }

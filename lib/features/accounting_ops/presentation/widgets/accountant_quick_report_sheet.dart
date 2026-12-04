@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -48,6 +49,7 @@ class _QuickReportBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return BlocBuilder<AccountantQuickReportBloc, AccountantQuickReportState>(
@@ -61,11 +63,11 @@ class _QuickReportBody extends StatelessWidget {
               children: [
                 AppCardHeader(
                   title: Text(
-                    'Báo cáo nhanh',
+                    l10n.acctQuickReportTitle,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   subtitle: Text(
-                    'So sánh 3 tháng gần nhất đến ${month.displayLabel}',
+                    l10n.acctQuickReportSubtitleMonth(month.displayLabel),
                     style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                   ),
                 ),
@@ -74,11 +76,7 @@ class _QuickReportBody extends StatelessWidget {
                   LastUpdatedLabel(time: state.lastUpdated),
                 ],
                 const SizedBox(height: AppSpacing.xs),
-                const AppNoticeBanner(
-                  tone: StatusTone.info,
-                  message:
-                      'Báo cáo nhanh hỗ trợ theo dõi số liệu trên di động. Xuất Excel và đối chiếu sổ chi tiết được thực hiện trên bản Web.',
-                ),
+                AppNoticeBanner(tone: StatusTone.info, message: l10n.acctQuickReportInfoBanner),
                 const SizedBox(height: AppSpacing.sm),
                 if (state.status == LoadStatus.loading || state.status == LoadStatus.initial)
                   const Padding(
@@ -91,26 +89,26 @@ class _QuickReportBody extends StatelessWidget {
                     onRetry: () => context.read<AccountantQuickReportBloc>().add(AccountantQuickReportLoaded(month)),
                   )
                 else ...[
-                  Text('So sánh 3 tháng gần nhất', style: theme.textTheme.titleSmall),
+                  Text(l10n.acctCompareLast3Months, style: theme.textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
                   for (final entry in state.comparisons) ...[
                     _MonthlyComparisonCard(entry: entry),
                     const SizedBox(height: AppSpacing.xs),
                   ],
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Báo cáo định kỳ đã lưu (${state.savedReports.length})', style: theme.textTheme.titleSmall),
+                  Text(l10n.acctSavedReportsHeader(state.savedReports.length), style: theme.textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
                   if (state.savedReportsFailure != null)
                     AppNoticeBanner(
                       tone: StatusTone.warning,
-                      message: 'Chưa tải được kho báo cáo đã lưu: ${state.savedReportsFailure!.message}',
-                      actionLabel: 'Thử lại',
+                      message: l10n.acctSavedReportsLoadFail(failureMessage(l10n, state.savedReportsFailure!)),
+                      actionLabel: l10n.acctRetry,
                       onAction: () => context.read<AccountantQuickReportBloc>().add(AccountantQuickReportLoaded(month)),
                     )
                   else if (state.savedReports.isEmpty)
-                    const AppEmptyState(
-                      title: 'Chưa có báo cáo định kỳ đã lưu',
-                      message: 'Các báo cáo tổng hợp được lưu từ hệ thống sẽ xuất hiện tại đây.',
+                    AppEmptyState(
+                      title: l10n.acctSavedReportsEmptyTitle,
+                      message: l10n.acctSavedReportsEmptyMsg,
                       icon: Icons.bar_chart_outlined,
                     )
                   else
@@ -131,7 +129,7 @@ class _QuickReportBody extends StatelessWidget {
                   else if (state.detailStatus == LoadStatus.failure && state.detailFailure != null)
                     AppNoticeBanner(
                       tone: StatusTone.warning,
-                      message: 'Không tải được chi tiết báo cáo: ${state.detailFailure!.message}',
+                      message: l10n.acctReportDetailLoadFail(failureMessage(l10n, state.detailFailure!)),
                     )
                   else if (state.selectedReport != null) ...[
                     const SizedBox(height: AppSpacing.sm),
@@ -154,6 +152,7 @@ class _MonthlyComparisonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final s = entry.summary;
@@ -166,10 +165,10 @@ class _MonthlyComparisonCard extends StatelessWidget {
           AppCardHeader(
             title: Text(entry.month.displayLabel, style: theme.textTheme.titleSmall),
             trailing: s == null
-                ? const AppStatusChip(dense: true, label: 'Chưa tải được', tone: StatusTone.warning)
+                ? AppStatusChip(dense: true, label: l10n.acctNotLoaded, tone: StatusTone.warning)
                 : AppStatusChip(
                     dense: true,
-                    label: s.recordedNet >= 0 ? 'Ròng dương' : 'Ròng âm',
+                    label: s.recordedNet >= 0 ? l10n.acctNetPositive : l10n.acctNetNegative,
                     tone: s.recordedNet >= 0 ? StatusTone.success : StatusTone.warning,
                   ),
           ),
@@ -177,17 +176,29 @@ class _MonthlyComparisonCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xxs),
               child: Text(
-                entry.failure?.message ?? 'Không thể tải dữ liệu tháng này',
+                entry.failure != null ? failureMessage(l10n, entry.failure!) : l10n.acctMonthDataLoadFailed,
                 style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
               ),
             )
           else ...[
             const SizedBox(height: AppSpacing.xs),
-            MoneyRow(label: 'Thu học phí', value: Formatters.money(s.tuitionIncome), valueColor: semantic.success),
-            MoneyRow(label: 'Tổng chi & Lương', value: Formatters.money(s.totalOutflow), valueColor: semantic.danger),
-            MoneyRow(label: 'Chênh lệch ròng', value: Formatters.money(s.recordedNet), emphasize: true),
+            MoneyRow(
+              label: l10n.acctBarTuitionFull,
+              value: Formatters.money(s.tuitionIncome),
+              valueColor: semantic.success,
+            ),
+            MoneyRow(
+              label: l10n.acctKpiTotalOutflow,
+              value: Formatters.money(s.totalOutflow),
+              valueColor: semantic.danger,
+            ),
+            MoneyRow(label: l10n.acctNetDifference, value: Formatters.money(s.recordedNet), emphasize: true),
             if (s.overdue > 0)
-              MoneyRow(label: 'Học phí quá hạn', value: Formatters.money(s.overdue), valueColor: semantic.danger),
+              MoneyRow(
+                label: l10n.acctOverdueTuitionLabel,
+                value: Formatters.money(s.overdue),
+                valueColor: semantic.danger,
+              ),
           ],
         ],
       ),
@@ -204,6 +215,7 @@ class _SavedReportRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return AppCard(
@@ -221,7 +233,7 @@ class _SavedReportRow extends StatelessWidget {
         ),
         trailing: AppStatusChip(
           dense: true,
-          label: report.status == 'published' ? 'Đã công bố' : 'Bản nháp',
+          label: report.status == 'published' ? l10n.acctStatusPublished : l10n.acctStatusDraft,
           tone: report.status == 'published' ? StatusTone.success : StatusTone.neutral,
         ),
       ),
@@ -234,18 +246,20 @@ class _SavedReportDetailCard extends StatelessWidget {
 
   final SavedPeriodicReport report;
 
-  String _formatValue(Object? raw) {
+  String _formatValue(BuildContext context, Object? raw) {
+    final l10n = context.l10n;
     if (raw == null) return '—';
     if (raw is int) return '$raw';
     if (raw is double) return raw.toStringAsFixed(1);
-    if (raw is bool) return raw ? 'Có' : 'Không';
-    if (raw is List) return '${raw.length} mục';
-    if (raw is Map) return '${raw.length} trường';
+    if (raw is bool) return raw ? l10n.acctYes : l10n.acctNo;
+    if (raw is List) return l10n.acctCountItems(raw.length);
+    if (raw is Map) return l10n.acctCountFields(raw.length);
     return raw.toString();
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scalarEntries = report.data.entries.take(10).toList(growable: false);
     return AppCard(
@@ -254,16 +268,20 @@ class _SavedReportDetailCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Chi tiết báo cáo ${AccountingStatusHelpers.reportTypeLabel(report.reportType)} (${report.periodValue})',
+            l10n.acctReportDetailTitle(AccountingStatusHelpers.reportTypeLabel(report.reportType), report.periodValue),
             style: theme.textTheme.titleSmall,
           ),
           const Divider(height: AppSpacing.md),
-          InfoRow(icon: Icons.person_outline_rounded, label: 'Người lập', value: report.generatedByName),
-          InfoRow(icon: Icons.schedule_rounded, label: 'Thời điểm lưu', value: Formatters.dateTime(report.generatedAt)),
-          if (report.note.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: 'Ghi chú', value: report.note),
+          InfoRow(icon: Icons.person_outline_rounded, label: l10n.acctCreatedBy, value: report.generatedByName),
+          InfoRow(
+            icon: Icons.schedule_rounded,
+            label: l10n.acctSavedAt,
+            value: Formatters.dateTime(report.generatedAt),
+          ),
+          if (report.note.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: l10n.acctNoteLabel, value: report.note),
           if (scalarEntries.isNotEmpty) ...[
             const Divider(height: AppSpacing.md),
-            for (final entry in scalarEntries) MoneyRow(label: entry.key, value: _formatValue(entry.value)),
+            for (final entry in scalarEntries) MoneyRow(label: entry.key, value: _formatValue(context, entry.value)),
           ],
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -58,11 +59,12 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
   }
 
   Future<void> _confirmCheckout(BuildContext context, GuardLogsBloc bloc, GuardVisitor visitor) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Xác nhận khách rời trường',
-      message: 'Ghi nhận khách ${visitor.fullName} đã rời khỏi trường?',
-      confirmLabel: 'Khách rời trường',
+      title: l10n.guardVisitorCheckoutConfirmTitle,
+      message: l10n.guardVisitorCheckoutCampusConfirmMsg(visitor.fullName),
+      confirmLabel: l10n.guardVisitorCheckoutBtn,
       icon: Icons.logout_rounded,
     );
     if (ok && context.mounted) {
@@ -72,6 +74,7 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<GuardLogsBloc>();
     final state = widget.state;
     final needle = _query.trim().toLowerCase();
@@ -94,18 +97,22 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
         HnStatStrip(
           items: [
             HnStatItem(
-              label: 'Tổng khách',
+              label: l10n.guardVisitorStatTotal,
               value: '${state.visitors.length}',
               accentColor: Theme.of(context).colorScheme.primary,
             ),
-            HnStatItem(label: 'Trong trường', value: '${state.visitorsInsideCount}', accentColor: sem.info),
-            HnStatItem(label: 'Đã rời', value: '$checkedOutCount', accentColor: sem.success),
+            HnStatItem(
+              label: l10n.guardVisitorStatInside,
+              value: '${state.visitorsInsideCount}',
+              accentColor: sem.info,
+            ),
+            HnStatItem(label: l10n.guardVisitorStatOut, value: '$checkedOutCount', accentColor: sem.success),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
         if (widget.isToday) ...[
           AppButton(
-            label: 'Ghi nhận khách vào',
+            label: l10n.guardVisitorLogInBtn,
             icon: Icons.person_add_alt_1_rounded,
             loading: state.isSubmitting,
             onPressed: state.isSubmitting ? null : () => showGuardCreateVisitorSheet(context, bloc: bloc),
@@ -114,7 +121,7 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
         ],
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm tên khách, đơn vị, thẻ, SĐT, người gặp, biển số...',
+          hint: l10n.guardVisitorSearchHint,
           onChanged: (value) => setState(() => _query = value),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -123,19 +130,19 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
           runSpacing: AppSpacing.xs,
           children: [
             AppFilterChip(
-              label: 'Tất cả',
+              label: l10n.guardFilterAll,
               count: state.visitors.length,
               selected: _filter == 'all',
               onSelected: (_) => setState(() => _filter = 'all'),
             ),
             AppFilterChip(
-              label: 'Đang trong trường',
+              label: l10n.guardVisitorStatusInside,
               count: state.visitorsInsideCount,
               selected: _filter == 'inside',
               onSelected: (_) => setState(() => _filter = 'inside'),
             ),
             AppFilterChip(
-              label: 'Đã rời trường',
+              label: l10n.guardVisitorStatusCheckedOut,
               count: checkedOutCount,
               selected: _filter == 'checked_out',
               onSelected: (_) => setState(() => _filter = 'checked_out'),
@@ -145,13 +152,13 @@ class _GuardVisitorsTabState extends State<GuardVisitorsTab> {
         const SizedBox(height: AppSpacing.sm),
         if (filtered.isEmpty && hasActiveFilter)
           AppFilterEmptyState(
-            title: 'Không có lượt khách phù hợp bộ lọc',
-            message: 'Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ sổ khách.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.guardVisitorFilterEmptyTitle,
+            message: l10n.guardVisitorFilterEmptyMsg,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: _clearFilters,
           )
         else if (filtered.isEmpty)
-          const AppCard(child: Text('Chưa có lượt khách ra vào nào trong ngày.'))
+          AppCard(child: Text(l10n.guardVisitorEmptyDay))
         else
           for (final visitor in filtered) ...[
             _VisitorCard(
@@ -182,21 +189,22 @@ class _VisitorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       onTap: onOpenDetail,
-      semanticLabel: 'Chi tiết khách ${visitor.fullName}',
+      semanticLabel: l10n.guardVisitorDetailSemantic(visitor.fullName),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
             title: Text(visitor.fullName, style: theme.textTheme.titleSmall),
             subtitle: Text(
-              'Gặp: ${visitor.hostName}${visitor.organization.isEmpty ? '' : ' · ${visitor.organization}'}',
+              '${l10n.guardHostPrefix(visitor.hostName)}${visitor.organization.isEmpty ? '' : ' · ${visitor.organization}'}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: visitor.isInside ? 'Đang trong trường' : 'Đã rời trường',
+              label: visitor.isInside ? l10n.guardVisitorStatusInside : l10n.guardVisitorStatusCheckedOut,
               tone: visitor.isInside ? StatusTone.info : StatusTone.success,
               dense: true,
             ),
@@ -206,19 +214,19 @@ class _VisitorCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             [
-              'Vào ${Formatters.time(visitor.checkInAt)}',
-              if (visitor.checkOutAt != null) 'Ra ${Formatters.time(visitor.checkOutAt)}',
+              l10n.guardCheckInAt(Formatters.time(visitor.checkInAt)),
+              if (visitor.checkOutAt != null) l10n.guardCheckOutAt(Formatters.time(visitor.checkOutAt)),
               if (visitor.allowedArea.isNotEmpty) visitor.allowedArea,
-              if (visitor.identityLast4.isNotEmpty) 'CCCD ***${visitor.identityLast4}',
+              if (visitor.identityLast4.isNotEmpty) l10n.guardIdLast4Chip(visitor.identityLast4),
               if (visitor.vehiclePlate.isNotEmpty) visitor.vehiclePlate,
-              if (visitor.badgeNumber.isNotEmpty) 'Thẻ ${visitor.badgeNumber}',
+              if (visitor.badgeNumber.isNotEmpty) l10n.guardBadgeShortPrefix(visitor.badgeNumber),
             ].join(' · '),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           if (visitor.isInside) ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Khách rời trường',
+              label: l10n.guardVisitorCheckoutBtn,
               icon: Icons.logout_rounded,
               variant: AppButtonVariant.outlined,
               loading: busy,

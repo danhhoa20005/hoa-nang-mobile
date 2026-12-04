@@ -37,7 +37,7 @@ final class ChefFoodSampleCreated extends ChefSafetyInventoryEvent {
     required this.sampleCode,
     required this.mealType,
     required this.dishName,
-    this.dishCategory = 'Món chính',
+    this.dishCategory,
     required this.sampleWeightGram,
     this.sampleUnit = 'g',
     required this.storageTemperature,
@@ -48,7 +48,7 @@ final class ChefFoodSampleCreated extends ChefSafetyInventoryEvent {
   final String sampleCode;
   final KitchenMealSlot mealType;
   final String dishName;
-  final String dishCategory;
+  final String? dishCategory;
   final double sampleWeightGram;
   final String sampleUnit;
   final double storageTemperature;
@@ -247,7 +247,7 @@ final class ChefEquipmentCreated extends ChefSafetyInventoryEvent {
     required this.code,
     required this.category,
     this.condition = 'good',
-    this.location = 'Bếp ăn chính',
+    this.location,
     this.notes = '',
   });
 
@@ -255,7 +255,7 @@ final class ChefEquipmentCreated extends ChefSafetyInventoryEvent {
   final String code;
   final String category;
   final String condition;
-  final String location;
+  final String? location;
   final String notes;
 
   @override

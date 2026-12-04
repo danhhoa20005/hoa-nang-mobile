@@ -50,6 +50,13 @@
   "commonOtpHint": "Nhập mã OTP 6 chữ số",
   "commonYesterday": "Hôm qua",
   "commonOther": "Khác",
+  "commonEdit": "Chỉnh sửa",
+  "commonUndo": "Hoàn tác",
+  "commonConfirmSend": "Xác nhận gửi",
+  "commonClearFilter": "Xóa bộ lọc",
+  "commonNotSelected": "Chưa chọn",
+  "commonNotRecordedShort": "Chưa ghi",
+  "commonRecordedShort": "Đã ghi",
   "commonModuleDisabledSnack": "Chức năng này hiện chưa được bật cho trường của bạn",
 
   "errorNetwork": "Không thể kết nối tới máy chủ. Kiểm tra mạng và thử lại.",

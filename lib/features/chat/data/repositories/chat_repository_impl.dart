@@ -60,7 +60,7 @@ class ChatRepositoryImpl implements ChatRepository {
     return guardResult(() async {
       final body = await _client.post(ApiEndpoints.conversations, body: {'userId': userId, 'studentId': studentId});
       final id = requireDataMap(body).id('_id');
-      if (id == null) throw const AppException(MalformedResponseFailure(message: 'Thiếu ID hội thoại'));
+      if (id == null) throw const AppException(MalformedResponseFailure(message: 'Missing conversation ID'));
       return id;
     });
   }

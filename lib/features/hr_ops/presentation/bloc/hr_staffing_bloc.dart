@@ -4,6 +4,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_staffing_entities.dart';
 import '../../domain/repositories/hr_ops_repository.dart';
 import 'hr_staffing_event.dart';
@@ -95,7 +96,7 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
   Future<void> _onHomeroomAssigned(HrHomeroomAssigned e, Emitter<HrStaffingState> emit) => _runMutation(
     emit,
     () => _repo.assignHomeroomTeacher(e.classroomId, teacherId: e.teacherId),
-    e.teacherId == null ? 'Đã bỏ phân công GV chủ nhiệm' : 'Đã gán giáo viên chủ nhiệm',
+    e.teacherId == null ? PureL10n.pHrHomeroomUnassigned() : PureL10n.pHrHomeroomAssigned(),
   );
 
   Future<void> _onClassroomStaffAssigned(HrClassroomStaffAssigned e, Emitter<HrStaffingState> emit) => _runMutation(
@@ -107,7 +108,7 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
       requiredTeachers: e.requiredTeachers,
       teachingWeekdays: e.teachingWeekdays,
     ),
-    'Đã lưu phân công giáo viên lớp',
+    PureL10n.pHrClassroomStaffSaved(),
   );
 
   Future<void> _onShiftCreated(HrShiftCreated e, Emitter<HrStaffingState> emit) => _runMutation(
@@ -121,11 +122,11 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
       validFrom: e.validFrom,
       validUntil: e.validUntil,
     ),
-    'Đã tạo ca trực mới',
+    PureL10n.pHrShiftCreated(),
   );
 
   Future<void> _onShiftCancelled(HrShiftCancelled e, Emitter<HrStaffingState> emit) =>
-      _runMutation(emit, () => _repo.cancelShift(e.shiftId), 'Đã kết thúc ca trực');
+      _runMutation(emit, () => _repo.cancelShift(e.shiftId), PureL10n.pHrShiftCancelled());
 
   Future<void> _onReplacementCreated(HrReplacementCreated e, Emitter<HrStaffingState> emit) => _runMutation(
     emit,
@@ -138,11 +139,11 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
       shiftId: e.shiftId,
       note: e.note,
     ),
-    'Đã phân công người thay thế',
+    PureL10n.pHrReplacementAssigned(),
   );
 
   Future<void> _onReplacementCancelled(HrReplacementCancelled e, Emitter<HrStaffingState> emit) =>
-      _runMutation(emit, () => _repo.cancelReplacement(e.replacementId), 'Đã hủy phân công thay thế');
+      _runMutation(emit, () => _repo.cancelReplacement(e.replacementId), PureL10n.pHrReplacementCancelled());
 
   Future<void> _onStudentSearch(HrStudentSearchChanged e, Emitter<HrStaffingState> emit) async {
     emit(state.copyWith(studentSearch: e.query, studentsLoading: true));
@@ -178,6 +179,6 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
       effectiveDate: e.effectiveDate,
       idempotencyKey: e.idempotencyKey,
     ),
-    'Đã chuyển lớp học sinh thành công',
+    PureL10n.pHrStudentTransferred(),
   );
 }

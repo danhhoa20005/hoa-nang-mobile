@@ -37,9 +37,8 @@ class DietaryAlertsCard extends StatelessWidget {
             LucianInlineAlert(
               tone: LucianAlertTone.danger,
               icon: Icons.sync_problem_rounded,
-              title: 'Không cập nhật được cảnh báo dị ứng',
-              message:
-                  '${failureMessage(l10n, failure!)} — Đang hiển thị dữ liệu cũ, vui lòng thử lại trước khi chia suất.',
+              title: l10n.nutritionAlertsRefreshErrorTitle,
+              message: l10n.nutritionAlertsRefreshErrorMessage(failureMessage(l10n, failure!)),
               action: onRetry != null
                   ? TextButton.icon(
                       onPressed: onRetry,

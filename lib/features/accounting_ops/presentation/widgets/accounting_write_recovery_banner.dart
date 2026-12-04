@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
 
 /// Kiểm tra lỗi ghi có cần biểu ngữ đối soát bền vững (không biến mất trong toast) hay không.
@@ -18,26 +19,24 @@ class AccountingWriteRecoveryBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final err = failure;
     if (!isAccountingWriteRecoveryFailure(err)) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final detail = l10n.localeName.startsWith('vi') ? err?.message?.trim() : null;
 
     if (err is ConflictFailure) {
-      final detail = err.message?.trim();
       return AppConflictState(
-        title: 'Dữ liệu đã thay đổi trên hệ thống',
-        message: (detail != null && detail.isNotEmpty)
-            ? detail
-            : 'Chứng từ hoặc kỳ kế toán đã được cập nhật từ phiên khác. Hãy tải lại trạng thái mới nhất trước khi thao tác tiếp.',
-        reloadLabel: 'Tải lại trạng thái',
+        title: l10n.acctConflictTitle,
+        message: (detail != null && detail.isNotEmpty) ? detail : l10n.acctConflictFallback,
+        reloadLabel: l10n.acctReloadStatus,
         onReload: onReload,
       );
     }
 
-    final detail = err?.message?.trim();
     return AppUnknownWriteState(
-      title: 'Chưa rõ kết quả thao tác ghi',
+      title: l10n.acctUnknownWriteTitle,
       message: (detail != null && detail.isNotEmpty)
-          ? '$detail Vui lòng tải lại trạng thái để kiểm tra trước khi gửi lại nhằm tránh ghi trùng.'
-          : 'Kết nối bị gián đoạn hoặc hết thời gian chờ. Hệ thống có thể đã ghi nhận yêu cầu — hãy tải lại trạng thái trước khi thử lại.',
-      reconcileLabel: 'Tải lại trạng thái',
+          ? l10n.acctUnknownWriteWithDetail(detail)
+          : l10n.acctUnknownWriteFallback,
+      reconcileLabel: l10n.acctReloadStatus,
       onReconcile: onReload,
     );
   }

@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/kitchen_safety_entities.dart';
 import '../bloc/chef_kitchen_history_bloc.dart';
 import 'chef_reconciliation_review_section.dart';
@@ -23,6 +25,7 @@ class KitchenHistoryInspectionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<ChefKitchenHistoryBloc>();
     final theme = Theme.of(context);
     if (state.inspectionsStatus == LoadStatus.loading) {
@@ -38,7 +41,7 @@ class KitchenHistoryInspectionsView extends StatelessWidget {
       );
     }
     if (state.inspections.isEmpty) {
-      return const AppEmptyState(title: 'Chưa có lịch sử sổ kiểm thực 3 bước', icon: Icons.fact_check_outlined);
+      return AppEmptyState(title: l10n.kitchHistoryInspEmpty, icon: Icons.fact_check_outlined);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,7 +60,7 @@ class KitchenHistoryInspectionsView extends StatelessWidget {
                   ),
                   subtitle: Text(
                     [
-                      if (item.inspectorName.isNotEmpty) 'Người kiểm: ${item.inspectorName}',
+                      if (item.inspectorName.isNotEmpty) l10n.kitchInspectorColon(item.inspectorName),
                       if (item.updatedAt != null) Formatters.dateTime(item.updatedAt),
                     ].join(' · '),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -73,14 +76,14 @@ class KitchenHistoryInspectionsView extends StatelessWidget {
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xs,
                   children: [
-                    _stepChip('B1', item.step1?.passed),
-                    _stepChip('B2', item.step2?.passed),
-                    _stepChip('B3', item.step3?.passed),
+                    _stepChip(l10n, l10n.kitchStepShort(1), item.step1?.passed),
+                    _stepChip(l10n, l10n.kitchStepShort(2), item.step2?.passed),
+                    _stepChip(l10n, l10n.kitchStepShort(3), item.step3?.passed),
                   ],
                 ),
                 if (item.notes.trim().isNotEmpty) ...[
                   const SizedBox(height: 6),
-                  Text('Ghi chú: ${item.notes.trim()}', style: theme.textTheme.bodySmall),
+                  Text(l10n.kitchNoteColon(item.notes.trim()), style: theme.textTheme.bodySmall),
                 ],
               ],
             ),
@@ -91,8 +94,10 @@ class KitchenHistoryInspectionsView extends StatelessWidget {
     );
   }
 
-  static Widget _stepChip(String code, bool? passed) => AppStatusChip(
-    label: passed == true ? '$code: Đạt' : (passed == false ? '$code: Chưa đạt' : '$code: —'),
+  static Widget _stepChip(AppLocalizations l10n, String code, bool? passed) => AppStatusChip(
+    label: passed == true
+        ? l10n.kitchStepChipPass(code)
+        : (passed == false ? l10n.kitchStepChipFail(code) : l10n.kitchStepChipNone(code)),
     tone: passed == true ? StatusTone.success : (passed == false ? StatusTone.danger : StatusTone.neutral),
     dense: true,
   );
@@ -106,6 +111,7 @@ class KitchenHistorySamplesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<ChefKitchenHistoryBloc>();
     final theme = Theme.of(context);
     if (state.samplesStatus == LoadStatus.loading) {
@@ -121,7 +127,7 @@ class KitchenHistorySamplesView extends StatelessWidget {
       );
     }
     if (state.samples.isEmpty) {
-      return const AppEmptyState(title: 'Chưa có lịch sử mẫu lưu 24h', icon: Icons.science_outlined);
+      return AppEmptyState(title: l10n.kitchHistorySampleEmpty, icon: Icons.science_outlined);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,15 +159,15 @@ class KitchenHistorySamplesView extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   [
-                    if (s.storedAt != null) 'Lưu: ${Formatters.dateTime(s.storedAt)}',
-                    if (s.storedByName.isNotEmpty) 'Bởi ${s.storedByName}',
-                    if (s.disposedAt != null) 'Hủy/xử lý: ${Formatters.dateTime(s.disposedAt)}',
+                    if (s.storedAt != null) l10n.kitchSampleStoredChip(Formatters.dateTime(s.storedAt)),
+                    if (s.storedByName.isNotEmpty) l10n.kitchByPerson(s.storedByName),
+                    if (s.disposedAt != null) l10n.kitchDisposedAtColon(Formatters.dateTime(s.disposedAt)),
                   ].join(' · '),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 if (s.notes.trim().isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text('Ghi chú: ${s.notes.trim()}', style: theme.textTheme.bodySmall),
+                  Text(l10n.kitchNoteColon(s.notes.trim()), style: theme.textTheme.bodySmall),
                 ],
               ],
             ),
@@ -181,6 +187,7 @@ class KitchenHistoryReconciliationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<ChefKitchenHistoryBloc>();
     final selectedDate = SchoolTime.parseDateKey(state.reconciliationDateKey) ?? SchoolTime.now();
     final report = state.reconciliation;
@@ -204,15 +211,15 @@ class KitchenHistoryReconciliationView extends StatelessWidget {
             onRetry: () => bloc.add(ChefKitchenHistoryReconciliationLoaded(dateKey: state.reconciliationDateKey)),
           )
         else if (report == null || (report.rows.isEmpty && report.stockMovements.isEmpty))
-          const AppEmptyState(title: 'Chưa có dữ liệu đối soát cho ngày này', icon: Icons.assignment_outlined)
+          AppEmptyState(title: l10n.kitchHistoryRecEmpty, icon: Icons.assignment_outlined)
         else ...[
           if (report.closing != null) ...[
             LucianInlineAlert(
               tone: LucianAlertTone.success,
-              title: 'Đã chốt sổ ngày ${Formatters.dateKeyDisplay(report.dateKey)}',
+              title: l10n.kitchHistoryRecClosedTitle(Formatters.dateKeyDisplay(report.dateKey)),
               message:
-                  '${report.closing!.closedAt != null ? 'Lúc ${Formatters.dateTime(report.closing!.closedAt)} · ' : ''}'
-                  'Còn lại: ${report.closing!.leftoverCookedCount} · Hủy: ${report.closing!.disposedCookedCount}'
+                  '${report.closing!.closedAt != null ? l10n.kitchAtTimePrefix(Formatters.dateTime(report.closing!.closedAt)) : ''}'
+                  '${l10n.kitchHistoryRecClosedCounts(report.closing!.leftoverCookedCount, report.closing!.disposedCookedCount)}'
                   '${report.closing!.note.isNotEmpty ? ' · ${report.closing!.note}' : ''}',
             ),
             const SizedBox(height: AppSpacing.sm),

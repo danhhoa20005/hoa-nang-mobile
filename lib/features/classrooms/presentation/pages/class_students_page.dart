@@ -186,10 +186,10 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             padding: EdgeInsets.symmetric(horizontal: gutter),
             child: HnStatStrip(
               items: [
-                HnStatItem(label: 'Sĩ số', value: '$total'),
-                HnStatItem(label: 'Có mặt', value: '$present', accentColor: semantic.success),
+                HnStatItem(label: l10n.classroomsHeadcount, value: '$total'),
+                HnStatItem(label: l10n.statusPresent, value: '$present', accentColor: semantic.success),
                 HnStatItem(
-                  label: notRecorded > 0 ? 'Chưa ĐD' : 'Vắng',
+                  label: notRecorded > 0 ? l10n.classroomsNotRecordedShort : l10n.statusAbsent,
                   value: notRecorded > 0 ? '$notRecorded' : '$absent',
                   accentColor: notRecorded > 0 ? semantic.warning : semantic.danger,
                 ),
@@ -250,7 +250,7 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         if (state.attendanceFailure != null)
           LucianInlineAlert(
             tone: LucianAlertTone.warning,
-            title: 'Chưa tải được điểm danh hôm nay',
+            title: l10n.classroomsAttendanceLoadFailedTitle,
             message: failureMessage(l10n, state.attendanceFailure!),
             action: TextButton(
               onPressed: () => bloc.add(const ClassStudentsRefreshed()),
@@ -258,11 +258,11 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             ),
           )
         else
-          const LucianInlineAlert(
+          LucianInlineAlert(
             tone: LucianAlertTone.warning,
             icon: Icons.medical_information_outlined,
-            title: 'Lưu ý dị ứng & hồ sơ sức khỏe',
-            message: 'Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón.',
+            title: l10n.classroomsAllergyReminderTitle,
+            message: l10n.classroomsAllergyReminderMessage,
             dismissible: true,
           ),
         const SizedBox(height: AppSpacing.xs),

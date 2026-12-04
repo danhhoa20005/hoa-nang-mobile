@@ -3,6 +3,7 @@ import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_dashboard_entities.dart';
 import '../../domain/entities/guard_logs_entities.dart';
 import '../../domain/entities/guard_params.dart';
@@ -110,7 +111,9 @@ mixin GuardLogsSafetyOpsMixin on GuardOpsBaseRepository {
         'vehiclePlate': params.vehiclePlate.trim().toUpperCase(),
         'itemsDescription': params.itemsDescription.trim(),
         'recipientName': params.recipientName.trim(),
-        'allowedArea': params.allowedArea.trim().isEmpty ? 'Khu vực giao nhận' : params.allowedArea.trim(),
+        'allowedArea': params.allowedArea.trim().isEmpty
+            ? PureL10n.pGuardDefaultDeliveryArea()
+            : params.allowedArea.trim(),
         'note': params.note.trim(),
         'clientEventId': nextClientEventId('delivery'),
         'occurredAt': nowIsoUtc(),

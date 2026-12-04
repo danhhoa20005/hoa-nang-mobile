@@ -53,13 +53,14 @@ class _CreateRefundFormState extends State<_CreateRefundForm> {
   AccountantInvoice get _selected => widget.invoices.firstWhere((e) => e.id == _invoiceId);
 
   void _submit() {
+    final l10n = context.l10n;
     final amount = AccountingStatusHelpers.parseVnd(_amountCtrl.text);
     if (amount == null || amount <= 0 || amount > _selected.paidAmount) {
-      setState(() => _error = 'Số tiền hoàn phải từ 1 đến ${Formatters.money(_selected.paidAmount)}');
+      setState(() => _error = l10n.acctErrRefundRange(Formatters.money(_selected.paidAmount)));
       return;
     }
     if (_reasonCtrl.text.trim().length < 5) {
-      setState(() => _error = 'Lý do hoàn phí tối thiểu 5 ký tự');
+      setState(() => _error = l10n.acctErrRefundReasonMinLen);
       return;
     }
     Navigator.of(
@@ -69,6 +70,7 @@ class _CreateRefundFormState extends State<_CreateRefundForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -81,17 +83,19 @@ class _CreateRefundFormState extends State<_CreateRefundForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Tạo yêu cầu hoàn học phí', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.acctCreateRefundTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String>(
               initialValue: _invoiceId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Chọn hóa đơn đã thu'),
+              decoration: InputDecoration(labelText: l10n.acctSelectPaidInvoiceField),
               items: [
                 for (final inv in widget.invoices)
                   DropdownMenuItem(
                     value: inv.id,
-                    child: Text('${inv.studentName} (${inv.className}) · Đã thu ${Formatters.money(inv.paidAmount)}'),
+                    child: Text(
+                      l10n.acctInvoiceDropdownItem(inv.studentName, inv.className, Formatters.money(inv.paidAmount)),
+                    ),
                   ),
               ],
               onChanged: (v) {
@@ -100,18 +104,18 @@ class _CreateRefundFormState extends State<_CreateRefundForm> {
             ),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(
-              label: 'Số tiền đề nghị hoàn (VNĐ)',
+              label: l10n.acctProposedRefundVndField,
               controller: _amountCtrl,
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: 'Lý do hoàn phí (tối thiểu 5 ký tự)', controller: _reasonCtrl, maxLines: 2),
+            AppTextField(label: l10n.acctRefundReasonField, controller: _reasonCtrl, maxLines: 2),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
             const SizedBox(height: AppSpacing.md),
-            AppButton(label: 'Gửi đề nghị hoàn phí', icon: Icons.send_outlined, onPressed: _submit),
+            AppButton(label: l10n.acctSubmitRefundRequestBtn, icon: Icons.send_outlined, onPressed: _submit),
           ],
         ),
       ),
@@ -198,12 +202,13 @@ class _PayRefundFormState extends State<_PayRefundForm> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     if (SchoolTime.parseDateKey(_dateCtrl.text.trim()) == null) {
-      return _failValidation('Ngày chi phải có định dạng YYYY-MM-DD');
+      return _failValidation(l10n.acctErrPaidDateFormat);
     }
-    if (_docCtrl.text.trim().isEmpty) return _failValidation('Cần nhập số chứng từ chi hoàn tiền');
+    if (_docCtrl.text.trim().isEmpty) return _failValidation(l10n.acctErrRefundDocRequired);
     if (_method == 'bank_transfer' && _refCtrl.text.trim().isEmpty) {
-      return _failValidation('Chuyển khoản bắt buộc nhập mã giao dịch');
+      return _failValidation(l10n.acctErrBankTransferRefRequired);
     }
     final input = PayRefundInput(
       refundId: widget.refund.id,
@@ -222,6 +227,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
   }
 
   Widget _buildBody(BuildContext context, {bool submitting = false}) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -235,20 +241,23 @@ class _PayRefundFormState extends State<_PayRefundForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Chi trả hoàn học phí', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              l10n.acctPayTuitionRefundTitle,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
             Text(
               '${widget.refund.studentName} · ${Formatters.money(widget.refund.amount)}',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.sm),
-            const LucianInlineAlert(
+            LucianInlineAlert(
               tone: LucianAlertTone.warning,
               icon: Icons.currency_exchange_rounded,
-              title: 'Xác nhận chi hoàn tiền',
-              message: 'Khóa chống trùng được giữ nguyên khi thử lại trong cùng hộp thoại này.',
+              title: l10n.acctConfirmRefundPayoutTitle,
+              message: l10n.acctIdempotentRetryMsg,
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: 'Ngày chi thực tế (YYYY-MM-DD)', controller: _dateCtrl),
+            AppTextField(label: l10n.acctActualPaidDateField, controller: _dateCtrl),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: AppSpacing.xs,
@@ -265,10 +274,10 @@ class _PayRefundFormState extends State<_PayRefundForm> {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: 'Số chứng từ chi *', controller: _docCtrl),
+            AppTextField(label: l10n.acctExpenseVoucherRequiredField, controller: _docCtrl),
             if (_method == 'bank_transfer') ...[
               const SizedBox(height: AppSpacing.sm),
-              AppTextField(label: 'Mã giao dịch chuyển khoản *', controller: _refCtrl),
+              AppTextField(label: l10n.acctBankRefRequiredField, controller: _refCtrl),
             ],
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
@@ -276,15 +285,15 @@ class _PayRefundFormState extends State<_PayRefundForm> {
             ] else if (!_canConfirm) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Nhập đủ ngày chi, số chứng từ${_method == 'bank_transfer' ? ' và mã giao dịch' : ''} để mở khóa thanh trượt.',
+                _method == 'bank_transfer' ? l10n.acctSlideUnlockRefundRefHint : l10n.acctSlideUnlockRefundHint,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
             const SizedBox(height: AppSpacing.md),
             LucianSlideConfirm(
               key: ValueKey('refund-slide-$_slideReset'),
-              label: 'Trượt để xác nhận chi hoàn phí',
-              confirmedLabel: 'Đang gửi lệnh chi hoàn',
+              label: l10n.acctSlideConfirmRefund,
+              confirmedLabel: l10n.acctSlideSubmittingRefund,
               destructive: true,
               enabled: _canConfirm && !submitting,
               onConfirmed: _submit,
@@ -311,7 +320,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
           _failValidation(
             state.submitFailure != null
                 ? failureMessage(context.l10n, state.submitFailure!)
-                : 'Không thể ghi nhận chi hoàn học phí',
+                : context.l10n.acctRefundPayFailedFallback,
           );
         }
       },

@@ -59,15 +59,15 @@ class AppConfig {
         : parsedEnv;
     final trimmed = baseUrl.trim().replaceAll(RegExp(r'/+$'), '');
     if (trimmed.isEmpty) {
-      throw const AppConfigException('Thiếu API_BASE_URL (--dart-define=API_BASE_URL=...)');
+      throw const AppConfigException('Missing API_BASE_URL (--dart-define=API_BASE_URL=...)');
     }
     final uri = Uri.tryParse(trimmed);
     if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
-      throw AppConfigException('API_BASE_URL không hợp lệ: $trimmed');
+      throw AppConfigException('Invalid API_BASE_URL: $trimmed');
     }
     // SECURITY: chỉ development (debug/profile) mới được phép HTTP (LAN nội bộ).
     if ((isReleaseMode || environment != AppEnvironment.development) && uri.scheme != 'https') {
-      throw const AppConfigException('Release/Staging/Production bắt buộc dùng HTTPS');
+      throw const AppConfigException('Release/Staging/Production requires HTTPS');
     }
     return AppConfig(
       environment: environment,

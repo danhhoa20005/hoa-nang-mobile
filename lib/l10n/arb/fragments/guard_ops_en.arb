@@ -1,0 +1,1067 @@
+{
+  "guardNotifications": "Notifications",
+  "guardGateLogTitle": "Gate log",
+  "guardFilterAll": "All",
+  "guardLoadMore": "Load more",
+  "guardUpdateBtn": "Update",
+  "guardGateDirectionArrival": "Arrival",
+  "guardGateDirectionDeparture": "Departure",
+  "guardStatusWaitingPickup": "Awaiting pickup",
+  "guardStatusAbsent": "Absent",
+  "guardStatusOpen": "Open",
+  "guardStatusNew": "Newly reported",
+  "guardStatusInProgress": "In progress",
+  "guardStatusHandedOver": "Handed over",
+  "guardStatusClosed": "Closed",
+  "guardSeverityEmergency": "Emergency",
+  "guardSeveritySerious": "Serious",
+  "guardSeverityNormal": "Normal",
+  "guardPriorityHigh": "High priority",
+  "guardPhoneLabel": "Phone number",
+  "guardPhonePrefix": "Phone: {phone}",
+  "@guardPhonePrefix": {
+    "placeholders": {
+      "phone": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardPhoneFullPrefix": "Phone number: {phone}",
+  "@guardPhoneFullPrefix": {
+    "placeholders": {
+      "phone": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVehiclePlateLabel": "License plate",
+  "guardVehiclePlatePrefix": "Plate: {plate}",
+  "@guardVehiclePlatePrefix": {
+    "placeholders": {
+      "plate": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIdLast4Chip": "ID ***{last4}",
+  "@guardIdLast4Chip": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIdLast4ColonPrefix": "ID: ****{last4}",
+  "@guardIdLast4ColonPrefix": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIdLast4ParensPrefix": "National ID (last 4): ****{last4}",
+  "@guardIdLast4ParensPrefix": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardConfirmIdLast4Line": "National ID (last 4): ****{last4}",
+  "@guardConfirmIdLast4Line": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardCheckInAt": "In {time}",
+  "@guardCheckInAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardCheckOutAt": "Out {time}",
+  "@guardCheckOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHostPrefix": "Host: {host}",
+  "@guardHostPrefix": {
+    "placeholders": {
+      "host": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardPickerPrefix": "Picker: {name}",
+  "@guardPickerPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardNotePrefix": "Note: {note}",
+  "@guardNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardEmergencyContactLine": "Emergency contact: {contact} · ***{phoneLast4}",
+  "@guardEmergencyContactLine": {
+    "placeholders": {
+      "contact": {
+        "type": "Object"
+      },
+      "phoneLast4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardChildLabel": "{name}",
+  "@guardChildLabel": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardChildWithClass": "{name} · {className}",
+  "@guardChildWithClass": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardParentFallback": "parent",
+  "guardPersonalVehicleFallback": "Personal vehicle",
+  "guardVehicleShortFallback": "Vehicle",
+  "guardVehicleInfoLine": "Vehicle: {info}",
+  "@guardVehicleInfoLine": {
+    "placeholders": {
+      "info": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpProxyChip": "Proxy OTP",
+  "guardPhotoComparedCheckbox": "Verified picker portrait photo (Required)",
+  "guardNoMatchingStudentsTitle": "No matching students found",
+  "guardRecordArrivalBtn": "Log student arrival",
+  "guardAllowedAreaField": "Authorized area",
+  "guardOrgField": "Organization / Company",
+  "guardBadgeNumberField": "Visitor badge no.",
+  "guardRecordedByInField": "Checked in by",
+  "guardCheckedOutByField": "Checked out by",
+  "guardBoardTasksTitle": "Board tasks",
+  "guardHandoverNoteField": "Handover note",
+  "guardPickerRelationField": "Relationship to student",
+
+  "guardGatePickupTitle": "Gate Pickup & QR",
+  "guardGatePickupLockedDesc": "gate pickup, QR, and OTP",
+  "guardGateRosterTab": "Class pickup",
+  "guardGateArrivalTab": "Gate arrival",
+  "guardGateQrOtpTab": "QR & OTP",
+  "guardUnknownOutcomeTitle": "Action result unconfirmed",
+  "guardUnknownOutcomeFallback": "The submitted action lost connection or timed out. Please reload status from the server to verify before retrying.",
+  "guardReloadStatusBtn": "Reload status",
+
+  "guardHomeEyebrow": "GATE SECURITY",
+  "guardHomeTitle": "Gate duty · {date}",
+  "@guardHomeTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHomeSubtitle": "Manage visitors, safe student handover, deliveries, and security incidents.",
+  "guardHomeQuickActionsSection": "Quick gate actions",
+  "guardHomeVisitorsInsideSection": "Visitors currently on campus",
+  "guardHomeOpenIncidentsSection": "Active security incidents",
+  "guardIncidentAtLocationSemantic": "Incident details at {location}",
+  "@guardIncidentAtLocationSemantic": {
+    "placeholders": {
+      "location": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHomeLiveScansSection": "Recent Hikvision face scans",
+  "guardVisitorCheckoutConfirmTitle": "Confirm visitor check-out",
+  "guardVisitorCheckoutGateConfirmMsg": "Check out visitor {name} from the school gate?",
+  "@guardVisitorCheckoutGateConfirmMsg": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardConfirmGateOutBtn": "Confirm check-out",
+
+  "guardSafetyTitle": "Incidents & Shift Handover",
+  "guardSafetyLockedDesc": "security incidents, shift handover, and emergency activation",
+  "guardSafetyIncidentsTab": "Security incidents",
+  "guardSafetyHandoversTab": "Shift handover",
+  "guardEmergencyCardTitle": "Emergency response mode",
+  "guardEmergencyCardDesc": "Broadcast an immediate emergency alert to the Board of Directors, teachers, and security team for security, fire, or medical threats.",
+  "guardEmergencyActivateBtn": "Activate emergency mode",
+
+  "guardLogsTitle": "Visitors & Deliveries",
+  "guardLogsLockedDesc": "visitor log and supplier deliveries",
+  "guardLogsVisitorsTab": "Visitor log",
+  "guardLogsDeliveriesTab": "Supplier deliveries",
+
+  "guardArrivalSearchHint": "Search student name, code, or card ID...",
+  "guardArrivalRuleTitle": "Gate entry rule",
+  "guardArrivalRuleMsg": "Security only logs student ARRIVALS here. Departures and handovers must be processed under Class pickup.",
+  "guardArrivalLookupSection": "Student & picker lookup",
+  "guardArrivalEmptySearchMsg": "Check the student name or code, or clear your search filter.",
+  "guardArrivalNoStudentsCard": "No student records available for lookup yet.",
+  "guardGateLogTodaySection": "Today's gate log ({count})",
+  "@guardGateLogTodaySection": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardGateLogEmptyToday": "No gate entries recorded today.",
+
+  "guardConfirmPickupTitle": "Verify & confirm handover",
+  "guardConfirmMandatoryAlertTitle": "Verification required before handover",
+  "guardConfirmMandatoryAlertMsg": "Confirmation unlocks only after verifying ID documents, photo, and license plate (if applicable).",
+  "guardConfirmIdentityCheck": "Verified picker identity & ID documents (Required)",
+  "guardConfirmVehicleCheck": "Verified vehicle & license plate {plate} (Required)",
+  "@guardConfirmVehicleCheck": {
+    "placeholders": {
+      "plate": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardConfirmAbsentOverride": "Student is physically present today (exception handover)",
+  "guardHandoverNoteOptional": "Handover note (optional)",
+  "guardConfirmPickupSubmitBtn": "Confirm handover",
+  "guardPickerHasPhotoHint": "Picker photo on file — in-person visual comparison required.",
+
+  "guardDeliveryCheckoutTitle": "Confirm delivery departure",
+  "guardDeliveryCheckoutMsg": "Check out delivery vehicle from {supplier} at the school gate?",
+  "@guardDeliveryCheckoutMsg": {
+    "placeholders": {
+      "supplier": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryCheckoutBtn": "Check out vehicle",
+  "guardDeliveryStatExpectedPo": "Pending POs",
+  "guardDeliveryStatTodayVehicles": "Today's trucks",
+  "guardDeliveryStatusInside": "Delivering",
+  "guardDeliveryStatusDeparted": "Departed",
+  "guardDeliveryLogInBtn": "Log delivery arrival",
+  "guardDeliveryExpectedOrdersHeader": "Approved POs awaiting delivery ({count})",
+  "@guardDeliveryExpectedOrdersHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryLogHeader": "Delivery log ({total} · {inside} on campus)",
+  "@guardDeliveryLogHeader": {
+    "placeholders": {
+      "total": {
+        "type": "Object"
+      },
+      "inside": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliverySearchHint": "Search supplier, driver, PO code, phone, recipient, plate...",
+  "guardDeliveryFilterEmptyTitle": "No matching deliveries",
+  "guardDeliveryFilterEmptyMsg": "Try another keyword or clear filters to view all deliveries.",
+  "guardDeliveryEmptyDay": "No supplier deliveries logged today.",
+  "guardDeliveryReceiveByPoBtn": "Log vehicle for this PO",
+  "guardDeliveryDetailSemantic": "Delivery details for {supplier}",
+  "@guardDeliveryDetailSemantic": {
+    "placeholders": {
+      "supplier": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryCardSubtitle": "Driver: {driver}{plate} · Recipient: {recipient}",
+  "@guardDeliveryCardSubtitle": {
+    "placeholders": {
+      "driver": {
+        "type": "Object"
+      },
+      "plate": {
+        "type": "Object"
+      },
+      "recipient": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryPoCodePrefix": "PO: {code}",
+  "@guardDeliveryPoCodePrefix": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+
+  "guardDeliveryValidationError": "Please enter supplier, driver, items, and recipient.",
+  "guardDeliveryLinkPoLabel": "Link Purchase Order (PO)",
+  "guardDeliveryNoPoOption": "No linked purchase order",
+  "guardDeliverySupplierField": "Supplier *",
+  "guardDeliveryDriverField": "Delivery person / Driver *",
+  "guardDeliveryItemsField": "Delivered items *",
+  "guardDeliveryRecipientField": "Recipient / Department *",
+  "guardDeliverySubmitBtn": "Check in delivery vehicle",
+
+  "guardDirectHandoverTitle": "Direct student handover",
+  "guardSelectRegisteredPicker": "Select authorized picker",
+  "guardEnterOtherPicker": "Enter another picker",
+  "guardUnregisteredPickerTitle": "Unregistered picker policy",
+  "guardUnregisteredPickerMsg": "Unregistered pickers must provide a parent-verified OTP or direct management approval — never bypass verification.",
+  "guardPickerNameRequiredField": "Picker full name *",
+  "guardPickerRelationHint": "e.g. Grandfather, Aunt",
+  "guardVerifiedOtpIdField": "Verified OTP session ID (if any)",
+  "guardDirectIdentityCheck": "Verified picker identity (Required)",
+  "guardDirectVehicleCheck": "Verified license plate {plate} (Required)",
+  "@guardDirectVehicleCheck": {
+    "placeholders": {
+      "plate": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDirectAbsentOverride": "Student attended school today (exception handover)",
+  "guardDirectHandoverSubmitBtn": "Confirm direct handover",
+
+  "guardSchoolStaffFallback": "School staff",
+  "guardAtTimeSuffix": " at {time}",
+  "@guardAtTimeSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardActivatedByLine": "Activated by {actor}{timeSuffix}",
+  "@guardActivatedByLine": {
+    "placeholders": {
+      "actor": {
+        "type": "Object"
+      },
+      "timeSuffix": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardEmergencyActiveSemantic": "Active emergency mode alert: {title}",
+  "@guardEmergencyActiveSemantic": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardEmergencyActiveBannerTitle": "EMERGENCY MODE ACTIVE",
+  "guardEmergencyContactBoardNote": "Contact the Board of Directors to end emergency mode.",
+
+  "guardMethodQr": "QR scan",
+  "guardMethodOtp": "OTP code",
+  "guardMethodGateDevice": "Gate terminal",
+  "guardMethodPickup": "Student handover",
+  "guardMethodManual": "Manual",
+  "guardGateLogSubtitle": "Daily log of student gate arrivals and handover departures.",
+  "guardReadOnlyChip": "Read-only",
+  "guardGateLogEmptyTitle": "No gate logs yet",
+  "guardGateLogEmptyMsg": "No arrival or departure records found for the selected date.",
+  "guardGateLogFilterEmptyTitle": "No matching gate entries",
+  "guardGateLogFilterEmptyMsg": "Try another filter to view all gate entries for the day.",
+  "guardRecordedByPrefix": "Logged by: {name}",
+  "@guardRecordedByPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+
+  "guardCreateHandoverTitle": "Create shift handover log",
+  "guardShiftField": "Duty shift *",
+  "guardNoReceiversMsg": "No eligible handover recipients available.",
+  "guardReceiverField": "Incoming guard *",
+  "guardKeysEquipmentField": "Keys & equipment",
+  "guardSaveSendHandoverBtn": "Save & send handover",
+  "guardAcceptHandoverTitle": "Confirm shift takeover",
+  "guardAcceptHandoverAlertTitle": "Review handover from {name}",
+  "@guardAcceptHandoverAlertTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardAcceptHandoverAlertMsg": "Visitors remaining: {visitors} · Open incidents: {incidents}. Slide below after verifying all keys and equipment.",
+  "@guardAcceptHandoverAlertMsg": {
+    "placeholders": {
+      "visitors": {
+        "type": "Object"
+      },
+      "incidents": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardAcceptHandoverNoteField": "Acceptance note (optional)",
+  "guardSlideAcceptHandoverLabel": "Slide to accept shift",
+  "guardSlideAcceptHandoverConfirmed": "Shift accepted",
+  "guardEmergencyOnlyBoardTitle": "Only the Board of Directors can resolve",
+  "guardEmergencyOnlyBoardMsg": "Use only in real emergencies. A high-priority alert will be sent to the Board, teachers, and security staff.",
+  "guardEmergencyTypeField": "Emergency category *",
+  "guardEmergencyTitleField": "Alert title *",
+  "guardEmergencyInstructionsField": "Immediate instructions *",
+  "guardSlideActivateEmergencyLabel": "Slide to activate emergency",
+  "guardSlideActivateEmergencyConfirmed": "Broadcasting emergency alert...",
+
+  "guardHandoverStatTotal": "Logs",
+  "guardHandoverStatPending": "Pending",
+  "guardHandoverStatAccepted": "Accepted",
+  "guardHandoverSafeProcessTitle": "Secure shift handover process",
+  "guardHandoverSafeProcessMsg": "Only the designated incoming guard sees the button to accept the shift handover.",
+  "guardCreateHandoverBtn": "Create shift handover",
+  "guardHandoverEmptyDay": "No shift handover logs recorded today.",
+  "guardHandoverFromToLine": "From: {from} → To: {to}",
+  "@guardHandoverFromToLine": {
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverAcceptedChip": "Accepted",
+  "guardHandoverPendingChip": "Pending",
+  "guardHandoverVisitorsRemainingChip": "Visitors remaining: {count}",
+  "@guardHandoverVisitorsRemainingChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverOpenIncidentsChip": "Open incidents: {count}",
+  "@guardHandoverOpenIncidentsChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverEquipmentPrefix": "Keys & equipment: {items}",
+  "@guardHandoverEquipmentPrefix": {
+    "placeholders": {
+      "items": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverAcceptNotePrefix": "Acceptance note: {note}",
+  "@guardHandoverAcceptNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverCreatedAt": "Created at {time}",
+  "@guardHandoverCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverAcceptedAtSuffix": " · Accepted at {time}",
+  "@guardHandoverAcceptedAtSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardAcceptHandoverBtn": "Accept shift",
+
+  "guardShiftPendingBadge": "{shift} · Pending handover",
+  "@guardShiftPendingBadge": {
+    "placeholders": {
+      "shift": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardShiftOnDutyBadge": "{shift} · On duty",
+  "@guardShiftOnDutyBadge": {
+    "placeholders": {
+      "shift": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardQuickSearchBtn": "Find student / picker",
+  "guardReportIncidentBtn": "Report incident",
+  "guardHeroHeadlineVisitors": "{count} visitors on campus",
+  "@guardHeroHeadlineVisitors": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHeroEyebrow": "GATE SECURITY STATUS",
+  "guardHeroSubtitle": "{waiting} awaiting pickup · {verify} to verify · {incidents} open incidents · {handovers} pending handovers",
+  "@guardHeroSubtitle": {
+    "placeholders": {
+      "waiting": {
+        "type": "Object"
+      },
+      "verify": {
+        "type": "Object"
+      },
+      "incidents": {
+        "type": "Object"
+      },
+      "handovers": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHeroBadgeAttention": "Needs attention",
+  "guardHeroBadgeStable": "All clear",
+  "guardKpiWaitingPickup": "Awaiting pickup",
+  "guardKpiNeedsVerification": "Needs verification",
+  "guardKpiVisitorsInside": "Visitors inside",
+  "guardKpiOpenIncidents": "Open incidents",
+  "guardKpiDeliveries": "Deliveries",
+  "guardChecklistTitle": "Shift & gate inspection checklist",
+  "guardChecklistSubtitle": "Tap each item to confirm start-of-shift security checks",
+  "guardChecklistAllDone": "Start-of-shift security inspection complete",
+  "guardChecklistPerimeterTitle": "Check gate locks, barriers & drop-off zone",
+  "guardChecklistPerimeterSub": "Ensure entrances and exits are clear and safe for children",
+  "guardChecklistPerimeterTag": "Shift start",
+  "guardChecklistDeviceTitle": "Check Hikvision face terminal & visitor badges",
+  "guardChecklistDeviceActiveSub": "{count} recent scans recorded",
+  "@guardChecklistDeviceActiveSub": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardChecklistDeviceIdleSub": "Tap to confirm gate terminal is working normally",
+  "guardChecklistDeviceTag": "Devices",
+  "guardChecklistHandoverTitle": "Review shift handover log & keys",
+  "guardChecklistHandoverPendingSub": "{count} pending shift handovers to accept",
+  "@guardChecklistHandoverPendingSub": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardChecklistHandoverClearSub": "No pending shift handovers",
+  "guardChecklistHandoverTag": "Handover",
+
+  "guardTileGatePickup": "Pickup & QR",
+  "guardTileVisitorsDeliveries": "Visitors & Goods",
+  "guardTileSafetyShift": "Safety & Shift",
+  "guardTileTimekeeping": "Timekeeping",
+  "guardTileSchedule": "Schedule",
+  "guardBoardTasksSecuritySub": "View daily tasks assigned to the security team",
+  "guardNoVisitorsInside": "No external visitors are currently on campus.",
+  "guardVisitorDetailViewSemantic": "View details for visitor {name}",
+  "@guardVisitorDetailViewSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardBadgePrefix": "Badge: {badge}",
+  "@guardBadgePrefix": {
+    "placeholders": {
+      "badge": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardCheckoutVisitorBtn": "Check out visitor",
+  "guardNoLiveScans": "No recent face scans recorded from the gate terminal.",
+
+  "guardRolePrincipal": "Board of Directors",
+  "guardRoleVicePrincipal": "Vice Principal",
+  "guardRoleAdmin": "School Admin",
+  "guardRoleGuard": "Security Guard",
+  "guardRoleTeacher": "Teacher",
+  "guardRoleHr": "HR",
+  "guardRoleChef": "Kitchen / Nutrition",
+  "guardRoleAccountant": "Accountant",
+  "guardRoleNurse": "School Nurse",
+  "guardRoleSystem": "System",
+  "guardRelatedStudentChip": "Related: {name}",
+  "@guardRelatedStudentChip": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIncidentDescLabel": "Incident description",
+  "guardIncidentActionTakenLabel": "Initial action taken",
+  "guardIncidentResolutionLabel": "Update note",
+  "guardIncidentTimelineSection": "Handling timeline",
+  "guardIncidentTimelineReported": "Incident reported",
+  "guardSecurityTeamFallback": "Security team",
+  "guardIncidentTimelineAck": "Acknowledged by Board",
+  "guardSchoolMgmtFallback": "School management",
+  "guardIncidentTimelineDirective": "Management directive",
+  "guardIncidentActionHandOver": "Hand over to management",
+  "guardIncidentLockedHandedOver": "Incident has been handed over to the Board of Directors — editing is disabled.",
+  "guardIncidentLockedClosed": "Incident has been closed by the Board of Directors.",
+  "guardIncidentReadOnlyHint": "Read-only detail view.",
+  "guardIncidentUpdateTitle": "Update: {status}",
+  "@guardIncidentUpdateTitle": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIncidentResolutionNoteLabel": "Handling note (optional)",
+
+  "guardReportIncidentSheetTitle": "Report security incident",
+  "guardOnSiteEmergencyAlertTitle": "On-site emergency protocol notice",
+  "guardIncidentCategoryField": "Incident type *",
+  "guardIncidentSeverityField": "Severity *",
+  "guardIncidentSeverityNormalOpt": "Normal",
+  "guardIncidentSeveritySeriousOpt": "Serious (alert Board)",
+  "guardIncidentSeverityEmergencyOpt": "Emergency (priority alert)",
+  "guardIncidentLocationField": "Location *",
+  "guardIncidentDescField": "Incident description *",
+  "guardIncidentSubmitBtn": "Submit incident report",
+
+  "guardIncidentStatTotal": "Total incidents",
+  "guardIncidentCreateNewBtn": "Report new incident",
+  "guardIncidentEmpty": "No security incidents recorded.",
+  "guardIncidentFilterEmptyTitle": "No matching incidents",
+  "guardIncidentFilterEmptyMsg": "No incidents match the selected severity or status.",
+  "guardIncidentDetailSemantic": "Details for {category} at {location}",
+  "@guardIncidentDetailSemantic": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "location": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIncidentActionTakenPrefix": "Initial action: {action}",
+  "@guardIncidentActionTakenPrefix": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardResolutionNotePrefix": "Update note: {note}",
+  "@guardResolutionNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardBoardDirectivesHeading": "Directives from the Board:",
+
+  "guardOtpStep1Title": "Step 1: Send OTP to parent",
+  "guardOtpNoStudentsHint": "Search for a student under \"Gate arrival\" before sending an OTP.",
+  "guardSelectStudentField": "Select student *",
+  "guardOtpProxyNameField": "Proxy picker full name *",
+  "guardOtpProxyPhoneField": "Picker phone number *",
+  "guardOtpIdLast4Field": "Last 4 digits of National ID (optional)",
+  "guardOtpPlateField": "License plate (optional)",
+  "guardOtpSendBtn": "Send OTP to parent",
+  "guardOtpStep2Title": "Step 2: Enter OTP from parent",
+  "guardOtpWaitingChip": "Awaiting OTP",
+  "guardOtpPickerPhoneLine": "Picker phone: ***{last4}",
+  "@guardOtpPickerPhoneLine": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpExpiresAtSuffix": " · Expires at {time}",
+  "@guardOtpExpiresAtSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpSixDigitsField": "6-digit OTP code *",
+  "guardOtpVerifyBtn": "Verify OTP",
+  "guardOtpNewRequestBtn": "Create new OTP request",
+  "guardOtpValidCardTitle": "Valid OTP · {studentName}",
+  "@guardOtpValidCardTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpProxyPickerLine": "Proxy picker: {name}",
+  "@guardOtpProxyPickerLine": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpVerifiedChip": "OTP verified",
+  "guardOtpConfirmNowBtn": "Verify & confirm handover now",
+  "guardOtpResetBtn": "Done / Start another OTP session",
+
+  "guardPickerPhotoDefaultLabel": "Registered picker portrait photo",
+  "guardPickerPhotoNamedLabel": "Picker portrait · {name}",
+  "@guardPickerPhotoNamedLabel": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardPickerPhotoErrorMsg": "Unable to load picker photo — please inspect ID documents in person before confirming.",
+
+  "guardPickupSafetyAlertTitle": "Student handover safety notice",
+  "guardPickupSafetyAlertMsg": "Pre-registration does not equal verification — always verify ID, photo, and license plate at the gate before handover.",
+  "guardScheduledPickupSection": "Scheduled pickup details",
+  "guardRegisteredPickersSection": "Authorized pickers ({count})",
+  "@guardRegisteredPickersSection": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardNoRegisteredPickersMsg": "No pre-registered pickers on file — parent OTP or Board verification is required.",
+  "guardHandedOverToLine": "Handed over to {picker}{timeSuffix}{confirmedSuffix}",
+  "@guardHandedOverToLine": {
+    "placeholders": {
+      "picker": {
+        "type": "Object"
+      },
+      "timeSuffix": {
+        "type": "Object"
+      },
+      "confirmedSuffix": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardConfirmedBySuffix": " · Confirmed by: {name}",
+  "@guardConfirmedBySuffix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardProceedVerifyHandoverBtn": "Proceed to verify & hand over",
+  "guardDirectHandoverOtherPickerBtn": "Direct handover (other picker)",
+  "guardProceedDirectHandoverBtn": "Proceed to verify & direct handover",
+  "guardAuthorizedRegisteredChip": "Pre-authorized",
+  "guardExpectedPickupTimeLine": "Expected pickup time: {time}",
+  "@guardExpectedPickupTimeLine": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardParentNotePrefix": "Parent note: {note}",
+  "@guardParentNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+
+  "guardScheduledPickupSemantic": "Pickup schedule details for {studentName}",
+  "@guardScheduledPickupSemantic": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardAwaitingHandoverChip": "Pending",
+  "guardViewDetailVerifyBtn": "View details & verify",
+  "guardRosterStudentSemantic": "Pickup details for {studentName}",
+  "@guardRosterStudentSemantic": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDepartedShortLine": "Handed to {picker}{timeSuffix}",
+  "@guardDepartedShortLine": {
+    "placeholders": {
+      "picker": {
+        "type": "Object"
+      },
+      "timeSuffix": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardUndoHandoverBtn": "Undo handover",
+  "guardUndoHandoverDialogTitle": "Undo student handover",
+  "guardUndoHandoverReasonLabel": "Reason to undo *",
+  "guardUndoHandoverDialogMsg": "A correction notice will be sent to {studentName}'s parent.",
+  "@guardUndoHandoverDialogMsg": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardViewDetailConfirmBtn": "View details & confirm handover",
+  "guardViewDetailHandoverBtn": "View details & hand over",
+
+  "guardNoActiveClassrooms": "No active classrooms available for pickup tracking.",
+  "guardRosterSearchHint": "Search student name, code, or picker...",
+  "guardScheduledPickupsHeader": "Pre-scheduled pickups",
+  "guardStudentListHeader": "Student roster ({count})",
+  "@guardStudentListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardClassroomNoStudents": "No enrolled students in this classroom.",
+  "guardRosterFilterEmptyMsg": "Try another keyword or clear filters to view the full classroom roster.",
+  "guardSelectClassroomPrompt": "Select a classroom to view today's pickup roster.",
+
+  "guardQrCardTitle": "Verify gate QR code",
+  "guardQrCardSubtitle": "Enter or paste a pickup QR code (PICKUP:...) or student card code (STUDENT:...).",
+  "guardQrInputLabel": "QR code / Card ID",
+  "guardQrInputHint": "e.g. PICKUP:A1B2C3D4 or HS001",
+  "guardQrCheckBtn": "Verify QR code",
+  "guardOtpSectionTitle": "Proxy pickup OTP for unregistered pickers",
+  "guardQrPickupResultTitle": "Pickup: {studentName}",
+  "@guardQrPickupResultTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardQrValidChip": "Valid",
+  "guardVerifyConfirmHandoverBtn": "Verify & confirm handover",
+  "guardGateStatusArrived": "On campus",
+  "guardGateStatusNotRecorded": "Not at gate",
+
+  "guardQuickSearchTitle": "Quick student & picker lookup",
+  "guardQuickSearchSubtitle": "Search across all classrooms — only last 4 digits of phone/ID are shown to protect student privacy.",
+  "guardQuickSearchHint": "Enter student name, code, or card ID...",
+  "guardQuickSearchFilterEmptyMsg": "Try another student name or code, or clear the filter.",
+  "guardQuickSearchEmptyTitle": "No student list yet",
+  "guardQuickSearchEmptyMsg": "Enter a student name or code for quick lookup.",
+  "guardRecordArrivalShortBtn": "Log arrival",
+  "guardOpenGatePickupBtn": "Open gate pickup",
+
+  "guardSecurityOnlyBannerTitle": "Gate security personnel only",
+  "guardSecurityOnlyBannerMsg": "Support staff accounts do not have access to {feature}. Please return to your workspace for timekeeping, schedules, and notices.",
+  "@guardSecurityOnlyBannerMsg": {
+    "placeholders": {
+      "feature": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardBackToSupportWorkspaceBtn": "Back to support workspace",
+
+  "guardSupportEyebrow": "SUPPORT STAFF",
+  "guardSupportHomeTitle": "Support staff workspace",
+  "guardSupportHeroEyebrow": "STAFF PROFILE",
+  "guardSupportHelloHeadline": "Hello, {name}",
+  "@guardSupportHelloHeadline": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardSupportCodePrefix": "ID: {code}",
+  "@guardSupportCodePrefix": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardSupportDailyToolsSection": "Daily work tools",
+  "guardSupportDailyChecklistSection": "Daily reminders",
+  "guardSupportChecklistSubtitle": "Tap each item to mark today's checks complete",
+  "guardSupportChecklistAllDone": "All daily reminders completed",
+
+  "guardVerifyReasonOtp": "Proxy pickup via OTP",
+  "guardVerifyReasonPhoto": "Portrait photo check required",
+  "guardVerifyReasonVehicle": "Verify license plate {plate}",
+  "@guardVerifyReasonVehicle": {
+    "placeholders": {
+      "plate": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVerifyReasonAbsent": "Student marked absent today",
+  "guardVerificationQueueTitle": "Cases requiring verification",
+  "guardVerificationQueueCountChip": "{count} cases",
+  "@guardVerificationQueueCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVerificationNoBypassTitle": "Never skip verification",
+  "guardVerificationNoBypassMsg": "All cases below require careful verification at the Pickup Gate or immediate contact with the Board if anything does not match.",
+  "guardVerificationEmptyTitle": "No special verification cases",
+  "guardVerificationEmptyMsg": "Pickups and gate security are currently all clear.",
+  "guardVerificationIncidentsHeader": "Gate security alerts ({count})",
+  "@guardVerificationIncidentsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVerificationPickupsHeader": "Pickups needing close verification ({count})",
+  "@guardVerificationPickupsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpChip": "OTP",
+  "guardVerifyChip": "Verify",
+  "guardOpenGateToVerifyBtn": "Open pickup gate to verify",
+  "guardAlertChip": "Alert",
+  "guardHoldChildSafeWarning": "Keep the child safe at the gate area and contact the Board of Directors immediately to verify.",
+  "guardViewIncidentDetailBtn": "View incident details",
+
+  "guardVisitorDetailSubtitle": "Visitor · {date}",
+  "@guardVisitorDetailSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVisitorStatusInside": "On campus",
+  "guardVisitorStatusCheckedOut": "Checked out",
+  "guardPurposeField": "Purpose",
+  "guardVisitorHostDetailField": "Host / Department",
+  "guardVisitorAllowedAreaDetailField": "Authorized area",
+  "guardIdLast4DetailField": "National ID (last 4)",
+  "guardVisitorCheckInTimeField": "Check-in time",
+  "guardVisitorCheckOutTimeField": "Check-out time",
+  "guardDeliveryDetailSubtitle": "Supplier delivery · {date}",
+  "@guardDeliveryDetailSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryPoCodeField": "Purchase order code",
+  "guardDeliveryDriverDetailField": "Delivery driver",
+  "guardDeliveryItemsDetailField": "Delivered items",
+  "guardDeliveryRecipientDetailField": "School recipient",
+  "guardDeliveryAreaDetailField": "Delivery zone",
+  "guardDeliveryCheckInTimeField": "Vehicle arrival time",
+  "guardDeliveryCheckOutTimeField": "Vehicle departure time",
+  "guardDeliveryCheckoutConfirmBtn": "Confirm vehicle departure",
+
+  "guardVisitorValidationRequired": "Please enter visitor name, purpose, and host.",
+  "guardVisitorValidationId4": "Enter only the last 4 digits of the National ID.",
+  "guardCreateVisitorTitle": "Log visitor check-in",
+  "guardVisitorNameField": "Visitor full name *",
+  "guardVisitorPurposeField": "Purpose of visit *",
+  "guardVisitorHostField": "Host / Department *",
+  "guardIdLast4ShortField": "Last 4 digits of National ID",
+  "guardSaveVisitorBtn": "Check in visitor",
+
+  "guardVisitorCheckoutCampusConfirmMsg": "Check out visitor {name} from campus?",
+  "@guardVisitorCheckoutCampusConfirmMsg": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVisitorCheckoutBtn": "Check out visitor",
+  "guardVisitorStatTotal": "Total visitors",
+  "guardVisitorStatInside": "On campus",
+  "guardVisitorStatOut": "Checked out",
+  "guardVisitorLogInBtn": "Log visitor arrival",
+  "guardVisitorSearchHint": "Search visitor, company, badge, phone, host, plate...",
+  "guardVisitorFilterEmptyTitle": "No matching visitors",
+  "guardVisitorFilterEmptyMsg": "Try another keyword or clear filters to view all visitors.",
+  "guardVisitorEmptyDay": "No visitors logged today.",
+  "guardVisitorDetailSemantic": "Visitor details for {name}",
+  "@guardVisitorDetailSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardBadgeShortPrefix": "Badge {badge}",
+  "@guardBadgeShortPrefix": {
+    "placeholders": {
+      "badge": {
+        "type": "Object"
+      }
+    }
+  }
+}

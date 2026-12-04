@@ -1,3 +1,5 @@
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Quy tắc phân quyền cấp bậc & bảo vệ nghiệp vụ cho vai trò Nhân sự (HR).
 ///
 /// NOTE: Thuần Dart (không import Flutter) để dùng thống nhất ở cả tầng domain,
@@ -44,15 +46,15 @@ abstract final class HrHierarchyGuard {
     'driver',
   ];
 
-  /// Nhãn tiếng Việt cho nhóm vai trò tài khoản nội bộ.
-  static const Map<String, String> roleLabels = {
-    'admin': 'Quản trị trường',
-    'principal': 'Ban Giám hiệu',
-    'teacher': 'Giáo viên',
-    'accountant': 'Kế toán',
-    'chef': 'Bếp / Dinh dưỡng',
-    'hr': 'Nhân sự (HR)',
-    'guard': 'Bảo vệ / Hỗ trợ',
+  /// Nhãn bản địa hóa cho nhóm vai trò tài khoản nội bộ.
+  static Map<String, String> get roleLabels => {
+    'admin': PureL10n.pHrRoleAdmin(),
+    'principal': PureL10n.pHrRolePrincipal(),
+    'teacher': PureL10n.pHrRoleTeacher(),
+    'accountant': PureL10n.pHrRoleAccountant(),
+    'chef': PureL10n.pHrRoleChef(),
+    'hr': PureL10n.pHrRoleHr(),
+    'guard': PureL10n.pHrRoleGuard(),
   };
 
   static String roleLabel(String role) => roleLabels[role] ?? role;
@@ -101,13 +103,13 @@ abstract final class HrHierarchyGuard {
     String? currentUserId,
   }) {
     if (currentUserId != null && currentUserId.isNotEmpty && targetId == currentUserId) {
-      return 'Không thể tự sửa hoặc thu hồi tài khoản của chính mình';
+      return PureL10n.pHrGuardSelfAccount();
     }
     if (targetRole == 'admin') {
-      return 'HR không có quyền chỉnh sửa tài khoản Quản trị hệ thống';
+      return PureL10n.pHrGuardAdminAccount();
     }
     if (targetRole == 'principal' && targetPosition != 'vice_principal') {
-      return 'HR không có quyền chỉnh sửa tài khoản Hiệu trưởng';
+      return PureL10n.pHrGuardPrincipalAccount();
     }
     return null;
   }
@@ -137,15 +139,15 @@ abstract final class HrHierarchyGuard {
     bool forResign = false,
   }) {
     if (linkedRole == 'admin') {
-      return 'HR không có quyền thay đổi hồ sơ Quản trị trường';
+      return PureL10n.pHrGuardAdminProfile();
     }
     final isPrincipalHead =
         position == 'principal' && (payrollRole == 'principal' || linkedRole == 'principal' || linkedRole == null);
     if (isPrincipalHead) {
-      return 'HR không có quyền thay đổi hồ sơ Hiệu trưởng';
+      return PureL10n.pHrGuardPrincipalProfile();
     }
     if (forResign && currentUserId != null && currentUserId.isNotEmpty && linkedUserId == currentUserId) {
-      return 'Không thể tự đánh dấu nghỉ việc cho chính mình';
+      return PureL10n.pHrGuardSelfResign();
     }
     return null;
   }
@@ -185,17 +187,17 @@ abstract final class HrAnnouncementGuard {
   static bool requiresEventAt(String category) => category == 'meeting' || category == 'shift';
 
   static String categoryLabel(String category) => switch (category) {
-    'general' => 'Thông báo chung',
-    'meeting' => 'Lịch họp nội bộ',
-    'shift' => 'Thông báo ca làm',
-    'directive' => 'Chỉ đạo (BGH)',
+    'general' => PureL10n.pHrAnnCatGeneral(),
+    'meeting' => PureL10n.pHrAnnCatMeeting(),
+    'shift' => PureL10n.pHrAnnCatShift(),
+    'directive' => PureL10n.pHrAnnCatDirective(),
     _ => category,
   };
 
   static String priorityLabel(String priority) => switch (priority) {
-    'normal' => 'Bình thường',
-    'high' => 'Quan trọng',
-    'urgent' => 'Khẩn cấp',
+    'normal' => PureL10n.pHrAnnPrioNormal(),
+    'high' => PureL10n.pHrAnnPrioHigh(),
+    'urgent' => PureL10n.pHrAnnPrioUrgent(),
     _ => priority,
   };
 }

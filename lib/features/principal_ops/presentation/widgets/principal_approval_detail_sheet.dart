@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -24,11 +25,12 @@ Future<void> showPrincipalApprovalDetailSheet(
   int? maskedGrossSalary,
   int? maskedNetSalary,
   String? footerWarning,
-  String approveLabel = 'Phê duyệt',
-  String rejectLabel = 'Từ chối',
+  String? approveLabel,
+  String? rejectLabel,
   VoidCallback? onApprove,
   VoidCallback? onReject,
 }) {
+  final l10n = context.l10n;
   return showAppBottomSheet<void>(
     context,
     builder: (_) => _ApprovalDetailSheetBody(
@@ -41,8 +43,8 @@ Future<void> showPrincipalApprovalDetailSheet(
       maskedGrossSalary: maskedGrossSalary,
       maskedNetSalary: maskedNetSalary,
       footerWarning: footerWarning,
-      approveLabel: approveLabel,
-      rejectLabel: rejectLabel,
+      approveLabel: approveLabel ?? l10n.commonApprove,
+      rejectLabel: rejectLabel ?? l10n.commonReject,
       onApprove: onApprove,
       onReject: onReject,
     ),
@@ -89,6 +91,7 @@ class _ApprovalDetailSheetBodyState extends State<_ApprovalDetailSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.86;
     final hasSalary = widget.maskedGrossSalary != null || widget.maskedNetSalary != null;
@@ -118,7 +121,7 @@ class _ApprovalDetailSheetBodyState extends State<_ApprovalDetailSheetBody> {
                 ),
                 IconButton(
                   constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                  tooltip: 'Đóng',
+                  tooltip: l10n.commonClose,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -138,12 +141,12 @@ class _ApprovalDetailSheetBodyState extends State<_ApprovalDetailSheetBody> {
                     const Divider(height: AppSpacing.md),
                     if (widget.maskedGrossSalary != null)
                       PrincipalKeyValueRow(
-                        label: 'Lương gộp (Gross)',
+                        label: l10n.prinFieldGrossSalary,
                         value: PrivacyMask.money(widget.maskedGrossSalary, revealed: _revealed),
                       ),
                     if (widget.maskedNetSalary != null)
                       PrincipalKeyValueRow(
-                        label: 'Thực lĩnh (Net)',
+                        label: l10n.prinFieldNetSalary,
                         value: PrivacyMask.money(widget.maskedNetSalary, revealed: _revealed),
                       ),
                     const SizedBox(height: AppSpacing.xs),
@@ -153,8 +156,8 @@ class _ApprovalDetailSheetBodyState extends State<_ApprovalDetailSheetBody> {
                         revealed: _revealed,
                         onToggle: () => setState(() => _revealed = !_revealed),
                         onAutoHide: () => setState(() => _revealed = false),
-                        showLabel: 'Hiện mức lương',
-                        hideLabel: 'Ẩn mức lương',
+                        showLabel: l10n.prinShowSalaryAmount,
+                        hideLabel: l10n.prinHideSalaryAmount,
                       ),
                     ),
                   ],
@@ -163,7 +166,7 @@ class _ApprovalDetailSheetBodyState extends State<_ApprovalDetailSheetBody> {
             ),
             if (widget.profileChanges.isNotEmpty) ...[
               AppSectionHeader(
-                title: 'Nội dung đề nghị thay đổi (${widget.profileChanges.length})',
+                title: l10n.prinProfileChangesSectionHeader(widget.profileChanges.length),
                 topPadding: AppSpacing.md,
               ),
               AppCard(
@@ -176,7 +179,10 @@ class _ApprovalDetailSheetBodyState extends State<_ApprovalDetailSheetBody> {
               ),
             ],
             if (widget.lineItems.isNotEmpty) ...[
-              AppSectionHeader(title: 'Danh sách hạng mục (${widget.lineItems.length})', topPadding: AppSpacing.md),
+              AppSectionHeader(
+                title: l10n.prinLineItemsSectionHeader(widget.lineItems.length),
+                topPadding: AppSpacing.md,
+              ),
               for (final line in widget.lineItems) ...[
                 AppCard(
                   padding: const EdgeInsets.all(AppSpacing.sm + 2),

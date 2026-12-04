@@ -24,9 +24,10 @@ class GuardGatePickupPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isNonSecuritySupportStaffOf(context)) {
-      return const GuardSecurityLockedScaffold(
-        title: 'Cổng đón trẻ & QR',
-        featureDescription: 'cổng đón trả trẻ, QR và OTP',
+      final l10n = context.l10n;
+      return GuardSecurityLockedScaffold(
+        title: l10n.guardGatePickupTitle,
+        featureDescription: l10n.guardGatePickupLockedDesc,
       );
     }
     return BlocProvider(
@@ -41,13 +42,13 @@ class GuardGatePickupView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (isNonSecuritySupportStaffOf(context)) {
-      return const GuardSecurityLockedScaffold(
-        title: 'Cổng đón trẻ & QR',
-        featureDescription: 'cổng đón trả trẻ, QR và OTP',
+      return GuardSecurityLockedScaffold(
+        title: l10n.guardGatePickupTitle,
+        featureDescription: l10n.guardGatePickupLockedDesc,
       );
     }
-    final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return BlocListener<GuardGatePickupBloc, GuardGatePickupState>(
@@ -68,16 +69,16 @@ class GuardGatePickupView extends StatelessWidget {
           builder: (context, state) {
             return Column(
               children: [
-                const HnManagementTopBar(title: 'Cổng đón trẻ & QR', showBrandLogo: false),
+                HnManagementTopBar(title: l10n.guardGatePickupTitle, showBrandLogo: false),
                 Padding(
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
                   child: HnSegmentedTabs<GuardGateSegment>(
                     selected: state.segment,
                     onChanged: (seg) => context.read<GuardGatePickupBloc>().add(GuardGateSegmentChanged(seg)),
-                    options: const [
-                      HnSegmentOption(value: GuardGateSegment.classroomRoster, label: 'Đón trả lớp'),
-                      HnSegmentOption(value: GuardGateSegment.gateArrival, label: 'Đến cổng'),
-                      HnSegmentOption(value: GuardGateSegment.qrAndOtp, label: 'QR & OTP'),
+                    options: [
+                      HnSegmentOption(value: GuardGateSegment.classroomRoster, label: l10n.guardGateRosterTab),
+                      HnSegmentOption(value: GuardGateSegment.gateArrival, label: l10n.guardGateArrivalTab),
+                      HnSegmentOption(value: GuardGateSegment.qrAndOtp, label: l10n.guardGateQrOtpTab),
                     ],
                   ),
                 ),
@@ -87,12 +88,9 @@ class GuardGatePickupView extends StatelessWidget {
                     child: AppNoticeBanner(
                       tone: StatusTone.warning,
                       icon: Icons.help_outline_rounded,
-                      title: 'Chưa xác nhận được kết quả thao tác',
-                      message:
-                          state.unknownOutcomeMessage ??
-                          'Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. '
-                              'Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.',
-                      actionLabel: 'Tải lại trạng thái',
+                      title: l10n.guardUnknownOutcomeTitle,
+                      message: state.unknownOutcomeMessage ?? l10n.guardUnknownOutcomeFallback,
+                      actionLabel: l10n.guardReloadStatusBtn,
                       onAction: () => context.read<GuardGatePickupBloc>().add(const GuardGateRefreshed()),
                     ),
                   ),

@@ -76,5 +76,18 @@
   "timekeepingNoticePriorityHigh": "Important",
   "timekeepingNoticeLocation": "Location",
   "timekeepingNoticeEventTime": "Event time",
-  "timekeepingLoadMore": "Load more"
+  "timekeepingLoadMore": "Load more",
+  "timekeepingRoleAll": "Whole school",
+  "timekeepingRoleTeacher": "Teachers",
+  "timekeepingRolePrincipal": "Principal's office",
+  "timekeepingRoleHr": "HR",
+  "timekeepingRoleAccountant": "Accounting",
+  "timekeepingRoleChef": "Kitchen / Nutrition",
+  "timekeepingRoleGuard": "Security",
+  "timekeepingRoleParent": "Parents",
+  "timekeepingRoleAdmin": "Admin",
+  "timekeepingSourceBiometric": "Biometric device",
+  "timekeepingSourceManual": "Manual",
+  "timekeepingSourceCorrection": "Correction",
+  "timekeepingSourceMerged": "Merged"
 }

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_approval_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import '../bloc/principal_approvals_state.dart';
@@ -26,26 +29,26 @@ class PrincipalWriteRecoveryBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final err = failure;
     if (!isPrincipalWriteRecoveryFailure(err)) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final isVi = l10n.localeName.startsWith('vi');
 
     if (err is ConflictFailure) {
-      final detail = err.message?.trim();
+      final detail = isVi ? err.message?.trim() : null;
       return AppConflictState(
-        title: 'Hồ sơ đã thay đổi trên hệ thống',
-        message: (detail != null && detail.isNotEmpty)
-            ? detail
-            : 'Phiếu phê duyệt hoặc kỳ kế toán đã được cập nhật từ phiên khác. Hãy tải lại trạng thái mới nhất để đối chiếu.',
-        reloadLabel: 'Tải lại trạng thái',
+        title: l10n.prinRecoveryConflictTitle,
+        message: (detail != null && detail.isNotEmpty) ? detail : l10n.prinRecoveryConflictMessage,
+        reloadLabel: l10n.prinReloadStatus,
         onReload: onReload,
       );
     }
 
-    final detail = err?.message?.trim();
+    final detail = isVi ? err?.message?.trim() : null;
     return AppUnknownWriteState(
-      title: 'Chưa rõ kết quả thao tác phê duyệt',
+      title: l10n.prinRecoveryUnknownTitle,
       message: (detail != null && detail.isNotEmpty)
-          ? '$detail Vui lòng tải lại trạng thái trước khi thao tác lại để tránh duyệt trùng.'
-          : 'Kết nối bị gián đoạn hoặc hết thời gian chờ. Hệ thống có thể đã xử lý yêu cầu — hãy tải lại trạng thái trước khi thử lại.',
-      reconcileLabel: 'Tải lại trạng thái',
+          ? l10n.prinRecoveryUnknownWithDetail(detail)
+          : l10n.prinRecoveryUnknownMessage,
+      reconcileLabel: l10n.prinReloadStatus,
       onReconcile: onReload,
     );
   }
@@ -102,7 +105,10 @@ abstract final class PrincipalApprovalsFilter {
       .toList(growable: false);
 
   static List<WeeklyMenuApprovalItem> menus(List<WeeklyMenuApprovalItem> items, String query) => items
-      .where((m) => _matches(query, [m.className, m.createdByName, m.schoolYear, 'tuần ${m.weekNumber}']))
+      .where(
+        (m) =>
+            _matches(query, [m.className, m.createdByName, m.schoolYear, PureL10n.pPrinWeekSearchTerm(m.weekNumber)]),
+      )
       .toList(growable: false);
 
   static List<KitchenRequestApprovalItem> kitchenRequests(List<KitchenRequestApprovalItem> items, String query) =>
@@ -143,6 +149,7 @@ class PrincipalApprovalsStatStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     if (isVicePrincipal) {
       final leaveCount = state.staffLeaves.length + state.studentLeaves.where((e) => e.status == 'pending').length;
@@ -152,12 +159,20 @@ class PrincipalApprovalsStatStrip extends StatelessWidget {
       return HnStatStrip(
         items: [
           HnStatItem(
-            label: 'Thực đơn',
+            label: l10n.prinTabMenus,
             value: '${state.menus.length}',
             accentColor: state.menus.isNotEmpty ? sem.warning : sem.success,
           ),
-          HnStatItem(label: 'Nghỉ phép', value: '$leaveCount', accentColor: leaveCount > 0 ? sem.warning : sem.success),
-          HnStatItem(label: 'PH & HS', value: '$parentCount', accentColor: parentCount > 0 ? sem.info : sem.success),
+          HnStatItem(
+            label: l10n.prinTabLeaves,
+            value: '$leaveCount',
+            accentColor: leaveCount > 0 ? sem.warning : sem.success,
+          ),
+          HnStatItem(
+            label: l10n.prinTabParentsStudents,
+            value: '$parentCount',
+            accentColor: parentCount > 0 ? sem.info : sem.success,
+          ),
         ],
       );
     }
@@ -166,17 +181,17 @@ class PrincipalApprovalsStatStrip extends StatelessWidget {
       PrincipalApprovalSegment.finance => HnStatStrip(
         items: [
           HnStatItem(
-            label: 'Bảng lương',
+            label: l10n.prinFilterPayroll,
             value: '${state.payrolls.where((p) => p.status == 'reviewed').length}',
             accentColor: sem.warning,
           ),
           HnStatItem(
-            label: 'Chi vận hành',
+            label: l10n.prinFilterExpense,
             value: '${state.operatingExpenses.where((e) => e.status == 'pending').length}',
             accentColor: sem.danger,
           ),
           HnStatItem(
-            label: 'Hoàn phí',
+            label: l10n.prinFilterRefund,
             value: '${state.refunds.where((r) => r.status == 'pending').length}',
             accentColor: sem.info,
           ),
@@ -184,10 +199,14 @@ class PrincipalApprovalsStatStrip extends StatelessWidget {
       ),
       PrincipalApprovalSegment.hr => HnStatStrip(
         items: [
-          HnStatItem(label: 'Nghỉ phép', value: '${state.staffLeaves.length}', accentColor: sem.warning),
-          HnStatItem(label: 'Chấm công', value: '${state.timekeepingCorrections.length}', accentColor: sem.info),
+          HnStatItem(label: l10n.prinTabLeaves, value: '${state.staffLeaves.length}', accentColor: sem.warning),
           HnStatItem(
-            label: 'Tổng chờ',
+            label: l10n.prinFilterTimekeeping,
+            value: '${state.timekeepingCorrections.length}',
+            accentColor: sem.info,
+          ),
+          HnStatItem(
+            label: l10n.prinStatTotalPending,
             value: '${state.staffLeaves.length + state.timekeepingCorrections.length}',
             accentColor: Theme.of(context).colorScheme.primary,
           ),
@@ -195,9 +214,17 @@ class PrincipalApprovalsStatStrip extends StatelessWidget {
       ),
       PrincipalApprovalSegment.kitchen => HnStatStrip(
         items: [
-          HnStatItem(label: 'Thực đơn', value: '${state.menus.length}', accentColor: sem.success),
-          HnStatItem(label: 'Đề xuất bếp', value: '${state.kitchenRequests.length}', accentColor: sem.warning),
-          HnStatItem(label: 'Mua sắm', value: '${state.procurementRequests.length}', accentColor: sem.info),
+          HnStatItem(label: l10n.prinTabMenus, value: '${state.menus.length}', accentColor: sem.success),
+          HnStatItem(
+            label: l10n.prinFilterKitchenReq,
+            value: '${state.kitchenRequests.length}',
+            accentColor: sem.warning,
+          ),
+          HnStatItem(
+            label: l10n.prinFilterProcurement,
+            value: '${state.procurementRequests.length}',
+            accentColor: sem.info,
+          ),
         ],
       ),
     };
@@ -219,43 +246,47 @@ class PrincipalApprovalsSubFilterBar extends StatelessWidget {
   final String selected;
   final ValueChanged<String> onChanged;
 
-  List<(String, String)> _options() {
+  List<(String, String)> _options(AppLocalizations l10n) {
     if (isVicePrincipal) {
       return switch (state.vpSegment) {
-        VicePrincipalApprovalSegment.menus => const [('all', 'Tất cả'), ('urgent', 'Có dị ứng')],
-        VicePrincipalApprovalSegment.leaves => const [
-          ('all', 'Tất cả'),
-          ('leave', 'Giáo viên'),
-          ('student', 'Học sinh'),
+        VicePrincipalApprovalSegment.menus => [('all', l10n.prinFilterAll), ('urgent', l10n.prinFilterHasAllergy)],
+        VicePrincipalApprovalSegment.leaves => [
+          ('all', l10n.prinFilterAll),
+          ('leave', l10n.prinFilterTeachers),
+          ('student', l10n.prinStatStudents),
         ],
-        VicePrincipalApprovalSegment.parents => const [
-          ('all', 'Tất cả'),
-          ('feedback', 'Góp ý'),
-          ('profile', 'Sửa hồ sơ'),
+        VicePrincipalApprovalSegment.parents => [
+          ('all', l10n.prinFilterAll),
+          ('feedback', l10n.prinFilterFeedback),
+          ('profile', l10n.prinStatProfileChanges),
         ],
       };
     }
     return switch (state.principalSegment) {
-      PrincipalApprovalSegment.finance => const [
-        ('all', 'Tất cả'),
-        ('payroll', 'Bảng lương'),
-        ('expense', 'Chi vận hành'),
-        ('refund', 'Hoàn phí'),
+      PrincipalApprovalSegment.finance => [
+        ('all', l10n.prinFilterAll),
+        ('payroll', l10n.prinFilterPayroll),
+        ('expense', l10n.prinFilterExpense),
+        ('refund', l10n.prinFilterRefund),
       ],
-      PrincipalApprovalSegment.hr => const [('all', 'Tất cả'), ('leave', 'Nghỉ phép'), ('correction', 'Chấm công')],
-      PrincipalApprovalSegment.kitchen => const [
-        ('all', 'Tất cả'),
-        ('menu', 'Thực đơn'),
-        ('kitchen', 'Đề xuất bếp'),
-        ('procurement', 'Mua sắm'),
-        ('urgent', 'Ưu tiên / Dị ứng'),
+      PrincipalApprovalSegment.hr => [
+        ('all', l10n.prinFilterAll),
+        ('leave', l10n.prinTabLeaves),
+        ('correction', l10n.prinFilterTimekeeping),
+      ],
+      PrincipalApprovalSegment.kitchen => [
+        ('all', l10n.prinFilterAll),
+        ('menu', l10n.prinTabMenus),
+        ('kitchen', l10n.prinFilterKitchenReq),
+        ('procurement', l10n.prinFilterProcurement),
+        ('urgent', l10n.prinFilterUrgentAllergy),
       ],
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final opts = _options();
+    final opts = _options(context.l10n);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(

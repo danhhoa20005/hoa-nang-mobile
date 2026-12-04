@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -37,6 +38,7 @@ class _InvoiceReceiptSheetBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return BlocBuilder<AccountantTuitionBloc, AccountantTuitionState>(
@@ -48,9 +50,9 @@ class _InvoiceReceiptSheetBody extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Lịch sử thu & Biên lai', style: theme.textTheme.titleMedium),
+                Text(l10n.acctPaymentsAndReceiptsTitle, style: theme.textTheme.titleMedium),
                 Text(
-                  '${invoice.studentName} · ${invoice.className} · Kỳ ${invoice.period}',
+                  l10n.acctStudentClassPeriodSubtitle(invoice.studentName, invoice.className, invoice.period),
                   style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -60,9 +62,9 @@ class _InvoiceReceiptSheetBody extends StatelessWidget {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (state.invoicePayments.isEmpty)
-                  const AppEmptyState(
-                    title: 'Chưa có giao dịch thanh toán',
-                    message: 'Hóa đơn này chưa phát sinh lần thu tiền nào.',
+                  AppEmptyState(
+                    title: l10n.acctNoPaymentsTitle,
+                    message: l10n.acctInvoiceNoPaymentsMsg,
                     icon: Icons.receipt_outlined,
                   )
                 else ...[
@@ -75,7 +77,7 @@ class _InvoiceReceiptSheetBody extends StatelessWidget {
                         children: [
                           AppCardHeader(
                             title: Text(
-                              pay.receiptNumber.isEmpty ? 'Phiếu thu' : pay.receiptNumber,
+                              pay.receiptNumber.isEmpty ? l10n.acctReceiptFallbackTitle : pay.receiptNumber,
                               style: theme.textTheme.titleSmall,
                             ),
                             subtitle: Text(
@@ -89,11 +91,11 @@ class _InvoiceReceiptSheetBody extends StatelessWidget {
                           ),
                           if (pay.txnRef.isNotEmpty)
                             Text(
-                              'Mã GD: ${pay.txnRef}',
+                              l10n.acctTxnCodeLine(pay.txnRef),
                               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                             ),
                           Text(
-                            'Chạm để xem chi tiết biên lai',
+                            l10n.acctTapToViewReceiptDetail,
                             style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary),
                           ),
                         ],
@@ -127,32 +129,39 @@ class _ReceiptDetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       color: theme.colorScheme.surfaceContainerLow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Biên lai thu tiền', style: theme.textTheme.titleSmall),
+          Text(l10n.acctReceiptHeaderTitle, style: theme.textTheme.titleSmall),
           const Divider(height: AppSpacing.md),
-          InfoRow(icon: Icons.confirmation_number_outlined, label: 'Số phiếu', value: receipt.receiptNumber),
-          InfoRow(icon: Icons.schedule_rounded, label: 'Thời gian', value: Formatters.dateTime(receipt.paidAt)),
+          InfoRow(
+            icon: Icons.confirmation_number_outlined,
+            label: l10n.acctReceiptNumberLabel,
+            value: receipt.receiptNumber,
+          ),
+          InfoRow(icon: Icons.schedule_rounded, label: l10n.acctTimeLabel, value: Formatters.dateTime(receipt.paidAt)),
           InfoRow(
             icon: Icons.account_balance_wallet_outlined,
-            label: 'Hình thức',
+            label: l10n.acctPaymentTypeLabel,
             value: AccountingStatusHelpers.paymentMethodLabel(receipt.method),
           ),
-          if (receipt.txnRef.isNotEmpty) InfoRow(icon: Icons.tag_rounded, label: 'Mã giao dịch', value: receipt.txnRef),
+          if (receipt.txnRef.isNotEmpty)
+            InfoRow(icon: Icons.tag_rounded, label: l10n.acctTxnIdLabel, value: receipt.txnRef),
           const Divider(height: AppSpacing.md),
-          MoneyRow(label: 'Học phí chính', value: Formatters.money(receipt.tuitionBase)),
-          MoneyRow(label: 'Tiền ăn', value: Formatters.money(receipt.mealFee)),
-          if (receipt.busFee > 0) MoneyRow(label: 'Tiền xe', value: Formatters.money(receipt.busFee)),
-          if (receipt.extraFee > 0) MoneyRow(label: 'Phụ thu', value: Formatters.money(receipt.extraFee)),
-          if (receipt.discount > 0) MoneyRow(label: 'Giảm trừ', value: '-${Formatters.money(receipt.discount)}'),
+          MoneyRow(label: l10n.acctTuitionBaseLabel, value: Formatters.money(receipt.tuitionBase)),
+          MoneyRow(label: l10n.acctMealFeeLabel, value: Formatters.money(receipt.mealFee)),
+          if (receipt.busFee > 0) MoneyRow(label: l10n.acctBusFeeShortLabel, value: Formatters.money(receipt.busFee)),
+          if (receipt.extraFee > 0) MoneyRow(label: l10n.acctSurchargeLabel, value: Formatters.money(receipt.extraFee)),
+          if (receipt.discount > 0)
+            MoneyRow(label: l10n.acctDeductionDiscountLabel, value: '-${Formatters.money(receipt.discount)}'),
           const Divider(height: AppSpacing.md),
-          MoneyRow(label: 'Số tiền lần thu này', value: Formatters.money(receipt.amount), emphasize: true),
+          MoneyRow(label: l10n.acctThisPaymentAmount, value: Formatters.money(receipt.amount), emphasize: true),
           MoneyRow(
-            label: 'Lũy kế đã thu / Tổng',
+            label: l10n.acctCumulativePaidTotal,
             value: '${Formatters.money(receipt.paidAmount)} / ${Formatters.money(receipt.totalAmount)}',
           ),
         ],

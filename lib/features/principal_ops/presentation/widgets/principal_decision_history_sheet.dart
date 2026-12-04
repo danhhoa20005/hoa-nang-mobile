@@ -3,12 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/principal_drilldown_entities.dart';
 import '../bloc/principal_decision_history_bloc.dart';
 import 'principal_approval_labels.dart';
@@ -50,13 +52,13 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
 
   static const _financeTypes = {'payroll', 'expense', 'refund'};
 
-  List<(String, String)> get _typeOptions => [
-    ('all', 'Tất cả'),
-    if (!widget.isVicePrincipal) ('payroll', 'Lương'),
-    ('leave', 'Nghỉ phép'),
-    if (!widget.isVicePrincipal) ('expense', 'Chi vận hành'),
-    if (!widget.isVicePrincipal) ('refund', 'Hoàn phí'),
-    ('profile', 'Hồ sơ'),
+  List<(String, String)> _typeOptions(AppLocalizations l10n) => [
+    ('all', l10n.prinFilterAll),
+    if (!widget.isVicePrincipal) ('payroll', l10n.prinTypePayrollShort),
+    ('leave', l10n.prinTabLeaves),
+    if (!widget.isVicePrincipal) ('expense', l10n.prinFilterExpense),
+    if (!widget.isVicePrincipal) ('refund', l10n.prinFilterRefund),
+    ('profile', l10n.prinTypeProfileShort),
   ];
 
   List<PrincipalDecisionRecord> _filter(List<PrincipalDecisionRecord> source) {
@@ -76,6 +78,7 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
 
@@ -102,11 +105,11 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Lịch sử quyết định (Chỉ đọc)',
+                            l10n.prinDecisionHistoryTitle,
                             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           Text(
-                            'Ghi nhận 50 quyết định duyệt / từ chối gần nhất',
+                            l10n.prinDecisionHistorySubtitle,
                             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                           ),
                         ],
@@ -114,7 +117,7 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                     ),
                     IconButton(
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: 'Đóng',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -125,8 +128,8 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                 child: AsyncContent(
                   status: state.status,
                   failure: state.failure,
-                  emptyTitle: 'Chưa có lịch sử phê duyệt',
-                  emptyMessage: 'Các quyết định duyệt hoặc từ chối sẽ được lưu tự động tại đây.',
+                  emptyTitle: l10n.prinDecisionHistoryEmptyTitle,
+                  emptyMessage: l10n.prinDecisionHistoryEmptyMsg,
                   onRetry: () => bloc.add(const DecisionHistoryLoaded()),
                   builder: (context) => SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xl),
@@ -137,7 +140,7 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: [
-                              for (final (key, label) in _typeOptions) ...[
+                              for (final (key, label) in _typeOptions(l10n)) ...[
                                 AppFilterChip(
                                   label: label,
                                   selected: _selectedType == key,
@@ -154,17 +157,17 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                           runSpacing: AppSpacing.xs,
                           children: [
                             AppFilterChip(
-                              label: '7 ngày',
+                              label: l10n.prinRange7Days,
                               selected: _timeRange == _DecisionTimeRange.days7,
                               onSelected: (_) => setState(() => _timeRange = _DecisionTimeRange.days7),
                             ),
                             AppFilterChip(
-                              label: '30 ngày',
+                              label: l10n.prinRange30Days,
                               selected: _timeRange == _DecisionTimeRange.days30,
                               onSelected: (_) => setState(() => _timeRange = _DecisionTimeRange.days30),
                             ),
                             AppFilterChip(
-                              label: 'Tất cả',
+                              label: l10n.prinFilterAll,
                               selected: _timeRange == _DecisionTimeRange.all,
                               onSelected: (_) => setState(() => _timeRange = _DecisionTimeRange.all),
                             ),
@@ -173,9 +176,9 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                         const SizedBox(height: AppSpacing.sm),
                         if (filtered.isEmpty)
                           AppFilterEmptyState(
-                            title: 'Không có quyết định khớp bộ lọc',
-                            message: 'Thử mở rộng khoảng thời gian hoặc chọn loại hồ sơ Tất cả.',
-                            clearLabel: 'Xóa bộ lọc',
+                            title: l10n.prinNoMatchingDecisionsTitle,
+                            message: l10n.prinNoMatchingDecisionsMsg,
+                            clearLabel: l10n.prinClearFilters,
                             onClearFilter: () => setState(() {
                               _selectedType = 'all';
                               _timeRange = _DecisionTimeRange.all;
@@ -197,7 +200,7 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                                   tintForeground: rec.status == 'rejected'
                                       ? dFg
                                       : (rec.status == 'reopened' ? wFg : sFg),
-                                  trailing: _statusChip(rec.status),
+                                  trailing: _statusChip(l10n, rec.status),
                                 ),
                               ],
                             ],
@@ -205,8 +208,8 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
                         if (state.lastUpdated != null) ...[
                           const SizedBox(height: AppSpacing.sm),
                           PrincipalKeyValueRow(
-                            label: 'Hiển thị',
-                            value: '${filtered.length}/${state.records.length} quyết định',
+                            label: l10n.prinShowingLabel,
+                            value: l10n.prinDecisionsCountRatio(filtered.length, state.records.length),
                           ),
                         ],
                       ],
@@ -227,9 +230,9 @@ class _DecisionHistoryBodyState extends State<_DecisionHistoryBody> {
     _ => Icons.check_circle_outline_rounded,
   };
 
-  static AppStatusChip _statusChip(String status) => switch (status) {
-    'rejected' => const AppStatusChip(label: 'Từ chối', tone: StatusTone.danger, dense: true),
-    'reopened' => const AppStatusChip(label: 'Mở lại', tone: StatusTone.warning, dense: true),
-    _ => const AppStatusChip(label: 'Đã duyệt', tone: StatusTone.success, dense: true),
+  static AppStatusChip _statusChip(AppLocalizations l10n, String status) => switch (status) {
+    'rejected' => AppStatusChip(label: l10n.statusRejected, tone: StatusTone.danger, dense: true),
+    'reopened' => AppStatusChip(label: l10n.prinStatusReopened, tone: StatusTone.warning, dense: true),
+    _ => AppStatusChip(label: l10n.statusApproved, tone: StatusTone.success, dense: true),
   };
 }

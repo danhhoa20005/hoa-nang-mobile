@@ -63,8 +63,8 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
   final _idLast4 = TextEditingController();
   final _vehiclePlate = TextEditingController();
   final _otp = TextEditingController();
-  String _relationship = 'Người thân';
-  String _vehicleType = 'Xe máy';
+  String _relationship = PreschoolEnums.defaultPickerRelation;
+  String _vehicleType = PreschoolEnums.defaultVehicleType;
 
   void _resetPickerForm() {
     _fullName.clear();
@@ -73,8 +73,8 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
     _vehiclePlate.clear();
     _otp.clear();
     setState(() {
-      _relationship = 'Người thân';
-      _vehicleType = 'Xe máy';
+      _relationship = PreschoolEnums.defaultPickerRelation;
+      _vehicleType = PreschoolEnums.defaultVehicleType;
     });
   }
 
@@ -200,8 +200,13 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
           DropdownButtonFormField<String>(
             initialValue: _relationship,
             decoration: InputDecoration(labelText: l10n.pickupsOtpRelationship),
-            items: [for (final r in PreschoolEnums.pickerRelations) DropdownMenuItem(value: r, child: Text(r))],
-            onChanged: requesting ? null : (v) => setState(() => _relationship = v ?? 'Người thân'),
+            items: [
+              for (final r in PreschoolEnums.pickerRelations)
+                DropdownMenuItem(value: r, child: Text(PreschoolEnums.pickerRelationLabel(r))),
+            ],
+            onChanged: requesting
+                ? null
+                : (v) => setState(() => _relationship = v ?? PreschoolEnums.defaultPickerRelation),
           ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
@@ -215,8 +220,11 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
           DropdownButtonFormField<String>(
             initialValue: _vehicleType,
             decoration: InputDecoration(labelText: l10n.profileReqPickerVehicleType),
-            items: [for (final v in PreschoolEnums.vehicleTypes) DropdownMenuItem(value: v, child: Text(v))],
-            onChanged: requesting ? null : (v) => setState(() => _vehicleType = v ?? 'Xe máy'),
+            items: [
+              for (final v in PreschoolEnums.vehicleTypes)
+                DropdownMenuItem(value: v, child: Text(PreschoolEnums.vehicleTypeLabel(v))),
+            ],
+            onChanged: requesting ? null : (v) => setState(() => _vehicleType = v ?? PreschoolEnums.defaultVehicleType),
           ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -59,6 +60,7 @@ class _StaticReportDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.82;
     return ConstrainedBox(
@@ -86,7 +88,7 @@ class _StaticReportDetailBody extends StatelessWidget {
                 ),
                 IconButton(
                   constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                  tooltip: 'Đóng',
+                  tooltip: l10n.commonClose,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -127,6 +129,7 @@ class _SavedReportsBodyState extends State<_SavedReportsBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
 
@@ -153,21 +156,21 @@ class _SavedReportsBodyState extends State<_SavedReportsBody> {
                     if (_selected != null)
                       IconButton(
                         constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                        tooltip: 'Quay lại danh sách',
+                        tooltip: l10n.prinBackToListTooltip,
                         onPressed: () => setState(() => _selected = null),
                         icon: const Icon(Icons.arrow_back_rounded),
                       ),
                     Expanded(
                       child: Text(
                         _selected == null
-                            ? 'Báo cáo định kỳ đã lưu (Chỉ đọc)'
+                            ? l10n.prinSavedReportsSheetTitle
                             : '${PrincipalApprovalLabels.reportType(_selected!.reportType)} · ${_selected!.periodValue}',
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
                     IconButton(
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: 'Đóng',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -185,13 +188,13 @@ class _SavedReportsBodyState extends State<_SavedReportsBody> {
                     : AsyncContent(
                         status: state.status,
                         failure: state.failure,
-                        emptyTitle: 'Chưa có báo cáo định kỳ đã lưu',
-                        emptyMessage: 'Các bản lưu báo cáo từ hệ thống sẽ hiển thị ở đây ở chế độ chỉ đọc.',
+                        emptyTitle: l10n.prinSavedReportsEmptyTitle,
+                        emptyMessage: l10n.prinSavedReportsEmptyMsg,
                         onRetry: () => bloc.add(const SavedReportsLoaded()),
                         builder: (context) => SingleChildScrollView(
                           padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xl),
                           child: visibleReports.isEmpty
-                              ? const PrincipalEmptyQueueCard(message: 'Chưa có bản lưu báo cáo trong phạm vi xem.')
+                              ? PrincipalEmptyQueueCard(message: l10n.prinNoSavedReportsInScope)
                               : HnGroupedCard(
                                   children: [
                                     for (final rep in visibleReports)
@@ -199,10 +202,13 @@ class _SavedReportsBodyState extends State<_SavedReportsBody> {
                                         title:
                                             '${PrincipalApprovalLabels.reportType(rep.reportType)} · ${rep.periodValue}',
                                         subtitle:
-                                            'Lập bởi: ${rep.generatedByName}${rep.generatedAt != null ? ' · ${Formatters.dateTime(rep.generatedAt)}' : ''}',
+                                            '${l10n.prinGeneratedByPrefix(rep.generatedByName)}'
+                                            '${rep.generatedAt != null ? ' · ${Formatters.dateTime(rep.generatedAt)}' : ''}',
                                         icon: Icons.description_outlined,
                                         trailing: AppStatusChip(
-                                          label: rep.status == 'published' ? 'Đã công bố' : 'Bản nháp',
+                                          label: rep.status == 'published'
+                                              ? l10n.prinStatusPublished
+                                              : l10n.prinStatusDraft,
                                           tone: rep.status == 'published' ? StatusTone.success : StatusTone.neutral,
                                           dense: true,
                                         ),
@@ -232,10 +238,11 @@ class _SavedReportDetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (detail == null) {
-      return const Padding(
-        padding: EdgeInsets.all(AppSpacing.md),
-        child: PrincipalEmptyQueueCard(message: 'Không có nội dung chi tiết cho bản báo cáo này.'),
+      return Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: PrincipalEmptyQueueCard(message: l10n.prinNoSavedReportDetail),
       );
     }
     final summary = detail!.summary;
@@ -248,19 +255,19 @@ class _SavedReportDetailContent extends StatelessWidget {
             child: Column(
               children: [
                 PrincipalKeyValueRow(
-                  label: 'Loại báo cáo',
+                  label: l10n.prinFieldReportType,
                   value: PrincipalApprovalLabels.reportType(summary.reportType),
                 ),
-                PrincipalKeyValueRow(label: 'Kỳ báo cáo', value: summary.periodValue),
-                PrincipalKeyValueRow(label: 'Người tạo', value: summary.generatedByName),
+                PrincipalKeyValueRow(label: l10n.prinFieldReportPeriod, value: summary.periodValue),
+                PrincipalKeyValueRow(label: l10n.prinFieldGeneratedBy, value: summary.generatedByName),
                 if (summary.generatedAt != null)
-                  PrincipalKeyValueRow(label: 'Thời điểm lưu', value: Formatters.dateTime(summary.generatedAt)),
-                if (summary.note.isNotEmpty) PrincipalKeyValueRow(label: 'Ghi chú', value: summary.note),
+                  PrincipalKeyValueRow(label: l10n.prinFieldSavedAt, value: Formatters.dateTime(summary.generatedAt)),
+                if (summary.note.isNotEmpty) PrincipalKeyValueRow(label: l10n.commonNote, value: summary.note),
               ],
             ),
           ),
           if (detail!.metrics.isNotEmpty) ...[
-            const AppSectionHeader(title: 'Chỉ số trong bản lưu', topPadding: AppSpacing.md),
+            AppSectionHeader(title: l10n.prinSavedReportMetricsHeader, topPadding: AppSpacing.md),
             AppCard(
               child: Column(
                 children: [

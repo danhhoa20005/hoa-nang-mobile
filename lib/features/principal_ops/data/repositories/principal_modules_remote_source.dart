@@ -4,6 +4,7 @@ import '../../../../core/network/api_response.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/utils/idempotency.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import '../../domain/entities/principal_report_entities.dart';
 import '../mappers/principal_operations_mapper.dart';
@@ -40,7 +41,7 @@ class PrincipalModulesRemoteSource {
         if (campus.isNotEmpty) 'campus': campus,
       },
     );
-    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã tạo lớp học mới');
+    return PrincipalCoreRemoteSource.extractMsg(body, PureL10n.pPrinMsgClassroomCreated());
   });
 
   Future<Result<List<TeacherCandidate>>> getTeacherCandidates() => guardResult(() async {
@@ -56,7 +57,7 @@ class PrincipalModulesRemoteSource {
         );
         return PrincipalCoreRemoteSource.extractMsg(
           body,
-          teacherId == null ? 'Đã bỏ phân công GVCN' : 'Đã phân công giáo viên chủ nhiệm',
+          teacherId == null ? PureL10n.pPrinMsgHomeroomUnassigned() : PureL10n.pPrinMsgHomeroomAssigned(),
         );
       });
 
@@ -74,7 +75,7 @@ class PrincipalModulesRemoteSource {
           ApiEndpoints.studentStatus(studentId),
           body: {'status': status, 'reason': reason},
         );
-        return PrincipalCoreRemoteSource.extractMsg(body, 'Đã cập nhật trạng thái học sinh');
+        return PrincipalCoreRemoteSource.extractMsg(body, PureL10n.pPrinMsgStudentStatusUpdated());
       });
 
   Future<Result<String>> transferStudent({
@@ -90,7 +91,7 @@ class PrincipalModulesRemoteSource {
       headers: {'Idempotency-Key': key},
       body: {'toClassroomId': toClassroomId, 'reason': reason},
     );
-    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã chuyển lớp học sinh');
+    return PrincipalCoreRemoteSource.extractMsg(body, PureL10n.pPrinMsgStudentTransferred());
   });
 
   Future<Result<List<StudentLeaveItem>>> getStudentLeaveRequests({String? status}) => guardResult(() async {
@@ -106,7 +107,7 @@ class PrincipalModulesRemoteSource {
         );
         return PrincipalCoreRemoteSource.extractMsg(
           body,
-          decision == 'approved' ? 'Đã duyệt đơn nghỉ học sinh' : 'Đã từ chối đơn nghỉ học sinh',
+          decision == 'approved' ? PureL10n.pPrinMsgStudentLeaveApproved() : PureL10n.pPrinMsgStudentLeaveRejected(),
         );
       });
 
@@ -124,7 +125,7 @@ class PrincipalModulesRemoteSource {
       ApiEndpoints.parentFeedbackRespond(id),
       body: {'response': response, 'status': status},
     );
-    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã gửi phản hồi tới phụ huynh');
+    return PrincipalCoreRemoteSource.extractMsg(body, PureL10n.pPrinMsgFeedbackResponded());
   });
 
   Future<Result<List<ProfileChangeRequestItem>>> getProfileChangeRequests({String? status}) => guardResult(() async {
@@ -143,7 +144,7 @@ class PrincipalModulesRemoteSource {
     );
     return PrincipalCoreRemoteSource.extractMsg(
       body,
-      decision == 'approved' ? 'Đã duyệt cập nhật hồ sơ' : 'Đã từ chối cập nhật hồ sơ',
+      decision == 'approved' ? PureL10n.pPrinMsgProfileChangeApproved() : PureL10n.pPrinMsgProfileChangeRejected(),
     );
   });
 
@@ -159,7 +160,7 @@ class PrincipalModulesRemoteSource {
 
   Future<Result<String>> acknowledgeIncident(String id) => guardResult(() async {
     final body = await _client.patch(ApiEndpoints.guardIncidentAcknowledge(id));
-    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã tiếp nhận cảnh báo sự cố');
+    return PrincipalCoreRemoteSource.extractMsg(body, PureL10n.pPrinMsgIncidentAcknowledged());
   });
 
   Future<Result<String>> closeIncident({required String id, required String resolutionNote}) => guardResult(() async {
@@ -167,7 +168,7 @@ class PrincipalModulesRemoteSource {
       ApiEndpoints.guardIncident(id),
       body: {'status': 'closed', 'resolutionNote': resolutionNote},
     );
-    return PrincipalCoreRemoteSource.extractMsg(body, 'Đã đóng sự cố an ninh');
+    return PrincipalCoreRemoteSource.extractMsg(body, PureL10n.pPrinMsgIncidentClosed());
   });
 
   Future<Result<AccountingSummaryReport>> getAccountingSummary(String month) => guardResult(() async {

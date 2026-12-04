@@ -24,13 +24,18 @@ Future<RecordPurchaseExpenseInput?> showHardenedPurchaseExpenseSheet(
   AccountantExpensesBloc? bloc,
   String? pinnedIdempotencyKey,
 }) {
+  final l10n = context.l10n;
   return showAppBottomSheet<RecordPurchaseExpenseInput>(
     context,
     builder: (_) => _DisburseModalShell<RecordPurchaseExpenseInput>(
-      title: 'Ghi nhận chi mua sắm',
-      subtitle: '${order.orderCode} · ${order.supplierName} (Còn ${Formatters.money(order.remainingAmount)})',
-      slideLabel: 'Trượt để xác nhận chi mua sắm',
-      confirmedLabel: 'Đang gửi lệnh chi mua sắm',
+      title: l10n.acctRecordPurchaseExpense,
+      subtitle: l10n.acctPoDisburseSubtitle(
+        order.orderCode,
+        order.supplierName,
+        Formatters.money(order.remainingAmount),
+      ),
+      slideLabel: l10n.acctSlideConfirmPurchase,
+      confirmedLabel: l10n.acctSlideSubmittingPurchase,
       maxAmount: order.remainingAmount,
       showAmountField: true,
       bloc: bloc,
@@ -67,13 +72,14 @@ Future<RecordOperatingExpenseInput?> showHardenedOperatingExpenseSheet(
   AccountantExpensesBloc? bloc,
   String? pinnedIdempotencyKey,
 }) {
+  final l10n = context.l10n;
   return showAppBottomSheet<RecordOperatingExpenseInput>(
     context,
     builder: (_) => _DisburseModalShell<RecordOperatingExpenseInput>(
-      title: 'Ghi sổ chi vận hành đã duyệt',
+      title: l10n.acctRecordApprovedOperatingTitle,
       subtitle: '${request.payee} · ${Formatters.money(request.amount)}',
-      slideLabel: 'Trượt để xác nhận chi vận hành',
-      confirmedLabel: 'Đang gửi lệnh chi vận hành',
+      slideLabel: l10n.acctSlideConfirmOperating,
+      confirmedLabel: l10n.acctSlideSubmittingOperating,
       maxAmount: request.amount,
       showAmountField: false,
       bloc: bloc,
@@ -196,35 +202,21 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
     super.dispose();
   }
 
+  void _failValidation(String message) => setState(() {
+    _error = message;
+    _slideReset++;
+  });
+
   void _submit() {
+    final l10n = context.l10n;
     final amount = widget.showAmountField ? AccountingStatusHelpers.parseVnd(_amountCtrl.text) : widget.maxAmount;
     if (amount == null || amount <= 0 || amount > widget.maxAmount) {
-      setState(() {
-        _error = 'Số tiền chi phải từ 1 đến ${Formatters.money(widget.maxAmount)}';
-        _slideReset++;
-      });
-      return;
+      return _failValidation(l10n.acctErrDisburseRange(Formatters.money(widget.maxAmount)));
     }
-    if (SchoolTime.parseDateKey(_dateCtrl.text.trim()) == null) {
-      setState(() {
-        _error = 'Ngày chi phải có định dạng YYYY-MM-DD';
-        _slideReset++;
-      });
-      return;
-    }
-    if (_docCtrl.text.trim().isEmpty) {
-      setState(() {
-        _error = 'Bắt buộc nhập số chứng từ chi';
-        _slideReset++;
-      });
-      return;
-    }
+    if (SchoolTime.parseDateKey(_dateCtrl.text.trim()) == null) return _failValidation(l10n.acctErrPaidDateFormat);
+    if (_docCtrl.text.trim().isEmpty) return _failValidation(l10n.acctErrExpenseDocRequired);
     if (_method == 'bank_transfer' && _refCtrl.text.trim().isEmpty) {
-      setState(() {
-        _error = 'Chuyển khoản bắt buộc nhập mã giao dịch';
-        _slideReset++;
-      });
-      return;
+      return _failValidation(l10n.acctErrBankTransferRefRequired);
     }
     final input = widget.buildInput(
       amount: amount,
@@ -244,6 +236,7 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
   }
 
   Widget _buildBody(BuildContext context, {bool submitting = false}) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -260,19 +253,22 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
             Text(widget.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             Text(widget.subtitle, style: theme.textTheme.bodySmall),
             const SizedBox(height: AppSpacing.sm),
-            const LucianInlineAlert(
+            LucianInlineAlert(
               tone: LucianAlertTone.warning,
               icon: Icons.verified_user_outlined,
-              title: 'Chi tiền có khóa chống trùng phiên giao dịch',
-              message:
-                  'Khóa chống trùng được giữ nguyên khi thử lại trong cùng hộp thoại này. Kiểm tra chứng từ trước khi trượt.',
+              title: l10n.acctIdempotentDisburseTitle,
+              message: l10n.acctIdempotentDisburseMsg,
             ),
             const SizedBox(height: AppSpacing.sm),
             if (widget.showAmountField) ...[
-              AppTextField(label: 'Số tiền chi (VNĐ)', controller: _amountCtrl, keyboardType: TextInputType.number),
+              AppTextField(
+                label: l10n.acctExpenseAmountVndField,
+                controller: _amountCtrl,
+                keyboardType: TextInputType.number,
+              ),
               const SizedBox(height: AppSpacing.xs),
             ],
-            AppTextField(label: 'Ngày chi thực tế (YYYY-MM-DD)', controller: _dateCtrl),
+            AppTextField(label: l10n.acctActualPaidDateField, controller: _dateCtrl),
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
@@ -289,20 +285,20 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Số chứng từ chi *', controller: _docCtrl),
+            AppTextField(label: l10n.acctExpenseVoucherRequiredField, controller: _docCtrl),
             if (_method == 'bank_transfer') ...[
               const SizedBox(height: AppSpacing.xs),
-              AppTextField(label: 'Mã giao dịch chuyển khoản *', controller: _refCtrl),
+              AppTextField(label: l10n.acctBankRefRequiredField, controller: _refCtrl),
             ],
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Ghi chú', controller: _noteCtrl),
+            AppTextField(label: l10n.acctNoteLabel, controller: _noteCtrl),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
             ] else if (!_canConfirm) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Nhập đủ ngày chi, số chứng từ${_method == 'bank_transfer' ? ' và mã giao dịch' : ''} để mở khóa thanh trượt.',
+                _method == 'bank_transfer' ? l10n.acctSlideUnlockRefundRefHint : l10n.acctSlideUnlockRefundHint,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
@@ -332,12 +328,11 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
         if (state.submitStatus == SubmitStatus.success && mounted) {
           Navigator.of(context).pop();
         } else if (state.submitStatus == SubmitStatus.failure && mounted) {
-          setState(() {
-            _error = state.submitFailure != null
+          _failValidation(
+            state.submitFailure != null
                 ? failureMessage(context.l10n, state.submitFailure!)
-                : 'Không thể ghi nhận khoản chi';
-            _slideReset++;
-          });
+                : context.l10n.acctDisburseFailedFallback,
+          );
         }
       },
       builder: (context, state) => _buildBody(context, submitting: state.submitStatus == SubmitStatus.submitting),

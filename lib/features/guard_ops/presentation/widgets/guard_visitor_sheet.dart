@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -50,13 +51,14 @@ class _CreateVisitorSheetBodyState extends State<_CreateVisitorSheetBody> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     if (_nameCtrl.text.trim().isEmpty || _purposeCtrl.text.trim().isEmpty || _hostCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng nhập họ tên khách, mục đích và người cần gặp.');
+      setState(() => _error = l10n.guardVisitorValidationRequired);
       return;
     }
     final id4 = _id4Ctrl.text.trim();
     if (id4.isNotEmpty && !RegExp(r'^\d{4}$').hasMatch(id4)) {
-      setState(() => _error = 'Giấy tờ tùy thân chỉ nhập đúng 4 chữ số cuối.');
+      setState(() => _error = l10n.guardVisitorValidationId4);
       return;
     }
     widget.bloc.add(
@@ -80,6 +82,7 @@ class _CreateVisitorSheetBodyState extends State<_CreateVisitorSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -92,37 +95,46 @@ class _CreateVisitorSheetBodyState extends State<_CreateVisitorSheetBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Ghi nhận khách vào trường', style: theme.textTheme.titleLarge),
+          Text(l10n.guardCreateVisitorTitle, style: theme.textTheme.titleLarge),
           if (_error != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
           ],
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Họ tên khách *', controller: _nameCtrl),
+          AppTextField(label: l10n.guardVisitorNameField, controller: _nameCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Mục đích liên hệ *', controller: _purposeCtrl),
+          AppTextField(label: l10n.guardVisitorPurposeField, controller: _purposeCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Người / bộ phận cần gặp *', controller: _hostCtrl),
+          AppTextField(label: l10n.guardVisitorHostField, controller: _hostCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Số điện thoại', controller: _phoneCtrl, keyboardType: TextInputType.phone),
+          AppTextField(label: l10n.guardPhoneLabel, controller: _phoneCtrl, keyboardType: TextInputType.phone),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Đơn vị / Công ty', controller: _orgCtrl),
+          AppTextField(label: l10n.guardOrgField, controller: _orgCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Khu vực được phép đến', controller: _areaCtrl),
-          const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: '4 số cuối CCCD', controller: _id4Ctrl, keyboardType: TextInputType.number, maxLength: 4),
-          const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Biển số xe', controller: _plateCtrl, textCapitalization: TextCapitalization.characters),
+          AppTextField(label: l10n.guardAllowedAreaField, controller: _areaCtrl),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
-            label: 'Số thẻ khách',
+            label: l10n.guardIdLast4ShortField,
+            controller: _id4Ctrl,
+            keyboardType: TextInputType.number,
+            maxLength: 4,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppTextField(
+            label: l10n.guardVehiclePlateLabel,
+            controller: _plateCtrl,
+            textCapitalization: TextCapitalization.characters,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppTextField(
+            label: l10n.guardBadgeNumberField,
             controller: _badgeCtrl,
             textCapitalization: TextCapitalization.characters,
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú', controller: _noteCtrl, maxLength: 500, maxLines: 2),
+          AppTextField(label: l10n.commonNote, controller: _noteCtrl, maxLength: 500, maxLines: 2),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Lưu khách vào trường', icon: Icons.person_add_alt_1_rounded, onPressed: _submit),
+          AppButton(label: l10n.guardSaveVisitorBtn, icon: Icons.person_add_alt_1_rounded, onPressed: _submit),
         ],
       ),
     );

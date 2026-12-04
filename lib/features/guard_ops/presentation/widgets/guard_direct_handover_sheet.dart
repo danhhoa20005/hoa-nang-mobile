@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -89,6 +90,7 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final selected = _selectedOption;
 
@@ -103,15 +105,15 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Bàn giao trẻ trực tiếp', style: theme.textTheme.titleLarge),
+          Text(l10n.guardDirectHandoverTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(
-            'Bé ${widget.item.fullName} · ${widget.item.className}',
+            l10n.guardChildWithClass(widget.item.fullName, widget.item.className),
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.sm),
           if (widget.item.pickerOptions.isNotEmpty) ...[
-            Text('Chọn người đón trong hồ sơ', style: theme.textTheme.titleSmall),
+            Text(l10n.guardSelectRegisteredPicker, style: theme.textTheme.titleSmall),
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
@@ -129,7 +131,7 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
                     }),
                   ),
                 ChoiceChip(
-                  label: const Text('Nhập người đón khác'),
+                  label: Text(l10n.guardEnterOtherPicker),
                   selected: _manualMode,
                   onSelected: (_) => setState(() {
                     _manualMode = true;
@@ -142,29 +144,36 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
           ],
           if (_manualMode) ...[
             const SizedBox(height: AppSpacing.sm),
-            const LucianInlineAlert(
+            LucianInlineAlert(
               tone: LucianAlertTone.warning,
               icon: Icons.gpp_maybe_outlined,
-              title: 'Quy định người đón chưa đăng ký',
-              message:
-                  'Người đón ngoài danh sách ủy quyền bắt buộc có mã OTP xác thực từ phụ huynh hoặc xác nhận trực tiếp từ quản lý — không được bỏ qua quy trình xác minh.',
+              title: l10n.guardUnregisteredPickerTitle,
+              message: l10n.guardUnregisteredPickerMsg,
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: 'Họ tên người đón *', controller: _nameCtrl, onChanged: (_) => setState(() {})),
+            AppTextField(
+              label: l10n.guardPickerNameRequiredField,
+              controller: _nameCtrl,
+              onChanged: (_) => setState(() {}),
+            ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Số điện thoại', controller: _phoneCtrl, keyboardType: TextInputType.phone),
+            AppTextField(label: l10n.guardPhoneLabel, controller: _phoneCtrl, keyboardType: TextInputType.phone),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Quan hệ với bé', controller: _relationCtrl, hint: 'VD: Ông ngoại, Cô ruột'),
+            AppTextField(
+              label: l10n.guardPickerRelationField,
+              controller: _relationCtrl,
+              hint: l10n.guardPickerRelationHint,
+            ),
           ],
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Mã phiên OTP đã xác thực (nếu có)', controller: _otpCtrl),
+          AppTextField(label: l10n.guardVerifiedOtpIdField, controller: _otpCtrl),
           const SizedBox(height: AppSpacing.xs),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             value: _identityVerified,
             onChanged: (v) => setState(() => _identityVerified = v ?? false),
-            title: const Text('Đã đối chiếu danh tính người đón (Bắt buộc)'),
+            title: Text(l10n.guardDirectIdentityCheck),
           ),
           if (_requiresPhoto && selected != null) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -174,7 +183,7 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _photoCompared,
               onChanged: (v) => setState(() => _photoCompared = v ?? false),
-              title: const Text('Đã đối chiếu ảnh chân dung người đón (Bắt buộc)'),
+              title: Text(l10n.guardPhotoComparedCheckbox),
             ),
           ],
           if (_requiresVehicle)
@@ -183,7 +192,7 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _vehicleCompared,
               onChanged: (v) => setState(() => _vehicleCompared = v ?? false),
-              title: Text('Đã đối chiếu biển số ${selected?.vehiclePlate ?? ''} (Bắt buộc)'),
+              title: Text(l10n.guardDirectVehicleCheck(selected?.vehiclePlate ?? '')),
             ),
           if (widget.item.isAbsent)
             CheckboxListTile(
@@ -191,13 +200,13 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
               controlAffinity: ListTileControlAffinity.leading,
               value: _forceAbsent,
               onChanged: (v) => setState(() => _forceAbsent = v ?? false),
-              title: const Text('Bé có đi học thực tế hôm nay (bàn giao ngoại lệ)'),
+              title: Text(l10n.guardDirectAbsentOverride),
             ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú bàn giao', controller: _noteCtrl, maxLength: 500, maxLines: 2),
+          AppTextField(label: l10n.guardHandoverNoteField, controller: _noteCtrl, maxLength: 500, maxLines: 2),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Xác nhận bàn giao trực tiếp',
+            label: l10n.guardDirectHandoverSubmitBtn,
             icon: Icons.how_to_reg_rounded,
             onPressed: !_canSubmit
                 ? null

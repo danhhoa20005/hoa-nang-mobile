@@ -50,6 +50,13 @@
   "commonOtpHint": "Enter 6-digit OTP code",
   "commonYesterday": "Yesterday",
   "commonOther": "Other",
+  "commonEdit": "Edit",
+  "commonUndo": "Undo",
+  "commonConfirmSend": "Confirm & send",
+  "commonClearFilter": "Clear filter",
+  "commonNotSelected": "Not selected",
+  "commonNotRecordedShort": "Not recorded",
+  "commonRecordedShort": "Recorded",
   "commonModuleDisabledSnack": "This feature is not enabled for your school",
 
   "errorNetwork": "Cannot reach the server. Check your connection and try again.",

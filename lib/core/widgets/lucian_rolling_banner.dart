@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -118,7 +119,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
     final tactile = context.tactile;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final current = widget.messages[_index.clamp(0, widget.messages.length - 1)];
-    final resolvedTag = current.tag ?? l10n?.commonNewTag ?? 'MỚI';
+    final resolvedTag = current.tag ?? l10n?.commonNewTag ?? PureL10n.pCoreNewTag();
 
     final body = _closed
         ? const SizedBox.shrink()
@@ -225,8 +226,8 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                           if (widget.autoRotate)
                             IconButton(
                               tooltip: _paused
-                                  ? (l10n?.commonBannerResume ?? 'Tiếp tục tin chạy')
-                                  : (l10n?.commonBannerPause ?? 'Tạm dừng tin chạy'),
+                                  ? (l10n?.commonBannerResume ?? PureL10n.pCoreBannerResume())
+                                  : (l10n?.commonBannerPause ?? PureL10n.pCoreBannerPause()),
                               constraints: const BoxConstraints(
                                 minWidth: AppSizes.minTouch,
                                 minHeight: AppSizes.minTouch,
@@ -240,7 +241,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                               ),
                             ),
                           IconButton(
-                            tooltip: l10n?.commonBannerNext ?? 'Tin tiếp theo',
+                            tooltip: l10n?.commonBannerNext ?? PureL10n.pCoreBannerNext(),
                             constraints: const BoxConstraints(
                               minWidth: AppSizes.minTouch,
                               minHeight: AppSizes.minTouch,
@@ -252,7 +253,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                         ],
                         if (widget.dismissible)
                           IconButton(
-                            tooltip: l10n?.commonBannerClose ?? 'Đóng dải tin',
+                            tooltip: l10n?.commonBannerClose ?? PureL10n.pCoreBannerClose(),
                             constraints: const BoxConstraints(
                               minWidth: AppSizes.minTouch,
                               minHeight: AppSizes.minTouch,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -40,6 +41,7 @@ class ApprovalKitchenProcurementSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final urgentOnly = categoryFilter == 'urgent';
     final filteredMenus = urgentOnly ? menus.where((m) => m.allergyWarningCount > 0).toList() : menus;
     final filteredKitchen = urgentOnly
@@ -63,9 +65,9 @@ class ApprovalKitchenProcurementSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showMenuBlock) ...[
-          AppSectionHeader(title: 'Thực đơn tuần chờ duyệt (${filteredMenus.length})', topPadding: AppSpacing.xs),
+          AppSectionHeader(title: l10n.prinPendingMenusHeader(filteredMenus.length), topPadding: AppSpacing.xs),
           if (filteredMenus.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Không có thực đơn tuần nào chờ phê duyệt.')
+            PrincipalEmptyQueueCard(message: l10n.prinEmptyMenusQueue)
           else
             for (final item in filteredMenus) ...[
               _MenuApprovalCard(
@@ -79,9 +81,9 @@ class ApprovalKitchenProcurementSection extends StatelessWidget {
             ],
         ],
         if (showKitchenBlock) ...[
-          AppSectionHeader(title: 'Đề xuất nhà bếp (${filteredKitchen.length})', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.prinKitchenRequestsHeader(filteredKitchen.length), topPadding: AppSpacing.md),
           if (filteredKitchen.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Không có đề xuất bếp chờ xử lý.')
+            PrincipalEmptyQueueCard(message: l10n.prinEmptyKitchenRequestsQueue)
           else
             for (final item in filteredKitchen) ...[
               PrincipalApprovalCardWrapper(
@@ -94,12 +96,12 @@ class ApprovalKitchenProcurementSection extends StatelessWidget {
                 ),
                 child: LucianApprovalCard(
                   title: '${item.requestCode} · ${item.title}',
-                  subtitle: 'Bếp: ${item.requestedByName} · ${item.itemCount} hạng mục',
-                  highlightText: 'Dự toán: ${Formatters.money(item.totalEstimatedCost)}',
+                  subtitle: l10n.prinKitchenReqSubtitle(item.requestedByName, item.itemCount),
+                  highlightText: l10n.prinEstimatedCostHighlight(Formatters.money(item.totalEstimatedCost)),
                   icon: Icons.soup_kitchen_outlined,
                   phase: LucianApprovalPhase.pending,
-                  approveLabel: 'Duyệt đề xuất',
-                  rejectLabel: 'Từ chối',
+                  approveLabel: l10n.prinApproveProposalBtn,
+                  rejectLabel: l10n.commonReject,
                   onApprove: busy ? null : () => onReviewKitchenRequest!(item, true),
                   onReject: busy ? null : () => onReviewKitchenRequest!(item, false),
                   metaChip: AppStatusChip(
@@ -113,9 +115,9 @@ class ApprovalKitchenProcurementSection extends StatelessWidget {
             ],
         ],
         if (showProcBlock) ...[
-          AppSectionHeader(title: 'Đề xuất mua sắm (${filteredProc.length})', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.prinProcurementHeader(filteredProc.length), topPadding: AppSpacing.md),
           if (filteredProc.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Không có đề xuất mua sắm chờ phê duyệt.')
+            PrincipalEmptyQueueCard(message: l10n.prinEmptyProcurementQueue)
           else
             for (final item in filteredProc) ...[
               PrincipalApprovalCardWrapper(
@@ -128,12 +130,12 @@ class ApprovalKitchenProcurementSection extends StatelessWidget {
                 ),
                 child: LucianApprovalCard(
                   title: '${PrincipalApprovalLabels.procurementCategory(item.category)} · ${item.requesterName}',
-                  subtitle: '${item.requesterDepartment} · ${item.itemCount} hạng mục',
+                  subtitle: l10n.prinDeptItemCountSubtitle(item.requesterDepartment, item.itemCount),
                   highlightText: '${Formatters.money(item.totalEstimatedCost)} — ${item.reason}',
                   icon: Icons.shopping_bag_outlined,
                   phase: LucianApprovalPhase.pending,
-                  approveLabel: 'Duyệt mua sắm',
-                  rejectLabel: 'Từ chối',
+                  approveLabel: l10n.prinApproveProcurementBtn,
+                  rejectLabel: l10n.commonReject,
                   onApprove: busy ? null : () => onReviewProcurementRequest!(item, true),
                   onReject: busy ? null : () => onReviewProcurementRequest!(item, false),
                   metaChip: AppStatusChip(
@@ -168,9 +170,10 @@ class _MenuApprovalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final hasAllergy = item.allergyWarningCount > 0;
     return PrincipalApprovalCardWrapper(
-      detailLabel: 'Xem thực đơn tuần',
+      detailLabel: l10n.prinViewWeeklyMenu,
       onTapDetail: () => PrincipalApprovalDetailSheets.menu(
         context,
         item: item,
@@ -180,24 +183,27 @@ class _MenuApprovalCard extends StatelessWidget {
         onReturn: onReturn,
       ),
       child: LucianApprovalCard(
-        title: 'Tuần ${item.weekNumber} · ${item.className}',
-        subtitle:
-            '${Formatters.date(item.startDate)} → ${Formatters.date(item.endDate)} · Lập bởi: ${item.createdByName}',
+        title: l10n.prinWeekAndClass(item.weekNumber, item.className),
+        subtitle: l10n.prinMenuDateCreatorSubtitle(
+          Formatters.date(item.startDate),
+          Formatters.date(item.endDate),
+          item.createdByName,
+        ),
         highlightText: hasAllergy
-            ? 'Có ${item.allergyWarningCount} lưu ý dị ứng cần kiểm tra kỹ trước khi công bố.'
-            : 'Thực đơn năm học ${item.schoolYear} sẵn sàng công bố cho phụ huynh.',
+            ? l10n.prinMenuAllergyWarningText(item.allergyWarningCount)
+            : l10n.prinMenuReadyPublishText(item.schoolYear),
         icon: Icons.restaurant_menu_rounded,
         phase: LucianApprovalPhase.pending,
-        approveLabel: 'Duyệt & Công bố',
-        rejectLabel: 'Trả lại sửa',
+        approveLabel: l10n.prinApproveAndPublish,
+        rejectLabel: l10n.prinReturnForEdit,
         onApprove: (busy || isSelf) ? null : onApprove,
         onReject: busy ? null : onReturn,
         metaChip: AppStatusChip(
-          label: hasAllergy ? '${item.allergyWarningCount} dị ứng' : 'Sẵn sàng',
+          label: hasAllergy ? l10n.prinAllergyCountChip(item.allergyWarningCount) : l10n.prinReadyChip,
           tone: hasAllergy ? StatusTone.danger : StatusTone.success,
           dense: true,
         ),
-        footerNote: isSelf ? 'Người lập thực đơn không thể tự phê duyệt.' : null,
+        footerNote: isSelf ? l10n.prinNoSelfApproveMenu : null,
       ),
     );
   }

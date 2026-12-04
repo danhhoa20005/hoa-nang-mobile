@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -93,7 +94,7 @@ class LucianChecklistCard extends StatelessWidget {
                                       context,
                                       AppLocalizations,
                                     )?.commonChecklistAllDone ??
-                                    'Đã hoàn thành hết hôm nay')
+                                    PureL10n.pCoreChecklistAllDone())
                               : subtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: allDone ? context.semantic.success : scheme.onSurfaceVariant,
@@ -160,7 +161,7 @@ class _ProgressRing extends StatelessWidget {
             context,
             AppLocalizations,
           )?.commonChecklistProgressSemantic(doneCount, total) ??
-          'Hoàn thành $doneCount trên $total việc',
+          PureL10n.pCoreChecklistProgress(doneCount, total),
       child: SizedBox.square(
         dimension: 48,
         child: Stack(

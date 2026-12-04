@@ -1,4 +1,6 @@
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_payroll_comms_entities.dart';
 
 /// Chuyển đổi JSON từ `hrController.js` (lương), `internalCommunicationController.js` & `hrAuditController.js`.
@@ -64,7 +66,7 @@ abstract final class HrPayrollCommsMapper {
       processedCount: data.objList('results').length,
       skippedCount: data.objList('errors').length,
       unlinkedCount: data.intOr('unlinkedCount', 0),
-      message: envelope.strOr('message', 'Đã tạo bảng lương nháp'),
+      message: AppLocale.serverMessageOr(envelope.str('message'), PureL10n.pHrDraftPayrollGeneratedFallback()),
     );
   }
 
@@ -144,7 +146,7 @@ abstract final class HrPayrollCommsMapper {
     category: json.strOr('category'),
     operation: json.strOr('operation'),
     action: json.strOr('action'),
-    actorName: json.strOr('actorName', 'Hệ thống'),
+    actorName: json.strOr('actorName', PureL10n.pHrSystemActor()),
     actorRole: json.strOr('actorRole'),
     targetType: json.strOr('targetType'),
     targetLabel: json.strOr('targetLabel'),

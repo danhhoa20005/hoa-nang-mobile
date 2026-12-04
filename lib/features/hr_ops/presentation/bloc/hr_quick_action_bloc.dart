@@ -3,6 +3,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_directory_entities.dart';
 import '../../domain/entities/hr_staffing_entities.dart';
 import '../../domain/repositories/hr_drilldown_repository.dart';
@@ -85,7 +86,7 @@ class HrQuickActionBloc extends Bloc<HrQuickActionEvent, HrQuickActionState> {
     if (emit.isDone) return;
     res.fold(
       (f) => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)),
-      (_) => emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã phân công người thay thế')),
+      (_) => emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: PureL10n.pHrReplacementAssigned())),
     );
   }
 }

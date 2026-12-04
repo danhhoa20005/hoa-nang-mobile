@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -20,22 +21,21 @@ class GuardScheduledPickupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final pickerDisplay =
+        '${record.picker.fullName}${record.picker.relationship.isEmpty ? '' : ' (${record.picker.relationship})'}';
     return AppCard(
       onTap: busy ? null : onOpenDetail,
-      semanticLabel: 'Chi tiết lịch đón bé ${record.studentName}',
+      semanticLabel: l10n.guardScheduledPickupSemantic(record.studentName),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
             title: Text(record.studentName, style: theme.textTheme.titleSmall),
-            subtitle: Text(
-              'Người đón: ${record.picker.fullName}'
-              '${record.picker.relationship.isEmpty ? '' : ' (${record.picker.relationship})'}',
-              style: theme.textTheme.bodySmall,
-            ),
+            subtitle: Text(l10n.guardPickerPrefix(pickerDisplay), style: theme.textTheme.bodySmall),
             trailing: AppStatusChip(
-              label: record.expectedPickupTime.isNotEmpty ? record.expectedPickupTime : 'Chờ giao',
+              label: record.expectedPickupTime.isNotEmpty ? record.expectedPickupTime : l10n.guardAwaitingHandoverChip,
               tone: record.isOtp ? StatusTone.warning : StatusTone.info,
               dense: true,
             ),
@@ -44,15 +44,16 @@ class GuardScheduledPickupCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               [
-                if (record.picker.identityCardLast4.isNotEmpty) 'CCCD: ****${record.picker.identityCardLast4}',
-                if (record.picker.vehiclePlate.isNotEmpty) 'Biển số: ${record.picker.vehiclePlate}',
+                if (record.picker.identityCardLast4.isNotEmpty)
+                  l10n.guardIdLast4ColonPrefix(record.picker.identityCardLast4),
+                if (record.picker.vehiclePlate.isNotEmpty) l10n.guardVehiclePlatePrefix(record.picker.vehiclePlate),
               ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Xem chi tiết & đối chiếu',
+            label: l10n.guardViewDetailVerifyBtn,
             icon: Icons.verified_user_outlined,
             loading: busy,
             onPressed: busy ? null : onOpenDetail,
@@ -73,20 +74,21 @@ class GuardRosterStudentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final statusChip = item.departed
-        ? const AppStatusChip(label: 'Đã bàn giao', tone: StatusTone.success, dense: true)
+        ? AppStatusChip(label: l10n.statusConfirmed, tone: StatusTone.success, dense: true)
         : item.hasScheduledPickup
-        ? const AppStatusChip(label: 'Đã đăng ký', tone: StatusTone.info, dense: true)
+        ? AppStatusChip(label: l10n.statusScheduled, tone: StatusTone.info, dense: true)
         : item.isAbsent
-        ? const AppStatusChip(label: 'Vắng mặt', tone: StatusTone.neutral, dense: true)
-        : const AppStatusChip(label: 'Chờ đón', tone: StatusTone.warning, dense: true);
+        ? AppStatusChip(label: l10n.guardStatusAbsent, tone: StatusTone.neutral, dense: true)
+        : AppStatusChip(label: l10n.guardStatusWaitingPickup, tone: StatusTone.warning, dense: true);
 
     void openDetail() => showGuardPickupDetailSheet(context, bloc: bloc, item: item, busy: busy);
 
     return AppCard(
       onTap: openDetail,
-      semanticLabel: 'Chi tiết đón trẻ bé ${item.fullName}',
+      semanticLabel: l10n.guardRosterStudentSemantic(item.fullName),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -101,14 +103,16 @@ class GuardRosterStudentCard extends StatelessWidget {
           if (item.departed) ...[
             const SizedBox(height: 6),
             Text(
-              'Đã giao cho ${item.departedPickerName.isEmpty ? 'phụ huynh' : item.departedPickerName}'
-              '${item.departedAt == null ? '' : ' lúc ${Formatters.time(item.departedAt)}'}',
+              l10n.guardDepartedShortLine(
+                item.departedPickerName.isEmpty ? l10n.guardParentFallback : item.departedPickerName,
+                item.departedAt == null ? '' : l10n.guardAtTimeSuffix(Formatters.time(item.departedAt)),
+              ),
               style: theme.textTheme.bodySmall,
             ),
             if (item.canUndo) ...[
               const SizedBox(height: AppSpacing.sm),
               AppButton(
-                label: 'Hoàn tác bàn giao',
+                label: l10n.guardUndoHandoverBtn,
                 icon: Icons.undo_rounded,
                 variant: AppButtonVariant.outlined,
                 loading: busy,
@@ -117,10 +121,10 @@ class GuardRosterStudentCard extends StatelessWidget {
                     : () async {
                         final reason = await showAppReasonDialog(
                           context,
-                          title: 'Hoàn tác bàn giao trẻ',
-                          label: 'Lý do hoàn tác *',
-                          message: 'Hệ thống sẽ gửi thông báo đính chính tới phụ huynh của bé ${item.fullName}.',
-                          confirmLabel: 'Hoàn tác',
+                          title: l10n.guardUndoHandoverDialogTitle,
+                          label: l10n.guardUndoHandoverReasonLabel,
+                          message: l10n.guardUndoHandoverDialogMsg(item.fullName),
+                          confirmLabel: l10n.commonUndo,
                           required: true,
                         );
                         if (reason != null && reason.trim().isNotEmpty && context.mounted) {
@@ -132,7 +136,7 @@ class GuardRosterStudentCard extends StatelessWidget {
           ] else ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: item.hasScheduledPickup ? 'Xem chi tiết & xác nhận giao trẻ' : 'Xem chi tiết & bàn giao',
+              label: item.hasScheduledPickup ? l10n.guardViewDetailConfirmBtn : l10n.guardViewDetailHandoverBtn,
               icon: Icons.verified_user_outlined,
               variant: item.hasScheduledPickup ? AppButtonVariant.primary : AppButtonVariant.outlined,
               loading: busy,

@@ -11,13 +11,13 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     required bool vehicleCompared,
   }) {
     if (!identityVerified) {
-      return const ValidationFailure(message: 'Vui lòng xác nhận đã đối chiếu danh tính người đón trước khi bàn giao.');
+      return ValidationFailure(message: PureL10n.pGuardValIdentityRequired());
     }
     if (requiresPhoto && !photoCompared) {
-      return const ValidationFailure(message: 'Vui lòng đối chiếu ảnh người đón trước khi bàn giao.');
+      return ValidationFailure(message: PureL10n.pGuardValPhotoRequired());
     }
     if (requiresVehicle && !vehicleCompared) {
-      return const ValidationFailure(message: 'Vui lòng đối chiếu phương tiện và biển số trước khi bàn giao.');
+      return ValidationFailure(message: PureL10n.pGuardValVehicleRequired());
     }
     return null;
   }
@@ -49,11 +49,11 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       ),
     );
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, 'xác nhận bàn giao trẻ'), (confirmed) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionConfirmHandover()), (confirmed) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã xác nhận bàn giao bé ${confirmed.studentName} cho ${confirmed.picker.fullName}.',
+          feedbackMessage: PureL10n.pGuardFeedbackPickupConfirmed(confirmed.studentName, confirmed.picker.fullName),
           clearQrResult: true,
           clearVerifiedOtpPickup: true,
           clearUnknownOutcome: true,
@@ -99,13 +99,13 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       ),
     );
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, 'bàn giao trực tiếp bé ${event.studentName}'), (
+    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionDirectHandover(event.studentName)), (
       record,
     ) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã bàn giao trực tiếp bé ${event.studentName} cho ${record.picker.fullName}.',
+          feedbackMessage: PureL10n.pGuardFeedbackDirectHandover(event.studentName, record.picker.fullName),
           clearUnknownOutcome: true,
         ),
       );
@@ -120,7 +120,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          submitFailure: const ValidationFailure(message: 'Vui lòng nhập lý do hoàn tác bàn giao.'),
+          submitFailure: ValidationFailure(message: PureL10n.pGuardValUndoReasonRequired()),
         ),
       );
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -130,11 +130,11 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.undoHandover(pickupId: event.pickupId, reason: event.reason);
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, 'hoàn tác bàn giao trẻ'), (reverted) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionUndoHandover()), (reverted) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã hoàn tác bàn giao của bé ${reverted.studentName}.',
+          feedbackMessage: PureL10n.pGuardFeedbackHandoverReverted(reverted.studentName),
           clearUnknownOutcome: true,
         ),
       );
@@ -150,7 +150,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          submitFailure: const ValidationFailure(message: 'Vui lòng nhập hoặc dán mã QR trước khi kiểm tra.'),
+          submitFailure: ValidationFailure(message: PureL10n.pGuardValQrRequired()),
         ),
       );
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -173,8 +173,8 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
           submitStatus: SubmitStatus.success,
           qrResult: result,
           feedbackMessage: result.isPickup
-              ? 'Mã QR hợp lệ — lịch đón bé ${result.pickup!.studentName}.'
-              : 'Mã QR hợp lệ — hồ sơ bé ${result.studentName}.',
+              ? PureL10n.pGuardFeedbackQrValidPickup(result.pickup!.studentName)
+              : PureL10n.pGuardFeedbackQrValidStudent(result.studentName),
         ),
       ),
     );
@@ -194,15 +194,13 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     final res = await _repo.requestPickupOtp(event.params);
     if (emit.isDone) return;
     res.fold(
-      (f) => _emitWriteFailure(emit, f, 'gửi mã OTP đón hộ'),
+      (f) => _emitWriteFailure(emit, f, PureL10n.pGuardActionRequestOtp()),
       (challenge) => emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           otpChallenge: challenge,
           clearUnknownOutcome: true,
-          feedbackMessage: challenge.message.isNotEmpty
-              ? challenge.message
-              : 'Đã gửi mã OTP 6 chữ số tới tài khoản phụ huynh.',
+          feedbackMessage: AppLocale.serverMessageOr(challenge.message, PureL10n.pGuardFeedbackOtpSentFallback()),
         ),
       ),
     );
@@ -216,7 +214,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          submitFailure: const ValidationFailure(message: 'Mã OTP phải gồm đúng 6 chữ số.'),
+          submitFailure: ValidationFailure(message: PureL10n.pGuardValOtpSixDigits()),
         ),
       );
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -226,14 +224,14 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.verifyPickupOtp(challengeId: event.challengeId, otp: otp);
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, 'xác thực mã OTP đón hộ'), (record) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionVerifyOtp()), (record) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           verifiedOtpPickup: record,
           clearOtpChallenge: true,
           clearUnknownOutcome: true,
-          feedbackMessage: 'OTP hợp lệ — sẵn sàng đối chiếu & bàn giao bé ${record.studentName}.',
+          feedbackMessage: PureL10n.pGuardFeedbackOtpVerified(record.studentName),
         ),
       );
       await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);

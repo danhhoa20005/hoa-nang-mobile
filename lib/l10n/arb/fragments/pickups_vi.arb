@@ -111,5 +111,16 @@
   "@pickupsOtpCountdown": {"placeholders": {"remaining": {"type": "String"}}},
   "pickupsOtpExpired": "Mã OTP đã hết hạn. Vui lòng quay lại để gửi mã mới.",
   "pickupsOtpHandoverSeparationNotice": "Lưu ý: Xác minh OTP chỉ tạo lịch đón hộ (Đã đăng ký). Sau khi xác minh, giáo viên vẫn cần xác nhận bàn giao trẻ trên danh sách lớp.",
-  "pickupsOtpUnknownOutcome": "Chưa rõ kết quả gửi/xác minh OTP do lỗi kết nối. Hãy kiểm tra với phụ huynh hoặc tải lại danh sách lớp trước khi gửi lại."
+  "pickupsOtpUnknownOutcome": "Chưa rõ kết quả gửi/xác minh OTP do lỗi kết nối. Hãy kiểm tra với phụ huynh hoặc tải lại danh sách lớp trước khi gửi lại.",
+  "pickupsStatAtSchool": "Ở trường",
+  "pickupsStatHandedOver": "Đã trả",
+  "pickupsStatSubstitute": "Đón hộ",
+  "pickupsSafetyReloadTitle": "Cần kiểm tra lại danh sách bàn giao",
+  "pickupsSafetyVerifyTitle": "Đối chiếu danh tính trước khi bàn giao",
+  "pickupsSafetyVerifyMessage": "Kiểm tra trực tiếp người đón, ảnh hồ sơ hoặc mã OTP đón hộ.",
+  "pickupsReviewTitle": "Kiểm tra thông tin đăng ký đón",
+  "pickupsReviewSubtitle": "Vui lòng xác nhận đúng bé, người đón và ngày giờ trước khi gửi cho nhà trường.",
+  "pickupsReviewStudentLabel": "Học sinh",
+  "pickupsReviewPhoneLabel": "Điện thoại",
+  "pickupsReviewTimeUnspecified": "Chưa chỉ định"
 }

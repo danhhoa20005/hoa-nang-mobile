@@ -1,9 +1,11 @@
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/utils/idempotency.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_approval_entities.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
 import '../mappers/principal_approval_mapper.dart';
@@ -17,8 +19,7 @@ class PrincipalCoreRemoteSource {
 
   static String extractMsg(Object? body, String fallback) {
     final map = requireMap(body);
-    final m = map.str('message');
-    return (m != null && m.isNotEmpty) ? m : fallback;
+    return AppLocale.serverMessageOr(map.str('message'), fallback);
   }
 
   Future<Result<ExecutiveSummary>> getExecutiveSummary({String? month}) => guardResult(() async {
@@ -47,7 +48,7 @@ class PrincipalCoreRemoteSource {
           ApiEndpoints.guardEmergencyModeResolve(id),
           body: {'resolutionNote': resolutionNote},
         );
-        return extractMsg(body, 'Đã kết thúc chế độ khẩn cấp');
+        return extractMsg(body, PureL10n.pPrinMsgEmergencyResolved());
       });
 
   Future<Result<String>> sendInternalAnnouncement({
@@ -72,7 +73,7 @@ class PrincipalCoreRemoteSource {
         if (eventAt != null) 'eventAt': eventAt.toUtc().toIso8601String(),
       },
     );
-    return extractMsg(body, 'Đã gửi thông báo nội bộ');
+    return extractMsg(body, PureL10n.pPrinMsgDirectiveSent());
   });
 
   Future<Result<List<PayrollApprovalItem>>> getPayrolls({required int month, required int year}) =>
@@ -85,12 +86,12 @@ class PrincipalCoreRemoteSource {
 
   Future<Result<String>> confirmPayroll(String id) => guardResult(() async {
     final body = await _client.patch(ApiEndpoints.hrPayrollStatus(id), body: {'status': 'confirmed'});
-    return extractMsg(body, 'Đã xác nhận bảng lương');
+    return extractMsg(body, PureL10n.pPrinMsgPayrollConfirmed());
   });
 
   Future<Result<String>> reopenPayroll({required String id, required String reason}) => guardResult(() async {
     final body = await _client.patch(ApiEndpoints.hrPayrollReopen(id), body: {'reason': reason});
-    return extractMsg(body, 'Đã mở lại phiếu lương');
+    return extractMsg(body, PureL10n.pPrinMsgPayrollReopened());
   });
 
   Future<Result<List<OperatingExpenseApprovalItem>>> getOperatingExpenseRequests() => guardResult(() async {
@@ -107,7 +108,10 @@ class PrincipalCoreRemoteSource {
       ApiEndpoints.operatingExpenseRequestReview(id),
       body: {'decision': decision, 'reviewNote': reviewNote},
     );
-    return extractMsg(body, decision == 'approved' ? 'Đã duyệt đề nghị chi' : 'Đã từ chối đề nghị chi');
+    return extractMsg(
+      body,
+      decision == 'approved' ? PureL10n.pPrinMsgExpenseApproved() : PureL10n.pPrinMsgExpenseRejected(),
+    );
   });
 
   Future<Result<List<RefundApprovalItem>>> getRefundRequests() => guardResult(() async {
@@ -126,7 +130,7 @@ class PrincipalCoreRemoteSource {
     );
     return extractMsg(
       body,
-      decision == 'approved' ? 'Đã duyệt yêu cầu hoàn học phí' : 'Đã từ chối yêu cầu hoàn học phí',
+      decision == 'approved' ? PureL10n.pPrinMsgRefundApproved() : PureL10n.pPrinMsgRefundRejected(),
     );
   });
 
@@ -138,13 +142,13 @@ class PrincipalCoreRemoteSource {
   Future<Result<String>> closeAccountingPeriod({required String month, required String reason}) =>
       guardResult(() async {
         final body = await _client.post(ApiEndpoints.accountingPeriodClose(month), body: {'reason': reason});
-        return extractMsg(body, 'Đã chốt kỳ kế toán');
+        return extractMsg(body, PureL10n.pPrinMsgPeriodClosed());
       });
 
   Future<Result<String>> reopenAccountingPeriod({required String month, required String reason}) =>
       guardResult(() async {
         final body = await _client.post(ApiEndpoints.accountingPeriodReopen(month), body: {'reason': reason});
-        return extractMsg(body, 'Đã mở lại kỳ kế toán');
+        return extractMsg(body, PureL10n.pPrinMsgPeriodReopened());
       });
 
   Future<Result<List<StaffLeaveApprovalItem>>> getStaffLeaveRequests({String status = 'pending'}) =>
@@ -159,7 +163,10 @@ class PrincipalCoreRemoteSource {
           ApiEndpoints.staffLeaveRequestReview(id),
           body: {'approved': approved, if (!approved) 'rejectionReason': rejectionReason},
         );
-        return extractMsg(body, approved ? 'Đã duyệt đơn nghỉ phép' : 'Đã từ chối đơn nghỉ phép');
+        return extractMsg(
+          body,
+          approved ? PureL10n.pPrinMsgStaffLeaveApproved() : PureL10n.pPrinMsgStaffLeaveRejected(),
+        );
       });
 
   Future<Result<List<TimekeepingCorrectionItem>>> getPendingTimekeepingCorrections() => guardResult(() async {
@@ -176,7 +183,7 @@ class PrincipalCoreRemoteSource {
       ApiEndpoints.timekeepingCorrectionApprove(id),
       body: {'version': version, 'reviewNote': reviewNote},
     );
-    return extractMsg(body, 'Đã duyệt bổ sung chấm công');
+    return extractMsg(body, PureL10n.pPrinMsgTimekeepingApproved());
   });
 
   Future<Result<String>> rejectTimekeepingCorrection({
@@ -188,7 +195,7 @@ class PrincipalCoreRemoteSource {
       ApiEndpoints.timekeepingCorrectionReject(id),
       body: {'version': version, 'reviewNote': reviewNote},
     );
-    return extractMsg(body, 'Đã từ chối bổ sung chấm công');
+    return extractMsg(body, PureL10n.pPrinMsgTimekeepingRejected());
   });
 
   Future<Result<List<WeeklyMenuApprovalItem>>> getPendingMenus() => guardResult(() async {
@@ -198,12 +205,12 @@ class PrincipalCoreRemoteSource {
 
   Future<Result<String>> approveMenu({required String id, String note = ''}) => guardResult(() async {
     final body = await _client.post(ApiEndpoints.menuApprove(id), body: {'note': note});
-    return extractMsg(body, 'Đã phê duyệt và công bố thực đơn');
+    return extractMsg(body, PureL10n.pPrinMsgMenuApproved());
   });
 
   Future<Result<String>> returnMenu({required String id, required String reason}) => guardResult(() async {
     final body = await _client.post(ApiEndpoints.menuReturn(id), body: {'reason': reason});
-    return extractMsg(body, 'Đã trả thực đơn về bản nháp');
+    return extractMsg(body, PureL10n.pPrinMsgMenuReturned());
   });
 
   Future<Result<List<KitchenRequestApprovalItem>>> getKitchenRequests({String status = 'pending'}) =>
@@ -221,7 +228,10 @@ class PrincipalCoreRemoteSource {
       ApiEndpoints.nutritionRequestApprove(id),
       body: {'status': status, 'approvalNotes': approvalNotes},
     );
-    return extractMsg(body, status == 'approved' ? 'Đã duyệt đề xuất bếp' : 'Đã từ chối đề xuất bếp');
+    return extractMsg(
+      body,
+      status == 'approved' ? PureL10n.pPrinMsgKitchenReqApproved() : PureL10n.pPrinMsgKitchenReqRejected(),
+    );
   });
 
   Future<Result<List<ProcurementRequestApprovalItem>>> getProcurementRequests() => guardResult(() async {
@@ -241,6 +251,9 @@ class PrincipalCoreRemoteSource {
       ApiEndpoints.procurementRequestApprove(id),
       body: status == 'rejected' ? {'status': 'rejected', 'rejectionReason': rejectionReason} : {'level': 2},
     );
-    return extractMsg(body, status == 'rejected' ? 'Đã từ chối đề xuất mua sắm' : 'Đã phê duyệt đề xuất mua sắm');
+    return extractMsg(
+      body,
+      status == 'rejected' ? PureL10n.pPrinMsgProcurementRejected() : PureL10n.pPrinMsgProcurementApproved(),
+    );
   });
 }

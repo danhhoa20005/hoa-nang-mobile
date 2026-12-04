@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -27,6 +28,7 @@ class HrShiftsReplacementsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrStaffingBloc>();
+    final l10n = context.l10n;
     final sem = context.semantic;
     final overview = state.overview;
     final shifts = overview?.shifts ?? const <StaffShiftItem>[];
@@ -40,13 +42,17 @@ class HrShiftsReplacementsTab extends StatelessWidget {
       children: [
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Ca trực', value: '${shifts.length}', accentColor: Theme.of(context).colorScheme.primary),
             HnStatItem(
-              label: 'Chưa phủ',
+              label: l10n.hrOpsStatShifts,
+              value: '${shifts.length}',
+              accentColor: Theme.of(context).colorScheme.primary,
+            ),
+            HnStatItem(
+              label: l10n.hrOpsUncovered,
               value: '$uncoveredCount',
               accentColor: uncoveredCount > 0 ? sem.danger : sem.success,
             ),
-            HnStatItem(label: 'Thay thế', value: '${replacements.length}', accentColor: sem.info),
+            HnStatItem(label: l10n.hrOpsStatReplacements, value: '${replacements.length}', accentColor: sem.info),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -54,7 +60,7 @@ class HrShiftsReplacementsTab extends StatelessWidget {
           children: [
             Expanded(
               child: AppButton(
-                label: 'Tạo ca trực',
+                label: l10n.hrOpsCreateShiftBtn,
                 icon: Icons.add_alarm_outlined,
                 loading: busy,
                 onPressed: () => _openCreateShift(context, bloc, dateKey),
@@ -63,7 +69,7 @@ class HrShiftsReplacementsTab extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: AppButton(
-                label: 'Phân dạy thay',
+                label: l10n.hrOpsAssignSubBtn,
                 icon: Icons.swap_horiz_rounded,
                 variant: AppButtonVariant.outlined,
                 loading: busy,
@@ -72,12 +78,12 @@ class HrShiftsReplacementsTab extends StatelessWidget {
             ),
           ],
         ),
-        const AppSectionHeader(title: 'Ca trực đang hiệu lực (Bếp / Bảo vệ)'),
+        AppSectionHeader(title: l10n.hrOpsActiveShiftsHeader),
         if (shifts.isEmpty)
-          const AppEmptyState(
+          AppEmptyState(
             icon: Icons.schedule_outlined,
-            title: 'Chưa có ca trực trong ngày',
-            message: 'Bấm Tạo ca trực để phân ca cho nhân viên bếp hoặc bảo vệ.',
+            title: l10n.hrOpsShiftsEmptyTitle,
+            message: l10n.hrOpsShiftsEmptyMsg,
           )
         else
           LucianAccordion(
@@ -88,7 +94,7 @@ class HrShiftsReplacementsTab extends StatelessWidget {
                   title: '${shift.name} · ${shift.startTime}–${shift.endTime}',
                   subtitle: '${shift.employeeName} (${HrHierarchyGuard.roleLabel(shift.role)})',
                   trailingBadge: AppStatusChip(
-                    label: shift.uncovered ? 'Chưa phủ' : 'Đang trực',
+                    label: shift.uncovered ? l10n.hrOpsUncovered : l10n.hrOpsOnDuty,
                     tone: shift.uncovered ? StatusTone.danger : StatusTone.success,
                     dense: true,
                   ),
@@ -97,7 +103,7 @@ class HrShiftsReplacementsTab extends StatelessWidget {
                     children: [
                       HrInfoLine(
                         icon: Icons.date_range_outlined,
-                        label: 'Hiệu lực',
+                        label: l10n.hrOpsEffectivePeriodLabel,
                         value:
                             '${Formatters.dateKeyDisplay(shift.validFrom)} → '
                             '${Formatters.dateKeyDisplay(shift.validUntil)}',
@@ -106,41 +112,56 @@ class HrShiftsReplacementsTab extends StatelessWidget {
                       TextButton.icon(
                         onPressed: () => _confirmCancelShift(context, bloc, shift),
                         icon: const Icon(Icons.cancel_outlined, size: 16),
-                        label: const Text('Kết thúc ca trực'),
+                        label: Text(l10n.hrOpsEndShiftBtn),
                       ),
                     ],
                   ),
                 ),
             ],
           ),
-        const AppSectionHeader(title: 'Phân công dạy thay / thay ca'),
+        AppSectionHeader(title: l10n.hrOpsReplacementsHeader),
         if (replacements.isEmpty)
-          const AppEmptyState(icon: Icons.swap_horiz_rounded, title: 'Chưa có phân công thay thế trong ngày')
+          AppEmptyState(icon: Icons.swap_horiz_rounded, title: l10n.hrOpsReplacementsEmptyTitle)
         else
           LucianAccordion(
             initialOpenIndex: 0,
             items: [
               for (final rep in replacements)
                 LucianAccordionItem(
-                  title: rep.kind == 'classroom' ? 'Lớp ${rep.classroomName}' : 'Ca ${rep.shiftName}',
-                  subtitle: '${rep.replacementEmployeeName} thay ${rep.absentEmployeeName}',
+                  title: rep.kind == 'classroom'
+                      ? l10n.hrOpsClassTitlePrefix(rep.classroomName)
+                      : l10n.hrOpsShiftTitlePrefix(rep.shiftName),
+                  subtitle: l10n.hrOpsSubCoversAbsent(rep.replacementEmployeeName, rep.absentEmployeeName),
                   trailingBadge: AppStatusChip(
-                    label: rep.kind == 'classroom' ? 'Dạy thay' : 'Thay ca',
+                    label: rep.kind == 'classroom' ? l10n.hrOpsSubKindClassroom : l10n.hrOpsSubKindShift,
                     tone: StatusTone.info,
                     dense: true,
                   ),
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      HrInfoLine(icon: Icons.event_outlined, label: 'Ngày', value: Formatters.dateKeyDisplay(rep.date)),
-                      HrInfoLine(icon: Icons.person_off_outlined, label: 'Người vắng', value: rep.absentEmployeeName),
-                      HrInfoLine(icon: Icons.person_outline, label: 'Người thay', value: rep.replacementEmployeeName),
-                      if (rep.note.isNotEmpty) HrInfoLine(icon: Icons.notes_rounded, label: 'Ghi chú', value: rep.note),
+                      HrInfoLine(
+                        icon: Icons.event_outlined,
+                        label: l10n.hrOpsDateLabel,
+                        value: Formatters.dateKeyDisplay(rep.date),
+                      ),
+                      HrInfoLine(
+                        icon: Icons.person_off_outlined,
+                        label: l10n.hrOpsAbsentStaffLabel,
+                        value: rep.absentEmployeeName,
+                      ),
+                      HrInfoLine(
+                        icon: Icons.person_outline,
+                        label: l10n.hrOpsReplacementStaffLabel,
+                        value: rep.replacementEmployeeName,
+                      ),
+                      if (rep.note.isNotEmpty)
+                        HrInfoLine(icon: Icons.notes_rounded, label: l10n.commonNote, value: rep.note),
                       const SizedBox(height: AppSpacing.xs),
                       TextButton.icon(
                         onPressed: () => _confirmCancelReplacement(context, bloc, rep),
                         icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                        label: const Text('Hủy phân công'),
+                        label: Text(l10n.hrOpsCancelAssignmentBtn),
                       ),
                     ],
                   ),
@@ -195,22 +216,24 @@ class HrShiftsReplacementsTab extends StatelessWidget {
   }
 
   Future<void> _confirmCancelShift(BuildContext context, HrStaffingBloc bloc, StaffShiftItem shift) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Kết thúc ca trực?',
-      message: 'Hủy ca "${shift.name}" (${shift.startTime}–${shift.endTime}) của ${shift.employeeName}?',
-      confirmLabel: 'Kết thúc ca',
+      title: l10n.hrOpsEndShiftDialogTitle,
+      message: l10n.hrOpsEndShiftDialogMsg(shift.name, shift.startTime, shift.endTime, shift.employeeName),
+      confirmLabel: l10n.hrOpsEndShiftConfirmBtn,
       destructive: true,
     );
     if (ok && context.mounted) bloc.add(HrShiftCancelled(shift.id));
   }
 
   Future<void> _confirmCancelReplacement(BuildContext context, HrStaffingBloc bloc, StaffReplacementItem rep) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Hủy phân công thay thế?',
-      message: 'Hủy phân công ${rep.replacementEmployeeName} thay cho ${rep.absentEmployeeName} ngày ${rep.date}?',
-      confirmLabel: 'Hủy phân công',
+      title: l10n.hrOpsCancelSubDialogTitle,
+      message: l10n.hrOpsCancelSubDialogMsg(rep.replacementEmployeeName, rep.absentEmployeeName, rep.date),
+      confirmLabel: l10n.hrOpsCancelAssignmentBtn,
       destructive: true,
     );
     if (ok && context.mounted) bloc.add(HrReplacementCancelled(rep.id));

@@ -81,7 +81,7 @@ class ModuleUnavailableView extends StatelessWidget {
 /// khởi tạo child (tránh gọi API 403 thừa), đồng thời giữ nguyên chỉ số tab.
 class TenantModuleGate extends StatelessWidget {
   const TenantModuleGate({super.key, this.module, this.anyOf, required this.child, this.title})
-    : assert(module != null || anyOf != null, 'Cần truyền module hoặc anyOf');
+    : assert(module != null || anyOf != null, 'Either module or anyOf must be provided');
 
   final String? module;
   final List<String>? anyOf;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -33,40 +34,50 @@ class _GuardIncidentDetailBody extends StatelessWidget {
   final bool busy;
   final void Function(GuardIncidentUpdateStatus nextStatus, String resolutionNote)? onUpdateStatus;
 
-  (String, StatusTone) get _statusMeta => switch (incident.status) {
-    'open' => ('Mới ghi nhận', StatusTone.warning),
-    'in_progress' => ('Đang xử lý', StatusTone.info),
-    'handed_over' => ('Đã bàn giao', StatusTone.primary),
-    'closed' => ('Đã đóng', StatusTone.success),
-    _ => (incident.status, StatusTone.neutral),
-  };
+  (String, StatusTone) _statusMeta(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (incident.status) {
+      'open' => (l10n.guardStatusNew, StatusTone.warning),
+      'in_progress' => (l10n.guardStatusInProgress, StatusTone.info),
+      'handed_over' => (l10n.guardStatusHandedOver, StatusTone.primary),
+      'closed' => (l10n.guardStatusClosed, StatusTone.success),
+      _ => (incident.status, StatusTone.neutral),
+    };
+  }
 
-  (String, StatusTone) get _severityMeta => switch (incident.severity) {
-    'emergency' => ('Khẩn cấp', StatusTone.danger),
-    'serious' => ('Nghiêm trọng', StatusTone.warning),
-    _ => ('Bình thường', StatusTone.neutral),
-  };
+  (String, StatusTone) _severityMeta(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (incident.severity) {
+      'emergency' => (l10n.guardSeverityEmergency, StatusTone.danger),
+      'serious' => (l10n.guardSeveritySerious, StatusTone.warning),
+      _ => (l10n.guardSeverityNormal, StatusTone.neutral),
+    };
+  }
 
-  String _roleLabel(String role) => switch (role.toLowerCase().trim()) {
-    'principal' => 'Ban Giám hiệu',
-    'vice_principal' => 'Phó Hiệu trưởng',
-    'admin' => 'Quản trị trường',
-    'guard' || 'security' => 'Bảo vệ',
-    'teacher' => 'Giáo viên',
-    'hr' => 'Nhân sự',
-    'chef' || 'kitchen' => 'Bếp / Dinh dưỡng',
-    'accountant' => 'Kế toán',
-    'nurse' => 'Y tế',
-    'system' => 'Hệ thống',
-    _ => role,
-  };
+  String _roleLabel(BuildContext context, String role) {
+    final l10n = context.l10n;
+    return switch (role.toLowerCase().trim()) {
+      'principal' => l10n.guardRolePrincipal,
+      'vice_principal' => l10n.guardRoleVicePrincipal,
+      'admin' => l10n.guardRoleAdmin,
+      'guard' || 'security' => l10n.guardRoleGuard,
+      'teacher' => l10n.guardRoleTeacher,
+      'hr' => l10n.guardRoleHr,
+      'chef' || 'kitchen' => l10n.guardRoleChef,
+      'accountant' => l10n.guardRoleAccountant,
+      'nurse' => l10n.guardRoleNurse,
+      'system' => l10n.guardRoleSystem,
+      _ => role,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final categoryLabel = guardIncidentCategories[incident.category] ?? incident.category;
-    final (statusLabel, statusTone) = _statusMeta;
-    final (sevLabel, sevTone) = _severityMeta;
+    final (statusLabel, statusTone) = _statusMeta(context);
+    final (sevLabel, sevTone) = _severityMeta(context);
     final sortedNotes = [...incident.managementNotes]
       ..sort((a, b) => (a.createdAt ?? DateTime(0)).compareTo(b.createdAt ?? DateTime(0)));
 
@@ -97,7 +108,7 @@ class _GuardIncidentDetailBody extends StatelessWidget {
               AppStatusChip(label: sevLabel, tone: sevTone, dense: true),
               if (incident.studentName.isNotEmpty)
                 AppStatusChip(
-                  label: 'Liên quan: ${incident.studentName}',
+                  label: l10n.guardRelatedStudentChip(incident.studentName),
                   tone: StatusTone.info,
                   icon: Icons.child_care_rounded,
                   dense: true,
@@ -109,40 +120,42 @@ class _GuardIncidentDetailBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Mô tả sự việc', style: theme.textTheme.labelMedium),
+                Text(l10n.guardIncidentDescLabel, style: theme.textTheme.labelMedium),
                 const SizedBox(height: 4),
                 Text(incident.description, style: theme.textTheme.bodyMedium),
                 if (incident.actionTaken.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Biện pháp xử lý ban đầu', style: theme.textTheme.labelMedium),
+                  Text(l10n.guardIncidentActionTakenLabel, style: theme.textTheme.labelMedium),
                   const SizedBox(height: 2),
                   Text(incident.actionTaken, style: theme.textTheme.bodySmall),
                 ],
                 if (incident.resolutionNote.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Ghi chú cập nhật', style: theme.textTheme.labelMedium),
+                  Text(l10n.guardIncidentResolutionLabel, style: theme.textTheme.labelMedium),
                   const SizedBox(height: 2),
                   Text(incident.resolutionNote, style: theme.textTheme.bodySmall),
                 ],
               ],
             ),
           ),
-          const AppSectionHeader(title: 'Dòng thời gian xử lý', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.guardIncidentTimelineSection, topPadding: AppSpacing.md),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _TimelineStep(
-                  title: 'Báo cáo sự cố',
-                  actor: incident.reportedByName.isEmpty ? 'Tổ bảo vệ' : incident.reportedByName,
+                  title: l10n.guardIncidentTimelineReported,
+                  actor: incident.reportedByName.isEmpty ? l10n.guardSecurityTeamFallback : incident.reportedByName,
                   timestamp: incident.effectiveReportedAt,
                   tone: StatusTone.warning,
                 ),
                 if (incident.acknowledgedAt != null || incident.acknowledgedByName.isNotEmpty) ...[
                   const Divider(height: AppSpacing.md),
                   _TimelineStep(
-                    title: 'Ban Giám hiệu tiếp nhận',
-                    actor: incident.acknowledgedByName.isEmpty ? 'Quản lý trường' : incident.acknowledgedByName,
+                    title: l10n.guardIncidentTimelineAck,
+                    actor: incident.acknowledgedByName.isEmpty
+                        ? l10n.guardSchoolMgmtFallback
+                        : incident.acknowledgedByName,
                     timestamp: incident.acknowledgedAt,
                     tone: StatusTone.info,
                   ),
@@ -150,8 +163,11 @@ class _GuardIncidentDetailBody extends StatelessWidget {
                 for (final note in sortedNotes) ...[
                   const Divider(height: AppSpacing.md),
                   _TimelineStep(
-                    title: 'Chỉ đạo quản lý',
-                    actor: [note.authorName, if (note.authorRole.isNotEmpty) _roleLabel(note.authorRole)].join(' · '),
+                    title: l10n.guardIncidentTimelineDirective,
+                    actor: [
+                      note.authorName,
+                      if (note.authorRole.isNotEmpty) _roleLabel(context, note.authorRole),
+                    ].join(' · '),
                     timestamp: note.createdAt,
                     body: note.note,
                     tone: StatusTone.primary,
@@ -168,7 +184,7 @@ class _GuardIncidentDetailBody extends StatelessWidget {
               children: [
                 if (incident.isOpen)
                   AppButton(
-                    label: 'Đang xử lý',
+                    label: l10n.guardStatusInProgress,
                     icon: Icons.play_arrow_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -176,7 +192,7 @@ class _GuardIncidentDetailBody extends StatelessWidget {
                     onPressed: busy ? null : () => _promptAndUpdate(context, GuardIncidentUpdateStatus.inProgress),
                   ),
                 AppButton(
-                  label: 'Bàn giao quản lý',
+                  label: l10n.guardIncidentActionHandOver,
                   icon: Icons.forward_to_inbox_rounded,
                   variant: AppButtonVariant.primary,
                   expand: false,
@@ -188,10 +204,10 @@ class _GuardIncidentDetailBody extends StatelessWidget {
           else
             Text(
               incident.isHandedOver
-                  ? 'Sự cố đã bàn giao cho Ban Giám hiệu xử lý — không thể chỉnh sửa.'
+                  ? l10n.guardIncidentLockedHandedOver
                   : incident.isClosed
-                  ? 'Sự cố đã được đóng bởi Ban Giám hiệu.'
-                  : 'Chế độ xem chi tiết chỉ đọc.',
+                  ? l10n.guardIncidentLockedClosed
+                  : l10n.guardIncidentReadOnlyHint,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
         ],
@@ -200,11 +216,12 @@ class _GuardIncidentDetailBody extends StatelessWidget {
   }
 
   Future<void> _promptAndUpdate(BuildContext context, GuardIncidentUpdateStatus nextStatus) async {
+    final l10n = context.l10n;
     final note = await showAppReasonDialog(
       context,
-      title: 'Cập nhật: ${nextStatus.label}',
-      label: 'Ghi chú xử lý (tùy chọn)',
-      confirmLabel: 'Cập nhật',
+      title: l10n.guardIncidentUpdateTitle(nextStatus.label),
+      label: l10n.guardIncidentResolutionNoteLabel,
+      confirmLabel: l10n.guardUpdateBtn,
       required: false,
     );
     if (note == null || !context.mounted) return;

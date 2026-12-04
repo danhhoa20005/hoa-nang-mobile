@@ -7,6 +7,7 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -48,6 +49,7 @@ class HrHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrDirectoryBloc>();
+    final l10n = context.l10n;
     final todayOpsBloc = _maybeTodayOpsBloc(context);
     final currentUserId = currentUserIdOverride ?? readCurrentUserId(context);
     final notificationUnread = watchNotificationUnreadCount(context);
@@ -60,8 +62,8 @@ class HrHomeView extends StatelessWidget {
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 LucianBellButton(
                   unreadCount: notificationUnread,
-                  tooltip: 'Thông báo',
-                  semanticLabel: 'Thông báo nhân sự',
+                  tooltip: l10n.hrOpsNotifications,
+                  semanticLabel: l10n.hrOpsNotificationsSemantic,
                   onTap: () async {
                     await context.push(NotificationsPaths.forRole(UserRole.hr));
                     if (context.mounted) refreshUnreadBadges(context);
@@ -70,13 +72,13 @@ class HrHomeView extends StatelessWidget {
               if (isTenantModuleEnabled(context, TenantModules.timekeeping))
                 HnTopBarIconButton(
                   icon: Icons.fingerprint_rounded,
-                  tooltip: 'Chấm công cá nhân',
+                  tooltip: l10n.hrOpsPersonalAttendance,
                   onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.hr)),
                 ),
               if (isTenantModuleEnabled(context, TenantModules.reports))
                 HnTopBarIconButton(
                   icon: Icons.assignment_outlined,
-                  tooltip: 'Nhiệm vụ Ban Giám hiệu',
+                  tooltip: l10n.hrOpsBoardTasks,
                   onTap: () => context.push(StaffTasksPaths.forRole(UserRole.hr)),
                 ),
             ],
@@ -151,6 +153,7 @@ class _HrDirectoryBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrDirectoryBloc>();
+    final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return Center(
@@ -162,10 +165,10 @@ class _HrDirectoryBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const HnPageHeading(
-                eyebrow: 'NHÂN SỰ & LƯƠNG',
-                title: 'Quản trị Nhân sự & Tài khoản',
-                subtitle: 'Hồ sơ hợp đồng, phân bổ bộ phận, tài khoản nội bộ và lịch sử biến động.',
+              HnPageHeading(
+                eyebrow: l10n.hrOpsHomeEyebrow,
+                title: l10n.hrOpsHomeTitle,
+                subtitle: l10n.hrOpsHomeSubtitle,
               ),
               HrHomeHeroStrip(state: state),
               const SizedBox(height: AppSpacing.sm),
@@ -176,8 +179,8 @@ class _HrDirectoryBody extends StatelessWidget {
                     revealed: state.privacyRevealed,
                     onToggle: () => bloc.add(const HrDirectoryPrivacyToggled()),
                     onAutoHide: () => bloc.add(const HrDirectoryPrivacyHidden()),
-                    showLabel: 'Hiện thông tin nhạy cảm',
-                    hideLabel: 'Ẩn thông tin nhạy cảm',
+                    showLabel: l10n.privacyShowSensitive,
+                    hideLabel: l10n.privacyHideSensitive,
                   ),
                 ],
               ),
@@ -207,15 +210,15 @@ class _HrDirectoryBody extends StatelessWidget {
               HnSegmentedTabs<HrDirectorySegment>(
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrDirectorySegmentChanged(seg)),
-                options: const [
+                options: [
                   HnSegmentOption(
                     value: HrDirectorySegment.employees,
-                    label: 'Hồ sơ nhân sự',
+                    label: l10n.hrOpsSegEmployees,
                     icon: Icons.badge_outlined,
                   ),
                   HnSegmentOption(
                     value: HrDirectorySegment.accounts,
-                    label: 'Tài khoản nội bộ',
+                    label: l10n.hrOpsSegAccounts,
                     icon: Icons.manage_accounts_outlined,
                   ),
                 ],

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/app_locale.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -29,6 +31,7 @@ class _HrAuditTabState extends State<HrAuditTab> {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrPayrollCommsBloc>();
+    final l10n = context.l10n;
     final state = widget.state;
     final theme = Theme.of(context);
     final visibleRows = _approvalsPresetActive
@@ -43,7 +46,7 @@ class _HrAuditTabState extends State<HrAuditTab> {
           child: Row(
             children: [
               AppFilterChip(
-                label: 'Tất cả nhóm',
+                label: l10n.hrOpsAuditAllGroups,
                 selected: !_approvalsPresetActive && state.selectedAuditCategory == null,
                 onSelected: (_) {
                   setState(() => _approvalsPresetActive = false);
@@ -52,7 +55,7 @@ class _HrAuditTabState extends State<HrAuditTab> {
               ),
               const SizedBox(width: AppSpacing.xs),
               AppFilterChip(
-                label: 'Duyệt nghỉ & Công',
+                label: l10n.hrOpsApprovalsFilter,
                 selected: _approvalsPresetActive,
                 onSelected: (_) {
                   setState(() => _approvalsPresetActive = true);
@@ -64,7 +67,7 @@ class _HrAuditTabState extends State<HrAuditTab> {
               const SizedBox(width: AppSpacing.xs),
               for (final opt in state.auditOptions) ...[
                 AppFilterChip(
-                  label: opt.label,
+                  label: AppLocale.serverMessageOr(opt.label, HrStatusDisplay.auditCategoryLabel(opt.value)),
                   selected: !_approvalsPresetActive && state.selectedAuditCategory == opt.value,
                   onSelected: (_) {
                     setState(() => _approvalsPresetActive = false);
@@ -80,14 +83,14 @@ class _HrAuditTabState extends State<HrAuditTab> {
         if (visibleRows.isEmpty && !state.loadingMoreAudit)
           _approvalsPresetActive
               ? AppFilterEmptyState(
-                  title: 'Không có nhật ký Duyệt nghỉ & Công',
-                  message: 'Thử tải thêm nhật ký hoặc chuyển sang xem tất cả nhóm kiểm toán.',
-                  clearLabel: 'Xóa bộ lọc',
+                  title: l10n.hrOpsAuditApprovalsEmptyTitle,
+                  message: l10n.hrOpsAuditApprovalsEmptyMsg,
+                  clearLabel: l10n.commonClearFilter,
                   onClearFilter: () => setState(() => _approvalsPresetActive = false),
                 )
-              : const AppEmptyState(
-                  title: 'Chưa có bản ghi nhật ký kiểm toán',
-                  message: 'Nhật ký truy cập & thay đổi hồ sơ, phân công, công và lương sẽ hiển thị tại đây.',
+              : AppEmptyState(
+                  title: l10n.hrOpsAuditEmptyTitle,
+                  message: l10n.hrOpsAuditEmptyMsg,
                   icon: Icons.fact_check_outlined,
                 )
         else ...[
@@ -105,7 +108,9 @@ class _HrAuditTabState extends State<HrAuditTab> {
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     trailing: AppStatusChip(
-                      label: row.operation == 'blocked' ? 'Bị chặn' : HrStatusDisplay.auditCategoryLabel(row.category),
+                      label: row.operation == 'blocked'
+                          ? l10n.hrOpsAuditBlockedChip
+                          : HrStatusDisplay.auditCategoryLabel(row.category),
                       tone: row.operation == 'blocked' ? StatusTone.danger : StatusTone.info,
                       dense: true,
                     ),
@@ -113,18 +118,18 @@ class _HrAuditTabState extends State<HrAuditTab> {
                   if (row.targetLabel.isNotEmpty || row.targetType.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      'Đối tượng: ${row.targetLabel.isNotEmpty ? row.targetLabel : row.targetType}',
+                      l10n.hrOpsAuditTargetPrefix(row.targetLabel.isNotEmpty ? row.targetLabel : row.targetType),
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
                   if (row.reason.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text('Lý do: ${row.reason}', style: theme.textTheme.bodySmall),
+                    Text(l10n.hrOpsReasonPrefix(row.reason), style: theme.textTheme.bodySmall),
                   ],
                   if (row.changes.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
-                      'Thay đổi: ${row.changes.join(', ')}',
+                      l10n.hrOpsAuditChangesPrefix(row.changes.join(', ')),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ],
@@ -135,7 +140,7 @@ class _HrAuditTabState extends State<HrAuditTab> {
           ],
           if (state.hasMoreAudit)
             AppButton(
-              label: 'Tải thêm nhật ký',
+              label: l10n.hrOpsAuditLoadMoreBtn,
               variant: AppButtonVariant.outlined,
               loading: state.loadingMoreAudit,
               onPressed: () => bloc.add(const HrAuditLoadMoreRequested()),

@@ -120,7 +120,7 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
           body: Column(
             children: [
               HnManagementTopBar(
-                title: isVp ? 'Phê duyệt chuyên môn' : 'Trung tâm Phê duyệt',
+                title: isVp ? l10n.prinVpApprovalsBarTitle : l10n.prinApprovalsBarTitle,
                 showBrandLogo: false,
                 actions: [
                   TextButton.icon(
@@ -130,7 +130,7 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                     ),
                     onPressed: () => showPrincipalDecisionHistorySheet(context, isVicePrincipal: isVp),
                     icon: const Icon(Icons.history_rounded, size: 18),
-                    label: const Text('Lịch sử duyệt', style: TextStyle(fontWeight: FontWeight.w700)),
+                    label: Text(l10n.prinDecisionHistoryBtn, style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ],
               ),
@@ -160,11 +160,9 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                                 onReload: () => bloc.add(const ApprovalsRefreshed()),
                               ),
                             HnPageHeading(
-                              eyebrow: isVp ? 'PHÓ HIỆU TRƯỞNG · CHUYÊN MÔN' : 'BAN GIÁM ĐỐC · PHÊ DUYỆT',
-                              title: isVp ? 'Phê duyệt Chuyên môn & Bán trú' : 'Phê duyệt toàn trường',
-                              subtitle: isVp
-                                  ? 'Duyệt thực đơn tuần, đơn nghỉ phép và phản hồi hồ sơ phụ huynh.'
-                                  : 'Xác nhận bảng lương, chi vận hành, hoàn học phí, nhân sự và bếp ăn.',
+                              eyebrow: isVp ? l10n.prinVpApprovalsEyebrow : l10n.prinApprovalsEyebrow,
+                              title: isVp ? l10n.prinVpApprovalsTitle : l10n.prinApprovalsTitle,
+                              subtitle: isVp ? l10n.prinVpApprovalsSubtitle : l10n.prinApprovalsSubtitle,
                             ),
                             PrincipalApprovalsStatStrip(isVicePrincipal: isVp, state: state),
                             const SizedBox(height: AppSpacing.sm),
@@ -178,15 +176,15 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                                 options: [
                                   HnSegmentOption(
                                     value: VicePrincipalApprovalSegment.menus,
-                                    label: _badgeLabel('Thực đơn', state.menus.length),
+                                    label: _badgeLabel(l10n.prinTabMenus, state.menus.length),
                                   ),
                                   HnSegmentOption(
                                     value: VicePrincipalApprovalSegment.leaves,
-                                    label: _badgeLabel('Nghỉ phép', vpLeavesCount),
+                                    label: _badgeLabel(l10n.prinTabLeaves, vpLeavesCount),
                                   ),
                                   HnSegmentOption(
                                     value: VicePrincipalApprovalSegment.parents,
-                                    label: _badgeLabel('PH & HS', vpParentsCount),
+                                    label: _badgeLabel(l10n.prinTabParentsStudents, vpParentsCount),
                                   ),
                                 ],
                               )
@@ -200,15 +198,15 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                                 options: [
                                   HnSegmentOption(
                                     value: PrincipalApprovalSegment.finance,
-                                    label: _badgeLabel('Tài chính', financeCount),
+                                    label: _badgeLabel(l10n.prinTabFinance, financeCount),
                                   ),
                                   HnSegmentOption(
                                     value: PrincipalApprovalSegment.hr,
-                                    label: _badgeLabel('Nhân sự', hrCount),
+                                    label: _badgeLabel(l10n.prinTabHr, hrCount),
                                   ),
                                   HnSegmentOption(
                                     value: PrincipalApprovalSegment.kitchen,
-                                    label: _badgeLabel('Bếp & Mua', kitchenCount),
+                                    label: _badgeLabel(l10n.prinTabKitchenProcurement, kitchenCount),
                                   ),
                                 ],
                               ),
@@ -222,7 +220,7 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                             const SizedBox(height: AppSpacing.xs),
                             AppSearchBar(
                               controller: _searchCtrl,
-                              hint: 'Tìm theo tên nhân sự, học sinh, lớp hoặc nội dung...',
+                              hint: l10n.prinApprovalsSearchHint,
                               onChanged: (q) => setState(() => _query = q),
                             ),
                             const SizedBox(height: AppSpacing.sm),

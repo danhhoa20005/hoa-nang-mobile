@@ -111,5 +111,16 @@
   "@pickupsOtpCountdown": {"placeholders": {"remaining": {"type": "String"}}},
   "pickupsOtpExpired": "OTP code has expired. Please go back and request a new code.",
   "pickupsOtpHandoverSeparationNotice": "Note: Verifying OTP only creates a scheduled pickup. You must still confirm physical child handover on the class roster.",
-  "pickupsOtpUnknownOutcome": "OTP request or verification result is unknown due to a connection error. Confirm with the parent or reload the roster before retrying."
+  "pickupsOtpUnknownOutcome": "OTP request or verification result is unknown due to a connection error. Confirm with the parent or reload the roster before retrying.",
+  "pickupsStatAtSchool": "At school",
+  "pickupsStatHandedOver": "Handed over",
+  "pickupsStatSubstitute": "Scheduled",
+  "pickupsSafetyReloadTitle": "Please recheck the handover roster",
+  "pickupsSafetyVerifyTitle": "Verify identity before handover",
+  "pickupsSafetyVerifyMessage": "Check the picker in person, profile photo, or substitute pickup OTP code.",
+  "pickupsReviewTitle": "Review pickup registration",
+  "pickupsReviewSubtitle": "Please confirm the child, picker, and date/time before submitting to the school.",
+  "pickupsReviewStudentLabel": "Student",
+  "pickupsReviewPhoneLabel": "Phone",
+  "pickupsReviewTimeUnspecified": "Not specified"
 }

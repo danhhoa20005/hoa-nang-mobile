@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/errors/failure.dart';
+import '../core/localization/app_locale.dart';
 import '../core/localization/l10n.dart';
 import '../core/network/network_info.dart';
 import '../core/platform/native_privacy_shield.dart';
@@ -140,6 +141,7 @@ class _SchoolAppState extends State<SchoolApp> {
         },
         child: BlocBuilder<SettingsBloc, SettingsState>(
           builder: (context, settings) {
+            AppLocale.setLanguageCode(settings.locale.languageCode);
             final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
             final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
             final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);

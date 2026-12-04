@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -25,6 +26,7 @@ class ChefWeeklyMenusTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<ChefMenusBloc>();
     final theme = Theme.of(context);
     final sem = context.semantic;
@@ -38,9 +40,13 @@ class ChefWeeklyMenusTab extends StatelessWidget {
       children: [
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Lớp học', value: '${state.classrooms.length}', accentColor: theme.colorScheme.primary),
-            HnStatItem(label: 'Thực đơn', value: '${state.menus.length}', accentColor: sem.info),
-            HnStatItem(label: 'Món ăn', value: '${state.dishes.length}', accentColor: sem.success),
+            HnStatItem(
+              label: l10n.kitchStatClasses,
+              value: '${state.classrooms.length}',
+              accentColor: theme.colorScheme.primary,
+            ),
+            HnStatItem(label: l10n.kitchStatMenus, value: '${state.menus.length}', accentColor: sem.info),
+            HnStatItem(label: l10n.kitchStatDishes, value: '${state.dishes.length}', accentColor: sem.success),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -66,12 +72,13 @@ class ChefWeeklyMenusTab extends StatelessWidget {
           LucianInlineAlert(
             tone: LucianAlertTone.danger,
             icon: Icons.gpp_maybe_rounded,
-            title: 'Chưa tải được dữ liệu dị ứng (${state.failedAllergyClassroomNames.length} lớp)',
-            message:
-                'Chưa tải được dữ liệu dị ứng của ${state.failedAllergyClassroomNames.length} lớp '
-                '(${state.failedAllergyClassroomNames.join(', ')}) — KHÔNG suy diễn là không có dị ứng.',
+            title: l10n.kitchAllergyFailTitle(state.failedAllergyClassroomNames.length),
+            message: l10n.kitchAllergyFailMessage(
+              state.failedAllergyClassroomNames.length,
+              state.failedAllergyClassroomNames.join(', '),
+            ),
             action: AppButton(
-              label: 'Thử lại',
+              label: l10n.kitchRetry,
               icon: Icons.refresh_rounded,
               variant: AppButtonVariant.danger,
               expand: false,
@@ -94,29 +101,30 @@ class ChefWeeklyMenusTab extends StatelessWidget {
           LucianInlineAlert(
             tone: state.checkedWarnings.isEmpty ? LucianAlertTone.success : LucianAlertTone.danger,
             title: state.checkedWarnings.isEmpty
-                ? 'Kết quả kiểm tra dị ứng: An toàn (0 xung đột)'
-                : 'Phát hiện ${state.checkedWarnings.length} xung đột dị ứng',
-            message: state.checkedWarnings.isEmpty
-                ? 'Thực đơn phù hợp với danh sách dị ứng của lớp đang chọn.'
-                : 'Cần điều chỉnh món ăn hoặc đánh dấu khay thay thế cho các bé sau.',
+                ? l10n.kitchAllergyCheckSafeTitle
+                : l10n.kitchAllergyCheckFoundTitle(state.checkedWarnings.length),
+            message: state.checkedWarnings.isEmpty ? l10n.kitchAllergyCheckSafeMsg : l10n.kitchAllergyCheckFoundMsg,
             details: state.checkedWarnings.isEmpty
                 ? null
                 : state.checkedWarnings
                       .take(8)
                       .map(
-                        (w) =>
-                            '• ${w.studentName}: dị ứng ${KitchenAllergenCatalog.label(w.allergenMatched)} '
-                            '(${KitchenAllergyItem.labelForSeverity(w.severity)}) — '
-                            'món "${w.dishName}" (${KitchenMenuDay.dayLabel(w.dayOfWeek)})',
+                        (w) => l10n.kitchAllergyCheckLine(
+                          w.studentName,
+                          KitchenAllergenCatalog.label(w.allergenMatched),
+                          KitchenAllergyItem.labelForSeverity(w.severity),
+                          w.dishName,
+                          KitchenMenuDay.dayLabel(w.dayOfWeek),
+                        ),
                       )
                       .join('\n'),
-            detailsLabel: 'Xem danh sách xung đột',
+            detailsLabel: l10n.kitchViewConflictsLabel,
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
         if (!isKitchenHelper && selectedClass != null) ...[
           AppButton(
-            label: 'Tạo thực đơn tuần mới',
+            label: l10n.kitchBtnCreateWeeklyMenu,
             icon: Icons.add_rounded,
             onPressed: busy
                 ? null
@@ -133,7 +141,7 @@ class ChefWeeklyMenusTab extends StatelessWidget {
         if (state.menus.isEmpty)
           AppCard(
             child: Text(
-              'Lớp ${selectedClass?.name ?? ''} chưa có thực đơn tuần nào.',
+              l10n.kitchNoMenusForClass(selectedClass?.name ?? ''),
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           )
@@ -160,6 +168,7 @@ class _DietaryAlertBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final blocked = alerts.blockedAllergens.map(KitchenAllergenCatalog.label).join(', ');
     final details = alerts.alerts
         .take(5)
@@ -174,12 +183,12 @@ class _DietaryAlertBanner extends StatelessWidget {
     return LucianInlineAlert(
       tone: LucianAlertTone.danger,
       icon: Icons.no_meals_rounded,
-      title: 'Cảnh báo dị ứng lớp ${alerts.classroomName} (${alerts.count} học sinh)',
+      title: l10n.kitchClassAllergyBannerTitle(alerts.classroomName, alerts.count),
       message: blocked.isEmpty
-          ? 'Có ${alerts.count} học sinh cần theo dõi chế độ ăn riêng.'
-          : 'Nhóm dị nguyên cần loại trừ: $blocked.',
+          ? l10n.kitchClassAllergyBannerGeneric(alerts.count)
+          : l10n.kitchClassAllergyBannerBlocked(blocked),
       details: details.isEmpty ? null : details,
-      detailsLabel: 'Danh sách học sinh dị ứng',
+      detailsLabel: l10n.kitchAllergyStudentsListLabel,
     );
   }
 }

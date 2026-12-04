@@ -3,6 +3,7 @@ import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_ops_resource_entities.dart';
 import '../mappers/kitchen_inventory_mapper.dart';
 import 'kitchen_ops_base.dart';
@@ -63,13 +64,16 @@ mixin KitchenResourcesOpsMixin on KitchenOpsBaseRepository {
     required String reason,
     required List<ProcurementRequestItem> items,
     String urgency = 'normal',
-    String requesterDepartment = 'Bếp ăn',
+    String? requesterDepartment,
   }) => guardResult(() async {
+    final department = requesterDepartment?.trim();
     final body = await api.post(
       ApiEndpoints.procurementRequests,
       body: {
         'category': category,
-        'requesterDepartment': requesterDepartment,
+        'requesterDepartment': (department != null && department.isNotEmpty)
+            ? department
+            : PureL10n.pKitchDefaultDepartmentKitchen(),
         'urgency': urgency,
         'reason': reason.trim(),
         'items': items
@@ -130,9 +134,10 @@ mixin KitchenResourcesOpsMixin on KitchenOpsBaseRepository {
     required String code,
     required String category,
     String condition = 'good',
-    String location = 'Bếp ăn chính',
+    String? location,
     String notes = '',
   }) => guardResult(() async {
+    final loc = location?.trim();
     final body = await api.post(
       ApiEndpoints.nutritionEquipment,
       body: {
@@ -140,7 +145,7 @@ mixin KitchenResourcesOpsMixin on KitchenOpsBaseRepository {
         'code': code.trim().toUpperCase(),
         'category': category,
         'condition': condition,
-        'location': location.trim(),
+        'location': (loc != null && loc.isNotEmpty) ? loc : PureL10n.pKitchDefaultMainKitchen(),
         'notes': notes.trim(),
       },
     );

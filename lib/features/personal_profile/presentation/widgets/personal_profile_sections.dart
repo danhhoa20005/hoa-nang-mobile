@@ -61,7 +61,7 @@ class PersonalProfileSections extends StatelessWidget {
                   InfoRow(
                     icon: Icons.diversity_3_outlined,
                     label: l10n.personalProfileEthnicity,
-                    value: profile.ethnicity,
+                    value: PreschoolEnums.ethnicityLabel(profile.ethnicity, locale),
                   ),
                 if (profile.address.isNotEmpty)
                   InfoRow(icon: Icons.home_outlined, label: l10n.personalProfileAddress, value: profile.address),
@@ -150,7 +150,7 @@ class PersonalProfileSections extends StatelessWidget {
                       value: emp.employeeCode,
                     ),
                   ),
-                  LucianCopyButton(text: emp.employeeCode, tooltip: 'Sao chép mã nhân sự'),
+                  LucianCopyButton(text: emp.employeeCode, tooltip: l10n.personalProfileCopyEmployeeCode),
                 ],
               ),
             if (emp.departmentName.isNotEmpty)

@@ -18,6 +18,8 @@ import '../bloc/accountant_tuition_bloc.dart';
 import 'accounting_shared_widgets.dart';
 import 'accounting_status_helpers.dart';
 
+export 'tuition_adjust_sheet.dart';
+
 /// Các hành động có thể mở từ 1 hóa đơn học phí.
 enum InvoiceActionChoice { collect, adjust, receipt }
 
@@ -29,43 +31,53 @@ Future<InvoiceActionChoice?> showInvoiceActionsSheet(
 }) {
   return showAppBottomSheet<InvoiceActionChoice>(
     context,
-    builder: (ctx) => Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(invoice.studentName, style: Theme.of(ctx).textTheme.titleMedium),
-          Text('${invoice.className} · Kỳ ${invoice.period}', style: Theme.of(ctx).textTheme.bodySmall),
-          const SizedBox(height: AppSpacing.sm),
-          MoneyRow(label: 'Tổng phải thu', value: Formatters.money(invoice.totalAmount)),
-          MoneyRow(label: 'Đã thu', value: Formatters.money(invoice.paidAmount)),
-          MoneyRow(label: 'Còn phải thu', value: Formatters.money(invoice.remainingAmount), emphasize: true),
-          const SizedBox(height: AppSpacing.md),
-          if (invoice.canCollect)
-            AppButton(
-              label: isPeriodClosed ? 'Ghi nhận thanh toán (Kỳ đã khóa)' : 'Ghi nhận thanh toán',
-              icon: Icons.payments_outlined,
-              onPressed: isPeriodClosed ? null : () => Navigator.of(ctx).pop(InvoiceActionChoice.collect),
+    builder: (ctx) {
+      final l10n = ctx.l10n;
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(invoice.studentName, style: Theme.of(ctx).textTheme.titleMedium),
+            Text(
+              l10n.acctClassPeriodSubtitle(invoice.className, invoice.period),
+              style: Theme.of(ctx).textTheme.bodySmall,
             ),
-          if (invoice.canCollect) const SizedBox(height: AppSpacing.xs),
-          if (invoice.canAdjust)
-            AppButton(
-              label: 'Điều chỉnh miễn giảm / phụ thu',
-              icon: Icons.tune_rounded,
-              variant: AppButtonVariant.outlined,
-              onPressed: isPeriodClosed ? null : () => Navigator.of(ctx).pop(InvoiceActionChoice.adjust),
+            const SizedBox(height: AppSpacing.sm),
+            MoneyRow(label: l10n.acctKpiTotalBilled, value: Formatters.money(invoice.totalAmount)),
+            MoneyRow(label: l10n.acctCollectedShort, value: Formatters.money(invoice.paidAmount)),
+            MoneyRow(
+              label: l10n.acctRemainingToCollect,
+              value: Formatters.money(invoice.remainingAmount),
+              emphasize: true,
             ),
-          if (invoice.canAdjust) const SizedBox(height: AppSpacing.xs),
-          AppButton(
-            label: 'Xem lịch sử thu & biên lai',
-            icon: Icons.receipt_long_outlined,
-            variant: AppButtonVariant.tonal,
-            onPressed: () => Navigator.of(ctx).pop(InvoiceActionChoice.receipt),
-          ),
-        ],
-      ),
-    ),
+            const SizedBox(height: AppSpacing.md),
+            if (invoice.canCollect)
+              AppButton(
+                label: isPeriodClosed ? l10n.acctRecordPaymentClosed : l10n.acctRecordPayment,
+                icon: Icons.payments_outlined,
+                onPressed: isPeriodClosed ? null : () => Navigator.of(ctx).pop(InvoiceActionChoice.collect),
+              ),
+            if (invoice.canCollect) const SizedBox(height: AppSpacing.xs),
+            if (invoice.canAdjust)
+              AppButton(
+                label: l10n.acctAdjustDiscountSurcharge,
+                icon: Icons.tune_rounded,
+                variant: AppButtonVariant.outlined,
+                onPressed: isPeriodClosed ? null : () => Navigator.of(ctx).pop(InvoiceActionChoice.adjust),
+              ),
+            if (invoice.canAdjust) const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              label: l10n.acctViewPaymentsAndReceipts,
+              icon: Icons.receipt_long_outlined,
+              variant: AppButtonVariant.tonal,
+              onPressed: () => Navigator.of(ctx).pop(InvoiceActionChoice.receipt),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -158,12 +170,13 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     final amount = AccountingStatusHelpers.parseVnd(_amountCtrl.text);
     if (amount == null || amount <= 0 || amount > widget.invoice.remainingAmount) {
-      return _failValidation('Số tiền thu phải từ 1 đến ${Formatters.money(widget.invoice.remainingAmount)}');
+      return _failValidation(l10n.acctErrPaymentRange(Formatters.money(widget.invoice.remainingAmount)));
     }
     if (_method != 'cash' && _txnRefCtrl.text.trim().isEmpty) {
-      return _failValidation('Chuyển khoản / ví điện tử bắt buộc nhập mã giao dịch đối soát');
+      return _failValidation(l10n.acctErrNonCashRefRequired);
     }
     final input = RecordPaymentInput(
       invoiceId: widget.invoice.id,
@@ -182,23 +195,24 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
   }
 
   Widget _buildBody(BuildContext context, {bool submitting = false}) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return _sheetBody(context, [
-      Text('Ghi nhận thanh toán', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Text(l10n.acctRecordPayment, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       Text(
-        '${widget.invoice.studentName} · Còn nợ ${Formatters.money(widget.invoice.remainingAmount)}',
+        l10n.acctStudentRemainingSubtitle(widget.invoice.studentName, Formatters.money(widget.invoice.remainingAmount)),
         style: theme.textTheme.bodySmall,
       ),
       const SizedBox(height: AppSpacing.sm),
-      const LucianInlineAlert(
+      LucianInlineAlert(
         tone: LucianAlertTone.info,
         icon: Icons.verified_user_outlined,
-        title: 'Ghi thu an toàn có khóa chống trùng',
-        message: 'Khóa chống trùng được giữ nguyên khi thử lại trong cùng hộp thoại này.',
+        title: l10n.acctIdempotentPaymentTitle,
+        message: l10n.acctIdempotentRetryMsg,
       ),
       const SizedBox(height: AppSpacing.sm),
       AppTextField(
-        label: 'Số tiền thu (VNĐ)',
+        label: l10n.acctAmountPaidVndField,
         controller: _amountCtrl,
         keyboardType: TextInputType.number,
         prefixIcon: Icons.payments_outlined,
@@ -221,25 +235,25 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
       ),
       if (_method != 'cash') ...[
         const SizedBox(height: AppSpacing.sm),
-        AppTextField(label: 'Mã giao dịch ngân hàng / QR *', controller: _txnRefCtrl, prefixIcon: Icons.tag_rounded),
+        AppTextField(label: l10n.acctBankQrRefRequiredField, controller: _txnRefCtrl, prefixIcon: Icons.tag_rounded),
       ],
       const SizedBox(height: AppSpacing.sm),
-      AppTextField(label: 'Ghi chú (tùy chọn)', controller: _noteCtrl, maxLines: 2),
+      AppTextField(label: l10n.acctNoteOptionalField, controller: _noteCtrl, maxLines: 2),
       if (_error != null) ...[
         const SizedBox(height: AppSpacing.xs),
         Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
       ] else if (!_canConfirm) ...[
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'Nhập số tiền hợp lệ${_method != 'cash' ? ' và mã giao dịch' : ''} để mở khóa thanh trượt xác nhận.',
+          _method != 'cash' ? l10n.acctSlideUnlockPaymentRefHint : l10n.acctSlideUnlockPaymentHint,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
       const SizedBox(height: AppSpacing.md),
       LucianSlideConfirm(
         key: ValueKey('pay-slide-$_slideReset'),
-        label: 'Trượt để xác nhận ghi thu',
-        confirmedLabel: 'Đang gửi ghi nhận thu',
+        label: l10n.acctSlideConfirmPayment,
+        confirmedLabel: l10n.acctSlideSubmittingPayment,
         enabled: _canConfirm && !submitting,
         onConfirmed: _submit,
       ),
@@ -262,81 +276,11 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
           _failValidation(
             state.submitFailure != null
                 ? failureMessage(context.l10n, state.submitFailure!)
-                : 'Không thể ghi nhận thanh toán học phí',
+                : context.l10n.acctPaymentFailedFallback,
           );
         }
       },
       builder: (context, state) => _buildBody(context, submitting: state.submitStatus == SubmitStatus.submitting),
     );
-  }
-}
-
-/// Bottom sheet điều chỉnh miễn giảm / phụ thu hóa đơn (`POST /finance/tuition/:id/adjustments`).
-Future<InvoiceAdjustmentInput?> showAdjustInvoiceSheet(BuildContext context, {required AccountantInvoice invoice}) {
-  return showAppBottomSheet<InvoiceAdjustmentInput>(context, builder: (_) => _AdjustInvoiceForm(invoice: invoice));
-}
-
-class _AdjustInvoiceForm extends StatefulWidget {
-  const _AdjustInvoiceForm({required this.invoice});
-  final AccountantInvoice invoice;
-
-  @override
-  State<_AdjustInvoiceForm> createState() => _AdjustInvoiceFormState();
-}
-
-class _AdjustInvoiceFormState extends State<_AdjustInvoiceForm> {
-  final _amountCtrl = TextEditingController();
-  final _reasonCtrl = TextEditingController();
-  String _type = 'discount';
-  String? _error;
-
-  @override
-  void dispose() {
-    _amountCtrl.dispose();
-    _reasonCtrl.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final amount = AccountingStatusHelpers.parseVnd(_amountCtrl.text);
-    if (amount == null || amount <= 0) return setState(() => _error = 'Nhập số tiền điều chỉnh lớn hơn 0');
-    if (_type == 'discount' && amount > widget.invoice.remainingAmount) {
-      return setState(() => _error = 'Giảm trừ không được vượt số tiền còn phải thu');
-    }
-    if (_reasonCtrl.text.trim().length < 5) return setState(() => _error = 'Lý do điều chỉnh phải từ 5 ký tự trở lên');
-    Navigator.of(context).pop(
-      InvoiceAdjustmentInput(
-        invoiceId: widget.invoice.id,
-        type: _type,
-        amount: amount,
-        reason: _reasonCtrl.text.trim(),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _sheetBody(context, [
-      Text('Điều chỉnh hóa đơn', style: Theme.of(context).textTheme.titleMedium),
-      Text(widget.invoice.studentName, style: Theme.of(context).textTheme.bodySmall),
-      const SizedBox(height: AppSpacing.md),
-      Wrap(
-        spacing: AppSpacing.xs,
-        children: [
-          for (final (value, label) in const [('discount', 'Miễn giảm'), ('surcharge', 'Phụ thu')])
-            AppFilterChip(label: label, selected: _type == value, onSelected: (_) => setState(() => _type = value)),
-        ],
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      AppTextField(label: 'Số tiền (VNĐ)', controller: _amountCtrl, keyboardType: TextInputType.number),
-      const SizedBox(height: AppSpacing.sm),
-      AppTextField(label: 'Lý do điều chỉnh (tối thiểu 5 ký tự)', controller: _reasonCtrl, maxLines: 2),
-      if (_error != null) ...[
-        const SizedBox(height: AppSpacing.xs),
-        Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-      ],
-      const SizedBox(height: AppSpacing.md),
-      AppButton(label: 'Lưu điều chỉnh', icon: Icons.save_outlined, onPressed: _submit),
-    ]);
   }
 }

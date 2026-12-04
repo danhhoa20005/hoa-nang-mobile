@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -65,6 +66,7 @@ class _ApprovalFinanceSectionState extends State<ApprovalFinanceSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final pendingPayrolls = widget.payrolls.where((p) => p.status == 'reviewed' || p.status == 'confirmed').toList();
     final pendingExpenses = widget.operatingExpenses.where((e) => e.status == 'pending').toList();
     final pendingRefunds = widget.refunds.where((r) => r.status == 'pending').toList();
@@ -85,7 +87,7 @@ class _ApprovalFinanceSectionState extends State<ApprovalFinanceSection> {
             children: [
               Expanded(
                 child: AppSectionHeader(
-                  title: 'Bảng lương tháng (${pendingPayrolls.length})',
+                  title: l10n.prinMonthlyPayrollHeader(pendingPayrolls.length),
                   topPadding: AppSpacing.md,
                 ),
               ),
@@ -96,14 +98,14 @@ class _ApprovalFinanceSectionState extends State<ApprovalFinanceSection> {
                     revealed: _salaryRevealed,
                     onToggle: () => setState(() => _salaryRevealed = !_salaryRevealed),
                     onAutoHide: () => setState(() => _salaryRevealed = false),
-                    showLabel: 'Hiện lương',
-                    hideLabel: 'Ẩn lương',
+                    showLabel: l10n.prinShowSalaryShort,
+                    hideLabel: l10n.prinHideSalaryShort,
                   ),
                 ),
             ],
           ),
           if (pendingPayrolls.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Không có bảng lương chờ xác nhận hoặc mở lại trong tháng này.')
+            PrincipalEmptyQueueCard(message: l10n.prinEmptyPayrollQueue)
           else
             for (final item in pendingPayrolls) ...[
               _PayrollCard(
@@ -121,9 +123,9 @@ class _ApprovalFinanceSectionState extends State<ApprovalFinanceSection> {
             ],
         ],
         if (showExpense) ...[
-          AppSectionHeader(title: 'Đề xuất chi vận hành (${pendingExpenses.length})', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.prinOperatingExpenseHeader(pendingExpenses.length), topPadding: AppSpacing.md),
           if (pendingExpenses.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Không có đề xuất chi vận hành đang chờ duyệt.')
+            PrincipalEmptyQueueCard(message: l10n.prinEmptyExpenseQueue)
           else
             for (final item in pendingExpenses) ...[
               ExpenseApprovalCard(
@@ -137,9 +139,9 @@ class _ApprovalFinanceSectionState extends State<ApprovalFinanceSection> {
             ],
         ],
         if (showRefund) ...[
-          AppSectionHeader(title: 'Yêu cầu hoàn học phí (${pendingRefunds.length})', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.prinRefundRequestHeader(pendingRefunds.length), topPadding: AppSpacing.md),
           if (pendingRefunds.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Không có yêu cầu hoàn học phí chờ duyệt.')
+            PrincipalEmptyQueueCard(message: l10n.prinEmptyRefundQueue)
           else
             for (final item in pendingRefunds) ...[
               RefundApprovalCard(
@@ -166,37 +168,41 @@ class _AccountingPeriodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text('Kỳ kế toán ${Formatters.period(info.month)}', style: theme.textTheme.titleSmall),
+            title: Text(
+              l10n.prinAccountingPeriodLabel(Formatters.period(info.month)),
+              style: theme.textTheme.titleSmall,
+            ),
             subtitle: info.lastActorName.isNotEmpty
                 ? Text(
-                    'Cập nhật gần nhất: ${info.lastActorName} · Phiên bản ${info.revision}',
+                    l10n.prinPeriodLastUpdated(info.lastActorName, info.revision),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   )
                 : null,
             trailing: AppStatusChip(
-              label: info.isClosed ? 'Đã khóa kỳ' : 'Đang mở',
+              label: info.isClosed ? l10n.prinPeriodClosedChip : l10n.prinPeriodOpenChip,
               tone: info.isClosed ? StatusTone.success : StatusTone.info,
               dense: true,
             ),
           ),
           if (info.sourceChanged) ...[
             const SizedBox(height: AppSpacing.xs),
-            const LucianInlineAlert(
+            LucianInlineAlert(
               tone: LucianAlertTone.warning,
               icon: Icons.sync_problem_rounded,
-              title: 'Dữ liệu nguồn thay đổi',
-              message: 'Phát hiện chứng từ cập nhật sau lần chốt kỳ gần nhất. Vui lòng đối chiếu trước khi chốt lại.',
+              title: l10n.prinSourceChangedTitle,
+              message: l10n.prinSourceChangedMessage,
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: info.isClosed ? 'Mở lại kỳ kế toán' : 'Chốt & khóa kỳ tháng',
+            label: info.isClosed ? l10n.prinReopenPeriodTitle : l10n.prinCloseMonthPeriodBtn,
             icon: info.isClosed ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
             variant: info.isClosed ? AppButtonVariant.outlined : AppButtonVariant.primary,
             expand: false,
@@ -227,9 +233,10 @@ class _PayrollCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isReviewed = item.status == 'reviewed';
-    final subtitle =
-        '${item.departmentName.isEmpty ? item.payrollRole : item.departmentName} · Công ${item.actualWorkDays}/${item.standardWorkDays}';
+    final dept = item.departmentName.isEmpty ? item.payrollRole : item.departmentName;
+    final subtitle = l10n.prinPayrollWorkdaysSubtitle(dept, item.actualWorkDays, item.standardWorkDays);
     final maskedSalary = PrivacyMask.money(item.netSalary, revealed: revealed);
 
     if (isReviewed) {
@@ -245,17 +252,17 @@ class _PayrollCard extends StatelessWidget {
         child: LucianApprovalCard(
           title: '${item.employeeName} (${item.employeeCode})',
           subtitle: subtitle,
-          highlightText: 'Thực lĩnh (Net): $maskedSalary',
+          highlightText: l10n.prinNetSalaryHighlight(maskedSalary),
           icon: Icons.payments_outlined,
           phase: LucianApprovalPhase.pending,
-          approveLabel: 'Duyệt lương',
+          approveLabel: l10n.prinApprovePayrollBtn,
           onApprove: (busy || isSelf) ? null : onConfirm,
           metaChip: AppStatusChip(
-            label: isSelf ? 'Tự lập' : PrincipalApprovalLabels.payrollStatus(item.status),
+            label: isSelf ? l10n.prinSelfCreatedTag : PrincipalApprovalLabels.payrollStatus(item.status),
             tone: isSelf ? StatusTone.danger : StatusTone.warning,
             dense: true,
           ),
-          footerNote: isSelf ? 'Không thể tự duyệt phiếu lương của mình.' : null,
+          footerNote: isSelf ? l10n.prinNoSelfApprovePayrollShort : null,
         ),
       );
     }
@@ -275,7 +282,7 @@ class _PayrollCard extends StatelessWidget {
           child: LucianApprovalCard(
             title: '${item.employeeName} (${item.employeeCode})',
             subtitle: subtitle,
-            highlightText: 'Thực lĩnh (Net): $maskedSalary',
+            highlightText: l10n.prinNetSalaryHighlight(maskedSalary),
             icon: Icons.payments_outlined,
             phase: LucianApprovalPhase.approved,
             statusLabel: PrincipalApprovalLabels.payrollStatus(item.status),
@@ -286,7 +293,7 @@ class _PayrollCard extends StatelessWidget {
           child: TextButton.icon(
             onPressed: busy ? null : onReopen,
             icon: const Icon(Icons.replay_rounded, size: 17),
-            label: const Text('Mở lại phiếu'),
+            label: Text(l10n.prinReopenPayslipBtn),
           ),
         ),
       ],

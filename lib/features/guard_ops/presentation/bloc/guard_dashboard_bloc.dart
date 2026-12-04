@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_dashboard_entities.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../../domain/entities/guard_logs_entities.dart';
@@ -120,7 +121,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
 
     final summary = dashboardRes.valueOrNull;
     if (summary == null) {
-      final failure = dashboardRes.failureOrNull ?? const UnknownFailure(message: 'Không thể tải tổng quan trực cổng');
+      final failure = dashboardRes.failureOrNull ?? UnknownFailure(message: PureL10n.pGuardErrLoadDashboard());
       if (failure is CancelledFailure) return;
       emit(state.copyWith(status: state.summary == null ? LoadStatus.failure : LoadStatus.success, failure: failure));
       return;
@@ -181,7 +182,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận ${visitor.fullName} rời trường.',
+          feedbackMessage: PureL10n.pGuardFeedbackVisitorCheckedOutShort(visitor.fullName),
         ),
       );
       await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
@@ -197,10 +198,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận sự cố an ninh và gửi cảnh báo phù hợp.',
-        ),
+        state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pGuardFeedbackIncidentCreated()),
       );
       await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
       if (emit.isDone) return;
@@ -213,7 +211,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          submitFailure: const ConflictFailure(message: 'Sự cố đã bàn giao quản lý hoặc đã đóng, không thể chỉnh sửa.'),
+          submitFailure: ConflictFailure(message: PureL10n.pGuardErrIncidentLocked()),
         ),
       );
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -231,7 +229,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã cập nhật sự cố sang trạng thái "${event.nextStatus.label}".',
+          feedbackMessage: PureL10n.pGuardFeedbackIncidentUpdated(event.nextStatus.label),
         ),
       );
       await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);

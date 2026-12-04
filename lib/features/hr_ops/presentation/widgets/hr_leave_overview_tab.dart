@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -45,6 +46,7 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final state = widget.state;
@@ -75,15 +77,14 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const LucianInlineAlert(
+        LucianInlineAlert(
           tone: LucianAlertTone.info,
-          title: 'Hiệu trưởng phê duyệt đơn nghỉ phép',
-          message:
-              'HR theo dõi tổng hợp ngày nghỉ và ảnh hưởng thiếu giáo viên/ca trực để sắp xếp người thay thế kịp thời.',
+          title: l10n.hrOpsLeavePrincipalTitle,
+          message: l10n.hrOpsLeavePrincipalMsg,
         ),
         const SizedBox(height: AppSpacing.xs),
         AppButton(
-          label: 'Lịch sử duyệt nghỉ & công',
+          label: l10n.hrOpsLeaveApprovalHistoryBtn,
           icon: Icons.fact_check_outlined,
           variant: AppButtonVariant.outlined,
           onPressed: () => showHrApprovalHistorySheet(context, initialCategory: 'leave'),
@@ -93,23 +94,23 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
           HnStatStrip(
             items: [
               HnStatItem(
-                label: 'Thiếu GV',
+                label: l10n.hrOpsTeacherShortageLabel,
                 value: '${overview.missingTeacherTotal}',
                 accentColor: overview.missingTeacherTotal > 0 ? sem.danger : sem.success,
               ),
               HnStatItem(
-                label: 'Ca trống',
+                label: l10n.hrOpsUncoveredShiftsLabel,
                 value: '${overview.uncoveredShifts.length}',
                 accentColor: overview.uncoveredShifts.isNotEmpty ? sem.warning : sem.success,
               ),
-              HnStatItem(label: 'Đơn nghỉ', value: '${allRequests.length}', accentColor: sem.info),
+              HnStatItem(label: l10n.hrOpsLeaveStatRequests, value: '${allRequests.length}', accentColor: sem.info),
             ],
           ),
           if (overview.shortageClassroomNames.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             LucianInlineAlert(
               tone: LucianAlertTone.warning,
-              title: 'Lớp thiếu giáo viên ngày ${Formatters.dateKeyDisplay(overview.date)}',
+              title: l10n.hrOpsLeaveShortageClassesTitle(Formatters.dateKeyDisplay(overview.date)),
               message: overview.shortageClassroomNames.join(', '),
             ),
           ],
@@ -117,7 +118,7 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
             const SizedBox(height: AppSpacing.xs),
             LucianInlineAlert(
               tone: LucianAlertTone.warning,
-              title: 'Ca trực chưa có người thay',
+              title: l10n.hrOpsLeaveUncoveredShiftsTitle,
               message: overview.uncoveredShifts.map((s) => '${s.shiftName} (${s.employeeName})').join(', '),
             ),
           ],
@@ -125,23 +126,23 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
         ],
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm theo tên nhân sự, mã NV hoặc lý do nghỉ...',
+          hint: l10n.hrOpsLeaveSearchHint,
           onChanged: (v) => setState(() => _query = v),
         ),
         if (hasQuery && requests.isEmpty && overviewEmployees.isEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           AppFilterEmptyState(
-            title: 'Không tìm thấy đơn nghỉ phù hợp',
-            message: 'Thử nhập tên, mã nhân viên khác hoặc xóa bộ lọc tìm kiếm.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.hrOpsLeaveFilterEmptyTitle,
+            message: l10n.hrOpsLeaveFilterEmptyMsg,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: _clearSearch,
           ),
         ] else ...[
-          const AppSectionHeader(title: 'Danh sách đơn nghỉ phép', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.hrOpsLeaveListHeader, topPadding: AppSpacing.md),
           if (requests.isEmpty)
-            const AppEmptyState(
-              title: 'Chưa có đơn nghỉ phép trong năm',
-              message: 'Các đơn nghỉ phép nhân sự sẽ hiển thị tại đây ở chế độ theo dõi.',
+            AppEmptyState(
+              title: l10n.hrOpsLeaveEmptyTitle,
+              message: l10n.hrOpsLeaveEmptyMsg,
               icon: Icons.event_note_outlined,
             )
           else
@@ -167,7 +168,7 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
               const SizedBox(height: AppSpacing.xs),
             ],
           if (overview != null && overviewEmployees.isNotEmpty) ...[
-            AppSectionHeader(title: 'Tổng ngày nghỉ năm ${overview.year}', topPadding: AppSpacing.md),
+            AppSectionHeader(title: l10n.hrOpsLeaveYearlyHeader(overview.year), topPadding: AppSpacing.md),
             for (final emp in overviewEmployees) ...[
               AppCard(
                 padding: const EdgeInsets.all(AppSpacing.sm),
@@ -178,7 +179,7 @@ class _HrLeaveOverviewTabState extends State<HrLeaveOverviewTab> {
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                   trailing: AppStatusChip(
-                    label: 'Duyệt ${emp.approvedDays} ngày · Chờ ${emp.pendingDays} ngày',
+                    label: l10n.hrOpsLeaveDaysSummaryChip(emp.approvedDays, emp.pendingDays),
                     tone: emp.pendingDays > 0 ? StatusTone.warning : StatusTone.info,
                     dense: true,
                   ),
@@ -222,6 +223,7 @@ class _LeaveReadOnlyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (statusLabel, statusTone) = HrStatusDisplay.leaveStatus(status);
     final daysStr = totalDays == totalDays.roundToDouble() ? '${totalDays.round()}' : '$totalDays';
@@ -235,7 +237,7 @@ class _LeaveReadOnlyCard extends StatelessWidget {
           AppCardHeader(
             title: Text(employeeName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
             subtitle: Text(
-              '$employeeCode · ${HrStatusDisplay.leaveTypeLabel(leaveType)} · $daysStr ngày',
+              l10n.hrOpsLeaveCardSubtitle(employeeCode, HrStatusDisplay.leaveTypeLabel(leaveType), daysStr),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
@@ -247,19 +249,19 @@ class _LeaveReadOnlyCard extends StatelessWidget {
           ),
           if (reason.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text('Lý do: $reason', style: theme.textTheme.bodySmall),
+            Text(l10n.hrOpsReasonPrefix(reason), style: theme.textTheme.bodySmall),
           ],
           if (approvedByName.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              'Người xử lý: $approvedByName',
+              l10n.hrOpsLeaveApproverLine(approvedByName),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
           if (rejectionReason.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(
-              'Lý do từ chối: $rejectionReason',
+              l10n.hrOpsLeaveRejectionLine(rejectionReason),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
             ),
           ],

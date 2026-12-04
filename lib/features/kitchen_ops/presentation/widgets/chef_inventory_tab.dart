@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -89,6 +90,7 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = widget.state;
     final bloc = context.read<ChefSafetyInventoryBloc>();
     final theme = Theme.of(context);
@@ -100,6 +102,12 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
     final zeroLotLows = _zeroLotLowStocks(ingById);
     final hasFilter = _query.trim().isNotEmpty || _filter != _InventoryFilter.all;
     final hasAnySourceData = state.inventoryLots.isNotEmpty || alerts.lowStockAlerts.isNotEmpty;
+    final filterChips = [
+      (_InventoryFilter.all, l10n.kitchFilterAll),
+      (_InventoryFilter.lowStock, l10n.kitchFilterLowStock),
+      (_InventoryFilter.expiring, l10n.kitchFilterExpiring),
+      (_InventoryFilter.expired, l10n.kitchFilterExpired),
+    ];
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -107,25 +115,29 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
       children: [
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Lô tồn', value: '${state.inventoryLots.length}', accentColor: theme.colorScheme.primary),
             HnStatItem(
-              label: 'Cảnh báo',
+              label: l10n.kitchStatLots,
+              value: '${state.inventoryLots.length}',
+              accentColor: theme.colorScheme.primary,
+            ),
+            HnStatItem(
+              label: l10n.kitchStatAlerts,
               value: '${alerts.totalCount}',
               accentColor: alerts.expiredItems.isNotEmpty
                   ? sem.danger
                   : (alerts.totalCount > 0 ? sem.warning : sem.success),
             ),
-            HnStatItem(label: 'Nguyên liệu', value: '${state.ingredients.length}', accentColor: sem.info),
+            HnStatItem(label: l10n.kitchStatIngredients, value: '${state.ingredients.length}', accentColor: sem.info),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
         if (state.hasPartialLoadErrors) ...[
           LucianInlineAlert(
             tone: LucianAlertTone.warning,
-            title: 'Một phần dữ liệu kho/ATTP chưa tải đủ',
-            message: 'Không tải được: ${state.partialLoadErrors.join(', ')}.',
+            title: l10n.kitchPartialInventoryTitle,
+            message: l10n.kitchPartialLoadListMsg(state.partialLoadErrors.join(', ')),
             action: AppButton(
-              label: 'Thử lại',
+              label: l10n.kitchRetry,
               icon: Icons.refresh_rounded,
               variant: AppButtonVariant.outlined,
               expand: false,
@@ -141,7 +153,7 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
             runSpacing: AppSpacing.xs,
             children: [
               AppButton(
-                label: 'Nhập kho',
+                label: l10n.kitchBtnImportStock,
                 icon: Icons.move_to_inbox_rounded,
                 expand: false,
                 onPressed: busy || state.ingredients.isEmpty
@@ -154,7 +166,7 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
                       ),
               ),
               AppButton(
-                label: 'Xuất bếp FEFO',
+                label: l10n.kitchBtnExportFefo,
                 icon: Icons.outbox_rounded,
                 variant: AppButtonVariant.tonal,
                 expand: false,
@@ -168,7 +180,7 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
                       ),
               ),
               AppButton(
-                label: '+ Nguyên liệu',
+                label: l10n.kitchBtnAddIngredient,
                 icon: Icons.egg_alt_outlined,
                 variant: AppButtonVariant.outlined,
                 expand: false,
@@ -180,7 +192,7 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
         ],
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm nguyên liệu, mã hoặc nhà cung cấp...',
+          hint: l10n.kitchSearchInventoryHint,
           onChanged: (v) => setState(() => _query = v),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -188,20 +200,20 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final (f, label) in _filterChips) ...[
+              for (final (f, label) in filterChips) ...[
                 AppFilterChip(label: label, selected: _filter == f, onSelected: (_) => setState(() => _filter = f)),
                 const SizedBox(width: AppSpacing.xs),
               ],
             ],
           ),
         ),
-        AppSectionHeader(title: 'Danh sách lô tồn kho (${filteredLots.length})'),
+        AppSectionHeader(title: l10n.kitchInventoryLotsHeader(filteredLots.length)),
         if (filteredLots.isEmpty && zeroLotLows.isEmpty)
           hasFilter && hasAnySourceData
               ? AppFilterEmptyState(
-                  title: 'Không tìm thấy nguyên liệu phù hợp',
-                  message: 'Thử xóa từ khóa hoặc chọn lại bộ lọc kho.',
-                  clearLabel: 'Xóa bộ lọc',
+                  title: l10n.kitchInvFilterEmptyTitle,
+                  message: l10n.kitchInvFilterEmptyMsg,
+                  clearLabel: l10n.kitchClearFilter,
                   onClearFilter: () {
                     _searchCtrl.clear();
                     setState(() {
@@ -210,7 +222,7 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
                     });
                   },
                 )
-              : const AppEmptyState(title: 'Chưa có lô nguyên liệu nào trong kho', icon: Icons.inventory_2_outlined)
+              : AppEmptyState(title: l10n.kitchInvEmptyTitle, icon: Icons.inventory_2_outlined)
         else ...[
           for (final lot in filteredLots) ...[
             ChefInventoryLotCard(
@@ -234,11 +246,14 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
               child: AppCardHeader(
                 title: Text(low.name, style: theme.textTheme.titleMedium),
                 subtitle: Text(
-                  'Còn ${low.currentStock} ${KitchenIngredient.unitLabel(low.unit)} '
-                  '(ngưỡng ${low.minStockAlert}) · Chưa có lô tồn',
+                  l10n.kitchZeroLotLowStockSub(
+                    low.currentStock,
+                    KitchenIngredient.unitLabel(low.unit),
+                    low.minStockAlert,
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
-                trailing: const AppStatusChip(label: 'Sắp hết', tone: StatusTone.warning, dense: true),
+                trailing: AppStatusChip(label: l10n.kitchFilterLowStock, tone: StatusTone.warning, dense: true),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -259,9 +274,12 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Lịch sử bếp', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                     Text(
-                      'Tra cứu phiếu xuất/nhập kho, sổ kiểm thực 3 bước, mẫu lưu 24h & đối soát ngày',
+                      l10n.kitchKitchenHistoryCardTitle,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      l10n.kitchKitchenHistoryCardSub,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ],
@@ -274,11 +292,4 @@ class _ChefInventoryTabState extends State<ChefInventoryTab> {
       ],
     );
   }
-
-  static const _filterChips = [
-    (_InventoryFilter.all, 'Tất cả'),
-    (_InventoryFilter.lowStock, 'Sắp hết'),
-    (_InventoryFilter.expiring, 'Sắp hết hạn'),
-    (_InventoryFilter.expired, 'Hết hạn'),
-  ];
 }

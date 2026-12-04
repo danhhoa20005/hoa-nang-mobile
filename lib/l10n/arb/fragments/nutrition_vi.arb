@@ -59,5 +59,15 @@
   "nutritionServingNoteLabel": "Ghi chú (bắt buộc nếu lệch số suất)",
   "nutritionServingNoteRequired": "Vui lòng nhập lý do khi số suất nhận khác số bếp giao",
   "nutritionServingConfirmSuccess": "Đã xác nhận nhận suất ăn cho lớp.",
-  "nutritionServingTodayOnly": "Chỉ xác nhận nhận suất cho ngày hôm nay."
+  "nutritionServingTodayOnly": "Chỉ xác nhận nhận suất cho ngày hôm nay.",
+  "nutritionAlertsRefreshErrorTitle": "Không cập nhật được cảnh báo dị ứng",
+  "nutritionAlertsRefreshErrorMessage": "{reason} — Đang hiển thị dữ liệu cũ, vui lòng thử lại trước khi chia suất.",
+  "@nutritionAlertsRefreshErrorMessage": {"placeholders": {"reason": {"type": "String"}}},
+  "nutritionAllergyAlertTitle": "Cảnh báo dị ứng thực phẩm",
+  "nutritionSpecialDietTitle": "Chế độ ăn điều chỉnh riêng",
+  "nutritionAllergyNoteTitle": "Lưu ý dị ứng & khẩu phần",
+  "nutritionAllergensExcludedMessage": "Bếp đã ghi nhận loại trừ: {allergens} khỏi khẩu phần của bé.",
+  "@nutritionAllergensExcludedMessage": {"placeholders": {"allergens": {"type": "String"}}},
+  "nutritionSpecialDietMessage": "Thực đơn đã được điều chỉnh phù hợp chế độ dinh dưỡng/dị ứng của lớp.",
+  "nutritionNewAllergyHint": "Nếu bé có dị ứng món ăn mới, phụ huynh hãy cập nhật mục Sức khỏe hoặc nhắn cô giáo."
 }

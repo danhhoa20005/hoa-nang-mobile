@@ -1,23 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 
-/// Bọc `LucianApprovalCard` trong vùng chạm mở sheet chi tiết (`PR03`) kèm nút `"Xem chi tiết"` đạt chuẩn `>= 48dp`
+/// Bọc `LucianApprovalCard` trong vùng chạm mở sheet chi tiết (`PR03`) kèm nút xem chi tiết đạt chuẩn `>= 48dp`
 /// mà không can thiệp vào widget lõi `core/widgets/lucian_approval_card.dart`.
 class PrincipalApprovalCardWrapper extends StatelessWidget {
-  const PrincipalApprovalCardWrapper({
-    super.key,
-    required this.child,
-    required this.onTapDetail,
-    this.detailLabel = 'Xem chi tiết',
-  });
+  const PrincipalApprovalCardWrapper({super.key, required this.child, required this.onTapDetail, this.detailLabel});
 
   final Widget child;
   final VoidCallback onTapDetail;
-  final String detailLabel;
+  final String? detailLabel;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -36,7 +33,7 @@ class PrincipalApprovalCardWrapper extends StatelessWidget {
             ),
             onPressed: onTapDetail,
             icon: const Icon(Icons.visibility_outlined, size: 17),
-            label: Text(detailLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
+            label: Text(detailLabel ?? l10n.prinViewDetails, style: const TextStyle(fontWeight: FontWeight.w700)),
           ),
         ),
       ],

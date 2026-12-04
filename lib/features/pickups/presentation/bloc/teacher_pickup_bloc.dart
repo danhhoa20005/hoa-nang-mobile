@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../../domain/entities/pickup_entities.dart';
@@ -182,7 +183,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
             state.copyWith(
               actionStatus: SubmitStatus.idle,
               pendingAbsentRequest: () => req,
-              absentConflictMessage: () => failure.message,
+              absentConflictMessage: () => AppLocale.serverMessageOr(failure.message, ''),
               actionFailure: () => null,
               conflictReloaded: false,
             ),

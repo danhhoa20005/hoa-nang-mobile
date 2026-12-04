@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -169,7 +170,7 @@ class StudentPickersSection extends StatelessWidget {
                         Text(picker.fullName, style: Theme.of(context).textTheme.titleSmall),
                         if (picker.relationship.isNotEmpty)
                           Text(
-                            picker.relationship,
+                            PreschoolEnums.pickerRelationLabel(picker.relationship),
                             style: Theme.of(
                               context,
                             ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),

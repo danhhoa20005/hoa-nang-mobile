@@ -78,13 +78,14 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
   }
 
   Future<void> _handleRemindDebts(BuildContext context, AccountantTuitionState state, bool overdueOnly) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: overdueOnly ? 'Nhắc học phí quá hạn' : 'Nhắc đóng học phí',
+      title: overdueOnly ? l10n.acctRemindOverdueTitle : l10n.acctRemindDebtTitle,
       message: overdueOnly
-          ? 'Gửi thông báo nhắc phụ huynh các hóa đơn đã quá hạn trong kỳ ${state.month.periodKey}?'
-          : 'Gửi thông báo nhắc phụ huynh tất cả hóa đơn còn nợ trong kỳ ${state.month.periodKey}?',
-      confirmLabel: 'Gửi thông báo',
+          ? l10n.acctRemindOverdueMsg(state.month.periodKey)
+          : l10n.acctRemindAllDebtMsg(state.month.periodKey),
+      confirmLabel: l10n.acctSendNotification,
       icon: Icons.notifications_active_outlined,
     );
     if (ok && context.mounted) {
@@ -109,11 +110,12 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
   }
 
   Future<void> _handleDeleteSchedule(BuildContext context, FeeScheduleEntry schedule) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Xóa biểu phí mẫu?',
-      message: 'Xóa biểu phí ${schedule.scopeLabel} kỳ ${schedule.period}. Hóa đơn đã lập sẽ không bị ảnh hưởng.',
-      confirmLabel: 'Xóa biểu phí',
+      title: l10n.acctDeleteFeeScheduleTitle,
+      message: l10n.acctDeleteFeeScheduleMsg(schedule.scopeLabel, schedule.period),
+      confirmLabel: l10n.acctDeleteFeeScheduleConfirm,
       destructive: true,
     );
     if (ok && context.mounted) {
@@ -138,7 +140,7 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
     return Scaffold(
       body: Column(
         children: [
-          const HnManagementTopBar(title: 'Học phí & Thu tiền', showBrandLogo: false),
+          HnManagementTopBar(title: l10n.acctTuitionPageTitle, showBrandLogo: false),
           Expanded(
             child: BlocConsumer<AccountantTuitionBloc, AccountantTuitionState>(
               listenWhen: (a, b) =>
@@ -190,17 +192,17 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                           HnStatStrip(
                             items: [
                               HnStatItem(
-                                label: 'Hóa đơn',
+                                label: l10n.acctInvoicesLabel,
                                 value: '${state.invoiceTotal > 0 ? state.invoiceTotal : state.invoices.length}',
                                 accentColor: sem.info,
                               ),
                               HnStatItem(
-                                label: 'Còn nợ',
+                                label: l10n.acctUnpaidDebtLabel,
                                 value: '${state.debtReport?.totalInvoices ?? 0}',
                                 accentColor: (state.debtReport?.totalInvoices ?? 0) > 0 ? sem.danger : sem.success,
                               ),
                               HnStatItem(
-                                label: 'Hoàn phí',
+                                label: l10n.acctRefundLabel,
                                 value: '${state.refundRequests.length}',
                                 accentColor: sem.warning,
                               ),
@@ -210,10 +212,10 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                           HnSegmentedTabs<TuitionSegment>(
                             selected: state.segment,
                             onChanged: (seg) => bloc.add(AccountantTuitionSegmentChanged(seg)),
-                            options: const [
-                              HnSegmentOption(value: TuitionSegment.invoices, label: 'Hóa đơn'),
-                              HnSegmentOption(value: TuitionSegment.debtsSchedules, label: 'Công nợ · Phí'),
-                              HnSegmentOption(value: TuitionSegment.refunds, label: 'Hoàn phí'),
+                            options: [
+                              HnSegmentOption(value: TuitionSegment.invoices, label: l10n.acctInvoicesLabel),
+                              HnSegmentOption(value: TuitionSegment.debtsSchedules, label: l10n.acctDebtsAndFeesTab),
+                              HnSegmentOption(value: TuitionSegment.refunds, label: l10n.acctRefundLabel),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
@@ -259,7 +261,7 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                                 context,
                                 item: transactionItemFromRefund(refund),
                                 isPeriodClosed: state.isPeriodClosed,
-                                primaryActionLabel: refund.canPay ? 'Chi trả hoàn phí' : null,
+                                primaryActionLabel: refund.canPay ? l10n.acctPayRefundAction : null,
                                 onPrimaryAction: refund.canPay ? () => _handlePayRefund(context, refund) : null,
                               ),
                             ),

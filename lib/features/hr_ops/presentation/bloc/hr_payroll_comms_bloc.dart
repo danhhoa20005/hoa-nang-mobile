@@ -5,6 +5,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_guards.dart';
 import '../../domain/entities/hr_payroll_comms_entities.dart';
 import '../../domain/repositories/hr_ops_repository.dart';
@@ -128,9 +129,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          actionFailure: const ForbiddenFailure(
-            message: 'HR không có quyền gửi thông báo Chỉ đạo hoặc mức Quan trọng/Khẩn cấp.',
-          ),
+          actionFailure: ForbiddenFailure(message: PureL10n.pHrGuardBlocAnnouncementForbidden()),
         ),
       );
       return;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/preschool_enums.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -70,7 +71,7 @@ class _CreateAccountSheetState extends State<_CreateAccountSheet> {
     final p = _passCtrl.text;
     final n = _nameCtrl.text.trim();
     if (u.length < 3 || p.length < 8 || n.isEmpty) {
-      setState(() => _error = 'Username ≥ 3 ký tự, mật khẩu ≥ 8 ký tự và họ tên bắt buộc.');
+      setState(() => _error = context.l10n.hrOpsAccFormValidation);
       return;
     }
     Navigator.of(context).pop(
@@ -88,6 +89,7 @@ class _CreateAccountSheetState extends State<_CreateAccountSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final positions = HrHierarchyGuard.validPositionsForHrRole(_role);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -101,7 +103,7 @@ class _CreateAccountSheetState extends State<_CreateAccountSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Tạo tài khoản nội bộ',
+            l10n.hrOpsAccFormCreateTitle,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -112,15 +114,15 @@ class _CreateAccountSheetState extends State<_CreateAccountSheet> {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-          AppTextField(label: 'Tên đăng nhập *', controller: _userCtrl),
+          AppTextField(label: l10n.hrOpsAccFormUsername, controller: _userCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Mật khẩu (tối thiểu 8 ký tự) *', controller: _passCtrl, obscure: true),
+          AppTextField(label: l10n.hrOpsAccFormPassword, controller: _passCtrl, obscure: true),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Họ và tên *', controller: _nameCtrl),
+          AppTextField(label: l10n.hrOpsFullNameRequired, controller: _nameCtrl),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: _role,
-            decoration: const InputDecoration(labelText: 'Nhóm vai trò *'),
+            decoration: InputDecoration(labelText: l10n.hrOpsAccFormRoleGroup),
             items: [
               for (final r in HrHierarchyGuard.hrAssignableRoles)
                 DropdownMenuItem(value: r, child: Text(HrHierarchyGuard.roleLabel(r))),
@@ -136,18 +138,18 @@ class _CreateAccountSheetState extends State<_CreateAccountSheet> {
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: positions.contains(_position) ? _position : positions.first,
-            decoration: const InputDecoration(labelText: 'Chức danh *'),
+            decoration: InputDecoration(labelText: l10n.hrOpsPositionRequired),
             items: [
               for (final pos in positions) DropdownMenuItem(value: pos, child: Text(PreschoolEnums.positionLabel(pos))),
             ],
             onChanged: (v) => setState(() => _position = v ?? positions.first),
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Số điện thoại', controller: _phoneCtrl, keyboardType: TextInputType.phone),
+          AppTextField(label: l10n.hrOpsPhone, controller: _phoneCtrl, keyboardType: TextInputType.phone),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Email', controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
+          AppTextField(label: l10n.hrOpsEmail, controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Tạo tài khoản', onPressed: _submit),
+          AppButton(label: l10n.hrOpsCreateAccount, onPressed: _submit),
         ],
       ),
     );
@@ -181,6 +183,7 @@ class _EditAccountSheetState extends State<_EditAccountSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -193,31 +196,31 @@ class _EditAccountSheetState extends State<_EditAccountSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Cập nhật @${widget.account.username}',
+            l10n.hrOpsAccFormEditTitle(widget.account.username),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Họ và tên *', controller: _nameCtrl),
+          AppTextField(label: l10n.hrOpsFullNameRequired, controller: _nameCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Số điện thoại', controller: _phoneCtrl, keyboardType: TextInputType.phone),
+          AppTextField(label: l10n.hrOpsPhone, controller: _phoneCtrl, keyboardType: TextInputType.phone),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Email', controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
+          AppTextField(label: l10n.hrOpsEmail, controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: _status,
-            decoration: const InputDecoration(labelText: 'Trạng thái tài khoản'),
-            items: const [
-              DropdownMenuItem(value: 'active', child: Text('Hoạt động')),
-              DropdownMenuItem(value: 'suspended', child: Text('Tạm ngưng')),
-              DropdownMenuItem(value: 'inactive', child: Text('Vô hiệu hóa')),
+            decoration: InputDecoration(labelText: l10n.hrOpsAccFormStatusLabel),
+            items: [
+              DropdownMenuItem(value: 'active', child: Text(l10n.hrOpsAccStatusActive)),
+              DropdownMenuItem(value: 'suspended', child: Text(l10n.hrOpsAccStatusSuspended)),
+              DropdownMenuItem(value: 'inactive', child: Text(l10n.hrOpsDeactivate)),
             ],
             onChanged: (v) => setState(() => _status = v ?? 'active'),
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Đặt lại mật khẩu mới (tùy chọn, ≥ 8 ký tự)', controller: _passCtrl, obscure: true),
+          AppTextField(label: l10n.hrOpsAccFormResetPass, controller: _passCtrl, obscure: true),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Lưu thay đổi',
+            label: l10n.hrOpsSaveChanges,
             onPressed: () {
               if (_nameCtrl.text.trim().isEmpty) return;
               Navigator.of(context).pop(
@@ -257,6 +260,7 @@ class _ChangeAccountRoleSheetState extends State<_ChangeAccountRoleSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final positions = HrHierarchyGuard.validPositionsForHrRole(_role);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -270,13 +274,13 @@ class _ChangeAccountRoleSheetState extends State<_ChangeAccountRoleSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Đổi vai trò — @${widget.account.username}',
+            l10n.hrOpsAccFormChangeRoleTitle(widget.account.username),
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<String>(
             initialValue: _role,
-            decoration: const InputDecoration(labelText: 'Vai trò mới *'),
+            decoration: InputDecoration(labelText: l10n.hrOpsAccFormNewRole),
             items: [
               for (final r in HrHierarchyGuard.hrAssignableRoles)
                 DropdownMenuItem(value: r, child: Text(HrHierarchyGuard.roleLabel(r))),
@@ -292,7 +296,7 @@ class _ChangeAccountRoleSheetState extends State<_ChangeAccountRoleSheet> {
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: positions.contains(_position) ? _position : positions.first,
-            decoration: const InputDecoration(labelText: 'Chức danh *'),
+            decoration: InputDecoration(labelText: l10n.hrOpsPositionRequired),
             items: [
               for (final pos in positions) DropdownMenuItem(value: pos, child: Text(PreschoolEnums.positionLabel(pos))),
             ],
@@ -303,11 +307,11 @@ class _ChangeAccountRoleSheetState extends State<_ChangeAccountRoleSheet> {
               contentPadding: EdgeInsets.zero,
               value: _releaseClassrooms,
               onChanged: (v) => setState(() => _releaseClassrooms = v ?? false),
-              title: const Text('Gỡ phân công lớp đang đứng nếu có'),
+              title: Text(l10n.hrOpsAccFormReleaseClasses),
             ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Xác nhận đổi vai trò',
+            label: l10n.hrOpsAccFormConfirmRole,
             onPressed: () => Navigator.of(
               context,
             ).pop(AccountRoleChangeResult(role: _role, position: _position, releaseClassrooms: _releaseClassrooms)),

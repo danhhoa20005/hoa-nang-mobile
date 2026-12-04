@@ -130,6 +130,7 @@ class _LeaveRequestList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final items = state.visibleItems;
     final approved = state.countFor('approved');
@@ -139,15 +140,15 @@ class _LeaveRequestList extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page.copyWith(bottom: AppSpacing.xxl * 3),
       children: [
-        const HnPageHeading(
-          eyebrow: 'Xin nghỉ phép',
-          title: 'Đơn xin nghỉ của bé',
-          subtitle: 'Gửi đơn trước 08:00 để cô giáo và nhà bếp chủ động sắp xếp',
-          padding: EdgeInsets.only(bottom: AppSpacing.sm),
+        HnPageHeading(
+          eyebrow: l10n.leaveRequestsHeroEyebrow,
+          title: l10n.leaveRequestsHeroTitle,
+          subtitle: l10n.leaveRequestsHeroSubtitle,
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
-        const LucianInlineAlert(
-          title: 'Thời gian tiếp nhận & duyệt đơn',
-          message: 'Đơn gửi trước 08:00 sẽ được cập nhật vào điểm danh và suất ăn ngay sau khi nhà trường duyệt.',
+        LucianInlineAlert(
+          title: l10n.leaveRequestsCutoffTitle,
+          message: l10n.leaveRequestsCutoffMessage,
           tone: LucianAlertTone.info,
           icon: Icons.schedule_rounded,
           dismissible: true,
@@ -155,9 +156,9 @@ class _LeaveRequestList extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Tổng đơn', value: '${state.allItems.length}'),
-            HnStatItem(label: 'Đã duyệt', value: '$approved', accentColor: sem.success),
-            HnStatItem(label: 'Chờ duyệt', value: '$pending', accentColor: sem.warning),
+            HnStatItem(label: l10n.leaveRequestsStatTotal, value: '${state.allItems.length}'),
+            HnStatItem(label: l10n.statusApproved, value: '$approved', accentColor: sem.success),
+            HnStatItem(label: l10n.statusPending, value: '$pending', accentColor: sem.warning),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -168,10 +169,10 @@ class _LeaveRequestList extends StatelessWidget {
           child: Row(
             children: [
               for (final (String? key, String label) in [
-                (null, 'Tất cả (${state.allItems.length})'),
-                ('pending', 'Chờ duyệt (${state.countFor('pending')})'),
-                ('approved', 'Đã duyệt (${state.countFor('approved')})'),
-                ('rejected', 'Từ chối (${state.countFor('rejected')})'),
+                (null, '${l10n.leaveRequestsFilterAll} (${state.allItems.length})'),
+                ('pending', '${l10n.statusPending} (${state.countFor('pending')})'),
+                ('approved', '${l10n.statusApproved} (${state.countFor('approved')})'),
+                ('rejected', '${l10n.statusRejected} (${state.countFor('rejected')})'),
               ])
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -184,12 +185,12 @@ class _LeaveRequestList extends StatelessWidget {
             ],
           ),
         ),
-        const AppSectionHeader(title: 'Danh sách đơn đã gửi', topPadding: AppSpacing.sm),
+        AppSectionHeader(title: l10n.leaveRequestsSubmittedHeader, topPadding: AppSpacing.sm),
         if (items.isEmpty)
           AppFilterEmptyState(
-            title: 'Không có đơn phù hợp bộ lọc',
-            message: 'Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.leaveRequestsEmptyFilterTitle,
+            message: l10n.leaveRequestsEmptyFilterMessage,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: () => context.read<LeaveRequestListBloc>().add(const LeaveRequestStatusFilterChanged(null)),
           )
         else

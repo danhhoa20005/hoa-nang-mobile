@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -36,6 +37,7 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<ChefMenusBloc>();
     final busy = widget.state.submitStatus == SubmitStatus.submitting;
     final hasFilter = _searchCtrl.text.trim().isNotEmpty || widget.state.dishCategory != null;
@@ -46,7 +48,7 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
       children: [
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm kiếm món ăn...',
+          hint: l10n.kitchSearchDishesHint,
           onChanged: (q) => bloc.add(ChefDishesFiltered(search: q, category: widget.state.dishCategory)),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -55,7 +57,7 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
           child: Row(
             children: [
               AppFilterChip(
-                label: 'Tất cả',
+                label: l10n.kitchFilterAll,
                 selected: widget.state.dishCategory == null,
                 onSelected: (_) => bloc.add(ChefDishesFiltered(search: _searchCtrl.text)),
               ),
@@ -74,7 +76,7 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
         const SizedBox(height: AppSpacing.sm),
         if (!widget.isKitchenHelper) ...[
           AppButton(
-            label: 'Thêm món ăn mới',
+            label: l10n.kitchAddDishTitle,
             icon: Icons.add_rounded,
             onPressed: busy ? null : () => showChefDishEditorSheet(context, bloc: bloc),
           ),
@@ -83,15 +85,15 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
         if (widget.state.dishes.isEmpty)
           hasFilter
               ? AppFilterEmptyState(
-                  title: 'Không tìm thấy món ăn phù hợp',
-                  message: 'Thử xóa từ khóa hoặc đổi nhóm món để xem toàn bộ danh mục.',
-                  clearLabel: 'Xóa bộ lọc',
+                  title: l10n.kitchDishesFilterEmptyTitle,
+                  message: l10n.kitchDishesFilterEmptyMsg,
+                  clearLabel: l10n.kitchClearFilter,
                   onClearFilter: () {
                     _searchCtrl.clear();
                     bloc.add(const ChefDishesFiltered());
                   },
                 )
-              : const AppEmptyState(title: 'Chưa có món ăn trong danh mục', icon: Icons.restaurant_menu_rounded)
+              : AppEmptyState(title: l10n.kitchDishesEmptyTitle, icon: Icons.restaurant_menu_rounded)
         else
           for (final dish in widget.state.dishes) ...[
             _DishCard(dish: dish, isKitchenHelper: widget.isKitchenHelper, busy: busy),
@@ -111,6 +113,7 @@ class _DishCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final bloc = context.read<ChefMenusBloc>();
     return AppCard(
@@ -121,13 +124,13 @@ class _DishCard extends StatelessWidget {
           AppCardHeader(
             title: Text(dish.name, style: theme.textTheme.titleMedium),
             subtitle: Text(
-              '${KitchenDishCategoryCatalog.label(dish.category)} · ${dish.servingSizeGram.round()}g/suất'
-              '${dish.ingredients.isNotEmpty ? ' · ${dish.ingredients.length} nguyên liệu' : ''}',
+              '${l10n.kitchDishCardSubtitle(KitchenDishCategoryCatalog.label(dish.category), dish.servingSizeGram.round())}'
+              '${dish.ingredients.isNotEmpty ? l10n.kitchDishIngCountSuffix(dish.ingredients.length) : ''}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: dish.calories > 0
                 ? AppStatusChip(label: '${dish.calories.round()} kcal', tone: StatusTone.primary, dense: true)
-                : const AppStatusChip(label: 'Chi tiết', tone: StatusTone.neutral, dense: true),
+                : AppStatusChip(label: l10n.kitchDetails, tone: StatusTone.neutral, dense: true),
           ),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
@@ -135,11 +138,14 @@ class _DishCard extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               if (!dish.hasNutritionData)
-                const AppStatusChip(label: 'Chưa có dữ liệu dinh dưỡng', tone: StatusTone.neutral, dense: true)
+                AppStatusChip(label: l10n.kitchNoNutritionData, tone: StatusTone.neutral, dense: true)
               else ...[
-                if (dish.protein > 0) AppStatusChip(label: 'Đạm ${dish.protein}g', tone: StatusTone.info, dense: true),
-                if (dish.fat > 0) AppStatusChip(label: 'Béo ${dish.fat}g', tone: StatusTone.warning, dense: true),
-                if (dish.carbs > 0) AppStatusChip(label: 'Bột ${dish.carbs}g', tone: StatusTone.neutral, dense: true),
+                if (dish.protein > 0)
+                  AppStatusChip(label: l10n.kitchMacroProtein(dish.protein), tone: StatusTone.info, dense: true),
+                if (dish.fat > 0)
+                  AppStatusChip(label: l10n.kitchMacroFat(dish.fat), tone: StatusTone.warning, dense: true),
+                if (dish.carbs > 0)
+                  AppStatusChip(label: l10n.kitchMacroCarbs(dish.carbs), tone: StatusTone.neutral, dense: true),
               ],
               for (final a in dish.allergens)
                 AppStatusChip(
@@ -157,14 +163,14 @@ class _DishCard extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 AppButton(
-                  label: 'Chỉnh sửa',
+                  label: l10n.kitchEdit,
                   icon: Icons.edit_outlined,
                   variant: AppButtonVariant.outlined,
                   expand: false,
                   onPressed: busy ? null : () => showChefDishEditorSheet(context, bloc: bloc, existing: dish),
                 ),
                 AppButton(
-                  label: 'Xóa',
+                  label: l10n.kitchDelete,
                   icon: Icons.delete_outline_rounded,
                   variant: AppButtonVariant.danger,
                   expand: false,
@@ -179,11 +185,12 @@ class _DishCard extends StatelessWidget {
   }
 
   Future<void> _confirmDelete(BuildContext context, ChefMenusBloc bloc) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Xóa món "${dish.name}"?',
-      message: 'Nếu món đã nằm trong thực đơn cũ, hệ thống sẽ chuyển sang ngừng sử dụng để giữ lịch sử dị ứng.',
-      confirmLabel: 'Xác nhận xóa',
+      title: l10n.kitchDeleteDishConfirmTitle(dish.name),
+      message: l10n.kitchDeleteDishConfirmMsg,
+      confirmLabel: l10n.kitchConfirmDelete,
       destructive: true,
     );
     if (ok && context.mounted) bloc.add(ChefDishDeleted(dish.id));

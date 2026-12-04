@@ -127,6 +127,7 @@ class _FeedbackList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final respondedCount = state.items.where((e) => e.hasResponse || e.status == 'responded').length;
     final pendingCount = state.items.length - respondedCount;
@@ -136,15 +137,15 @@ class _FeedbackList extends StatelessWidget {
       // NOTE: chừa chỗ cho FAB để thẻ cuối không bị che.
       padding: AppSpacing.page.copyWith(bottom: AppSpacing.xxl * 3),
       children: [
-        const HnPageHeading(
-          eyebrow: 'Kết nối nhà trường',
-          title: 'Góp ý & phản hồi',
-          subtitle: 'Trao đổi riêng tư trực tiếp với Ban quản lý nhà trường',
-          padding: EdgeInsets.only(bottom: AppSpacing.sm),
+        HnPageHeading(
+          eyebrow: l10n.feedbackHeroEyebrow,
+          title: l10n.feedbackHeroTitle,
+          subtitle: l10n.feedbackHeroSubtitle,
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
-        const LucianInlineAlert(
-          title: 'Bảo mật & cam kết phản hồi',
-          message: 'Góp ý của phụ huynh được gửi riêng tư tới Ban giám hiệu và phản hồi trong 24 giờ làm việc.',
+        LucianInlineAlert(
+          title: l10n.feedbackPrivacyAlertTitle,
+          message: l10n.feedbackPrivacyAlertMessage,
           tone: LucianAlertTone.info,
           icon: Icons.verified_user_outlined,
           dismissible: true,
@@ -152,14 +153,14 @@ class _FeedbackList extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Tổng góp ý', value: '${state.items.length}'),
-            HnStatItem(label: 'Đã phản hồi', value: '$respondedCount', accentColor: sem.success),
-            HnStatItem(label: 'Đang xử lý', value: '$pendingCount', accentColor: sem.warning),
+            HnStatItem(label: l10n.feedbackStatTotal, value: '${state.items.length}'),
+            HnStatItem(label: l10n.feedbackStatResponded, value: '$respondedCount', accentColor: sem.success),
+            HnStatItem(label: l10n.feedbackStatInProgress, value: '$pendingCount', accentColor: sem.warning),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
         LastUpdatedLabel(time: state.lastUpdated),
-        const AppSectionHeader(title: 'Lịch sử góp ý', topPadding: AppSpacing.sm),
+        AppSectionHeader(title: l10n.feedbackHistoryHeader, topPadding: AppSpacing.sm),
         HnGroupedCard(children: [for (final item in state.items) _FeedbackGroupedRow(item: item)]),
       ],
     );

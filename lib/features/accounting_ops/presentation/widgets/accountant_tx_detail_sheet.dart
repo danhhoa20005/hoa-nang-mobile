@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
@@ -11,6 +12,7 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../../../core/widgets/status_presentation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_detail_entities.dart';
 import '../../domain/entities/cashbook_audit_entities.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
@@ -65,9 +67,9 @@ AccountantTransactionItem transactionItemFromCashbook(CashbookLedgerEntry entry)
 AccountantTransactionItem transactionItemFromRefund(TuitionRefundEntry refund) => AccountantTransactionItem(
   id: 'refund:${refund.id}',
   kind: AccountantTxKind.refund,
-  title: 'Yêu cầu hoàn học phí',
+  title: PureL10n.pAcctRefundRequestTitle(),
   counterparty: refund.studentName.isEmpty
-      ? 'Hóa đơn #${refund.invoiceId}'
+      ? PureL10n.pAcctTxInvoiceNumber(refund.invoiceId)
       : '${refund.studentName}${refund.className.isNotEmpty ? ' · ${refund.className}' : ''}',
   amount: refund.amount,
   statusCode: refund.status,
@@ -102,26 +104,28 @@ class _TransactionDetailBodyState extends State<_TransactionDetailBody> {
 
   bool get _isPayroll => widget.item.kind == AccountantTxKind.payroll;
 
-  (String, StatusTone, IconData) _resolveStatus() {
+  (String, StatusTone, IconData) _resolveStatus(BuildContext context) {
+    final l10n = context.l10n;
     final item = widget.item;
     return switch (item.kind) {
       AccountantTxKind.refund ||
       AccountantTxKind.operatingRequest => AccountingStatusHelpers.requestStatus(item.statusCode),
       AccountantTxKind.payroll => AccountingStatusHelpers.payrollStatus(item.statusCode),
-      AccountantTxKind.purchaseOrder => ('Đã giao · Chờ chi', StatusTone.info, Icons.local_shipping_outlined),
+      AccountantTxKind.purchaseOrder => (l10n.acctPoDeliveredChip, StatusTone.info, Icons.local_shipping_outlined),
       AccountantTxKind.cashbookEntry =>
         item.issueWarning.isNotEmpty
-            ? ('Cần rà chứng từ', StatusTone.warning, Icons.fact_check_outlined)
-            : ('Đã ghi sổ quỹ', StatusTone.success, Icons.check_circle_outline_rounded),
+            ? (l10n.acctNeedsVoucherReviewChip, StatusTone.warning, Icons.fact_check_outlined)
+            : (l10n.acctRecordedInCashbookChip, StatusTone.success, Icons.check_circle_outline_rounded),
     };
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final item = widget.item;
-    final (statusLabel, statusTone, statusIcon) = _resolveStatus();
+    final (statusLabel, statusTone, statusIcon) = _resolveStatus(context);
     final formattedAmount = _isPayroll
         ? PrivacyMask.money(item.amount, revealed: _revealed)
         : '${item.isInflow ? '+' : ''}${Formatters.money(item.amount)}';
@@ -143,7 +147,7 @@ class _TransactionDetailBodyState extends State<_TransactionDetailBody> {
               LucianInlineAlert(
                 tone: LucianAlertTone.warning,
                 icon: Icons.warning_amber_rounded,
-                title: 'Cảnh báo chứng từ / đối soát',
+                title: l10n.acctVoucherWarningTitle,
                 message: item.issueWarning,
               ),
             ],
@@ -157,7 +161,7 @@ class _TransactionDetailBodyState extends State<_TransactionDetailBody> {
                     children: [
                       Expanded(
                         child: MoneyRow(
-                          label: item.isInflow ? 'Số tiền thu' : 'Số tiền giao dịch',
+                          label: item.isInflow ? l10n.acctAmountInflow : l10n.acctAmountTransaction,
                           value: formattedAmount,
                           emphasize: true,
                           valueColor: item.isInflow ? semantic.success : semantic.danger,
@@ -170,46 +174,55 @@ class _TransactionDetailBodyState extends State<_TransactionDetailBody> {
                           onAutoHide: () {
                             if (mounted && _revealed) setState(() => _revealed = false);
                           },
-                          showLabel: 'Hiện',
-                          hideLabel: 'Ẩn',
+                          showLabel: l10n.acctRevealShow,
+                          hideLabel: l10n.acctRevealHide,
                         ),
                     ],
                   ),
                   const Divider(height: AppSpacing.md),
-                  InfoRow(icon: Icons.person_outline_rounded, label: 'Đối tượng', value: item.counterparty),
+                  InfoRow(
+                    icon: Icons.person_outline_rounded,
+                    label: l10n.acctCounterpartyLabel,
+                    value: item.counterparty,
+                  ),
                   if (item.code.isNotEmpty)
-                    InfoRow(icon: Icons.qr_code_2_rounded, label: 'Mã tham chiếu', value: item.code),
+                    InfoRow(icon: Icons.qr_code_2_rounded, label: l10n.acctReferenceCodeLabel, value: item.code),
                   if (item.period.isNotEmpty)
-                    InfoRow(icon: Icons.calendar_today_outlined, label: 'Kỳ', value: item.period),
+                    InfoRow(icon: Icons.calendar_today_outlined, label: l10n.acctPeriodLabel, value: item.period),
                   if (item.date != null)
-                    InfoRow(icon: Icons.schedule_rounded, label: 'Thời gian', value: Formatters.dateTime(item.date)),
+                    InfoRow(
+                      icon: Icons.schedule_rounded,
+                      label: l10n.acctTimeLabel,
+                      value: Formatters.dateTime(item.date),
+                    ),
                   if (item.method.isNotEmpty)
                     InfoRow(
                       icon: Icons.account_balance_wallet_outlined,
-                      label: 'Phương thức',
+                      label: l10n.acctMethodLabel,
                       value: AccountingStatusHelpers.paymentMethodLabel(item.method),
                     ),
                   InfoRow(
                     icon: Icons.description_outlined,
-                    label: 'Số chứng từ',
-                    value: item.documentNumber.isEmpty ? 'Chưa ghi nhận' : item.documentNumber,
+                    label: l10n.acctDocumentNumberLabel,
+                    value: item.documentNumber.isEmpty ? l10n.acctNotRecorded : item.documentNumber,
                   ),
                   InfoRow(
                     icon: Icons.tag_rounded,
-                    label: 'Mã giao dịch (Ref)',
-                    value: item.transactionRef.isEmpty ? 'Chưa ghi nhận' : item.transactionRef,
+                    label: l10n.acctTransactionRefLabel,
+                    value: item.transactionRef.isEmpty ? l10n.acctNotRecorded : item.transactionRef,
                   ),
-                  if (item.note.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: 'Diễn giải', value: item.note),
+                  if (item.note.isNotEmpty)
+                    InfoRow(icon: Icons.notes_rounded, label: l10n.acctDescriptionLabel, value: item.note),
                   if (item.refund != null && item.refund!.reviewedByName.isNotEmpty)
                     InfoRow(
                       icon: Icons.verified_user_outlined,
-                      label: 'Người phê duyệt',
+                      label: l10n.acctApprovedByLabel,
                       value: item.refund!.reviewedByName,
                     ),
                   if (item.operatingRequest != null && item.operatingRequest!.reviewedByName.isNotEmpty)
                     InfoRow(
                       icon: Icons.verified_user_outlined,
-                      label: 'Người phê duyệt',
+                      label: l10n.acctApprovedByLabel,
                       value: item.operatingRequest!.reviewedByName,
                     ),
                 ],
@@ -219,7 +232,7 @@ class _TransactionDetailBodyState extends State<_TransactionDetailBody> {
               const SizedBox(height: AppSpacing.md),
               AppButton(
                 label: widget.isPeriodClosed && item.kind != AccountantTxKind.cashbookEntry
-                    ? '${widget.primaryActionLabel!} (Kỳ đã khóa)'
+                    ? l10n.acctActionWithClosedPeriod(widget.primaryActionLabel!)
                     : widget.primaryActionLabel!,
                 icon: Icons.arrow_forward_rounded,
                 onPressed: widget.isPeriodClosed && item.kind != AccountantTxKind.cashbookEntry

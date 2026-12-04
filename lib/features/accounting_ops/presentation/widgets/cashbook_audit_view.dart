@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -34,6 +35,7 @@ class PayrollAuditTrailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final periodHistory = periodInfo?.history ?? const <PeriodHistoryItem>[];
@@ -42,36 +44,33 @@ class PayrollAuditTrailView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const LucianInlineAlert(
+        LucianInlineAlert(
           tone: LucianAlertTone.info,
           icon: Icons.verified_user_outlined,
-          title: 'Nhật ký kiểm toán lương & kỳ kế toán',
-          message: 'Mọi thao tác điều chỉnh BHXH, chuyển duyệt, chi trả lương và chốt/mở kỳ đều được lưu vết bất biến.',
+          title: l10n.acctAuditBannerTitle,
+          message: l10n.acctAuditBannerMsg,
         ),
         const SizedBox(height: AppSpacing.xs),
-        const AppNoticeBanner(
-          tone: StatusTone.info,
-          message:
-              'Trên di động xem nhật ký lương, lịch sử chốt/mở kỳ và nhật ký con (điều chỉnh hóa đơn, đối soát ngày). Nhật ký kiểm toán tài chính toàn trường nằm trên bản Web.',
-        ),
+        AppNoticeBanner(tone: StatusTone.info, message: l10n.acctAuditMobileScopeMsg),
         if (periodHistory.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
-          Text('Lịch sử chốt / mở kỳ kế toán (${periodHistory.length})', style: theme.textTheme.titleSmall),
+          Text(l10n.acctPeriodHistoryCount(periodHistory.length), style: theme.textTheme.titleSmall),
           const SizedBox(height: AppSpacing.xs),
           LucianAccordion(
             initialOpenIndex: 0,
             items: [
-              for (final item in periodHistory) _periodHistoryAccordionItem(item, theme: theme, semantic: semantic),
+              for (final item in periodHistory)
+                _periodHistoryAccordionItem(context, item, theme: theme, semantic: semantic),
             ],
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
-        Text('Nhật ký kiểm toán lương ($resolvedTotal)', style: theme.textTheme.titleSmall),
+        Text(l10n.acctPayrollAuditCount(resolvedTotal), style: theme.textTheme.titleSmall),
         const SizedBox(height: AppSpacing.xs),
         if (logs.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có nhật ký kiểm toán lương',
-            message: 'Lịch sử điều chỉnh, đối soát và chi trả bảng lương sẽ được ghi nhận đầy đủ tại đây.',
+          AppEmptyState(
+            title: l10n.acctNoPayrollAuditTitle,
+            message: l10n.acctNoPayrollAuditMsg,
             icon: Icons.history_rounded,
           )
         else ...[
@@ -92,11 +91,12 @@ class PayrollAuditTrailView extends StatelessWidget {
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (log.reason.isNotEmpty) Text('Ghi chú: ${log.reason}', style: theme.textTheme.bodyMedium),
+                      if (log.reason.isNotEmpty)
+                        Text(l10n.acctNoteWithText(log.reason), style: theme.textTheme.bodyMedium),
                       if (log.changes.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
-                          'Trường thay đổi: ${log.changes.join(', ')}',
+                          l10n.acctChangedFieldsLine(log.changes.join(', ')),
                           style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                         ),
                       ],
@@ -113,13 +113,13 @@ class PayrollAuditTrailView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Đang hiển thị ${logs.length}/$resolvedTotal bản ghi',
+                      l10n.acctShowingRecordsCount(logs.length, resolvedTotal),
                       style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   AppButton(
-                    label: 'Tải thêm',
+                    label: l10n.acctLoadMore,
                     icon: Icons.expand_more_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -136,17 +136,19 @@ class PayrollAuditTrailView extends StatelessWidget {
   }
 
   LucianAccordionItem _periodHistoryAccordionItem(
+    BuildContext context,
     PeriodHistoryItem item, {
     required ThemeData theme,
     required SemanticColors semantic,
   }) {
+    final l10n = context.l10n;
     final (label, tone) = AccountingStatusHelpers.periodActionLabel(item.action);
     return LucianAccordionItem(
-      title: '$label (Lần ${item.revision})',
+      title: l10n.acctActionWithRevision(label, item.revision),
       subtitle: '${item.actorName} · ${Formatters.dateTime(item.at)}',
       trailingBadge: AppStatusChip(dense: true, label: label, tone: tone),
       body: Text(
-        item.reason.isEmpty ? 'Không có ghi chú bổ sung.' : 'Lý do: ${item.reason}',
+        item.reason.isEmpty ? l10n.acctNoAdditionalNote : l10n.acctReasonWithText(item.reason),
         style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
       ),
     );

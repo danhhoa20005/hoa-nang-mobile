@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -88,8 +89,8 @@ class _LucianCopyButtonState extends State<LucianCopyButton> with SingleTickerPr
 
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final label = _copied
-        ? (widget.copiedTooltip ?? l10n?.commonCopied ?? 'Đã sao chép')
-        : (widget.tooltip ?? l10n?.commonCopy ?? 'Sao chép');
+        ? (widget.copiedTooltip ?? l10n?.commonCopied ?? PureL10n.pCoreCopied())
+        : (widget.tooltip ?? l10n?.commonCopy ?? PureL10n.pCoreCopy());
 
     return Semantics(
       button: true,

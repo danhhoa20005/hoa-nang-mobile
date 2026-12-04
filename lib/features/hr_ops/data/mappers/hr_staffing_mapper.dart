@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_staffing_entities.dart';
 
 /// Chuyển đổi JSON từ `staffingController.js`, `classroomController.js` và `studentController.js`.
@@ -72,7 +73,7 @@ abstract final class HrStaffingMapper {
     return StaffShiftItem(
       id: json.strOr('_id'),
       employeeId: json.id('employeeId') ?? '',
-      employeeName: json.str('employeeName') ?? empObj?.strOr('fullName') ?? 'Nhân viên',
+      employeeName: json.str('employeeName') ?? empObj?.strOr('fullName') ?? PureL10n.pHrDefaultStaffName(),
       employeeCode: empObj?.strOr('employeeCode') ?? '',
       role: json.strOr('role'),
       name: json.strOr('name'),

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -139,7 +140,7 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
                   label:
                       widget.dismissTooltip ??
                       Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonCollapse ??
-                      'Thu gọn',
+                      PureL10n.pCoreCollapse(),
                   child: InkWell(
                     borderRadius: AppRadius.chip,
                     onTap: () => _setMinimized(true),

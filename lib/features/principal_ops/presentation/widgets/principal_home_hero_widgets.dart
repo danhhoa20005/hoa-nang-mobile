@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -23,15 +24,16 @@ class PrincipalHomeHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final st = summary.students;
     final boarding = summary.boarding;
-    final headlineText = '${st.todayAttendanceRate}% · ${st.attendedToday}/${st.totalEnrolled} bé';
+    final headlineText = l10n.prinHeroAttendanceHeadline(st.todayAttendanceRate, st.attendedToday, st.totalEnrolled);
     final heroTitleColor = isDark ? AppPalette.darkOnBrandContainer : AppPalette.onBrandContainer;
 
     return HnStatusHeroCard(
       tone: HnHeroTone.mint,
-      eyebrow: isVicePrincipal ? 'CHUYÊN CẦN & BÁN TRÚ HÔM NAY' : 'VẬN HÀNH TOÀN TRƯỜNG HÔM NAY',
+      eyebrow: isVicePrincipal ? l10n.prinHeroVpEyebrow : l10n.prinHeroExecEyebrow,
       headline: headlineText,
       headlineWidget: FittedBox(
         fit: BoxFit.scaleDown,
@@ -48,9 +50,9 @@ class PrincipalHomeHeroCard extends StatelessWidget {
         ),
       ),
       subtitle: isVicePrincipal
-          ? '${st.classesCompletedAttendance}/${st.totalClassrooms} lớp điểm danh xong · ${boarding.activeMenuName}'
-          : 'Chờ đón: ${st.atSchoolWaitingPickup} bé · ${st.classesCompletedAttendance}/${st.totalClassrooms} lớp điểm danh xong',
-      badge: AppStatusChip(dense: true, label: '${st.totalClassrooms} lớp', tone: StatusTone.success),
+          ? l10n.prinHeroVpSubtitle(st.classesCompletedAttendance, st.totalClassrooms, boarding.activeMenuName)
+          : l10n.prinHeroExecSubtitle(st.atSchoolWaitingPickup, st.classesCompletedAttendance, st.totalClassrooms),
+      badge: AppStatusChip(dense: true, label: l10n.prinCountClasses(st.totalClassrooms), tone: StatusTone.success),
       mascotAsset: isVicePrincipal ? HoaNangKitAssets.mascotReading : HoaNangKitAssets.mascotCelebrate,
       onTap: onTap,
     );
@@ -80,6 +82,7 @@ class PrincipalHomeStatStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final st = summary.students;
     final fin = summary.finance;
@@ -88,27 +91,27 @@ class PrincipalHomeStatStrip extends StatelessWidget {
     return HnStatStrip(
       items: [
         HnStatItem(
-          label: 'Chuyên cần',
+          label: l10n.prinStatAttendanceRate,
           value: '${st.todayAttendanceRate}%',
           accentColor: sem.success,
           onTap: onOpenAttendance,
         ),
         HnStatItem(
-          label: 'Chờ duyệt',
+          label: l10n.statusPending,
           value: '$pendingTotal',
           accentColor: pendingTotal > 0 ? sem.warning : sem.info,
           onTap: onOpenApprovals,
         ),
         if (!isVicePrincipal && fin != null)
           HnStatItem(
-            label: 'Thực thu',
+            label: l10n.prinStatCollected,
             value: '${fin.collectionRate}%',
             accentColor: Theme.of(context).colorScheme.primary,
             onTap: onOpenFinance,
           )
         else
           HnStatItem(
-            label: 'Suất ăn',
+            label: l10n.prinReportTabServings,
             value: '${boarding.cookedMealsToday}/${boarding.plannedMealsToday}',
             accentColor: sem.info,
             onTap: onOpenKitchen,
@@ -128,31 +131,32 @@ class PrincipalPersonalUtilitiesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!showTimekeeping && !showHr) return const SizedBox.shrink();
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppSectionHeader(title: 'Tiện ích cá nhân', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinPersonalUtilitiesHeader, topPadding: AppSpacing.md),
         HnGroupedCard(
           children: [
             if (showTimekeeping)
               HnGroupedRow(
-                title: 'Chấm công cá nhân',
-                subtitle: 'Theo dõi lượt chấm công và bù công trong tháng',
+                title: l10n.prinMyTimekeepingTitle,
+                subtitle: l10n.prinMyTimekeepingSub,
                 icon: Icons.fingerprint_rounded,
                 showChevron: true,
                 onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.principal)),
               ),
             if (showHr) ...[
               HnGroupedRow(
-                title: 'Lịch phân công tuần',
-                subtitle: 'Xem lịch công tác và ca trực đã phân công',
+                title: l10n.prinWeeklyScheduleTitle,
+                subtitle: l10n.prinWeeklyScheduleSub,
                 icon: Icons.calendar_month_outlined,
                 showChevron: true,
                 onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.principal)),
               ),
               HnGroupedRow(
-                title: 'Thông báo nội bộ',
-                subtitle: 'Đọc bản tin và chỉ đạo nội bộ toàn trường',
+                title: l10n.prinInternalNoticesTitle,
+                subtitle: l10n.prinInternalNoticesSub,
                 icon: Icons.campaign_outlined,
                 showChevron: true,
                 onTap: () => context.push(StaffTimekeepingPaths.internalNoticesFor(UserRole.principal)),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
 import '../bloc/principal_approvals_bloc.dart';
 import 'approval_action_dialogs.dart';
@@ -33,12 +34,15 @@ class PrincipalApprovalsBody extends StatelessWidget {
   final String subFilter;
   final VoidCallback onClearSearch;
 
-  Widget _emptySearch() => AppFilterEmptyState(
-    title: 'Không tìm thấy hồ sơ phù hợp',
-    message: 'Thử nhập từ khóa khác hoặc xóa bộ lọc tìm kiếm hiện tại.',
-    clearLabel: 'Xóa bộ lọc',
-    onClearFilter: onClearSearch,
-  );
+  Widget _emptySearch(BuildContext context) {
+    final l10n = context.l10n;
+    return AppFilterEmptyState(
+      title: l10n.prinNoMatchingRecordsTitle,
+      message: l10n.prinNoMatchingRecordsMsg,
+      clearLabel: l10n.prinClearFilters,
+      onClearFilter: onClearSearch,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +63,7 @@ class PrincipalApprovalsBody extends StatelessWidget {
 
   Widget _buildVpMenus(BuildContext context, bool hasQuery) {
     final menus = PrincipalApprovalsFilter.menus(state.menus, query);
-    if (hasQuery && menus.isEmpty) return _emptySearch();
+    if (hasQuery && menus.isEmpty) return _emptySearch(context);
     return ApprovalKitchenProcurementSection(
       currentUserId: currentUserId,
       busy: busy,
@@ -73,7 +77,7 @@ class PrincipalApprovalsBody extends StatelessWidget {
   Widget _buildVpLeaves(BuildContext context, bool hasQuery) {
     final staffLeaves = PrincipalApprovalsFilter.staffLeaves(state.staffLeaves, query);
     final studentLeaves = PrincipalApprovalsFilter.studentLeaves(state.studentLeaves, query);
-    if (hasQuery && staffLeaves.isEmpty && studentLeaves.isEmpty) return _emptySearch();
+    if (hasQuery && staffLeaves.isEmpty && studentLeaves.isEmpty) return _emptySearch(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -99,7 +103,7 @@ class PrincipalApprovalsBody extends StatelessWidget {
   Widget _buildVpParents(BuildContext context, bool hasQuery) {
     final feedbacks = PrincipalApprovalsFilter.parentFeedbacks(state.parentFeedbacks, query);
     final profiles = PrincipalApprovalsFilter.profileChanges(state.profileChanges, query);
-    if (hasQuery && feedbacks.isEmpty && profiles.isEmpty) return _emptySearch();
+    if (hasQuery && feedbacks.isEmpty && profiles.isEmpty) return _emptySearch(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -123,7 +127,7 @@ class PrincipalApprovalsBody extends StatelessWidget {
     final payrolls = PrincipalApprovalsFilter.payrolls(state.payrolls, query);
     final expenses = PrincipalApprovalsFilter.expenses(state.operatingExpenses, query);
     final refunds = PrincipalApprovalsFilter.refunds(state.refunds, query);
-    if (hasQuery && payrolls.isEmpty && expenses.isEmpty && refunds.isEmpty) return _emptySearch();
+    if (hasQuery && payrolls.isEmpty && expenses.isEmpty && refunds.isEmpty) return _emptySearch(context);
     return ApprovalFinanceSection(
       month: state.month,
       currentUserId: currentUserId,
@@ -146,7 +150,7 @@ class PrincipalApprovalsBody extends StatelessWidget {
   Widget _buildHr(BuildContext context, bool hasQuery) {
     final leaves = PrincipalApprovalsFilter.staffLeaves(state.staffLeaves, query);
     final corrections = PrincipalApprovalsFilter.corrections(state.timekeepingCorrections, query);
-    if (hasQuery && leaves.isEmpty && corrections.isEmpty) return _emptySearch();
+    if (hasQuery && leaves.isEmpty && corrections.isEmpty) return _emptySearch(context);
     return ApprovalHrSection(
       currentUserId: currentUserId,
       busy: busy,
@@ -162,7 +166,7 @@ class PrincipalApprovalsBody extends StatelessWidget {
     final menus = PrincipalApprovalsFilter.menus(state.menus, query);
     final kitchenReqs = PrincipalApprovalsFilter.kitchenRequests(state.kitchenRequests, query);
     final procurements = PrincipalApprovalsFilter.procurements(state.procurementRequests, query);
-    if (hasQuery && menus.isEmpty && kitchenReqs.isEmpty && procurements.isEmpty) return _emptySearch();
+    if (hasQuery && menus.isEmpty && kitchenReqs.isEmpty && procurements.isEmpty) return _emptySearch(context);
     return ApprovalKitchenProcurementSection(
       currentUserId: currentUserId,
       busy: busy,

@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/storage/preferences_storage.dart';
 import '../../../../core/utils/app_haptics.dart';
 
@@ -13,6 +14,7 @@ part 'settings_state.dart';
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   SettingsBloc(this._prefs) : super(SettingsState.fromPrefs(_prefs)) {
     AppHaptics.enabled = state.hapticsEnabled;
+    AppLocale.setLanguageCode(state.locale.languageCode);
     on<SettingsThemeModeChanged>(_onTheme, transformer: sequential());
     on<SettingsLocaleChanged>(_onLocale, transformer: sequential());
     on<SettingsHapticsToggled>(_onHaptics, transformer: sequential());
@@ -26,6 +28,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   }
 
   Future<void> _onLocale(SettingsLocaleChanged event, Emitter<SettingsState> emit) async {
+    AppLocale.setLanguageCode(event.languageCode);
     emit(state.copyWith(locale: Locale(event.languageCode)));
     await _prefs.setLocaleCode(event.languageCode);
   }

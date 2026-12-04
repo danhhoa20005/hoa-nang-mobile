@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -32,6 +33,7 @@ class GuardSecurityLockedScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return Scaffold(
       body: Column(
@@ -50,14 +52,12 @@ class GuardSecurityLockedScaffold extends StatelessWidget {
                       AppNoticeBanner(
                         tone: StatusTone.info,
                         icon: Icons.lock_outline_rounded,
-                        title: 'Chức năng dành riêng cho bảo vệ trực cổng',
-                        message:
-                            'Tài khoản nhân viên hỗ trợ không sử dụng mục $featureDescription. '
-                            'Vui lòng quay lại không gian làm việc của bạn để chấm công, xem lịch và thông báo.',
+                        title: l10n.guardSecurityOnlyBannerTitle,
+                        message: l10n.guardSecurityOnlyBannerMsg(featureDescription),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppButton(
-                        label: 'Về không gian nhân viên hỗ trợ',
+                        label: l10n.guardBackToSupportWorkspaceBtn,
                         icon: Icons.home_rounded,
                         onPressed: () => context.go(AppPaths.guardHome),
                       ),

@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Một khoản thu bổ sung có tên trên hóa đơn hoặc biểu phí.
 class FeeItemLine extends Equatable {
   const FeeItemLine({required this.name, required this.amount});
@@ -46,7 +48,7 @@ class FeeScheduleEntry extends Equatable {
     return (tuitionBase + mealFee + busFee + extraFee + addSum - discount).clamp(0, 1 << 60);
   }
 
-  String get scopeLabel => classroomName.isEmpty ? 'Mặc định toàn trường' : classroomName;
+  String get scopeLabel => classroomName.isEmpty ? PureL10n.pAcctScopeSchoolDefault() : classroomName;
 
   @override
   List<Object?> get props => [

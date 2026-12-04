@@ -166,7 +166,7 @@ class _HealthBody extends StatelessWidget {
                     Icon(Icons.calendar_today_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
                     const SizedBox(width: AppSpacing.xxs),
                     Text(
-                      'Ngày đo gần nhất: ${Formatters.date(latest!.date, locale)}',
+                      l10n.healthLatestMeasuredDate(Formatters.date(latest!.date, locale)),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ],

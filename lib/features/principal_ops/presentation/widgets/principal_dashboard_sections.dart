@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -34,6 +35,7 @@ class ExecutiveKpiOverviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final st = summary.students;
     final hr = summary.hr;
@@ -42,25 +44,25 @@ class ExecutiveKpiOverviewSection extends StatelessWidget {
 
     final academicItems = [
       PrincipalKpiData(
-        label: 'Sĩ số đi học hôm nay',
+        label: l10n.prinKpiTodayAttendance,
         value: '${st.attendedToday}/${st.totalEnrolled}',
-        subtitle: '${st.todayAttendanceRate}% · ${st.totalClassrooms} lớp',
+        subtitle: l10n.prinRateAndClasses(st.todayAttendanceRate, st.totalClassrooms),
         icon: Icons.groups_rounded,
         tone: StatusTone.primary,
         onTap: onOpenAttendance,
       ),
       PrincipalKpiData(
-        label: 'Chăm sóc & Đón trả',
-        value: '${st.classesWithDailyCare}/${st.totalClassrooms} lớp',
-        subtitle: 'Đang chờ đón: ${st.atSchoolWaitingPickup} bé',
+        label: l10n.prinKpiCareAndPickup,
+        value: l10n.prinRatioClasses(st.classesWithDailyCare, st.totalClassrooms),
+        subtitle: l10n.prinWaitingPickupChildren(st.atSchoolWaitingPickup),
         icon: Icons.favorite_rounded,
         tone: StatusTone.info,
         onTap: onOpenAttendance,
       ),
       PrincipalKpiData(
-        label: 'Bán trú & Mẫu 24h',
-        value: '${boarding.cookedMealsToday}/${boarding.plannedMealsToday} suất',
-        subtitle: boarding.isSample24hComplete ? 'Đã lưu đủ mẫu 24h' : 'Cần kiểm tra lưu mẫu 24h',
+        label: l10n.prinKpiBoardingSample,
+        value: l10n.prinRatioServings(boarding.cookedMealsToday, boarding.plannedMealsToday),
+        subtitle: boarding.isSample24hComplete ? l10n.prinSample24hDone : l10n.prinSample24hCheck,
         icon: Icons.restaurant_rounded,
         tone: boarding.mealDiscrepanciesCount > 0 || !boarding.isSample24hComplete
             ? StatusTone.warning
@@ -68,9 +70,11 @@ class ExecutiveKpiOverviewSection extends StatelessWidget {
         onTap: onOpenKitchen,
       ),
       PrincipalKpiData(
-        label: 'Nhân sự hiện diện',
+        label: l10n.prinKpiStaffPresent,
         value: '${hr.checkedInStaffToday}/${hr.activeStaffCount}',
-        subtitle: hr.missingTeacherTotal > 0 ? 'Thiếu ${hr.missingTeacherTotal} GV đứng lớp' : 'Đủ giáo viên đứng lớp',
+        subtitle: hr.missingTeacherTotal > 0
+            ? l10n.prinMissingTeachersShort(hr.missingTeacherTotal)
+            : l10n.prinFullTeacherCoverage,
         icon: Icons.badge_rounded,
         tone: hr.missingTeacherTotal > 0 ? StatusTone.danger : StatusTone.success,
         onTap: onOpenHr,
@@ -80,26 +84,26 @@ class ExecutiveKpiOverviewSection extends StatelessWidget {
     final executiveFinanceItems = (!isVicePrincipal && fin != null)
         ? [
             PrincipalKpiData(
-              label: 'Thu học phí tháng',
+              label: l10n.prinKpiMonthlyTuition,
               value: Formatters.money(fin.totalCollected),
-              subtitle: 'Đạt ${fin.collectionRate}% / ${Formatters.money(fin.totalBilled)}',
+              subtitle: l10n.prinCollectedRateOfBilled(fin.collectionRate, Formatters.money(fin.totalBilled)),
               icon: Icons.account_balance_wallet_rounded,
               tone: StatusTone.success,
               onTap: onOpenFinance,
             ),
             PrincipalKpiData(
-              label: 'Công nợ quá hạn',
+              label: l10n.prinKpiOverdueDebt,
               value: Formatters.money(fin.overdueDebt),
-              subtitle: 'Dòng tiền ròng: ${Formatters.money(fin.netCashflow)}',
+              subtitle: l10n.prinNetCashflowSubtitle(Formatters.money(fin.netCashflow)),
               icon: Icons.trending_up_rounded,
               tone: fin.overdueDebt > 0 ? StatusTone.warning : StatusTone.info,
               onTap: onOpenFinance,
             ),
             if (hr.payrollTotalNet != null)
               PrincipalKpiData(
-                label: 'Quỹ lương thực lĩnh',
+                label: l10n.prinKpiNetPayrollPool,
                 value: Formatters.money(hr.payrollTotalNet),
-                subtitle: 'Chờ duyệt: ${hr.payrollPendingCount ?? 0} phiếu',
+                subtitle: l10n.prinPendingSlipsSubtitle(hr.payrollPendingCount ?? 0),
                 icon: Icons.payments_rounded,
                 tone: (hr.payrollPendingCount ?? 0) > 0 ? StatusTone.warning : StatusTone.primary,
                 onTap: onOpenFinance,
@@ -109,25 +113,25 @@ class ExecutiveKpiOverviewSection extends StatelessWidget {
 
     final attendanceSegments = <LucianMeterSegment>[
       LucianMeterSegment(
-        label: 'Có mặt',
+        label: l10n.statusPresent,
         value: st.presentToday.toDouble(),
         valueText: '${st.presentToday}',
         color: sem.success,
       ),
       LucianMeterSegment(
-        label: 'Đi muộn',
+        label: l10n.statusLate,
         value: st.lateToday.toDouble(),
         valueText: '${st.lateToday}',
         color: sem.info,
       ),
       LucianMeterSegment(
-        label: 'Có phép',
+        label: l10n.prinExcusedShort,
         value: st.excusedAbsentToday.toDouble(),
         valueText: '${st.excusedAbsentToday}',
         color: sem.warning,
       ),
       LucianMeterSegment(
-        label: 'Vắng/Chưa ĐD',
+        label: l10n.prinAbsentUnmarkedShort,
         value: (st.unexcusedAbsentToday + st.notCheckedInToday).toDouble(),
         valueText: '${st.unexcusedAbsentToday + st.notCheckedInToday}',
         color: sem.danger,
@@ -140,34 +144,37 @@ class ExecutiveKpiOverviewSection extends StatelessWidget {
       children: [
         const SizedBox(height: AppSpacing.sm),
         LucianSegmentedMeter(
-          title: 'Phân bổ chuyên cần hôm nay',
-          summaryText: '${st.attendedToday}/${st.totalEnrolled} bé',
-          subtitle:
-              'Điểm danh xong ${st.classesCompletedAttendance}/${st.totalClassrooms} lớp · Đã đón ${st.pickedUpToday} bé',
+          title: l10n.prinTodayAttendanceBreakdown,
+          summaryText: l10n.prinRatioChildren(st.attendedToday, st.totalEnrolled),
+          subtitle: l10n.prinAttendanceMeterSubtitle(
+            st.classesCompletedAttendance,
+            st.totalClassrooms,
+            st.pickedUpToday,
+          ),
           segments: attendanceSegments,
         ),
         if (executiveFinanceItems.isNotEmpty) ...[
-          const AppSectionHeader(title: 'Tài chính & Quỹ lương', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.prinSectionFinancePayroll, topPadding: AppSpacing.md),
           PrincipalKpiGrid(items: executiveFinanceItems),
           const SizedBox(height: AppSpacing.xs),
           LucianSegmentedMeter(
-            title: 'Cơ cấu thu học phí tháng ${Formatters.period(fin!.month)}',
-            summaryText: 'Đạt ${fin.collectionRate}%',
+            title: l10n.prinTuitionCollectionBreakdown(Formatters.period(fin!.month)),
+            summaryText: l10n.prinAchievedPercent(fin.collectionRate),
             segments: [
               LucianMeterSegment(
-                label: 'Đã thu',
+                label: l10n.prinCollectedLabel,
                 value: fin.totalCollected.toDouble(),
                 valueText: Formatters.money(fin.totalCollected),
                 color: sem.success,
               ),
               LucianMeterSegment(
-                label: 'Còn phải thu',
+                label: l10n.prinRemainingReceivable,
                 value: (fin.totalRemaining - fin.overdueDebt).clamp(0, fin.totalRemaining).toDouble(),
                 valueText: Formatters.money((fin.totalRemaining - fin.overdueDebt).clamp(0, fin.totalRemaining)),
                 color: sem.warning,
               ),
               LucianMeterSegment(
-                label: 'Quá hạn',
+                label: l10n.prinFilterOverdue,
                 value: fin.overdueDebt.toDouble(),
                 valueText: Formatters.money(fin.overdueDebt),
                 color: sem.danger,
@@ -177,7 +184,7 @@ class ExecutiveKpiOverviewSection extends StatelessWidget {
           ),
         ],
         AppSectionHeader(
-          title: isVicePrincipal ? 'Chuyên môn, Chăm sóc & Bán trú' : 'Sĩ số, Bán trú & Nhân sự',
+          title: isVicePrincipal ? l10n.prinSectionAcademicBoarding : l10n.prinSectionAttendanceBoardingHr,
           topPadding: AppSpacing.md,
         ),
         PrincipalKpiGrid(items: academicItems),

@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../../domain/repositories/guard_ops_repository.dart';
 
@@ -120,7 +121,7 @@ class GuardQuickSearchBloc extends Bloc<GuardQuickSearchEvent, GuardQuickSearchS
       (_) => emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận bé ${event.studentName} đến cổng trường.',
+          feedbackMessage: PureL10n.pGuardFeedbackArrivalRecorded(event.studentName),
           clearSubmittingStudentId: true,
         ),
       ),

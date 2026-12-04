@@ -34,5 +34,10 @@
   "classroomsNoVaccinations": "Chưa có thông tin tiêm chủng.",
   "classroomsAttendance30dTitle": "Điểm danh 30 ngày gần nhất",
   "classroomsNoAttendance30d": "Chưa có bản ghi điểm danh nào trong 30 ngày qua.",
-  "classroomsMessageParent": "Nhắn tin phụ huynh"
+  "classroomsMessageParent": "Nhắn tin phụ huynh",
+  "classroomsHeadcount": "Sĩ số",
+  "classroomsNotRecordedShort": "Chưa ĐD",
+  "classroomsAttendanceLoadFailedTitle": "Chưa tải được điểm danh hôm nay",
+  "classroomsAllergyReminderTitle": "Lưu ý dị ứng & hồ sơ sức khỏe",
+  "classroomsAllergyReminderMessage": "Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón."
 }

@@ -82,12 +82,13 @@ class _StaffTasksViewState extends State<StaffTasksView> {
   }
 
   Future<void> _completeTask(BuildContext context, PrincipalTask task) async {
+    final l10n = context.l10n;
     final result = await showAppReasonDialog(
       context,
-      title: 'Báo cáo hoàn tất nhiệm vụ',
-      label: 'Kết quả thực hiện *',
+      title: l10n.staffTasksCompleteDialogTitle,
+      label: l10n.staffTasksCompleteResultLabel,
       message: task.title,
-      confirmLabel: 'Xác nhận hoàn tất',
+      confirmLabel: l10n.staffTasksCompleteConfirmAction,
     );
     if (result != null && result.trim().isNotEmpty && context.mounted) {
       context.read<StaffTasksBloc>().add(
@@ -97,12 +98,13 @@ class _StaffTasksViewState extends State<StaffTasksView> {
   }
 
   Future<void> _requestReview(BuildContext context, PrincipalTask task) async {
+    final l10n = context.l10n;
     final note = await showAppReasonDialog(
       context,
-      title: 'Yêu cầu bộ phận xem lại',
-      label: 'Ý kiến chỉ đạo',
+      title: l10n.staffTasksReviewDialogTitle,
+      label: l10n.staffTasksReviewNoteLabel,
       message: task.title,
-      confirmLabel: 'Gửi yêu cầu',
+      confirmLabel: l10n.staffTasksReviewSendAction,
     );
     if (note != null && note.trim().isNotEmpty && context.mounted) {
       context.read<StaffTasksBloc>().add(
@@ -135,13 +137,13 @@ class _StaffTasksViewState extends State<StaffTasksView> {
             ? FloatingActionButton.extended(
                 onPressed: () => showCreatePrincipalTaskSheet(context, bloc: context.read<StaffTasksBloc>()),
                 icon: const Icon(Icons.add_task_rounded),
-                label: const Text('Giao việc'),
+                label: Text(l10n.staffTasksAssignFab),
               )
             : null,
         body: Column(
           children: [
             HnManagementTopBar(
-              title: widget.isExecutive ? 'Giao việc các bộ phận' : 'Nhiệm vụ Ban Giám hiệu',
+              title: widget.isExecutive ? l10n.staffTasksExecutiveTopBar : l10n.staffTasksStaffTopBar,
               showBrandLogo: false,
               leading: canPop ? const BackButton() : null,
             ),
@@ -152,10 +154,10 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
                   showLastUpdated: true,
-                  emptyTitle: 'Chưa có nhiệm vụ nào',
+                  emptyTitle: l10n.staffTasksEmptyTitle,
                   emptyMessage: widget.isExecutive
-                      ? 'Nhấn "Giao việc" để tạo nhiệm vụ mới cho bộ phận.'
-                      : 'Hiện tại bộ phận của bạn chưa có công việc mới cần xử lý.',
+                      ? l10n.staffTasksEmptyExecutiveMessage
+                      : l10n.staffTasksEmptyStaffMessage,
                   emptyIcon: Icons.task_alt_rounded,
                   onRetry: () => context.read<StaffTasksBloc>().add(StaffTasksLoaded(statusFilter: _filter)),
                   onRefresh: () async {
@@ -185,11 +187,13 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               HnPageHeading(
-                                eyebrow: 'CÔNG VIỆC NỘI BỘ',
-                                title: widget.isExecutive ? 'Điều phối nhiệm vụ bộ phận' : 'Nhiệm vụ từ Ban Giám hiệu',
+                                eyebrow: l10n.staffTasksHeroEyebrow,
+                                title: widget.isExecutive
+                                    ? l10n.staffTasksHeroExecutiveTitle
+                                    : l10n.staffTasksHeroStaffTitle,
                                 subtitle: widget.isExecutive
-                                    ? 'Theo dõi tiến độ xử lý, giao việc mới và yêu cầu xem lại khi cần.'
-                                    : 'Tiếp nhận công việc được giao và cập nhật báo cáo kết quả thực hiện.',
+                                    ? l10n.staffTasksHeroExecutiveSubtitle
+                                    : l10n.staffTasksHeroStaffSubtitle,
                               ),
                               StaffTasksSummarySection(tasks: state.tasks),
                               const SizedBox(height: AppSpacing.sm),
@@ -198,9 +202,9 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                 child: Row(
                                   children: [
                                     for (final (qf, label) in [
-                                      (_TaskQuickFilter.all, 'Tất cả (${state.tasks.length})'),
-                                      (_TaskQuickFilter.today, 'Hôm nay ($todayCount)'),
-                                      (_TaskQuickFilter.overdue, 'Quá hạn ($overdueCount)'),
+                                      (_TaskQuickFilter.all, l10n.staffTasksFilterAllCount(state.tasks.length)),
+                                      (_TaskQuickFilter.today, l10n.staffTasksFilterTodayCount(todayCount)),
+                                      (_TaskQuickFilter.overdue, l10n.staffTasksFilterOverdueCount(overdueCount)),
                                     ])
                                       Padding(
                                         padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -219,7 +223,7 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                 child: Row(
                                   children: [
                                     AppFilterChip(
-                                      label: 'Mọi trạng thái',
+                                      label: l10n.staffTasksFilterAllStatuses,
                                       selected: _filter == null,
                                       onSelected: (_) => _selectFilter(null),
                                     ),
@@ -238,9 +242,9 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                               if (visibleTasks.isEmpty) ...[
                                 const SizedBox(height: AppSpacing.sm),
                                 AppFilterEmptyState(
-                                  title: 'Không có nhiệm vụ phù hợp bộ lọc',
-                                  message: 'Thử chọn mốc thời gian khác hoặc xóa bộ lọc để xem toàn bộ nhiệm vụ.',
-                                  clearLabel: 'Xóa bộ lọc',
+                                  title: l10n.staffTasksFilterEmptyTitle,
+                                  message: l10n.staffTasksFilterEmptyMessage,
+                                  clearLabel: l10n.commonClearFilter,
                                   onClearFilter: () => setState(() => _quickFilter = _TaskQuickFilter.all),
                                 ),
                               ] else ...[
@@ -256,7 +260,7 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                                   onComplete: (t) => _completeTask(context, t),
                                 ),
                                 AppSectionHeader(
-                                  title: 'Chi tiết công việc (${visibleTasks.length})',
+                                  title: l10n.staffTasksDetailListHeader(visibleTasks.length),
                                   topPadding: AppSpacing.md,
                                 ),
                                 for (final task in visibleTasks) ...[

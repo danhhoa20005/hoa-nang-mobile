@@ -3,15 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
-import '../../../../core/widgets/app_status_chip.dart';
-import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../bloc/principal_dashboard_bloc.dart';
 import '../bloc/principal_directives_history_bloc.dart';
+import 'internal_directive_compose_form.dart';
 import 'internal_directive_history_view.dart';
 
 /// Mở bottom sheet gửi Thông báo nội bộ / Chỉ đạo & xem lịch sử đã gửi kèm biên nhận đọc (`PR15`).
@@ -52,14 +51,24 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
   TimeOfDay? _meetingTime;
   String? _errorText;
 
-  static const _categories = [('directive', 'Chỉ đạo'), ('general', 'Thông báo chung'), ('meeting', 'Lịch họp')];
-  static const _priorities = [('normal', 'Bình thường'), ('high', 'Quan trọng'), ('urgent', 'Khẩn cấp')];
-  static const _roles = [
-    ('teacher', 'Giáo viên'),
-    ('chef', 'Bếp / Dinh dưỡng'),
-    ('accountant', 'Kế toán'),
-    ('hr', 'Nhân sự'),
-    ('guard', 'Bảo vệ'),
+  static List<(String, String)> _categories(AppLocalizations l10n) => [
+    ('directive', l10n.prinDirCatDirective),
+    ('general', l10n.prinDirCatGeneral),
+    ('meeting', l10n.prinDirCatMeeting),
+  ];
+
+  static List<(String, String)> _priorities(AppLocalizations l10n) => [
+    ('normal', l10n.prinPriorityNormal),
+    ('high', l10n.prinPriorityImportant),
+    ('urgent', l10n.prinPriorityUrgent),
+  ];
+
+  static List<(String, String)> _roles(AppLocalizations l10n) => [
+    ('teacher', l10n.prinFilterTeachers),
+    ('chef', l10n.prinRoleKitchen),
+    ('accountant', l10n.prinRoleAccountant),
+    ('hr', l10n.prinTabHr),
+    ('guard', l10n.prinRoleGuard),
   ];
 
   PrincipalDirectivesHistoryBloc _ensureHistoryBloc() {
@@ -110,45 +119,46 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
   }
 
   Future<void> _submit() async {
+    final l10n = context.l10n;
     final title = _titleCtrl.text.trim();
     final message = _messageCtrl.text.trim();
     if (title.isEmpty || message.isEmpty) {
-      setState(() => _errorText = 'Vui lòng nhập đầy đủ tiêu đề và nội dung chỉ đạo.');
+      setState(() => _errorText = l10n.prinDirErrMissingTitleMsg);
       return;
     }
     if (_selectedRoles.isEmpty) {
-      setState(() => _errorText = 'Vui lòng chọn ít nhất một bộ phận nhận thông báo.');
+      setState(() => _errorText = l10n.prinDirErrNoRoles);
       return;
     }
     DateTime? eventAt;
     if (_category == 'meeting') {
       eventAt = _resolvedMeetingAt;
       if (eventAt == null) {
-        setState(() => _errorText = 'Vui lòng chọn đầy đủ ngày và giờ họp.');
+        setState(() => _errorText = l10n.prinDirErrMissingMeetingTime);
         return;
       }
       if (!eventAt.isAfter(DateTime.now())) {
-        setState(() => _errorText = 'Thời điểm họp phải ở trong tương lai.');
+        setState(() => _errorText = l10n.prinDirErrMeetingPast);
         return;
       }
     }
 
+    final categories = _categories(l10n);
+    final priorities = _priorities(l10n);
+    final roles = _roles(l10n);
     final roleLabels = [
-      for (final (role, label) in _roles)
+      for (final (role, label) in roles)
         if (_selectedRoles.contains(role)) label,
     ];
-    final catLabel = _categories.firstWhere((e) => e.$1 == _category).$2;
-    final prioLabel = _priorities.firstWhere((e) => e.$1 == _priority).$2;
-    final meetingLine = eventAt != null ? '\nThời gian họp: ${Formatters.dateTime(eventAt)}' : '';
+    final catLabel = categories.firstWhere((e) => e.$1 == _category).$2;
+    final prioLabel = priorities.firstWhere((e) => e.$1 == _priority).$2;
+    final meetingLine = eventAt != null ? l10n.prinDirConfirmMeetingLine(Formatters.dateTime(eventAt)) : '';
 
     final confirmed = await showAppConfirmDialog(
       context,
-      title: 'Xác nhận phát hành thông báo?',
-      message:
-          'Loại: $catLabel · Mức độ: $prioLabel\n'
-          'Phạm vi gửi (${roleLabels.length} bộ phận): ${roleLabels.join(', ')}.'
-          '$meetingLine\n\nThông báo sẽ được gửi ngay tới toàn bộ nhân sự thuộc các bộ phận đã chọn.',
-      confirmLabel: 'Xác nhận gửi',
+      title: l10n.prinDirConfirmTitle,
+      message: l10n.prinDirConfirmMessage(catLabel, prioLabel, roleLabels.length, roleLabels.join(', '), meetingLine),
+      confirmLabel: l10n.prinConfirmSendBtn,
       destructive: _priority == 'urgent',
     );
     if (!confirmed || !mounted) return;
@@ -169,6 +179,7 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
 
@@ -189,13 +200,13 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    'Thông báo nội bộ / Chỉ đạo',
+                    l10n.prinDirSheetTitle,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
                 ),
                 IconButton(
                   constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                  tooltip: 'Đóng',
+                  tooltip: l10n.commonClose,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -210,9 +221,9 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
                   _ensureHistoryBloc().add(const SentDirectivesLoaded());
                 }
               },
-              options: const [
-                HnSegmentOption(value: _DirectiveTab.compose, label: 'Soạn chỉ đạo'),
-                HnSegmentOption(value: _DirectiveTab.history, label: 'Đã gửi'),
+              options: [
+                HnSegmentOption(value: _DirectiveTab.compose, label: l10n.prinDirTabCompose),
+                HnSegmentOption(value: _DirectiveTab.history, label: l10n.prinDirTabSent),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -222,125 +233,38 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
                 child: const InternalDirectiveHistoryView(),
               )
             else
-              _buildComposeForm(theme),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildComposeForm(ThemeData theme) {
-    final dateText = _meetingDate == null ? 'Chọn ngày họp *' : Formatters.date(_meetingDate);
-    final timeText = _meetingTime == null
-        ? 'Chọn giờ họp *'
-        : '${_meetingTime!.hour.toString().padLeft(2, '0')}:${_meetingTime!.minute.toString().padLeft(2, '0')}';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text('Loại thông báo', style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            for (final (key, label) in _categories)
-              AppFilterChip(
-                label: label,
-                selected: _category == key,
-                onSelected: (_) => setState(() {
+              InternalDirectiveComposeForm(
+                categories: _categories(l10n),
+                priorities: _priorities(l10n),
+                roles: _roles(l10n),
+                category: _category,
+                priority: _priority,
+                selectedRoles: _selectedRoles,
+                meetingDate: _meetingDate,
+                meetingTime: _meetingTime,
+                titleController: _titleCtrl,
+                messageController: _messageCtrl,
+                locationController: _locationCtrl,
+                errorText: _errorText,
+                onCategoryChanged: (key) => setState(() {
                   _category = key;
                   _errorText = null;
                 }),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text('Mức độ ưu tiên', style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            for (final (key, label) in _priorities)
-              AppFilterChip(
-                label: label,
-                selected: _priority == key,
-                onSelected: (_) => setState(() => _priority = key),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text('Bộ phận nhận (${_selectedRoles.length})', style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            for (final (role, label) in _roles)
-              AppFilterChip(
-                label: label,
-                selected: _selectedRoles.contains(role),
-                onSelected: (checked) => setState(() {
+                onPriorityChanged: (key) => setState(() => _priority = key),
+                onRoleToggled: (role, checked) => setState(() {
                   if (checked) {
                     _selectedRoles.add(role);
                   } else {
                     _selectedRoles.remove(role);
                   }
                 }),
+                onPickMeetingDate: _pickMeetingDate,
+                onPickMeetingTime: _pickMeetingTime,
+                onSubmit: _submit,
               ),
           ],
         ),
-        if (_category == 'meeting') ...[
-          const SizedBox(height: AppSpacing.sm),
-          AppCard(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Thời gian họp bắt buộc',
-                  style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppButton(
-                        label: dateText,
-                        icon: Icons.calendar_today_outlined,
-                        variant: AppButtonVariant.outlined,
-                        onPressed: _pickMeetingDate,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: AppButton(
-                        label: timeText,
-                        icon: Icons.access_time_rounded,
-                        variant: AppButtonVariant.outlined,
-                        onPressed: _pickMeetingTime,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.sm),
-        AppTextField(label: 'Tiêu đề *', controller: _titleCtrl, maxLength: 160),
-        const SizedBox(height: AppSpacing.xs),
-        AppTextField(label: 'Nội dung chỉ đạo *', controller: _messageCtrl, maxLines: 4, maxLength: 2000),
-        const SizedBox(height: AppSpacing.xs),
-        AppTextField(label: 'Địa điểm (tùy chọn)', controller: _locationCtrl, maxLength: 160),
-        if (_errorText != null) ...[
-          const SizedBox(height: AppSpacing.xs),
-          Text(_errorText!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        AppButton(label: 'Tiếp tục & Xác nhận gửi', icon: Icons.send_rounded, onPressed: _submit),
-      ],
+      ),
     );
   }
 }

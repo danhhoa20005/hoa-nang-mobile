@@ -1,0 +1,229 @@
+{
+  "pKitchUnknown": "Unknown",
+  "pKitchDefaultMainKitchen": "Main kitchen",
+  "pKitchDefaultDepartmentKitchen": "Kitchen",
+  "pKitchDefaultMainDish": "Main dish",
+  "pKitchDefaultUnitPiece": "pcs",
+  "pKitchDefaultSampleFridge": "Sample Fridge 01",
+  "pKitchDefaultColdStorage": "Cold Storage 01",
+  "pKitchDefaultExportReason": "Issue for student meal preparation",
+  "pKitchDefaultReturnReason": "Return unused ingredients to stock",
+  "pKitchActionCooked": "Cook portions",
+  "pKitchActionDelivered": "Class delivery",
+  "pKitchActionReceived": "Class received",
+  "pKitchSeverityMild": "Mild",
+  "pKitchSeverityModerate": "Moderate",
+  "pKitchSeveritySevere": "Severe",
+  "pKitchAllergenGluten": "Gluten / Wheat",
+  "pKitchAllergenCrustacean": "Shellfish / Crustaceans",
+  "pKitchAllergenFish": "Fish",
+  "pKitchAllergenEgg": "Egg",
+  "pKitchAllergenMilk": "Cow's milk / Lactose",
+  "pKitchAllergenPeanut": "Peanut",
+  "pKitchAllergenSoy": "Soy",
+  "pKitchAllergenSesame": "Sesame",
+  "pKitchAllergenTreeNut": "Tree nuts",
+  "pKitchAllergenMollusc": "Molluscs (clams/oysters/squid)",
+  "pKitchDishCatMain": "Main dish",
+  "pKitchDishCatStirFry": "Stir-fry / Vegetables",
+  "pKitchDishCatSoup": "Soup",
+  "pKitchDishCatSnack": "Snack / Porridge / Soup",
+  "pKitchDishCatDessert": "Dessert",
+  "pKitchDishCatBeverage": "Beverage / Milk",
+  "pKitchDishCatSide": "Side dish",
+  "pKitchAge6To12m": "6–12 months",
+  "pKitchAge1To2": "1–2 years",
+  "pKitchAge2To3": "2–3 years",
+  "pKitchAge3To4": "3–4 years",
+  "pKitchAge4To5": "4–5 years",
+  "pKitchAge5To6": "5–6 years",
+  "pKitchAgeAll": "All ages",
+  "pKitchIngCatMeat": "Meat",
+  "pKitchIngCatSeafood": "Seafood",
+  "pKitchIngCatVegetable": "Vegetables",
+  "pKitchIngCatFruit": "Fruit",
+  "pKitchIngCatDryGrain": "Dry grains",
+  "pKitchIngCatDairy": "Dairy",
+  "pKitchIngCatSpice": "Seasonings & spices",
+  "pKitchIngCatEquipment": "Equipment",
+  "pKitchOther": "Other",
+  "pKitchUnitPiece": "pc/item",
+  "pKitchUnitBox": "box",
+  "pKitchUnitCan": "can",
+  "pKitchUnitPack": "pack",
+  "pKitchLotAvailable": "Available",
+  "pKitchLotNearExpiry": "Near expiry (≤ 3 days)",
+  "pKitchLotExpired": "Expired",
+  "pKitchLotDepleted": "Depleted",
+  "pKitchLotDisposed": "Disposed",
+  "pKitchTxImport": "Stock in",
+  "pKitchTxExport": "FEFO issue",
+  "pKitchTxReturn": "Return to stock",
+  "pKitchTxSpoilage": "Spoilage / expired disposal",
+  "pKitchTxAdjustment": "Stocktake adjustment",
+  "pKitchDayMon": "Monday",
+  "pKitchDayTue": "Tuesday",
+  "pKitchDayWed": "Wednesday",
+  "pKitchDayThu": "Thursday",
+  "pKitchDayFri": "Friday",
+  "pKitchDaySat": "Saturday",
+  "pKitchDietStandard": "Standard",
+  "pKitchDietAllergyFree": "Allergy-free",
+  "pKitchDietMedical": "Medical diet",
+  "pKitchDietVegetarian": "Vegetarian",
+  "pKitchMenuDraft": "Draft",
+  "pKitchMenuPending": "Pending approval",
+  "pKitchMenuPublished": "Published",
+  "pKitchMenuArchived": "Archived",
+  "pKitchSupActive": "Active",
+  "pKitchSupInactive": "Inactive",
+  "pKitchSupSuspended": "Suspended",
+  "pKitchSupBlacklisted": "Flagged",
+  "pKitchEqCatCooking": "Cooking",
+  "pKitchEqCatCooling": "Chiller / Freezer",
+  "pKitchEqCatStorage": "Storage / Shelving",
+  "pKitchEqCatSanitization": "Drying / Sterilization",
+  "pKitchEqCatProcessing": "Prep equipment",
+  "pKitchEqCatWaterFilter": "Water filtration",
+  "pKitchEqCondGood": "Good",
+  "pKitchEqCondMaintenance": "Needs maintenance",
+  "pKitchEqCondBroken": "Broken",
+  "pKitchEqCondRepairing": "Under repair",
+  "pKitchReqTypeIngredient": "Ingredient purchase",
+  "pKitchReqTypeEqRepair": "Equipment repair",
+  "pKitchReqTypeEqNew": "New equipment",
+  "pKitchReqTypeSpecialDiet": "Special diet",
+  "pKitchReqTypeCleaning": "Cleaning supplies",
+  "pKitchStatusPending": "Pending",
+  "pKitchStatusApproved": "Approved",
+  "pKitchStatusRejected": "Rejected",
+  "pKitchStatusCompleted": "Completed",
+  "pKitchProcApprovedL1": "Level 1 approved",
+  "pKitchProcApprovedL2": "Level 2 approved",
+  "pKitchProcPurchased": "Ordered",
+  "pKitchMealBreakfast": "Breakfast",
+  "pKitchMealMorningSnack": "Morning snack",
+  "pKitchMealLunch": "Lunch",
+  "pKitchMealAfternoonSnack": "Afternoon snack",
+  "pKitchStageRawChecked": "Pass S1 · Raw ingredients",
+  "pKitchStageProcessingChecked": "Pass S2 · Cooking",
+  "pKitchStageReady": "All 3 steps passed",
+  "pKitchStageHeld": "On hold for review",
+  "pKitchStageUnchecked": "Not inspected",
+  "pKitchSampleStored": "Stored",
+  "pKitchSampleInvestigating": "Sealed for inspection",
+  "pKitchSampleSentToLab": "Sent to lab",
+  "pKitchSampleDisposed": "Disposed after 24h",
+  "pKitchSample24hReady": "24h complete · Ready for disposal",
+  "pKitchSample24hRemaining": "{hours}h {minutes}m left until 24h",
+  "@pKitchSample24hRemaining": {
+    "placeholders": {
+      "hours": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchHistoryTabTx": "Stock Movements",
+  "pKitchHistoryTabInspections": "3-Step Inspection",
+  "pKitchHistoryTabSamples": "24h Food Samples",
+  "pKitchHistoryTabReconciliation": "Daily Reconciliation",
+  "pKitchMsgDishDeleted": "Dish deleted.",
+  "pKitchErrLoadDaily": "Could not load today's kitchen data",
+  "pKitchMsgCookedRecorded": "Recorded {count} cooked portions.",
+  "@pKitchMsgCookedRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgDeliveredRecorded": "Recorded {count} portions delivered to class.",
+  "@pKitchMsgDeliveredRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgReconciliationClosed": "Daily meal reconciliation finalized.",
+  "pKitchMsgMenuAllergySafe": "Menu is safe — no allergy conflicts detected.",
+  "pKitchMsgMenuAllergyFound": "Detected {count} allergy warning(s) in the menu!",
+  "@pKitchMsgMenuAllergyFound": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgMenuCreated": "Weekly menu created.",
+  "pKitchMsgMenuUpdated": "Weekly menu updated.",
+  "pKitchMsgMenuCloned": "Menu cloned into a new draft.",
+  "pKitchMsgMenuSubmitted": "Menu submitted to school leadership for approval.",
+  "pKitchMsgDishCreated": "New dish added.",
+  "pKitchMsgDishUpdated": "Dish updated.",
+  "pKitchMsgDishDeleteProcessed": "Dish removal processed.",
+  "pKitchMsgSampleDisposedNormal": "Food sample safely disposed after 24h.",
+  "pKitchMsgSampleStatusUpdated": "Updated sample sealing/lab testing status.",
+  "pKitchMsgLotDisposed": "Stock lot disposal recorded.",
+  "pKitchMsgSafetyStepSaved": "Saved Step {step} food safety check ({mealLabel}).",
+  "@pKitchMsgSafetyStepSaved": {
+    "placeholders": {
+      "step": {
+        "type": "Object"
+      },
+      "mealLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgSampleCreated": "Saved 24h food sample for {dishName}.",
+  "@pKitchMsgSampleCreated": {
+    "placeholders": {
+      "dishName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgIngredientCreated": "Added ingredient {name}.",
+  "@pKitchMsgIngredientCreated": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgInventoryImported": "New stock lot imported.",
+  "pKitchMsgInventoryExported": "Stock issued to kitchen via FEFO.",
+  "pKitchMsgInventoryReturned": "Unused ingredients returned to stock.",
+  "pKitchMsgKitchenRequestSent": "Kitchen request submitted.",
+  "pKitchMsgProcurementSent": "Procurement request submitted.",
+  "pKitchMsgSupplierCreated": "Added supplier {name}.",
+  "@pKitchMsgSupplierCreated": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgEquipmentCreated": "Added kitchen equipment {name}.",
+  "@pKitchMsgEquipmentCreated": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgMaintenanceLogged": "Equipment maintenance log recorded.",
+  "pKitchPartialSafety": "3-step inspection",
+  "pKitchPartialSamples": "24h food sample log",
+  "pKitchPartialAlerts": "FEFO stock alerts",
+  "pKitchPartialLots": "Stock lot list",
+  "pKitchPartialTx": "Stock transactions",
+  "pKitchPartialIngredients": "Ingredient catalog",
+  "pKitchPartialRequests": "Kitchen requests",
+  "pKitchPartialSuppliers": "Suppliers",
+  "pKitchPartialEquipments": "Kitchen equipment"
+}

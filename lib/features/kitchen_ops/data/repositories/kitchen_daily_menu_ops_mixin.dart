@@ -1,8 +1,10 @@
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 import '../mappers/kitchen_daily_mapper.dart';
@@ -237,7 +239,7 @@ mixin KitchenDailyMenuOpsMixin on KitchenOpsBaseRepository {
 
   Future<Result<String>> deleteDish({required String dishId}) => guardResult(() async {
     final body = await api.delete(ApiEndpoints.nutritionDish(dishId));
-    return requireMap(body).strOr('message', 'Đã xóa món ăn.');
+    return AppLocale.serverMessageOr(requireMap(body).str('message'), PureL10n.pKitchMsgDishDeleted());
   });
 
   static JsonMap _dishBody(

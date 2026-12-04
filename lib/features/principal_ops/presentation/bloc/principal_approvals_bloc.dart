@@ -5,6 +5,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_approval_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import '../../domain/repositories/principal_ops_repository.dart';
@@ -289,7 +290,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          submitFailure: const ForbiddenFailure(message: 'Phó Hiệu trưởng không có quyền phê duyệt tài chính/lương.'),
+          submitFailure: ForbiddenFailure(message: PureL10n.pPrinVpNoFinanceApproval()),
           actionTick: state.actionTick + 1,
         ),
       );

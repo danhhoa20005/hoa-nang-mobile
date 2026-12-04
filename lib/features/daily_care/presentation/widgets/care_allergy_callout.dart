@@ -6,15 +6,16 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../../nutrition/domain/entities/nutrition_entities.dart';
 
 /// Nhãn tóm tắt dị ứng/y tế cho một trẻ (dùng chung cho danh sách trẻ & màn xem trước).
-AppStatusChip buildStudentAllergyBadge(StudentDietaryAlert alert) {
+AppStatusChip buildStudentAllergyBadge(StudentDietaryAlert alert, [String? locale]) {
   final hasSevere = alert.allergies.any((a) => a.severity == 'severe');
   final allergens = alert.allergies.map((a) => a.allergen).where((e) => e.trim().isNotEmpty).toList();
   final label = allergens.isNotEmpty
-      ? 'Dị ứng: ${allergens.join(', ')}'
-      : (alert.medicalReviewRequired ? 'Cần lưu ý y tế' : 'Lưu ý y tế');
+      ? PureL10n.pCoreAllergyPrefix(allergens.join(', '), locale)
+      : (alert.medicalReviewRequired ? PureL10n.pCoreMedicalReviewNeeded(locale) : PureL10n.pCoreMedicalNote(locale));
   return AppStatusChip(
     label: label,
     tone: hasSevere ? StatusTone.danger : StatusTone.warning,
@@ -47,9 +48,8 @@ class CareAllergyCallout extends StatelessWidget {
           LucianInlineAlert(
             tone: LucianAlertTone.danger,
             icon: Icons.warning_amber_rounded,
-            title: 'Không tải được cảnh báo dị ứng lớp',
-            message:
-                '${failureMessage(l10n, failure!)} — Chưa xác minh danh sách dị ứng, vui lòng kiểm tra hồ sơ trẻ trước khi cho ăn.',
+            title: l10n.dailyCareAllergyLoadFailedTitle,
+            message: l10n.dailyCareAllergyLoadFailedMessage(failureMessage(l10n, failure!)),
             action: TextButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
@@ -69,7 +69,7 @@ class CareAllergyCallout extends StatelessWidget {
       return LucianInlineAlert(
         tone: LucianAlertTone.info,
         icon: Icons.verified_user_outlined,
-        title: 'An toàn bữa ăn lớp',
+        title: l10n.dailyCareMealSafetyTitle,
         message: l10n.nutritionDietaryAlertsNone,
       );
     }
@@ -98,6 +98,7 @@ class _AllergyStudentsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -110,14 +111,18 @@ class _AllergyStudentsCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  stale ? 'Danh sách dị ứng (dữ liệu cũ)' : 'Cảnh báo dị ứng & y tế của lớp',
+                  stale ? l10n.dailyCareAllergyListStale : l10n.dailyCareAllergyClassTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: theme.colorScheme.error,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              AppStatusChip(label: '${data.alerts.length} trẻ', tone: StatusTone.danger, dense: true),
+              AppStatusChip(
+                label: l10n.dailyCareChildrenCount(data.alerts.length),
+                tone: StatusTone.danger,
+                dense: true,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),

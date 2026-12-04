@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -56,6 +57,7 @@ class _GuardIncidentsTabState extends State<GuardIncidentsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<GuardSafetyBloc>();
     final state = widget.state;
     final sem = context.semantic;
@@ -72,17 +74,21 @@ class _GuardIncidentsTabState extends State<GuardIncidentsTab> {
         HnStatStrip(
           items: [
             HnStatItem(
-              label: 'Tổng sự cố',
+              label: l10n.guardIncidentStatTotal,
               value: '${state.incidents.length}',
               accentColor: Theme.of(context).colorScheme.primary,
             ),
-            HnStatItem(label: 'Đang mở', value: '$openCount', accentColor: openCount > 0 ? sem.danger : sem.success),
-            HnStatItem(label: 'Đã bàn giao', value: '$handedOverCount', accentColor: sem.info),
+            HnStatItem(
+              label: l10n.guardStatusOpen,
+              value: '$openCount',
+              accentColor: openCount > 0 ? sem.danger : sem.success,
+            ),
+            HnStatItem(label: l10n.guardStatusHandedOver, value: '$handedOverCount', accentColor: sem.info),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
         AppButton(
-          label: 'Báo cáo sự cố mới',
+          label: l10n.guardIncidentCreateNewBtn,
           icon: Icons.add_alert_rounded,
           loading: state.isSubmitting,
           onPressed: state.isSubmitting ? null : () => showGuardCreateIncidentSheet(context, bloc: bloc),
@@ -93,31 +99,31 @@ class _GuardIncidentsTabState extends State<GuardIncidentsTab> {
           runSpacing: AppSpacing.xs,
           children: [
             AppFilterChip(
-              label: 'Tất cả',
+              label: l10n.guardFilterAll,
               count: state.incidents.length,
               selected: _filter == 'all',
               onSelected: (_) => setState(() => _filter = 'all'),
             ),
             AppFilterChip(
-              label: 'Khẩn cấp',
+              label: l10n.guardSeverityEmergency,
               count: emergencyCount,
               selected: _filter == 'emergency',
               onSelected: (_) => setState(() => _filter = 'emergency'),
             ),
             AppFilterChip(
-              label: 'Nghiêm trọng',
+              label: l10n.guardSeveritySerious,
               count: seriousCount,
               selected: _filter == 'serious',
               onSelected: (_) => setState(() => _filter = 'serious'),
             ),
             AppFilterChip(
-              label: 'Bình thường',
+              label: l10n.guardSeverityNormal,
               count: normalCount,
               selected: _filter == 'normal',
               onSelected: (_) => setState(() => _filter = 'normal'),
             ),
             AppFilterChip(
-              label: 'Đang mở',
+              label: l10n.guardStatusOpen,
               count: openCount,
               selected: _filter == 'open',
               onSelected: (_) => setState(() => _filter = 'open'),
@@ -126,12 +132,12 @@ class _GuardIncidentsTabState extends State<GuardIncidentsTab> {
         ),
         const SizedBox(height: AppSpacing.sm),
         if (state.incidents.isEmpty)
-          const AppCard(child: Text('Chưa ghi nhận sự cố an ninh nào.'))
+          AppCard(child: Text(l10n.guardIncidentEmpty))
         else if (visible.isEmpty)
           AppFilterEmptyState(
-            title: 'Không có sự cố phù hợp bộ lọc',
-            message: 'Chưa có sự cố nào thuộc mức độ hoặc trạng thái đang chọn.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.guardIncidentFilterEmptyTitle,
+            message: l10n.guardIncidentFilterEmptyMsg,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: () => setState(() => _filter = 'all'),
           )
         else
@@ -153,19 +159,20 @@ class _IncidentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final categoryLabel = guardIncidentCategories[incident.category] ?? incident.category;
     final (statusLabel, statusTone) = switch (incident.status) {
-      'open' => ('Mới ghi nhận', StatusTone.warning),
-      'in_progress' => ('Đang xử lý', StatusTone.info),
-      'handed_over' => ('Đã bàn giao', StatusTone.primary),
-      'closed' => ('Đã đóng', StatusTone.success),
+      'open' => (l10n.guardStatusNew, StatusTone.warning),
+      'in_progress' => (l10n.guardStatusInProgress, StatusTone.info),
+      'handed_over' => (l10n.guardStatusHandedOver, StatusTone.primary),
+      'closed' => (l10n.guardStatusClosed, StatusTone.success),
       _ => (incident.status, StatusTone.neutral),
     };
     final (sevLabel, sevTone) = switch (incident.severity) {
-      'emergency' => ('Khẩn cấp', StatusTone.danger),
-      'serious' => ('Nghiêm trọng', StatusTone.warning),
-      _ => ('Bình thường', StatusTone.neutral),
+      'emergency' => (l10n.guardSeverityEmergency, StatusTone.danger),
+      'serious' => (l10n.guardSeveritySerious, StatusTone.warning),
+      _ => (l10n.guardSeverityNormal, StatusTone.neutral),
     };
 
     return AppCard(
@@ -182,7 +189,7 @@ class _IncidentCard extends StatelessWidget {
           ),
         ),
       ),
-      semanticLabel: 'Chi tiết sự cố $categoryLabel tại ${incident.location}',
+      semanticLabel: l10n.guardIncidentDetailSemantic(categoryLabel, incident.location),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -204,13 +211,13 @@ class _IncidentCard extends StatelessWidget {
           if (incident.actionTaken.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              'Xử lý ban đầu: ${incident.actionTaken}',
+              l10n.guardIncidentActionTakenPrefix(incident.actionTaken),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
           if (incident.resolutionNote.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text('Ghi chú cập nhật: ${incident.resolutionNote}', style: theme.textTheme.bodySmall),
+            Text(l10n.guardResolutionNotePrefix(incident.resolutionNote), style: theme.textTheme.bodySmall),
           ],
           if (incident.managementNotes.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -225,7 +232,7 @@ class _IncidentCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Chỉ đạo từ Ban Giám hiệu:',
+                    l10n.guardBoardDirectivesHeading,
                     style: theme.textTheme.labelMedium?.copyWith(color: context.semantic.info),
                   ),
                   for (final m in incident.managementNotes)
@@ -242,7 +249,7 @@ class _IncidentCard extends StatelessWidget {
               children: [
                 if (incident.isOpen)
                   AppButton(
-                    label: 'Đang xử lý',
+                    label: l10n.guardStatusInProgress,
                     icon: Icons.play_arrow_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -250,7 +257,7 @@ class _IncidentCard extends StatelessWidget {
                     onPressed: busy ? null : () => _promptAndUpdate(context, GuardIncidentUpdateStatus.inProgress),
                   ),
                 AppButton(
-                  label: 'Bàn giao quản lý',
+                  label: l10n.guardIncidentActionHandOver,
                   icon: Icons.forward_to_inbox_rounded,
                   variant: AppButtonVariant.tonal,
                   expand: false,
@@ -261,9 +268,7 @@ class _IncidentCard extends StatelessWidget {
             )
           else
             Text(
-              incident.isHandedOver
-                  ? 'Sự cố đã bàn giao cho Ban Giám hiệu xử lý — không thể chỉnh sửa.'
-                  : 'Sự cố đã được đóng bởi Ban Giám hiệu.',
+              incident.isHandedOver ? l10n.guardIncidentLockedHandedOver : l10n.guardIncidentLockedClosed,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
         ],
@@ -272,11 +277,12 @@ class _IncidentCard extends StatelessWidget {
   }
 
   Future<void> _promptAndUpdate(BuildContext context, GuardIncidentUpdateStatus nextStatus) async {
+    final l10n = context.l10n;
     final note = await showAppReasonDialog(
       context,
-      title: 'Cập nhật: ${nextStatus.label}',
-      label: 'Ghi chú xử lý (tùy chọn)',
-      confirmLabel: 'Cập nhật',
+      title: l10n.guardIncidentUpdateTitle(nextStatus.label),
+      label: l10n.guardIncidentResolutionNoteLabel,
+      confirmLabel: l10n.guardUpdateBtn,
       required: false,
     );
     if (note == null || !context.mounted) return;

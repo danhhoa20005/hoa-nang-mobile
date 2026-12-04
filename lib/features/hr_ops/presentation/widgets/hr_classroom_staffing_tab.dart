@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -48,6 +49,7 @@ class _HrClassroomStaffingTabState extends State<HrClassroomStaffingTab> {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrStaffingBloc>();
+    final l10n = context.l10n;
     final state = widget.state;
     final overview = state.overview;
     final q = _query.trim().toLowerCase();
@@ -72,18 +74,18 @@ class _HrClassroomStaffingTabState extends State<HrClassroomStaffingTab> {
           HnStatStrip(
             items: [
               HnStatItem(
-                label: 'Tổng số lớp',
+                label: l10n.hrOpsStaffingTotalClasses,
                 value: '${overview.totalClassrooms}',
                 accentColor: Theme.of(context).colorScheme.primary,
               ),
               HnStatItem(
-                label: 'Thiếu GV',
+                label: l10n.hrOpsTeacherShortageLabel,
                 value: '${overview.missingTeacherTotal}',
                 accentColor: overview.missingTeacherTotal > 0 ? context.semantic.danger : context.semantic.success,
                 onTap: () => _openShortages(context, bloc: bloc, dateKey: dateKey, overview: overview),
               ),
               HnStatItem(
-                label: 'Ca trống',
+                label: l10n.hrOpsUncoveredShiftsLabel,
                 value: '${overview.uncoveredShifts}',
                 accentColor: overview.uncoveredShifts > 0 ? context.semantic.warning : context.semantic.info,
                 onTap: () => _openShortages(context, bloc: bloc, dateKey: dateKey, overview: overview),
@@ -95,7 +97,7 @@ class _HrClassroomStaffingTabState extends State<HrClassroomStaffingTab> {
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Thiếu nhân sự',
+                  label: l10n.hrOpsStaffingShortageBtn,
                   icon: Icons.warning_amber_rounded,
                   variant: overview.missingTeacherTotal > 0 || overview.uncoveredShifts > 0
                       ? AppButtonVariant.primary
@@ -106,7 +108,7 @@ class _HrClassroomStaffingTabState extends State<HrClassroomStaffingTab> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: AppButton(
-                  label: 'Lịch 7 ngày',
+                  label: l10n.hrOpsStaffingSchedule7dBtn,
                   icon: Icons.calendar_month_rounded,
                   variant: AppButtonVariant.outlined,
                   onPressed: () => showHrTimetableSheet(context, initialDate: state.date),
@@ -118,21 +120,21 @@ class _HrClassroomStaffingTabState extends State<HrClassroomStaffingTab> {
         const SizedBox(height: AppSpacing.sm),
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm lớp học, giáo viên hoặc ca trực hỗ trợ...',
+          hint: l10n.hrOpsStaffingSearchHint,
           onChanged: (v) => setState(() => _query = v),
         ),
         if (hasQuery && classrooms.isEmpty && duties.isEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           AppFilterEmptyState(
-            title: 'Không tìm thấy lớp học hoặc nhân sự phù hợp',
-            message: 'Thử nhập tên lớp, giáo viên khác hoặc xóa từ khóa tìm kiếm.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.hrOpsStaffingFilterEmptyTitle,
+            message: l10n.hrOpsStaffingFilterEmptyMsg,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: _clearSearch,
           ),
         ] else ...[
-          const AppSectionHeader(title: 'Phân công giáo viên theo lớp'),
+          AppSectionHeader(title: l10n.hrOpsStaffingClassesHeader),
           if (classrooms.isEmpty)
-            const AppEmptyState(icon: Icons.school_outlined, title: 'Chưa có lớp học đang hoạt động')
+            AppEmptyState(icon: Icons.school_outlined, title: l10n.hrOpsStaffingClassesEmpty)
           else
             for (final cls in classrooms) ...[
               HrClassroomStaffingCard(
@@ -144,7 +146,7 @@ class _HrClassroomStaffingTabState extends State<HrClassroomStaffingTab> {
               const SizedBox(height: AppSpacing.xs),
             ],
           if (duties.isNotEmpty) ...[
-            AppSectionHeader(title: 'Ca trực hỗ trợ hôm nay (${duties.length})', topPadding: AppSpacing.md),
+            AppSectionHeader(title: l10n.hrOpsStaffingDutiesHeader(duties.length), topPadding: AppSpacing.md),
             for (final duty in duties) ...[
               HrSupportDutyCard(
                 duty: duty,

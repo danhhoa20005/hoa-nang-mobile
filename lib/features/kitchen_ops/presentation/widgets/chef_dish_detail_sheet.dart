@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -20,10 +21,11 @@ class _ChefDishDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final ageLabels = dish.ageGroup.isEmpty
-        ? ['Chưa gắn độ tuổi']
+        ? [l10n.kitchNoAgeGroup]
         : dish.ageGroup.map(KitchenDishAgeGroupCatalog.label).toList(growable: false);
 
     return ConstrainedBox(
@@ -37,7 +39,10 @@ class _ChefDishDetailBody extends StatelessWidget {
             Text(dish.name, style: theme.textTheme.titleLarge),
             const SizedBox(height: 2),
             Text(
-              '${KitchenDishCategoryCatalog.label(dish.category)} · Định lượng ${dish.servingSizeGram.round()}g/suất',
+              l10n.kitchDishDetailSubtitle(
+                KitchenDishCategoryCatalog.label(dish.category),
+                dish.servingSizeGram.round(),
+              ),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -52,11 +57,11 @@ class _ChefDishDetailBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Giá trị dinh dưỡng (1 khẩu phần)', style: theme.textTheme.titleSmall),
+                  Text(l10n.kitchNutritionPerServingTitle, style: theme.textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
                   if (!dish.hasNutritionData)
                     Text(
-                      'Chưa có dữ liệu dinh dưỡng',
+                      l10n.kitchNoNutritionData,
                       style: theme.textTheme.bodyMedium?.copyWith(color: sem.muted, fontWeight: FontWeight.w600),
                     )
                   else
@@ -67,11 +72,15 @@ class _ChefDishDetailBody extends StatelessWidget {
                         if (dish.calories > 0)
                           AppStatusChip(label: '${dish.calories.round()} kcal', tone: StatusTone.primary, dense: true),
                         if (dish.protein > 0)
-                          AppStatusChip(label: 'Đạm ${dish.protein}g', tone: StatusTone.info, dense: true),
+                          AppStatusChip(
+                            label: l10n.kitchMacroProtein(dish.protein),
+                            tone: StatusTone.info,
+                            dense: true,
+                          ),
                         if (dish.fat > 0)
-                          AppStatusChip(label: 'Béo ${dish.fat}g', tone: StatusTone.warning, dense: true),
+                          AppStatusChip(label: l10n.kitchMacroFat(dish.fat), tone: StatusTone.warning, dense: true),
                         if (dish.carbs > 0)
-                          AppStatusChip(label: 'Bột ${dish.carbs}g', tone: StatusTone.neutral, dense: true),
+                          AppStatusChip(label: l10n.kitchMacroCarbs(dish.carbs), tone: StatusTone.neutral, dense: true),
                       ],
                     ),
                 ],
@@ -83,13 +92,10 @@ class _ChefDishDetailBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Cảnh báo dị nguyên', style: theme.textTheme.titleSmall),
+                  Text(l10n.kitchAllergenWarningTitle, style: theme.textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
                   if (dish.allergens.isEmpty)
-                    Text(
-                      'Không khai báo dị nguyên chính.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
-                    )
+                    Text(l10n.kitchNoMajorAllergens, style: theme.textTheme.bodySmall?.copyWith(color: sem.muted))
                   else
                     Wrap(
                       spacing: AppSpacing.xs,
@@ -113,13 +119,10 @@ class _ChefDishDetailBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Thành phần nguyên liệu (${dish.ingredients.length})', style: theme.textTheme.titleSmall),
+                  Text(l10n.kitchDishIngredientsTitle(dish.ingredients.length), style: theme.textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
                   if (dish.ingredients.isEmpty)
-                    Text(
-                      'Chưa khai báo định mức nguyên liệu.',
-                      style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
-                    )
+                    Text(l10n.kitchNoIngredientsDeclared, style: theme.textTheme.bodySmall?.copyWith(color: sem.muted))
                   else
                     for (final ing in dish.ingredients)
                       Padding(
@@ -144,10 +147,10 @@ class _ChefDishDetailBody extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Hướng dẫn chế biến', style: theme.textTheme.titleSmall),
+                  Text(l10n.kitchRecipeTitle, style: theme.textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    dish.recipe.trim().isEmpty ? 'Chưa cập nhật công thức chế biến.' : dish.recipe.trim(),
+                    dish.recipe.trim().isEmpty ? l10n.kitchNoRecipeYet : dish.recipe.trim(),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: dish.recipe.trim().isEmpty ? sem.muted : theme.colorScheme.onSurface,
                     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -53,15 +54,19 @@ class _VerificationQueueBody extends StatelessWidget {
   final VoidCallback onOpenGate;
   final ValueChanged<GuardIncident>? onOpenIncident;
 
-  List<String> _pickupReasons(GuardPickupRecord rec) => [
-    if (rec.isOtp) 'Đón hộ qua mã OTP',
-    if (rec.picker.requiresPhotoComparison) 'Cần đối chiếu ảnh chân dung',
-    if (rec.picker.requiresVehicleComparison) 'Cần đối chiếu biển số ${rec.picker.vehiclePlate}',
-    if (rec.isStudentAbsent) 'Bé đang điểm danh vắng mặt',
-  ];
+  List<String> _pickupReasons(BuildContext context, GuardPickupRecord rec) {
+    final l10n = context.l10n;
+    return [
+      if (rec.isOtp) l10n.guardVerifyReasonOtp,
+      if (rec.picker.requiresPhotoComparison) l10n.guardVerifyReasonPhoto,
+      if (rec.picker.requiresVehicleComparison) l10n.guardVerifyReasonVehicle(rec.picker.vehiclePlate),
+      if (rec.isStudentAbsent) l10n.guardVerifyReasonAbsent,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final total = pickups.length + incidents.length;
 
@@ -77,31 +82,33 @@ class _VerificationQueueBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AppCardHeader(
-            title: Text('Trường hợp cần xác minh', style: theme.textTheme.titleLarge),
+            title: Text(l10n.guardVerificationQueueTitle, style: theme.textTheme.titleLarge),
             trailing: AppStatusChip(
-              label: '$total trường hợp',
+              label: l10n.guardVerificationQueueCountChip(total),
               tone: total > 0 ? StatusTone.warning : StatusTone.success,
               dense: true,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          const AppNoticeBanner(
+          AppNoticeBanner(
             tone: StatusTone.warning,
             icon: Icons.gpp_maybe_outlined,
-            title: 'Không bỏ qua quy trình xác minh',
-            message:
-                'Mọi trường hợp dưới đây cần đối chiếu kỹ tại Cổng đón trẻ hoặc liên hệ trực tiếp Ban Giám hiệu khi có sai khác.',
+            title: l10n.guardVerificationNoBypassTitle,
+            message: l10n.guardVerificationNoBypassMsg,
           ),
           if (total == 0) ...[
             const SizedBox(height: AppSpacing.md),
-            const AppEmptyState(
+            AppEmptyState(
               icon: Icons.verified_user_outlined,
-              title: 'Không có trường hợp cần xác minh đặc biệt',
-              message: 'Các lượt đón và an ninh cổng hiện đang ổn định.',
+              title: l10n.guardVerificationEmptyTitle,
+              message: l10n.guardVerificationEmptyMsg,
             ),
           ] else ...[
             if (incidents.isNotEmpty) ...[
-              AppSectionHeader(title: 'Cảnh báo an ninh cổng (${incidents.length})', topPadding: AppSpacing.md),
+              AppSectionHeader(
+                title: l10n.guardVerificationIncidentsHeader(incidents.length),
+                topPadding: AppSpacing.md,
+              ),
               for (final inc in incidents) ...[
                 _VerificationIncidentItem(
                   incident: inc,
@@ -111,9 +118,9 @@ class _VerificationQueueBody extends StatelessWidget {
               ],
             ],
             if (pickups.isNotEmpty) ...[
-              AppSectionHeader(title: 'Lịch đón cần đối chiếu kỹ (${pickups.length})', topPadding: AppSpacing.md),
+              AppSectionHeader(title: l10n.guardVerificationPickupsHeader(pickups.length), topPadding: AppSpacing.md),
               for (final rec in pickups) ...[
-                _VerificationPickupItem(record: rec, reasons: _pickupReasons(rec), onOpenGate: onOpenGate),
+                _VerificationPickupItem(record: rec, reasons: _pickupReasons(context, rec), onOpenGate: onOpenGate),
                 const SizedBox(height: AppSpacing.xs),
               ],
             ],
@@ -133,6 +140,7 @@ class _VerificationPickupItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       child: Column(
@@ -143,13 +151,13 @@ class _VerificationPickupItem extends StatelessWidget {
             subtitle: Text(
               [
                 if (record.className.isNotEmpty) record.className,
-                if (record.picker.fullName.isNotEmpty) 'Người đón: ${record.picker.fullName}',
+                if (record.picker.fullName.isNotEmpty) l10n.guardPickerPrefix(record.picker.fullName),
                 if (record.expectedPickupTime.isNotEmpty) record.expectedPickupTime,
               ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: record.isOtp ? 'OTP' : 'Đối chiếu',
+              label: record.isOtp ? l10n.guardOtpChip : l10n.guardVerifyChip,
               tone: record.isStudentAbsent ? StatusTone.danger : StatusTone.warning,
               dense: true,
             ),
@@ -167,7 +175,7 @@ class _VerificationPickupItem extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Mở cổng đón trẻ để xác minh',
+            label: l10n.guardOpenGateToVerifyBtn,
             icon: Icons.qr_code_scanner_rounded,
             variant: AppButtonVariant.outlined,
             onPressed: onOpenGate,
@@ -186,6 +194,7 @@ class _VerificationIncidentItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final categoryLabel = guardIncidentCategories[incident.category] ?? incident.category;
     return AppCard(
@@ -201,17 +210,17 @@ class _VerificationIncidentItem extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall,
             ),
-            trailing: const AppStatusChip(label: 'Cảnh báo', tone: StatusTone.danger, dense: true),
+            trailing: AppStatusChip(label: l10n.guardAlertChip, tone: StatusTone.danger, dense: true),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Giữ trẻ an toàn tại khu vực cổng và liên hệ ngay Ban Giám hiệu để xác minh.',
+            l10n.guardHoldChildSafeWarning,
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error, fontWeight: FontWeight.w600),
           ),
           if (onTap != null) ...[
             const SizedBox(height: AppSpacing.xs),
             AppButton(
-              label: 'Xem chi tiết sự cố',
+              label: l10n.guardViewIncidentDetailBtn,
               icon: Icons.open_in_new_rounded,
               variant: AppButtonVariant.tonal,
               onPressed: onTap,

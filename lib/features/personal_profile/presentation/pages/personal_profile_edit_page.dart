@@ -225,7 +225,10 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
                 DropdownButtonFormField<String>(
                   initialValue: _ethnicity,
                   decoration: InputDecoration(labelText: l10n.personalProfileEthnicity),
-                  items: [for (final e in PreschoolEnums.ethnicities) DropdownMenuItem(value: e, child: Text(e))],
+                  items: [
+                    for (final e in PreschoolEnums.ethnicities)
+                      DropdownMenuItem(value: e, child: Text(PreschoolEnums.ethnicityLabel(e))),
+                  ],
                   onChanged: saving
                       ? null
                       : (v) => setState(() {

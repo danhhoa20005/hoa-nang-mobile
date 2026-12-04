@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -14,6 +15,8 @@ import '../../domain/entities/hr_attendance_entities.dart';
 import '../bloc/hr_quick_action_bloc.dart';
 import 'hr_shared_widgets.dart';
 import 'hr_shift_replacement_sheets.dart';
+
+export 'hr_correction_detail_sheet.dart';
 
 /// Mở bottom sheet xem chi tiết đơn nghỉ phép nhân sự (`HR07` — CHỈ XEM cho HR).
 ///
@@ -34,20 +37,6 @@ Future<void> showHrLeaveDetailSheet(
       fallbackDateKey: fallbackDateKey,
       quickBloc: quickBloc,
     ),
-  );
-}
-
-/// Mở bottom sheet xem chi tiết đơn bổ sung / điều chỉnh chấm công (`HR08` — CHỈ XEM cho HR).
-///
-/// SECURITY: Quyền duyệt thuộc Hiệu trưởng — tuyệt đối KHÔNG hiển thị nút Phê duyệt / Từ chối.
-Future<void> showHrCorrectionDetailSheet(
-  BuildContext context, {
-  required PendingCorrectionItem item,
-  DailyTimekeepingRow? matchedDailyRow,
-}) {
-  return showAppBottomSheet<void>(
-    context,
-    builder: (_) => _HrCorrectionDetailSheet(item: item, matchedDailyRow: matchedDailyRow),
   );
 }
 
@@ -108,6 +97,7 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final req = widget.request;
     final theme = Theme.of(context);
     final (statusLabel, statusTone) = HrStatusDisplay.leaveStatus(req.status);
@@ -120,7 +110,7 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
         const <UncoveredShiftImpact>[];
     final shortageClasses = widget.overview?.shortageClassroomNames ?? const <String>[];
 
-    final content = SingleChildScrollView(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -137,11 +127,11 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
             trailing: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
           ),
           const SizedBox(height: AppSpacing.xs),
-          const LucianInlineAlert(
+          LucianInlineAlert(
             tone: LucianAlertTone.info,
             icon: Icons.verified_user_outlined,
-            title: 'Quyền duyệt thuộc Hiệu trưởng',
-            message: 'HR xem chi tiết đơn nghỉ để theo dõi ảnh hưởng đứng lớp và chủ động điều động người thay.',
+            title: l10n.hrOpsLeaveDetailPrincipalTitle,
+            message: l10n.hrOpsLeaveDetailPrincipalMsg,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppCard(
@@ -151,26 +141,34 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
               children: [
                 HrInfoLine(
                   icon: Icons.date_range_outlined,
-                  label: 'Khoảng ngày',
-                  value: '${Formatters.date(req.startDate)} → ${Formatters.date(req.endDate)} ($daysStr ngày)',
+                  label: l10n.hrOpsLeaveDateRangeLabel,
+                  value: l10n.hrOpsLeaveDateRangeValue(
+                    Formatters.date(req.startDate),
+                    Formatters.date(req.endDate),
+                    daysStr,
+                  ),
                 ),
                 HrInfoLine(
                   icon: Icons.notes_rounded,
-                  label: 'Lý do nghỉ',
-                  value: req.reason.isNotEmpty ? req.reason : 'Không ghi lý do',
+                  label: l10n.hrOpsLeaveReasonLabel,
+                  value: req.reason.isNotEmpty ? req.reason : l10n.hrOpsNoReason,
                 ),
                 if (req.approvedByName.isNotEmpty)
-                  HrInfoLine(icon: Icons.person_outline, label: 'Người xử lý', value: req.approvedByName),
+                  HrInfoLine(
+                    icon: Icons.person_outline,
+                    label: l10n.hrOpsLeaveApproverLabel,
+                    value: req.approvedByName,
+                  ),
                 if (empSummary != null)
                   HrInfoLine(
                     icon: Icons.calendar_today_outlined,
-                    label: 'Tổng nghỉ năm',
-                    value: 'Đã duyệt ${empSummary.approvedDays} ngày · Đang chờ ${empSummary.pendingDays} ngày',
+                    label: l10n.hrOpsLeaveYearlyTotalLabel,
+                    value: l10n.hrOpsLeaveYearlyTotalValue(empSummary.approvedDays, empSummary.pendingDays),
                   ),
                 if (req.workDates.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Các ngày công nghỉ (${req.workDates.length})',
+                    l10n.hrOpsLeaveWorkDatesLabel(req.workDates.length),
                     style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 4),
@@ -191,7 +189,7 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
             LucianInlineAlert(
               tone: LucianAlertTone.danger,
               icon: Icons.cancel_outlined,
-              title: 'Lý do từ chối',
+              title: l10n.hrOpsLeaveRejectionTitle,
               message: req.rejectionReason,
             ),
           ],
@@ -200,11 +198,11 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
             LucianInlineAlert(
               tone: LucianAlertTone.warning,
               icon: Icons.warning_amber_rounded,
-              title: 'Ảnh hưởng phân công hiện tại',
+              title: l10n.hrOpsLeaveImpactTitle,
               message: [
                 if (empUncoveredShifts.isNotEmpty)
-                  'Ca trực trống liên quan: ${empUncoveredShifts.map((s) => s.shiftName).join(', ')}',
-                if (shortageClasses.isNotEmpty) 'Lớp đang thiếu GV: ${shortageClasses.join(', ')}',
+                  l10n.hrOpsLeaveImpactShifts(empUncoveredShifts.map((s) => s.shiftName).join(', ')),
+                if (shortageClasses.isNotEmpty) l10n.hrOpsLeaveImpactClasses(shortageClasses.join(', ')),
               ].join('\n'),
             ),
           ],
@@ -230,7 +228,7 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
                     qState.replacementDataStatus == LoadStatus.loading ||
                     qState.submitStatus == SubmitStatus.submitting;
                 return AppButton(
-                  label: 'Điều động thay thế',
+                  label: l10n.hrOpsAssignReplacement,
                   icon: Icons.swap_horiz_rounded,
                   loading: busy,
                   onPressed: () {
@@ -241,91 +239,6 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
               },
             ),
           ],
-        ],
-      ),
-    );
-
-    return content;
-  }
-}
-
-class _HrCorrectionDetailSheet extends StatelessWidget {
-  const _HrCorrectionDetailSheet({required this.item, this.matchedDailyRow});
-
-  final PendingCorrectionItem item;
-  final DailyTimekeepingRow? matchedDailyRow;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final adjLabel = HrStatusDisplay.adjustmentTypeLabel(item.adjustmentType);
-    final reqTypeLabel = HrStatusDisplay.adjustmentTypeLabel(item.requestType);
-    final currentRecorded = matchedDailyRow != null
-        ? 'Vào: ${Formatters.time(matchedDailyRow!.checkInTime)} · Ra: ${Formatters.time(matchedDailyRow!.checkOutTime)}'
-        : 'Chưa có bản ghi chấm công khớp trong ngày đang xem';
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppCardHeader(
-            title: Text(item.employeeName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            subtitle: Text(
-              '${item.username.isNotEmpty ? '@${item.username} · ' : ''}Ngày công ${Formatters.date(item.workDate)}',
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            trailing: const AppStatusChip(label: 'Chờ Hiệu trưởng duyệt', tone: StatusTone.warning, dense: true),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xxs,
-            children: [
-              AppStatusChip(label: adjLabel, tone: StatusTone.info, dense: true),
-              if (item.requestType.isNotEmpty && reqTypeLabel != adjLabel)
-                AppStatusChip(label: reqTypeLabel, tone: StatusTone.neutral, dense: true),
-              AppStatusChip(label: 'Phiên bản v${item.version}', tone: StatusTone.neutral, dense: true),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          AppCard(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                HrInfoLine(icon: Icons.history_toggle_off_rounded, label: 'Công hiện tại', value: currentRecorded),
-                HrInfoLine(
-                  icon: Icons.edit_calendar_outlined,
-                  label: 'Giờ đề nghị',
-                  value: item.requestedTime.isNotEmpty ? item.requestedTime : Formatters.time(item.requestedAt),
-                ),
-                if (item.requestedAt != null)
-                  HrInfoLine(
-                    icon: Icons.schedule_rounded,
-                    label: 'Mốc đề nghị',
-                    value: Formatters.dateTime(item.requestedAt),
-                  ),
-                if (item.submittedAt != null)
-                  HrInfoLine(icon: Icons.send_outlined, label: 'Gửi lúc', value: Formatters.dateTime(item.submittedAt)),
-                const Divider(height: AppSpacing.md),
-                HrInfoLine(
-                  icon: Icons.notes_rounded,
-                  label: 'Lý do đầy đủ',
-                  value: item.reason.isNotEmpty ? item.reason : 'Không ghi lý do',
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          const LucianInlineAlert(
-            tone: LucianAlertTone.info,
-            icon: Icons.lock_outline_rounded,
-            title: 'Chờ Hiệu trưởng duyệt',
-            message:
-                'HR theo dõi đơn bổ sung chấm công ở chế độ chỉ xem; quyền phê duyệt hoặc từ chối thuộc Hiệu trưởng.',
-          ),
         ],
       ),
     );

@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 import '../../domain/repositories/kitchen_ops_repository.dart';
@@ -186,8 +187,8 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
           checkedWarnings: warnings,
           hasCheckedAllergies: true,
           feedbackMessage: warnings.isEmpty
-              ? 'Thực đơn an toàn, không phát hiện xung đột dị ứng.'
-              : 'Phát hiện ${warnings.length} cảnh báo dị ứng trong thực đơn!',
+              ? PureL10n.pKitchMsgMenuAllergySafe()
+              : PureL10n.pKitchMsgMenuAllergyFound(warnings.length),
         ),
       ),
     );
@@ -232,7 +233,7 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
       medicalNotes: e.medicalNotes,
       allergensExcluded: e.allergensExcluded,
     ),
-    'Đã tạo thực đơn tuần mới.',
+    PureL10n.pKitchMsgMenuCreated(),
   );
 
   Future<void> _onMenuUpdated(ChefMenuUpdated e, Emitter<ChefMenusState> emit) => _runMenuWrite(
@@ -244,7 +245,7 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
       medicalNotes: e.medicalNotes,
       allergensExcluded: e.allergensExcluded,
     ),
-    'Đã cập nhật thực đơn tuần.',
+    PureL10n.pKitchMsgMenuUpdated(),
   );
 
   Future<void> _onMenuCloned(ChefMenuCloned e, Emitter<ChefMenusState> emit) => _runMenuWrite(
@@ -257,14 +258,11 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
       targetStartDateKey: e.targetStartDateKey,
       targetEndDateKey: e.targetEndDateKey,
     ),
-    'Đã sao chép thực đơn sang bản nháp mới.',
+    PureL10n.pKitchMsgMenuCloned(),
   );
 
-  Future<void> _onMenuSubmitted(ChefMenuSubmitted e, Emitter<ChefMenusState> emit) => _runMenuWrite(
-    emit,
-    () => _repo.submitMenu(menuId: e.menuId, note: e.note),
-    'Đã gửi Ban Giám hiệu duyệt thực đơn.',
-  );
+  Future<void> _onMenuSubmitted(ChefMenuSubmitted e, Emitter<ChefMenusState> emit) =>
+      _runMenuWrite(emit, () => _repo.submitMenu(menuId: e.menuId, note: e.note), PureL10n.pKitchMsgMenuSubmitted());
 
   Future<void> _onDishSaved(ChefDishSaved e, Emitter<ChefMenusState> emit) => _runMenuWrite(
     emit,
@@ -292,12 +290,16 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
             allergens: e.allergens,
             recipe: e.recipe,
           ),
-    e.dishId == null ? 'Đã thêm món ăn mới.' : 'Đã cập nhật món ăn.',
+    e.dishId == null ? PureL10n.pKitchMsgDishCreated() : PureL10n.pKitchMsgDishUpdated(),
     reloadDishes: true,
   );
 
-  Future<void> _onDishDeleted(ChefDishDeleted e, Emitter<ChefMenusState> emit) =>
-      _runMenuWrite(emit, () => _repo.deleteDish(dishId: e.dishId), 'Đã xử lý xóa món ăn.', reloadDishes: true);
+  Future<void> _onDishDeleted(ChefDishDeleted e, Emitter<ChefMenusState> emit) => _runMenuWrite(
+    emit,
+    () => _repo.deleteDish(dishId: e.dishId),
+    PureL10n.pKitchMsgDishDeleteProcessed(),
+    reloadDishes: true,
+  );
 }
 
 String _classroomNameFor(List<KitchenClassroomSummary> classrooms, String classroomId) {

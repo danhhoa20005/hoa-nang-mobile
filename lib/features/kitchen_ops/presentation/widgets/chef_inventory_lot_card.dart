@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -20,26 +21,30 @@ class ChefInventoryAlertsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final summaryParts = <String>[
-      if (alerts.expiredItems.isNotEmpty) '${alerts.expiredItems.length} lô hết hạn',
-      if (alerts.expiringItems.isNotEmpty) '${alerts.expiringItems.length} lô cận date',
-      if (alerts.lowStockAlerts.isNotEmpty) '${alerts.lowStockAlerts.length} nguyên liệu tồn thấp',
+      if (alerts.expiredItems.isNotEmpty) l10n.kitchAlertExpiredLots(alerts.expiredItems.length),
+      if (alerts.expiringItems.isNotEmpty) l10n.kitchAlertExpiringLots(alerts.expiringItems.length),
+      if (alerts.lowStockAlerts.isNotEmpty) l10n.kitchAlertLowStockCount(alerts.lowStockAlerts.length),
     ];
     final details = alerts.lowStockAlerts
         .take(5)
         .map(
-          (low) =>
-              '• ${low.name}: còn ${low.currentStock} ${KitchenIngredient.unitLabel(low.unit)} '
-              '(ngưỡng ${low.minStockAlert})',
+          (low) => l10n.kitchAlertLowStockBullet(
+            low.name,
+            low.currentStock,
+            KitchenIngredient.unitLabel(low.unit),
+            low.minStockAlert,
+          ),
         )
         .join('\n');
 
     return LucianInlineAlert(
       tone: alerts.expiredItems.isNotEmpty ? LucianAlertTone.danger : LucianAlertTone.warning,
-      title: 'Cảnh báo kho FEFO (${alerts.totalCount})',
+      title: l10n.kitchFefoAlertsTitle(alerts.totalCount),
       message: summaryParts.join(' · '),
       details: details.isEmpty ? null : details,
-      detailsLabel: 'Xem nguyên liệu tồn thấp',
+      detailsLabel: l10n.kitchViewLowStockLabel,
     );
   }
 }
@@ -63,6 +68,7 @@ class ChefInventoryLotCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final bloc = context.read<ChefSafetyInventoryBloc>();
     final tone = switch (lot.status) {
@@ -90,7 +96,7 @@ class ChefInventoryLotCard extends StatelessWidget {
           AppCardHeader(
             title: Text(lot.ingredientName, style: theme.textTheme.titleMedium),
             subtitle: Text(
-              'Lô ${lot.batchNumber} · HSD: ${Formatters.date(lot.expiryDate)}'
+              '${l10n.kitchLotBatchExpiry(lot.batchNumber, Formatters.date(lot.expiryDate))}'
               '${lot.storageLocation.isNotEmpty ? ' · ${lot.storageLocation}' : ''}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -98,14 +104,14 @@ class ChefInventoryLotCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Tồn kho: ${lot.quantity} ${KitchenIngredient.unitLabel(lot.unit)}'
-            '${lot.supplierName.isNotEmpty ? ' · NCC: ${lot.supplierName}' : ''}',
+            '${l10n.kitchLotStockQty(lot.quantity, KitchenIngredient.unitLabel(lot.unit))}'
+            '${lot.supplierName.isNotEmpty ? l10n.kitchLotSupplierSuffix(lot.supplierName) : ''}',
             style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           if (unitMismatch) ...[
             const SizedBox(height: 6),
-            const AppStatusChip(
-              label: 'Cảnh báo khác đơn vị tính',
+            AppStatusChip(
+              label: l10n.kitchUnitMismatchWarn,
               tone: StatusTone.danger,
               icon: Icons.warning_amber_rounded,
               dense: true,
@@ -119,7 +125,7 @@ class ChefInventoryLotCard extends StatelessWidget {
               children: [
                 if (lot.canReturn)
                   AppButton(
-                    label: 'Hoàn trả kho',
+                    label: l10n.kitchBtnReturnLot,
                     icon: Icons.undo_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -134,7 +140,7 @@ class ChefInventoryLotCard extends StatelessWidget {
                   ),
                 if (lot.canDispose)
                   AppButton(
-                    label: 'Hủy lô',
+                    label: l10n.kitchBtnDisposeLot,
                     icon: Icons.delete_outline_rounded,
                     variant: AppButtonVariant.danger,
                     expand: false,

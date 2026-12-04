@@ -90,7 +90,7 @@ class _RecordCard extends StatelessWidget {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xxs,
             children: [
-              if (record.source.trim().isNotEmpty) _sourceChip(record.source),
+              if (record.source.trim().isNotEmpty) _sourceChip(context, record.source),
               if (record.finalized) AppStatusChip(label: l10n.timekeepingFinalized, tone: StatusTone.info, dense: true),
               if ((record.lateMinutes ?? 0) > 0)
                 AppStatusChip(
@@ -121,12 +121,13 @@ class _RecordCard extends StatelessWidget {
     );
   }
 
-  static Widget _sourceChip(String raw) {
+  static Widget _sourceChip(BuildContext context, String raw) {
+    final l10n = context.l10n;
     final (label, icon) = switch (raw.trim().toLowerCase()) {
-      'biometric' || 'device' => ('Máy chấm công', Icons.fingerprint_rounded),
-      'manual' => ('Thủ công', Icons.edit_note_rounded),
-      'correction' => ('Điều chỉnh', Icons.tune_rounded),
-      'merged' => ('Tổng hợp', Icons.merge_type_rounded),
+      'biometric' || 'device' => (l10n.timekeepingSourceBiometric, Icons.fingerprint_rounded),
+      'manual' => (l10n.timekeepingSourceManual, Icons.edit_note_rounded),
+      'correction' => (l10n.timekeepingSourceCorrection, Icons.tune_rounded),
+      'merged' => (l10n.timekeepingSourceMerged, Icons.merge_type_rounded),
       _ => (raw.trim(), Icons.info_outline_rounded),
     };
     return AppStatusChip(label: label, tone: StatusTone.neutral, icon: icon, dense: true);

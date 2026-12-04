@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -48,16 +49,17 @@ class _PayrollAdjustFormState extends State<_PayrollAdjustForm> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     final otherAllow = AccountingStatusHelpers.parseVnd(_otherAllowCtrl.text);
     final ins = AccountingStatusHelpers.parseVnd(_insCtrl.text);
     final adv = AccountingStatusHelpers.parseVnd(_advCtrl.text);
     final otherDed = AccountingStatusHelpers.parseVnd(_otherDedCtrl.text);
     if ([otherAllow, ins, adv, otherDed].any((v) => v == null)) {
-      setState(() => _error = 'Các khoản điều chỉnh phải là số nguyên không âm');
+      setState(() => _error = l10n.acctErrAdjustmentsNonNegative);
       return;
     }
     if (_insuranceConfirmed && _basisCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Khi xác nhận BHXH, cần nhập căn cứ đối soát bảo hiểm');
+      setState(() => _error = l10n.acctErrInsuranceBasisRequired);
       return;
     }
     Navigator.of(context).pop(
@@ -76,6 +78,7 @@ class _PayrollAdjustFormState extends State<_PayrollAdjustForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -88,39 +91,55 @@ class _PayrollAdjustFormState extends State<_PayrollAdjustForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Điều chỉnh phiếu lương', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.acctAdjustPayslipTitle, style: Theme.of(context).textTheme.titleMedium),
             Text(
               '${widget.record.employeeName} (${widget.record.employeeCode})',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
-              label: 'Thưởng / phụ cấp khác (VNĐ)',
+              label: l10n.acctBonusAllowanceVndField,
               controller: _otherAllowCtrl,
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Khấu trừ BHXH (VNĐ)', controller: _insCtrl, keyboardType: TextInputType.number),
+            AppTextField(
+              label: l10n.acctInsuranceDedVndField,
+              controller: _insCtrl,
+              keyboardType: TextInputType.number,
+            ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Tạm ứng lương (VNĐ)', controller: _advCtrl, keyboardType: TextInputType.number),
+            AppTextField(
+              label: l10n.acctSalaryAdvanceVndField,
+              controller: _advCtrl,
+              keyboardType: TextInputType.number,
+            ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Khấu trừ khác (VNĐ)', controller: _otherDedCtrl, keyboardType: TextInputType.number),
+            AppTextField(
+              label: l10n.acctOtherDedVndField,
+              controller: _otherDedCtrl,
+              keyboardType: TextInputType.number,
+            ),
             const SizedBox(height: AppSpacing.xs),
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Xác nhận đã đối soát khoản BHXH'),
+              title: Text(l10n.acctConfirmInsuranceSwitch),
               value: _insuranceConfirmed,
               onChanged: (v) => setState(() => _insuranceConfirmed = v),
             ),
-            AppTextField(label: 'Căn cứ đối soát BHXH', controller: _basisCtrl, hint: 'VD: Mức đóng 10.5% theo HĐLĐ'),
+            AppTextField(
+              label: l10n.acctInsuranceBasisField,
+              controller: _basisCtrl,
+              hint: l10n.acctInsuranceBasisHint,
+            ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Ghi chú kế toán', controller: _noteCtrl, maxLines: 2),
+            AppTextField(label: l10n.acctAccountantNoteField, controller: _noteCtrl, maxLines: 2),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
             const SizedBox(height: AppSpacing.md),
-            AppButton(label: 'Lưu điều chỉnh lương', icon: Icons.save_outlined, onPressed: _submit),
+            AppButton(label: l10n.acctSavePayrollAdjustBtn, icon: Icons.save_outlined, onPressed: _submit),
           ],
         ),
       ),
@@ -174,16 +193,17 @@ class _PayrollPayFormState extends State<_PayrollPayForm> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     if (SchoolTime.parseDateKey(_dateCtrl.text.trim()) == null) {
       setState(() {
-        _error = 'Ngày chi trả phải có định dạng YYYY-MM-DD';
+        _error = l10n.acctErrPayrollPaidDateFormat;
         _slideReset++;
       });
       return;
     }
     if (_refCtrl.text.trim().isEmpty) {
       setState(() {
-        _error = 'Bắt buộc nhập số chứng từ / mã giao dịch chi lương';
+        _error = l10n.acctErrPayrollRefRequired;
         _slideReset++;
       });
       return;
@@ -200,6 +220,7 @@ class _PayrollPayFormState extends State<_PayrollPayForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -213,20 +234,23 @@ class _PayrollPayFormState extends State<_PayrollPayForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Xác nhận chi trả lương', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             Text(
-              '${widget.record.employeeName} · Kỳ ${widget.record.month}/${widget.record.year}',
+              l10n.acctConfirmPayrollPayTitle,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            Text(
+              l10n.acctEmployeePeriodSubtitle(widget.record.employeeName, widget.record.month, widget.record.year),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: AppSpacing.sm),
-            const LucianInlineAlert(
+            LucianInlineAlert(
               tone: LucianAlertTone.warning,
               icon: Icons.payments_outlined,
-              title: 'Xác nhận chi trả lương đã duyệt',
-              message: 'Sau khi gửi máy chủ xác nhận, trạng thái phiếu lương sẽ chuyển sang Đã chi và ghi sổ quỹ.',
+              title: l10n.acctConfirmApprovedPayrollAlertTitle,
+              message: l10n.acctConfirmApprovedPayrollAlertMsg,
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: 'Ngày chi lương (YYYY-MM-DD)', controller: _dateCtrl),
+            AppTextField(label: l10n.acctPayrollPaidDateField, controller: _dateCtrl),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: AppSpacing.xs,
@@ -240,22 +264,22 @@ class _PayrollPayFormState extends State<_PayrollPayForm> {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: 'Số chứng từ / Mã giao dịch *', controller: _refCtrl),
+            AppTextField(label: l10n.acctVoucherOrRefRequiredField, controller: _refCtrl),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
             ] else if (!_canConfirm) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Nhập ngày chi và số chứng từ / mã giao dịch để mở khóa thanh trượt xác nhận.',
+                l10n.acctSlideUnlockPayrollHint,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
             const SizedBox(height: AppSpacing.md),
             LucianSlideConfirm(
               key: ValueKey('payroll-pay-$_slideReset'),
-              label: 'Trượt để xác nhận chi lương',
-              confirmedLabel: 'Đang gửi lệnh chi lương',
+              label: l10n.acctSlideConfirmPayroll,
+              confirmedLabel: l10n.acctSlideSubmittingPayroll,
               destructive: true,
               enabled: _canConfirm,
               onConfirmed: _submit,

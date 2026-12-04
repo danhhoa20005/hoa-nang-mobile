@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Khối hiển thị ảnh chân dung người đón đã đăng ký để bảo vệ đối chiếu trực tiếp
@@ -21,13 +22,14 @@ class GuardPickerPhotoCard extends StatelessWidget {
     final url = photoUrl?.trim() ?? '';
     if (url.isEmpty) return const SizedBox.shrink();
 
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tactile = context.tactile;
     final isSafeHttps = _isValidHttpsPhotoUrl(url);
     final label = pickerName.trim().isEmpty
-        ? 'Ảnh chân dung người đón đã đăng ký'
-        : 'Ảnh chân dung người đón · ${pickerName.trim()}';
+        ? l10n.guardPickerPhotoDefaultLabel
+        : l10n.guardPickerPhotoNamedLabel(pickerName.trim());
 
     return Container(
       width: double.infinity,
@@ -106,7 +108,7 @@ class _GuardPhotoErrorFallback extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              'Không tải được ảnh hồ sơ người đón — vui lòng kiểm tra trực tiếp giấy tờ tùy thân trước khi xác nhận.',
+              context.l10n.guardPickerPhotoErrorMsg,
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.warning, fontWeight: FontWeight.w600),
             ),
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -18,6 +19,7 @@ Future<void> showAccountantPurchaseExpenseDetailSheet(BuildContext context, {req
   return showAppBottomSheet<void>(
     context,
     builder: (ctx) {
+      final l10n = ctx.l10n;
       final theme = Theme.of(ctx);
       final semantic = ctx.semantic;
       return Padding(
@@ -29,14 +31,14 @@ Future<void> showAccountantPurchaseExpenseDetailSheet(BuildContext context, {req
             children: [
               AppCardHeader(
                 title: Text(
-                  'Chi tiết chi mua sắm',
+                  l10n.acctPurchaseDetailTitle,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 subtitle: Text(
                   '${record.orderCode} · ${record.supplierName}',
                   style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                 ),
-                trailing: const AppStatusChip(dense: true, label: 'Đã ghi sổ', tone: StatusTone.success),
+                trailing: AppStatusChip(dense: true, label: l10n.acctRecordedBadge, tone: StatusTone.success),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppCard(
@@ -45,35 +47,51 @@ Future<void> showAccountantPurchaseExpenseDetailSheet(BuildContext context, {req
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MoneyRow(
-                      label: 'Số tiền chi',
+                      label: l10n.acctExpenseAmountLabel,
                       value: Formatters.money(record.amount),
                       emphasize: true,
                       valueColor: semantic.danger,
                     ),
                     const Divider(height: AppSpacing.md),
-                    InfoRow(icon: Icons.shopping_bag_outlined, label: 'Mã đơn mua', value: record.orderCode),
-                    InfoRow(icon: Icons.store_outlined, label: 'Nhà cung cấp', value: record.supplierName),
-                    const InfoRow(icon: Icons.category_outlined, label: 'Phân loại', value: 'Chi mua sắm'),
+                    InfoRow(
+                      icon: Icons.shopping_bag_outlined,
+                      label: l10n.acctPurchaseOrderCodeLabel,
+                      value: record.orderCode,
+                    ),
+                    InfoRow(icon: Icons.store_outlined, label: l10n.acctSupplierLabel, value: record.supplierName),
+                    InfoRow(
+                      icon: Icons.category_outlined,
+                      label: l10n.acctCategoryTypeLabel,
+                      value: l10n.acctPurchaseExpensesLabel,
+                    ),
                     InfoRow(
                       icon: Icons.account_balance_wallet_outlined,
-                      label: 'Phương thức',
+                      label: l10n.acctMethodLabel,
                       value: AccountingStatusHelpers.paymentMethodLabel(record.method),
                     ),
                     InfoRow(
                       icon: Icons.description_outlined,
-                      label: 'Số chứng từ',
-                      value: record.documentNumber.isEmpty ? 'Chưa ghi nhận' : record.documentNumber,
+                      label: l10n.acctDocumentNumberLabel,
+                      value: record.documentNumber.isEmpty ? l10n.acctNotRecorded : record.documentNumber,
                     ),
                     InfoRow(
                       icon: Icons.tag_rounded,
-                      label: 'Mã giao dịch',
-                      value: record.transactionRef.isEmpty ? 'Không có' : record.transactionRef,
+                      label: l10n.acctTxnIdLabel,
+                      value: record.transactionRef.isEmpty ? l10n.acctNoneLabel : record.transactionRef,
                     ),
                     if (record.recordedByName.isNotEmpty)
-                      InfoRow(icon: Icons.person_outline_rounded, label: 'Người ghi sổ', value: record.recordedByName),
-                    InfoRow(icon: Icons.schedule_rounded, label: 'Ngày chi', value: Formatters.dateTime(record.paidAt)),
+                      InfoRow(
+                        icon: Icons.person_outline_rounded,
+                        label: l10n.acctRecordedByLabel,
+                        value: record.recordedByName,
+                      ),
+                    InfoRow(
+                      icon: Icons.schedule_rounded,
+                      label: l10n.acctPaidDateLabel,
+                      value: Formatters.dateTime(record.paidAt),
+                    ),
                     if (record.note.isNotEmpty)
-                      InfoRow(icon: Icons.notes_rounded, label: 'Ghi chú', value: record.note),
+                      InfoRow(icon: Icons.notes_rounded, label: l10n.acctNoteLabel, value: record.note),
                   ],
                 ),
               ),
@@ -90,6 +108,7 @@ Future<void> showAccountantOperatingExpenseDetailSheet(BuildContext context, {re
   return showAppBottomSheet<void>(
     context,
     builder: (ctx) {
+      final l10n = ctx.l10n;
       final theme = Theme.of(ctx);
       final semantic = ctx.semantic;
       return Padding(
@@ -101,14 +120,14 @@ Future<void> showAccountantOperatingExpenseDetailSheet(BuildContext context, {re
             children: [
               AppCardHeader(
                 title: Text(
-                  'Chi tiết chi vận hành',
+                  l10n.acctOperatingDetailTitle,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 subtitle: Text(
                   '${record.payee} · ${AccountingStatusHelpers.operatingCategoryLabel(record.category)}',
                   style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                 ),
-                trailing: const AppStatusChip(dense: true, label: 'Đã giải ngân', tone: StatusTone.success),
+                trailing: AppStatusChip(dense: true, label: l10n.acctDisbursedBadge, tone: StatusTone.success),
               ),
               const SizedBox(height: AppSpacing.sm),
               AppCard(
@@ -117,49 +136,57 @@ Future<void> showAccountantOperatingExpenseDetailSheet(BuildContext context, {re
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MoneyRow(
-                      label: 'Số tiền chi',
+                      label: l10n.acctExpenseAmountLabel,
                       value: Formatters.money(record.amount),
                       emphasize: true,
                       valueColor: semantic.danger,
                     ),
                     const Divider(height: AppSpacing.md),
-                    InfoRow(icon: Icons.business_outlined, label: 'Đơn vị thụ hưởng', value: record.payee),
+                    InfoRow(icon: Icons.business_outlined, label: l10n.acctPayeeLabel, value: record.payee),
                     InfoRow(
                       icon: Icons.category_outlined,
-                      label: 'Danh mục',
+                      label: l10n.acctCategoryLabel,
                       value: AccountingStatusHelpers.operatingCategoryLabel(record.category),
                     ),
                     if (record.description.isNotEmpty)
-                      InfoRow(icon: Icons.subject_rounded, label: 'Nội dung chi', value: record.description),
+                      InfoRow(
+                        icon: Icons.subject_rounded,
+                        label: l10n.acctExpenseContentLabel,
+                        value: record.description,
+                      ),
                     InfoRow(
                       icon: Icons.account_balance_wallet_outlined,
-                      label: 'Phương thức',
+                      label: l10n.acctMethodLabel,
                       value: AccountingStatusHelpers.paymentMethodLabel(record.method),
                     ),
                     InfoRow(
                       icon: Icons.description_outlined,
-                      label: 'Số chứng từ',
-                      value: record.documentNumber.isEmpty ? 'Chưa ghi nhận' : record.documentNumber,
+                      label: l10n.acctDocumentNumberLabel,
+                      value: record.documentNumber.isEmpty ? l10n.acctNotRecorded : record.documentNumber,
                     ),
                     InfoRow(
                       icon: Icons.tag_rounded,
-                      label: 'Mã giao dịch',
-                      value: record.transactionRef.isEmpty ? 'Không có' : record.transactionRef,
+                      label: l10n.acctTxnIdLabel,
+                      value: record.transactionRef.isEmpty ? l10n.acctNoneLabel : record.transactionRef,
                     ),
                     InfoRow(
                       icon: Icons.verified_outlined,
-                      label: 'Căn cứ phê duyệt',
-                      value: record.approvalReference.isEmpty ? 'Chưa ghi nhận' : record.approvalReference,
+                      label: l10n.acctApprovalBasisLabel,
+                      value: record.approvalReference.isEmpty ? l10n.acctNotRecorded : record.approvalReference,
                     ),
                     if (record.recordedByName.isNotEmpty)
-                      InfoRow(icon: Icons.person_outline_rounded, label: 'Người ghi sổ', value: record.recordedByName),
+                      InfoRow(
+                        icon: Icons.person_outline_rounded,
+                        label: l10n.acctRecordedByLabel,
+                        value: record.recordedByName,
+                      ),
                     InfoRow(
                       icon: Icons.schedule_rounded,
-                      label: 'Thời gian chi',
+                      label: l10n.acctPaidTimeLabel,
                       value: Formatters.dateTime(record.paidAt),
                     ),
                     if (record.note.isNotEmpty)
-                      InfoRow(icon: Icons.notes_rounded, label: 'Ghi chú', value: record.note),
+                      InfoRow(icon: Icons.notes_rounded, label: l10n.acctNoteLabel, value: record.note),
                   ],
                 ),
               ),

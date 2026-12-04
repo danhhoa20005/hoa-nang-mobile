@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -107,6 +108,7 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
               .toList(growable: false)
         : state.liveEvents;
 
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final missingCount = report?.missingCount ?? 0;
@@ -116,10 +118,18 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
       children: [
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Bản ghi', value: '${allRows.length}', accentColor: theme.colorScheme.primary),
-            HnStatItem(label: 'Chấm vào', value: '${report?.checkedInCount ?? 0}', accentColor: sem.success),
             HnStatItem(
-              label: 'Thiếu lượt',
+              label: l10n.hrOpsAttStatRecords,
+              value: '${allRows.length}',
+              accentColor: theme.colorScheme.primary,
+            ),
+            HnStatItem(
+              label: l10n.hrOpsAttStatCheckedIn,
+              value: '${report?.checkedInCount ?? 0}',
+              accentColor: sem.success,
+            ),
+            HnStatItem(
+              label: l10n.hrOpsMissingPunch,
               value: '$missingCount',
               accentColor: missingCount > 0 ? sem.warning : sem.success,
             ),
@@ -128,7 +138,7 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
         const SizedBox(height: AppSpacing.sm),
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm theo tên, mã NV, ca trực hoặc lý do...',
+          hint: l10n.hrOpsAttSearchHint,
           onChanged: (v) => setState(() => _query = v),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -136,12 +146,12 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final opt in const [
-                ('all', 'Tất cả'),
-                ('complete', 'Đủ lượt'),
-                ('missing', 'Thiếu lượt'),
-                ('late', 'Đi muộn'),
-                ('no_punch', 'Chưa chấm'),
+              for (final opt in [
+                ('all', l10n.hrOpsAll),
+                ('complete', l10n.hrOpsCompletePunch),
+                ('missing', l10n.hrOpsMissingPunch),
+                ('late', l10n.hrOpsLateLabel),
+                ('no_punch', l10n.hrOpsNoPunch),
               ]) ...[
                 AppFilterChip(
                   label: opt.$2,
@@ -156,24 +166,24 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
         if (hasQuery && rows.isEmpty && corrections.isEmpty && liveEvents.isEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           AppFilterEmptyState(
-            title: 'Không tìm thấy nhân sự phù hợp',
-            message: 'Thử nhập tên, mã nhân viên khác hoặc xóa bộ lọc đang chọn.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.hrOpsAttFilterEmptyTitle,
+            message: l10n.hrOpsAttFilterEmptyMsg,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: _clearFilters,
           ),
         ] else ...[
-          const AppSectionHeader(title: 'Bảng chấm công ngày', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.hrOpsAttSectionDaily, topPadding: AppSpacing.md),
           if (rows.isEmpty && hasActiveFilter)
             AppFilterEmptyState(
-              title: 'Không có bản công khớp trạng thái lọc',
-              message: 'Thử chọn trạng thái khác hoặc xóa bộ lọc đang áp dụng.',
-              clearLabel: 'Xóa bộ lọc',
+              title: l10n.hrOpsAttStatusEmptyTitle,
+              message: l10n.hrOpsAttStatusEmptyMsg,
+              clearLabel: l10n.commonClearFilter,
               onClearFilter: _clearFilters,
             )
           else if (rows.isEmpty)
-            const AppEmptyState(
-              title: 'Chưa có dữ liệu chấm công ngày này',
-              message: 'Chọn ngày khác hoặc kiểm tra đồng bộ máy chấm công.',
+            AppEmptyState(
+              title: l10n.hrOpsAttDayEmptyTitle,
+              message: l10n.hrOpsAttDayEmptyMsg,
               icon: Icons.access_time_rounded,
             )
           else
@@ -184,22 +194,22 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
               ),
               const SizedBox(height: AppSpacing.xs),
             ],
-          AppSectionHeader(title: 'Đơn bổ sung công chờ duyệt (${corrections.length})', topPadding: AppSpacing.md),
-          const LucianInlineAlert(
+          AppSectionHeader(title: l10n.hrOpsAttSectionCorrections(corrections.length), topPadding: AppSpacing.md),
+          LucianInlineAlert(
             tone: LucianAlertTone.info,
-            title: 'Chế độ theo dõi chấm công HR',
-            message: 'Hiệu trưởng / Quản trị trường trực tiếp phê duyệt đơn bổ sung công của nhân sự.',
+            title: l10n.hrOpsAttMonitorTitle,
+            message: l10n.hrOpsAttMonitorMsg,
           ),
           const SizedBox(height: AppSpacing.xs),
           AppButton(
-            label: 'Lịch sử duyệt chấm công & nghỉ phép',
+            label: l10n.hrOpsAttApprovalHistoryBtn,
             icon: Icons.fact_check_outlined,
             variant: AppButtonVariant.outlined,
             onPressed: () => showHrApprovalHistorySheet(context, initialCategory: 'timekeeping'),
           ),
           const SizedBox(height: AppSpacing.xs),
           if (corrections.isEmpty)
-            const AppCard(child: Text('Không có đơn bổ sung chấm công nào đang chờ duyệt.'))
+            AppCard(child: Text(l10n.hrOpsAttNoCorrections))
           else
             for (final c in corrections) ...[
               AppCard(
@@ -215,23 +225,31 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       subtitle: Text(
-                        'Ngày ${Formatters.date(c.workDate)} · ${HrStatusDisplay.adjustmentTypeLabel(c.adjustmentType)} (${c.requestedTime})',
+                        l10n.hrOpsAttCorrectionSubtitle(
+                          Formatters.date(c.workDate),
+                          HrStatusDisplay.adjustmentTypeLabel(c.adjustmentType),
+                          c.requestedTime,
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
-                      trailing: const AppStatusChip(label: 'Chờ HT duyệt', tone: StatusTone.warning, dense: true),
+                      trailing: AppStatusChip(
+                        label: l10n.hrOpsPendingPrincipalShort,
+                        tone: StatusTone.warning,
+                        dense: true,
+                      ),
                     ),
                     if (c.reason.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xxs),
-                      Text('Lý do: ${c.reason}', style: theme.textTheme.bodySmall),
+                      Text(l10n.hrOpsReasonPrefix(c.reason), style: theme.textTheme.bodySmall),
                     ],
                   ],
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
             ],
-          const AppSectionHeader(title: 'Luồng quét trực tiếp gần đây', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.hrOpsAttSectionLive, topPadding: AppSpacing.md),
           if (liveEvents.isEmpty)
-            const AppCard(child: Text('Chưa ghi nhận lượt quét trực tiếp mới từ máy chấm công.'))
+            AppCard(child: Text(l10n.hrOpsAttNoLiveEvents))
           else
             for (final ev in liveEvents) ...[
               AppCard(
@@ -243,7 +261,7 @@ class _HrDailyAttendanceTabState extends State<HrDailyAttendanceTab> {
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                   trailing: AppStatusChip(
-                    label: ev.subjectType == 'STUDENT' ? 'Học sinh' : 'Nhân sự',
+                    label: ev.subjectType == 'STUDENT' ? l10n.hrOpsStudentLabel : l10n.hrOpsStaffLabel,
                     tone: ev.tone == 'warning' ? StatusTone.warning : StatusTone.info,
                     dense: true,
                   ),
@@ -265,12 +283,13 @@ class _DailyRowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (chipLabel, chipTone) = row.hasNoPunch
-        ? ('Chưa chấm', StatusTone.neutral)
+        ? (l10n.hrOpsNoPunch, StatusTone.neutral)
         : row.missing
-        ? ('Thiếu lượt', StatusTone.warning)
-        : (row.finalized ? 'Đã chốt' : 'Đủ lượt', StatusTone.success);
+        ? (l10n.hrOpsMissingPunch, StatusTone.warning)
+        : (row.finalized ? l10n.hrOpsFinalizedShort : l10n.hrOpsCompletePunch, StatusTone.success);
 
     return AppCard(
       onTap: onTap,
@@ -288,9 +307,9 @@ class _DailyRowCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xxs),
           Text(
-            'Vào: ${Formatters.time(row.checkInTime)} · Ra: ${Formatters.time(row.checkOutTime)}'
-            '${(row.lateMinutes ?? 0) > 0 ? ' · Đi muộn ${row.lateMinutes}p' : ''}'
-            '${(row.earlyLeaveMinutes ?? 0) > 0 ? ' · Về sớm ${row.earlyLeaveMinutes}p' : ''}',
+            '${l10n.hrOpsCheckInOutLine(Formatters.time(row.checkInTime), Formatters.time(row.checkOutTime))}'
+            '${(row.lateMinutes ?? 0) > 0 ? l10n.hrOpsAttLateShort(row.lateMinutes!) : ''}'
+            '${(row.earlyLeaveMinutes ?? 0) > 0 ? l10n.hrOpsAttEarlyShort(row.earlyLeaveMinutes!) : ''}',
             style: theme.textTheme.bodySmall,
           ),
         ],

@@ -76,13 +76,13 @@ class _FinanceDrilldownBody extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Tài chính tổng hợp (Chỉ đọc)',
+                        l10n.prinFinDrilldownTitle,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
                     IconButton(
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: 'Đóng',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -107,9 +107,9 @@ class _FinanceDrilldownBody extends StatelessWidget {
                         if (state.partialFailure != null) ...[
                           AppNoticeBanner(
                             tone: StatusTone.warning,
-                            title: 'Một phần dữ liệu tài chính chưa tải được',
+                            title: l10n.prinFinPartialError,
                             message: failureMessage(l10n, state.partialFailure!),
-                            actionLabel: 'Thử lại',
+                            actionLabel: l10n.commonRetry,
                             onAction: () =>
                                 bloc.add(FinanceDrilldownLoaded(month: activeMonth, isVicePrincipal: false)),
                           ),
@@ -119,16 +119,16 @@ class _FinanceDrilldownBody extends StatelessWidget {
                           PrincipalKpiGrid(
                             items: [
                               PrincipalKpiData(
-                                label: 'Đã thu kỳ này',
+                                label: l10n.prinCollectedThisPeriod,
                                 value: Formatters.money(acc.paidToDate),
-                                subtitle: 'Tổng thu: ${Formatters.money(acc.billed)}',
+                                subtitle: l10n.prinTotalBilledSubtitle(Formatters.money(acc.billed)),
                                 icon: Icons.payments_rounded,
                                 tone: StatusTone.success,
                               ),
                               PrincipalKpiData(
-                                label: 'Còn phải thu',
+                                label: l10n.prinRemainingReceivable,
                                 value: Formatters.money(acc.remaining),
-                                subtitle: 'Quá hạn: ${Formatters.money(acc.overdue)}',
+                                subtitle: l10n.prinOverdueAmountSubtitle(Formatters.money(acc.overdue)),
                                 icon: Icons.account_balance_wallet_outlined,
                                 tone: acc.overdue > 0 ? StatusTone.danger : StatusTone.warning,
                               ),
@@ -136,7 +136,7 @@ class _FinanceDrilldownBody extends StatelessWidget {
                           ),
                           if (acc.byClass.isNotEmpty) ...[
                             AppSectionHeader(
-                              title: 'Thu học phí theo lớp (${acc.byClass.length})',
+                              title: l10n.prinTuitionByClassHeader(acc.byClass.length),
                               topPadding: AppSpacing.md,
                             ),
                             AppCard(
@@ -145,7 +145,10 @@ class _FinanceDrilldownBody extends StatelessWidget {
                                   for (var i = 0; i < acc.byClass.length; i++) ...[
                                     if (i > 0) const Divider(height: AppSpacing.sm),
                                     PrincipalKeyValueRow(
-                                      label: '${acc.byClass[i].className} (${acc.byClass[i].invoices} HĐ)',
+                                      label: l10n.prinClassInvoiceCount(
+                                        acc.byClass[i].className,
+                                        acc.byClass[i].invoices,
+                                      ),
                                       value:
                                           '${Formatters.money(acc.byClass[i].paidToDate)} / ${Formatters.money(acc.byClass[i].billed)}',
                                       valueColor: acc.byClass[i].remaining > 0 ? sem.warning : sem.success,
@@ -158,23 +161,23 @@ class _FinanceDrilldownBody extends StatelessWidget {
                         ],
                         if (debts != null) ...[
                           AppSectionHeader(
-                            title: 'Công nợ học phí cần theo dõi (${debts.totalInvoices})',
+                            title: l10n.prinTuitionDebtsHeader(debts.totalInvoices),
                             topPadding: AppSpacing.md,
                           ),
                           HnStatStrip(
                             items: [
                               HnStatItem(
-                                label: 'Hóa đơn nợ',
+                                label: l10n.prinDebtInvoicesStat,
                                 value: '${debts.totalInvoices}',
                                 accentColor: sem.warning,
                               ),
                               HnStatItem(
-                                label: 'Tổng nợ',
+                                label: l10n.prinTotalDebtStat,
                                 value: Formatters.money(debts.totalDebt),
                                 accentColor: sem.info,
                               ),
                               HnStatItem(
-                                label: 'Quá hạn',
+                                label: l10n.prinFilterOverdue,
                                 value: Formatters.money(debts.overdueDebt),
                                 accentColor: debts.overdueDebt > 0 ? sem.danger : sem.success,
                               ),
@@ -182,15 +185,16 @@ class _FinanceDrilldownBody extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           if (debts.items.isEmpty)
-                            const PrincipalEmptyQueueCard(message: 'Không có hóa đơn học phí tồn nợ trong kỳ này.')
+                            PrincipalEmptyQueueCard(message: l10n.prinNoDebtInvoices)
                           else
                             HnGroupedCard(
                               children: [
                                 for (final item in debts.items.take(30))
                                   HnGroupedRow(
                                     title: '${item.studentName} · ${item.className}',
-                                    subtitle:
-                                        'Kỳ ${item.period}${item.dueDate != null ? ' · Hạn ${Formatters.date(item.dueDate)}' : ''}',
+                                    subtitle: item.dueDate != null
+                                        ? l10n.prinPeriodDueDate(item.period, Formatters.date(item.dueDate))
+                                        : l10n.prinPeriodLabel(item.period),
                                     icon: Icons.receipt_long_outlined,
                                     tintContainer: item.overdue ? dBg : wBg,
                                     tintForeground: item.overdue ? dFg : wFg,

@@ -55,5 +55,11 @@
   "staffLeaveSubmit": "Gửi đơn nghỉ phép",
   "staffLeaveSubmitSuccess": "Đã gửi đơn xin nghỉ phép chờ phê duyệt.",
   "staffLeaveRejectionReason": "Lý do từ chối",
-  "staffLeaveApprovedBy": "Người duyệt"
+  "staffLeaveApprovedBy": "Người duyệt",
+  "staffLeaveReviewTitle": "Kiểm tra đơn xin nghỉ phép",
+  "staffLeaveReviewSubtitle": "Vui lòng xác nhận lại loại nghỉ, thời gian và lý do trước khi gửi duyệt.",
+  "staffLeaveReviewPeriod": "Thời gian nghỉ",
+  "staffLeaveReviewTotalDays": "Tổng số ngày",
+  "staffLeaveTotalDaysValue": "{days} ngày",
+  "@staffLeaveTotalDaysValue": {"placeholders": {"days": {"type": "int"}}}
 }

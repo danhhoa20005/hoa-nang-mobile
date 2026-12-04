@@ -1,11 +1,12 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 
 /// Kỳ tháng kế toán chuẩn (`YYYY-MM` và `MM-YYYY`) kèm biên ngày làm việc cho sổ quỹ.
 class AccountingMonth extends Equatable {
   const AccountingMonth({required this.year, required this.month})
-    : assert(month >= 1 && month <= 12, 'Tháng phải nằm trong khoảng 1..12');
+    : assert(month >= 1 && month <= 12, 'Month must be in range 1..12');
 
   /// Lấy kỳ tháng hiện tại theo giờ trường (Asia/Ho_Chi_Minh, UTC+7).
   factory AccountingMonth.current([DateTime? clock]) {
@@ -32,8 +33,8 @@ class AccountingMonth extends Equatable {
   /// Khóa kỳ dạng `MM-YYYY` (dùng cho `reports/finance`, `invoices`, `debts`, `fee-schedules`, `expenses`).
   String get periodKey => '$_mm-$year';
 
-  /// Nhãn hiển thị tiếng Việt, ví dụ `Tháng 12/2026`.
-  String get displayLabel => 'Tháng $_mm/$year';
+  /// Nhãn hiển thị theo ngôn ngữ hiện tại, ví dụ `Tháng 12/2026` hoặc `Month 12/2026`.
+  String get displayLabel => PureL10n.pAcctPeriodLabel(_mm, year);
 
   /// Ngày đầu tháng dạng `YYYY-MM-01`.
   String get fromDateKey => '$year-$_mm-01';

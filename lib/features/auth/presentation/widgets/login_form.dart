@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
@@ -186,10 +187,14 @@ class _LoginFormState extends State<LoginForm> {
     'SCHOOL_CODE_REQUIRED' => l10n.authSchoolCodeRequired,
     'ACCOUNT_LOCKED' => l10n.authAccountLocked,
     'TENANT_SUSPENDED' => l10n.authTenantSuspended,
-    'MAINTENANCE_MODE' => failure.message ?? l10n.errorMaintenance,
+    'MAINTENANCE_MODE' => AppLocale.serverMessageOr(failure.message, l10n.errorMaintenance, locale: l10n.localeName),
     'BOT_DETECTED' => l10n.errorForbidden,
     'EMPTY_CREDENTIALS' => l10n.authEmptyCredentials,
-    _ when failure is UnauthorizedFailure => failure.message ?? l10n.authInvalidCredentials,
+    _ when failure is UnauthorizedFailure => AppLocale.serverMessageOr(
+      failure.message,
+      l10n.authInvalidCredentials,
+      locale: l10n.localeName,
+    ),
     _ => failureMessage(l10n, failure),
   };
 

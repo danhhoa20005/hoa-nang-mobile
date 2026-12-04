@@ -4,6 +4,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_attendance_entities.dart';
 import '../../domain/entities/hr_drilldown_entities.dart';
 import '../../domain/entities/hr_payroll_comms_entities.dart';
@@ -111,11 +112,11 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
   }
 
   static List<String> _collectPartialFailures(_TodayOpsBatch batch) => [
-    if (batch.$1 is Err<DailyTimekeepingReport>) 'Chấm công ngày',
-    if (batch.$2 is Err<StaffingOverview>) 'Phân công lớp',
-    if (batch.$3 is Err<LeaveOverviewReport> && batch.$4 is Err<List<HrLeaveRequestItem>>) 'Nghỉ phép',
-    if (batch.$5 is Err<List<PendingCorrectionItem>>) 'Đơn bổ sung công',
-    if (batch.$6 is Err<HrPayrollReport>) 'Bảng lương tháng',
+    if (batch.$1 is Err<DailyTimekeepingReport>) PureL10n.pHrSourceDailyAttendance(),
+    if (batch.$2 is Err<StaffingOverview>) PureL10n.pHrSourceClassroomStaffing(),
+    if (batch.$3 is Err<LeaveOverviewReport> && batch.$4 is Err<List<HrLeaveRequestItem>>) PureL10n.pHrSourceLeave(),
+    if (batch.$5 is Err<List<PendingCorrectionItem>>) PureL10n.pHrSourceCorrections(),
+    if (batch.$6 is Err<HrPayrollReport>) PureL10n.pHrSourceMonthlyPayroll(),
   ];
 
   static bool _isApprovedOnDate(HrLeaveRequestItem req, String dateKey) {
@@ -140,7 +141,7 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
     );
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã phân công người thay thế'));
+      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: PureL10n.pHrReplacementAssigned()));
       await _load(emit, refreshing: true);
     });
   }

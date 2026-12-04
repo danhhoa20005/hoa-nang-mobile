@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_logs_entities.dart';
 
 /// Mapper DTO cho sổ khách ra vào, giao hàng nhà cung cấp và sự cố an ninh.
@@ -57,7 +58,7 @@ abstract final class GuardLogsMapper {
     vehiclePlate: json.strOr('vehiclePlate'),
     itemsDescription: json.strOr('itemsDescription'),
     recipientName: json.strOr('recipientName'),
-    allowedArea: json.strOr('allowedArea', 'Khu vực giao nhận'),
+    allowedArea: json.strOr('allowedArea', PureL10n.pGuardDefaultDeliveryArea()),
     status: json.strOr('status', 'inside'),
     note: json.strOr('note'),
     checkInAt: json.dateTime('checkInAt'),

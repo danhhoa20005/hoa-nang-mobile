@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
@@ -15,6 +16,7 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_slide_confirm.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/hr_payroll_comms_entities.dart';
 import '../bloc/hr_payroll_comms_bloc.dart';
 import 'hr_payroll_detail_sheet.dart';
@@ -32,6 +34,7 @@ class HrPayrollTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrPayrollCommsBloc>();
+    final l10n = context.l10n;
     final sem = context.semantic;
     final report = state.payrollReport;
     final payrolls = report?.payrolls ?? const <HrPayrollEntry>[];
@@ -42,17 +45,17 @@ class HrPayrollTab extends StatelessWidget {
       children: [
         HrMonthSelector(month: state.month, onChanged: (m) => bloc.add(HrPayrollMonthChanged(m))),
         const SizedBox(height: AppSpacing.xs),
-        const LucianInlineAlert(
+        LucianInlineAlert(
           tone: LucianAlertTone.info,
-          title: 'Phân tách vai trò bảng lương',
-          message: 'HR lập bảng lương nháp và theo dõi trạng thái. Kế toán đối soát/chi trả và Hiệu trưởng phê duyệt.',
+          title: l10n.hrOpsPayRoleSepTitle,
+          message: l10n.hrOpsPayRoleSepMsg,
         ),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
               child: AppButton(
-                label: 'Tạo bảng lương nháp',
+                label: l10n.hrOpsPayGenerateBtn,
                 icon: Icons.calculate_outlined,
                 loading: state.submitStatus == SubmitStatus.submitting,
                 onPressed: () => _openGenerateSheet(context, bloc),
@@ -63,8 +66,8 @@ class HrPayrollTab extends StatelessWidget {
               revealed: revealed,
               onToggle: () => bloc.add(const HrPayrollSalaryRevealToggled()),
               onAutoHide: () => bloc.add(const HrPayrollSalaryRevealHidden()),
-              showLabel: 'Hiện lương',
-              hideLabel: 'Ẩn lương',
+              showLabel: l10n.hrOpsPayShowSalary,
+              hideLabel: l10n.hrOpsPayHideSalary,
             ),
           ],
         ),
@@ -73,12 +76,12 @@ class HrPayrollTab extends StatelessWidget {
           HnStatStrip(
             items: [
               HnStatItem(
-                label: 'Phiếu lương',
+                label: l10n.hrOpsPayStatSlips,
                 value: '${report.totalEmployees}',
                 accentColor: Theme.of(context).colorScheme.primary,
               ),
               HnStatItem(
-                label: 'Tổng thực lĩnh',
+                label: l10n.hrOpsPayStatTotalNet,
                 value: PrivacyMask.money(report.totalNet, revealed: revealed),
                 accentColor: sem.success,
               ),
@@ -88,7 +91,7 @@ class HrPayrollTab extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Semantics(
               button: true,
-              label: 'Xem chi tiết ngoại lệ bảng lương',
+              label: l10n.hrOpsPayExceptionSemantic,
               child: InkWell(
                 borderRadius: AppRadius.card,
                 onTap: report.exceptionEntries.isNotEmpty
@@ -101,8 +104,8 @@ class HrPayrollTab extends StatelessWidget {
                     : null,
                 child: LucianInlineAlert(
                   tone: report.shortfallCount > 0 ? LucianAlertTone.danger : LucianAlertTone.warning,
-                  title: 'Cần rà soát ngoại lệ bảng lương',
-                  message: _exceptionBannerMessage(report),
+                  title: l10n.hrOpsPayExceptionBannerTitle,
+                  message: _exceptionBannerMessage(report, l10n),
                 ),
               ),
             ),
@@ -111,8 +114,8 @@ class HrPayrollTab extends StatelessWidget {
         ],
         if (payrolls.isEmpty)
           AppEmptyState(
-            title: 'Chưa có bảng lương ${state.month.displayLabel}',
-            message: 'Bấm Tạo bảng lương nháp để tổng hợp công và nghỉ phép của kỳ lương này.',
+            title: l10n.hrOpsPayEmptyTitle(state.month.displayLabel),
+            message: l10n.hrOpsPayEmptyMsg,
             icon: Icons.payments_outlined,
           )
         else
@@ -128,49 +131,50 @@ class HrPayrollTab extends StatelessWidget {
     );
   }
 
-  static String _exceptionBannerMessage(HrPayrollReport report) {
+  static String _exceptionBannerMessage(HrPayrollReport report, AppLocalizations l10n) {
     final parts = <String>[
-      if (report.salaryReviewCount > 0) '${report.salaryReviewCount} hồ sơ lương cơ bản thấp bất thường',
-      if (report.shortfallCount > 0) '${report.shortfallCount} phiếu khấu trừ vượt lương gộp',
-      if (report.unconfirmedInsuranceCount > 0) '${report.unconfirmedInsuranceCount} phiếu chưa xác nhận BHXH',
+      if (report.salaryReviewCount > 0) l10n.hrOpsPayExLowBase(report.salaryReviewCount),
+      if (report.shortfallCount > 0) l10n.hrOpsPayExShortfall(report.shortfallCount),
+      if (report.unconfirmedInsuranceCount > 0) l10n.hrOpsPayExUnconfirmedIns(report.unconfirmedInsuranceCount),
     ];
-    if (parts.isEmpty) return 'Bấm để xem chi tiết phiếu lương cần rà soát.';
-    return '${parts.join(' · ')}. Bấm để xem chi tiết.';
+    if (parts.isEmpty) return l10n.hrOpsPayExDefaultMsg;
+    return l10n.hrOpsPayExJoinedMsg(parts.join(' · '));
   }
 
   Future<void> _openGenerateSheet(BuildContext context, HrPayrollCommsBloc bloc) {
     return showAppBottomSheet<void>(
       context,
-      builder: (sheetCtx) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Tạo bảng lương nháp · ${state.month.displayLabel}',
-              style: Theme.of(sheetCtx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            LucianInlineAlert(
-              tone: LucianAlertTone.info,
-              title: 'Bảo toàn phiếu đã duyệt',
-              message:
-                  'Hệ thống tính lại toàn bộ phiếu lương ở trạng thái Nháp cho ${state.month.displayLabel}. '
-                  'Các phiếu đã đối soát, phê duyệt hoặc chi trả sẽ được giữ nguyên.',
-            ),
-            const SizedBox(height: AppSpacing.md),
-            LucianSlideConfirm(
-              label: 'Trượt để tạo bảng lương nháp',
-              confirmedLabel: 'Đang tổng hợp bảng lương...',
-              onConfirmed: () {
-                bloc.add(const HrDraftPayrollGenerated());
-                Navigator.of(sheetCtx).pop();
-              },
-            ),
-          ],
-        ),
-      ),
+      builder: (sheetCtx) {
+        final l10n = sheetCtx.l10n;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.hrOpsPayGenSheetTitle(state.month.displayLabel),
+                style: Theme.of(sheetCtx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              LucianInlineAlert(
+                tone: LucianAlertTone.info,
+                title: l10n.hrOpsPayGenPreserveTitle,
+                message: l10n.hrOpsPayGenPreserveMsg(state.month.displayLabel),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              LucianSlideConfirm(
+                label: l10n.hrOpsPayGenSlideLabel,
+                confirmedLabel: l10n.hrOpsPayGenSlideDone,
+                onConfirmed: () {
+                  bloc.add(const HrDraftPayrollGenerated());
+                  Navigator.of(sheetCtx).pop();
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -184,6 +188,7 @@ class _PayrollMonitorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (statusLabel, statusTone) = HrStatusDisplay.payrollStatus(entry.status);
     final workDaysStr = entry.actualWorkDays == entry.actualWorkDays.roundToDouble()
@@ -211,18 +216,17 @@ class _PayrollMonitorCard extends StatelessWidget {
               runSpacing: AppSpacing.xxs,
               children: [
                 if (entry.hasLowBaseSalary)
-                  const AppStatusChip(label: 'Lương CB thấp', tone: StatusTone.warning, dense: true),
+                  AppStatusChip(label: l10n.hrOpsPayChipLowBase, tone: StatusTone.warning, dense: true),
                 if (entry.hasDeductionShortfall)
-                  const AppStatusChip(label: 'Vượt khấu trừ', tone: StatusTone.danger, dense: true),
+                  AppStatusChip(label: l10n.hrOpsPayChipShortfall, tone: StatusTone.danger, dense: true),
                 if (entry.needsInsuranceConfirmation)
-                  const AppStatusChip(label: 'Chưa xác nhận BHXH', tone: StatusTone.warning, dense: true),
+                  AppStatusChip(label: l10n.hrOpsPayChipNoIns, tone: StatusTone.warning, dense: true),
               ],
             ),
           ],
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'Công thực tế: $workDaysStr/${entry.standardWorkDays} ngày · '
-            'Nghỉ hưởng lương: ${entry.paidLeaveDays} · Không lương: ${entry.unpaidLeaveDays}',
+            l10n.hrOpsPayWorkdaysLine(workDaysStr, entry.standardWorkDays, entry.paidLeaveDays, entry.unpaidLeaveDays),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 2),
@@ -230,12 +234,12 @@ class _PayrollMonitorCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Tổng thu nhập: ${PrivacyMask.money(entry.grossSalary, revealed: revealed)}',
+                  l10n.hrOpsPayGrossLine(PrivacyMask.money(entry.grossSalary, revealed: revealed)),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ),
               Text(
-                'Thực lĩnh: ${PrivacyMask.money(entry.netSalary, revealed: revealed)}',
+                l10n.hrOpsPayNetLine(PrivacyMask.money(entry.netSalary, revealed: revealed)),
                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
             ],

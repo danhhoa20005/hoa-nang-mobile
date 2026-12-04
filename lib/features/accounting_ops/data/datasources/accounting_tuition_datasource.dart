@@ -1,8 +1,10 @@
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/utils/idempotency.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
 import '../mappers/tuition_ops_mapper.dart';
@@ -99,7 +101,7 @@ class AccountingTuitionDatasource {
 
   Future<String> createBulkTuition(BulkTuitionInput input) async {
     final body = await _client.post(ApiEndpoints.financeTuitionBulk, body: _bulkBody(input));
-    return requireMap(body).strOr('message', 'Đã lập hóa đơn hàng loạt thành công');
+    return AppLocale.serverMessageOr(requireMap(body).str('message'), PureL10n.pAcctBulkCreatedFallback());
   }
 
   Future<DebtReportData> getDebtReport({

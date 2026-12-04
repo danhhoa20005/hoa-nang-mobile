@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -39,7 +40,7 @@ class _CreateIngredientBodyState extends State<_CreateIngredientBody> {
 
   void _submit() {
     if (_nameCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng nhập tên nguyên liệu');
+      setState(() => _error = context.l10n.kitchErrIngredientNameReq);
       return;
     }
     widget.bloc.add(
@@ -56,6 +57,7 @@ class _CreateIngredientBodyState extends State<_CreateIngredientBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -67,13 +69,13 @@ class _CreateIngredientBodyState extends State<_CreateIngredientBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Thêm nguyên liệu mới', style: Theme.of(context).textTheme.titleLarge),
+          Text(l10n.kitchCreateIngredientTitle, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Tên nguyên liệu *', controller: _nameCtrl, errorText: _error),
+          AppTextField(label: l10n.kitchFieldIngredientName, controller: _nameCtrl, errorText: _error),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: _category,
-            decoration: const InputDecoration(labelText: 'Nhóm nguyên liệu'),
+            decoration: InputDecoration(labelText: l10n.kitchFieldIngredientCat),
             items: [
               for (final c in KitchenIngredient.categories)
                 DropdownMenuItem(value: c, child: Text(KitchenIngredient.categoryLabel(c))),
@@ -88,7 +90,7 @@ class _CreateIngredientBodyState extends State<_CreateIngredientBody> {
               Expanded(
                 child: DropdownButtonFormField<String>(
                   initialValue: _unit,
-                  decoration: const InputDecoration(labelText: 'Đơn vị tính'),
+                  decoration: InputDecoration(labelText: l10n.kitchFieldUnitLong),
                   items: [
                     for (final u in KitchenIngredient.units)
                       DropdownMenuItem(value: u, child: Text(KitchenIngredient.unitLabel(u))),
@@ -101,7 +103,7 @@ class _CreateIngredientBodyState extends State<_CreateIngredientBody> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: AppTextField(
-                  label: 'Cảnh báo tồn thấp',
+                  label: l10n.kitchFieldMinStockAlert,
                   controller: _alertCtrl,
                   keyboardType: TextInputType.number,
                 ),
@@ -109,9 +111,9 @@ class _CreateIngredientBodyState extends State<_CreateIngredientBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Mô tả / quy cách', controller: _descCtrl),
+          AppTextField(label: l10n.kitchFieldDescSpec, controller: _descCtrl),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Lưu nguyên liệu', icon: Icons.add_circle_outline, onPressed: _submit),
+          AppButton(label: l10n.kitchBtnSaveIngredient, icon: Icons.add_circle_outline, onPressed: _submit),
         ],
       ),
     );

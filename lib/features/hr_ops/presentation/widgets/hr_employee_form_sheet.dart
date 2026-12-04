@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/preschool_enums.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -74,7 +75,7 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
 
   void _submit() {
     if (_nameCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng nhập họ và tên nhân sự.');
+      setState(() => _error = context.l10n.hrOpsEmpFormNameError);
       return;
     }
     final baseSalary = int.tryParse(_salaryCtrl.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
@@ -105,6 +106,7 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isEdit = widget.initial != null;
 
@@ -120,7 +122,7 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            isEdit ? 'Cập nhật hồ sơ & hợp đồng' : 'Thêm hồ sơ nhân sự mới',
+            isEdit ? l10n.hrOpsEmpFormEditTitle : l10n.hrOpsEmpFormAddTitle,
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -128,13 +130,13 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
             Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
             const SizedBox(height: AppSpacing.xs),
           ],
-          AppTextField(label: 'Họ và tên *', controller: _nameCtrl),
+          AppTextField(label: l10n.hrOpsFullNameRequired, controller: _nameCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Mã nhân viên (để trống để tự sinh)', controller: _codeCtrl),
+          AppTextField(label: l10n.hrOpsEmpFormCodeLabel, controller: _codeCtrl),
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: _position,
-            decoration: const InputDecoration(labelText: 'Chức danh công tác *'),
+            decoration: InputDecoration(labelText: l10n.hrOpsEmpFormPositionLabel),
             items: [
               for (final pos in HrHierarchyGuard.hrAssignablePositions)
                 DropdownMenuItem(value: pos, child: Text(PreschoolEnums.positionLabel(pos))),
@@ -145,9 +147,9 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
             const SizedBox(height: AppSpacing.xs),
             DropdownButtonFormField<String?>(
               initialValue: widget.departments.any((d) => d.id == _departmentId) ? _departmentId : null,
-              decoration: const InputDecoration(labelText: 'Tổ / bộ phận'),
+              decoration: InputDecoration(labelText: l10n.hrOpsDepartmentLabel),
               items: [
-                const DropdownMenuItem<String?>(value: null, child: Text('Tự động theo chức danh')),
+                DropdownMenuItem<String?>(value: null, child: Text(l10n.hrOpsEmpFormAutoDept)),
                 for (final d in widget.departments) DropdownMenuItem<String?>(value: d.id, child: Text(d.name)),
               ],
               onChanged: (v) => setState(() => _departmentId = v),
@@ -156,9 +158,9 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: _contractType,
-            decoration: const InputDecoration(labelText: 'Loại hợp đồng'),
+            decoration: InputDecoration(labelText: l10n.hrOpsEmpFormContractTypeLabel),
             items: [
-              const DropdownMenuItem(value: '', child: Text('Chưa cập nhật')),
+              DropdownMenuItem(value: '', child: Text(l10n.hrOpsEmpFormNotUpdated)),
               for (final e in PreschoolEnums.contractTypeLabels.entries)
                 DropdownMenuItem(value: e.key, child: Text(e.value)),
             ],
@@ -168,29 +170,33 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
             const SizedBox(height: AppSpacing.xs),
             DropdownButtonFormField<String>(
               initialValue: _status,
-              decoration: const InputDecoration(labelText: 'Trạng thái làm việc'),
-              items: const [
-                DropdownMenuItem(value: 'active', child: Text('Đang làm việc')),
-                DropdownMenuItem(value: 'on_leave', child: Text('Tạm nghỉ')),
-                DropdownMenuItem(value: 'resigned', child: Text('Đã nghỉ việc')),
+              decoration: InputDecoration(labelText: l10n.hrOpsEmpFormWorkStatusLabel),
+              items: [
+                DropdownMenuItem(value: 'active', child: Text(l10n.hrOpsEmpStatusActive)),
+                DropdownMenuItem(value: 'on_leave', child: Text(l10n.hrOpsOnLeave)),
+                DropdownMenuItem(value: 'resigned', child: Text(l10n.hrOpsEmpStatusResigned)),
               ],
               onChanged: (v) => setState(() => _status = v ?? 'active'),
             ),
           ],
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Số điện thoại', controller: _phoneCtrl, keyboardType: TextInputType.phone),
+          AppTextField(label: l10n.hrOpsPhone, controller: _phoneCtrl, keyboardType: TextInputType.phone),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Email', controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
+          AppTextField(label: l10n.hrOpsEmail, controller: _emailCtrl, keyboardType: TextInputType.emailAddress),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Số CCCD / CMND', controller: _idCardCtrl),
+          AppTextField(label: l10n.hrOpsEmpFormIdCardLabel, controller: _idCardCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Lương cơ bản tháng (VNĐ)', controller: _salaryCtrl, keyboardType: TextInputType.number),
+          AppTextField(
+            label: l10n.hrOpsEmpFormBaseSalaryLabel,
+            controller: _salaryCtrl,
+            keyboardType: TextInputType.number,
+          ),
           const SizedBox(height: AppSpacing.xs),
           Row(
             children: [
               Expanded(
                 child: AppTextField(
-                  label: 'Phụ cấp chức vụ',
+                  label: l10n.hrOpsEmpFormPosAllowLabel,
                   controller: _posAllowCtrl,
                   keyboardType: TextInputType.number,
                 ),
@@ -198,7 +204,7 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: AppTextField(
-                  label: 'Phụ cấp ăn trưa',
+                  label: l10n.hrOpsLunchAllowance,
                   controller: _lunchAllowCtrl,
                   keyboardType: TextInputType.number,
                 ),
@@ -208,19 +214,19 @@ class _HrEmployeeFormSheetState extends State<_HrEmployeeFormSheet> {
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: PreschoolEnums.bankLabels.containsKey(_bankName) ? _bankName : '',
-            decoration: const InputDecoration(labelText: 'Ngân hàng nhận lương'),
+            decoration: InputDecoration(labelText: l10n.hrOpsEmpFormBankLabel),
             items: [
-              const DropdownMenuItem(value: '', child: Text('Chưa chọn')),
+              DropdownMenuItem(value: '', child: Text(l10n.commonNotSelected)),
               for (final e in PreschoolEnums.bankLabels.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
             ],
             onChanged: (v) => setState(() => _bankName = v ?? ''),
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Số tài khoản ngân hàng', controller: _bankAccCtrl),
+          AppTextField(label: l10n.hrOpsEmpFormBankAccLabel, controller: _bankAccCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú', controller: _notesCtrl, maxLines: 2),
+          AppTextField(label: l10n.commonNote, controller: _notesCtrl, maxLines: 2),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: isEdit ? 'Lưu thay đổi' : 'Tạo hồ sơ', onPressed: _submit),
+          AppButton(label: isEdit ? l10n.hrOpsSaveChanges : l10n.hrOpsEmpFormCreateBtn, onPressed: _submit),
         ],
       ),
     );

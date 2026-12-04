@@ -1,4 +1,6 @@
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_directory_entities.dart';
 import '../../domain/entities/hr_guards.dart';
 
@@ -124,7 +126,7 @@ abstract final class HrDirectoryMapper {
     return StaffAccountSyncResult(
       createdCount: created.length,
       existingCount: data.intOr('existing', 0),
-      message: envelope.strOr('message', 'Đã đồng bộ tài khoản nhân sự'),
+      message: AppLocale.serverMessageOr(envelope.str('message'), PureL10n.pHrAccountsSyncedFallback()),
     );
   }
 }

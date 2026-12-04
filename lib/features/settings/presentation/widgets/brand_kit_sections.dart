@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -27,6 +28,7 @@ class BrandKitHeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final tactile = context.tactile;
@@ -60,7 +62,7 @@ class BrandKitHeroBanner extends StatelessWidget {
                       const HoaNangLogoLockup(compact: true),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Trọn bộ 83 tài nguyên PNG, họa tiết nền, linh vật và bảng màu chuẩn thương hiệu.',
+                        l10n.brandKitHeroSubtitle,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w700,
@@ -77,7 +79,10 @@ class BrandKitHeroBanner extends StatelessWidget {
                           shape: const StadiumBorder(),
                         ),
                         icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                        label: const Text('Xem Splash & Onboarding', style: TextStyle(fontWeight: FontWeight.w800)),
+                        label: Text(
+                          l10n.brandKitHeroReplayOnboarding,
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
                       ),
                     ],
                   ),
@@ -138,7 +143,7 @@ class BrandKitAssetGrid extends StatelessWidget {
           ),
           child: AppKitImage(asset: entry.asset, fit: BoxFit.contain),
         ),
-        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Đóng'))],
+        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(ctx.l10n.commonClose))],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../auth/presentation/widgets/brand_mark.dart';
@@ -13,28 +14,29 @@ class BrandKitPatternsAndBackgrounds extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    const patterns = <(String, String)>[
-      ('Mầm lá', HoaNangKitAssets.patternSprout),
-      ('Hoa nắng', HoaNangKitAssets.patternFlower),
-      ('Mây trời', HoaNangKitAssets.patternCloud),
+    final patterns = <(String, String)>[
+      (l10n.brandKitPatternSprout, HoaNangKitAssets.patternSprout),
+      (l10n.brandKitPatternFlower, HoaNangKitAssets.patternFlower),
+      (l10n.brandKitPatternCloud, HoaNangKitAssets.patternCloud),
     ];
-    const backgrounds = <(String, String, Color)>[
-      ('Cartoon Sáng', HoaNangKitAssets.bgLightCartoon, Color(0xFFE7F7FF)),
-      ('Cartoon Tối', HoaNangKitAssets.bgDarkCartoon, AppPalette.darkBackground),
-      ('Đồng cỏ Sáng', HoaNangKitAssets.bgLightSoft, Color(0xFFF3FBE8)),
-      ('Đêm sao Tối', HoaNangKitAssets.bgDarkSoft, AppPalette.darkBackground),
-      ('Splash Chào mừng', HoaNangBrandAssets.splashWelcomeArt, Color(0xFFF3FBE8)),
-      ('Onboarding 1', HoaNangBrandAssets.onboardingArt1, Color(0xFFE3F5FF)),
-      ('Onboarding 2', HoaNangBrandAssets.onboardingArt2, Color(0xFFE3F5FF)),
-      ('Onboarding 3', HoaNangBrandAssets.onboardingArt3, Color(0xFFE3F5FF)),
+    final backgrounds = <(String, String, Color)>[
+      (l10n.brandKitBgCartoonLight, HoaNangKitAssets.bgLightCartoon, const Color(0xFFE7F7FF)),
+      (l10n.brandKitBgCartoonDark, HoaNangKitAssets.bgDarkCartoon, AppPalette.darkBackground),
+      (l10n.brandKitBgMeadowLight, HoaNangKitAssets.bgLightSoft, const Color(0xFFF3FBE8)),
+      (l10n.brandKitBgStarryDark, HoaNangKitAssets.bgDarkSoft, AppPalette.darkBackground),
+      (l10n.brandKitBgSplashWelcome, HoaNangBrandAssets.splashWelcomeArt, const Color(0xFFF3FBE8)),
+      ('Onboarding 1', HoaNangBrandAssets.onboardingArt1, const Color(0xFFE3F5FF)),
+      ('Onboarding 2', HoaNangBrandAssets.onboardingArt2, const Color(0xFFE3F5FF)),
+      ('Onboarding 3', HoaNangBrandAssets.onboardingArt3, const Color(0xFFE3F5FF)),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AppSectionHeader(title: 'Họa tiết lặp liền mạch (3 PNG)', topPadding: AppSpacing.xs),
+        AppSectionHeader(title: l10n.brandKitSectionPatterns, topPadding: AppSpacing.xs),
         Row(
           children: [
             for (var i = 0; i < patterns.length; i++) ...[
@@ -76,7 +78,7 @@ class BrandKitPatternsAndBackgrounds extends StatelessWidget {
             ],
           ],
         ),
-        const AppSectionHeader(title: 'Ảnh nền & Màn chào (8 ảnh)', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.brandKitSectionBackgrounds, topPadding: AppSpacing.md),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -126,28 +128,29 @@ class BrandKitColorAndShapes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final act = context.activityColors;
-    const swatches = <(String, String, Color)>[
-      ('Xanh Owl (CTA)', '#357D00', AppPalette.brandGreen),
+    final swatches = <(String, String, Color)>[
+      (l10n.brandKitSwatchOwlGreen, '#357D00', AppPalette.brandGreen),
       ('Feather Green', '#58CC02', AppPalette.sproutGreen),
       ('Mask Green', '#89E219', AppPalette.sproutLime),
       ('Macaw Blue', '#1CB0F6', AppPalette.macawBlue),
       ('Bee Gold', '#FFC800', AppPalette.sun),
-      ('Eel (Chữ chính)', '#3C3C3C', AppPalette.ink),
+      (l10n.brandKitSwatchEelPrimary, '#3C3C3C', AppPalette.ink),
     ];
     final tags = <(String, String, ActivityTone)>[
-      ('Học tập', HoaNangKitAssets.stickerLeafPair, act.care),
-      ('Phát triển', HoaNangKitAssets.stickerHeart, act.emotion),
-      ('Nuôi dưỡng', HoaNangKitAssets.stickerStar, act.meal),
-      ('An toàn', HoaNangKitAssets.moduleSchool, act.learning),
-      ('Vui nhộn', HoaNangKitAssets.stickerSun, act.sleep),
+      (l10n.brandKitTagLearning, HoaNangKitAssets.stickerLeafPair, act.care),
+      (l10n.brandKitTagGrowth, HoaNangKitAssets.stickerHeart, act.emotion),
+      (l10n.brandKitTagNurturing, HoaNangKitAssets.stickerStar, act.meal),
+      (l10n.brandKitTagSafety, HoaNangKitAssets.moduleSchool, act.learning),
+      (l10n.brandKitTagPlayful, HoaNangKitAssets.stickerSun, act.sleep),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AppSectionHeader(title: 'Bảng màu thương hiệu', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.brandKitSectionPalette, topPadding: AppSpacing.md),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -182,7 +185,7 @@ class BrandKitColorAndShapes extends StatelessWidget {
             );
           },
         ),
-        const AppSectionHeader(title: 'Ngôn ngữ nhãn & thẻ pill', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.brandKitSectionPillLanguage, topPadding: AppSpacing.md),
         AppCard(
           child: Wrap(
             spacing: AppSpacing.xs,

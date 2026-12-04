@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -63,6 +64,7 @@ class _GuardVisitorDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -78,11 +80,11 @@ class _GuardVisitorDetailBody extends StatelessWidget {
           AppCardHeader(
             title: Text(visitor.fullName, style: theme.textTheme.titleLarge),
             subtitle: Text(
-              'Khách ra vào · ${Formatters.dateKeyDisplay(visitor.visitDate)}',
+              l10n.guardVisitorDetailSubtitle(Formatters.dateKeyDisplay(visitor.visitDate)),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: visitor.isInside ? 'Đang trong trường' : 'Đã rời trường',
+              label: visitor.isInside ? l10n.guardVisitorStatusInside : l10n.guardVisitorStatusCheckedOut,
               tone: visitor.isInside ? StatusTone.info : StatusTone.success,
             ),
           ),
@@ -91,29 +93,35 @@ class _GuardVisitorDetailBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _DetailFieldRow(label: 'Mục đích', value: visitor.purpose),
-                _DetailFieldRow(label: 'Người / bộ phận tiếp đón', value: visitor.hostName),
-                _DetailFieldRow(label: 'Đơn vị / Công ty', value: visitor.organization),
-                _DetailFieldRow(label: 'Số điện thoại', value: visitor.phone),
-                _DetailFieldRow(label: 'Khu vực được phép', value: visitor.allowedArea),
+                _DetailFieldRow(label: l10n.guardPurposeField, value: visitor.purpose),
+                _DetailFieldRow(label: l10n.guardVisitorHostDetailField, value: visitor.hostName),
+                _DetailFieldRow(label: l10n.guardOrgField, value: visitor.organization),
+                _DetailFieldRow(label: l10n.guardPhoneLabel, value: visitor.phone),
+                _DetailFieldRow(label: l10n.guardVisitorAllowedAreaDetailField, value: visitor.allowedArea),
                 _DetailFieldRow(
-                  label: 'CCCD (4 số cuối)',
+                  label: l10n.guardIdLast4DetailField,
                   value: visitor.identityLast4.isEmpty ? '' : '****${visitor.identityLast4}',
                 ),
-                _DetailFieldRow(label: 'Biển số xe', value: visitor.vehiclePlate),
-                _DetailFieldRow(label: 'Số thẻ khách', value: visitor.badgeNumber),
-                _DetailFieldRow(label: 'Giờ vào cổng', value: Formatters.dateTime(visitor.checkInAt)),
-                _DetailFieldRow(label: 'Giờ rời cổng', value: Formatters.dateTime(visitor.checkOutAt)),
-                _DetailFieldRow(label: 'Người ghi nhận vào', value: visitor.recordedByName),
-                _DetailFieldRow(label: 'Người xác nhận ra', value: visitor.checkedOutByName),
-                _DetailFieldRow(label: 'Ghi chú', value: visitor.note),
+                _DetailFieldRow(label: l10n.guardVehiclePlateLabel, value: visitor.vehiclePlate),
+                _DetailFieldRow(label: l10n.guardBadgeNumberField, value: visitor.badgeNumber),
+                _DetailFieldRow(
+                  label: l10n.guardVisitorCheckInTimeField,
+                  value: Formatters.dateTime(visitor.checkInAt),
+                ),
+                _DetailFieldRow(
+                  label: l10n.guardVisitorCheckOutTimeField,
+                  value: Formatters.dateTime(visitor.checkOutAt),
+                ),
+                _DetailFieldRow(label: l10n.guardRecordedByInField, value: visitor.recordedByName),
+                _DetailFieldRow(label: l10n.guardCheckedOutByField, value: visitor.checkedOutByName),
+                _DetailFieldRow(label: l10n.commonNote, value: visitor.note),
               ],
             ),
           ),
           if (visitor.isInside && onCheckout != null) ...[
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: 'Xác nhận khách rời trường',
+              label: l10n.guardVisitorCheckoutConfirmTitle,
               icon: Icons.logout_rounded,
               loading: busy,
               onPressed: busy ? null : onCheckout,
@@ -134,7 +142,9 @@ class _GuardDeliveryDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final allowedArea = delivery.allowedArea.isNotEmpty ? delivery.allowedArea : l10n.guardDeliveryAreaDetailField;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -149,11 +159,11 @@ class _GuardDeliveryDetailBody extends StatelessWidget {
           AppCardHeader(
             title: Text(delivery.supplierName, style: theme.textTheme.titleLarge),
             subtitle: Text(
-              'Giao nhận hàng NCC · ${Formatters.dateKeyDisplay(delivery.deliveryDate)}',
+              l10n.guardDeliveryDetailSubtitle(Formatters.dateKeyDisplay(delivery.deliveryDate)),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: delivery.isInside ? 'Đang giao' : 'Đã rời cổng',
+              label: delivery.isInside ? l10n.guardDeliveryStatusInside : l10n.guardDeliveryStatusDeparted,
               tone: delivery.isInside ? StatusTone.warning : StatusTone.success,
             ),
           ),
@@ -162,25 +172,31 @@ class _GuardDeliveryDetailBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _DetailFieldRow(label: 'Mã đơn PO', value: delivery.orderCode),
-                _DetailFieldRow(label: 'Tài xế giao hàng', value: delivery.driverName),
-                _DetailFieldRow(label: 'Số điện thoại', value: delivery.phone),
-                _DetailFieldRow(label: 'Biển số xe', value: delivery.vehiclePlate),
-                _DetailFieldRow(label: 'Hàng hóa giao nhận', value: delivery.itemsDescription),
-                _DetailFieldRow(label: 'Người nhận tại trường', value: delivery.recipientName),
-                _DetailFieldRow(label: 'Khu vực giao nhận', value: delivery.allowedArea),
-                _DetailFieldRow(label: 'Giờ xe vào cổng', value: Formatters.dateTime(delivery.checkInAt)),
-                _DetailFieldRow(label: 'Giờ xe rời cổng', value: Formatters.dateTime(delivery.checkOutAt)),
-                _DetailFieldRow(label: 'Người ghi nhận vào', value: delivery.recordedByName),
-                _DetailFieldRow(label: 'Người xác nhận ra', value: delivery.checkedOutByName),
-                _DetailFieldRow(label: 'Ghi chú', value: delivery.note),
+                _DetailFieldRow(label: l10n.guardDeliveryPoCodeField, value: delivery.orderCode),
+                _DetailFieldRow(label: l10n.guardDeliveryDriverDetailField, value: delivery.driverName),
+                _DetailFieldRow(label: l10n.guardPhoneLabel, value: delivery.phone),
+                _DetailFieldRow(label: l10n.guardVehiclePlateLabel, value: delivery.vehiclePlate),
+                _DetailFieldRow(label: l10n.guardDeliveryItemsDetailField, value: delivery.itemsDescription),
+                _DetailFieldRow(label: l10n.guardDeliveryRecipientDetailField, value: delivery.recipientName),
+                _DetailFieldRow(label: l10n.guardDeliveryAreaDetailField, value: allowedArea),
+                _DetailFieldRow(
+                  label: l10n.guardDeliveryCheckInTimeField,
+                  value: Formatters.dateTime(delivery.checkInAt),
+                ),
+                _DetailFieldRow(
+                  label: l10n.guardDeliveryCheckOutTimeField,
+                  value: Formatters.dateTime(delivery.checkOutAt),
+                ),
+                _DetailFieldRow(label: l10n.guardRecordedByInField, value: delivery.recordedByName),
+                _DetailFieldRow(label: l10n.guardCheckedOutByField, value: delivery.checkedOutByName),
+                _DetailFieldRow(label: l10n.commonNote, value: delivery.note),
               ],
             ),
           ),
           if (delivery.isInside && onCheckout != null) ...[
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: 'Xác nhận xe giao hàng ra',
+              label: l10n.guardDeliveryCheckoutConfirmBtn,
               icon: Icons.logout_rounded,
               loading: busy,
               onPressed: busy ? null : onCheckout,

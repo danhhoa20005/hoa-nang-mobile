@@ -50,12 +50,13 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
   const _PrincipalIncidentDetailContent();
 
   Future<void> _addInstruction(BuildContext context) async {
+    final l10n = context.l10n;
     final note = await showAppReasonDialog(
       context,
-      title: 'Thêm chỉ đạo quản lý',
-      label: 'Nội dung chỉ đạo xử lý *',
-      message: 'Chỉ đạo sẽ được lưu vào nhật ký sự cố để tổ bảo vệ và Ban Giám hiệu theo dõi.',
-      confirmLabel: 'Lưu chỉ đạo',
+      title: l10n.prinAddInstructionTitle,
+      label: l10n.prinInstructionContentRequired,
+      message: l10n.prinInstructionDialogMsg,
+      confirmLabel: l10n.prinSaveInstructionBtn,
       maxLength: 1000,
     );
     if (note != null && note.trim().isNotEmpty && context.mounted) {
@@ -64,12 +65,13 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
   }
 
   Future<void> _closeIncident(BuildContext context, SecurityIncidentItem item) async {
+    final l10n = context.l10n;
     final note = await showAppReasonDialog(
       context,
-      title: 'Đóng sự cố an ninh',
-      label: 'Kết quả xử lý sự cố *',
+      title: l10n.prinCloseIncidentTitle,
+      label: l10n.prinIncidentResolutionRequired,
       message: item.location,
-      confirmLabel: 'Xác nhận đóng',
+      confirmLabel: l10n.prinConfirmClose,
       maxLength: 1000,
     );
     if (note != null && note.trim().isNotEmpty && context.mounted) {
@@ -101,9 +103,9 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
         final busy = state.submitStatus == SubmitStatus.submitting;
         final (statusLabel, statusTone) = PrincipalApprovalLabels.securityIncidentStatus(item.status);
         final (sevLabel, sevTone) = switch (item.severity) {
-          'emergency' => ('Khẩn cấp', StatusTone.danger),
-          'serious' => ('Nghiêm trọng', StatusTone.warning),
-          _ => ('Thông thường', StatusTone.neutral),
+          'emergency' => (l10n.prinPriorityUrgent, StatusTone.danger),
+          'serious' => (l10n.prinSeveritySerious, StatusTone.warning),
+          _ => (l10n.prinSeverityNormal, StatusTone.neutral),
         };
 
         return ConstrainedBox(
@@ -118,13 +120,13 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Chi tiết sự cố an ninh',
+                        l10n.prinIncidentDetailTitle,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
                     IconButton(
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: 'Đóng',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(state.didMutate),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -148,31 +150,31 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      PrincipalKeyValueRow(label: 'Vị trí xảy ra', value: item.location),
+                      PrincipalKeyValueRow(label: l10n.prinFieldIncidentLocation, value: item.location),
                       PrincipalKeyValueRow(
-                        label: 'Thời điểm xảy ra',
+                        label: l10n.prinFieldIncidentTime,
                         value: item.occurredAt != null
                             ? Formatters.dateTime(item.occurredAt)
                             : Formatters.dateKeyDisplay(item.incidentDate),
                       ),
-                      PrincipalKeyValueRow(label: 'Người báo cáo', value: item.reportedByName),
+                      PrincipalKeyValueRow(label: l10n.prinFieldReportedBy, value: item.reportedByName),
                       if (item.studentName.isNotEmpty)
-                        PrincipalKeyValueRow(label: 'Học sinh liên quan', value: item.studentName),
+                        PrincipalKeyValueRow(label: l10n.prinFieldRelatedStudent, value: item.studentName),
                       if (item.acknowledgedByName.isNotEmpty)
                         PrincipalKeyValueRow(
-                          label: 'Tiếp nhận cảnh báo',
+                          label: l10n.prinAcknowledgeAlertBtn,
                           value:
                               '${item.acknowledgedByName}${item.acknowledgedAt != null ? ' · ${Formatters.dateTime(item.acknowledgedAt)}' : ''}',
                         ),
                       if (item.resolvedByName.isNotEmpty || item.resolvedAt != null)
                         PrincipalKeyValueRow(
-                          label: 'Đóng sự cố',
+                          label: l10n.prinCloseIncidentBtn,
                           value:
-                              '${item.resolvedByName.isEmpty ? 'Ban Giám hiệu' : item.resolvedByName}${item.resolvedAt != null ? ' · ${Formatters.dateTime(item.resolvedAt)}' : ''}',
+                              '${item.resolvedByName.isEmpty ? l10n.prinRoleSchoolBoard : item.resolvedByName}${item.resolvedAt != null ? ' · ${Formatters.dateTime(item.resolvedAt)}' : ''}',
                         ),
                       const Divider(height: AppSpacing.md),
                       Text(
-                        'Diễn biến sự cố',
+                        l10n.prinIncidentDescriptionLabel,
                         style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
@@ -180,7 +182,7 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                       if (item.actionTaken.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),
                         Text(
-                          'Xử lý ban đầu tại cổng',
+                          l10n.prinInitialGateActionLabel,
                           style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 4),
@@ -191,19 +193,19 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                         LucianInlineAlert(
                           tone: LucianAlertTone.success,
                           icon: Icons.verified_outlined,
-                          title: 'Kết quả xử lý khi đóng sự cố',
+                          title: l10n.prinIncidentResolutionTitle,
                           message: item.resolutionNote,
                         ),
                       ],
                     ],
                   ),
                 ),
-                AppSectionHeader(title: 'Chỉ đạo quản lý (${item.managementNotes.length})', topPadding: AppSpacing.md),
+                AppSectionHeader(
+                  title: l10n.prinManagementNotesHeader(item.managementNotes.length),
+                  topPadding: AppSpacing.md,
+                ),
                 if (item.managementNotes.isEmpty)
-                  const PrincipalEmptyQueueCard(
-                    message: 'Chưa có chỉ đạo quản lý nào cho sự cố này.',
-                    icon: Icons.note_alt_outlined,
-                  )
+                  PrincipalEmptyQueueCard(message: l10n.prinNoManagementNotes, icon: Icons.note_alt_outlined)
                 else
                   for (final note in item.managementNotes) ...[
                     AppCard(
@@ -240,7 +242,7 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                   children: [
                     if (item.needsAcknowledgement)
                       AppButton(
-                        label: 'Tiếp nhận cảnh báo',
+                        label: l10n.prinAcknowledgeAlertBtn,
                         icon: Icons.check_circle_outline_rounded,
                         variant: AppButtonVariant.primary,
                         loading: busy,
@@ -250,7 +252,7 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                             : () => context.read<PrincipalIncidentDetailBloc>().add(const IncidentDetailAcknowledged()),
                       ),
                     AppButton(
-                      label: 'Thêm chỉ đạo quản lý',
+                      label: l10n.prinAddInstructionTitle,
                       icon: Icons.edit_note_rounded,
                       variant: AppButtonVariant.tonal,
                       loading: busy,
@@ -259,7 +261,7 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                     ),
                     if (item.status != 'closed')
                       AppButton(
-                        label: 'Đóng sự cố',
+                        label: l10n.prinCloseIncidentBtn,
                         icon: Icons.task_alt_rounded,
                         variant: AppButtonVariant.outlined,
                         expand: false,

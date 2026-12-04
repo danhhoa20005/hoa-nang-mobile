@@ -1,0 +1,1496 @@
+{
+  "acctNotifications": "Notifications",
+  "acctFinanceNotificationsSemantic": "Financial notifications",
+  "acctPendingTxTitle": "Pending transactions",
+  "acctPendingTxSubtitle": "Approved refunds, purchases, operating expenses & payroll awaiting disbursement and entries needing review",
+  "acctAlertsTitle": "Financial alerts",
+  "acctAlertsSubtitle": "Review overdue tuition, missing vouchers, reconciliation variances, and payslips requiring checks",
+  "acctQuickReportTitle": "Quick report",
+  "acctQuickReportSubtitle": "Compare income and expenses over the last 3 months and browse saved periodic reports",
+  "acctStudentTuitionLookupTitle": "Student tuition lookup",
+  "acctStudentTuitionLookupSubtitle": "Open this period's invoice list to view each student's multi-period tuition history",
+  "acctFinanceSystemNotifsTitle": "Financial & system notifications",
+  "acctFinanceSystemNotifsSubtitle": "View refund approvals, expense approvals, and reminders",
+  "acctBoardTasksTitle": "Board tasks",
+  "acctBoardTasksSubtitle": "Track and update tasks assigned to the Accounting department",
+  "acctHomeEyebrow": "TUITION ACCOUNTING",
+  "acctHomeTitle": "Financial overview",
+  "acctHomeSubtitle": "Track tuition collection, receivables, procurement & payroll by period.",
+  "acctHeroCollectedEyebrow": "TOTAL COLLECTED THIS PERIOD",
+  "acctNotLoaded": "Not loaded",
+  "acctHeroInvoiceSummary": "{paid}/{total} fully paid · {partial} partially paid",
+  "@acctHeroInvoiceSummary": {
+    "placeholders": {
+      "paid": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      },
+      "partial": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctHeroFinanceReportFailed": "Could not load tuition report for period {period}",
+  "@acctHeroFinanceReportFailed": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctHeroDefaultSubtitle": "Balance tuition revenue, receivables, and monthly spending",
+  "acctPeriodBadge": "Period {period}",
+  "@acctPeriodBadge": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctKpiTotalBilled": "Total billed",
+  "acctKpiTuitionCollected": "Tuition collected",
+  "acctKpiRemainingDebt": "Remaining receivables",
+  "acctKpiTotalOutflow": "Total expenses & payroll",
+  "acctSectionControlQuick": "Quick control & monitoring",
+  "acctSectionQuickActions": "Quick accounting actions",
+  "acctQuickTileTuition": "Tuition",
+  "acctQuickTileExpensesPayroll": "Expenses & Payroll",
+  "acctQuickTileCashbook": "Cashbook",
+  "acctQuickTileTimekeeping": "Timekeeping",
+  "acctQuickTileWorkSchedule": "Work schedule",
+  "acctSectionClassCollection": "Collection rate by classroom",
+  "acctSectionCommitments": "Procurement & period commitments",
+  "acctSectionQuickLinks": "Quick shortcuts",
+  "acctRemindOverdueTitle": "Remind overdue tuition",
+  "acctRemindDebtTitle": "Send tuition reminders",
+  "acctRemindOverdueMsg": "Send reminders to parents for overdue invoices in period {period}?",
+  "@acctRemindOverdueMsg": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRemindAllDebtMsg": "Send reminders to parents for all unpaid invoices in period {period}?",
+  "@acctRemindAllDebtMsg": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSendNotification": "Send notification",
+  "acctDeleteFeeScheduleTitle": "Delete fee schedule template?",
+  "acctDeleteFeeScheduleMsg": "Delete fee schedule {scope} for period {period}. Existing invoices will not be affected.",
+  "@acctDeleteFeeScheduleMsg": {
+    "placeholders": {
+      "scope": {
+        "type": "Object"
+      },
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDeleteFeeScheduleConfirm": "Delete fee schedule",
+  "acctTuitionPageTitle": "Tuition & Collections",
+  "acctInvoicesLabel": "Invoices",
+  "acctUnpaidDebtLabel": "Unpaid",
+  "acctRefundLabel": "Refunds",
+  "acctDebtsAndFeesTab": "Debts · Fees",
+  "acctPayRefundAction": "Disburse refund",
+  "acctSubmitForPrincipalTitle": "Send for Principal approval?",
+  "acctSubmitForPrincipalMsg": "Confirm that you have fully verified {employee}'s payslip for period {month}/{year}?",
+  "@acctSubmitForPrincipalMsg": {
+    "placeholders": {
+      "employee": {
+        "type": "Object"
+      },
+      "month": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSubmitForApproval": "Submit for approval",
+  "acctPayrollProgressTitle": "Payroll processing progress",
+  "acctPayslipsCount": "{count} payslips",
+  "@acctPayslipsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctMeterPaid": "Paid",
+  "acctMeterAwaitingPay": "To pay",
+  "acctMeterAwaitingPrincipal": "Principal",
+  "acctMeterDraft": "Draft",
+  "acctExpenseBreakdownTitle": "Purchase & operating expense split",
+  "acctProcurementLabel": "Purchases",
+  "acctOperatingLabel": "Operating",
+  "acctExpensesPayrollPageTitle": "Expenses & Payroll",
+  "acctPayslipsStatLabel": "Payslips",
+  "acctPurchaseOrdersStatLabel": "Orders",
+  "acctExpenseRequestsStatLabel": "Requests",
+  "acctPayrollLabel": "Payroll",
+  "acctPurchaseExpensesLabel": "Purchases",
+  "acctOperatingExpensesLabel": "Operating",
+  "acctPoDeliveredWaitingTitle": "Delivered purchase order awaiting payment",
+  "acctRecordPurchaseExpense": "Record purchase expense",
+  "acctOperatingRequestTitle": "Operating expense request",
+  "acctDisburseApprovedAction": "Disburse approved request",
+  "acctCashbookPageTitle": "Cashbook & Reconciliation",
+  "acctEntriesStatLabel": "Entries",
+  "acctReconciliationStatLabel": "Reconciled",
+  "acctAuditLogStatLabel": "Audit log",
+  "acctPendingTxButton": "Pending transactions",
+  "acctCashbookReconTab": "Cashbook · Recon",
+  "acctPayrollAuditTab": "Payroll audit",
+  "acctPartialLoadBanner": "Partially failed to load: {sources}. Missing metrics are not shown as 0.",
+  "@acctPartialLoadBanner": {
+    "placeholders": {
+      "sources": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRetry": "Retry",
+  "acctActionRequired": "Action required",
+  "acctPeriodPriority": "Period priority",
+  "acctStatusStable": "On track",
+  "acctOverdueNotLoaded": "Overdue: Not loaded",
+  "acctOverdueValue": "Overdue: {amount}",
+  "@acctOverdueValue": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctProcurementNotLoaded": "Procurement: Not loaded",
+  "acctProcurementSummaryChip": "Procurement: {reqCount} requests · {orderCount} orders ({amount})",
+  "@acctProcurementSummaryChip": {
+    "placeholders": {
+      "reqCount": {
+        "type": "Object"
+      },
+      "orderCount": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctFindTuition": "Find tuition",
+  "acctOverduePriorityHint": "Prioritize reviewing overdue receivables and sending tuition reminders before closing the period.",
+  "acctCashflowNotLoaded": "Could not load Income · Receivables · Expenses breakdown for this period.",
+  "acctCashflowMixTitle": "Income · Receivables · Expenses",
+  "acctPartialData": "Partial data",
+  "acctCollectedShort": "Collected",
+  "acctDebtShort": "Receivables",
+  "acctExpensesShort": "Expenses",
+  "acctCollectionByClassChart": "Tuition collected by classroom",
+  "acctPeriodCashflowChart": "Period cash flow",
+  "acctClassPrefix": "Class ",
+  "acctStudentsPaidDelta": "{paid}/{total} students",
+  "@acctStudentsPaidDelta": {
+    "placeholders": {
+      "paid": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctBarTuitionShort": "Tuition",
+  "acctBarTuitionFull": "Tuition income",
+  "acctBarOperatingShort": "Ops",
+  "acctBarPayrollShort": "Payroll",
+  "acctBarPayrollFull": "Payroll expense",
+  "acctClassRateSummary": "{percent}% · {paid}/{total} students",
+  "@acctClassRateSummary": {
+    "placeholders": {
+      "percent": {
+        "type": "Object"
+      },
+      "paid": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCollectedAmount": "Collected: {amount}",
+  "@acctCollectedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRemainingAmount": "Remaining: {amount}",
+  "@acctRemainingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPendingPurchaseReq": "Pending purchase requests",
+  "acctPendingPurchaseReqCount": "Pending purchase requests ({count})",
+  "@acctPendingPurchaseReqCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCommittedPo": "Committed purchase orders",
+  "acctCommittedPoCount": "Committed purchase orders ({count})",
+  "@acctCommittedPoCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPurchaseSpentPeriod": "Purchase expenses this period",
+  "acctOperatingSpentPeriod": "Operating expenses this period",
+  "acctTotalPayrollFund": "Total payroll",
+  "acctTotalPayrollFundCount": "Total payroll ({count} staff)",
+  "@acctTotalPayrollFundCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOpenTuitionTab": "Open Tuition & Receivables",
+  "acctOpenExpensesTab": "Open Expenses & Payroll",
+  "acctOpenCashbookTab": "Open Cashbook & Reconciliation",
+  "acctAlertsCountSubtitle": "{period} · {count} items to review",
+  "@acctAlertsCountSubtitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAlertsNotesCount": "{count} alerts",
+  "@acctAlertsNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAlertsInfoBanner": "Summary of items requiring reconciliation and voucher updates based on current records.",
+  "acctAlertsPartialFail": "Some alert sources could not be loaded: {sources}.",
+  "@acctAlertsPartialFail": {
+    "placeholders": {
+      "sources": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAlertsEmptyTitle": "No financial alerts",
+  "acctAlertsEmptyMsg": "No overdue receivables or reconciliation variances found for loaded sources this period.",
+  "acctNoteBadge": "Notice",
+  "acctFilterAll": "All",
+  "acctOpenRefundsAction": "Open Tuition Refunds",
+  "acctOpenPurchaseAction": "Open Purchase Expenses",
+  "acctOpenOperatingAction": "Open Operating Expenses",
+  "acctOpenPayrollAction": "Open Payroll",
+  "acctPendingTxCountSubtitle": "{period} · {count} items awaiting disbursement / review",
+  "@acctPendingTxCountSubtitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPendingTxInfoBanner": "Lists only Board-approved items awaiting disbursement and entries needing voucher review. No automated bank matching.",
+  "acctPartialSourcesFail": "Some data could not be loaded: {sources}.",
+  "@acctPartialSourcesFail": {
+    "placeholders": {
+      "sources": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPendingTxEmptyTitle": "No pending transactions",
+  "acctPendingTxEmptyMsg": "All approved items have been disbursed and no entries require voucher review in this filter.",
+  "acctNeedsReviewShort": "Review",
+  "acctTapToViewVoucher": "Tap to view voucher details",
+  "acctQuickReportSubtitleMonth": "3-month comparison up to {month}",
+  "@acctQuickReportSubtitleMonth": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctQuickReportInfoBanner": "Quick reports support mobile monitoring. Excel exports and detailed ledger reconciliation are available on Web.",
+  "acctCompareLast3Months": "Last 3 months comparison",
+  "acctSavedReportsHeader": "Saved periodic reports ({count})",
+  "@acctSavedReportsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSavedReportsLoadFail": "Could not load saved reports: {error}",
+  "@acctSavedReportsLoadFail": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSavedReportsEmptyTitle": "No saved periodic reports",
+  "acctSavedReportsEmptyMsg": "Periodic summary reports saved in the system will appear here.",
+  "acctReportDetailLoadFail": "Could not load report details: {error}",
+  "@acctReportDetailLoadFail": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNetPositive": "Net surplus",
+  "acctNetNegative": "Net deficit",
+  "acctMonthDataLoadFailed": "Unable to load data for this month",
+  "acctNetDifference": "Net balance",
+  "acctOverdueTuitionLabel": "Overdue tuition",
+  "acctStatusPublished": "Published",
+  "acctStatusDraft": "Draft",
+  "acctYes": "Yes",
+  "acctNo": "No",
+  "acctCountItems": "{count} items",
+  "@acctCountItems": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCountFields": "{count} fields",
+  "@acctCountFields": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReportDetailTitle": "{type} report details ({period})",
+  "@acctReportDetailTitle": {
+    "placeholders": {
+      "type": {
+        "type": "Object"
+      },
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCreatedBy": "Prepared by",
+  "acctSavedAt": "Saved at",
+  "acctNoteLabel": "Note",
+  "acctPreviousMonth": "Previous month",
+  "acctNextMonth": "Next month",
+  "acctPeriodClosedChip": "Accounting period closed",
+  "acctPeriodOpenChip": "Accounting period open",
+  "acctPeriodClosedBannerMsg": "{month} has been closed by the Board of Directors. Invoicing, collections/disbursements, adjustments, and reconciliation are locked for this period.",
+  "@acctPeriodClosedBannerMsg": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctConflictTitle": "Data has changed on the server",
+  "acctConflictFallback": "This record or accounting period was updated in another session. Please reload the latest state before continuing.",
+  "acctReloadStatus": "Reload status",
+  "acctUnknownWriteTitle": "Write outcome uncertain",
+  "acctUnknownWriteWithDetail": "{detail} Please reload status to verify before retrying to avoid duplicate entries.",
+  "@acctUnknownWriteWithDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctUnknownWriteFallback": "Connection interrupted or timed out. The server may have already processed the request — please reload status before retrying.",
+  "acctStudentFallback": "Student",
+  "acctStudentTuitionTitle": "Student tuition profile",
+  "acctTuitionScopeChip": "Tuition scope",
+  "acctNoTuitionInvoicesTitle": "No tuition invoices",
+  "acctStudentNoInvoicesMsg": "No invoices have been issued for this student yet.",
+  "acctMultiPeriodSummary": "Multi-period summary ({count} invoices)",
+  "@acctMultiPeriodSummary": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOverdueCountChip": "{count} overdue",
+  "@acctOverdueCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctHasBalanceChip": "Balance due",
+  "acctFullyPaidChip": "Fully paid",
+  "acctTotalBilledMulti": "Total billed (all periods)",
+  "acctTotalCollected": "Total collected",
+  "acctTotalRemainingDebt": "Total remaining balance",
+  "acctInvoiceHistoryByPeriod": "Invoice history by period",
+  "acctDueDatePrefix": " · Due {date}",
+  "@acctDueDatePrefix": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOverdueChip": "Overdue",
+  "acctPaidSlashRemaining": "Paid / Remaining",
+  "acctTapToOpenInvoiceDetail": "Tap to open invoice details",
+  "acctPoDeliveredChip": "Delivered · Awaiting payment",
+  "acctNeedsVoucherReviewChip": "Voucher review needed",
+  "acctRecordedInCashbookChip": "Recorded in cashbook",
+  "acctVoucherWarningTitle": "Voucher / reconciliation warning",
+  "acctAmountInflow": "Amount collected",
+  "acctAmountTransaction": "Transaction amount",
+  "acctRevealShow": "Show",
+  "acctRevealHide": "Hide",
+  "acctCounterpartyLabel": "Counterparty",
+  "acctReferenceCodeLabel": "Reference code",
+  "acctPeriodLabel": "Period",
+  "acctTimeLabel": "Time",
+  "acctMethodLabel": "Payment method",
+  "acctDocumentNumberLabel": "Voucher number",
+  "acctNotRecorded": "Not recorded",
+  "acctTransactionRefLabel": "Transaction ref",
+  "acctDescriptionLabel": "Description",
+  "acctApprovedByLabel": "Approved by",
+  "acctActionWithClosedPeriod": "{action} (Period closed)",
+  "@acctActionWithClosedPeriod": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctFeeBreakdownTitle": "Fee breakdown",
+  "acctTuitionBaseLabel": "Base tuition",
+  "acctMealFeeLabel": "Meal fee",
+  "acctBusFeeFullLabel": "Shuttle bus fee",
+  "acctOtherFeeLabel": "Other fees",
+  "acctDiscountLabel": "Discount",
+  "acctRemainingToCollect": "Remaining due",
+  "acctDueDateLabel": "Due date",
+  "acctReasonWithText": "Reason: {reason}",
+  "@acctReasonWithText": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctInvoiceTotalTransition": "Invoice total: {before} → {after}",
+  "@acctInvoiceTotalTransition": {
+    "placeholders": {
+      "before": {
+        "type": "Object"
+      },
+      "after": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctClassPeriodSubtitle": "{className} · Period {period}",
+  "@acctClassPeriodSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      },
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCollectTuitionClosed": "Collect tuition (Period closed)",
+  "acctCollectTuition": "Collect tuition",
+  "acctAdjustFeeClosed": "Adjust fee (Period closed)",
+  "acctAdjustFee": "Adjust fee",
+  "acctAdjustmentLogCount": "Adjustment log ({count})",
+  "@acctAdjustmentLogCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAdjustmentLoadFail": "Could not load adjustment history: {error}",
+  "@acctAdjustmentLoadFail": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoAdjustmentsYet": "No discounts, surcharges, or refund adjustments recorded.",
+  "acctPaymentsAndReceiptsCount": "Payment history & Receipts ({count})",
+  "@acctPaymentsAndReceiptsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPaymentsLoadFail": "Could not load payment history: {error}",
+  "@acctPaymentsLoadFail": {
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoPaymentsYet": "No payments recorded for this invoice yet.",
+  "acctReceiptFallbackTitle": "Receipt",
+  "acctTxnRefShort": " · Ref {ref}",
+  "@acctTxnRefShort": {
+    "placeholders": {
+      "ref": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctViewReceipt": "View receipt",
+  "acctPurchaseDetailTitle": "Purchase expense details",
+  "acctRecordedBadge": "Recorded",
+  "acctExpenseAmountLabel": "Amount paid",
+  "acctPurchaseOrderCodeLabel": "Purchase order code",
+  "acctSupplierLabel": "Supplier",
+  "acctCategoryTypeLabel": "Type",
+  "acctTxnIdLabel": "Transaction ID",
+  "acctNoneLabel": "None",
+  "acctRecordedByLabel": "Recorded by",
+  "acctPaidDateLabel": "Payment date",
+  "acctOperatingDetailTitle": "Operating expense details",
+  "acctDisbursedBadge": "Disbursed",
+  "acctPayeeLabel": "Payee",
+  "acctCategoryLabel": "Category",
+  "acctExpenseContentLabel": "Expense details",
+  "acctApprovalBasisLabel": "Approval reference",
+  "acctPaidTimeLabel": "Disbursed at",
+  "acctPayrollPeriodSuffix": " · Payroll {month}/{year}",
+  "@acctPayrollPeriodSuffix": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctShowSalary": "Show salary",
+  "acctHideSalary": "Hide salary",
+  "acctDeductionShortfallTitle": "Deduction shortfall",
+  "acctDeductionShortfallDetail": "This payslip has a deduction shortfall of {amount}. Please review before submitting for approval.",
+  "@acctDeductionShortfallDetail": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAdjustAndInsurance": "Adjustments & Insurance",
+  "acctSendToPrincipalReview": "Send for Principal review",
+  "acctPeriodClosedShort": "Period closed",
+  "acctConfirmPaySalary": "Confirm salary payment",
+  "acctWorkAndIncomeHeader": "Attendance & Earnings",
+  "acctWorkDaysLabel": "Work days",
+  "acctWorkDaysDetail": "{actual}/{standard} (Paid leave: {paidLeave}, Unpaid: {unpaidLeave})",
+  "@acctWorkDaysDetail": {
+    "placeholders": {
+      "actual": {
+        "type": "Object"
+      },
+      "standard": {
+        "type": "Object"
+      },
+      "paidLeave": {
+        "type": "Object"
+      },
+      "unpaidLeave": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctBaseSalaryLabel": "Base salary",
+  "acctPositionAllowanceLabel": "Position allowance",
+  "acctLunchAllowanceLabel": "Meal allowance",
+  "acctOtherAllowanceLabel": "Other allowances",
+  "acctOvertimeLabel": "Overtime ({minutes} min)",
+  "@acctOvertimeLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctGrossSalaryLabel": "Gross salary",
+  "acctDeductionsAndInsuranceHeader": "Deductions & Insurance",
+  "acctSocialInsuranceDeduction": "Social insurance deduction",
+  "acctSalaryAdvanceLabel": "Salary advance",
+  "acctOtherDeductionLabel": "Other deductions",
+  "acctInsuranceBasisLabel": "Insurance basis",
+  "acctConfirmedLabel": "Confirmed",
+  "acctUnconfirmedLabel": "Unconfirmed",
+  "acctNetSalaryLabel": "Net salary",
+  "acctPaidAtLabel": "Paid at",
+  "acctStatusUnpaidFilter": "Unpaid",
+  "acctStatusPartialFilter": "Partial",
+  "acctStatusPaidFilter": "Paid",
+  "acctInvoiceListCount": "Invoice list ({count})",
+  "@acctInvoiceListCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctBulkCreateBtn": "Bulk create",
+  "acctInvoiceSearchHint": "Search by student or classroom...",
+  "acctAllClassesFilter": "All classrooms",
+  "acctNoMatchingInvoicesTitle": "No matching invoices found",
+  "acctNoMatchingInvoicesMsg": "Try adjusting your search keyword, classroom, or status filter.",
+  "acctClearFilters": "Clear filters",
+  "acctNoInvoicesInPeriodTitle": "No invoices for this period",
+  "acctNoInvoicesInPeriodMsg": "Tap Bulk create to generate tuition invoices for the selected period.",
+  "acctShowingInvoicesPage": "Showing {shown}/{total} invoices (Page {page}/{totalPages})",
+  "@acctShowingInvoicesPage": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      },
+      "page": {
+        "type": "Object"
+      },
+      "totalPages": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctLoadMore": "Load more",
+  "acctDueAndTapHint": "Due: {date} · Tap to collect / view receipt",
+  "@acctDueAndTapHint": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDebtSummaryPeriod": "Receivables summary · {period}",
+  "@acctDebtSummaryPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctInvoicesCountChip": "{count} invoices",
+  "@acctInvoicesCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOfWhichOverdue": "Including overdue",
+  "acctRemindAllDebts": "Remind all unpaid",
+  "acctRemindOverdueOnly": "Overdue only",
+  "acctDebtListCount": "Receivables list ({count})",
+  "@acctDebtListCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoDebtPeriodTitle": "No outstanding balance this period",
+  "acctNoDebtPeriodMsg": "All valid invoices have been paid in full.",
+  "acctDebtRowSubtitle": "{className} · Due {dueDate} · Owed {amount}",
+  "@acctDebtRowSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "Object"
+      },
+      "dueDate": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctFeeSchedulesCount": "Fee schedules ({count})",
+  "@acctFeeSchedulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAddFeeScheduleAction": "+ Add fee schedule",
+  "acctNoFeeSchedulePeriodTitle": "No fee schedule for period {period}",
+  "@acctNoFeeSchedulePeriodTitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoFeeSchedulePeriodMsg": "Configure fee templates by classroom for faster and accurate billing.",
+  "acctCreateFeeScheduleBtn": "Create fee schedule",
+  "acctFeeScheduleRulesTitle": "Fee schedule & discount rules",
+  "acctFeeScheduleRulesSubtitle": "Bulk invoicing guide for accountants",
+  "acctFeeScheduleRulesBody": "Classroom-specific fee schedules take priority over the school-wide default. Once a period is closed, fee schedules cannot be edited or deleted to preserve reconciliation.",
+  "acctDefaultDueDate": "Default due date: {date}",
+  "@acctDefaultDueDate": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctBusFeeShortLabel": "Bus fee",
+  "acctExtraFeeShortLabel": "Extra fee",
+  "acctDeductionDiscountLabel": "Discount",
+  "acctEdit": "Edit",
+  "acctDelete": "Delete",
+  "acctRefundRequestsCount": "Tuition refund requests ({count})",
+  "@acctRefundRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCreateRequestBtn": "New request",
+  "acctRefundEligibleHint": "Refund requests can only be created for invoices with recorded payments in the selected period.",
+  "acctNoRefundRequestsTitle": "No tuition refund requests",
+  "acctNoRefundRequestsMsg": "Pending and Board-approved refund requests will appear here.",
+  "acctInvoiceNumberHash": "Invoice #{id}",
+  "@acctInvoiceNumberHash": {
+    "placeholders": {
+      "id": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPeriodPrefixDot": " · Period {period}",
+  "@acctPeriodPrefixDot": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRefundAmountLabel": "Refund amount",
+  "acctRequestedByPrefix": "Requested by: {name}",
+  "@acctRequestedByPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctApprovedBySuffix": " · Approved by: {name}",
+  "@acctApprovedBySuffix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReviewNoteWithText": "Review note: {note}",
+  "@acctReviewNoteWithText": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrAmountsNonNegative": "All fee amounts must be non-negative whole numbers",
+  "acctErrSelectClassroom": "Please select a classroom",
+  "acctErrDueDateFormat": "Due date must use YYYY-MM-DD format",
+  "acctBulkCreateTitle": "Bulk create invoices · Period {period}",
+  "@acctBulkCreateTitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctScopeWholeSchool": "Whole school",
+  "acctScopeByClass": "By classroom",
+  "acctTuitionBaseVndField": "Base tuition (VND)",
+  "acctMealFeeVndField": "Meal fee (VND)",
+  "acctBusFeeVndField": "Bus fee (VND)",
+  "acctOtherExtraVndField": "Other surcharges (VND)",
+  "acctDiscountVndField": "Discount (VND)",
+  "acctDueDateFieldFormat": "Payment due date (YYYY-MM-DD)",
+  "acctDeductPriorMealSwitch": "Auto-deduct prior month excused absence meal credit",
+  "acctGeneralNoteField": "General note",
+  "acctPreviewResultHeader": "Preview summary",
+  "acctStudentCountLabel": "Students",
+  "acctStudentsCountUnit": "{count} students",
+  "@acctStudentsCountUnit": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAlreadyInvoicedLabel": "Already invoiced this period",
+  "acctStandardPerStudentLabel": "Standard / student",
+  "acctMealCreditDeductionLabel": "Meal credit deduction ({count} students)",
+  "@acctMealCreditDeductionLabel": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctEstimatedTotalLabel": "Estimated total",
+  "acctStep1PreviewBtn": "Step 1: Preview invoices",
+  "acctStep2ConfirmCreateBtn": "Step 2: Confirm creating {count} invoices",
+  "@acctStep2ConfirmCreateBtn": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCannotCreateDuplicate": "Cannot create (duplicate invoices exist)",
+  "acctErrFeesNonNegative": "All fee items must be non-negative whole numbers",
+  "acctErrDueDateFormatFull": "Due date must be in YYYY-MM-DD format",
+  "acctAddFeeSchedulePeriodTitle": "Add fee schedule · {period}",
+  "@acctAddFeeSchedulePeriodTitle": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctUpdateFeeScheduleTitle": "Update fee schedule template",
+  "acctScopeSchoolDefault": "School-wide default",
+  "acctExtraFeeVndField": "Surcharge (VND)",
+  "acctDueDateShortFormatField": "Due date (YYYY-MM-DD)",
+  "acctSaveFeeScheduleBtn": "Save fee schedule",
+  "acctRecordPaymentClosed": "Record payment (Period closed)",
+  "acctRecordPayment": "Record payment",
+  "acctAdjustDiscountSurcharge": "Adjust discount / surcharge",
+  "acctViewPaymentsAndReceipts": "View payment history & receipts",
+  "acctErrPaymentRange": "Payment amount must be between 1 and {max}",
+  "@acctErrPaymentRange": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrNonCashRefRequired": "Bank transfer / e-wallet requires a transaction reference",
+  "acctStudentRemainingSubtitle": "{student} · Remaining {amount}",
+  "@acctStudentRemainingSubtitle": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctIdempotentPaymentTitle": "Safe collection with idempotency lock",
+  "acctIdempotentRetryMsg": "The idempotency key stays pinned when retrying within this dialog.",
+  "acctAmountPaidVndField": "Payment amount (VND)",
+  "acctBankQrRefRequiredField": "Bank / QR transaction ref *",
+  "acctNoteOptionalField": "Note (optional)",
+  "acctSlideUnlockPaymentHint": "Enter a valid amount to unlock the confirmation slider.",
+  "acctSlideUnlockPaymentRefHint": "Enter a valid amount and transaction reference to unlock the confirmation slider.",
+  "acctSlideConfirmPayment": "Slide to confirm payment",
+  "acctSlideSubmittingPayment": "Recording payment",
+  "acctPaymentFailedFallback": "Could not record tuition payment",
+  "acctErrAdjustPositive": "Enter an adjustment amount greater than 0",
+  "acctErrDiscountExceedsRemaining": "Discount cannot exceed the remaining balance",
+  "acctErrAdjustReasonMinLen": "Adjustment reason must be at least 5 characters",
+  "acctAdjustInvoiceTitle": "Adjust invoice",
+  "acctSurchargeLabel": "Surcharge",
+  "acctAmountVndField": "Amount (VND)",
+  "acctAdjustReasonField": "Adjustment reason (min 5 characters)",
+  "acctSaveAdjustmentBtn": "Save adjustment",
+  "acctPaymentsAndReceiptsTitle": "Payment history & Receipts",
+  "acctStudentClassPeriodSubtitle": "{student} · {className} · Period {period}",
+  "@acctStudentClassPeriodSubtitle": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      },
+      "period": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoPaymentsTitle": "No payment transactions",
+  "acctInvoiceNoPaymentsMsg": "No payments have been recorded for this invoice yet.",
+  "acctTxnCodeLine": "Ref: {ref}",
+  "@acctTxnCodeLine": {
+    "placeholders": {
+      "ref": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTapToViewReceiptDetail": "Tap to view receipt details",
+  "acctReceiptHeaderTitle": "Payment receipt",
+  "acctReceiptNumberLabel": "Receipt no.",
+  "acctPaymentTypeLabel": "Method",
+  "acctThisPaymentAmount": "This payment",
+  "acctCumulativePaidTotal": "Cumulative paid / Total",
+  "acctErrRefundRange": "Refund amount must be between 1 and {max}",
+  "@acctErrRefundRange": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrRefundReasonMinLen": "Refund reason must be at least 5 characters",
+  "acctCreateRefundTitle": "Create tuition refund request",
+  "acctSelectPaidInvoiceField": "Select paid invoice",
+  "acctInvoiceDropdownItem": "{student} ({className}) · Paid {paid}",
+  "@acctInvoiceDropdownItem": {
+    "placeholders": {
+      "student": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      },
+      "paid": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctProposedRefundVndField": "Requested refund amount (VND)",
+  "acctRefundReasonField": "Refund reason (min 5 characters)",
+  "acctSubmitRefundRequestBtn": "Submit refund request",
+  "acctErrPaidDateFormat": "Payment date must be in YYYY-MM-DD format",
+  "acctErrRefundDocRequired": "Refund payment voucher number is required",
+  "acctErrBankTransferRefRequired": "Bank transfer requires a transaction reference",
+  "acctPayTuitionRefundTitle": "Disburse tuition refund",
+  "acctConfirmRefundPayoutTitle": "Confirm refund disbursement",
+  "acctActualPaidDateField": "Actual payment date (YYYY-MM-DD)",
+  "acctExpenseVoucherRequiredField": "Payment voucher no. *",
+  "acctBankRefRequiredField": "Bank transfer ref *",
+  "acctSlideUnlockRefundHint": "Enter payment date and voucher number to unlock the slider.",
+  "acctSlideUnlockRefundRefHint": "Enter payment date, voucher number, and transaction reference to unlock the slider.",
+  "acctSlideConfirmRefund": "Slide to confirm refund disbursement",
+  "acctSlideSubmittingRefund": "Submitting refund disbursement",
+  "acctRefundPayFailedFallback": "Could not record tuition refund disbursement",
+  "acctDeliveredOrdersCount": "Delivered orders awaiting payment ({count})",
+  "@acctDeliveredOrdersCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoPendingOrdersTitle": "No purchase orders awaiting payment",
+  "acctNoPendingOrdersMsg": "All delivered orders have been fully paid.",
+  "acctOrderDateLine": "Order date: {date}",
+  "@acctOrderDateLine": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDeliveredBadge": "Delivered",
+  "acctOrderTotalLabel": "Order total",
+  "acctRemainingToPayLabel": "Remaining to pay",
+  "acctPurchaseLedgerHeader": "Purchase ledger · {period} ({count})",
+  "@acctPurchaseLedgerHeader": {
+    "placeholders": {
+      "period": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTotalPaidInPeriod": "Total paid this period",
+  "acctNoPurchaseVouchersPeriod": "No purchase expense vouchers this period",
+  "acctDocShort": " · Doc {doc}",
+  "@acctDocShort": {
+    "placeholders": {
+      "doc": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctOperatingRequestsCount": "Operating expense requests ({count})",
+  "@acctOperatingRequestsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCreateProposalBtn": "New request",
+  "acctNoOperatingRequestsTitle": "No operating expense requests",
+  "acctNoOperatingRequestsMsg": "Create requests for utilities or maintenance for Board approval before disbursement.",
+  "acctOperatingLedgerHeader": "Operating ledger · {month} ({count})",
+  "@acctOperatingLedgerHeader": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTotalOperatingMonth": "Total monthly operating expenses",
+  "acctNoOperatingExpensesMonth": "No operating expenses this month",
+  "acctProposedAmountLabel": "Requested amount",
+  "acctReviewCommentLine": "Review comment: {note}",
+  "@acctReviewCommentLine": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSalaryProtectedTitle": "Salary figures are masked",
+  "acctSalaryProtectedMsg": "Tap \"Show salary\" to inspect temporarily; figures auto-hide after inactivity.",
+  "acctTotalPayrollMonthHeader": "Total payroll · {month}",
+  "@acctTotalPayrollMonthHeader": {
+    "placeholders": {
+      "month": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPayslipsFullCount": "{count} payslips",
+  "@acctPayslipsFullCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTotalNetPayLabel": "Total net pay",
+  "acctNoPayrollMonthTitle": "No payroll for this month",
+  "acctNoPayrollMonthMsg": "HR needs to generate the draft payroll before Accounting can review and disburse.",
+  "acctGrossShortLabel": "Gross pay",
+  "acctNetShortLabel": "Net pay",
+  "acctWorkAndInsuranceLine": "Days: {actual}/{standard} · Insurance: {status}",
+  "@acctWorkAndInsuranceLine": {
+    "placeholders": {
+      "actual": {
+        "type": "Object"
+      },
+      "standard": {
+        "type": "Object"
+      },
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctInsuranceConfirmHint": "Confirm social insurance and enter the verification basis in Adjustments before submitting for Principal review.",
+  "acctPaidOnDate": "Paid {date}",
+  "@acctPaidOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrPayeeRequired": "Enter payee / recipient name",
+  "acctErrExpenseDescRequired": "Enter expense description",
+  "acctErrProposedAmountPositive": "Requested amount must be a positive whole number",
+  "acctCreateOperatingRequestTitle": "Create operating expense request",
+  "acctPayeeRequiredField": "Payee / recipient *",
+  "acctExpenseDescRequiredField": "Expense description *",
+  "acctProposedAmountVndField": "Requested amount (VND) *",
+  "acctSubmittingProposal": "Submitting request...",
+  "acctSubmitProposalForApproval": "Submit for approval",
+  "acctOperatingRequestFailedFallback": "Could not submit operating expense request",
+  "acctErrAdjustmentsNonNegative": "All adjustment amounts must be non-negative whole numbers",
+  "acctErrInsuranceBasisRequired": "Please enter the verification basis when confirming social insurance",
+  "acctAdjustPayslipTitle": "Adjust payslip",
+  "acctBonusAllowanceVndField": "Bonus / other allowance (VND)",
+  "acctInsuranceDedVndField": "Social insurance deduction (VND)",
+  "acctSalaryAdvanceVndField": "Salary advance (VND)",
+  "acctOtherDedVndField": "Other deductions (VND)",
+  "acctConfirmInsuranceSwitch": "Confirm social insurance verified",
+  "acctInsuranceBasisField": "Social insurance verification basis",
+  "acctInsuranceBasisHint": "e.g. 10.5% contribution per employment contract",
+  "acctAccountantNoteField": "Accountant note",
+  "acctSavePayrollAdjustBtn": "Save payroll adjustments",
+  "acctErrPayrollPaidDateFormat": "Payment date must be in YYYY-MM-DD format",
+  "acctErrPayrollRefRequired": "Voucher number / payment reference is required",
+  "acctConfirmPayrollPayTitle": "Confirm payroll disbursement",
+  "acctEmployeePeriodSubtitle": "{employee} · Period {month}/{year}",
+  "@acctEmployeePeriodSubtitle": {
+    "placeholders": {
+      "employee": {
+        "type": "Object"
+      },
+      "month": {
+        "type": "Object"
+      },
+      "year": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctConfirmApprovedPayrollAlertTitle": "Confirm approved payroll disbursement",
+  "acctConfirmApprovedPayrollAlertMsg": "Once confirmed by the server, this payslip will be marked Paid and posted to the cashbook.",
+  "acctPayrollPaidDateField": "Payment date (YYYY-MM-DD)",
+  "acctVoucherOrRefRequiredField": "Voucher no. / Transaction ref *",
+  "acctSlideUnlockPayrollHint": "Enter payment date and voucher / reference number to unlock the confirmation slider.",
+  "acctSlideConfirmPayroll": "Slide to confirm salary payment",
+  "acctSlideSubmittingPayroll": "Submitting salary payment",
+  "acctPoDisburseSubtitle": "{code} · {supplier} (Remaining {remaining})",
+  "@acctPoDisburseSubtitle": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "supplier": {
+        "type": "Object"
+      },
+      "remaining": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctSlideConfirmPurchase": "Slide to confirm purchase expense",
+  "acctSlideSubmittingPurchase": "Submitting purchase expense",
+  "acctRecordApprovedOperatingTitle": "Record approved operating expense",
+  "acctSlideConfirmOperating": "Slide to confirm operating expense",
+  "acctSlideSubmittingOperating": "Submitting operating expense",
+  "acctErrDisburseRange": "Disbursement amount must be between 1 and {max}",
+  "@acctErrDisburseRange": {
+    "placeholders": {
+      "max": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctErrExpenseDocRequired": "Expense voucher number is required",
+  "acctIdempotentDisburseTitle": "Disbursement with session idempotency lock",
+  "acctIdempotentDisburseMsg": "The idempotency key stays pinned across retries in this dialog. Verify voucher details before sliding.",
+  "acctExpenseAmountVndField": "Expense amount (VND)",
+  "acctDisburseFailedFallback": "Could not record expense disbursement",
+  "acctCashbookIssuesAlertTitle": "Found {count} entries needing voucher review",
+  "@acctCashbookIssuesAlertTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctUnreconciledDaysAlertTitle": "{count} days pending end-of-day reconciliation",
+  "@acctUnreconciledDaysAlertTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCashbookVerifyAlertMsg": "Check bank statements and cash count sheets to ensure books balance before closing the period.",
+  "acctCashflowDistributionTitle": "Cashbook cash flow mix",
+  "acctNetDiffColon": "Net balance: {amount}",
+  "@acctNetDiffColon": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctTotalInflowLabel": "Total inflow",
+  "acctTotalOutflowLabel": "Total outflow",
+  "acctInOutByChannelTitle": "Inflow · Outflow by payment channel",
+  "acctPeriodTotalInflow": "Total inflow this period",
+  "acctPeriodTotalOutflow": "Total outflow this period",
+  "acctPeriodEndingNet": "Period ending net balance",
+  "acctCashInOutLabel": "Cash (In / Out)",
+  "acctBankInOutLabel": "Bank transfer (In / Out)",
+  "acctWalletInOutLabel": "E-wallet (In / Out)",
+  "acctDailyReconCountTitle": "End-of-day cash reconciliation ({count} days)",
+  "@acctDailyReconCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDaysUnreconciledCount": "{count} days unreconciled",
+  "@acctDaysUnreconciledCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctAllActiveDaysReconciled": "All active days reconciled",
+  "acctPendingCountShort": "{count} pending",
+  "@acctPendingCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctCompleteShort": "Done",
+  "acctCashbookEntriesCount": "Cashbook entries ({count})",
+  "@acctCashbookEntriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoCashbookEntriesTitle": "No cashbook entries this month",
+  "acctNoCashbookEntriesMsg": "Tuition collections, refunds, purchases, operating expenses, and payroll payouts appear here automatically.",
+  "acctShowingCashbookPage": "Showing {shown}/{total} entries (Page {page}/{totalPages})",
+  "@acctShowingCashbookPage": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      },
+      "page": {
+        "type": "Object"
+      },
+      "totalPages": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDayTitle": "Date {date}",
+  "@acctDayTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctDaySummarySubtitle": "{count} txns · In {inflow} · Out {outflow}",
+  "@acctDaySummarySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      },
+      "inflow": {
+        "type": "Object"
+      },
+      "outflow": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReconEvidenceLine": "Voucher: {ref} · By {actor} (Rev {rev})",
+  "@acctReconEvidenceLine": {
+    "placeholders": {
+      "ref": {
+        "type": "Object"
+      },
+      "actor": {
+        "type": "Object"
+      },
+      "rev": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctHistoryCountBtn": "History ({count})",
+  "@acctHistoryCountBtn": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReconcileCashBtn": "Reconcile",
+  "acctUpdateReconBtn": "Update recon",
+  "acctAuditBannerTitle": "Payroll & period audit trail",
+  "acctAuditBannerMsg": "All social insurance adjustments, review submissions, salary disbursements, and period close/reopen actions are immutably logged.",
+  "acctAuditMobileScopeMsg": "Mobile displays payroll audit logs, period close/reopen history, and sub-logs (invoice adjustments, daily reconciliations). Full school financial audit logs are on Web.",
+  "acctPeriodHistoryCount": "Period close / reopen history ({count})",
+  "@acctPeriodHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctPayrollAuditCount": "Payroll audit logs ({count})",
+  "@acctPayrollAuditCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoPayrollAuditTitle": "No payroll audit logs yet",
+  "acctNoPayrollAuditMsg": "Adjustments, reviews, and payroll disbursement logs will be recorded here.",
+  "acctNoteWithText": "Note: {note}",
+  "@acctNoteWithText": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctChangedFieldsLine": "Changed fields: {fields}",
+  "@acctChangedFieldsLine": {
+    "placeholders": {
+      "fields": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctShowingRecordsCount": "Showing {shown}/{total} records",
+  "@acctShowingRecordsCount": {
+    "placeholders": {
+      "shown": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctActionWithRevision": "{action} (Rev {rev})",
+  "@acctActionWithRevision": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      },
+      "rev": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctNoAdditionalNote": "No additional notes.",
+  "acctErrReconNonNegative": "All counted figures must be non-negative whole numbers",
+  "acctErrReconEvidenceRequired": "Bank statement ref or cash count sheet number is required",
+  "acctErrReconReasonMinLen": "Updating reconciliation requires a change reason of at least 5 characters",
+  "acctReconSheetTitle": "Cash reconciliation · {date}",
+  "@acctReconSheetTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReconBookSummary": "Book: Cash {cashIn}/{cashOut} · Bank {bankIn}/{bankOut}",
+  "@acctReconBookSummary": {
+    "placeholders": {
+      "cashIn": {
+        "type": "Object"
+      },
+      "cashOut": {
+        "type": "Object"
+      },
+      "bankIn": {
+        "type": "Object"
+      },
+      "bankOut": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctActualCashInField": "Actual Cash In (VND)",
+  "acctActualCashOutField": "Actual Cash Out (VND)",
+  "acctActualBankInField": "Actual Bank In (VND)",
+  "acctActualBankOutField": "Actual Bank Out (VND)",
+  "acctActualWalletInField": "Actual E-wallet In (VND)",
+  "acctActualWalletOutField": "Actual E-wallet Out (VND)",
+  "acctReconEvidenceField": "Bank statement / Verification ref *",
+  "acctReconEvidenceHint": "e.g. STMT-VCB-20261203",
+  "acctReconNoteField": "Reconciliation note",
+  "acctReconUpdateReasonField": "Reason for update (min 5 characters) *",
+  "acctSaveDailyReconBtn": "Save end-of-day reconciliation",
+  "acctReconHistoryTitle": "Reconciliation history · {date}",
+  "@acctReconHistoryTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctReconHistorySubtitle": "{count} saved cash count revisions (manual statement verification)",
+  "@acctReconHistorySubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctRevisionNumber": "Revision #{rev}",
+  "@acctRevisionNumber": {
+    "placeholders": {
+      "rev": {
+        "type": "Object"
+      }
+    }
+  },
+  "acctActualInOutLabel": "Actual (In / Out)",
+  "acctBookInOutLabel": "Book (In / Out)",
+  "acctEditReasonLine": "Edit reason: {reason}",
+  "@acctEditReasonLine": {
+    "placeholders": {
+      "reason": {
+        "type": "Object"
+      }
+    }
+  }
+}

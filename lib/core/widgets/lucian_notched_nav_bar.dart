@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -102,19 +103,15 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
   Widget build(BuildContext context) {
     if (widget.items.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final tactile = context.tactile;
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final count = widget.items.length;
     final safeSelectedIndex = _safeIndex(widget.selectedIndex, count);
 
-    final barBg = isDark ? AppPalette.darkBackground : AppPalette.surface;
     final indicatorColor = isDark ? AppPalette.darkActionStrong : AppPalette.macawBlue;
     final activeColor = isDark ? AppPalette.darkActionStrong : AppPalette.actionStrong;
     final activePillBg = context.semantic.infoContainer;
-    final idleColor = scheme.onSurfaceVariant;
-    final topBorder = tactile.outlineSubtle;
+    final idleColor = theme.colorScheme.onSurfaceVariant;
 
     return FocusableActionDetector(
       shortcuts: const <ShortcutActivator, Intent>{
@@ -127,8 +124,8 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
       },
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: barBg,
-          border: Border(top: BorderSide(color: topBorder, width: 1.5)),
+          color: isDark ? AppPalette.darkBackground : AppPalette.surface,
+          border: Border(top: BorderSide(color: context.tactile.outlineSubtle, width: 1.5)),
         ),
         child: SafeArea(
           top: false,
@@ -227,7 +224,8 @@ class _NavTabSlotState extends State<_NavTabSlot> {
     final duration = widget.reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 200);
     final badgeText = widget.item.badgeCount > 99 ? '99+' : '${widget.item.badgeCount}';
     final semanticLabel = widget.item.badgeCount > 0
-        ? (l10n?.navTabBadgeSemantic(widget.item.label, badgeText) ?? '${widget.item.label}, $badgeText mới')
+        ? (l10n?.navTabBadgeSemantic(widget.item.label, badgeText) ??
+              PureL10n.pCoreNavTabBadge(widget.item.label, badgeText))
         : widget.item.label;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
 

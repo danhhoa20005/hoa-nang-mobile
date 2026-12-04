@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -36,6 +37,7 @@ class CashbookLedgerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final overall = state.cashbook?.overall ?? CashMethodTotals.empty;
@@ -60,25 +62,25 @@ class CashbookLedgerView extends StatelessWidget {
             tone: issueCount > 0 ? LucianAlertTone.danger : LucianAlertTone.warning,
             icon: Icons.fact_check_outlined,
             title: issueCount > 0
-                ? 'Phát hiện $issueCount bút toán cần kiểm tra chứng từ'
-                : 'Còn $unreconciledCount ngày chưa đối soát quỹ cuối ngày',
-            message: 'Kiểm tra sao kê ngân hàng và biên bản kiểm quỹ để đảm bảo khớp sổ trước khi chốt kỳ.',
+                ? l10n.acctCashbookIssuesAlertTitle(issueCount)
+                : l10n.acctUnreconciledDaysAlertTitle(unreconciledCount),
+            message: l10n.acctCashbookVerifyAlertMsg,
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
         LucianSegmentedMeter(
-          title: 'Phân bổ dòng tiền sổ quỹ',
+          title: l10n.acctCashflowDistributionTitle,
           summaryText: Formatters.money(overall.totalIn + overall.totalOut),
-          subtitle: 'Chênh lệch ròng: ${Formatters.money(summary?.recordedNet ?? overall.netTotal)}',
+          subtitle: l10n.acctNetDiffColon(Formatters.money(summary?.recordedNet ?? overall.netTotal)),
           segments: [
             LucianMeterSegment(
-              label: 'Tổng thu',
+              label: l10n.acctTotalInflowLabel,
               value: overall.totalIn.toDouble(),
               valueText: Formatters.money(overall.totalIn),
               color: semantic.success,
             ),
             LucianMeterSegment(
-              label: 'Tổng chi',
+              label: l10n.acctTotalOutflowLabel,
               value: overall.totalOut.toDouble(),
               valueText: Formatters.money(overall.totalOut),
               color: semantic.danger,
@@ -91,38 +93,38 @@ class CashbookLedgerView extends StatelessWidget {
           initialOpenIndex: 0,
           items: [
             LucianAccordionItem(
-              title: 'Cân đối Thu · Chi theo kênh thanh toán',
+              title: l10n.acctInOutByChannelTitle,
               subtitle: state.month.displayLabel,
               body: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   MoneyRow(
-                    label: 'Tổng thu trong kỳ',
+                    label: l10n.acctPeriodTotalInflow,
                     value: Formatters.money(overall.totalIn),
                     valueColor: semantic.success,
                   ),
                   MoneyRow(
-                    label: 'Tổng chi trong kỳ',
+                    label: l10n.acctPeriodTotalOutflow,
                     value: Formatters.money(overall.totalOut),
                     valueColor: semantic.danger,
                   ),
                   MoneyRow(
-                    label: 'Chênh lệch ròng cuối kỳ',
+                    label: l10n.acctPeriodEndingNet,
                     value: Formatters.money(summary?.recordedNet ?? overall.netTotal),
                     emphasize: true,
                   ),
                   const Divider(height: AppSpacing.md),
                   MoneyRow(
-                    label: 'Tiền mặt (Thu / Chi)',
+                    label: l10n.acctCashInOutLabel,
                     value: '${Formatters.money(overall.cashIn)} / ${Formatters.money(overall.cashOut)}',
                   ),
                   MoneyRow(
-                    label: 'Chuyển khoản (Thu / Chi)',
+                    label: l10n.acctBankInOutLabel,
                     value: '${Formatters.money(overall.bankIn)} / ${Formatters.money(overall.bankOut)}',
                   ),
                   if (overall.walletIn > 0 || overall.walletOut > 0)
                     MoneyRow(
-                      label: 'Ví điện tử (Thu / Chi)',
+                      label: l10n.acctWalletInOutLabel,
                       value: '${Formatters.money(overall.walletIn)} / ${Formatters.money(overall.walletOut)}',
                     ),
                 ],
@@ -130,13 +132,13 @@ class CashbookLedgerView extends StatelessWidget {
             ),
             if (activeDays.isNotEmpty)
               LucianAccordionItem(
-                title: 'Đối soát quỹ cuối ngày (${activeDays.length} ngày)',
+                title: l10n.acctDailyReconCountTitle(activeDays.length),
                 subtitle: unreconciledCount > 0
-                    ? '$unreconciledCount ngày chưa đối soát'
-                    : 'Đã đối soát đủ các ngày phát sinh',
+                    ? l10n.acctDaysUnreconciledCount(unreconciledCount)
+                    : l10n.acctAllActiveDaysReconciled,
                 trailingBadge: AppStatusChip(
                   dense: true,
-                  label: unreconciledCount > 0 ? '$unreconciledCount chờ' : 'Đủ',
+                  label: unreconciledCount > 0 ? l10n.acctPendingCountShort(unreconciledCount) : l10n.acctCompleteShort,
                   tone: unreconciledCount > 0 ? StatusTone.warning : StatusTone.success,
                 ),
                 body: Column(
@@ -154,11 +156,11 @@ class CashbookLedgerView extends StatelessWidget {
               ),
           ],
         ),
-        AppSectionHeader(title: 'Bút toán sổ quỹ (${state.cashbook?.totalEntries ?? entries.length})'),
+        AppSectionHeader(title: l10n.acctCashbookEntriesCount(state.cashbook?.totalEntries ?? entries.length)),
         if (entries.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa phát sinh bút toán trong tháng',
-            message: 'Các khoản thu học phí, hoàn tiền, chi mua sắm, chi vận hành và chi lương sẽ tự động lên sổ.',
+          AppEmptyState(
+            title: l10n.acctNoCashbookEntriesTitle,
+            message: l10n.acctNoCashbookEntriesMsg,
             icon: Icons.account_balance_wallet_outlined,
           )
         else ...[
@@ -172,7 +174,7 @@ class CashbookLedgerView extends StatelessWidget {
                       title: entry.party,
                       subtitle:
                           '${AccountingStatusHelpers.cashbookSourceLabel(entry.source)} · ${AccountingStatusHelpers.paymentMethodLabel(entry.method)} · ${Formatters.dateTime(entry.paidAt)}'
-                          '${entry.documentNumber.isNotEmpty ? ' · CT ${entry.documentNumber}' : ''}',
+                          '${entry.documentNumber.isNotEmpty ? l10n.acctDocShort(entry.documentNumber) : ''}',
                       icon: entry.isInflow ? Icons.south_west_rounded : Icons.north_east_rounded,
                       tintContainer: entry.isInflow ? sBg : dBg,
                       tintForeground: entry.isInflow ? sFg : dFg,
@@ -204,14 +206,18 @@ class CashbookLedgerView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Đang hiển thị ${entries.length}/${state.cashbook?.totalEntries ?? entries.length} bút toán '
-                      '(Trang ${state.cashbookPage}/${state.cashbookTotalPages})',
+                      l10n.acctShowingCashbookPage(
+                        entries.length,
+                        state.cashbook?.totalEntries ?? entries.length,
+                        state.cashbookPage,
+                        state.cashbookTotalPages,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   AppButton(
-                    label: 'Tải thêm',
+                    label: l10n.acctLoadMore,
                     icon: Icons.expand_more_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -237,6 +243,7 @@ class _DailyReconciliationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final (label, tone, icon) = AccountingStatusHelpers.reconciliationStatus(day.reconciliationStatus);
@@ -247,9 +254,13 @@ class _DailyReconciliationRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppCardHeader(
-          title: Text('Ngày ${Formatters.dateKeyDisplay(day.workDate)}', style: theme.textTheme.titleSmall),
+          title: Text(l10n.acctDayTitle(Formatters.dateKeyDisplay(day.workDate)), style: theme.textTheme.titleSmall),
           subtitle: Text(
-            '${day.totals.count} GD · Thu ${Formatters.money(day.totals.totalIn)} · Chi ${Formatters.money(day.totals.totalOut)}',
+            l10n.acctDaySummarySubtitle(
+              day.totals.count,
+              Formatters.money(day.totals.totalIn),
+              Formatters.money(day.totals.totalOut),
+            ),
             style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
           ),
           trailing: AppStatusChip(dense: true, label: label, tone: tone, icon: icon),
@@ -258,7 +269,7 @@ class _DailyReconciliationRow extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xxs),
             child: Text(
-              'Chứng từ: ${recon.evidenceReference} · Bởi ${recon.recordedByName} (Lần ${recon.revision})',
+              l10n.acctReconEvidenceLine(recon.evidenceReference, recon.recordedByName, recon.revision),
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
           ),
@@ -270,14 +281,14 @@ class _DailyReconciliationRow extends StatelessWidget {
           children: [
             if (recon != null && recon.history.isNotEmpty)
               AppButton(
-                label: 'Lịch sử (${recon.history.length})',
+                label: l10n.acctHistoryCountBtn(recon.history.length),
                 icon: Icons.history_rounded,
                 variant: AppButtonVariant.tonal,
                 expand: false,
                 onPressed: () => showReconciliationHistorySheet(context, day: day, history: recon.history),
               ),
             AppButton(
-              label: recon == null ? 'Đối soát quỹ' : 'Cập nhật đối soát',
+              label: recon == null ? l10n.acctReconcileCashBtn : l10n.acctUpdateReconBtn,
               icon: Icons.fact_check_outlined,
               variant: AppButtonVariant.outlined,
               expand: false,

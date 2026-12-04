@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -57,6 +58,7 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrDirectoryBloc>();
+    final l10n = context.l10n;
     final state = widget.state;
     final items = state.filteredEmployees;
     final hasActiveFilter =
@@ -69,7 +71,7 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
       children: [
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm theo tên, mã NV, SĐT, bộ phận...',
+          hint: l10n.hrOpsEmpSearchHint,
           onChanged: (q) => bloc.add(HrDirectorySearchChanged(q)),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -77,11 +79,11 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final opt in const [
-                ('all', 'Tất cả'),
-                ('active', 'Đang làm'),
-                ('on_leave', 'Tạm nghỉ'),
-                ('resigned', 'Đã nghỉ'),
+              for (final opt in [
+                ('all', l10n.hrOpsAll),
+                ('active', l10n.hrOpsActiveShort),
+                ('on_leave', l10n.hrOpsOnLeave),
+                ('resigned', l10n.hrOpsResignedShort),
               ]) ...[
                 AppFilterChip(
                   label: opt.$2,
@@ -100,7 +102,7 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
             child: Row(
               children: [
                 AppFilterChip(
-                  label: 'Mọi tổ/bộ phận',
+                  label: l10n.hrOpsEmpAllDepts,
                   selected: state.departmentFilter == null,
                   onSelected: (_) => bloc.add(const HrDirectoryDepartmentFilterChanged(null)),
                 ),
@@ -119,7 +121,7 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
         ],
         const SizedBox(height: AppSpacing.sm),
         AppButton(
-          label: 'Thêm hồ sơ nhân sự',
+          label: l10n.hrOpsEmpAddBtn,
           icon: Icons.person_add_alt_1_outlined,
           loading: state.submitStatus == SubmitStatus.submitting,
           onPressed: () => _openEmployeeForm(context, bloc, state.departments),
@@ -127,20 +129,16 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
         const SizedBox(height: AppSpacing.sm),
         if (items.isEmpty && hasActiveFilter)
           AppFilterEmptyState(
-            title: 'Không tìm thấy hồ sơ nhân sự phù hợp',
-            message: 'Thử điều chỉnh từ khóa, trạng thái hoặc bộ phận đang lọc.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.hrOpsEmpFilterEmptyTitle,
+            message: l10n.hrOpsEmpFilterEmptyMsg,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: () {
               _searchCtrl.clear();
               bloc.add(const HrDirectorySearchChanged('', resetFilters: true));
             },
           )
         else if (items.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có hồ sơ nhân sự',
-            message: 'Bấm Thêm hồ sơ nhân sự để tạo hồ sơ đầu tiên.',
-            icon: Icons.badge_outlined,
-          )
+          AppEmptyState(title: l10n.hrOpsEmpEmptyTitle, message: l10n.hrOpsEmpEmptyMsg, icon: Icons.badge_outlined)
         else
           for (final emp in items) ...[
             _EmployeeCard(
@@ -176,12 +174,12 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
   }
 
   Future<void> _confirmResign(BuildContext context, HrDirectoryBloc bloc, HrEmployee emp) async {
+    final l10n = context.l10n;
     final confirmed = await showAppConfirmDialog(
       context,
-      title: 'Xác nhận cho nghỉ việc',
-      message:
-          'Chuyển hồ sơ "${emp.fullName}" (${emp.employeeCode}) sang trạng thái Đã nghỉ việc? Tài khoản liên kết sẽ tự động vô hiệu hóa.',
-      confirmLabel: 'Cho nghỉ việc',
+      title: l10n.hrOpsEmpResignTitle,
+      message: l10n.hrOpsEmpResignMsg(emp.fullName, emp.employeeCode),
+      confirmLabel: l10n.hrOpsEmpResignBtn,
       destructive: true,
     );
     if (confirmed && context.mounted) {
@@ -216,6 +214,7 @@ class _EmployeeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (statusLabel, statusTone) = HrStatusDisplay.employeeStatus(employee.status);
     final editRestriction = HrHierarchyGuard.employeeRestrictionReason(
@@ -252,22 +251,22 @@ class _EmployeeCard extends StatelessWidget {
           // SECURITY (HR03): Chỉ hiện liên hệ công việc tối thiểu trên danh sách;
           // CCCD, STK ngân hàng và lương cơ bản giữ chặt trong biểu mẫu hồ sơ.
           _InfoLine(
-            label: 'SĐT',
+            label: l10n.hrOpsPhoneShort,
             value: PrivacyMask.phone(employee.phone, revealed: revealed),
           ),
           _InfoLine(
-            label: 'Email',
+            label: l10n.hrOpsEmail,
             value: PrivacyMask.email(employee.email, revealed: revealed),
           ),
           if (employee.contractType.isNotEmpty)
-            _InfoLine(label: 'Hợp đồng', value: PreschoolEnums.contractTypeLabel(employee.contractType)),
+            _InfoLine(label: l10n.hrOpsContractLabel, value: PreschoolEnums.contractTypeLabel(employee.contractType)),
           if (editRestriction != null) ...[
             const SizedBox(height: AppSpacing.xs),
             LucianInlineAlert(
               tone: LucianAlertTone.info,
               icon: Icons.lock_outline_rounded,
               title: editRestriction,
-              message: 'Hồ sơ nằm ngoài phạm vi sửa đổi theo phân cấp quản trị HR.',
+              message: l10n.hrOpsEmpRestrictedMsg,
             ),
           ],
           const SizedBox(height: AppSpacing.xs),
@@ -278,17 +277,17 @@ class _EmployeeCard extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: editRestriction == null ? onEdit : null,
                 icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text('Sửa hồ sơ'),
+                label: Text(l10n.hrOpsEmpEditBtn),
               ),
               OutlinedButton.icon(
                 onPressed: (!employee.isResigned && resignRestriction == null) ? onResign : null,
                 icon: const Icon(Icons.person_off_outlined, size: 16),
-                label: const Text('Cho nghỉ việc'),
+                label: Text(l10n.hrOpsEmpResignBtn),
               ),
               TextButton.icon(
                 onPressed: onHistory,
                 icon: const Icon(Icons.history_rounded, size: 16),
-                label: const Text('Lịch sử'),
+                label: Text(l10n.hrOpsEmpHistoryBtn),
               ),
             ],
           ),

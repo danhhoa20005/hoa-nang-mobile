@@ -1,16 +1,24 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// 4 bữa ăn chuẩn theo `kitchenSafetyController.js` (`MEALS`).
 enum KitchenMealSlot {
-  breakfast('breakfast', 'Bữa sáng'),
-  morningSnack('morningSnack', 'Phụ sáng'),
-  lunch('lunch', 'Bữa trưa'),
-  afternoonSnack('afternoonSnack', 'Xế chiều');
+  breakfast('breakfast'),
+  morningSnack('morningSnack'),
+  lunch('lunch'),
+  afternoonSnack('afternoonSnack');
 
-  const KitchenMealSlot(this.apiValue, this.label);
+  const KitchenMealSlot(this.apiValue);
 
   final String apiValue;
-  final String label;
+
+  String get label => switch (this) {
+    KitchenMealSlot.breakfast => PureL10n.pKitchMealBreakfast(),
+    KitchenMealSlot.morningSnack => PureL10n.pKitchMealMorningSnack(),
+    KitchenMealSlot.lunch => PureL10n.pKitchMealLunch(),
+    KitchenMealSlot.afternoonSnack => PureL10n.pKitchMealAfternoonSnack(),
+  };
 
   static KitchenMealSlot? fromApi(String? value) => switch (value) {
     'breakfast' => KitchenMealSlot.breakfast,
@@ -156,11 +164,11 @@ class KitchenFoodInspection extends Equatable {
   }
 
   String get stageLabel => switch (stage) {
-    'raw_checked' => 'Đạt B1 · Nguyên liệu',
-    'processing_checked' => 'Đạt B2 · Chế biến',
-    'ready' => 'Hoàn tất 3 bước',
-    'held' => 'Đang tạm giữ xử lý',
-    _ => 'Chưa kiểm thực',
+    'raw_checked' => PureL10n.pKitchStageRawChecked(),
+    'processing_checked' => PureL10n.pKitchStageProcessingChecked(),
+    'ready' => PureL10n.pKitchStageReady(),
+    'held' => PureL10n.pKitchStageHeld(),
+    _ => PureL10n.pKitchStageUnchecked(),
   };
 
   @override
@@ -187,7 +195,7 @@ class KitchenFoodSample extends Equatable {
     required this.mealType,
     required this.dishName,
     this.mealDate,
-    this.dishCategory = 'Món chính',
+    this.dishCategory = '',
     this.sampleWeightGram = 100,
     this.sampleUnit = 'g',
     this.storageTemperature = 4,
@@ -235,10 +243,10 @@ class KitchenFoodSample extends Equatable {
   bool canDisposeNormal([DateTime? now]) => isActiveForAction && remainingUntil24h(now) == Duration.zero;
 
   String get statusLabel => switch (status) {
-    'stored' => 'Đang lưu mẫu',
-    'investigating' => 'Niêm phong kiểm tra',
-    'sent_to_lab' => 'Đã gửi xét nghiệm',
-    'disposed_normal' => 'Đã hủy sau 24h',
+    'stored' => PureL10n.pKitchSampleStored(),
+    'investigating' => PureL10n.pKitchSampleInvestigating(),
+    'sent_to_lab' => PureL10n.pKitchSampleSentToLab(),
+    'disposed_normal' => PureL10n.pKitchSampleDisposed(),
     _ => status,
   };
 

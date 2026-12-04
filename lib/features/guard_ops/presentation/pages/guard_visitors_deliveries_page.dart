@@ -24,10 +24,8 @@ class GuardVisitorsDeliveriesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isNonSecuritySupportStaffOf(context)) {
-      return const GuardSecurityLockedScaffold(
-        title: 'Khách & Giao nhận hàng',
-        featureDescription: 'sổ khách ra vào và giao nhận hàng NCC',
-      );
+      final l10n = context.l10n;
+      return GuardSecurityLockedScaffold(title: l10n.guardLogsTitle, featureDescription: l10n.guardLogsLockedDesc);
     }
     return BlocProvider(
       create: (_) => sl<GuardLogsBloc>()..add(const GuardLogsLoaded()),
@@ -43,13 +41,10 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isNonSecuritySupportStaffOf(context)) {
-      return const GuardSecurityLockedScaffold(
-        title: 'Khách & Giao nhận hàng',
-        featureDescription: 'sổ khách ra vào và giao nhận hàng NCC',
-      );
-    }
     final l10n = context.l10n;
+    if (isNonSecuritySupportStaffOf(context)) {
+      return GuardSecurityLockedScaffold(title: l10n.guardLogsTitle, featureDescription: l10n.guardLogsLockedDesc);
+    }
     final todayKey = SchoolTime.todayKey(now);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
@@ -75,13 +70,13 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
             return Column(
               children: [
                 HnManagementTopBar(
-                  title: 'Khách & Giao nhận hàng',
+                  title: l10n.guardLogsTitle,
                   showBrandLogo: false,
                   actions: [
                     HnTopBarIconButton(
                       icon: Icons.history_rounded,
-                      tooltip: 'Nhật ký cổng',
-                      semanticLabel: 'Nhật ký cổng',
+                      tooltip: l10n.guardGateLogTitle,
+                      semanticLabel: l10n.guardGateLogTitle,
                       onTap: () => showGuardGateLogSheet(context, initialDateKey: state.dateKey),
                     ),
                   ],
@@ -100,9 +95,9 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
                       HnSegmentedTabs<GuardLogsSegment>(
                         selected: state.segment,
                         onChanged: (seg) => context.read<GuardLogsBloc>().add(GuardLogsSegmentChanged(seg)),
-                        options: const [
-                          HnSegmentOption(value: GuardLogsSegment.visitors, label: 'Sổ khách ra vào'),
-                          HnSegmentOption(value: GuardLogsSegment.deliveries, label: 'Giao nhận hàng NCC'),
+                        options: [
+                          HnSegmentOption(value: GuardLogsSegment.visitors, label: l10n.guardLogsVisitorsTab),
+                          HnSegmentOption(value: GuardLogsSegment.deliveries, label: l10n.guardLogsDeliveriesTab),
                         ],
                       ),
                     ],

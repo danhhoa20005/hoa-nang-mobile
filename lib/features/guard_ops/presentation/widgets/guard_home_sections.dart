@@ -6,6 +6,7 @@ import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -13,6 +14,7 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_checklist_card.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../bloc/guard_dashboard_bloc.dart';
 
@@ -26,15 +28,18 @@ class GuardShiftHeaderBadges extends StatelessWidget {
   final AuthUser? user;
   final DateTime? now;
 
-  String _activeShiftLabel() {
+  String _activeShiftLabel(BuildContext context) {
+    final l10n = context.l10n;
     final latest = state.latestHandover;
     if (latest != null) {
-      return latest.isPending ? '${latest.shiftName.label} · Chờ nhận ca' : '${latest.shiftName.label} · Đang trực';
+      return latest.isPending
+          ? l10n.guardShiftPendingBadge(latest.shiftName.label)
+          : l10n.guardShiftOnDutyBadge(latest.shiftName.label);
     }
     final hour = SchoolTime.now(now).hour;
-    if (hour < 12) return 'Ca sáng · Đang trực';
-    if (hour < 18) return 'Ca chiều · Đang trực';
-    return 'Ca tối · Đang trực';
+    if (hour < 12) return l10n.guardShiftOnDutyBadge(PureL10n.pGuardShiftMorning());
+    if (hour < 18) return l10n.guardShiftOnDutyBadge(PureL10n.pGuardShiftAfternoon());
+    return l10n.guardShiftOnDutyBadge(PureL10n.pGuardShiftEvening());
   }
 
   @override
@@ -46,7 +51,7 @@ class GuardShiftHeaderBadges extends StatelessWidget {
       runSpacing: 4,
       children: [
         AppStatusChip(
-          label: _activeShiftLabel(),
+          label: _activeShiftLabel(context),
           tone: hasPendingHandover ? StatusTone.warning : StatusTone.primary,
           icon: Icons.schedule_rounded,
           dense: true,
@@ -69,18 +74,19 @@ class GuardPrimaryActionsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final canGate = isAnyTenantModuleEnabled(context, const [TenantModules.guard, TenantModules.pickups]);
     final canSafety = isTenantModuleEnabled(context, TenantModules.guard);
     if (!canGate && !canSafety) return const SizedBox.shrink();
 
     final lookupBtn = AppButton(
-      label: 'Tìm trẻ / người đón',
+      label: l10n.guardQuickSearchBtn,
       icon: Icons.person_search_rounded,
       variant: AppButtonVariant.primary,
       onPressed: onQuickSearch ?? () => context.go(AppPaths.guardGate),
     );
     final incidentBtn = AppButton(
-      label: 'Báo cáo sự cố',
+      label: l10n.guardReportIncidentBtn,
       icon: Icons.report_problem_outlined,
       variant: AppButtonVariant.outlined,
       onPressed: onReportIncident ?? () => context.go(AppPaths.guardSafety),
@@ -123,19 +129,20 @@ class GuardKpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final isDark = theme.brightness == Brightness.dark;
     final heroTitleColor = isDark ? AppPalette.darkOnBrandContainer : AppPalette.onBrandContainer;
     final hasEmergency = state.activeEmergency?.isActive ?? false;
-    final headlineText = '${state.visitorsInsideCount} khách đang trong trường';
+    final headlineText = l10n.guardHeroHeadlineVisitors(state.visitorsInsideCount);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HnStatusHeroCard(
           tone: hasEmergency ? HnHeroTone.danger : HnHeroTone.mint,
-          eyebrow: 'TRẠNG THÁI AN NINH CỔNG',
+          eyebrow: l10n.guardHeroEyebrow,
           headline: headlineText,
           headlineWidget: FittedBox(
             fit: BoxFit.scaleDown,
@@ -151,11 +158,16 @@ class GuardKpiGrid extends StatelessWidget {
               ),
             ),
           ),
-          subtitle:
-              '${state.waitingPickupsCount} chờ đón · ${state.verificationQueueCount} cần xác minh · '
-              '${state.openIncidentsCount} sự cố mở · ${state.pendingHandoversCount} bàn giao chờ nhận',
+          subtitle: l10n.guardHeroSubtitle(
+            state.waitingPickupsCount,
+            state.verificationQueueCount,
+            state.openIncidentsCount,
+            state.pendingHandoversCount,
+          ),
           badge: AppStatusChip(
-            label: state.openIncidentsCount > 0 || state.verificationQueueCount > 0 ? 'Cần chú ý' : 'Ổn định',
+            label: state.openIncidentsCount > 0 || state.verificationQueueCount > 0
+                ? l10n.guardHeroBadgeAttention
+                : l10n.guardHeroBadgeStable,
             tone: state.openIncidentsCount > 0 || state.verificationQueueCount > 0
                 ? StatusTone.warning
                 : StatusTone.success,
@@ -167,13 +179,13 @@ class GuardKpiGrid extends StatelessWidget {
         HnStatStrip(
           items: [
             HnStatItem(
-              label: 'Chờ đón hôm nay',
+              label: l10n.guardKpiWaitingPickup,
               value: '${state.waitingPickupsCount}',
               accentColor: state.waitingPickupsCount > 0 ? sem.info : theme.colorScheme.onSurface,
               onTap: () => context.go(AppPaths.guardGate),
             ),
             HnStatItem(
-              label: 'Cần xác minh',
+              label: l10n.guardKpiNeedsVerification,
               value: '${state.verificationQueueCount}',
               accentColor: state.verificationQueueCount > 0 ? sem.warning : sem.success,
               onTap: onOpenVerificationQueue,
@@ -184,19 +196,19 @@ class GuardKpiGrid extends StatelessWidget {
         HnStatStrip(
           items: [
             HnStatItem(
-              label: 'Khách trong trường',
+              label: l10n.guardKpiVisitorsInside,
               value: '${state.visitorsInsideCount}',
               accentColor: state.visitorsInsideCount > 0 ? sem.info : theme.colorScheme.onSurface,
               onTap: () => context.go(AppPaths.guardLogs),
             ),
             HnStatItem(
-              label: 'Sự cố mở',
+              label: l10n.guardKpiOpenIncidents,
               value: '${state.openIncidentsCount}',
               accentColor: state.openIncidentsCount > 0 ? sem.danger : sem.success,
               onTap: () => context.go(AppPaths.guardSafety),
             ),
             HnStatItem(
-              label: 'Giao hàng',
+              label: l10n.guardKpiDeliveries,
               value: '${state.todayDeliveriesCount}',
               accentColor: state.insideDeliveriesCount > 0 ? sem.warning : theme.colorScheme.primary,
               onTap: () => context.go(AppPaths.guardLogs),
@@ -233,44 +245,45 @@ class _GuardShiftChecklistCardState extends State<GuardShiftChecklistCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final gateScanActive = widget.state.liveEvents.isNotEmpty || _checked.contains('gate-device');
     final handoverClear = widget.state.pendingHandoversCount == 0 || _checked.contains('handover');
     final perimeterOk = _checked.contains('perimeter');
 
     return LucianChecklistCard(
-      title: 'Checklist trực ca & kiểm tra cổng',
-      subtitle: 'Chạm từng mục để xác nhận kiểm tra an ninh đầu ca',
-      allDoneSubtitle: 'Đã hoàn tất kiểm tra an ninh đầu ca trực',
+      title: l10n.guardChecklistTitle,
+      subtitle: l10n.guardChecklistSubtitle,
+      allDoneSubtitle: l10n.guardChecklistAllDone,
       items: [
         LucianChecklistItem(
           id: 'perimeter',
-          title: 'Kiểm tra khóa cổng, rào chắn & khu vực đón trả',
-          subtitle: 'Đảm bảo lối ra vào thông thoáng, an toàn cho trẻ',
+          title: l10n.guardChecklistPerimeterTitle,
+          subtitle: l10n.guardChecklistPerimeterSub,
           completed: perimeterOk,
-          tag: 'Đầu ca',
+          tag: l10n.guardChecklistPerimeterTag,
           tagColor: sem.info,
           onTap: () => _toggle('perimeter'),
         ),
         LucianChecklistItem(
           id: 'gate-device',
-          title: 'Kiểm tra thiết bị quét mặt Hikvision & thẻ khách',
+          title: l10n.guardChecklistDeviceTitle,
           subtitle: widget.state.liveEvents.isNotEmpty
-              ? 'Đã ghi nhận ${widget.state.liveEvents.length} lượt quét gần đây'
-              : 'Chạm để xác nhận thiết bị cổng hoạt động bình thường',
+              ? l10n.guardChecklistDeviceActiveSub(widget.state.liveEvents.length)
+              : l10n.guardChecklistDeviceIdleSub,
           completed: gateScanActive,
-          tag: 'Thiết bị',
+          tag: l10n.guardChecklistDeviceTag,
           tagColor: sem.warning,
           onTap: () => _toggle('gate-device'),
         ),
         LucianChecklistItem(
           id: 'handover',
-          title: 'Đối chiếu sổ bàn giao ca & chìa khóa',
+          title: l10n.guardChecklistHandoverTitle,
           subtitle: widget.state.pendingHandoversCount > 0
-              ? 'Còn ${widget.state.pendingHandoversCount} biên bản bàn giao chờ nhận'
-              : 'Không còn biên bản bàn giao tồn đọng',
+              ? l10n.guardChecklistHandoverPendingSub(widget.state.pendingHandoversCount)
+              : l10n.guardChecklistHandoverClearSub,
           completed: handoverClear,
-          tag: 'Bàn giao',
+          tag: l10n.guardChecklistHandoverTag,
           tagColor: sem.success,
           onTap: () => _toggle('handover'),
         ),

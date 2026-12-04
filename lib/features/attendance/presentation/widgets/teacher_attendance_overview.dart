@@ -49,15 +49,15 @@ class TeacherAttendanceOverview extends StatelessWidget {
       children: [
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Sĩ số', value: '$total'),
+            HnStatItem(label: l10n.attendanceHeadcount, value: '$total'),
             HnStatItem(label: l10n.statusPresent, value: '${present + late}', accentColor: semantic.success),
             HnStatItem(label: l10n.statusAbsent, value: '$absentAll', accentColor: semantic.danger),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
         LucianSegmentedMeter(
-          title: 'Tiến độ điểm danh',
-          summaryText: '$recorded/$total bé',
+          title: l10n.attendanceProgressTitle,
+          summaryText: l10n.attendanceProgressSummary(recorded, total),
           segments: [
             seg(l10n.statusPresent, present, semantic.success),
             if (late > 0) seg(l10n.statusLate, late, semantic.warning),

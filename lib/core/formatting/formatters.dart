@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../localization/app_locale.dart';
+
 /// Định dạng ngày giờ theo múi giờ trường (mặc định Asia/Ho_Chi_Minh, UTC+7).
 ///
 /// NOTE: Việt Nam không có giờ mùa hè nên dùng offset cố định +7 là chính xác.
@@ -35,33 +37,38 @@ abstract final class SchoolTime {
 
 /// Hiển thị ngày/giờ/tiền cho người dùng.
 abstract final class Formatters {
-  static String date(DateTime? value, [String locale = 'vi']) {
+  static String date(DateTime? value, [String? locale]) {
     if (value == null) return '—';
+    final loc = locale ?? AppLocale.languageCode;
     final d = value.isUtc ? SchoolTime.toSchool(value) : value;
-    return DateFormat('dd/MM/yyyy', locale).format(d);
+    return DateFormat('dd/MM/yyyy', loc).format(d);
   }
 
-  static String time(DateTime? value, [String locale = 'vi']) {
+  static String time(DateTime? value, [String? locale]) {
     if (value == null) return '—';
-    return DateFormat('HH:mm', locale).format(SchoolTime.toSchool(value));
+    final loc = locale ?? AppLocale.languageCode;
+    return DateFormat('HH:mm', loc).format(SchoolTime.toSchool(value));
   }
 
-  static String dateTime(DateTime? value, [String locale = 'vi']) {
+  static String dateTime(DateTime? value, [String? locale]) {
     if (value == null) return '—';
-    return DateFormat('HH:mm dd/MM/yyyy', locale).format(SchoolTime.toSchool(value));
+    final loc = locale ?? AppLocale.languageCode;
+    return DateFormat('HH:mm dd/MM/yyyy', loc).format(SchoolTime.toSchool(value));
   }
 
-  static String weekdayDate(DateTime value, [String locale = 'vi']) {
+  static String weekdayDate(DateTime value, [String? locale]) {
+    final loc = locale ?? AppLocale.languageCode;
     final d = value.isUtc ? SchoolTime.toSchool(value) : value;
-    return DateFormat('EEEE, dd/MM', locale).format(d);
+    return DateFormat('EEEE, dd/MM', loc).format(d);
   }
 
   /// Hiển thị chuỗi ngày `yyyy-MM-dd` (hoặc ISO) sang `dd/MM/yyyy` thống nhất.
-  static String dateKeyDisplay(String? key, [String locale = 'vi']) {
+  static String dateKeyDisplay(String? key, [String? locale]) {
     if (key == null || key.trim().isEmpty) return '—';
     final parsed = SchoolTime.parseDateKey(key.trim());
     if (parsed == null) return key;
-    return DateFormat('dd/MM/yyyy', locale).format(parsed);
+    final loc = locale ?? AppLocale.languageCode;
+    return DateFormat('dd/MM/yyyy', loc).format(parsed);
   }
 
   /// Định dạng kỳ `YYYY-MM` thành `MM/YYYY` (trả nguyên bản nếu không khớp).
@@ -75,10 +82,11 @@ abstract final class Formatters {
   }
 
   /// Tiền VND số nguyên, ví dụ `4.300.000 ₫`.
-  static String money(int? amount, [String locale = 'vi']) {
+  static String money(int? amount, [String? locale]) {
     if (amount == null) return '—';
+    final loc = locale ?? AppLocale.languageCode;
     return NumberFormat.currency(
-      locale: locale.startsWith('vi') ? 'vi_VN' : 'en_US',
+      locale: loc.startsWith('vi') ? 'vi_VN' : 'en_US',
       symbol: '₫',
       decimalDigits: 0,
     ).format(amount);

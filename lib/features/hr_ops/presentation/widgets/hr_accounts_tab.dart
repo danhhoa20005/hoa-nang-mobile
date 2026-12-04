@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -28,24 +29,20 @@ class HrAccountsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrDirectoryBloc>();
+    final l10n = context.l10n;
     final items = state.filteredAccounts;
     final busy = state.submitStatus == SubmitStatus.submitting;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const LucianInlineAlert(
-          tone: LucianAlertTone.info,
-          title: 'Giới hạn phân quyền Nhân sự (HR)',
-          message:
-              'HR được quản lý tài khoản Giáo viên, Bếp, Kế toán, HR, Bảo vệ và Phó Hiệu trưởng. Không thể tạo/sửa tài khoản Admin, Hiệu trưởng hoặc chính mình.',
-        ),
+        LucianInlineAlert(tone: LucianAlertTone.info, title: l10n.hrOpsAccLimitTitle, message: l10n.hrOpsAccLimitMsg),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
               child: AppButton(
-                label: 'Đồng bộ TK ↔ HS',
+                label: l10n.hrOpsAccSyncBtn,
                 icon: Icons.sync_rounded,
                 variant: AppButtonVariant.outlined,
                 loading: busy,
@@ -55,7 +52,7 @@ class HrAccountsTab extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: AppButton(
-                label: 'Tạo tài khoản',
+                label: l10n.hrOpsCreateAccount,
                 icon: Icons.person_add_outlined,
                 loading: busy,
                 onPressed: () => _openCreateAccount(context, bloc),
@@ -64,15 +61,12 @@ class HrAccountsTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        AppSearchBar(
-          hint: 'Tìm tài khoản theo tên, username, mã NV...',
-          onChanged: (q) => bloc.add(HrDirectorySearchChanged(q)),
-        ),
+        AppSearchBar(hint: l10n.hrOpsAccSearchHint, onChanged: (q) => bloc.add(HrDirectorySearchChanged(q))),
         const SizedBox(height: AppSpacing.sm),
         if (items.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có tài khoản nội bộ phù hợp',
-            message: 'Bấm Tạo tài khoản hoặc Đồng bộ TK ↔ HS để liên kết hồ sơ.',
+          AppEmptyState(
+            title: l10n.hrOpsAccEmptyTitle,
+            message: l10n.hrOpsAccEmptyMsg,
             icon: Icons.manage_accounts_outlined,
           )
         else
@@ -121,11 +115,12 @@ class HrAccountsTab extends StatelessWidget {
   }
 
   Future<void> _confirmDeactivate(BuildContext context, HrDirectoryBloc bloc, InternalAccount acc) async {
+    final l10n = context.l10n;
     final confirmed = await showAppConfirmDialog(
       context,
-      title: 'Vô hiệu hóa tài khoản',
-      message: 'Thu hồi quyền truy cập của "@${acc.username}" (${acc.fullName})? Phiên đăng nhập hiện tại sẽ bị khóa.',
-      confirmLabel: 'Vô hiệu hóa',
+      title: l10n.hrOpsAccDeactivateTitle,
+      message: l10n.hrOpsAccDeactivateMsg(acc.username, acc.fullName),
+      confirmLabel: l10n.hrOpsDeactivate,
       destructive: true,
     );
     if (confirmed && context.mounted) {
@@ -153,6 +148,7 @@ class _AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (statusLabel, statusTone) = HrStatusDisplay.accountStatus(account.status);
     final restriction = HrHierarchyGuard.accountRestrictionReason(
@@ -180,8 +176,10 @@ class _AccountCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            'SĐT: ${PrivacyMask.phone(account.phone, revealed: revealed)} · '
-            'Email: ${PrivacyMask.email(account.email, revealed: revealed)}',
+            l10n.hrOpsAccContactLine(
+              PrivacyMask.phone(account.phone, revealed: revealed),
+              PrivacyMask.email(account.email, revealed: revealed),
+            ),
             style: theme.textTheme.bodySmall,
           ),
           if (restriction != null) ...[
@@ -196,17 +194,17 @@ class _AccountCard extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: restriction == null ? onEdit : null,
                 icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text('Cập nhật'),
+                label: Text(l10n.hrOpsUpdate),
               ),
               OutlinedButton.icon(
                 onPressed: restriction == null ? onChangeRole : null,
                 icon: const Icon(Icons.swap_horiz_rounded, size: 16),
-                label: const Text('Đổi vai trò'),
+                label: Text(l10n.hrOpsChangeRole),
               ),
               TextButton.icon(
                 onPressed: (restriction == null && account.status != 'inactive') ? onDeactivate : null,
                 icon: const Icon(Icons.block_rounded, size: 16),
-                label: const Text('Vô hiệu hóa'),
+                label: Text(l10n.hrOpsDeactivate),
               ),
             ],
           ),

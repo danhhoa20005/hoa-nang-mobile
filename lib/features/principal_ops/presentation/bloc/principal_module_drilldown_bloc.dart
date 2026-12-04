@@ -5,6 +5,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_drilldown_entities.dart';
 import '../../domain/entities/principal_module_drilldown_entities.dart';
 import '../../domain/entities/principal_report_entities.dart';
@@ -98,7 +99,7 @@ class PrincipalModuleDrilldownBloc extends Bloc<PrincipalModuleDrilldownEvent, P
       emit(
         state.copyWith(
           status: LoadStatus.failure,
-          failure: const ForbiddenFailure(message: 'Phó Hiệu trưởng không có quyền truy cập tài chính tổng hợp.'),
+          failure: ForbiddenFailure(message: PureL10n.pPrinVpNoFinanceAccess()),
         ),
       );
       return;

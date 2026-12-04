@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import '../bloc/principal_operations_bloc.dart';
 
@@ -39,7 +41,7 @@ class _CreateClassroomSheet extends StatefulWidget {
 class _CreateClassroomSheetState extends State<_CreateClassroomSheet> {
   final _nameCtrl = TextEditingController();
   final _maxSizeCtrl = TextEditingController(text: '25');
-  final _campusCtrl = TextEditingController(text: 'Cơ sở chính');
+  final _campusCtrl = TextEditingController(text: PureL10n.pPrinMainCampus());
   late final TextEditingController _yearCtrl;
   String _ageGroup = '3-4';
   String? _error;
@@ -64,19 +66,20 @@ class _CreateClassroomSheetState extends State<_CreateClassroomSheet> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     final name = _nameCtrl.text.trim();
     final maxSize = int.tryParse(_maxSizeCtrl.text.trim()) ?? 0;
     final schoolYear = _yearCtrl.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Vui lòng nhập tên lớp học.');
+      setState(() => _error = l10n.prinErrClassNameRequired);
       return;
     }
     if (maxSize < 1 || maxSize > 60) {
-      setState(() => _error = 'Sĩ số tối đa phải từ 1 đến 60.');
+      setState(() => _error = l10n.prinErrMaxSizeRange);
       return;
     }
     if (!RegExp(r'^\d{4}-\d{4}$').hasMatch(schoolYear)) {
-      setState(() => _error = 'Năm học phải theo dạng YYYY-YYYY (ví dụ 2026-2027).');
+      setState(() => _error = l10n.prinErrSchoolYearFormat);
       return;
     }
     widget.bloc.add(
@@ -93,6 +96,7 @@ class _CreateClassroomSheetState extends State<_CreateClassroomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -105,11 +109,19 @@ class _CreateClassroomSheetState extends State<_CreateClassroomSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Tạo lớp học mới', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            l10n.prinCreateClassroomTitle,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Tên lớp *', controller: _nameCtrl, hint: 'VD: Mầm 1, Chồi 2', maxLength: 80),
+          AppTextField(
+            label: l10n.prinClassNameRequired,
+            controller: _nameCtrl,
+            hint: l10n.prinClassNameHint,
+            maxLength: 80,
+          ),
           const SizedBox(height: AppSpacing.xs),
-          Text('Nhóm tuổi', style: theme.textTheme.labelMedium),
+          Text(l10n.prinAgeGroupLabel, style: theme.textTheme.labelMedium),
           const SizedBox(height: 6),
           Wrap(
             spacing: AppSpacing.xs,
@@ -120,17 +132,17 @@ class _CreateClassroomSheetState extends State<_CreateClassroomSheet> {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Sĩ số tối đa (1–60) *', controller: _maxSizeCtrl, keyboardType: TextInputType.number),
+          AppTextField(label: l10n.prinMaxSizeRequired, controller: _maxSizeCtrl, keyboardType: TextInputType.number),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Năm học (YYYY-YYYY) *', controller: _yearCtrl),
+          AppTextField(label: l10n.prinSchoolYearRequired, controller: _yearCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Cơ sở / Phân hiệu', controller: _campusCtrl),
+          AppTextField(label: l10n.prinCampusLabel, controller: _campusCtrl),
           if (_error != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
           ],
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Tạo lớp học', icon: Icons.add_rounded, onPressed: _submit),
+          AppButton(label: l10n.prinCreateClassroomSubmit, icon: Icons.add_rounded, onPressed: _submit),
         ],
       ),
     );
@@ -146,6 +158,7 @@ class _AssignHomeroomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.md),
@@ -154,7 +167,7 @@ class _AssignHomeroomSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Phân công GVCN · ${classroom.name}',
+            l10n.prinAssignHomeroomTitle(classroom.name),
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -162,7 +175,7 @@ class _AssignHomeroomSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: AppButton(
-                label: 'Bỏ phân công GVCN hiện tại',
+                label: l10n.prinUnassignCurrentHomeroom,
                 variant: AppButtonVariant.outlined,
                 onPressed: () {
                   bloc.add(HomeroomTeacherAssigned(classroomId: classroom.id));
@@ -171,7 +184,7 @@ class _AssignHomeroomSheet extends StatelessWidget {
               ),
             ),
           if (candidates.isEmpty)
-            Text('Chưa có danh sách giáo viên đủ điều kiện.', style: theme.textTheme.bodyMedium)
+            Text(l10n.prinNoEligibleTeachers, style: theme.textTheme.bodyMedium)
           else
             for (final c in candidates)
               ListTile(
@@ -179,7 +192,7 @@ class _AssignHomeroomSheet extends StatelessWidget {
                 title: Text(c.fullName),
                 subtitle: Text('${c.employeeCode.isNotEmpty ? '${c.employeeCode} · ' : ''}${c.campus}'),
                 trailing: classroom.homeroomTeacherId == c.id
-                    ? const AppStatusChip(label: 'Hiện tại', tone: StatusTone.success, dense: true)
+                    ? AppStatusChip(label: l10n.prinCurrentChip, tone: StatusTone.success, dense: true)
                     : const Icon(Icons.chevron_right_rounded),
                 onTap: () {
                   bloc.add(HomeroomTeacherAssigned(classroomId: classroom.id, teacherId: c.id));

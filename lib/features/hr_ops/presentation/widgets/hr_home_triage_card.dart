@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -11,6 +12,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/hr_drilldown_entities.dart';
 import '../bloc/hr_directory_state.dart';
 import '../bloc/hr_today_ops_state.dart';
@@ -37,6 +39,7 @@ class HrTodayTriageCard extends StatelessWidget {
     final canHr = isTenantModuleEnabled(context, TenantModules.hr);
     if (!canAttendance && !canStaffing && !canHr) return const SizedBox.shrink();
 
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
@@ -51,8 +54,11 @@ class HrTodayTriageCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppCardHeader(
-            title: Text('Cần xử lý hôm nay', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-            trailing: _buildHeaderChip(snap),
+            title: Text(
+              l10n.hrOpsTriageTitle,
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            trailing: _buildHeaderChip(snap, l10n),
           ),
           if (todayOpsState?.status == LoadStatus.loading && snap == null) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -70,25 +76,25 @@ class HrTodayTriageCard extends StatelessWidget {
               AppNoticeBanner(
                 tone: StatusTone.warning,
                 icon: Icons.cloud_off_rounded,
-                title: 'Một phần dữ liệu hôm nay chưa tải được',
-                message:
-                    'Chưa tải: ${snap.partialFailureLabels.join(', ')}. '
-                    'Nhân sự chưa có bản ghi chấm công không được tính là vắng mặt.',
+                title: l10n.hrOpsTriagePartialTitle,
+                message: l10n.hrOpsTriagePartialMsg(snap.partialFailureLabels.join(', ')),
               ),
             ],
           ],
           const SizedBox(height: AppSpacing.xs),
           if (canStaffing)
             HnGroupedRow(
-              title: 'Phân công lớp',
-              subtitle: _shortageSubtitle(snap),
+              title: l10n.hrOpsTriageClassStaffing,
+              subtitle: _shortageSubtitle(snap, l10n),
               icon: Icons.school_rounded,
               tintContainer: (snap?.totalShortageAlerts ?? 0) > 0 ? dBg : sBg,
               tintForeground: (snap?.totalShortageAlerts ?? 0) > 0 ? dFg : sFg,
               trailing: snap != null && snap.staffingLoaded
                   ? AppStatusChip(
                       dense: true,
-                      label: snap.totalShortageAlerts > 0 ? 'Thiếu ${snap.totalShortageAlerts}' : 'Đủ người',
+                      label: snap.totalShortageAlerts > 0
+                          ? l10n.hrOpsTriageShortageChip(snap.totalShortageAlerts)
+                          : l10n.hrOpsTriageSufficientChip,
                       tone: snap.totalShortageAlerts > 0 ? StatusTone.danger : StatusTone.success,
                     )
                   : null,
@@ -111,8 +117,8 @@ class HrTodayTriageCard extends StatelessWidget {
           if (canAttendance && canStaffing) const Divider(height: AppSpacing.sm),
           if (canAttendance)
             HnGroupedRow(
-              title: 'Chấm công & đơn nghỉ',
-              subtitle: _pendingSubtitle(snap),
+              title: l10n.hrOpsTriageAttendanceLeave,
+              subtitle: _pendingSubtitle(snap, l10n),
               icon: Icons.access_time_filled_rounded,
               tintContainer: iBg,
               tintForeground: iFg,
@@ -120,8 +126,8 @@ class HrTodayTriageCard extends StatelessWidget {
                   ? AppStatusChip(
                       dense: true,
                       label: snap.totalPendingPrincipalCount > 0
-                          ? '${snap.totalPendingPrincipalCount} chờ HT'
-                          : 'Chờ HT duyệt',
+                          ? l10n.hrOpsTriagePendingPrincipalCount(snap.totalPendingPrincipalCount)
+                          : l10n.hrOpsPendingPrincipalShort,
                       tone: snap.totalPendingPrincipalCount > 0 ? StatusTone.warning : StatusTone.info,
                     )
                   : null,
@@ -131,15 +137,17 @@ class HrTodayTriageCard extends StatelessWidget {
           if (canHr && snap != null) ...[
             const Divider(height: AppSpacing.sm),
             HnGroupedRow(
-              title: 'Ngoại lệ bảng lương ${snap.payrollMonth.displayLabel}',
-              subtitle: _payrollSubtitle(snap),
+              title: l10n.hrOpsTriagePayrollExceptionsTitle(snap.payrollMonth.displayLabel),
+              subtitle: _payrollSubtitle(snap, l10n),
               icon: Icons.payments_outlined,
               tintContainer: snap.payrollExceptionCount > 0 ? wBg : sBg,
               tintForeground: snap.payrollExceptionCount > 0 ? wFg : sFg,
               trailing: snap.payrollLoaded
                   ? AppStatusChip(
                       dense: true,
-                      label: snap.payrollExceptionCount > 0 ? '${snap.payrollExceptionCount} ngoại lệ' : 'Ổn định',
+                      label: snap.payrollExceptionCount > 0
+                          ? l10n.hrOpsTriageExceptionCount(snap.payrollExceptionCount)
+                          : l10n.hrOpsTriageStable,
                       tone: snap.payrollExceptionCount > 0 ? StatusTone.warning : StatusTone.success,
                     )
                   : null,
@@ -160,8 +168,8 @@ class HrTodayTriageCard extends StatelessWidget {
             ),
             const Divider(height: AppSpacing.sm),
             HnGroupedRow(
-              title: 'Lịch làm việc 7 ngày',
-              subtitle: _scheduleSubtitle(snap),
+              title: l10n.hrOpsTriageSchedule7Days,
+              subtitle: _scheduleSubtitle(snap, l10n),
               icon: Icons.calendar_month_rounded,
               tintContainer: iBg,
               tintForeground: iFg,
@@ -174,48 +182,56 @@ class HrTodayTriageCard extends StatelessWidget {
     );
   }
 
-  Widget _buildHeaderChip(HrTodayOpsSnapshot? snap) {
+  Widget _buildHeaderChip(HrTodayOpsSnapshot? snap, AppLocalizations l10n) {
     if (snap != null && snap.totalShortageAlerts > 0) {
-      return AppStatusChip(dense: true, label: '${snap.totalShortageAlerts} thiếu nhân sự', tone: StatusTone.danger);
+      return AppStatusChip(
+        dense: true,
+        label: l10n.hrOpsTriageHeaderShortages(snap.totalShortageAlerts),
+        tone: StatusTone.danger,
+      );
     }
     if (state.onLeaveCount > 0) {
-      return AppStatusChip(dense: true, label: '${state.onLeaveCount} tạm nghỉ', tone: StatusTone.warning);
+      return AppStatusChip(
+        dense: true,
+        label: l10n.hrOpsTriageHeaderOnLeave(state.onLeaveCount),
+        tone: StatusTone.warning,
+      );
     }
-    return const AppStatusChip(dense: true, label: 'Tác vụ nhanh', tone: StatusTone.info);
+    return AppStatusChip(dense: true, label: l10n.hrOpsTriageHeaderQuick, tone: StatusTone.info);
   }
 
-  String _shortageSubtitle(HrTodayOpsSnapshot? snap) {
+  String _shortageSubtitle(HrTodayOpsSnapshot? snap, AppLocalizations l10n) {
     if (snap == null || !snap.staffingLoaded) {
-      return 'Rà soát thiếu giáo viên đứng lớp và điều phối lịch trực tuần';
+      return l10n.hrOpsTriageShortageSubDefault;
     }
     if (snap.totalShortageAlerts > 0) {
-      return 'Thiếu ${snap.missingTeacherTotal} GV đứng lớp · ${snap.uncoveredShiftsCount} ca trống · Bấm điều động thay thế';
+      return l10n.hrOpsTriageShortageSubAlert(snap.missingTeacherTotal, snap.uncoveredShiftsCount);
     }
-    return 'Đủ định biên ${snap.staffingOverview?.totalClassrooms ?? 0} lớp và ca trực hôm nay';
+    return l10n.hrOpsTriageShortageSubOk(snap.staffingOverview?.totalClassrooms ?? 0);
   }
 
-  String _pendingSubtitle(HrTodayOpsSnapshot? snap) {
+  String _pendingSubtitle(HrTodayOpsSnapshot? snap, AppLocalizations l10n) {
     if (snap == null || (!snap.leaveLoaded && !snap.correctionsLoaded)) {
-      return 'Theo dõi chấm công ngày, đơn bù công và tổng hợp nghỉ phép';
+      return l10n.hrOpsTriagePendingSubDefault;
     }
-    return 'Chờ Hiệu trưởng duyệt: ${snap.pendingLeaveCount} đơn nghỉ · ${snap.pendingCorrectionsCount} bù công (chỉ xem)';
+    return l10n.hrOpsTriagePendingSubCounts(snap.pendingLeaveCount, snap.pendingCorrectionsCount);
   }
 
-  String _payrollSubtitle(HrTodayOpsSnapshot snap) {
-    if (!snap.payrollLoaded) return 'Chưa tải được dữ liệu bảng lương tháng này';
+  String _payrollSubtitle(HrTodayOpsSnapshot snap, AppLocalizations l10n) {
+    if (!snap.payrollLoaded) return l10n.hrOpsTriagePayrollSubNotLoaded;
     if (snap.payrollExceptionCount > 0) {
-      return '${snap.payrollExceptionCount} phiếu cần rà soát (lương cơ bản thấp / khấu trừ / BHXH)';
+      return l10n.hrOpsTriagePayrollSubExceptions(snap.payrollExceptionCount);
     }
     final count = snap.payrollReport?.totalEmployees ?? 0;
-    return count > 0 ? 'Đã tổng hợp $count phiếu lương · Không có ngoại lệ' : 'Chưa tạo bảng lương nháp kỳ này';
+    return count > 0 ? l10n.hrOpsTriagePayrollSubOk(count) : l10n.hrOpsTriagePayrollSubEmpty;
   }
 
-  String _scheduleSubtitle(HrTodayOpsSnapshot snap) {
+  String _scheduleSubtitle(HrTodayOpsSnapshot snap, AppLocalizations l10n) {
     if (!snap.staffingLoaded || snap.staffingOverview == null) {
-      return 'Xem lịch phân công giáo viên và ca trực 7 ngày tới';
+      return l10n.hrOpsTriageScheduleSubDefault;
     }
     final ov = snap.staffingOverview!;
-    return 'Hôm nay: ${ov.totalClassrooms} lớp học · ${ov.duties.length} ca trực hỗ trợ · Bấm xem 7 ngày';
+    return l10n.hrOpsTriageScheduleSubLoaded(ov.totalClassrooms, ov.duties.length);
   }
 }
 
@@ -228,6 +244,7 @@ class _PresenceSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final onLeave = snapshot.leaveLoaded ? snapshot.approvedLeaveTodayCount : dirOnLeaveCount;
     final baseTotal = activeEmployeeCount > 0 ? activeEmployeeCount : snapshot.totalAttendanceRows;
@@ -239,20 +256,20 @@ class _PresenceSummaryRow extends StatelessWidget {
       children: [
         Expanded(
           child: _PresencePill(
-            label: 'Đã chấm công',
+            label: l10n.hrOpsPresenceCheckedIn,
             value: snapshot.attendanceLoaded ? '${snapshot.checkedInCount}' : '—',
             accent: sem.success,
           ),
         ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
-          child: _PresencePill(label: 'Nghỉ phép', value: '$onLeave', accent: sem.warning),
+          child: _PresencePill(label: l10n.hrOpsLeaveTab, value: '$onLeave', accent: sem.warning),
         ),
         const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: _PresencePill(
-            label: 'Chưa có dữ liệu công',
-            value: snapshot.attendanceLoaded ? '$noDataCount' : 'Chưa tải',
+            label: l10n.hrOpsPresenceNoData,
+            value: snapshot.attendanceLoaded ? '$noDataCount' : l10n.hrOpsNotLoadedShort,
             accent: sem.info,
           ),
         ),

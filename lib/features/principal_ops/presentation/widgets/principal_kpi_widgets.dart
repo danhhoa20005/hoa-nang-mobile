@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -128,6 +129,7 @@ class PrincipalMonthSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return AppCard(
@@ -136,7 +138,7 @@ class PrincipalMonthSelector extends StatelessWidget {
         children: [
           IconButton(
             constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-            tooltip: 'Tháng trước',
+            tooltip: l10n.prinPrevMonthTooltip,
             onPressed: () => onChanged(_shiftMonth(-1)),
             icon: const Icon(Icons.chevron_left_rounded),
           ),
@@ -154,7 +156,7 @@ class PrincipalMonthSelector extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Flexible(
                   child: Text(
-                    'Tháng ${Formatters.period(month)}',
+                    l10n.prinMonthPeriodLabel(Formatters.period(month)),
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -164,7 +166,7 @@ class PrincipalMonthSelector extends StatelessWidget {
           ),
           IconButton(
             constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-            tooltip: 'Tháng sau',
+            tooltip: l10n.prinNextMonthTooltip,
             onPressed: () => onChanged(_shiftMonth(1)),
             icon: const Icon(Icons.chevron_right_rounded),
           ),

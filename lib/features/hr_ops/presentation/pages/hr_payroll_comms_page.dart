@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -33,6 +34,7 @@ class HrPayrollCommsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrPayrollCommsBloc>();
+    final l10n = context.l10n;
 
     return BlocListener<HrPayrollCommsBloc, HrPayrollCommsState>(
       listenWhen: (p, c) => p.actionMessage != c.actionMessage || p.actionFailure != c.actionFailure,
@@ -45,7 +47,7 @@ class HrPayrollCommsView extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const HnManagementTopBar(title: 'Lương & Nội bộ', showBrandLogo: false),
+            HnManagementTopBar(title: l10n.hrOpsPayrollTopTitle, showBrandLogo: false),
             Expanded(
               child: BlocBuilder<HrPayrollCommsBloc, HrPayrollCommsState>(
                 builder: (context, state) {
@@ -77,6 +79,7 @@ class _PayrollCommsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrPayrollCommsBloc>();
+    final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return Center(
@@ -88,28 +91,28 @@ class _PayrollCommsBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const HnPageHeading(
-                eyebrow: 'NHÂN SỰ & LƯƠNG',
-                title: 'Bảng lương, Nội bộ & Kiểm toán',
-                subtitle: 'Lập bảng lương nháp, phát hành bảng công, gửi thông báo và tra cứu nhật ký HR.',
+              HnPageHeading(
+                eyebrow: l10n.hrOpsHomeEyebrow,
+                title: l10n.hrOpsPayrollTitle,
+                subtitle: l10n.hrOpsPayrollSubtitle,
               ),
               HnSegmentedTabs<HrPayrollCommsSegment>(
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrPayrollCommsSegmentChanged(seg)),
-                options: const [
+                options: [
                   HnSegmentOption(
                     value: HrPayrollCommsSegment.payroll,
-                    label: 'Bảng lương',
+                    label: l10n.hrOpsPayrollTab,
                     icon: Icons.payments_outlined,
                   ),
                   HnSegmentOption(
                     value: HrPayrollCommsSegment.internal,
-                    label: 'Công & TB',
+                    label: l10n.hrOpsSegInternal,
                     icon: Icons.campaign_outlined,
                   ),
                   HnSegmentOption(
                     value: HrPayrollCommsSegment.audit,
-                    label: 'Kiểm toán',
+                    label: l10n.hrOpsSegAudit,
                     icon: Icons.fact_check_outlined,
                   ),
                 ],

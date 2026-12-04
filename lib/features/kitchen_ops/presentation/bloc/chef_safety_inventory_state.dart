@@ -118,3 +118,18 @@ class ChefSafetyInventoryState extends Equatable {
     lastUpdated,
   ];
 }
+
+List<String> _collectInventoryPartialErrors(_SafetyInventoryBundle d) => [
+  for (final (label, f) in [
+    (PureL10n.pKitchPartialSafety(), d.safetyRes.failureOrNull),
+    (PureL10n.pKitchPartialSamples(), d.samplesRes.failureOrNull),
+    (PureL10n.pKitchPartialAlerts(), d.alertsRes.failureOrNull),
+    (PureL10n.pKitchPartialLots(), d.lotsRes.failureOrNull),
+    (PureL10n.pKitchPartialTx(), d.txRes.failureOrNull),
+    (PureL10n.pKitchPartialIngredients(), d.ingRes.failureOrNull),
+    (PureL10n.pKitchPartialRequests(), d.reqRes.failureOrNull),
+    (PureL10n.pKitchPartialSuppliers(), d.supRes.failureOrNull),
+    (PureL10n.pKitchPartialEquipments(), d.eqRes.failureOrNull),
+  ])
+    if (f != null && f is! CancelledFailure) label,
+];

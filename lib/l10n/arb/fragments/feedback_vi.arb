@@ -24,5 +24,14 @@
   "feedbackSentAt": "Gửi lúc {time}",
   "@feedbackSentAt": {"placeholders": {"time": {"type": "String"}}},
   "feedbackStatusInProgress": "Đang xử lý",
-  "feedbackStatusClosed": "Đã đóng"
+  "feedbackStatusClosed": "Đã đóng",
+  "feedbackHeroEyebrow": "Kết nối nhà trường",
+  "feedbackHeroTitle": "Góp ý & phản hồi",
+  "feedbackHeroSubtitle": "Trao đổi riêng tư trực tiếp với Ban quản lý nhà trường",
+  "feedbackPrivacyAlertTitle": "Bảo mật & cam kết phản hồi",
+  "feedbackPrivacyAlertMessage": "Góp ý của phụ huynh được gửi riêng tư tới Ban giám hiệu và phản hồi trong 24 giờ làm việc.",
+  "feedbackStatTotal": "Tổng góp ý",
+  "feedbackStatResponded": "Đã phản hồi",
+  "feedbackStatInProgress": "Đang xử lý",
+  "feedbackHistoryHeader": "Lịch sử góp ý"
 }

@@ -1,0 +1,1067 @@
+{
+  "guardNotifications": "Thông báo",
+  "guardGateLogTitle": "Nhật ký cổng",
+  "guardFilterAll": "Tất cả",
+  "guardLoadMore": "Tải thêm",
+  "guardUpdateBtn": "Cập nhật",
+  "guardGateDirectionArrival": "Đến cổng",
+  "guardGateDirectionDeparture": "Ra cổng",
+  "guardStatusWaitingPickup": "Chờ đón",
+  "guardStatusAbsent": "Vắng mặt",
+  "guardStatusOpen": "Đang mở",
+  "guardStatusNew": "Mới ghi nhận",
+  "guardStatusInProgress": "Đang xử lý",
+  "guardStatusHandedOver": "Đã bàn giao",
+  "guardStatusClosed": "Đã đóng",
+  "guardSeverityEmergency": "Khẩn cấp",
+  "guardSeveritySerious": "Nghiêm trọng",
+  "guardSeverityNormal": "Bình thường",
+  "guardPriorityHigh": "Ưu tiên cao",
+  "guardPhoneLabel": "Số điện thoại",
+  "guardPhonePrefix": "SĐT: {phone}",
+  "@guardPhonePrefix": {
+    "placeholders": {
+      "phone": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardPhoneFullPrefix": "Số điện thoại: {phone}",
+  "@guardPhoneFullPrefix": {
+    "placeholders": {
+      "phone": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVehiclePlateLabel": "Biển số xe",
+  "guardVehiclePlatePrefix": "Biển số: {plate}",
+  "@guardVehiclePlatePrefix": {
+    "placeholders": {
+      "plate": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIdLast4Chip": "CCCD ***{last4}",
+  "@guardIdLast4Chip": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIdLast4ColonPrefix": "CCCD: ****{last4}",
+  "@guardIdLast4ColonPrefix": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIdLast4ParensPrefix": "CCCD (4 số cuối): ****{last4}",
+  "@guardIdLast4ParensPrefix": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardConfirmIdLast4Line": "CCCD 4 số cuối: ****{last4}",
+  "@guardConfirmIdLast4Line": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardCheckInAt": "Vào {time}",
+  "@guardCheckInAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardCheckOutAt": "Ra {time}",
+  "@guardCheckOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHostPrefix": "Gặp: {host}",
+  "@guardHostPrefix": {
+    "placeholders": {
+      "host": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardPickerPrefix": "Người đón: {name}",
+  "@guardPickerPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardNotePrefix": "Ghi chú: {note}",
+  "@guardNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardEmergencyContactLine": "Liên hệ khẩn cấp: {contact} · ***{phoneLast4}",
+  "@guardEmergencyContactLine": {
+    "placeholders": {
+      "contact": {
+        "type": "Object"
+      },
+      "phoneLast4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardChildLabel": "Bé {name}",
+  "@guardChildLabel": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardChildWithClass": "Bé {name} · {className}",
+  "@guardChildWithClass": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "className": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardParentFallback": "phụ huynh",
+  "guardPersonalVehicleFallback": "Xe cá nhân",
+  "guardVehicleShortFallback": "Xe",
+  "guardVehicleInfoLine": "Phương tiện: {info}",
+  "@guardVehicleInfoLine": {
+    "placeholders": {
+      "info": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpProxyChip": "OTP đón hộ",
+  "guardPhotoComparedCheckbox": "Đã đối chiếu ảnh chân dung người đón (Bắt buộc)",
+  "guardNoMatchingStudentsTitle": "Không tìm thấy học sinh phù hợp",
+  "guardRecordArrivalBtn": "Ghi nhận bé đến cổng",
+  "guardAllowedAreaField": "Khu vực được phép đến",
+  "guardOrgField": "Đơn vị / Công ty",
+  "guardBadgeNumberField": "Số thẻ khách",
+  "guardRecordedByInField": "Người ghi nhận vào",
+  "guardCheckedOutByField": "Người xác nhận ra",
+  "guardBoardTasksTitle": "Nhiệm vụ Ban Giám hiệu",
+  "guardHandoverNoteField": "Ghi chú bàn giao",
+  "guardPickerRelationField": "Quan hệ với bé",
+
+  "guardGatePickupTitle": "Cổng đón trẻ & QR",
+  "guardGatePickupLockedDesc": "cổng đón trả trẻ, QR và OTP",
+  "guardGateRosterTab": "Đón trả lớp",
+  "guardGateArrivalTab": "Đến cổng",
+  "guardGateQrOtpTab": "QR & OTP",
+  "guardUnknownOutcomeTitle": "Chưa xác nhận được kết quả thao tác",
+  "guardUnknownOutcomeFallback": "Thao tác vừa gửi bị mất kết nối hoặc quá thời gian chờ. Hãy tải lại trạng thái từ máy chủ để kiểm tra trước khi thực hiện lại.",
+  "guardReloadStatusBtn": "Tải lại trạng thái",
+
+  "guardHomeEyebrow": "BẢO VỆ CỔNG",
+  "guardHomeTitle": "Trực cổng · {date}",
+  "@guardHomeTitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHomeSubtitle": "Kiểm soát khách ra vào, đón trả trẻ an toàn, giao nhận hàng và xử lý sự cố.",
+  "guardHomeQuickActionsSection": "Tác vụ trực cổng nhanh",
+  "guardHomeVisitorsInsideSection": "Khách đang ở trong trường",
+  "guardHomeOpenIncidentsSection": "Sự cố an ninh đang theo dõi",
+  "guardIncidentAtLocationSemantic": "Chi tiết sự cố tại {location}",
+  "@guardIncidentAtLocationSemantic": {
+    "placeholders": {
+      "location": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHomeLiveScansSection": "Quét mặt Hikvision gần nhất",
+  "guardVisitorCheckoutConfirmTitle": "Xác nhận khách rời trường",
+  "guardVisitorCheckoutGateConfirmMsg": "Ghi nhận khách {name} đã rời khỏi cổng trường?",
+  "@guardVisitorCheckoutGateConfirmMsg": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardConfirmGateOutBtn": "Xác nhận ra cổng",
+
+  "guardSafetyTitle": "Sự cố & Bàn giao ca",
+  "guardSafetyLockedDesc": "sự cố an ninh, bàn giao ca và kích hoạt khẩn cấp",
+  "guardSafetyIncidentsTab": "Sự cố an ninh",
+  "guardSafetyHandoversTab": "Bàn giao ca",
+  "guardEmergencyCardTitle": "Chế độ xử lý khẩn cấp",
+  "guardEmergencyCardDesc": "Phát cảnh báo khẩn cấp tức thời tới Ban Giám hiệu, giáo viên và tổ bảo vệ khi xảy ra nguy cơ an ninh, cháy nổ hoặc y tế.",
+  "guardEmergencyActivateBtn": "Kích hoạt chế độ khẩn cấp",
+
+  "guardLogsTitle": "Khách & Giao nhận hàng",
+  "guardLogsLockedDesc": "sổ khách ra vào và giao nhận hàng NCC",
+  "guardLogsVisitorsTab": "Sổ khách ra vào",
+  "guardLogsDeliveriesTab": "Giao nhận hàng NCC",
+
+  "guardArrivalSearchHint": "Tìm tên bé, mã học sinh hoặc mã thẻ...",
+  "guardArrivalRuleTitle": "Quy tắc ghi nhận qua cổng",
+  "guardArrivalRuleMsg": "Tại đây bảo vệ chỉ ghi nhận bé ĐẾN cổng. Trả trẻ rời trường thực hiện ở mục Đón trả lớp.",
+  "guardArrivalLookupSection": "Tra cứu học sinh & người đón",
+  "guardArrivalEmptySearchMsg": "Kiểm tra lại tên bé, mã học sinh hoặc xóa bộ lọc tìm kiếm.",
+  "guardArrivalNoStudentsCard": "Chưa có danh sách học sinh để tra cứu.",
+  "guardGateLogTodaySection": "Nhật ký cổng hôm nay ({count})",
+  "@guardGateLogTodaySection": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardGateLogEmptyToday": "Chưa có lượt qua cổng nào trong ngày hôm nay.",
+
+  "guardConfirmPickupTitle": "Xác nhận đối chiếu & giao trẻ",
+  "guardConfirmMandatoryAlertTitle": "Bắt buộc đối chiếu trước khi bàn giao",
+  "guardConfirmMandatoryAlertMsg": "Chỉ mở khóa xác nhận khi bảo vệ đã kiểm tra đủ giấy tờ, ảnh và biển số (nếu có).",
+  "guardConfirmIdentityCheck": "Đã đối chiếu danh tính & giấy tờ người đón (Bắt buộc)",
+  "guardConfirmVehicleCheck": "Đã đối chiếu phương tiện & biển số {plate} (Bắt buộc)",
+  "@guardConfirmVehicleCheck": {
+    "placeholders": {
+      "plate": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardConfirmAbsentOverride": "Bé có mặt thực tế hôm nay (bàn giao ngoại lệ)",
+  "guardHandoverNoteOptional": "Ghi chú bàn giao (tùy chọn)",
+  "guardConfirmPickupSubmitBtn": "Xác nhận giao trẻ",
+  "guardPickerHasPhotoHint": "Hồ sơ có ảnh nhận diện người đón — cần đối chiếu trực tiếp.",
+
+  "guardDeliveryCheckoutTitle": "Xác nhận xe giao hàng rời trường",
+  "guardDeliveryCheckoutMsg": "Ghi nhận xe giao hàng của {supplier} đã rời khỏi cổng trường?",
+  "@guardDeliveryCheckoutMsg": {
+    "placeholders": {
+      "supplier": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryCheckoutBtn": "Xe giao hàng ra",
+  "guardDeliveryStatExpectedPo": "PO chờ giao",
+  "guardDeliveryStatTodayVehicles": "Xe hôm nay",
+  "guardDeliveryStatusInside": "Đang giao",
+  "guardDeliveryStatusDeparted": "Đã rời cổng",
+  "guardDeliveryLogInBtn": "Ghi nhận xe giao hàng vào",
+  "guardDeliveryExpectedOrdersHeader": "Đơn PO đã duyệt chờ giao ({count})",
+  "@guardDeliveryExpectedOrdersHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryLogHeader": "Sổ xe giao hàng ({total} · {inside} đang giao)",
+  "@guardDeliveryLogHeader": {
+    "placeholders": {
+      "total": {
+        "type": "Object"
+      },
+      "inside": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliverySearchHint": "Tìm nhà cung cấp, tài xế, mã PO, SĐT, người nhận, biển số...",
+  "guardDeliveryFilterEmptyTitle": "Không có lượt giao hàng phù hợp",
+  "guardDeliveryFilterEmptyMsg": "Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ sổ giao hàng.",
+  "guardDeliveryEmptyDay": "Chưa có lượt xe giao hàng nhà cung cấp nào trong ngày.",
+  "guardDeliveryReceiveByPoBtn": "Tiếp nhận xe theo PO này",
+  "guardDeliveryDetailSemantic": "Chi tiết giao hàng {supplier}",
+  "@guardDeliveryDetailSemantic": {
+    "placeholders": {
+      "supplier": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryCardSubtitle": "Tài xế: {driver}{plate} · Nhận: {recipient}",
+  "@guardDeliveryCardSubtitle": {
+    "placeholders": {
+      "driver": {
+        "type": "Object"
+      },
+      "plate": {
+        "type": "Object"
+      },
+      "recipient": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryPoCodePrefix": "PO: {code}",
+  "@guardDeliveryPoCodePrefix": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+
+  "guardDeliveryValidationError": "Vui lòng nhập nhà cung cấp, tài xế, hàng hóa và người nhận.",
+  "guardDeliveryLinkPoLabel": "Liên kết đơn mua hàng (PO)",
+  "guardDeliveryNoPoOption": "Không liên kết đơn mua hàng",
+  "guardDeliverySupplierField": "Nhà cung cấp *",
+  "guardDeliveryDriverField": "Người giao hàng / Tài xế *",
+  "guardDeliveryItemsField": "Hàng hóa giao đến *",
+  "guardDeliveryRecipientField": "Người / Bộ phận nhận *",
+  "guardDeliverySubmitBtn": "Ghi nhận xe vào giao hàng",
+
+  "guardDirectHandoverTitle": "Bàn giao trẻ trực tiếp",
+  "guardSelectRegisteredPicker": "Chọn người đón trong hồ sơ",
+  "guardEnterOtherPicker": "Nhập người đón khác",
+  "guardUnregisteredPickerTitle": "Quy định người đón chưa đăng ký",
+  "guardUnregisteredPickerMsg": "Người đón ngoài danh sách ủy quyền bắt buộc có mã OTP xác thực từ phụ huynh hoặc xác nhận trực tiếp từ quản lý — không được bỏ qua quy trình xác minh.",
+  "guardPickerNameRequiredField": "Họ tên người đón *",
+  "guardPickerRelationHint": "VD: Ông ngoại, Cô ruột",
+  "guardVerifiedOtpIdField": "Mã phiên OTP đã xác thực (nếu có)",
+  "guardDirectIdentityCheck": "Đã đối chiếu danh tính người đón (Bắt buộc)",
+  "guardDirectVehicleCheck": "Đã đối chiếu biển số {plate} (Bắt buộc)",
+  "@guardDirectVehicleCheck": {
+    "placeholders": {
+      "plate": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDirectAbsentOverride": "Bé có đi học thực tế hôm nay (bàn giao ngoại lệ)",
+  "guardDirectHandoverSubmitBtn": "Xác nhận bàn giao trực tiếp",
+
+  "guardSchoolStaffFallback": "Nhân sự trường",
+  "guardAtTimeSuffix": " lúc {time}",
+  "@guardAtTimeSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardActivatedByLine": "Kích hoạt bởi {actor}{timeSuffix}",
+  "@guardActivatedByLine": {
+    "placeholders": {
+      "actor": {
+        "type": "Object"
+      },
+      "timeSuffix": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardEmergencyActiveSemantic": "Cảnh báo chế độ khẩn cấp đang bật: {title}",
+  "@guardEmergencyActiveSemantic": {
+    "placeholders": {
+      "title": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardEmergencyActiveBannerTitle": "CHẾ ĐỘ KHẨN CẤP ĐANG BẬT",
+  "guardEmergencyContactBoardNote": "Liên hệ Ban Giám hiệu để kết thúc chế độ khẩn cấp.",
+
+  "guardMethodQr": "Quét QR",
+  "guardMethodOtp": "Mã OTP",
+  "guardMethodGateDevice": "Thiết bị cổng",
+  "guardMethodPickup": "Bàn giao trẻ",
+  "guardMethodManual": "Thủ công",
+  "guardGateLogSubtitle": "Lịch sử lượt học sinh đến cổng và bàn giao ra cổng theo ngày.",
+  "guardReadOnlyChip": "Chỉ đọc",
+  "guardGateLogEmptyTitle": "Chưa có lượt qua cổng",
+  "guardGateLogEmptyMsg": "Không có ghi nhận lượt đến cổng hay ra cổng trong ngày đang chọn.",
+  "guardGateLogFilterEmptyTitle": "Không có lượt phù hợp bộ lọc",
+  "guardGateLogFilterEmptyMsg": "Thử chọn lại bộ lọc để xem toàn bộ nhật ký cổng trong ngày.",
+  "guardRecordedByPrefix": "Ghi nhận: {name}",
+  "@guardRecordedByPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+
+  "guardCreateHandoverTitle": "Tạo biên bản bàn giao ca trực",
+  "guardShiftField": "Ca trực *",
+  "guardNoReceiversMsg": "Chưa có tài khoản nhận bàn giao khả dụng.",
+  "guardReceiverField": "Người nhận ca *",
+  "guardKeysEquipmentField": "Chìa khóa & trang thiết bị",
+  "guardSaveSendHandoverBtn": "Lưu & gửi bàn giao ca",
+  "guardAcceptHandoverTitle": "Xác nhận nhận ca trực",
+  "guardAcceptHandoverAlertTitle": "Đối chiếu biên bản từ {name}",
+  "@guardAcceptHandoverAlertTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardAcceptHandoverAlertMsg": "Khách còn lại: {visitors} · Sự cố mở: {incidents}. Trượt thanh bên dưới sau khi đã kiểm đếm đủ chìa khóa và thiết bị.",
+  "@guardAcceptHandoverAlertMsg": {
+    "placeholders": {
+      "visitors": {
+        "type": "Object"
+      },
+      "incidents": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardAcceptHandoverNoteField": "Ghi chú tiếp nhận (tùy chọn)",
+  "guardSlideAcceptHandoverLabel": "Trượt để xác nhận nhận ca",
+  "guardSlideAcceptHandoverConfirmed": "Đã xác nhận nhận ca",
+  "guardEmergencyOnlyBoardTitle": "Chỉ Ban Giám hiệu mới có quyền kết thúc",
+  "guardEmergencyOnlyBoardMsg": "Chỉ sử dụng khi có nguy cơ thực sự. Hệ thống sẽ phát cảnh báo ưu tiên tới Ban Giám hiệu, giáo viên và tổ bảo vệ.",
+  "guardEmergencyTypeField": "Loại tình huống khẩn cấp *",
+  "guardEmergencyTitleField": "Tiêu đề cảnh báo *",
+  "guardEmergencyInstructionsField": "Hướng dẫn xử lý tức thời *",
+  "guardSlideActivateEmergencyLabel": "Trượt để kích hoạt khẩn cấp",
+  "guardSlideActivateEmergencyConfirmed": "Đang phát cảnh báo khẩn cấp...",
+
+  "guardHandoverStatTotal": "Biên bản",
+  "guardHandoverStatPending": "Chờ nhận",
+  "guardHandoverStatAccepted": "Đã nhận",
+  "guardHandoverSafeProcessTitle": "Quy trình bàn giao ca an toàn",
+  "guardHandoverSafeProcessMsg": "Chỉ người được chỉ định nhận ca mới hiển thị nút xác nhận tiếp nhận bàn giao.",
+  "guardCreateHandoverBtn": "Tạo bàn giao ca",
+  "guardHandoverEmptyDay": "Chưa có biên bản bàn giao ca nào trong ngày.",
+  "guardHandoverFromToLine": "Giao: {from} → Nhận: {to}",
+  "@guardHandoverFromToLine": {
+    "placeholders": {
+      "from": {
+        "type": "Object"
+      },
+      "to": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverAcceptedChip": "Đã nhận ca",
+  "guardHandoverPendingChip": "Chờ xác nhận",
+  "guardHandoverVisitorsRemainingChip": "Khách còn lại: {count}",
+  "@guardHandoverVisitorsRemainingChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverOpenIncidentsChip": "Sự cố đang mở: {count}",
+  "@guardHandoverOpenIncidentsChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverEquipmentPrefix": "Trang thiết bị & chìa khóa: {items}",
+  "@guardHandoverEquipmentPrefix": {
+    "placeholders": {
+      "items": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverAcceptNotePrefix": "Ghi chú nhận ca: {note}",
+  "@guardHandoverAcceptNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverCreatedAt": "Lập lúc {time}",
+  "@guardHandoverCreatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHandoverAcceptedAtSuffix": " · Nhận lúc {time}",
+  "@guardHandoverAcceptedAtSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardAcceptHandoverBtn": "Xác nhận nhận ca",
+
+  "guardShiftPendingBadge": "{shift} · Chờ nhận ca",
+  "@guardShiftPendingBadge": {
+    "placeholders": {
+      "shift": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardShiftOnDutyBadge": "{shift} · Đang trực",
+  "@guardShiftOnDutyBadge": {
+    "placeholders": {
+      "shift": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardQuickSearchBtn": "Tìm trẻ / người đón",
+  "guardReportIncidentBtn": "Báo cáo sự cố",
+  "guardHeroHeadlineVisitors": "{count} khách đang trong trường",
+  "@guardHeroHeadlineVisitors": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHeroEyebrow": "TRẠNG THÁI AN NINH CỔNG",
+  "guardHeroSubtitle": "{waiting} chờ đón · {verify} cần xác minh · {incidents} sự cố mở · {handovers} bàn giao chờ nhận",
+  "@guardHeroSubtitle": {
+    "placeholders": {
+      "waiting": {
+        "type": "Object"
+      },
+      "verify": {
+        "type": "Object"
+      },
+      "incidents": {
+        "type": "Object"
+      },
+      "handovers": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardHeroBadgeAttention": "Cần chú ý",
+  "guardHeroBadgeStable": "Ổn định",
+  "guardKpiWaitingPickup": "Chờ đón hôm nay",
+  "guardKpiNeedsVerification": "Cần xác minh",
+  "guardKpiVisitorsInside": "Khách trong trường",
+  "guardKpiOpenIncidents": "Sự cố mở",
+  "guardKpiDeliveries": "Giao hàng",
+  "guardChecklistTitle": "Checklist trực ca & kiểm tra cổng",
+  "guardChecklistSubtitle": "Chạm từng mục để xác nhận kiểm tra an ninh đầu ca",
+  "guardChecklistAllDone": "Đã hoàn tất kiểm tra an ninh đầu ca trực",
+  "guardChecklistPerimeterTitle": "Kiểm tra khóa cổng, rào chắn & khu vực đón trả",
+  "guardChecklistPerimeterSub": "Đảm bảo lối ra vào thông thoáng, an toàn cho trẻ",
+  "guardChecklistPerimeterTag": "Đầu ca",
+  "guardChecklistDeviceTitle": "Kiểm tra thiết bị quét mặt Hikvision & thẻ khách",
+  "guardChecklistDeviceActiveSub": "Đã ghi nhận {count} lượt quét gần đây",
+  "@guardChecklistDeviceActiveSub": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardChecklistDeviceIdleSub": "Chạm để xác nhận thiết bị cổng hoạt động bình thường",
+  "guardChecklistDeviceTag": "Thiết bị",
+  "guardChecklistHandoverTitle": "Đối chiếu sổ bàn giao ca & chìa khóa",
+  "guardChecklistHandoverPendingSub": "Còn {count} biên bản bàn giao chờ nhận",
+  "@guardChecklistHandoverPendingSub": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardChecklistHandoverClearSub": "Không còn biên bản bàn giao tồn đọng",
+  "guardChecklistHandoverTag": "Bàn giao",
+
+  "guardTileGatePickup": "Đón trẻ & QR",
+  "guardTileVisitorsDeliveries": "Khách & Hàng",
+  "guardTileSafetyShift": "Sự cố & Ca",
+  "guardTileTimekeeping": "Chấm công",
+  "guardTileSchedule": "Lịch trực",
+  "guardBoardTasksSecuritySub": "Xem công việc phân công cho tổ bảo vệ trong ngày",
+  "guardNoVisitorsInside": "Hiện không có khách ngoài nào đang ở trong khuôn viên trường.",
+  "guardVisitorDetailViewSemantic": "Xem chi tiết khách {name}",
+  "@guardVisitorDetailViewSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardBadgePrefix": "Thẻ: {badge}",
+  "@guardBadgePrefix": {
+    "placeholders": {
+      "badge": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardCheckoutVisitorBtn": "Check-out khách rời trường",
+  "guardNoLiveScans": "Chưa ghi nhận lượt quét khuôn mặt gần đây từ thiết bị cổng.",
+
+  "guardRolePrincipal": "Ban Giám hiệu",
+  "guardRoleVicePrincipal": "Phó Hiệu trưởng",
+  "guardRoleAdmin": "Quản trị trường",
+  "guardRoleGuard": "Bảo vệ",
+  "guardRoleTeacher": "Giáo viên",
+  "guardRoleHr": "Nhân sự",
+  "guardRoleChef": "Bếp / Dinh dưỡng",
+  "guardRoleAccountant": "Kế toán",
+  "guardRoleNurse": "Y tế",
+  "guardRoleSystem": "Hệ thống",
+  "guardRelatedStudentChip": "Liên quan: {name}",
+  "@guardRelatedStudentChip": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIncidentDescLabel": "Mô tả sự việc",
+  "guardIncidentActionTakenLabel": "Biện pháp xử lý ban đầu",
+  "guardIncidentResolutionLabel": "Ghi chú cập nhật",
+  "guardIncidentTimelineSection": "Dòng thời gian xử lý",
+  "guardIncidentTimelineReported": "Báo cáo sự cố",
+  "guardSecurityTeamFallback": "Tổ bảo vệ",
+  "guardIncidentTimelineAck": "Ban Giám hiệu tiếp nhận",
+  "guardSchoolMgmtFallback": "Quản lý trường",
+  "guardIncidentTimelineDirective": "Chỉ đạo quản lý",
+  "guardIncidentActionHandOver": "Bàn giao quản lý",
+  "guardIncidentLockedHandedOver": "Sự cố đã bàn giao cho Ban Giám hiệu xử lý — không thể chỉnh sửa.",
+  "guardIncidentLockedClosed": "Sự cố đã được đóng bởi Ban Giám hiệu.",
+  "guardIncidentReadOnlyHint": "Chế độ xem chi tiết chỉ đọc.",
+  "guardIncidentUpdateTitle": "Cập nhật: {status}",
+  "@guardIncidentUpdateTitle": {
+    "placeholders": {
+      "status": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIncidentResolutionNoteLabel": "Ghi chú xử lý (tùy chọn)",
+
+  "guardReportIncidentSheetTitle": "Báo cáo sự cố an ninh",
+  "guardOnSiteEmergencyAlertTitle": "Lưu ý quy trình khẩn cấp tại chỗ",
+  "guardIncidentCategoryField": "Loại sự cố *",
+  "guardIncidentSeverityField": "Mức độ nghiêm trọng *",
+  "guardIncidentSeverityNormalOpt": "Thông thường",
+  "guardIncidentSeveritySeriousOpt": "Nghiêm trọng (cảnh báo BGH)",
+  "guardIncidentSeverityEmergencyOpt": "Khẩn cấp (cảnh báo ưu tiên)",
+  "guardIncidentLocationField": "Vị trí xảy ra *",
+  "guardIncidentDescField": "Mô tả sự việc *",
+  "guardIncidentSubmitBtn": "Gửi báo cáo sự cố",
+
+  "guardIncidentStatTotal": "Tổng sự cố",
+  "guardIncidentCreateNewBtn": "Báo cáo sự cố mới",
+  "guardIncidentEmpty": "Chưa ghi nhận sự cố an ninh nào.",
+  "guardIncidentFilterEmptyTitle": "Không có sự cố phù hợp bộ lọc",
+  "guardIncidentFilterEmptyMsg": "Chưa có sự cố nào thuộc mức độ hoặc trạng thái đang chọn.",
+  "guardIncidentDetailSemantic": "Chi tiết sự cố {category} tại {location}",
+  "@guardIncidentDetailSemantic": {
+    "placeholders": {
+      "category": {
+        "type": "Object"
+      },
+      "location": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardIncidentActionTakenPrefix": "Xử lý ban đầu: {action}",
+  "@guardIncidentActionTakenPrefix": {
+    "placeholders": {
+      "action": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardResolutionNotePrefix": "Ghi chú cập nhật: {note}",
+  "@guardResolutionNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardBoardDirectivesHeading": "Chỉ đạo từ Ban Giám hiệu:",
+
+  "guardOtpStep1Title": "Bước 1: Gửi mã OTP tới phụ huynh",
+  "guardOtpNoStudentsHint": "Hãy tìm học sinh ở mục \"Đến cổng\" trước khi gửi OTP.",
+  "guardSelectStudentField": "Chọn học sinh *",
+  "guardOtpProxyNameField": "Họ tên người đón hộ *",
+  "guardOtpProxyPhoneField": "Số điện thoại người đón *",
+  "guardOtpIdLast4Field": "4 số cuối CCCD (tùy chọn)",
+  "guardOtpPlateField": "Biển số xe (tùy chọn)",
+  "guardOtpSendBtn": "Gửi OTP tới phụ huynh",
+  "guardOtpStep2Title": "Bước 2: Nhập mã OTP từ phụ huynh",
+  "guardOtpWaitingChip": "Đang chờ OTP",
+  "guardOtpPickerPhoneLine": "SĐT người đón: ***{last4}",
+  "@guardOtpPickerPhoneLine": {
+    "placeholders": {
+      "last4": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpExpiresAtSuffix": " · Hết hạn lúc {time}",
+  "@guardOtpExpiresAtSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpSixDigitsField": "Mã OTP 6 chữ số *",
+  "guardOtpVerifyBtn": "Xác thực OTP",
+  "guardOtpNewRequestBtn": "Tạo yêu cầu OTP mới",
+  "guardOtpValidCardTitle": "OTP hợp lệ · Bé {studentName}",
+  "@guardOtpValidCardTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpProxyPickerLine": "Người đón hộ: {name}",
+  "@guardOtpProxyPickerLine": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpVerifiedChip": "Đã xác thực OTP",
+  "guardOtpConfirmNowBtn": "Đối chiếu & xác nhận giao trẻ ngay",
+  "guardOtpResetBtn": "Hoàn tất / Tạo phiên OTP khác",
+
+  "guardPickerPhotoDefaultLabel": "Ảnh chân dung người đón đã đăng ký",
+  "guardPickerPhotoNamedLabel": "Ảnh chân dung người đón · {name}",
+  "@guardPickerPhotoNamedLabel": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardPickerPhotoErrorMsg": "Không tải được ảnh hồ sơ người đón — vui lòng kiểm tra trực tiếp giấy tờ tùy thân trước khi xác nhận.",
+
+  "guardPickupSafetyAlertTitle": "Lưu ý an toàn bàn giao trẻ",
+  "guardPickupSafetyAlertMsg": "Đăng ký người đón chưa phải xác minh — vui lòng đối chiếu giấy tờ, ảnh và biển số tại cổng trước khi bàn giao.",
+  "guardScheduledPickupSection": "Thông tin lịch đón đã đăng ký",
+  "guardRegisteredPickersSection": "Danh sách người đón đã đăng ký ({count})",
+  "@guardRegisteredPickersSection": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardNoRegisteredPickersMsg": "Học sinh chưa có người đón đăng ký sẵn — cần OTP từ phụ huynh hoặc xác minh Ban Giám hiệu.",
+  "guardHandedOverToLine": "Đã bàn giao cho {picker}{timeSuffix}{confirmedSuffix}",
+  "@guardHandedOverToLine": {
+    "placeholders": {
+      "picker": {
+        "type": "Object"
+      },
+      "timeSuffix": {
+        "type": "Object"
+      },
+      "confirmedSuffix": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardConfirmedBySuffix": " · Xác nhận: {name}",
+  "@guardConfirmedBySuffix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardProceedVerifyHandoverBtn": "Tiến hành đối chiếu & bàn giao",
+  "guardDirectHandoverOtherPickerBtn": "Bàn giao trực tiếp (người đón khác)",
+  "guardProceedDirectHandoverBtn": "Tiến hành đối chiếu & bàn giao trực tiếp",
+  "guardAuthorizedRegisteredChip": "Ủy quyền đăng ký",
+  "guardExpectedPickupTimeLine": "Giờ đón dự kiến: {time}",
+  "@guardExpectedPickupTimeLine": {
+    "placeholders": {
+      "time": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardParentNotePrefix": "Ghi chú phụ huynh: {note}",
+  "@guardParentNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "Object"
+      }
+    }
+  },
+
+  "guardScheduledPickupSemantic": "Chi tiết lịch đón bé {studentName}",
+  "@guardScheduledPickupSemantic": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardAwaitingHandoverChip": "Chờ giao",
+  "guardViewDetailVerifyBtn": "Xem chi tiết & đối chiếu",
+  "guardRosterStudentSemantic": "Chi tiết đón trẻ bé {studentName}",
+  "@guardRosterStudentSemantic": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDepartedShortLine": "Đã giao cho {picker}{timeSuffix}",
+  "@guardDepartedShortLine": {
+    "placeholders": {
+      "picker": {
+        "type": "Object"
+      },
+      "timeSuffix": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardUndoHandoverBtn": "Hoàn tác bàn giao",
+  "guardUndoHandoverDialogTitle": "Hoàn tác bàn giao trẻ",
+  "guardUndoHandoverReasonLabel": "Lý do hoàn tác *",
+  "guardUndoHandoverDialogMsg": "Hệ thống sẽ gửi thông báo đính chính tới phụ huynh của bé {studentName}.",
+  "@guardUndoHandoverDialogMsg": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardViewDetailConfirmBtn": "Xem chi tiết & xác nhận giao trẻ",
+  "guardViewDetailHandoverBtn": "Xem chi tiết & bàn giao",
+
+  "guardNoActiveClassrooms": "Hiện chưa có lớp học hoạt động nào để theo dõi đón trả.",
+  "guardRosterSearchHint": "Tìm tên bé, mã học sinh hoặc người đón...",
+  "guardScheduledPickupsHeader": "Lịch đón đăng ký trước",
+  "guardStudentListHeader": "Danh sách học sinh ({count})",
+  "@guardStudentListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardClassroomNoStudents": "Lớp chưa có học sinh đang theo học.",
+  "guardRosterFilterEmptyMsg": "Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ danh sách lớp.",
+  "guardSelectClassroomPrompt": "Chọn một lớp để xem danh sách trả trẻ hôm nay.",
+
+  "guardQrCardTitle": "Kiểm tra mã QR tại cổng",
+  "guardQrCardSubtitle": "Nhập hoặc dán mã QR lịch đón (PICKUP:...) hoặc mã thẻ học sinh (STUDENT:...).",
+  "guardQrInputLabel": "Mã QR / Mã thẻ",
+  "guardQrInputHint": "VD: PICKUP:A1B2C3D4 hoặc HS001",
+  "guardQrCheckBtn": "Kiểm tra mã QR",
+  "guardOtpSectionTitle": "OTP đón hộ cho người chưa ủy quyền",
+  "guardQrPickupResultTitle": "Lịch đón: {studentName}",
+  "@guardQrPickupResultTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardQrValidChip": "Hợp lệ",
+  "guardVerifyConfirmHandoverBtn": "Đối chiếu & xác nhận giao trẻ",
+  "guardGateStatusArrived": "Đã vào trường",
+  "guardGateStatusNotRecorded": "Chưa qua cổng",
+
+  "guardQuickSearchTitle": "Tra cứu nhanh học sinh & người đón",
+  "guardQuickSearchSubtitle": "Tìm xuyên tất cả lớp học — chỉ hiển thị 4 số cuối SĐT/CCCD để bảo vệ thông tin trẻ.",
+  "guardQuickSearchHint": "Nhập tên bé, mã học sinh hoặc mã thẻ...",
+  "guardQuickSearchFilterEmptyMsg": "Thử lại tên bé, mã học sinh hoặc xóa bộ lọc.",
+  "guardQuickSearchEmptyTitle": "Chưa có danh sách học sinh",
+  "guardQuickSearchEmptyMsg": "Nhập tên hoặc mã học sinh để tra cứu nhanh.",
+  "guardRecordArrivalShortBtn": "Ghi nhận đến cổng",
+  "guardOpenGatePickupBtn": "Mở cổng đón trẻ",
+
+  "guardSecurityOnlyBannerTitle": "Chức năng dành riêng cho bảo vệ trực cổng",
+  "guardSecurityOnlyBannerMsg": "Tài khoản nhân viên hỗ trợ không sử dụng mục {feature}. Vui lòng quay lại không gian làm việc của bạn để chấm công, xem lịch và thông báo.",
+  "@guardSecurityOnlyBannerMsg": {
+    "placeholders": {
+      "feature": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardBackToSupportWorkspaceBtn": "Về không gian nhân viên hỗ trợ",
+
+  "guardSupportEyebrow": "NHÂN VIÊN HỖ TRỢ",
+  "guardSupportHomeTitle": "Không gian nhân viên hỗ trợ",
+  "guardSupportHeroEyebrow": "HỒ SƠ CÔNG TÁC",
+  "guardSupportHelloHeadline": "Xin chào, {name}",
+  "@guardSupportHelloHeadline": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardSupportCodePrefix": "Mã: {code}",
+  "@guardSupportCodePrefix": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardSupportDailyToolsSection": "Tiện ích công việc hằng ngày",
+  "guardSupportDailyChecklistSection": "Nhắc việc trong ngày",
+  "guardSupportChecklistSubtitle": "Chạm từng mục để đánh dấu công việc đã kiểm tra hôm nay",
+  "guardSupportChecklistAllDone": "Hoàn tất mọi đầu việc nhắc nhở hôm nay",
+
+  "guardVerifyReasonOtp": "Đón hộ qua mã OTP",
+  "guardVerifyReasonPhoto": "Cần đối chiếu ảnh chân dung",
+  "guardVerifyReasonVehicle": "Cần đối chiếu biển số {plate}",
+  "@guardVerifyReasonVehicle": {
+    "placeholders": {
+      "plate": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVerifyReasonAbsent": "Bé đang điểm danh vắng mặt",
+  "guardVerificationQueueTitle": "Trường hợp cần xác minh",
+  "guardVerificationQueueCountChip": "{count} trường hợp",
+  "@guardVerificationQueueCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVerificationNoBypassTitle": "Không bỏ qua quy trình xác minh",
+  "guardVerificationNoBypassMsg": "Mọi trường hợp dưới đây cần đối chiếu kỹ tại Cổng đón trẻ hoặc liên hệ trực tiếp Ban Giám hiệu khi có sai khác.",
+  "guardVerificationEmptyTitle": "Không có trường hợp cần xác minh đặc biệt",
+  "guardVerificationEmptyMsg": "Các lượt đón và an ninh cổng hiện đang ổn định.",
+  "guardVerificationIncidentsHeader": "Cảnh báo an ninh cổng ({count})",
+  "@guardVerificationIncidentsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVerificationPickupsHeader": "Lịch đón cần đối chiếu kỹ ({count})",
+  "@guardVerificationPickupsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardOtpChip": "OTP",
+  "guardVerifyChip": "Đối chiếu",
+  "guardOpenGateToVerifyBtn": "Mở cổng đón trẻ để xác minh",
+  "guardAlertChip": "Cảnh báo",
+  "guardHoldChildSafeWarning": "Giữ trẻ an toàn tại khu vực cổng và liên hệ ngay Ban Giám hiệu để xác minh.",
+  "guardViewIncidentDetailBtn": "Xem chi tiết sự cố",
+
+  "guardVisitorDetailSubtitle": "Khách ra vào · {date}",
+  "@guardVisitorDetailSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVisitorStatusInside": "Đang trong trường",
+  "guardVisitorStatusCheckedOut": "Đã rời trường",
+  "guardPurposeField": "Mục đích",
+  "guardVisitorHostDetailField": "Người / bộ phận tiếp đón",
+  "guardVisitorAllowedAreaDetailField": "Khu vực được phép",
+  "guardIdLast4DetailField": "CCCD (4 số cuối)",
+  "guardVisitorCheckInTimeField": "Giờ vào cổng",
+  "guardVisitorCheckOutTimeField": "Giờ rời cổng",
+  "guardDeliveryDetailSubtitle": "Giao nhận hàng NCC · {date}",
+  "@guardDeliveryDetailSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardDeliveryPoCodeField": "Mã đơn PO",
+  "guardDeliveryDriverDetailField": "Tài xế giao hàng",
+  "guardDeliveryItemsDetailField": "Hàng hóa giao nhận",
+  "guardDeliveryRecipientDetailField": "Người nhận tại trường",
+  "guardDeliveryAreaDetailField": "Khu vực giao nhận",
+  "guardDeliveryCheckInTimeField": "Giờ xe vào cổng",
+  "guardDeliveryCheckOutTimeField": "Giờ xe rời cổng",
+  "guardDeliveryCheckoutConfirmBtn": "Xác nhận xe giao hàng ra",
+
+  "guardVisitorValidationRequired": "Vui lòng nhập họ tên khách, mục đích và người cần gặp.",
+  "guardVisitorValidationId4": "Giấy tờ tùy thân chỉ nhập đúng 4 chữ số cuối.",
+  "guardCreateVisitorTitle": "Ghi nhận khách vào trường",
+  "guardVisitorNameField": "Họ tên khách *",
+  "guardVisitorPurposeField": "Mục đích liên hệ *",
+  "guardVisitorHostField": "Người / bộ phận cần gặp *",
+  "guardIdLast4ShortField": "4 số cuối CCCD",
+  "guardSaveVisitorBtn": "Lưu khách vào trường",
+
+  "guardVisitorCheckoutCampusConfirmMsg": "Ghi nhận khách {name} đã rời khỏi trường?",
+  "@guardVisitorCheckoutCampusConfirmMsg": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardVisitorCheckoutBtn": "Khách rời trường",
+  "guardVisitorStatTotal": "Tổng khách",
+  "guardVisitorStatInside": "Trong trường",
+  "guardVisitorStatOut": "Đã rời",
+  "guardVisitorLogInBtn": "Ghi nhận khách vào",
+  "guardVisitorSearchHint": "Tìm tên khách, đơn vị, thẻ, SĐT, người gặp, biển số...",
+  "guardVisitorFilterEmptyTitle": "Không có lượt khách phù hợp bộ lọc",
+  "guardVisitorFilterEmptyMsg": "Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ sổ khách.",
+  "guardVisitorEmptyDay": "Chưa có lượt khách ra vào nào trong ngày.",
+  "guardVisitorDetailSemantic": "Chi tiết khách {name}",
+  "@guardVisitorDetailSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "guardBadgeShortPrefix": "Thẻ {badge}",
+  "@guardBadgeShortPrefix": {
+    "placeholders": {
+      "badge": {
+        "type": "Object"
+      }
+    }
+  }
+}

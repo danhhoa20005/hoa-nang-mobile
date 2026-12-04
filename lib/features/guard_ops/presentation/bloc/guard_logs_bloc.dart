@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_logs_entities.dart';
 import '../../domain/entities/guard_params.dart';
 import '../../domain/repositories/guard_ops_repository.dart';
@@ -73,7 +74,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
       final failure =
           visitorsRes.failureOrNull ??
           deliveriesRes.failureOrNull ??
-          const UnknownFailure(message: 'Không thể tải sổ khách và giao nhận hàng');
+          UnknownFailure(message: PureL10n.pGuardErrLoadLogs());
       if (failure is CancelledFailure) return;
       emit(state.copyWith(status: LoadStatus.failure, failure: failure));
       return;
@@ -103,7 +104,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận khách ${visitor.fullName} vào trường.',
+          feedbackMessage: PureL10n.pGuardFeedbackVisitorCheckedIn(visitor.fullName),
         ),
       );
       await _fetchAll(emit, dateKey);
@@ -123,7 +124,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận khách ${visitor.fullName} rời trường.',
+          feedbackMessage: PureL10n.pGuardFeedbackVisitorCheckedOut(visitor.fullName),
         ),
       );
       await _fetchAll(emit, dateKey);
@@ -143,7 +144,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận xe giao hàng từ ${delivery.supplierName}.',
+          feedbackMessage: PureL10n.pGuardFeedbackDeliveryCheckedIn(delivery.supplierName),
         ),
       );
       await _fetchAll(emit, dateKey);
@@ -163,7 +164,7 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận xe giao hàng ${delivery.supplierName} rời trường.',
+          feedbackMessage: PureL10n.pGuardFeedbackDeliveryCheckedOut(delivery.supplierName),
         ),
       );
       await _fetchAll(emit, dateKey);

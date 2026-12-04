@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -24,6 +25,7 @@ class _ChefServingsBreakdownBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final plan = state.servingPlan;
@@ -38,31 +40,35 @@ class _ChefServingsBreakdownBody extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Bảng suất ăn theo lớp · ${Formatters.dateKeyDisplay(state.dateKey)}',
-              style: theme.textTheme.titleLarge,
-            ),
+            Text(l10n.kitchBreakdownTitle(Formatters.dateKeyDisplay(state.dateKey)), style: theme.textTheme.titleLarge),
             const SizedBox(height: 2),
             Text(
-              'Phân tách suất đã chốt điểm danh, suất dự kiến và khay dị ứng có mặt theo từng lớp.',
+              l10n.kitchBreakdownSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.sm),
             HnStatStrip(
               items: [
-                HnStatItem(label: 'Đã chốt ĐD', value: '${state.confirmedServings}', accentColor: sem.success),
-                HnStatItem(label: 'Dự kiến', value: '${state.projectedServings}', accentColor: sem.warning),
-                HnStatItem(label: 'Tổng nấu', value: '${state.totalCooked}', accentColor: sem.info),
+                HnStatItem(
+                  label: l10n.kitchStatConfirmedAtt,
+                  value: '${state.confirmedServings}',
+                  accentColor: sem.success,
+                ),
+                HnStatItem(
+                  label: l10n.kitchStatProjected,
+                  value: '${state.projectedServings}',
+                  accentColor: sem.warning,
+                ),
+                HnStatItem(label: l10n.kitchStatTotalCooked, value: '${state.totalCooked}', accentColor: sem.info),
               ],
             ),
             if (closing != null) ...[
               const SizedBox(height: AppSpacing.sm),
               LucianInlineAlert(
                 tone: LucianAlertTone.success,
-                title: 'Đã chốt sổ cuối ngày',
+                title: l10n.kitchClosedEndOfDayTitle,
                 message:
-                    'Thời điểm chốt: ${Formatters.dateTime(closing.closedAt)} · '
-                    'Còn lại: ${closing.leftoverCookedCount} · Hủy: ${closing.disposedCookedCount}'
+                    '${l10n.kitchClosedBreakdownMsg(Formatters.dateTime(closing.closedAt), closing.leftoverCookedCount, closing.disposedCookedCount)}'
                     '${closing.note.isNotEmpty ? ' · ${closing.note}' : ''}',
               ),
             ],
@@ -70,15 +76,16 @@ class _ChefServingsBreakdownBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               LucianInlineAlert(
                 tone: LucianAlertTone.danger,
-                title: 'Chưa đủ dữ liệu suất đặc biệt',
-                message:
-                    'Chưa tải được dữ liệu dị ứng của ${state.failedAllergyClassroomNames.length} lớp '
-                    '(${state.failedAllergyClassroomNames.join(', ')}) — KHÔNG suy diễn là không có dị ứng.',
+                title: l10n.kitchSpecialDietIncompleteTitle,
+                message: l10n.kitchAllergyFailMessage(
+                  state.failedAllergyClassroomNames.length,
+                  state.failedAllergyClassroomNames.join(', '),
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.sm),
             if (classes.isEmpty)
-              const AppEmptyState(title: 'Chưa có dữ liệu suất ăn theo lớp', icon: Icons.restaurant_menu_rounded)
+              AppEmptyState(title: l10n.kitchBreakdownEmpty, icon: Icons.restaurant_menu_rounded)
             else
               for (final cls in classes) ...[
                 _BreakdownClassCard(
@@ -114,6 +121,7 @@ class _BreakdownClassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final op = operation;
@@ -131,13 +139,13 @@ class _BreakdownClassCard extends StatelessWidget {
           AppCardHeader(
             title: Text(plan.className, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
             subtitle: Text(
-              'Có mặt: ${plan.actualPresentStudents}/${plan.totalEnrolledStudents}'
-              '${plan.absentCount > 0 ? ' · Nghỉ: ${plan.absentCount}' : ''}'
-              '${plan.unmarkedCount > 0 ? ' · Chưa ĐD: ${plan.unmarkedCount}' : ''}',
+              '${l10n.kitchClassPresentCount(plan.actualPresentStudents, plan.totalEnrolledStudents)}'
+              '${plan.absentCount > 0 ? l10n.kitchClassAbsentSuffix(plan.absentCount) : ''}'
+              '${plan.unmarkedCount > 0 ? l10n.kitchClassUnmarkedSuffix(plan.unmarkedCount) : ''}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: isConfirmed ? 'Đã chốt ĐD' : 'Dự kiến',
+              label: isConfirmed ? l10n.kitchStatConfirmedAtt : l10n.kitchStatProjected,
               tone: isConfirmed ? StatusTone.success : StatusTone.warning,
               dense: true,
             ),
@@ -147,25 +155,33 @@ class _BreakdownClassCard extends StatelessWidget {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              AppStatusChip(label: 'KH: ${plan.recommendedServings}', tone: StatusTone.primary, dense: true),
+              AppStatusChip(label: l10n.kitchChipPlan(plan.recommendedServings), tone: StatusTone.primary, dense: true),
               if (allergyLoadFailed || specialCount == null)
-                const AppStatusChip(
-                  label: 'Chưa rõ suất dị ứng',
+                AppStatusChip(
+                  label: l10n.kitchAllergyPortionsUnknown,
                   tone: StatusTone.danger,
                   icon: Icons.warning_amber_rounded,
                   dense: true,
                 )
               else ...[
-                AppStatusChip(label: 'Suất thường: $regularCount', tone: StatusTone.neutral, dense: true),
+                AppStatusChip(label: l10n.kitchRegularPortions(regularCount!), tone: StatusTone.neutral, dense: true),
                 AppStatusChip(
-                  label: 'Suất đặc biệt: $specialCount',
+                  label: l10n.kitchSpecialPortions(specialCount),
                   tone: specialCount > 0 ? StatusTone.danger : StatusTone.success,
                   dense: true,
                 ),
               ],
-              AppStatusChip(label: 'Nấu: ${op?.cookedCount ?? '—'}', tone: StatusTone.info, dense: true),
-              AppStatusChip(label: 'Giao: ${op?.deliveredCount ?? '—'}', tone: StatusTone.warning, dense: true),
-              AppStatusChip(label: 'Nhận: ${op?.receivedCount ?? '—'}', tone: StatusTone.success, dense: true),
+              AppStatusChip(label: l10n.kitchChipCook(op?.cookedCount ?? '—'), tone: StatusTone.info, dense: true),
+              AppStatusChip(
+                label: l10n.kitchChipDeliver(op?.deliveredCount ?? '—'),
+                tone: StatusTone.warning,
+                dense: true,
+              ),
+              AppStatusChip(
+                label: l10n.kitchChipReceive(op?.receivedCount ?? '—'),
+                tone: StatusTone.success,
+                dense: true,
+              ),
             ],
           ),
           if (!allergyLoadFailed &&
@@ -175,7 +191,7 @@ class _BreakdownClassCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                'Lớp có $enrolledAllergyCount bé thuộc hồ sơ dị ứng (hôm nay không có mặt trong danh sách điểm danh).',
+                l10n.kitchAllergyAbsentTodayNote(enrolledAllergyCount),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -183,21 +199,24 @@ class _BreakdownClassCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               [
-                if (op?.deliveredAt != null) 'Giao lớp: ${Formatters.time(op!.deliveredAt)}',
-                if (op?.receivedAt != null) 'Lớp xác nhận: ${Formatters.time(op!.receivedAt)}',
+                if (op?.deliveredAt != null) l10n.kitchDeliveredColonTime(Formatters.time(op!.deliveredAt)),
+                if (op?.receivedAt != null) l10n.kitchClassConfirmedColonTime(Formatters.time(op!.receivedAt)),
               ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: sem.info, fontWeight: FontWeight.w600),
             ),
           ],
           if (op != null && op.history.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text('Lịch sử ghi nhận:', style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              l10n.kitchRecordHistoryLabel,
+              style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 2),
             for (final item in op.history)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  '• ${item.actionLabel}: ${item.count} suất'
+                  '${l10n.kitchHistoryBulletPortions(item.actionLabel, item.count)}'
                   '${item.at != null ? ' (${Formatters.time(item.at)})' : ''}'
                   '${item.note.trim().isNotEmpty ? ' — ${item.note.trim()}' : ''}',
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

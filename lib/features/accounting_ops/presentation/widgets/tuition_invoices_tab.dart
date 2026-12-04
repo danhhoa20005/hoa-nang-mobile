@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -38,16 +39,20 @@ class TuitionInvoicesTab extends StatelessWidget {
   final ValueChanged<AccountantInvoice> onOpenInvoiceActions;
   final VoidCallback? onLoadMoreInvoices;
 
-  static const _statusChoices = <(String?, String)>[
-    (null, 'Tất cả'),
-    ('unpaid', 'Chưa thu'),
-    ('partial', 'Thu 1 phần'),
-    ('paid', 'Đã thu đủ'),
-    ('overdue', 'Quá hạn'),
-  ];
+  List<(String?, String)> _statusChoices(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      (null, l10n.acctFilterAll),
+      ('unpaid', l10n.acctStatusUnpaidFilter),
+      ('partial', l10n.acctStatusPartialFilter),
+      ('paid', l10n.acctStatusPaidFilter),
+      ('overdue', l10n.acctOverdueChip),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isClosed = state.isPeriodClosed;
 
@@ -58,12 +63,12 @@ class TuitionInvoicesTab extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Danh sách hóa đơn (${state.invoiceTotal > 0 ? state.invoiceTotal : state.invoices.length})',
+                l10n.acctInvoiceListCount(state.invoiceTotal > 0 ? state.invoiceTotal : state.invoices.length),
                 style: theme.textTheme.titleMedium,
               ),
             ),
             AppButton(
-              label: 'Lập hàng loạt',
+              label: l10n.acctBulkCreateBtn,
               icon: Icons.library_add_outlined,
               variant: AppButtonVariant.tonal,
               expand: false,
@@ -72,11 +77,7 @@ class TuitionInvoicesTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        AppSearchBar(
-          controller: searchController,
-          hint: 'Tìm theo tên học sinh hoặc lớp...',
-          onChanged: onSearchChanged,
-        ),
+        AppSearchBar(controller: searchController, hint: l10n.acctInvoiceSearchHint, onChanged: onSearchChanged),
         const SizedBox(height: AppSpacing.sm),
         if (state.classrooms.isNotEmpty) ...[
           SingleChildScrollView(
@@ -84,7 +85,7 @@ class TuitionInvoicesTab extends StatelessWidget {
             child: Row(
               children: [
                 AppFilterChip(
-                  label: 'Tất cả lớp',
+                  label: l10n.acctAllClassesFilter,
                   selected: state.classroomFilter == null,
                   onSelected: (_) => onClassroomChanged(null),
                 ),
@@ -106,7 +107,7 @@ class TuitionInvoicesTab extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final (code, label) in _statusChoices) ...[
+              for (final (code, label) in _statusChoices(context)) ...[
                 AppFilterChip(
                   label: label,
                   selected: state.statusFilter == code,
@@ -120,15 +121,15 @@ class TuitionInvoicesTab extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         if (state.invoices.isEmpty && state.hasActiveFilters)
           AppFilterEmptyState(
-            title: 'Không tìm thấy hóa đơn phù hợp',
-            message: 'Thử điều chỉnh từ khóa, lớp hoặc trạng thái lọc hiện tại.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.acctNoMatchingInvoicesTitle,
+            message: l10n.acctNoMatchingInvoicesMsg,
+            clearLabel: l10n.acctClearFilters,
             onClearFilter: onClearFilters,
           )
         else if (state.invoices.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có hóa đơn trong kỳ này',
-            message: 'Bấm Lập hàng loạt để tạo hóa đơn học phí cho kỳ đang chọn.',
+          AppEmptyState(
+            title: l10n.acctNoInvoicesInPeriodTitle,
+            message: l10n.acctNoInvoicesInPeriodMsg,
             icon: Icons.receipt_long_outlined,
           )
         else ...[
@@ -143,13 +144,18 @@ class TuitionInvoicesTab extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Đang hiển thị ${state.invoices.length}/${state.invoiceTotal} hóa đơn (Trang ${state.invoicePage}/${state.invoiceTotalPages})',
+                      l10n.acctShowingInvoicesPage(
+                        state.invoices.length,
+                        state.invoiceTotal,
+                        state.invoicePage,
+                        state.invoiceTotalPages,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.muted),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   AppButton(
-                    label: 'Tải thêm',
+                    label: l10n.acctLoadMore,
                     icon: Icons.expand_more_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -173,6 +179,7 @@ class _InvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final statusPres = StatusPresentation.invoice(context, invoice.status);
@@ -186,7 +193,7 @@ class _InvoiceCard extends StatelessWidget {
           AppCardHeader(
             title: Text(invoice.studentName, style: theme.textTheme.titleSmall),
             subtitle: Text(
-              '${invoice.className} · Kỳ ${invoice.period}',
+              l10n.acctClassPeriodSubtitle(invoice.className, invoice.period),
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
             trailing: Wrap(
@@ -195,9 +202,9 @@ class _InvoiceCard extends StatelessWidget {
               children: [
                 statusPres.chip(dense: true),
                 if (overdue)
-                  const AppStatusChip(
+                  AppStatusChip(
                     dense: true,
-                    label: 'Quá hạn',
+                    label: l10n.acctOverdueChip,
                     tone: StatusTone.danger,
                     icon: Icons.warning_amber_rounded,
                   ),
@@ -205,10 +212,14 @@ class _InvoiceCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          MoneyRow(label: 'Tổng phải thu', value: Formatters.money(invoice.totalAmount)),
-          MoneyRow(label: 'Đã thu', value: Formatters.money(invoice.paidAmount), valueColor: semantic.success),
+          MoneyRow(label: l10n.acctKpiTotalBilled, value: Formatters.money(invoice.totalAmount)),
           MoneyRow(
-            label: 'Còn phải thu',
+            label: l10n.acctCollectedShort,
+            value: Formatters.money(invoice.paidAmount),
+            valueColor: semantic.success,
+          ),
+          MoneyRow(
+            label: l10n.acctRemainingToCollect,
             value: Formatters.money(invoice.remainingAmount),
             emphasize: true,
             valueColor: invoice.remainingAmount > 0 ? semantic.danger : semantic.success,
@@ -216,7 +227,7 @@ class _InvoiceCard extends StatelessWidget {
           if (invoice.dueDate != null) ...[
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Hạn đóng: ${Formatters.date(invoice.dueDate)} · Chạm để thu tiền / biên lai',
+              l10n.acctDueAndTapHint(Formatters.date(invoice.dueDate)),
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
           ],

@@ -4,6 +4,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_attendance_entities.dart';
 import '../../domain/repositories/hr_ops_repository.dart';
 import 'hr_attendance_event.dart';
@@ -106,7 +107,7 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
     );
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã lưu ánh xạ ID máy chấm công'));
+      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: PureL10n.pHrMappingSaved()));
       await _onMappingsRequested(HrDeviceMappingsRequested(event.deviceId), emit);
       if (emit.isDone) return;
       await _loadAll(emit, date: state.date, refreshing: true);
@@ -118,7 +119,7 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
     final res = await _repo.deleteDevicePersonMapping(event.deviceId, event.mappingId);
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: 'Đã xóa bản ghi ánh xạ'));
+      emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: PureL10n.pHrMappingDeleted()));
       await _onMappingsRequested(HrDeviceMappingsRequested(event.deviceId), emit);
       if (emit.isDone) return;
       await _loadAll(emit, date: state.date, refreshing: true);

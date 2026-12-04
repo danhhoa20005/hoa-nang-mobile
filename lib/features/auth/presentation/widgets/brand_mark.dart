@@ -6,6 +6,7 @@ import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 
 /// Các biến thể nhận diện chính thức từ bộ **Hoa Nắng App Asset Kit (Mầm Non — PNG)**.
 enum BrandMarkVariant {
@@ -244,14 +245,14 @@ class _BrandMarkState extends State<BrandMark> with SingleTickerProviderStateMix
 class HoaNangLogoLockup extends StatelessWidget {
   const HoaNangLogoLockup({
     super.key,
-    this.title = 'Hoa Nắng School',
+    this.title,
     this.titleSize,
     this.pillLabel,
     this.showRays = true,
     this.compact = false,
   });
 
-  final String title;
+  final String? title;
   final double? titleSize;
   final String? pillLabel;
   final bool showRays;
@@ -265,8 +266,9 @@ class HoaNangLogoLockup extends StatelessWidget {
     final pillBg = isDark ? AppPalette.darkBrandContainer : AppPalette.brandContainer;
     final pillFg = isDark ? AppPalette.darkBrandGreen : AppPalette.onBrandContainer;
     final effectiveSize = titleSize ?? (compact ? 17.0 : 28.0);
-    final effectivePill =
-        pillLabel ?? Localizations.of<AppLocalizations>(context, AppLocalizations)?.authBrandPillPreschool ?? 'Mầm Non';
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final effectiveTitle = title ?? l10n?.appName ?? PureL10n.pCoreAppName();
+    final effectivePill = pillLabel ?? l10n?.authBrandPillPreschool ?? PureL10n.pCoreBrandPillPreschool();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -278,7 +280,7 @@ class HoaNangLogoLockup extends StatelessWidget {
           children: [
             Flexible(
               child: Text(
-                title,
+                effectiveTitle,
                 textAlign: compact ? TextAlign.start : TextAlign.center,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   fontSize: effectiveSize,

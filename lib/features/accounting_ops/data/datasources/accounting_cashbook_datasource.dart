@@ -1,7 +1,9 @@
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/accounting_period.dart';
 import '../../domain/entities/cashbook_audit_entities.dart';
@@ -86,7 +88,7 @@ class AccountingCashbookDatasource {
         if (input.expectedRevision > 0) 'changeReason': input.changeReason.trim(),
       },
     );
-    return requireMap(body).strOr('message', 'Đã lưu số đối soát quỹ cuối ngày');
+    return AppLocale.serverMessageOr(requireMap(body).str('message'), PureL10n.pAcctReconSavedFallback());
   }
 
   /// SECURITY: Kế toán CHỈ được gọi `GET /hr/audit` với `category: 'payroll'` (nhóm khác trả 403).

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -18,6 +19,7 @@ Future<void> showReconciliationHistorySheet(
   return showAppBottomSheet<void>(
     context,
     builder: (ctx) {
+      final l10n = ctx.l10n;
       final theme = Theme.of(ctx);
       final semantic = ctx.semantic;
       return Padding(
@@ -28,11 +30,11 @@ Future<void> showReconciliationHistorySheet(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Lịch sử đối soát ngày ${Formatters.dateKeyDisplay(day.workDate)}',
+                l10n.acctReconHistoryTitle(Formatters.dateKeyDisplay(day.workDate)),
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               Text(
-                '${history.length} phiên bản kiểm quỹ đã lưu (đối chiếu thủ công với sao kê)',
+                l10n.acctReconHistorySubtitle(history.length),
                 style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -43,7 +45,7 @@ Future<void> showReconciliationHistorySheet(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppCardHeader(
-                        title: Text('Phiên bản #${h.revision}', style: theme.textTheme.titleSmall),
+                        title: Text(l10n.acctRevisionNumber(h.revision), style: theme.textTheme.titleSmall),
                         subtitle: Text(
                           '${h.changedByName} · ${Formatters.dateTime(h.changedAt)}',
                           style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
@@ -52,18 +54,21 @@ Future<void> showReconciliationHistorySheet(
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       MoneyRow(
-                        label: 'Thực tế (Thu / Chi)',
+                        label: l10n.acctActualInOutLabel,
                         value: '${Formatters.money(h.actual.totalIn)} / ${Formatters.money(h.actual.totalOut)}',
                       ),
                       MoneyRow(
-                        label: 'Sổ sách (Thu / Chi)',
+                        label: l10n.acctBookInOutLabel,
                         value:
                             '${Formatters.money(h.bookSnapshot.totalIn)} / ${Formatters.money(h.bookSnapshot.totalOut)}',
                       ),
                       if (h.changeReason.isNotEmpty)
-                        Text('Lý do sửa: ${h.changeReason}', style: theme.textTheme.bodySmall),
+                        Text(l10n.acctEditReasonLine(h.changeReason), style: theme.textTheme.bodySmall),
                       if (h.note.isNotEmpty)
-                        Text('Ghi chú: ${h.note}', style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted)),
+                        Text(
+                          l10n.acctNoteWithText(h.note),
+                          style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
+                        ),
                     ],
                   ),
                 ),

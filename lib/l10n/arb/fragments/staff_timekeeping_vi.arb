@@ -76,5 +76,18 @@
   "timekeepingNoticePriorityHigh": "Quan trọng",
   "timekeepingNoticeLocation": "Địa điểm",
   "timekeepingNoticeEventTime": "Thời gian",
-  "timekeepingLoadMore": "Tải thêm"
+  "timekeepingLoadMore": "Tải thêm",
+  "timekeepingRoleAll": "Toàn trường",
+  "timekeepingRoleTeacher": "Giáo viên",
+  "timekeepingRolePrincipal": "Ban Giám hiệu",
+  "timekeepingRoleHr": "Nhân sự",
+  "timekeepingRoleAccountant": "Kế toán",
+  "timekeepingRoleChef": "Bếp / Dinh dưỡng",
+  "timekeepingRoleGuard": "Bảo vệ",
+  "timekeepingRoleParent": "Phụ huynh",
+  "timekeepingRoleAdmin": "Quản trị",
+  "timekeepingSourceBiometric": "Máy chấm công",
+  "timekeepingSourceManual": "Thủ công",
+  "timekeepingSourceCorrection": "Điều chỉnh",
+  "timekeepingSourceMerged": "Tổng hợp"
 }

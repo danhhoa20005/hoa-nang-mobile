@@ -27,10 +27,8 @@ class GuardIncidentsHandoverPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isNonSecuritySupportStaffOf(context)) {
-      return const GuardSecurityLockedScaffold(
-        title: 'Sự cố & Bàn giao ca',
-        featureDescription: 'sự cố an ninh, bàn giao ca và kích hoạt khẩn cấp',
-      );
+      final l10n = context.l10n;
+      return GuardSecurityLockedScaffold(title: l10n.guardSafetyTitle, featureDescription: l10n.guardSafetyLockedDesc);
     }
     final userId = _readUserId(context);
     return BlocProvider(
@@ -55,13 +53,10 @@ class GuardIncidentsHandoverView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isNonSecuritySupportStaffOf(context)) {
-      return const GuardSecurityLockedScaffold(
-        title: 'Sự cố & Bàn giao ca',
-        featureDescription: 'sự cố an ninh, bàn giao ca và kích hoạt khẩn cấp',
-      );
-    }
     final l10n = context.l10n;
+    if (isNonSecuritySupportStaffOf(context)) {
+      return GuardSecurityLockedScaffold(title: l10n.guardSafetyTitle, featureDescription: l10n.guardSafetyLockedDesc);
+    }
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return BlocListener<GuardSafetyBloc, GuardSafetyState>(
@@ -83,13 +78,13 @@ class GuardIncidentsHandoverView extends StatelessWidget {
             return Column(
               children: [
                 HnManagementTopBar(
-                  title: 'Sự cố & Bàn giao ca',
+                  title: l10n.guardSafetyTitle,
                   showBrandLogo: false,
                   actions: [
                     HnTopBarIconButton(
                       icon: Icons.history_rounded,
-                      tooltip: 'Nhật ký cổng',
-                      semanticLabel: 'Nhật ký cổng',
+                      tooltip: l10n.guardGateLogTitle,
+                      semanticLabel: l10n.guardGateLogTitle,
                       onTap: () => showGuardGateLogSheet(context, initialDateKey: state.dateKey),
                     ),
                   ],
@@ -99,9 +94,9 @@ class GuardIncidentsHandoverView extends StatelessWidget {
                   child: HnSegmentedTabs<GuardSafetySegment>(
                     selected: state.segment,
                     onChanged: (seg) => context.read<GuardSafetyBloc>().add(GuardSafetySegmentChanged(seg)),
-                    options: const [
-                      HnSegmentOption(value: GuardSafetySegment.incidents, label: 'Sự cố an ninh'),
-                      HnSegmentOption(value: GuardSafetySegment.handovers, label: 'Bàn giao ca'),
+                    options: [
+                      HnSegmentOption(value: GuardSafetySegment.incidents, label: l10n.guardSafetyIncidentsTab),
+                      HnSegmentOption(value: GuardSafetySegment.handovers, label: l10n.guardSafetyHandoversTab),
                     ],
                   ),
                 ),
@@ -162,15 +157,14 @@ class _EmergencyPanicCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return LucianInlineAlert(
       tone: LucianAlertTone.danger,
       icon: Icons.emergency_rounded,
-      title: 'Chế độ xử lý khẩn cấp',
-      message:
-          '$kGuardOnSiteEmergencyNotice\n'
-          'Phát cảnh báo khẩn cấp tức thời tới Ban Giám hiệu, giáo viên và tổ bảo vệ khi xảy ra nguy cơ an ninh, cháy nổ hoặc y tế.',
+      title: l10n.guardEmergencyCardTitle,
+      message: '$kGuardOnSiteEmergencyNotice\n${l10n.guardEmergencyCardDesc}',
       action: AppButton(
-        label: 'Kích hoạt chế độ khẩn cấp',
+        label: l10n.guardEmergencyActivateBtn,
         icon: Icons.warning_amber_rounded,
         variant: AppButtonVariant.danger,
         loading: busy,

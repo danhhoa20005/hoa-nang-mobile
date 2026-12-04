@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/kitchen_safety_entities.dart';
 import '../bloc/chef_safety_inventory_bloc.dart';
 
@@ -71,36 +73,33 @@ class _SafetyStepBodyState extends State<_SafetyStepBody> {
     super.dispose();
   }
 
-  static List<(String, String)> _fieldsForStep(int step) => switch (step) {
-    1 => const [
-      ('sourceVerified', 'Nguồn gốc, hóa đơn & chứng từ nguyên liệu hợp lệ'),
-      ('packagingPassed', 'Bao bì nguyên vẹn, còn hạn sử dụng rõ ràng'),
-      ('sensoryPassed', 'Cảm quan nguyên liệu tươi mới, không mùi lạ'),
+  static List<(String, String)> _fieldsForStep(AppLocalizations l10n, int step) => switch (step) {
+    1 => [
+      ('sourceVerified', l10n.kitchCheckS1Source),
+      ('packagingPassed', l10n.kitchCheckS1Packaging),
+      ('sensoryPassed', l10n.kitchCheckS1Sensory),
     ],
-    2 => const [
-      ('kitchenHygiene', 'Khu vực chế biến sạch sẽ, sàn khô ráo'),
-      ('equipmentHygiene', 'Dụng cụ, dao thớt vệ sinh đúng quy trình'),
-      ('staffHygiene', 'Nhân viên bếp đủ bảo hộ, găng tay, tạp dề'),
-      ('rawCookedSeparated', 'Phân tách nghiêm ngặt thực phẩm sống và chín'),
-      ('cookingVerified', 'Kiểm soát nhiệt độ nấu chín kỹ đạt yêu cầu'),
+    2 => [
+      ('kitchenHygiene', l10n.kitchCheckS2Kitchen),
+      ('equipmentHygiene', l10n.kitchCheckS2Equipment),
+      ('staffHygiene', l10n.kitchCheckS2Staff),
+      ('rawCookedSeparated', l10n.kitchCheckS2Separated),
+      ('cookingVerified', l10n.kitchCheckS2Cooking),
     ],
-    _ => const [
-      ('sensoryPassed', 'Món ăn chín đều, màu sắc & mùi vị đạt chuẩn'),
-      ('utensilsHygiene', 'Khay, thìa, bát chia suất sạch và đã khử khuẩn'),
-    ],
+    _ => [('sensoryPassed', l10n.kitchCheckS3Sensory), ('utensilsHygiene', l10n.kitchCheckS3Utensils)],
   };
 
-  static String _stepTitle(int step) => switch (step) {
-    1 => 'Bước 1 · Nguyên liệu đầu vào',
-    2 => 'Bước 2 · Quá trình chế biến',
-    _ => 'Bước 3 · Trước khi chia suất & ăn',
+  static String _stepTitle(AppLocalizations l10n, int step) => switch (step) {
+    1 => l10n.kitchStep1FullTitle,
+    2 => l10n.kitchStep2FullTitle,
+    _ => l10n.kitchStep3FullTitle,
   };
 
   void _submit() {
     final passed = _checks.values.every((v) => v);
     final note = _noteCtrl.text.trim();
     if (!passed && note.isEmpty) {
-      setState(() => _noteError = 'Có mục chưa đạt; bắt buộc nhập ghi chú xử lý');
+      setState(() => _noteError = context.l10n.kitchErrSafetyFailedNoteReq);
       return;
     }
     widget.bloc.add(
@@ -116,8 +115,9 @@ class _SafetyStepBodyState extends State<_SafetyStepBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final fields = _fieldsForStep(widget.step);
+    final fields = _fieldsForStep(l10n, widget.step);
     final passed = _checks.values.every((v) => v);
 
     return SingleChildScrollView(
@@ -131,13 +131,13 @@ class _SafetyStepBodyState extends State<_SafetyStepBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('${_stepTitle(widget.step)} · ${widget.mealType.label}', style: theme.textTheme.titleLarge),
+          Text('${_stepTitle(l10n, widget.step)} · ${widget.mealType.label}', style: theme.textTheme.titleLarge),
           if (widget.step == 3) ...[
             const SizedBox(height: AppSpacing.xs),
-            const LucianInlineAlert(
+            LucianInlineAlert(
               tone: LucianAlertTone.info,
-              title: 'Điều kiện lưu mẫu trước Bước 3',
-              message: 'Hệ thống yêu cầu đã lưu mẫu đủ các món trong thực đơn bữa này trước khi xác nhận đạt Bước 3.',
+              title: l10n.kitchStep3SampleReqTitle,
+              message: l10n.kitchStep3SampleReqMsg,
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
@@ -153,7 +153,7 @@ class _SafetyStepBodyState extends State<_SafetyStepBody> {
             ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
-            label: passed ? 'Ghi chú kiểm thực (không bắt buộc)' : 'Ghi chú xử lý mục chưa đạt *',
+            label: passed ? l10n.kitchFieldSafetyNoteOptional : l10n.kitchFieldSafetyNoteRequired,
             controller: _noteCtrl,
             maxLines: 2,
             maxLength: 500,
@@ -163,13 +163,13 @@ class _SafetyStepBodyState extends State<_SafetyStepBody> {
           const SizedBox(height: AppSpacing.md),
           if (passed)
             LucianMorphActionButton(
-              label: 'Xác nhận đạt Bước ${widget.step}',
+              label: l10n.kitchBtnConfirmStepPass(widget.step),
               icon: Icons.verified_outlined,
               onPressed: _submit,
             )
           else
             AppButton(
-              label: 'Ghi nhận tạm giữ (chưa đạt)',
+              label: l10n.kitchBtnRecordHeld,
               icon: Icons.pause_circle_outline_rounded,
               variant: AppButtonVariant.danger,
               onPressed: _submit,

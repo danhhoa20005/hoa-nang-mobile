@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -32,6 +33,7 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final debts = state.debtReport;
@@ -48,17 +50,21 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppCardHeader(
-                title: Text('Tổng hợp công nợ kỳ ${state.month.periodKey}', style: theme.textTheme.titleSmall),
+                title: Text(l10n.acctDebtSummaryPeriod(state.month.periodKey), style: theme.textTheme.titleSmall),
                 trailing: AppStatusChip(
                   dense: true,
-                  label: '${debts?.totalInvoices ?? 0} hóa đơn',
+                  label: l10n.acctInvoicesCountChip(debts?.totalInvoices ?? 0),
                   tone: (debts?.overdueDebt ?? 0) > 0 ? StatusTone.danger : StatusTone.warning,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              MoneyRow(label: 'Tổng công nợ còn lại', value: Formatters.money(debts?.totalDebt ?? 0), emphasize: true),
               MoneyRow(
-                label: 'Trong đó quá hạn',
+                label: l10n.acctTotalRemainingDebt,
+                value: Formatters.money(debts?.totalDebt ?? 0),
+                emphasize: true,
+              ),
+              MoneyRow(
+                label: l10n.acctOfWhichOverdue,
                 value: Formatters.money(debts?.overdueDebt ?? 0),
                 valueColor: semantic.danger,
               ),
@@ -68,14 +74,14 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
                 runSpacing: AppSpacing.xs,
                 children: [
                   AppButton(
-                    label: 'Nhắc tất cả nợ',
+                    label: l10n.acctRemindAllDebts,
                     icon: Icons.notifications_active_outlined,
                     expand: false,
                     loading: busy,
                     onPressed: (debts == null || debts.totalInvoices == 0) ? null : () => onRemindDebts(false),
                   ),
                   AppButton(
-                    label: 'Chỉ nhắc quá hạn',
+                    label: l10n.acctRemindOverdueOnly,
                     icon: Icons.warning_amber_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -87,11 +93,11 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
             ],
           ),
         ),
-        AppSectionHeader(title: 'Danh sách công nợ (${debts?.items.length ?? 0})'),
+        AppSectionHeader(title: l10n.acctDebtListCount(debts?.items.length ?? 0)),
         if (debts == null || debts.items.isEmpty)
-          const AppEmptyState(
-            title: 'Không còn công nợ trong kỳ này',
-            message: 'Tất cả hóa đơn hợp lệ đã được thanh toán đủ.',
+          AppEmptyState(
+            title: l10n.acctNoDebtPeriodTitle,
+            message: l10n.acctNoDebtPeriodMsg,
             icon: Icons.check_circle_outline_rounded,
           )
         else
@@ -100,14 +106,17 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
               for (final item in debts.items)
                 HnGroupedRow(
                   title: item.invoice.studentName,
-                  subtitle:
-                      '${item.invoice.className} · Hạn ${Formatters.date(item.invoice.dueDate)} · Nợ ${Formatters.money(item.remainingAmount)}',
+                  subtitle: l10n.acctDebtRowSubtitle(
+                    item.invoice.className,
+                    Formatters.date(item.invoice.dueDate),
+                    Formatters.money(item.remainingAmount),
+                  ),
                   icon: item.overdue ? Icons.warning_amber_rounded : Icons.receipt_long_outlined,
                   tintContainer: item.overdue ? dBg : wBg,
                   tintForeground: item.overdue ? dFg : wFg,
                   trailing: AppStatusChip(
                     dense: true,
-                    label: item.overdue ? 'Quá hạn' : 'Còn nợ',
+                    label: item.overdue ? l10n.acctOverdueChip : l10n.acctUnpaidDebtLabel,
                     tone: item.overdue ? StatusTone.danger : StatusTone.warning,
                   ),
                   showChevron: true,
@@ -116,19 +125,19 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
             ],
           ),
         AppSectionHeader(
-          title: 'Biểu phí mẫu (${state.feeSchedules.length})',
-          actionLabel: isClosed ? null : '+ Thêm mức thu',
+          title: l10n.acctFeeSchedulesCount(state.feeSchedules.length),
+          actionLabel: isClosed ? null : l10n.acctAddFeeScheduleAction,
           onAction: isClosed ? null : () => onAddOrEditSchedule(null),
         ),
         if (state.feeSchedules.isEmpty) ...[
           AppEmptyState(
-            title: 'Chưa có biểu phí cho kỳ ${state.month.periodKey}',
-            message: 'Thiết lập mức thu mẫu theo lớp để lập hóa đơn nhanh và chính xác.',
+            title: l10n.acctNoFeeSchedulePeriodTitle(state.month.periodKey),
+            message: l10n.acctNoFeeSchedulePeriodMsg,
             icon: Icons.table_chart_outlined,
             action: isClosed
                 ? null
                 : AppButton(
-                    label: 'Tạo biểu phí mẫu',
+                    label: l10n.acctCreateFeeScheduleBtn,
                     icon: Icons.add_rounded,
                     expand: false,
                     onPressed: () => onAddOrEditSchedule(null),
@@ -139,10 +148,10 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
             initialOpenIndex: null,
             items: [
               LucianAccordionItem(
-                title: 'Quy tắc áp dụng biểu phí & miễn giảm',
-                subtitle: 'Hướng dẫn kế toán lập hóa đơn hàng loạt',
+                title: l10n.acctFeeScheduleRulesTitle,
+                subtitle: l10n.acctFeeScheduleRulesSubtitle,
                 body: Text(
-                  'Biểu phí theo từng lớp được ưu tiên hơn mức chung toàn trường. Khi kỳ kế toán đã chốt sổ, biểu phí không thể sửa hoặc xóa để bảo toàn đối chiếu.',
+                  l10n.acctFeeScheduleRulesBody,
                   style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted, height: 1.45),
                 ),
               ),
@@ -155,7 +164,7 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
               for (final schedule in state.feeSchedules)
                 LucianAccordionItem(
                   title: schedule.scopeLabel,
-                  subtitle: 'Hạn đóng mặc định: ${Formatters.date(schedule.dueDate)}',
+                  subtitle: l10n.acctDefaultDueDate(Formatters.date(schedule.dueDate)),
                   trailingBadge: AppStatusChip(
                     dense: true,
                     label: Formatters.money(schedule.totalAmount),
@@ -164,13 +173,17 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MoneyRow(label: 'Học phí chính', value: Formatters.money(schedule.tuitionBase)),
-                      MoneyRow(label: 'Tiền ăn', value: Formatters.money(schedule.mealFee)),
-                      if (schedule.busFee > 0) MoneyRow(label: 'Tiền xe', value: Formatters.money(schedule.busFee)),
+                      MoneyRow(label: l10n.acctTuitionBaseLabel, value: Formatters.money(schedule.tuitionBase)),
+                      MoneyRow(label: l10n.acctMealFeeLabel, value: Formatters.money(schedule.mealFee)),
+                      if (schedule.busFee > 0)
+                        MoneyRow(label: l10n.acctBusFeeShortLabel, value: Formatters.money(schedule.busFee)),
                       if (schedule.extraFee > 0)
-                        MoneyRow(label: 'Khoản khác', value: Formatters.money(schedule.extraFee)),
+                        MoneyRow(label: l10n.acctExtraFeeShortLabel, value: Formatters.money(schedule.extraFee)),
                       if (schedule.discount > 0)
-                        MoneyRow(label: 'Giảm trừ', value: '-${Formatters.money(schedule.discount)}'),
+                        MoneyRow(
+                          label: l10n.acctDeductionDiscountLabel,
+                          value: '-${Formatters.money(schedule.discount)}',
+                        ),
                       if (!isClosed) ...[
                         const SizedBox(height: AppSpacing.xs),
                         Row(
@@ -179,12 +192,12 @@ class TuitionDebtsSchedulesTab extends StatelessWidget {
                             TextButton.icon(
                               onPressed: () => onAddOrEditSchedule(schedule),
                               icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text('Sửa'),
+                              label: Text(l10n.acctEdit),
                             ),
                             TextButton.icon(
                               onPressed: () => onDeleteSchedule(schedule),
                               icon: Icon(Icons.delete_outline_rounded, size: 18, color: semantic.danger),
-                              label: Text('Xóa', style: TextStyle(color: semantic.danger)),
+                              label: Text(l10n.acctDelete, style: TextStyle(color: semantic.danger)),
                             ),
                           ],
                         ),

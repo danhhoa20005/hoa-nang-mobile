@@ -1,10 +1,12 @@
 import '../../../../core/errors/failure.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/utils/idempotency.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_guards.dart';
 import '../../domain/entities/hr_payroll_comms_entities.dart';
 import '../mappers/hr_payroll_comms_mapper.dart';
@@ -33,9 +35,7 @@ class HrPayrollCommsRemote {
 
   Future<Result<String>> sendInternalAnnouncement(InternalAnnouncementInput input) async {
     if (!HrAnnouncementGuard.isAllowedForHr(category: input.category, priority: input.priority)) {
-      return const Result.failure(
-        ForbiddenFailure(message: 'Nhân sự (HR) chỉ được gửi thông báo mức Bình thường và không gửi Chỉ đạo.'),
-      );
+      return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemoteAnnouncementForbidden()));
     }
     return guardResult(() async {
       final body = await _client.post(
@@ -52,7 +52,7 @@ class HrPayrollCommsRemote {
           if (input.employeeIds.isNotEmpty) 'employeeIds': input.employeeIds,
         },
       );
-      return requireMap(body).strOr('message', 'Đã gửi thông báo nội bộ');
+      return AppLocale.serverMessageOr(requireMap(body).str('message'), PureL10n.pHrAnnouncementSentFallback());
     });
   }
 
@@ -62,7 +62,7 @@ class HrPayrollCommsRemote {
           ApiEndpoints.hrInternalTimesheets,
           body: {'employeeId': employeeId, 'period': period},
         );
-        return requireMap(body).strOr('message', 'Đã phát hành bảng công tháng');
+        return AppLocale.serverMessageOr(requireMap(body).str('message'), PureL10n.pHrTimesheetPublishedFallback());
       });
 
   Future<Result<List<HrAuditCategoryOption>>> getAuditOptions() => guardResult(() async {

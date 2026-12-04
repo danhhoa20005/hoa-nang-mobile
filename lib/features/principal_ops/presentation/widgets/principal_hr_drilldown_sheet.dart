@@ -72,12 +72,12 @@ class _HrDrilldownBody extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Nhân sự toàn trường (Chỉ đọc)',
+                            l10n.prinHrDrilldownTitle,
                             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           if (state.date.isNotEmpty)
                             Text(
-                              'Ngày ${Formatters.dateKeyDisplay(state.date)}',
+                              l10n.prinDateLabel(Formatters.dateKeyDisplay(state.date)),
                               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                             ),
                         ],
@@ -85,7 +85,7 @@ class _HrDrilldownBody extends StatelessWidget {
                     ),
                     IconButton(
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: 'Đóng',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -105,21 +105,25 @@ class _HrDrilldownBody extends StatelessWidget {
                         if (state.partialFailure != null) ...[
                           AppNoticeBanner(
                             tone: StatusTone.warning,
-                            title: 'Một phần dữ liệu nhân sự chưa tải được',
+                            title: l10n.prinHrPartialError,
                             message: failureMessage(l10n, state.partialFailure!),
-                            actionLabel: 'Thử lại',
+                            actionLabel: l10n.commonRetry,
                             onAction: () => bloc.add(HrDrilldownLoaded(date: date)),
                           ),
                           const SizedBox(height: AppSpacing.sm),
                         ],
                         if (tk != null) ...[
-                          const AppSectionHeader(title: 'Chấm công nhân sự hôm nay', topPadding: AppSpacing.xs),
+                          AppSectionHeader(title: l10n.prinStaffTimekeepingTodayHeader, topPadding: AppSpacing.xs),
                           HnStatStrip(
                             items: [
-                              HnStatItem(label: 'Có mặt', value: '${tk.checkedInCount}', accentColor: sem.success),
-                              HnStatItem(label: 'Đi muộn', value: '${tk.lateCount}', accentColor: sem.warning),
                               HnStatItem(
-                                label: 'Chưa chấm',
+                                label: l10n.statusPresent,
+                                value: '${tk.checkedInCount}',
+                                accentColor: sem.success,
+                              ),
+                              HnStatItem(label: l10n.statusLate, value: '${tk.lateCount}', accentColor: sem.warning),
+                              HnStatItem(
+                                label: l10n.prinNotCheckedInShort,
                                 value: '${tk.missingCheckInCount}',
                                 accentColor: tk.missingCheckInCount > 0 ? sem.danger : sem.success,
                               ),
@@ -130,35 +134,35 @@ class _HrDrilldownBody extends StatelessWidget {
                             AppCard(
                               padding: const EdgeInsets.all(AppSpacing.sm),
                               child: PrincipalKeyValueRow(
-                                label: 'Nhân sự đang nghỉ phép trong ngày',
-                                value: '${tk.onLeaveCount} người',
+                                label: l10n.prinStaffOnLeaveToday,
+                                value: l10n.prinCountPeople(tk.onLeaveCount),
                               ),
                             ),
                           ],
                         ],
                         if (staffing != null) ...[
-                          const AppSectionHeader(title: 'Thiếu giáo viên & Ca trực trống', topPadding: AppSpacing.md),
+                          AppSectionHeader(title: l10n.prinShortagesAndDutiesHeader, topPadding: AppSpacing.md),
                           if (staffing.teacherShortages.isEmpty && staffing.uncoveredDuties.isEmpty)
-                            const PrincipalEmptyQueueCard(message: 'Đủ giáo viên đứng lớp và ca trực trong ngày.')
+                            PrincipalEmptyQueueCard(message: l10n.prinFullStaffingToday)
                           else
                             HnGroupedCard(
                               children: [
                                 for (final s in staffing.teacherShortages)
                                   HnGroupedRow(
-                                    title: 'Thiếu GV: ${s.className}',
-                                    subtitle: 'Hiện có ${s.presentTeachers}/${s.requiredTeachers} GV đứng lớp',
+                                    title: l10n.prinAlertShortageTitle(s.className),
+                                    subtitle: l10n.prinPresentTeachersRatio(s.presentTeachers, s.requiredTeachers),
                                     icon: Icons.person_off_outlined,
                                     tintContainer: dBg,
                                     tintForeground: dFg,
                                     trailing: AppStatusChip(
-                                      label: 'Thiếu ${s.missingTeachers}',
+                                      label: l10n.prinShortageCountChip(s.missingTeachers),
                                       tone: StatusTone.danger,
                                       dense: true,
                                     ),
                                   ),
                                 for (final d in staffing.uncoveredDuties)
                                   HnGroupedRow(
-                                    title: 'Ca trực trống: ${d.shiftType}',
+                                    title: l10n.prinAlertUncoveredShiftTitle(d.shiftType),
                                     subtitle: '${d.employeeName} · ${d.time}',
                                     icon: Icons.schedule_rounded,
                                     tintContainer: wBg,
@@ -168,14 +172,14 @@ class _HrDrilldownBody extends StatelessWidget {
                             ),
                           if (staffing.replacements.isNotEmpty) ...[
                             AppSectionHeader(
-                              title: 'Điều động dạy thay (${staffing.replacements.length})',
+                              title: l10n.prinReplacementsHeader(staffing.replacements.length),
                               topPadding: AppSpacing.md,
                             ),
                             HnGroupedCard(
                               children: [
                                 for (final r in staffing.replacements)
                                   HnGroupedRow(
-                                    title: '${r.replacementEmployeeName} thay ${r.absentEmployeeName}',
+                                    title: l10n.prinReplacementTitle(r.replacementEmployeeName, r.absentEmployeeName),
                                     subtitle: [
                                       if (r.className.isNotEmpty) r.className,
                                       if (r.shiftName.isNotEmpty) r.shiftName,
@@ -192,7 +196,7 @@ class _HrDrilldownBody extends StatelessWidget {
                             tk.rows.any(
                               (r) => (!r.isOnLeave && r.checkInTime == null) || (r.lateMinutes ?? 0) > 0,
                             )) ...[
-                          const AppSectionHeader(title: 'Ngoại lệ chấm công nhân sự', topPadding: AppSpacing.md),
+                          AppSectionHeader(title: l10n.prinTimekeepingExceptionsHeader, topPadding: AppSpacing.md),
                           HnGroupedCard(
                             children: [
                               for (final row in tk.rows.where(
@@ -200,13 +204,19 @@ class _HrDrilldownBody extends StatelessWidget {
                               ))
                                 HnGroupedRow(
                                   title: '${row.employeeName} (${row.employeeCode})',
-                                  subtitle:
-                                      '${PrincipalApprovalLabels.roleLabel(row.role)}${row.shiftTime.isNotEmpty ? ' · Ca ${row.shiftTime}' : ''}',
+                                  subtitle: row.shiftTime.isNotEmpty
+                                      ? l10n.prinRoleAndShift(
+                                          PrincipalApprovalLabels.roleLabel(row.role),
+                                          row.shiftTime,
+                                        )
+                                      : PrincipalApprovalLabels.roleLabel(row.role),
                                   icon: Icons.fingerprint_rounded,
                                   tintContainer: row.checkInTime == null ? dBg : wBg,
                                   tintForeground: row.checkInTime == null ? dFg : wFg,
                                   trailing: AppStatusChip(
-                                    label: row.checkInTime == null ? 'Chưa chấm vào' : 'Muộn ${row.lateMinutes ?? 0}p',
+                                    label: row.checkInTime == null
+                                        ? l10n.prinMissingClockInChip
+                                        : l10n.prinLateMinutesChip(row.lateMinutes ?? 0),
                                     tone: row.checkInTime == null ? StatusTone.danger : StatusTone.warning,
                                     dense: true,
                                   ),

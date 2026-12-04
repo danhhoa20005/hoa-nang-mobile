@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/accounting_period.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
@@ -38,11 +39,11 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       await _loadInvoicesOnly(emit);
     }, transformer: restartable());
     on<AccountantTuitionPaymentRecorded>(
-      (e, emit) => _runOk(emit, () => _repo.recordPayment(e.input), 'Đã ghi nhận thanh toán học phí'),
+      (e, emit) => _runOk(emit, () => _repo.recordPayment(e.input), PureL10n.pAcctPaymentRecordedSuccess()),
       transformer: droppable(),
     );
     on<AccountantTuitionAdjusted>(
-      (e, emit) => _runOk(emit, () => _repo.adjustInvoice(e.input), 'Đã điều chỉnh hóa đơn và cập nhật công nợ'),
+      (e, emit) => _runOk(emit, () => _repo.adjustInvoice(e.input), PureL10n.pAcctInvoiceAdjustedSuccess()),
       transformer: droppable(),
     );
     on<AccountantTuitionBulkPreviewed>(_onBulkPreviewed, transformer: restartable());
@@ -53,19 +54,19 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     on<AccountantTuitionBulkPreviewCleared>((_, emit) => emit(state.copyWith(clearBulkPreview: true)));
     on<AccountantTuitionDebtReminded>(_onDebtReminded, transformer: droppable());
     on<AccountantTuitionFeeScheduleSaved>(
-      (e, emit) => _runOk(emit, () => _repo.saveFeeSchedule(e.input), 'Đã lưu mức thu biểu phí'),
+      (e, emit) => _runOk(emit, () => _repo.saveFeeSchedule(e.input), PureL10n.pAcctFeeScheduleSavedSuccess()),
       transformer: droppable(),
     );
     on<AccountantTuitionFeeScheduleDeleted>(
-      (e, emit) => _runOk(emit, () => _repo.deleteFeeSchedule(e.scheduleId), 'Đã xóa biểu phí mẫu'),
+      (e, emit) => _runOk(emit, () => _repo.deleteFeeSchedule(e.scheduleId), PureL10n.pAcctFeeScheduleDeletedSuccess()),
       transformer: droppable(),
     );
     on<AccountantTuitionRefundCreated>(
-      (e, emit) => _runOk(emit, () => _repo.createRefundRequest(e.input), 'Đã gửi yêu cầu hoàn học phí chờ duyệt'),
+      (e, emit) => _runOk(emit, () => _repo.createRefundRequest(e.input), PureL10n.pAcctRefundCreatedSuccess()),
       transformer: droppable(),
     );
     on<AccountantTuitionRefundPaid>(
-      (e, emit) => _runOk(emit, () => _repo.payRefundRequest(e.input), 'Đã ghi chi hoàn học phí vào sổ'),
+      (e, emit) => _runOk(emit, () => _repo.payRefundRequest(e.input), PureL10n.pAcctRefundPaidSuccess()),
       transformer: droppable(),
     );
     on<AccountantTuitionPaymentsLoaded>(_onPaymentsLoaded, transformer: restartable());

@@ -5,6 +5,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -57,6 +58,7 @@ class _HrAuditDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final bloc = context.read<HrAuditDetailBloc>();
 
@@ -93,11 +95,11 @@ class _HrAuditDetailSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              const LucianInlineAlert(
+              LucianInlineAlert(
                 tone: LucianAlertTone.info,
                 icon: Icons.verified_outlined,
-                title: 'Nhật ký bất biến · Chỉ xem',
-                message: 'Bản ghi kiểm toán không thể sửa hoặc xóa, dùng để đối chiếu mọi thay đổi dữ liệu HR.',
+                title: l10n.hrOpsAuditImmutableTitle,
+                message: l10n.hrOpsAuditImmutableMsg,
               ),
               const SizedBox(height: AppSpacing.sm),
               AppCard(
@@ -105,13 +107,13 @@ class _HrAuditDetailSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    HrInfoLine(label: 'Thao tác', value: HrStatusDisplay.auditOperationLabel(operation)),
+                    HrInfoLine(label: l10n.hrOpsAuditOpLabel, value: HrStatusDisplay.auditOperationLabel(operation)),
                     HrInfoLine(
-                      label: 'Nguồn ghi nhận',
+                      label: l10n.hrOpsAuditSourceLabel,
                       value: HrStatusDisplay.auditSourceLabel(detail?.source ?? entry.source),
                     ),
-                    if (target.isNotEmpty) HrInfoLine(label: 'Đối tượng', value: target),
-                    if (reason.isNotEmpty) HrInfoLine(label: 'Lý do', value: reason),
+                    if (target.isNotEmpty) HrInfoLine(label: l10n.hrOpsAuditTargetLabel, value: target),
+                    if (reason.isNotEmpty) HrInfoLine(label: l10n.hrOpsReasonLabel, value: reason),
                   ],
                 ),
               ),
@@ -143,20 +145,21 @@ class _AuditDiffSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     if (detail.changes.isEmpty) {
-      return const AppEmptyState(
+      return AppEmptyState(
         icon: Icons.fact_check_outlined,
-        title: 'Không có thay đổi trường dữ liệu',
-        message: 'Bản ghi này ghi nhận lượt truy cập xem hoặc sự kiện không thay đổi giá trị trước/sau.',
+        title: l10n.hrOpsAuditNoDiffTitle,
+        message: l10n.hrOpsAuditNoDiffMsg,
       );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: 'Chi tiết thay đổi (${detail.changes.length})', topPadding: AppSpacing.xxs),
+        AppSectionHeader(title: l10n.hrOpsAuditDiffHeader(detail.changes.length), topPadding: AppSpacing.xxs),
         for (final diff in detail.changes) ...[
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.sm),
@@ -169,14 +172,14 @@ class _AuditDiffSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: _DiffValueBox(label: 'Trước', value: diff.beforeValue, accent: sem.danger),
+                      child: _DiffValueBox(label: l10n.hrOpsAuditBefore, value: diff.beforeValue, accent: sem.danger),
                     ),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
                       child: Icon(Icons.arrow_forward_rounded, size: 16),
                     ),
                     Expanded(
-                      child: _DiffValueBox(label: 'Sau', value: diff.afterValue, accent: sem.success),
+                      child: _DiffValueBox(label: l10n.hrOpsAuditAfter, value: diff.afterValue, accent: sem.success),
                     ),
                   ],
                 ),
@@ -227,6 +230,7 @@ class _HrApprovalHistorySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final bloc = context.read<HrAuditDetailBloc>();
 
@@ -239,7 +243,7 @@ class _HrApprovalHistorySheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Lịch sử duyệt Nghỉ phép & Chấm công',
+                l10n.hrOpsAuditApprovalSheetTitle,
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -247,10 +251,10 @@ class _HrApprovalHistorySheet extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final opt in const [
-                      (null, 'Duyệt nghỉ & Công'),
-                      ('leave', 'Nghỉ phép'),
-                      ('timekeeping', 'Chấm công'),
+                    for (final opt in [
+                      (null, l10n.hrOpsApprovalsFilter),
+                      ('leave', l10n.hrOpsLeaveTab),
+                      ('timekeeping', l10n.hrOpsAttendanceTab),
                     ]) ...[
                       AppFilterChip(
                         label: opt.$2,
@@ -274,7 +278,7 @@ class _HrApprovalHistorySheet extends StatelessWidget {
                   onRetry: () => bloc.add(HrAuditHistoryRequested(category: state.historyCategory)),
                 )
               else if (state.historyRows.isEmpty)
-                const AppEmptyState(icon: Icons.history_rounded, title: 'Chưa có lịch sử duyệt trong nhóm này')
+                AppEmptyState(icon: Icons.history_rounded, title: l10n.hrOpsAuditApprovalEmpty)
               else
                 for (final row in state.historyRows) ...[
                   AppCard(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -30,6 +31,7 @@ class PurchaseExpensesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final isClosed = state.isPeriodClosed;
@@ -40,11 +42,11 @@ class PurchaseExpensesTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: 'Đơn đã giao chờ chi (${orders.length})', topPadding: 0),
+        AppSectionHeader(title: l10n.acctDeliveredOrdersCount(orders.length), topPadding: 0),
         if (orders.isEmpty)
-          const AppEmptyState(
-            title: 'Không có đơn mua sắm chờ thanh toán',
-            message: 'Mọi đơn đã giao đều đã được ghi chi đầy đủ.',
+          AppEmptyState(
+            title: l10n.acctNoPendingOrdersTitle,
+            message: l10n.acctNoPendingOrdersMsg,
             icon: Icons.shopping_bag_outlined,
           )
         else
@@ -57,23 +59,23 @@ class PurchaseExpensesTab extends StatelessWidget {
                   AppCardHeader(
                     title: Text('${order.orderCode} · ${order.supplierName}', style: theme.textTheme.titleSmall),
                     subtitle: Text(
-                      'Ngày đặt: ${Formatters.date(order.orderDate)}',
+                      l10n.acctOrderDateLine(Formatters.date(order.orderDate)),
                       style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                     ),
-                    trailing: const AppStatusChip(dense: true, label: 'Đã giao', tone: StatusTone.info),
+                    trailing: AppStatusChip(dense: true, label: l10n.acctDeliveredBadge, tone: StatusTone.info),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  MoneyRow(label: 'Tổng đơn', value: Formatters.money(order.totalAmount)),
-                  MoneyRow(label: 'Đã chi', value: Formatters.money(order.paidAmount)),
+                  MoneyRow(label: l10n.acctOrderTotalLabel, value: Formatters.money(order.totalAmount)),
+                  MoneyRow(label: l10n.acctMeterPaid, value: Formatters.money(order.paidAmount)),
                   MoneyRow(
-                    label: 'Còn phải chi',
+                    label: l10n.acctRemainingToPayLabel,
                     value: Formatters.money(order.remainingAmount),
                     emphasize: true,
                     valueColor: semantic.danger,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   AppButton(
-                    label: isClosed ? 'Kỳ kế toán đã khóa' : 'Ghi nhận chi mua sắm',
+                    label: isClosed ? l10n.acctPeriodClosedChip : l10n.acctRecordPurchaseExpense,
                     icon: Icons.payments_outlined,
                     onPressed: isClosed ? null : () => onRecordPurchaseExpense(order),
                   ),
@@ -82,16 +84,20 @@ class PurchaseExpensesTab extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
-        AppSectionHeader(title: 'Sổ chi mua sắm kỳ ${state.month.periodKey} (${recorded?.count ?? 0})'),
+        AppSectionHeader(title: l10n.acctPurchaseLedgerHeader(state.month.periodKey, recorded?.count ?? 0)),
         if (recorded != null && recorded.count > 0) ...[
           AppCard(
             color: theme.colorScheme.surfaceContainerLow,
-            child: MoneyRow(label: 'Tổng đã chi trong kỳ', value: Formatters.money(recorded.total), emphasize: true),
+            child: MoneyRow(
+              label: l10n.acctTotalPaidInPeriod,
+              value: Formatters.money(recorded.total),
+              emphasize: true,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
         if (recorded == null || recorded.items.isEmpty)
-          const AppEmptyState(title: 'Chưa có chứng từ chi mua sắm trong kỳ', icon: Icons.receipt_long_outlined)
+          AppEmptyState(title: l10n.acctNoPurchaseVouchersPeriod, icon: Icons.receipt_long_outlined)
         else
           HnGroupedCard(
             children: [
@@ -99,8 +105,8 @@ class PurchaseExpensesTab extends StatelessWidget {
                 HnGroupedRow(
                   title: '${item.orderCode} · ${item.supplierName}',
                   subtitle:
-                      '${Formatters.date(item.paidAt)} · CT ${item.documentNumber} · ${AccountingStatusHelpers.paymentMethodLabel(item.method)}'
-                      '${item.transactionRef.isNotEmpty ? ' · GD ${item.transactionRef}' : ''}',
+                      '${Formatters.date(item.paidAt)}${l10n.acctDocShort(item.documentNumber)} · ${AccountingStatusHelpers.paymentMethodLabel(item.method)}'
+                      '${item.transactionRef.isNotEmpty ? l10n.acctTxnRefShort(item.transactionRef) : ''}',
                   icon: Icons.shopping_bag_outlined,
                   tintContainer: dBg,
                   tintForeground: dFg,
@@ -141,6 +147,7 @@ class OperatingExpensesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final isClosed = state.isPeriodClosed;
@@ -153,9 +160,9 @@ class OperatingExpensesTab extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Đề xuất chi vận hành (${requests.length})', style: theme.textTheme.titleMedium)),
+            Expanded(child: Text(l10n.acctOperatingRequestsCount(requests.length), style: theme.textTheme.titleMedium)),
             AppButton(
-              label: 'Tạo đề xuất',
+              label: l10n.acctCreateProposalBtn,
               icon: Icons.add_rounded,
               variant: AppButtonVariant.tonal,
               expand: false,
@@ -165,9 +172,9 @@ class OperatingExpensesTab extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         if (requests.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có đề xuất chi vận hành',
-            message: 'Tạo đề xuất chi điện, nước, bảo trì để Ban Giám hiệu phê duyệt trước khi chi.',
+          AppEmptyState(
+            title: l10n.acctNoOperatingRequestsTitle,
+            message: l10n.acctNoOperatingRequestsMsg,
             icon: Icons.assignment_outlined,
           )
         else
@@ -180,16 +187,20 @@ class OperatingExpensesTab extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-        AppSectionHeader(title: 'Sổ chi vận hành ${state.month.displayLabel} (${expenses?.count ?? 0})'),
+        AppSectionHeader(title: l10n.acctOperatingLedgerHeader(state.month.displayLabel, expenses?.count ?? 0)),
         if (expenses != null && expenses.count > 0) ...[
           AppCard(
             color: theme.colorScheme.surfaceContainerLow,
-            child: MoneyRow(label: 'Tổng chi vận hành tháng', value: Formatters.money(expenses.total), emphasize: true),
+            child: MoneyRow(
+              label: l10n.acctTotalOperatingMonth,
+              value: Formatters.money(expenses.total),
+              emphasize: true,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
         ],
         if (expenses == null || expenses.items.isEmpty)
-          const AppEmptyState(title: 'Chưa có khoản chi vận hành trong tháng', icon: Icons.receipt_outlined)
+          AppEmptyState(title: l10n.acctNoOperatingExpensesMonth, icon: Icons.receipt_outlined)
         else
           HnGroupedCard(
             children: [
@@ -197,7 +208,7 @@ class OperatingExpensesTab extends StatelessWidget {
                 HnGroupedRow(
                   title: item.payee,
                   subtitle:
-                      '${AccountingStatusHelpers.operatingCategoryLabel(item.category)} · ${Formatters.date(item.paidAt)} · CT ${item.documentNumber}',
+                      '${AccountingStatusHelpers.operatingCategoryLabel(item.category)} · ${Formatters.date(item.paidAt)}${l10n.acctDocShort(item.documentNumber)}',
                   icon: Icons.receipt_outlined,
                   tintContainer: wBg,
                   tintForeground: wFg,
@@ -234,6 +245,7 @@ class _OperatingRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final (label, tone, icon) = AccountingStatusHelpers.requestStatus(request.status);
@@ -255,16 +267,16 @@ class _OperatingRequestCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(request.description, style: theme.textTheme.bodyMedium),
-          MoneyRow(label: 'Số tiền đề xuất', value: Formatters.money(request.amount), emphasize: true),
+          MoneyRow(label: l10n.acctProposedAmountLabel, value: Formatters.money(request.amount), emphasize: true),
           if (request.reviewNote.isNotEmpty)
             Text(
-              'Ý kiến duyệt: ${request.reviewNote}',
+              l10n.acctReviewCommentLine(request.reviewNote),
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
           if (request.status == 'approved') ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: isPeriodClosed ? 'Kỳ kế toán đã khóa' : 'Chi khoản đã duyệt',
+              label: isPeriodClosed ? l10n.acctPeriodClosedChip : l10n.acctDisburseApprovedAction,
               icon: Icons.payments_outlined,
               onPressed: canDisburse ? onDisburse : null,
             ),

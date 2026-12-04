@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -63,17 +64,18 @@ class _FeeScheduleFormState extends State<_FeeScheduleForm> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     final tuition = AccountingStatusHelpers.parseVnd(_tuitionCtrl.text);
     final meal = AccountingStatusHelpers.parseVnd(_mealCtrl.text);
     final bus = AccountingStatusHelpers.parseVnd(_busCtrl.text);
     final extra = AccountingStatusHelpers.parseVnd(_extraCtrl.text);
     final discount = AccountingStatusHelpers.parseVnd(_discountCtrl.text);
     if ([tuition, meal, bus, extra, discount].any((v) => v == null)) {
-      setState(() => _error = 'Các khoản phí phải là số nguyên không âm');
+      setState(() => _error = l10n.acctErrFeesNonNegative);
       return;
     }
     if (SchoolTime.parseDateKey(_dueCtrl.text.trim()) == null) {
-      setState(() => _error = 'Hạn đóng phải có định dạng YYYY-MM-DD');
+      setState(() => _error = l10n.acctErrDueDateFormatFull);
       return;
     }
     Navigator.of(context).pop(
@@ -93,6 +95,7 @@ class _FeeScheduleFormState extends State<_FeeScheduleForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -106,7 +109,9 @@ class _FeeScheduleFormState extends State<_FeeScheduleForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              widget.initial == null ? 'Thêm biểu phí kỳ ${widget.month.periodKey}' : 'Cập nhật biểu phí mẫu',
+              widget.initial == null
+                  ? l10n.acctAddFeeSchedulePeriodTitle(widget.month.periodKey)
+                  : l10n.acctUpdateFeeScheduleTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -115,7 +120,7 @@ class _FeeScheduleFormState extends State<_FeeScheduleForm> {
               runSpacing: AppSpacing.xs,
               children: [
                 AppFilterChip(
-                  label: 'Mặc định toàn trường',
+                  label: l10n.acctScopeSchoolDefault,
                   selected: _classroomId == null,
                   onSelected: (_) => setState(() => _classroomId = null),
                 ),
@@ -128,25 +133,33 @@ class _FeeScheduleFormState extends State<_FeeScheduleForm> {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: 'Học phí chính (VNĐ)', controller: _tuitionCtrl, keyboardType: TextInputType.number),
+            AppTextField(
+              label: l10n.acctTuitionBaseVndField,
+              controller: _tuitionCtrl,
+              keyboardType: TextInputType.number,
+            ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Tiền ăn (VNĐ)', controller: _mealCtrl, keyboardType: TextInputType.number),
+            AppTextField(label: l10n.acctMealFeeVndField, controller: _mealCtrl, keyboardType: TextInputType.number),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Tiền xe (VNĐ)', controller: _busCtrl, keyboardType: TextInputType.number),
+            AppTextField(label: l10n.acctBusFeeVndField, controller: _busCtrl, keyboardType: TextInputType.number),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Phụ thu (VNĐ)', controller: _extraCtrl, keyboardType: TextInputType.number),
+            AppTextField(label: l10n.acctExtraFeeVndField, controller: _extraCtrl, keyboardType: TextInputType.number),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Giảm trừ (VNĐ)', controller: _discountCtrl, keyboardType: TextInputType.number),
+            AppTextField(
+              label: l10n.acctDiscountVndField,
+              controller: _discountCtrl,
+              keyboardType: TextInputType.number,
+            ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Hạn đóng (YYYY-MM-DD)', controller: _dueCtrl),
+            AppTextField(label: l10n.acctDueDateShortFormatField, controller: _dueCtrl),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Ghi chú', controller: _noteCtrl),
+            AppTextField(label: l10n.acctNoteLabel, controller: _noteCtrl),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
             const SizedBox(height: AppSpacing.md),
-            AppButton(label: 'Lưu biểu phí', icon: Icons.save_outlined, onPressed: _submit),
+            AppButton(label: l10n.acctSaveFeeScheduleBtn, icon: Icons.save_outlined, onPressed: _submit),
           ],
         ),
       ),

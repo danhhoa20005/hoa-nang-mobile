@@ -3,12 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_accordion.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 import '../bloc/chef_menus_bloc.dart';
@@ -35,6 +37,7 @@ class ChefWeeklyMenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final bloc = context.read<ChefMenusBloc>();
     final statusTone = switch (menu.status) {
@@ -49,7 +52,7 @@ class ChefWeeklyMenuCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text('Tuần ${menu.weekNumber} · ${menu.className}', style: theme.textTheme.titleMedium),
+            title: Text(l10n.kitchWeekClassHeader(menu.weekNumber, menu.className), style: theme.textTheme.titleMedium),
             subtitle: Text(
               '${Formatters.date(menu.startDate)} – ${Formatters.date(menu.endDate)} · ${menu.schoolYear}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -60,7 +63,7 @@ class ChefWeeklyMenuCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             LucianInlineAlert(
               tone: LucianAlertTone.warning,
-              title: 'Ghi chú phê duyệt từ Ban Giám hiệu',
+              title: l10n.kitchApprovalNoteTitle,
               message: menu.approvalNote,
             ),
           ],
@@ -71,11 +74,11 @@ class ChefWeeklyMenuCard extends StatelessWidget {
               items: [
                 for (final day in menu.days)
                   LucianAccordionItem(
-                    indexLabel: _shortDayCode(day.dayOfWeek),
+                    indexLabel: _shortDayCode(l10n, day.dayOfWeek),
                     title: KitchenMenuDay.dayLabel(day.dayOfWeek),
                     subtitle: day.lunch.mainDishes.isEmpty
-                        ? 'Chưa cập nhật món trưa'
-                        : 'Trưa: ${day.lunch.mainDishes.map((e) => e.dishName).join(', ')}',
+                        ? l10n.kitchLunchUnset
+                        : l10n.kitchLunchPreview(day.lunch.mainDishes.map((e) => e.dishName).join(', ')),
                     body: _MenuDayBreakdown(
                       day: day,
                       onOpenDetail: () => showChefMenuDayDetailSheet(context, menu: menu, day: day, dishes: dishes),
@@ -90,7 +93,7 @@ class ChefWeeklyMenuCard extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               AppButton(
-                label: 'Kiểm dị ứng',
+                label: l10n.kitchBtnCheckAllergies,
                 icon: Icons.health_and_safety_outlined,
                 variant: AppButtonVariant.outlined,
                 expand: false,
@@ -100,7 +103,7 @@ class ChefWeeklyMenuCard extends StatelessWidget {
               ),
               if (!isKitchenHelper && menu.isDraft)
                 AppButton(
-                  label: 'Chỉnh sửa',
+                  label: l10n.kitchEdit,
                   icon: Icons.edit_outlined,
                   variant: AppButtonVariant.outlined,
                   expand: false,
@@ -117,7 +120,7 @@ class ChefWeeklyMenuCard extends StatelessWidget {
                 ),
               if (!isKitchenHelper)
                 AppButton(
-                  label: 'Sao chép',
+                  label: l10n.kitchBtnClone,
                   icon: Icons.copy_rounded,
                   variant: AppButtonVariant.outlined,
                   expand: false,
@@ -127,7 +130,7 @@ class ChefWeeklyMenuCard extends StatelessWidget {
                 ),
               if (!isKitchenHelper && menu.isDraft)
                 AppButton(
-                  label: 'Gửi BGH duyệt',
+                  label: l10n.kitchBtnSubmitForApproval,
                   icon: Icons.send_rounded,
                   expand: false,
                   onPressed: busy ? null : () => _confirmSubmit(context, bloc),
@@ -139,22 +142,23 @@ class ChefWeeklyMenuCard extends StatelessWidget {
     );
   }
 
-  static String _shortDayCode(String dayOfWeek) => switch (dayOfWeek.toLowerCase()) {
-    'monday' => 'T2',
-    'tuesday' => 'T3',
-    'wednesday' => 'T4',
-    'thursday' => 'T5',
-    'friday' => 'T6',
-    'saturday' => 'T7',
-    _ => 'NG',
+  static String _shortDayCode(AppLocalizations l10n, String dayOfWeek) => switch (dayOfWeek.toLowerCase()) {
+    'monday' => l10n.kitchDayShortMon,
+    'tuesday' => l10n.kitchDayShortTue,
+    'wednesday' => l10n.kitchDayShortWed,
+    'thursday' => l10n.kitchDayShortThu,
+    'friday' => l10n.kitchDayShortFri,
+    'saturday' => l10n.kitchDayShortSat,
+    _ => l10n.kitchDayShortFallback,
   };
 
   Future<void> _confirmSubmit(BuildContext context, ChefMenusBloc bloc) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Gửi Ban Giám hiệu duyệt?',
-      message: 'Thực đơn tuần ${menu.weekNumber} lớp ${menu.className} sẽ chuyển sang trạng thái chờ phê duyệt.',
-      confirmLabel: 'Gửi duyệt',
+      title: l10n.kitchSubmitMenuConfirmTitle,
+      message: l10n.kitchSubmitMenuConfirmMsg(menu.weekNumber, menu.className),
+      confirmLabel: l10n.kitchBtnSendApproval,
       icon: Icons.send_rounded,
     );
     if (ok && context.mounted) {
@@ -171,6 +175,7 @@ class _MenuDayBreakdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final lunchMain = day.lunch.mainDishes.map((e) => e.dishName).join(', ');
     final lunchStirFry = day.lunch.stirFryDishes.map((e) => e.dishName).join(', ');
@@ -180,13 +185,13 @@ class _MenuDayBreakdown extends StatelessWidget {
     final afternoonSnack = day.afternoonSnack.summaryText;
 
     final lines = [
-      ('Sáng', day.breakfast.summaryText.isEmpty ? '—' : day.breakfast.summaryText),
-      ('Phụ sáng', morningSnack.isEmpty ? '—' : morningSnack),
-      ('Trưa chính', lunchMain.isEmpty ? '—' : lunchMain),
-      if (lunchStirFry.isNotEmpty) ('Món xào', lunchStirFry),
-      if (lunchSoup.isNotEmpty) ('Canh trưa', lunchSoup),
-      if (lunchDessert.isNotEmpty) ('Tráng miệng', lunchDessert),
-      ('Xế chiều', afternoonSnack.isEmpty ? '—' : afternoonSnack),
+      (l10n.kitchMealShortBreakfast, day.breakfast.summaryText.isEmpty ? '—' : day.breakfast.summaryText),
+      (l10n.kitchMealMorningSnack, morningSnack.isEmpty ? '—' : morningSnack),
+      (l10n.kitchLunchMainShort, lunchMain.isEmpty ? '—' : lunchMain),
+      if (lunchStirFry.isNotEmpty) (l10n.kitchLunchStirFryShort, lunchStirFry),
+      if (lunchSoup.isNotEmpty) (l10n.kitchLunchSoupShort, lunchSoup),
+      if (lunchDessert.isNotEmpty) (l10n.kitchDishDessert, lunchDessert),
+      (l10n.kitchMealAfternoonSnack, afternoonSnack.isEmpty ? '—' : afternoonSnack),
     ];
 
     return InkWell(
@@ -217,7 +222,7 @@ class _MenuDayBreakdown extends StatelessWidget {
               style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
               onPressed: onOpenDetail,
               icon: const Icon(Icons.visibility_outlined, size: 16),
-              label: const Text('Xem chi tiết ngày'),
+              label: Text(l10n.kitchViewDayDetailsBtn),
             ),
           ),
         ],

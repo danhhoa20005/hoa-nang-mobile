@@ -24,5 +24,14 @@
   "feedbackSentAt": "Sent at {time}",
   "@feedbackSentAt": {"placeholders": {"time": {"type": "String"}}},
   "feedbackStatusInProgress": "In progress",
-  "feedbackStatusClosed": "Closed"
+  "feedbackStatusClosed": "Closed",
+  "feedbackHeroEyebrow": "School connection",
+  "feedbackHeroTitle": "Feedback & responses",
+  "feedbackHeroSubtitle": "Communicate privately directly with school management",
+  "feedbackPrivacyAlertTitle": "Privacy & response commitment",
+  "feedbackPrivacyAlertMessage": "Parent feedback is sent privately to the principal's office and answered within 24 business hours.",
+  "feedbackStatTotal": "Total",
+  "feedbackStatResponded": "Responded",
+  "feedbackStatInProgress": "In progress",
+  "feedbackHistoryHeader": "Feedback history"
 }

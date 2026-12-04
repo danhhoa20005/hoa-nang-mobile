@@ -59,5 +59,15 @@
   "nutritionServingNoteLabel": "Note (required if count differs)",
   "nutritionServingNoteRequired": "Please enter a reason when received count differs from delivered count",
   "nutritionServingConfirmSuccess": "Class meal receipt confirmed.",
-  "nutritionServingTodayOnly": "Meal receipt confirmation is only available for today."
+  "nutritionServingTodayOnly": "Meal receipt confirmation is only available for today.",
+  "nutritionAlertsRefreshErrorTitle": "Could not refresh allergy alerts",
+  "nutritionAlertsRefreshErrorMessage": "{reason} — Showing outdated data. Please retry before portioning meals.",
+  "@nutritionAlertsRefreshErrorMessage": {"placeholders": {"reason": {"type": "String"}}},
+  "nutritionAllergyAlertTitle": "Food allergy alert",
+  "nutritionSpecialDietTitle": "Special adjusted diet",
+  "nutritionAllergyNoteTitle": "Allergy & meal notes",
+  "nutritionAllergensExcludedMessage": "The kitchen has recorded excluding: {allergens} from your child's meals.",
+  "@nutritionAllergensExcludedMessage": {"placeholders": {"allergens": {"type": "String"}}},
+  "nutritionSpecialDietMessage": "The menu has been adjusted for the class's dietary and allergy needs.",
+  "nutritionNewAllergyHint": "If your child develops a new food allergy, please update the Health section or message the teacher."
 }

@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_safety_entities.dart';
 import 'kitchen_json_helpers.dart';
 
@@ -86,7 +87,7 @@ abstract final class KitchenSafetyMapper {
     mealDate: json.dateTime('mealDate'),
     mealType: json.strOr('mealType'),
     dishName: json.strOr('dishName'),
-    dishCategory: json.strOr('dishCategory', 'Món chính'),
+    dishCategory: json.strOr('dishCategory', PureL10n.pKitchDefaultMainDish()),
     sampleWeightGram: json.doubleOr('sampleWeightGram', 100),
     sampleUnit: json.strOr('sampleUnit', 'g'),
     storageTemperature: json.doubleOr('storageTemperature', 4),

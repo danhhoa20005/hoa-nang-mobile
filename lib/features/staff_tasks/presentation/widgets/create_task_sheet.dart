@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -73,6 +74,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final staff = context.select<StaffTasksBloc, List<DepartmentStaffOption>>((b) => b.state.staffOptions);
     final selectedAssigned = staff.any((s) => s.id == _assignedTo) ? _assignedTo : null;
@@ -90,21 +92,18 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Giao nhiệm vụ cho bộ phận',
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
+            Text(l10n.staffTasksCreateTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: AppSpacing.md),
             AppTextField(
-              label: 'Tiêu đề công việc *',
-              hint: 'Ví dụ: Hoàn tất hồ sơ đầu tháng',
+              label: l10n.staffTasksCreateTitleLabel,
+              hint: l10n.staffTasksCreateTitleHint,
               controller: _title,
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String>(
               initialValue: _department,
-              decoration: const InputDecoration(labelText: 'Bộ phận phụ trách'),
+              decoration: InputDecoration(labelText: l10n.staffTasksCreateDepartmentLabel),
               items: [
                 for (final dept in _departments)
                   DropdownMenuItem(value: dept, child: Text(PrincipalTask.departmentLabel(dept))),
@@ -121,9 +120,9 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String?>(
               initialValue: selectedAssigned,
-              decoration: const InputDecoration(labelText: 'Người phụ trách (tuỳ chọn)'),
+              decoration: InputDecoration(labelText: l10n.staffTasksCreateAssigneeLabel),
               items: [
-                const DropdownMenuItem<String?>(value: null, child: Text('Giao cả bộ phận')),
+                DropdownMenuItem<String?>(value: null, child: Text(l10n.staffTasksCreateWholeDepartment)),
                 for (final item in staff) DropdownMenuItem<String?>(value: item.id, child: Text(item.name)),
               ],
               onChanged: (v) => setState(() => _assignedTo = v),
@@ -131,7 +130,7 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<PrincipalTaskPriority>(
               initialValue: _priority,
-              decoration: const InputDecoration(labelText: 'Mức độ ưu tiên'),
+              decoration: InputDecoration(labelText: l10n.staffTasksCreatePriorityLabel),
               items: [for (final p in PrincipalTaskPriority.values) DropdownMenuItem(value: p, child: Text(p.label))],
               onChanged: (v) {
                 if (v != null) setState(() => _priority = v);
@@ -141,19 +140,23 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
             OutlinedButton.icon(
               onPressed: _pickDueDate,
               icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
-              label: Text(_dueDate == null ? 'Chọn hạn xử lý (tuỳ chọn)' : 'Hạn xử lý: ${Formatters.date(_dueDate)}'),
+              label: Text(
+                _dueDate == null
+                    ? l10n.staffTasksCreatePickDueDate
+                    : l10n.staffTasksCreateDueDateValue(Formatters.date(_dueDate)),
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(
-              label: 'Nội dung chi tiết',
-              hint: 'Yêu cầu, mốc bàn giao hoặc lưu ý...',
+              label: l10n.staffTasksCreateDescriptionLabel,
+              hint: l10n.staffTasksCreateDescriptionHint,
               controller: _description,
               maxLines: 3,
               maxLength: 500,
             ),
             const SizedBox(height: AppSpacing.md),
             LucianMorphActionButton(
-              label: 'Giao việc ngay',
+              label: l10n.staffTasksCreateSubmitAction,
               icon: Icons.send_outlined,
               phase: _phase,
               onPressed: canSubmit ? _submit : null,

@@ -7,6 +7,7 @@ import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -29,6 +30,7 @@ class ChefHomeChecklistSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final classes = state.servingPlan?.classBreakdown ?? const <ClassroomServingPlan>[];
     final confirmedClasses = state.servingPlan?.confirmedClassCount ?? 0;
@@ -37,36 +39,36 @@ class ChefHomeChecklistSection extends StatelessWidget {
     final deliveredDone = state.totalPlanned > 0 && state.totalDelivered >= state.totalPlanned;
 
     return LucianChecklistCard(
-      title: 'Tiến độ phục vụ suất ăn hôm nay',
-      subtitle: 'Theo dõi điểm danh, nấu suất và bàn giao từng lớp',
-      allDoneSubtitle: 'Hoàn tất đủ 3 chặng phục vụ suất ăn hôm nay',
+      title: l10n.kitchChecklistTitle,
+      subtitle: l10n.kitchChecklistSubtitle,
+      allDoneSubtitle: l10n.kitchChecklistAllDone,
       items: [
         LucianChecklistItem(
           id: 'step-1',
-          title: 'Bước 1 · Đủ điểm danh các lớp',
+          title: l10n.kitchChecklistStep1Title,
           subtitle: attendanceDone
-              ? 'Toàn bộ ${classes.length} lớp đã chốt điểm danh hôm nay'
-              : '$confirmedClasses/${classes.length} lớp đã chốt · còn lớp chưa hoàn tất điểm danh',
+              ? l10n.kitchChecklistStep1Done(classes.length)
+              : l10n.kitchChecklistStep1Pending(confirmedClasses, classes.length),
           completed: attendanceDone,
-          tag: 'Đủ điểm danh',
+          tag: l10n.kitchChecklistStep1Tag,
           tagColor: sem.info,
           onTap: onOpenServingsBreakdown,
         ),
         LucianChecklistItem(
           id: 'step-2',
-          title: 'Bước 2 · Đã nấu suất ăn theo lớp',
-          subtitle: 'Đã nấu ${state.totalCooked}/${state.totalPlanned} suất theo kế hoạch',
+          title: l10n.kitchChecklistStep2Title,
+          subtitle: l10n.kitchChecklistStep2Sub(state.totalCooked, state.totalPlanned),
           completed: cookedDone,
-          tag: 'Đã nấu suất',
+          tag: l10n.kitchChecklistStep2Tag,
           tagColor: sem.warning,
           onTap: onOpenServingsBreakdown,
         ),
         LucianChecklistItem(
           id: 'step-3',
-          title: 'Bước 3 · Đã giao suất tới lớp & đối soát',
-          subtitle: 'Đã giao ${state.totalDelivered}/${state.totalPlanned} suất · Lớp nhận: ${state.totalReceived}',
+          title: l10n.kitchChecklistStep3Title,
+          subtitle: l10n.kitchChecklistStep3Sub(state.totalDelivered, state.totalPlanned, state.totalReceived),
           completed: deliveredDone || state.isClosed,
-          tag: 'Giao lớp',
+          tag: l10n.kitchChecklistStep3Tag,
           tagColor: sem.success,
           onTap: onOpenServingsBreakdown,
         ),
@@ -83,6 +85,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
@@ -92,7 +95,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
     final items = <HnQuickTileItem>[
       if (onOpenAllergyDirectory != null)
         HnQuickTileItem(
-          label: 'Sổ dị ứng',
+          label: l10n.kitchQuickAllergyDirectory,
           icon: Icons.no_meals_rounded,
           tintContainer: dBg,
           tintForeground: dFg,
@@ -100,7 +103,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         ),
       if (isTenantModuleEnabled(context, TenantModules.nutrition))
         HnQuickTileItem(
-          label: 'Thực đơn',
+          label: l10n.kitchQuickMenus,
           icon: Icons.calendar_view_week_rounded,
           imageAsset: HoaNangKitAssets.moduleCalendar,
           tintContainer: wBg,
@@ -109,7 +112,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         ),
       if (isAnyTenantModuleEnabled(context, const [TenantModules.nutrition, TenantModules.procurement]))
         HnQuickTileItem(
-          label: 'Kho & ATTP',
+          label: l10n.kitchInventorySafetyTitle,
           icon: Icons.verified_user_rounded,
           imageAsset: HoaNangKitAssets.moduleHealth,
           tintContainer: sBg,
@@ -118,7 +121,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         ),
       if (isTenantModuleEnabled(context, TenantModules.reports))
         HnQuickTileItem(
-          label: 'Nhiệm vụ',
+          label: l10n.kitchQuickTasks,
           icon: Icons.assignment_turned_in_rounded,
           imageAsset: HoaNangKitAssets.moduleLearning,
           tintContainer: iBg,
@@ -127,7 +130,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         ),
       if (isTenantModuleEnabled(context, TenantModules.timekeeping))
         HnQuickTileItem(
-          label: 'Chấm công',
+          label: l10n.kitchQuickTimekeeping,
           icon: Icons.fingerprint_rounded,
           imageAsset: HoaNangKitAssets.moduleAttendance,
           tintContainer: pBg,
@@ -136,7 +139,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         ),
       if (isTenantModuleEnabled(context, TenantModules.hr))
         HnQuickTileItem(
-          label: 'Lịch làm việc',
+          label: l10n.kitchQuickSchedule,
           icon: Icons.calendar_month_rounded,
           imageAsset: HoaNangKitAssets.moduleSchool,
           tintContainer: iBg,
@@ -166,6 +169,7 @@ class ChefReconciliationFooterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final bloc = context.read<ChefDailyBloc>();
@@ -176,9 +180,11 @@ class ChefReconciliationFooterCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text('Đối soát suất ăn cuối ngày', style: theme.textTheme.titleMedium),
+            title: Text(l10n.kitchReconciliationTitle, style: theme.textTheme.titleMedium),
             trailing: AppStatusChip(
-              label: report.isClosed ? 'Đã chốt' : (report.canClose ? 'Sẵn sàng chốt' : 'Còn vướng mắc'),
+              label: report.isClosed
+                  ? l10n.kitchReconciliationStatusClosed
+                  : (report.canClose ? l10n.kitchReconciliationStatusReady : l10n.kitchReconciliationStatusBlocked),
               tone: report.isClosed ? StatusTone.success : (report.canClose ? StatusTone.info : StatusTone.warning),
               dense: true,
             ),
@@ -207,18 +213,22 @@ class ChefReconciliationFooterCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           if (report.isClosed)
             Text(
-              'Ngày ${Formatters.dateKeyDisplay(report.dateKey)} đã được chốt sổ an toàn'
-              '${closing?.closedAt != null ? ' lúc ${Formatters.dateTime(closing!.closedAt)}' : ''}.',
+              closing?.closedAt != null
+                  ? l10n.kitchReconciliationClosedAtMsg(
+                      Formatters.dateKeyDisplay(report.dateKey),
+                      Formatters.dateTime(closing!.closedAt),
+                    )
+                  : l10n.kitchReconciliationClosedMsg(Formatters.dateKeyDisplay(report.dateKey)),
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.success),
             )
           else if (isKitchenHelper)
             Text(
-              'Thao tác chốt đối soát cuối ngày dành cho Bếp trưởng.',
+              l10n.kitchReconciliationHeadChefOnly,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             )
           else
             AppButton(
-              label: 'Chốt đối soát suất ăn',
+              label: l10n.kitchReconciliationCloseAction,
               icon: Icons.lock_outline_rounded,
               loading: busy,
               onPressed: (!isToday || !report.canClose || busy)
@@ -237,14 +247,15 @@ class ChefHomeShortcutsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
 
     final rows = <Widget>[
       if (isAnyTenantModuleEnabled(context, const [TenantModules.nutrition, TenantModules.procurement]))
         HnGroupedRow(
-          title: 'Sổ kiểm thực 3 bước & Lưu mẫu 24h',
-          subtitle: 'Ghi nhận kiểm thực theo bữa và theo dõi khóa hủy 24 giờ',
+          title: l10n.kitchShortcutSafetyTitle,
+          subtitle: l10n.kitchShortcutSafetySub,
           icon: Icons.fact_check_outlined,
           tintContainer: sBg,
           tintForeground: sFg,
@@ -253,8 +264,8 @@ class ChefHomeShortcutsCard extends StatelessWidget {
         ),
       if (isTenantModuleEnabled(context, TenantModules.notifications))
         HnGroupedRow(
-          title: 'Thông báo nhà bếp & hệ thống',
-          subtitle: 'Cập nhật phê duyệt thực đơn, mua sắm và nhắc việc từ BGH',
+          title: l10n.kitchShortcutNotifTitle,
+          subtitle: l10n.kitchShortcutNotifSub,
           icon: Icons.notifications_active_outlined,
           tintContainer: pBg,
           tintForeground: pFg,

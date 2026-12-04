@@ -45,7 +45,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final userMap = json.obj('user');
       final tenantMap = json.obj('tenant');
       if (token == null || token.isEmpty || userMap == null) {
-        throw const AppException(MalformedResponseFailure(message: 'Thiếu token hoặc thông tin người dùng'));
+        throw const AppException(MalformedResponseFailure(message: 'Missing token or user information'));
       }
       final session = AuthMapper.session(userMap: userMap, tenantMap: tenantMap);
       await _tokens.writeToken(token);

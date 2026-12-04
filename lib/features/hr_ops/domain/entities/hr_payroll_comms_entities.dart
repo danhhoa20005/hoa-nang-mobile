@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 export 'hr_internal_audit_entities.dart';
 
 /// Kỳ tháng/năm của bảng lương & bảng công HR.
@@ -12,7 +14,7 @@ class HrPayrollMonth extends Equatable {
   final int month;
 
   String get periodKey => '$year-${month.toString().padLeft(2, '0')}';
-  String get displayLabel => 'Tháng ${month.toString().padLeft(2, '0')}/$year';
+  String get displayLabel => PureL10n.pHrPayrollMonthLabel(month.toString().padLeft(2, '0'), year);
 
   HrPayrollMonth previous() =>
       month == 1 ? HrPayrollMonth(year: year - 1, month: 12) : HrPayrollMonth(year: year, month: month - 1);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -60,6 +61,7 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final friday = _targetMonday.add(const Duration(days: 4));
     final week = isoWeekNumber(_targetMonday);
@@ -75,16 +77,16 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Sao chép thực đơn tuần ${widget.sourceMenu.weekNumber}', style: theme.textTheme.titleLarge),
+          Text(l10n.kitchCloneMenuTitle(widget.sourceMenu.weekNumber), style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xxs),
           Text(
-            'Nguồn: ${widget.sourceMenu.className} · Tạo bản nháp mới và tự động quét dị ứng lớp đích.',
+            l10n.kitchCloneMenuSubtitle(widget.sourceMenu.className),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.md),
           DropdownButtonFormField<String>(
             initialValue: _targetClassId.isEmpty ? null : _targetClassId,
-            decoration: const InputDecoration(labelText: 'Lớp học đích *'),
+            decoration: InputDecoration(labelText: l10n.kitchFieldTargetClass),
             items: [for (final cls in widget.classrooms) DropdownMenuItem(value: cls.id, child: Text(cls.name))],
             onChanged: (v) {
               if (v != null) setState(() => _targetClassId = v);
@@ -94,18 +96,18 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.date_range_rounded),
-            title: Text('Tuần $week (${Formatters.date(_targetMonday)} – ${Formatters.date(friday)})'),
-            subtitle: Text('Năm học ${schoolYearForDate(_targetMonday)}'),
+            title: Text(l10n.kitchWeekDateRange(week, Formatters.date(_targetMonday), Formatters.date(friday))),
+            subtitle: Text(l10n.kitchSchoolYearLabel(schoolYearForDate(_targetMonday))),
             trailing: TextButton(
               onPressed: () async {
                 final picked = await pickAppDate(context, initial: _targetMonday);
                 if (picked != null && mounted) setState(() => _targetMonday = snapToMonday(picked));
               },
-              child: const Text('Chọn tuần'),
+              child: Text(l10n.kitchBtnPickWeek),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Sao chép thực đơn', icon: Icons.copy_rounded, onPressed: _submit),
+          AppButton(label: l10n.kitchBtnCloneMenu, icon: Icons.copy_rounded, onPressed: _submit),
         ],
       ),
     );

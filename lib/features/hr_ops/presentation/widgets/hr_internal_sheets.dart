@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../../../core/widgets/lucian_slide_confirm.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/hr_guards.dart';
 import '../../domain/entities/hr_payroll_comms_entities.dart';
 
@@ -50,17 +52,18 @@ class _PublishTimesheetSheetState extends State<_PublishTimesheetSheet> {
     super.dispose();
   }
 
-  String? _validationError() {
+  String? _validationError(AppLocalizations l10n) {
     final period = _periodCtrl.text.trim();
     if (_employeeId == null || !RegExp(r'^\d{4}-(0[1-9]|1[0-2])$').hasMatch(period)) {
-      return 'Chọn nhân sự và nhập kỳ hợp lệ dạng YYYY-MM.';
+      return l10n.hrOpsPubTsValidationErr;
     }
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final err = _validationError();
+    final l10n = context.l10n;
+    final err = _validationError(l10n);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -73,22 +76,22 @@ class _PublishTimesheetSheetState extends State<_PublishTimesheetSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Phát hành bảng công tháng',
+            l10n.hrOpsPubTsTitle,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.xs),
-          const LucianInlineAlert(
+          LucianInlineAlert(
             tone: LucianAlertTone.info,
-            title: 'Điều kiện phát hành bảng công',
-            message: 'Chỉ phát hành được cho các tháng đã kết thúc (định dạng YYYY-MM) và đã chốt công.',
+            title: l10n.hrOpsPubTsRuleTitle,
+            message: l10n.hrOpsPubTsRuleMsg,
           ),
           const SizedBox(height: AppSpacing.sm),
           if (widget.employees.isEmpty)
-            const Text('Không có nhân sự nào có tài khoản đang hoạt động để phát hành bảng công.')
+            Text(l10n.hrOpsPubTsNoStaff)
           else ...[
             DropdownButtonFormField<String>(
               initialValue: _employeeId,
-              decoration: const InputDecoration(labelText: 'Nhân sự nhận bảng công *'),
+              decoration: InputDecoration(labelText: l10n.hrOpsPubTsStaffLabel),
               items: [
                 for (final e in widget.employees)
                   DropdownMenuItem(value: e.employeeId, child: Text('${e.fullName} (${e.employeeCode})')),
@@ -97,7 +100,7 @@ class _PublishTimesheetSheetState extends State<_PublishTimesheetSheet> {
             ),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(
-              label: 'Kỳ bảng công (YYYY-MM) *',
+              label: l10n.hrOpsPubTsPeriodLabel,
               controller: _periodCtrl,
               hint: '2026-11',
               errorText: err,
@@ -105,11 +108,11 @@ class _PublishTimesheetSheetState extends State<_PublishTimesheetSheet> {
             ),
             const SizedBox(height: AppSpacing.md),
             LucianSlideConfirm(
-              label: 'Trượt để phát hành bảng công',
-              confirmedLabel: 'Đang phát hành bảng công...',
+              label: l10n.hrOpsPubTsSlideLabel,
+              confirmedLabel: l10n.hrOpsPubTsSlideDone,
               enabled: err == null,
               onConfirmed: () {
-                if (_validationError() != null) return;
+                if (_validationError(context.l10n) != null) return;
                 Navigator.of(context).pop((employeeId: _employeeId!, period: _periodCtrl.text.trim()));
               },
             ),
@@ -162,16 +165,17 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     if (_titleCtrl.text.trim().isEmpty || _messageCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng nhập tiêu đề và nội dung thông báo.');
+      setState(() => _error = l10n.hrOpsSendAnnErrContent);
       return;
     }
     if (_selectedRoles.isEmpty) {
-      setState(() => _error = 'Vui lòng chọn ít nhất một nhóm vai trò nhận thông báo.');
+      setState(() => _error = l10n.hrOpsSendAnnErrRoles);
       return;
     }
     if (HrAnnouncementGuard.requiresEventAt(_category) && (_eventAt == null || !_eventAt!.isAfter(DateTime.now()))) {
-      setState(() => _error = 'Thông báo lịch họp/ca làm cần chọn thời điểm ở tương lai.');
+      setState(() => _error = l10n.hrOpsSendAnnErrEventAt);
       return;
     }
     Navigator.of(context).pop(
@@ -189,6 +193,7 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final needsEvent = HrAnnouncementGuard.requiresEventAt(_category);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -202,17 +207,17 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Gửi thông báo nội bộ',
+            l10n.hrOpsSendAnnTitle,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
           if (_error != null) ...[
-            LucianInlineAlert(tone: LucianAlertTone.danger, title: 'Thiếu thông tin', message: _error!),
+            LucianInlineAlert(tone: LucianAlertTone.danger, title: l10n.hrOpsSendAnnMissingInfo, message: _error!),
             const SizedBox(height: AppSpacing.xs),
           ],
           DropdownButtonFormField<String>(
             initialValue: _category,
-            decoration: const InputDecoration(labelText: 'Loại thông báo (Mức Bình thường) *'),
+            decoration: InputDecoration(labelText: l10n.hrOpsSendAnnCategoryLabel),
             items: [
               for (final cat in HrAnnouncementGuard.allowedCategories)
                 DropdownMenuItem(value: cat, child: Text(HrAnnouncementGuard.categoryLabel(cat))),
@@ -220,23 +225,25 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
             onChanged: (v) => setState(() => _category = v ?? 'general'),
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Tiêu đề *', controller: _titleCtrl, maxLength: 160),
+          AppTextField(label: l10n.hrOpsSendAnnTitleLabel, controller: _titleCtrl, maxLength: 160),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Nội dung thông báo *', controller: _messageCtrl, maxLines: 3, maxLength: 2000),
+          AppTextField(label: l10n.hrOpsSendAnnBodyLabel, controller: _messageCtrl, maxLines: 3, maxLength: 2000),
           if (needsEvent) ...[
             const SizedBox(height: AppSpacing.xs),
             OutlinedButton.icon(
               onPressed: _pickEventAt,
               icon: const Icon(Icons.event_outlined),
               label: Text(
-                _eventAt == null ? 'Chọn thời điểm họp / ca làm *' : 'Thời điểm: ${Formatters.dateTime(_eventAt)}',
+                _eventAt == null
+                    ? l10n.hrOpsSendAnnPickEventAt
+                    : l10n.hrOpsCommEventAtPrefix(Formatters.dateTime(_eventAt)),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Địa điểm (tùy chọn)', controller: _locationCtrl),
+            AppTextField(label: l10n.hrOpsSendAnnLocationLabel, controller: _locationCtrl),
           ],
           const SizedBox(height: AppSpacing.sm),
-          Text('Nhóm nhân sự nhận thông báo *', style: Theme.of(context).textTheme.labelLarge),
+          Text(l10n.hrOpsSendAnnRecipientsLabel, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: AppSpacing.xxs),
           Wrap(
             spacing: AppSpacing.xs,
@@ -251,7 +258,7 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          LucianMorphActionButton(label: 'Gửi thông báo nội bộ', icon: Icons.send_rounded, onPressed: _submit),
+          LucianMorphActionButton(label: l10n.hrOpsSendAnnTitle, icon: Icons.send_rounded, onPressed: _submit),
         ],
       ),
     );

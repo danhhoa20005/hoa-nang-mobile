@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../../domain/usecases/staff_timekeeping_usecases.dart';
 
@@ -166,8 +167,7 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
     _loadMoreCancellation?.cancel();
     final cancellation = _activeCancellation = Cancellation();
     final generation = ++_generation;
-    const conflictPrompt =
-        'Bảng công vừa được cập nhật phiên bản mới. Dữ liệu đã được tải lại — vui lòng kiểm tra lại trước khi phản hồi.';
+    final conflictPrompt = PureL10n.pCoreTimesheetConflict();
     final conflictError = ConflictFailure(code: failure.code ?? 'TIMESHEET_CONFLICT', message: conflictPrompt);
 
     final reloaded = await _getMyTimesheets(page: 1, cancellation: cancellation);

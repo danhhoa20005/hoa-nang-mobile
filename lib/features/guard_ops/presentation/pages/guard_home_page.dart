@@ -108,8 +108,8 @@ class GuardHomeView extends StatelessWidget {
                     if (isTenantModuleEnabled(context, TenantModules.notifications))
                       LucianBellButton(
                         unreadCount: notificationUnread,
-                        tooltip: 'Thông báo',
-                        semanticLabel: 'Thông báo',
+                        tooltip: l10n.guardNotifications,
+                        semanticLabel: l10n.guardNotifications,
                         onTap: () async {
                           await context.push(NotificationsPaths.forRole(UserRole.guard));
                           if (context.mounted) refreshUnreadBadges(context);
@@ -153,11 +153,12 @@ class _SecurityHomeBody extends StatelessWidget {
     required GuardDashboardBloc bloc,
     required GuardVisitor visitor,
   }) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Xác nhận khách rời trường',
-      message: 'Ghi nhận khách ${visitor.fullName} đã rời khỏi cổng trường?',
-      confirmLabel: 'Xác nhận ra cổng',
+      title: l10n.guardVisitorCheckoutConfirmTitle,
+      message: l10n.guardVisitorCheckoutGateConfirmMsg(visitor.fullName),
+      confirmLabel: l10n.guardConfirmGateOutBtn,
       icon: Icons.logout_rounded,
     );
     if (ok && context.mounted) {
@@ -198,6 +199,7 @@ class _SecurityHomeBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<GuardDashboardBloc>();
     final theme = Theme.of(context);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
@@ -214,9 +216,9 @@ class _SecurityHomeBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               HnPageHeading(
-                eyebrow: 'BẢO VỆ CỔNG',
-                title: 'Trực cổng · $dateDisplay',
-                subtitle: 'Kiểm soát khách ra vào, đón trả trẻ an toàn, giao nhận hàng và xử lý sự cố.',
+                eyebrow: l10n.guardHomeEyebrow,
+                title: l10n.guardHomeTitle(dateDisplay),
+                subtitle: l10n.guardHomeSubtitle,
               ),
               GuardShiftHeaderBadges(state: state, user: user, now: now),
               const SizedBox(height: AppSpacing.sm),
@@ -236,11 +238,11 @@ class _SecurityHomeBody extends StatelessWidget {
                 state: state,
                 onOpenVerificationQueue: () => _openVerificationQueue(context, bloc: bloc, busy: busy),
               ),
-              const AppSectionHeader(title: 'Tác vụ trực cổng nhanh', topPadding: AppSpacing.md),
+              AppSectionHeader(title: l10n.guardHomeQuickActionsSection, topPadding: AppSpacing.md),
               const GuardQuickShortcutsStrip(),
               const SizedBox(height: AppSpacing.sm),
               GuardShiftChecklistCard(state: state),
-              const AppSectionHeader(title: 'Khách đang ở trong trường'),
+              AppSectionHeader(title: l10n.guardHomeVisitorsInsideSection),
               GuardInsideVisitorsSection(
                 visitors: state.visitorsInside,
                 busy: busy,
@@ -253,11 +255,11 @@ class _SecurityHomeBody extends StatelessWidget {
                 ),
               ),
               if (state.openIncidents.isNotEmpty) ...[
-                const AppSectionHeader(title: 'Sự cố an ninh đang theo dõi'),
+                AppSectionHeader(title: l10n.guardHomeOpenIncidentsSection),
                 for (final inc in state.openIncidents.take(3)) ...[
                   AppCard(
                     onTap: () => _openIncidentDetail(context, bloc: bloc, incident: inc, busy: busy),
-                    semanticLabel: 'Chi tiết sự cố tại ${inc.location}',
+                    semanticLabel: l10n.guardIncidentAtLocationSemantic(inc.location),
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: AppCardHeader(
                       title: Text(inc.location, style: theme.textTheme.titleSmall),
@@ -268,7 +270,7 @@ class _SecurityHomeBody extends StatelessWidget {
                         style: theme.textTheme.bodySmall,
                       ),
                       trailing: AppStatusChip(
-                        label: inc.isHighPriority ? 'Ưu tiên cao' : 'Đang mở',
+                        label: inc.isHighPriority ? l10n.guardPriorityHigh : l10n.guardStatusOpen,
                         tone: inc.isHighPriority ? StatusTone.danger : StatusTone.warning,
                         dense: true,
                       ),
@@ -277,7 +279,7 @@ class _SecurityHomeBody extends StatelessWidget {
                   const SizedBox(height: AppSpacing.xs),
                 ],
               ],
-              const AppSectionHeader(title: 'Quét mặt Hikvision gần nhất'),
+              AppSectionHeader(title: l10n.guardHomeLiveScansSection),
               GuardLiveScanStrip(events: state.liveEvents),
             ],
           ),

@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 
-/// Định dạng khoảng giờ ngủ hợp lệ thành `"HH:mm – HH:mm (X giờ Y phút)"`.
+/// Định dạng khoảng giờ ngủ hợp lệ thành `"HH:mm – HH:mm (X giờ Y phút)"` (hoặc EN tương ứng).
 ///
 /// Trả `null` khi giờ thức dậy không lớn hơn giờ bắt đầu ngủ (`end <= start`).
-String? formatSleepDuration(TimeOfDay start, TimeOfDay end) {
+String? formatSleepDuration(TimeOfDay start, TimeOfDay end, [String? locale]) {
   final startMinutes = start.hour * 60 + start.minute;
   final endMinutes = end.hour * 60 + end.minute;
   final diff = endMinutes - startMinutes;
   if (diff <= 0) return null;
   final hours = diff ~/ 60;
   final mins = diff % 60;
-  return '${_hhmm(start)} – ${_hhmm(end)} ($hours giờ $mins phút)';
+  return '${_hhmm(start)} – ${_hhmm(end)} (${PureL10n.pCoreHoursMinutes(hours, mins, locale)})';
 }
 
 String _hhmm(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
@@ -44,7 +46,7 @@ class _SleepTimeRangeSheetState extends State<_SleepTimeRangeSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _start ?? const TimeOfDay(hour: 12, minute: 0),
-      helpText: 'Chọn giờ bắt đầu ngủ',
+      helpText: context.l10n.dailyCareSleepPickStartHelp,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -57,7 +59,7 @@ class _SleepTimeRangeSheetState extends State<_SleepTimeRangeSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _end ?? const TimeOfDay(hour: 14, minute: 0),
-      helpText: 'Chọn giờ thức dậy',
+      helpText: context.l10n.dailyCareSleepPickEndHelp,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -71,17 +73,20 @@ class _SleepTimeRangeSheetState extends State<_SleepTimeRangeSheet> {
       _error = null;
       return;
     }
-    _error = formatSleepDuration(_start!, _end!) == null ? 'Giờ thức dậy phải sau giờ bắt đầu ngủ' : null;
+    _error = formatSleepDuration(_start!, _end!, context.l10n.localeName) == null
+        ? context.l10n.dailyCareSleepEndBeforeStartError
+        : null;
   }
 
   void _apply() {
+    final l10n = context.l10n;
     if (_start == null || _end == null) {
-      setState(() => _error = 'Vui lòng chọn cả giờ bắt đầu và giờ thức dậy');
+      setState(() => _error = l10n.dailyCareSleepBothRequiredError);
       return;
     }
-    final formatted = formatSleepDuration(_start!, _end!);
+    final formatted = formatSleepDuration(_start!, _end!, l10n.localeName);
     if (formatted == null) {
-      setState(() => _error = 'Giờ thức dậy phải sau giờ bắt đầu ngủ');
+      setState(() => _error = l10n.dailyCareSleepEndBeforeStartError);
       return;
     }
     Navigator.of(context).pop(formatted);
@@ -89,8 +94,9 @@ class _SleepTimeRangeSheetState extends State<_SleepTimeRangeSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final formatted = (_start != null && _end != null) ? formatSleepDuration(_start!, _end!) : null;
+    final formatted = (_start != null && _end != null) ? formatSleepDuration(_start!, _end!, l10n.localeName) : null;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
@@ -98,10 +104,13 @@ class _SleepTimeRangeSheetState extends State<_SleepTimeRangeSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Chọn giờ ngủ trưa', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              l10n.dailyCareSleepSheetTitle,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Chọn giờ bắt đầu và giờ thức dậy thực tế để chèn vào mục Giấc ngủ.',
+              l10n.dailyCareSleepSheetSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -109,8 +118,8 @@ class _SleepTimeRangeSheetState extends State<_SleepTimeRangeSheet> {
               children: [
                 Expanded(
                   child: _TimeSlotTile(
-                    label: 'Bắt đầu ngủ',
-                    value: _start == null ? 'Chưa chọn' : _hhmm(_start!),
+                    label: l10n.dailyCareSleepStartLabel,
+                    value: _start == null ? l10n.commonNotSelected : _hhmm(_start!),
                     icon: Icons.bedtime_outlined,
                     onTap: _pickStart,
                   ),
@@ -118,8 +127,8 @@ class _SleepTimeRangeSheetState extends State<_SleepTimeRangeSheet> {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: _TimeSlotTile(
-                    label: 'Thức dậy',
-                    value: _end == null ? 'Chưa chọn' : _hhmm(_end!),
+                    label: l10n.dailyCareSleepEndLabel,
+                    value: _end == null ? l10n.commonNotSelected : _hhmm(_end!),
                     icon: Icons.wb_sunny_outlined,
                     onTap: _pickEnd,
                   ),
@@ -156,14 +165,18 @@ class _SleepTimeRangeSheetState extends State<_SleepTimeRangeSheet> {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Hủy',
+                    label: l10n.commonCancel,
                     variant: AppButtonVariant.outlined,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: AppButton(label: 'Chèn giờ ngủ', icon: Icons.check_rounded, onPressed: _apply),
+                  child: AppButton(
+                    label: l10n.dailyCareSleepInsertAction,
+                    icon: Icons.check_rounded,
+                    onPressed: _apply,
+                  ),
                 ),
               ],
             ),

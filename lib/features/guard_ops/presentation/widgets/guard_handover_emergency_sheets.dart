@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -65,6 +66,7 @@ class _CreateHandoverSheetBodyState extends State<_CreateHandoverSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -77,11 +79,11 @@ class _CreateHandoverSheetBodyState extends State<_CreateHandoverSheetBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Tạo biên bản bàn giao ca trực', style: theme.textTheme.titleLarge),
+          Text(l10n.guardCreateHandoverTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<GuardShiftName>(
             initialValue: _shift,
-            decoration: const InputDecoration(labelText: 'Ca trực *'),
+            decoration: InputDecoration(labelText: l10n.guardShiftField),
             items: [for (final s in GuardShiftName.values) DropdownMenuItem(value: s, child: Text(s.label))],
             onChanged: (v) {
               if (v != null) setState(() => _shift = v);
@@ -89,14 +91,14 @@ class _CreateHandoverSheetBodyState extends State<_CreateHandoverSheetBody> {
           ),
           const SizedBox(height: AppSpacing.xs),
           if (widget.receivers.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-              child: Text('Chưa có tài khoản nhận bàn giao khả dụng.'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Text(l10n.guardNoReceiversMsg),
             )
           else
             DropdownButtonFormField<String>(
               initialValue: widget.receivers.any((r) => r.id == _receiverId) ? _receiverId : widget.receivers.first.id,
-              decoration: const InputDecoration(labelText: 'Người nhận ca *'),
+              decoration: InputDecoration(labelText: l10n.guardReceiverField),
               items: [
                 for (final r in widget.receivers) DropdownMenuItem(value: r.id, child: Text('${r.name} (${r.role})')),
               ],
@@ -105,12 +107,12 @@ class _CreateHandoverSheetBodyState extends State<_CreateHandoverSheetBody> {
               },
             ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Chìa khóa & trang thiết bị', controller: _keysCtrl, maxLines: 2, maxLength: 1000),
+          AppTextField(label: l10n.guardKeysEquipmentField, controller: _keysCtrl, maxLines: 2, maxLength: 1000),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú bàn giao', controller: _notesCtrl, maxLines: 3, maxLength: 2000),
+          AppTextField(label: l10n.guardHandoverNoteField, controller: _notesCtrl, maxLines: 3, maxLength: 2000),
           const SizedBox(height: AppSpacing.md),
           LucianMorphActionButton(
-            label: 'Lưu & gửi bàn giao ca',
+            label: l10n.guardSaveSendHandoverBtn,
             icon: Icons.swap_horiz_rounded,
             onPressed: _receiverId.isEmpty
                 ? null
@@ -155,6 +157,7 @@ class _AcceptHandoverSheetBodyState extends State<_AcceptHandoverSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final handover = widget.handover;
 
@@ -169,21 +172,19 @@ class _AcceptHandoverSheetBodyState extends State<_AcceptHandoverSheetBody> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Xác nhận nhận ca trực', style: theme.textTheme.titleLarge),
+          Text(l10n.guardAcceptHandoverTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xs),
           LucianInlineAlert(
             tone: LucianAlertTone.info,
-            title: 'Đối chiếu biên bản từ ${handover.handedOverByName}',
-            message:
-                'Khách còn lại: ${handover.visitorsRemaining} · Sự cố mở: ${handover.openIncidents}. '
-                'Trượt thanh bên dưới sau khi đã kiểm đếm đủ chìa khóa và thiết bị.',
+            title: l10n.guardAcceptHandoverAlertTitle(handover.handedOverByName),
+            message: l10n.guardAcceptHandoverAlertMsg(handover.visitorsRemaining, handover.openIncidents),
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Ghi chú tiếp nhận (tùy chọn)', controller: _noteCtrl, maxLines: 2, maxLength: 1000),
+          AppTextField(label: l10n.guardAcceptHandoverNoteField, controller: _noteCtrl, maxLines: 2, maxLength: 1000),
           const SizedBox(height: AppSpacing.md),
           LucianSlideConfirm(
-            label: 'Trượt để xác nhận nhận ca',
-            confirmedLabel: 'Đã xác nhận nhận ca',
+            label: l10n.guardSlideAcceptHandoverLabel,
+            confirmedLabel: l10n.guardSlideAcceptHandoverConfirmed,
             onConfirmed: () {
               widget.bloc.add(GuardHandoverAccepted(handoverId: handover.id, acceptanceNote: _noteCtrl.text.trim()));
               Navigator.of(context).pop();
@@ -226,6 +227,7 @@ class _EmergencyActivateSheetBodyState extends State<_EmergencyActivateSheetBody
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -238,19 +240,18 @@ class _EmergencyActivateSheetBodyState extends State<_EmergencyActivateSheetBody
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Kích hoạt chế độ khẩn cấp', style: theme.textTheme.titleLarge),
+          Text(l10n.guardEmergencyActivateBtn, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xs),
-          const LucianInlineAlert(
+          LucianInlineAlert(
             tone: LucianAlertTone.danger,
             icon: Icons.warning_amber_rounded,
-            title: 'Chỉ Ban Giám hiệu mới có quyền kết thúc',
-            message:
-                'Chỉ sử dụng khi có nguy cơ thực sự. Hệ thống sẽ phát cảnh báo ưu tiên tới Ban Giám hiệu, giáo viên và tổ bảo vệ.',
+            title: l10n.guardEmergencyOnlyBoardTitle,
+            message: l10n.guardEmergencyOnlyBoardMsg,
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<GuardEmergencyLevel>(
             initialValue: _level,
-            decoration: const InputDecoration(labelText: 'Loại tình huống khẩn cấp *'),
+            decoration: InputDecoration(labelText: l10n.guardEmergencyTypeField),
             items: [for (final lv in GuardEmergencyLevel.values) DropdownMenuItem(value: lv, child: Text(lv.label))],
             onChanged: (v) {
               if (v != null) setState(() => _level = v);
@@ -258,14 +259,14 @@ class _EmergencyActivateSheetBodyState extends State<_EmergencyActivateSheetBody
           ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
-            label: 'Tiêu đề cảnh báo *',
+            label: l10n.guardEmergencyTitleField,
             controller: _titleCtrl,
             maxLength: 160,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
-            label: 'Hướng dẫn xử lý tức thời *',
+            label: l10n.guardEmergencyInstructionsField,
             controller: _instructionsCtrl,
             maxLines: 3,
             maxLength: 2000,
@@ -273,8 +274,8 @@ class _EmergencyActivateSheetBodyState extends State<_EmergencyActivateSheetBody
           ),
           const SizedBox(height: AppSpacing.md),
           LucianSlideConfirm(
-            label: 'Trượt để kích hoạt khẩn cấp',
-            confirmedLabel: 'Đang phát cảnh báo khẩn cấp...',
+            label: l10n.guardSlideActivateEmergencyLabel,
+            confirmedLabel: l10n.guardSlideActivateEmergencyConfirmed,
             destructive: true,
             enabled: _canSubmit,
             onConfirmed: () {

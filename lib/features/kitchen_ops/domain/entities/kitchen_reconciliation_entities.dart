@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Ghi chú lịch sử thao tác trong một dòng đối soát suất ăn cuối ngày.
 class ReconciliationNoteItem extends Equatable {
   const ReconciliationNoteItem({required this.action, required this.note});
@@ -8,9 +10,9 @@ class ReconciliationNoteItem extends Equatable {
   final String note;
 
   String get actionLabel => switch (action) {
-    'cooked' => 'Nấu suất',
-    'delivered' => 'Giao lớp',
-    'received' => 'Lớp nhận',
+    'cooked' => PureL10n.pKitchActionCooked(),
+    'delivered' => PureL10n.pKitchActionDelivered(),
+    'received' => PureL10n.pKitchActionReceived(),
     _ => action,
   };
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
@@ -129,7 +130,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
           !d.breakfast.isEmpty || !d.morningSnack.isEmpty || d.lunch.mainDishes.isNotEmpty || !d.afternoonSnack.isEmpty,
     );
     if (!hasAnyDish) {
-      setState(() => _error = 'Vui lòng chọn ít nhất một món ăn cho thực đơn.');
+      setState(() => _error = context.l10n.kitchErrMenuNoDish);
       return;
     }
     if (widget.existing == null) {
@@ -157,6 +158,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final daySlots = _slots[_activeDay]!;
 
@@ -173,8 +175,8 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
         children: [
           Text(
             widget.existing == null
-                ? 'Tạo thực đơn tuần · ${widget.classroomName}'
-                : 'Sửa thực đơn · ${widget.classroomName}',
+                ? l10n.kitchCreateMenuTitle(widget.classroomName)
+                : l10n.kitchEditMenuTitle(widget.classroomName),
             style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -182,23 +184,23 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.calendar_month_rounded),
-              title: Text('Thứ Hai bắt đầu: ${Formatters.date(_monday)} (Tuần ${isoWeekNumber(_monday)})'),
+              title: Text(l10n.kitchMenuMondayStart(Formatters.date(_monday), isoWeekNumber(_monday))),
               trailing: TextButton(
                 onPressed: () async {
                   final picked = await pickAppDate(context, initial: _monday);
                   if (picked != null && mounted) setState(() => _monday = snapToMonday(picked));
                 },
-                child: const Text('Đổi tuần'),
+                child: Text(l10n.kitchBtnChangeWeek),
               ),
             ),
           DropdownButtonFormField<String>(
             initialValue: _dietaryType,
-            decoration: const InputDecoration(labelText: 'Chế độ dinh dưỡng'),
-            items: const [
-              DropdownMenuItem(value: 'standard', child: Text('Tiêu chuẩn')),
-              DropdownMenuItem(value: 'allergy_adjusted', child: Text('Điều chỉnh dị ứng')),
-              DropdownMenuItem(value: 'medical_diet', child: Text('Chế độ bệnh lý')),
-              DropdownMenuItem(value: 'custom', child: Text('Tùy chỉnh')),
+            decoration: InputDecoration(labelText: l10n.kitchFieldDietaryType),
+            items: [
+              DropdownMenuItem(value: 'standard', child: Text(l10n.kitchDietStandard)),
+              DropdownMenuItem(value: 'allergy_adjusted', child: Text(l10n.kitchDietAllergyAdjusted)),
+              DropdownMenuItem(value: 'medical_diet', child: Text(l10n.kitchDietMedical)),
+              DropdownMenuItem(value: 'custom', child: Text(l10n.kitchDietCustom)),
             ],
             onChanged: (v) {
               if (v != null) setState(() => _dietaryType = v);
@@ -222,61 +224,66 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
           ),
           const SizedBox(height: AppSpacing.sm),
           _DishDropdown(
-            label: 'Bữa sáng',
+            label: l10n.kitchMealBreakfast,
             value: daySlots['breakfast'],
             dishes: widget.dishes,
             onChanged: (v) => setState(() => daySlots['breakfast'] = v),
           ),
           const SizedBox(height: AppSpacing.xs),
           _DishDropdown(
-            label: 'Phụ sáng',
+            label: l10n.kitchMealMorningSnack,
             value: daySlots['morningSnack'],
             dishes: widget.dishes,
             onChanged: (v) => setState(() => daySlots['morningSnack'] = v),
           ),
           const SizedBox(height: AppSpacing.xs),
           _DishDropdown(
-            label: 'Trưa · Món mặn chính',
+            label: l10n.kitchSlotLunchMain,
             value: daySlots['lunchMain'],
             dishes: widget.dishes,
             onChanged: (v) => setState(() => daySlots['lunchMain'] = v),
           ),
           const SizedBox(height: AppSpacing.xs),
           _DishDropdown(
-            label: 'Trưa · Món xào / Rau',
+            label: l10n.kitchSlotLunchStirFry,
             value: daySlots['lunchStirFry'],
             dishes: widget.dishes,
             onChanged: (v) => setState(() => daySlots['lunchStirFry'] = v),
           ),
           const SizedBox(height: AppSpacing.xs),
           _DishDropdown(
-            label: 'Trưa · Món canh',
+            label: l10n.kitchSlotLunchSoup,
             value: daySlots['lunchSoup'],
             dishes: widget.dishes,
             onChanged: (v) => setState(() => daySlots['lunchSoup'] = v),
           ),
           const SizedBox(height: AppSpacing.xs),
           _DishDropdown(
-            label: 'Trưa · Tráng miệng',
+            label: l10n.kitchSlotLunchDessert,
             value: daySlots['lunchDessert'],
             dishes: widget.dishes,
             onChanged: (v) => setState(() => daySlots['lunchDessert'] = v),
           ),
           const SizedBox(height: AppSpacing.xs),
           _DishDropdown(
-            label: 'Xế chiều',
+            label: l10n.kitchMealAfternoonSnack,
             value: daySlots['afternoonSnack'],
             dishes: widget.dishes,
             onChanged: (v) => setState(() => daySlots['afternoonSnack'] = v),
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Ghi chú y tế / dị ứng', controller: _notesCtrl, maxLines: 2, errorText: _error),
+          AppTextField(
+            label: l10n.kitchFieldMedicalAllergyNote,
+            controller: _notesCtrl,
+            maxLines: 2,
+            errorText: _error,
+          ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Kiểm dị ứng',
+                  label: l10n.kitchBtnCheckAllergies,
                   icon: Icons.health_and_safety_outlined,
                   variant: AppButtonVariant.outlined,
                   onPressed: () {
@@ -286,7 +293,7 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: AppButton(label: 'Lưu thực đơn', icon: Icons.save_outlined, onPressed: _save),
+                child: AppButton(label: l10n.kitchBtnSaveMenu, icon: Icons.save_outlined, onPressed: _save),
               ),
             ],
           ),
@@ -312,7 +319,7 @@ class _DishDropdown extends StatelessWidget {
       isExpanded: true,
       decoration: InputDecoration(labelText: label),
       items: [
-        const DropdownMenuItem<String?>(value: null, child: Text('— Chưa chọn —')),
+        DropdownMenuItem<String?>(value: null, child: Text(context.l10n.kitchDropdownUnselected)),
         for (final d in dishes)
           DropdownMenuItem<String?>(
             value: d.id,

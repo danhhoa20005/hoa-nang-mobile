@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_dashboard_entities.dart';
 import '../../domain/entities/guard_logs_entities.dart';
 import '../../domain/entities/guard_params.dart';
@@ -82,7 +83,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
       final failure =
           incidentsRes.failureOrNull ??
           handoversRes.failureOrNull ??
-          const UnknownFailure(message: 'Không thể tải dữ liệu sự cố và bàn giao ca');
+          UnknownFailure(message: PureL10n.pGuardErrLoadSafety());
       if (failure is CancelledFailure) return;
       emit(state.copyWith(status: LoadStatus.failure, failure: failure));
       return;
@@ -111,10 +112,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
       emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận sự cố an ninh và gửi cảnh báo phù hợp.',
-        ),
+        state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pGuardFeedbackIncidentCreated()),
       );
       await _fetchAll(emit, dateKey);
       if (emit.isDone) return;
@@ -127,7 +125,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.failure,
-          submitFailure: const ConflictFailure(message: 'Sự cố đã bàn giao quản lý hoặc đã đóng, không thể chỉnh sửa.'),
+          submitFailure: ConflictFailure(message: PureL10n.pGuardErrIncidentLocked()),
         ),
       );
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -145,7 +143,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã cập nhật sự cố sang trạng thái "${event.nextStatus.label}".',
+          feedbackMessage: PureL10n.pGuardFeedbackIncidentUpdated(event.nextStatus.label),
         ),
       );
       await _fetchAll(emit, dateKey);
@@ -160,7 +158,9 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     final res = await _repo.createHandover(event.params);
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã lưu biên bản bàn giao ca trực.'));
+      emit(
+        state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pGuardFeedbackHandoverCreated()),
+      );
       await _fetchAll(emit, dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -173,7 +173,9 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     final res = await _repo.acceptHandover(handoverId: event.handoverId, acceptanceNote: event.acceptanceNote);
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã xác nhận tiếp nhận ca trực.'));
+      emit(
+        state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pGuardFeedbackHandoverAccepted()),
+      );
       await _fetchAll(emit, dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -192,7 +194,7 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
         state.copyWith(
           submitStatus: SubmitStatus.success,
           activeEmergency: emergency,
-          feedbackMessage: 'Đã kích hoạt chế độ khẩn cấp toàn trường.',
+          feedbackMessage: PureL10n.pGuardFeedbackEmergencyActivated(),
         ),
       );
       await _fetchAll(emit, dateKey);

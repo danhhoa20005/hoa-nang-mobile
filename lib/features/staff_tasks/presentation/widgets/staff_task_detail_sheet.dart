@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -61,6 +62,7 @@ class _StaffTaskDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final statusTone = switch (task.status) {
       PrincipalTaskStatus.completed => StatusTone.success,
@@ -90,8 +92,8 @@ class _StaffTaskDetailSheet extends StatelessWidget {
                 AppStatusChip(label: task.status.label, tone: statusTone, dense: true),
                 AppStatusChip(label: task.priority.label, tone: priorityTone, dense: true),
                 if (task.isOverdue)
-                  const AppStatusChip(
-                    label: 'Quá hạn',
+                  AppStatusChip(
+                    label: l10n.staffTasksOverdueBadge,
                     tone: StatusTone.danger,
                     icon: Icons.warning_amber_rounded,
                     dense: true,
@@ -116,24 +118,34 @@ class _StaffTaskDetailSheet extends StatelessWidget {
                 children: [
                   InfoRow(
                     icon: Icons.apartment_outlined,
-                    label: 'Bộ phận',
+                    label: l10n.staffTasksFieldDepartment,
                     value: PrincipalTask.departmentLabel(task.department),
                   ),
                   if (task.assignedByName.isNotEmpty)
-                    InfoRow(icon: Icons.person_outline_rounded, label: 'Người giao', value: task.assignedByName),
+                    InfoRow(
+                      icon: Icons.person_outline_rounded,
+                      label: l10n.staffTasksFieldAssignedBy,
+                      value: task.assignedByName,
+                    ),
                   if (task.assignedToName.isNotEmpty)
-                    InfoRow(icon: Icons.assignment_ind_outlined, label: 'Người thực hiện', value: task.assignedToName),
+                    InfoRow(
+                      icon: Icons.assignment_ind_outlined,
+                      label: l10n.staffTasksFieldAssignee,
+                      value: task.assignedToName,
+                    ),
                   if (task.createdAt != null)
                     InfoRow(
                       icon: Icons.event_note_outlined,
-                      label: 'Ngày tạo',
+                      label: l10n.staffTasksFieldCreatedAt,
                       value: Formatters.dateTime(task.createdAt),
                     ),
                   if (task.dueDate != null)
                     InfoRow(
                       icon: Icons.schedule_rounded,
-                      label: 'Hạn hoàn thành',
-                      value: '${Formatters.date(task.dueDate)}${task.isOverdue ? ' (Quá hạn)' : ''}',
+                      label: l10n.staffTasksFieldDueDate,
+                      value: task.isOverdue
+                          ? l10n.staffTasksDueDateOverdue(Formatters.date(task.dueDate))
+                          : Formatters.date(task.dueDate),
                     ),
                 ],
               ),
@@ -146,7 +158,7 @@ class _StaffTaskDetailSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Kết quả báo cáo',
+                      l10n.staffTasksResultReportTitle,
                       style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
                     ),
                     const SizedBox(height: AppSpacing.xxs),
@@ -157,29 +169,41 @@ class _StaffTaskDetailSheet extends StatelessWidget {
             ],
             if (task.history.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
-              Text('Lịch sử cập nhật', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                l10n.staffTasksHistoryTitle,
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: AppSpacing.xs),
               for (var i = 0; i < task.history.length; i++)
                 _TaskHistoryRow(item: task.history[i], isLast: i == task.history.length - 1),
             ],
             const SizedBox(height: AppSpacing.md),
-            _buildActions(),
+            _buildActions(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildActions() {
+  Widget _buildActions(BuildContext context) {
+    final l10n = context.l10n;
     final actions = <Widget>[
       if (!isExecutive && task.status == PrincipalTaskStatus.pendingAcceptance)
-        AppButton(label: 'Tiếp nhận', icon: Icons.play_arrow_rounded, onPressed: busy ? null : onAccept),
+        AppButton(
+          label: l10n.staffTasksActionAccept,
+          icon: Icons.play_arrow_rounded,
+          onPressed: busy ? null : onAccept,
+        ),
       if (!isExecutive &&
           (task.status == PrincipalTaskStatus.inProgress || task.status == PrincipalTaskStatus.needsReview))
-        AppButton(label: 'Báo cáo hoàn tất', icon: Icons.check_circle_outline, onPressed: busy ? null : onComplete),
+        AppButton(
+          label: l10n.staffTasksActionReportComplete,
+          icon: Icons.check_circle_outline,
+          onPressed: busy ? null : onComplete,
+        ),
       if (isExecutive && task.status == PrincipalTaskStatus.completed)
         AppButton(
-          label: 'Yêu cầu xem lại',
+          label: l10n.staffTasksActionRequestReview,
           icon: Icons.replay_rounded,
           variant: AppButtonVariant.outlined,
           onPressed: busy ? null : onRequestReview,

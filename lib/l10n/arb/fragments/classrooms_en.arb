@@ -34,5 +34,10 @@
   "classroomsNoVaccinations": "No vaccination records yet.",
   "classroomsAttendance30dTitle": "Attendance (last 30 days)",
   "classroomsNoAttendance30d": "No attendance records in the last 30 days.",
-  "classroomsMessageParent": "Message parent"
+  "classroomsMessageParent": "Message parent",
+  "classroomsHeadcount": "Enrolled",
+  "classroomsNotRecordedShort": "Unmarked",
+  "classroomsAttendanceLoadFailedTitle": "Could not load today's attendance",
+  "classroomsAllergyReminderTitle": "Allergy & health notes",
+  "classroomsAllergyReminderMessage": "Tap any child to view severe allergy alerts and authorized pickers."
 }

@@ -80,12 +80,12 @@ class _KitchenDrilldownBody extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Dinh dưỡng & Kho bếp (Chỉ đọc)',
+                            l10n.prinKitchenDrilldownTitle,
                             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           if (state.date.isNotEmpty)
                             Text(
-                              'Ngày ${Formatters.dateKeyDisplay(state.date)}',
+                              l10n.prinDateLabel(Formatters.dateKeyDisplay(state.date)),
                               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                             ),
                         ],
@@ -93,7 +93,7 @@ class _KitchenDrilldownBody extends StatelessWidget {
                     ),
                     IconButton(
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: 'Đóng',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -113,9 +113,9 @@ class _KitchenDrilldownBody extends StatelessWidget {
                         if (state.partialFailure != null) ...[
                           AppNoticeBanner(
                             tone: StatusTone.warning,
-                            title: 'Một phần dữ liệu bếp ăn chưa tải được',
+                            title: l10n.prinKitchenPartialError,
                             message: failureMessage(l10n, state.partialFailure!),
-                            actionLabel: 'Thử lại',
+                            actionLabel: l10n.commonRetry,
                             onAction: () => bloc.add(KitchenDrilldownLoaded(date: date)),
                           ),
                           const SizedBox(height: AppSpacing.sm),
@@ -123,10 +123,18 @@ class _KitchenDrilldownBody extends StatelessWidget {
                         if (recon != null) ...[
                           HnStatStrip(
                             items: [
-                              HnStatItem(label: 'Kế hoạch', value: '${recon.plannedTotal}', accentColor: sem.info),
-                              HnStatItem(label: 'Đã nấu', value: '${recon.cookedTotal}', accentColor: sem.success),
                               HnStatItem(
-                                label: 'Lớp nhận',
+                                label: l10n.prinPlannedMealsStat,
+                                value: '${recon.plannedTotal}',
+                                accentColor: sem.info,
+                              ),
+                              HnStatItem(
+                                label: l10n.prinCookedMealsStat,
+                                value: '${recon.cookedTotal}',
+                                accentColor: sem.success,
+                              ),
+                              HnStatItem(
+                                label: l10n.prinReceivedMealsStat,
                                 value: '${recon.receivedTotal}',
                                 accentColor: recon.hasVariance ? sem.warning : sem.success,
                               ),
@@ -137,7 +145,7 @@ class _KitchenDrilldownBody extends StatelessWidget {
                             LucianInlineAlert(
                               tone: LucianAlertTone.warning,
                               icon: Icons.warning_amber_rounded,
-                              title: 'Lưu ý vận hành bếp (${recon.blockers.length})',
+                              title: l10n.prinKitchenBlockersTitle(recon.blockers.length),
                               message: recon.blockers.join(' '),
                             ),
                           ],
@@ -145,12 +153,20 @@ class _KitchenDrilldownBody extends StatelessWidget {
                           HnStatStrip(
                             items: [
                               HnStatItem(
-                                label: 'Suất đề xuất',
+                                label: l10n.prinRecommendedServingsStat,
                                 value: '${daily.totalRecommendedServings}',
                                 accentColor: sem.success,
                               ),
-                              HnStatItem(label: 'Có mặt', value: '${daily.totalPresent}', accentColor: sem.info),
-                              HnStatItem(label: 'Chưa ĐD', value: '${daily.totalUnmarked}', accentColor: sem.warning),
+                              HnStatItem(
+                                label: l10n.statusPresent,
+                                value: '${daily.totalPresent}',
+                                accentColor: sem.info,
+                              ),
+                              HnStatItem(
+                                label: l10n.prinUnmarkedShort,
+                                value: '${daily.totalUnmarked}',
+                                accentColor: sem.warning,
+                              ),
                             ],
                           ),
                         ],
@@ -160,15 +176,17 @@ class _KitchenDrilldownBody extends StatelessWidget {
                             padding: const EdgeInsets.all(AppSpacing.sm),
                             child: Column(
                               children: [
-                                PrincipalKeyValueRow(label: 'Thực đơn hiện hành', value: boarding.activeMenuName),
+                                PrincipalKeyValueRow(label: l10n.prinCurrentMenuLabel, value: boarding.activeMenuName),
                                 PrincipalKeyValueRow(
-                                  label: 'Học sinh dị ứng thực phẩm',
-                                  value: '${boarding.allergyStudentCount} bé',
+                                  label: l10n.prinFoodAllergyStudentsLabel,
+                                  value: l10n.prinCountChildren(boarding.allergyStudentCount),
                                   valueColor: boarding.allergyStudentCount > 0 ? sem.warning : sem.success,
                                 ),
                                 PrincipalKeyValueRow(
-                                  label: 'Trạng thái lưu mẫu 24h',
-                                  value: boarding.isSample24hComplete ? 'Đã lưu đủ' : 'Chưa đủ mẫu',
+                                  label: l10n.prinSample24hStatusLabel,
+                                  value: boarding.isSample24hComplete
+                                      ? l10n.prinSample24hComplete
+                                      : l10n.prinSample24hIncomplete,
                                   valueColor: boarding.isSample24hComplete ? sem.success : sem.danger,
                                 ),
                               ],
@@ -177,7 +195,7 @@ class _KitchenDrilldownBody extends StatelessWidget {
                         ],
                         if (recon != null && recon.rows.isNotEmpty) ...[
                           AppSectionHeader(
-                            title: 'Tiến độ suất ăn từng lớp (${recon.rows.length})',
+                            title: l10n.prinClassMealProgressHeader(recon.rows.length),
                             topPadding: AppSpacing.md,
                           ),
                           HnGroupedCard(
@@ -185,13 +203,17 @@ class _KitchenDrilldownBody extends StatelessWidget {
                               for (final row in recon.rows)
                                 HnGroupedRow(
                                   title: row.className,
-                                  subtitle:
-                                      'Báo: ${row.planned} · Nấu: ${row.cooked ?? '—'} · Giao: ${row.delivered ?? '—'} · Nhận: ${row.received ?? '—'}',
+                                  subtitle: l10n.prinMealProgressSubtitle(
+                                    row.planned,
+                                    '${row.cooked ?? '—'}',
+                                    '${row.delivered ?? '—'}',
+                                    '${row.received ?? '—'}',
+                                  ),
                                   icon: Icons.restaurant_menu_rounded,
                                   tintContainer: row.hasDiscrepancy ? wBg : sBg,
                                   tintForeground: row.hasDiscrepancy ? wFg : sFg,
                                   trailing: AppStatusChip(
-                                    label: row.hasDiscrepancy ? 'Có lệch' : 'Khớp',
+                                    label: row.hasDiscrepancy ? l10n.prinVarianceChip : l10n.prinMatchedChip,
                                     tone: row.hasDiscrepancy ? StatusTone.warning : StatusTone.success,
                                     dense: true,
                                   ),
@@ -200,18 +222,18 @@ class _KitchenDrilldownBody extends StatelessWidget {
                           ),
                         ],
                         if (recon != null && recon.safety.isNotEmpty) ...[
-                          const AppSectionHeader(title: 'Kiểm thực & Dị ứng theo bữa', topPadding: AppSpacing.md),
+                          AppSectionHeader(title: l10n.prinMealSafetyHeader, topPadding: AppSpacing.md),
                           HnGroupedCard(
                             children: [
                               for (final s in recon.safety)
                                 HnGroupedRow(
                                   title: PrincipalApprovalLabels.mealType(s.mealType),
-                                  subtitle: '${s.dishes} món · Xung đột dị ứng: ${s.allergyConflicts}',
+                                  subtitle: l10n.prinMealSafetySubtitle(s.dishes, s.allergyConflicts),
                                   icon: Icons.verified_user_outlined,
                                   tintContainer: s.ready && s.allergyConflicts == 0 ? sBg : wBg,
                                   tintForeground: s.ready && s.allergyConflicts == 0 ? sFg : wFg,
                                   trailing: AppStatusChip(
-                                    label: s.ready ? 'Đạt kiểm thực' : 'Chưa xong',
+                                    label: s.ready ? l10n.prinInspectionPassedChip : l10n.prinIncompleteChip,
                                     tone: s.ready ? StatusTone.success : StatusTone.warning,
                                     dense: true,
                                   ),
@@ -221,51 +243,49 @@ class _KitchenDrilldownBody extends StatelessWidget {
                         ],
                         if (inv != null) ...[
                           AppSectionHeader(
-                            title: 'Cảnh báo kho thực phẩm (${inv.totalAlerts})',
+                            title: l10n.prinInventoryAlertsHeader(inv.totalAlerts),
                             topPadding: AppSpacing.md,
                           ),
                           if (inv.totalAlerts == 0)
-                            const PrincipalEmptyQueueCard(
-                              message: 'Kho thực phẩm ổn định, chưa có lô cận hạn/tồn thấp.',
-                            )
+                            PrincipalEmptyQueueCard(message: l10n.prinInventoryHealthyEmpty)
                           else
                             HnGroupedCard(
                               children: [
                                 for (final e in inv.expiredItems)
                                   HnGroupedRow(
-                                    title: 'Quá hạn: ${e.ingredientName}',
-                                    subtitle: '${e.quantity} ${e.unit} · HSD ${Formatters.date(e.expiryDate)}',
+                                    title: l10n.prinExpiredItemTitle(e.ingredientName),
+                                    subtitle: l10n.prinQtyUnitExp(e.quantity, e.unit, Formatters.date(e.expiryDate)),
                                     icon: Icons.error_outline_rounded,
                                     tintContainer: dBg,
                                     tintForeground: dFg,
-                                    trailing: const AppStatusChip(
-                                      label: 'Hết hạn',
+                                    trailing: AppStatusChip(
+                                      label: l10n.prinExpiredChip,
                                       tone: StatusTone.danger,
                                       dense: true,
                                     ),
                                   ),
                                 for (final e in inv.expiringItems)
                                   HnGroupedRow(
-                                    title: 'Cận hạn: ${e.ingredientName}',
-                                    subtitle: '${e.quantity} ${e.unit} · HSD ${Formatters.date(e.expiryDate)}',
+                                    title: l10n.prinExpiringItemTitle(e.ingredientName),
+                                    subtitle: l10n.prinQtyUnitExp(e.quantity, e.unit, Formatters.date(e.expiryDate)),
                                     icon: Icons.schedule_rounded,
                                     tintContainer: wBg,
                                     tintForeground: wFg,
-                                    trailing: const AppStatusChip(
-                                      label: 'Cận hạn',
+                                    trailing: AppStatusChip(
+                                      label: l10n.prinExpiringChip,
                                       tone: StatusTone.warning,
                                       dense: true,
                                     ),
                                   ),
                                 for (final l in inv.lowStockAlerts)
                                   HnGroupedRow(
-                                    title: 'Tồn kho thấp: ${l.name}',
-                                    subtitle: 'Hiện còn ${l.currentStock} ${l.unit} (ngưỡng ${l.minStockAlert})',
+                                    title: l10n.prinLowStockItemTitle(l.name),
+                                    subtitle: l10n.prinLowStockSubtitle(l.currentStock, l.unit, l.minStockAlert),
                                     icon: Icons.inventory_2_outlined,
                                     tintContainer: wBg,
                                     tintForeground: wFg,
-                                    trailing: const AppStatusChip(
-                                      label: 'Tồn thấp',
+                                    trailing: AppStatusChip(
+                                      label: l10n.prinLowStockChip,
                                       tone: StatusTone.warning,
                                       dense: true,
                                     ),

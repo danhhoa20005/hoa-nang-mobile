@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 
 /// Vai trò được ứng dụng mobile hỗ trợ.
 ///
@@ -43,16 +44,16 @@ enum UserRole {
   /// Backend `hrController.js` chặn `principal` tự tạo đơn xin nghỉ nhân sự (`POST /hr/leave-requests`).
   bool get canSubmitStaffLeave => isInternalStaff && this != UserRole.principal;
 
-  /// Nhãn tiếng Việt mặc định khi hồ sơ nhân sự chưa có chức danh cụ thể.
+  /// Nhãn mặc định theo ngôn ngữ hiện tại khi hồ sơ nhân sự chưa có chức danh cụ thể.
   String get defaultRoleLabel => switch (this) {
-    UserRole.parent => 'Phụ huynh',
-    UserRole.teacher => 'Giáo viên đứng lớp',
-    UserRole.principal => 'Ban Giám đốc / Hiệu trưởng',
-    UserRole.chef => 'Đầu bếp / Dinh dưỡng',
-    UserRole.accountant => 'Kế toán học phí',
-    UserRole.hr => 'Nhân sự & Lương (HR)',
-    UserRole.guard => 'Bảo vệ cổng',
-    UserRole.unsupported => 'Không hỗ trợ',
+    UserRole.parent => PureL10n.pAuthRoleParent(),
+    UserRole.teacher => PureL10n.pAuthRoleTeacher(),
+    UserRole.principal => PureL10n.pAuthRolePrincipal(),
+    UserRole.chef => PureL10n.pAuthRoleChef(),
+    UserRole.accountant => PureL10n.pAuthRoleAccountant(),
+    UserRole.hr => PureL10n.pAuthRoleHr(),
+    UserRole.guard => PureL10n.pAuthRoleGuard(),
+    UserRole.unsupported => PureL10n.pAuthRoleUnsupported(),
   };
 }
 

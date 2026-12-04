@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 
@@ -43,6 +45,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final op = widget.operation;
@@ -51,7 +54,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
     final isConfirmed = widget.plan.attendanceComplete && widget.plan.unmarkedCount == 0;
     final canCook = widget.canOperateToday && !(op?.isDelivered ?? false);
     final canDeliver = widget.canOperateToday && op != null && !op.isReceived;
-    final (statusLabel, statusTone) = _resolveStatus(op);
+    final (statusLabel, statusTone) = _resolveStatus(l10n, op);
 
     final specialPresent = (!widget.allergyLoadFailed && allergies != null)
         ? widget.plan.presentSpecialDietCount(allergies)
@@ -67,9 +70,9 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
           AppCardHeader(
             title: Text(widget.plan.className, style: theme.textTheme.titleMedium),
             subtitle: Text(
-              'Có mặt: ${widget.plan.actualPresentStudents}/${widget.plan.totalEnrolledStudents}'
-              '${widget.plan.absentCount > 0 ? ' · Nghỉ: ${widget.plan.absentCount}' : ''}'
-              '${widget.plan.unmarkedCount > 0 ? ' · Chưa ĐD: ${widget.plan.unmarkedCount}' : ''}',
+              '${l10n.kitchClassPresentCount(widget.plan.actualPresentStudents, widget.plan.totalEnrolledStudents)}'
+              '${widget.plan.absentCount > 0 ? l10n.kitchClassAbsentSuffix(widget.plan.absentCount) : ''}'
+              '${widget.plan.unmarkedCount > 0 ? l10n.kitchClassUnmarkedSuffix(widget.plan.unmarkedCount) : ''}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
@@ -80,20 +83,20 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
             runSpacing: AppSpacing.xs,
             children: [
               AppStatusChip(
-                label: isConfirmed ? 'Đã chốt ĐD' : 'Dự kiến',
+                label: isConfirmed ? l10n.kitchStatConfirmedAtt : l10n.kitchStatProjected,
                 tone: isConfirmed ? StatusTone.success : StatusTone.warning,
                 icon: isConfirmed ? Icons.check_circle_outline_rounded : Icons.pending_outlined,
                 dense: true,
               ),
               AppStatusChip(
-                label: 'Khuyến nghị: ${widget.plan.recommendedServings} suất',
+                label: l10n.kitchRecommendedServings(widget.plan.recommendedServings),
                 tone: StatusTone.primary,
                 icon: Icons.restaurant_rounded,
                 dense: true,
               ),
               if (widget.allergyLoadFailed)
-                const AppStatusChip(
-                  label: 'Chưa rõ suất dị ứng',
+                AppStatusChip(
+                  label: l10n.kitchAllergyPortionsUnknown,
                   tone: StatusTone.danger,
                   icon: Icons.gpp_maybe_rounded,
                   dense: true,
@@ -101,10 +104,10 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
               else if (specialPresent != null &&
                   regularPresent != null &&
                   (specialPresent > 0 || widget.plan.presentStudentIds.isNotEmpty)) ...[
-                AppStatusChip(label: 'Suất thường: $regularPresent', tone: StatusTone.neutral, dense: true),
+                AppStatusChip(label: l10n.kitchRegularPortions(regularPresent), tone: StatusTone.neutral, dense: true),
                 if (specialPresent > 0)
                   AppStatusChip(
-                    label: 'Suất đặc biệt: $specialPresent',
+                    label: l10n.kitchSpecialPortions(specialPresent),
                     tone: StatusTone.danger,
                     icon: Icons.no_meals_rounded,
                     dense: true,
@@ -112,28 +115,28 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
               ],
               if (op != null)
                 AppStatusChip(
-                  label: 'Đã nấu: ${op.cookedCount}',
+                  label: l10n.kitchCookedChip(op.cookedCount),
                   tone: StatusTone.info,
                   icon: Icons.soup_kitchen_rounded,
                   dense: true,
                 ),
               if (op?.deliveredCount != null)
                 AppStatusChip(
-                  label: 'Đã giao: ${op!.deliveredCount}',
+                  label: l10n.kitchDeliveredChip(op!.deliveredCount!),
                   tone: StatusTone.warning,
                   icon: Icons.local_shipping_outlined,
                   dense: true,
                 ),
               if (op?.receivedCount != null)
                 AppStatusChip(
-                  label: 'Lớp nhận: ${op!.receivedCount}',
+                  label: l10n.kitchReceivedChip(op!.receivedCount!),
                   tone: StatusTone.success,
                   icon: Icons.verified_outlined,
                   dense: true,
                 ),
               if (hasAllergy)
                 AppStatusChip(
-                  label: '${allergies!.count} bé dị ứng/bệnh lý',
+                  label: l10n.kitchAllergyStudentsBadge(allergies!.count),
                   tone: StatusTone.danger,
                   icon: Icons.warning_amber_rounded,
                   dense: true,
@@ -144,8 +147,8 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
             const SizedBox(height: 6),
             Text(
               [
-                if (op?.deliveredAt != null) 'Giao lớp lúc ${Formatters.time(op!.deliveredAt)}',
-                if (op?.receivedAt != null) 'Lớp nhận lúc ${Formatters.time(op!.receivedAt)}',
+                if (op?.deliveredAt != null) l10n.kitchDeliveredAtTime(Formatters.time(op!.deliveredAt)),
+                if (op?.receivedAt != null) l10n.kitchReceivedAtTime(Formatters.time(op!.receivedAt)),
               ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.info, fontWeight: FontWeight.w600),
             ),
@@ -154,7 +157,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
             const SizedBox(height: 4),
             for (final item in op.history.where((h) => h.note.trim().isNotEmpty))
               Text(
-                'Ghi chú (${item.actionLabel}): ${item.note.trim()}',
+                l10n.kitchActionNoteLine(item.actionLabel, item.note.trim()),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
           ],
@@ -170,7 +173,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Chưa tải được dữ liệu dị ứng của lớp này — KHÔNG suy diễn là không có dị ứng.',
+                      l10n.kitchClassAllergyFailMsg,
                       style: theme.textTheme.bodySmall?.copyWith(color: semantic.danger, fontWeight: FontWeight.w700),
                     ),
                   ),
@@ -181,7 +184,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
                         minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                       ),
                       onPressed: widget.onRetryAllergies,
-                      child: const Text('Thử lại'),
+                      child: Text(l10n.kitchRetry),
                     ),
                 ],
               ),
@@ -206,8 +209,10 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
                         Expanded(
                           child: Text(
                             allergies!.blockedAllergens.isEmpty
-                                ? 'Lưu ý khay riêng cho ${allergies.count} học sinh'
-                                : 'Loại trừ: ${allergies.blockedAllergens.map(KitchenAllergenCatalog.label).join(', ')}',
+                                ? l10n.kitchSeparateTraysNote(allergies.count)
+                                : l10n.kitchExcludeAllergensLine(
+                                    allergies.blockedAllergens.map(KitchenAllergenCatalog.label).join(', '),
+                                  ),
                             style: theme.textTheme.labelMedium?.copyWith(color: semantic.danger),
                           ),
                         ),
@@ -226,7 +231,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
                           child: Text(
                             '• ${student.studentName}: '
                             '${student.allergies.map(_formatAllergyDetail).join(', ')}'
-                            '${student.medicalNote.isNotEmpty ? ' · Bệnh lý: ${student.medicalNote}' : ''}',
+                            '${student.medicalNote.isNotEmpty ? l10n.kitchMedicalNoteInline(student.medicalNote) : ''}',
                             style: theme.textTheme.bodySmall?.copyWith(color: semantic.danger),
                           ),
                         ),
@@ -244,7 +249,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
               children: [
                 if (canCook)
                   AppButton(
-                    label: op == null ? 'Đã nấu xong' : 'Sửa số nấu',
+                    label: op == null ? l10n.kitchBtnCookedDone : l10n.kitchBtnEditCooked,
                     icon: Icons.soup_kitchen_rounded,
                     variant: op == null ? AppButtonVariant.primary : AppButtonVariant.outlined,
                     expand: false,
@@ -252,7 +257,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
                   ),
                 if (canDeliver)
                   AppButton(
-                    label: op.isDelivered ? 'Cập nhật giao lớp' : 'Đã giao lớp',
+                    label: op.isDelivered ? l10n.kitchBtnUpdateDelivery : l10n.kitchBtnDelivered,
                     icon: Icons.local_shipping_outlined,
                     variant: op.isDelivered ? AppButtonVariant.outlined : AppButtonVariant.tonal,
                     expand: false,
@@ -271,10 +276,10 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
     return a.note.trim().isEmpty ? base : '$base — ${a.note.trim()}';
   }
 
-  static (String, StatusTone) _resolveStatus(MealServingOperation? op) {
-    if (op == null) return ('Chờ nấu', StatusTone.neutral);
-    if (op.isReceived) return ('Lớp đã nhận', StatusTone.success);
-    if (op.isDelivered) return ('Đã giao lớp', StatusTone.warning);
-    return ('Đã nấu xong', StatusTone.info);
+  static (String, StatusTone) _resolveStatus(AppLocalizations l10n, MealServingOperation? op) {
+    if (op == null) return (l10n.kitchStatusWaitingCook, StatusTone.neutral);
+    if (op.isReceived) return (l10n.kitchStatusClassReceived, StatusTone.success);
+    if (op.isDelivered) return (l10n.kitchBtnDelivered, StatusTone.warning);
+    return (l10n.kitchBtnCookedDone, StatusTone.info);
   }
 }

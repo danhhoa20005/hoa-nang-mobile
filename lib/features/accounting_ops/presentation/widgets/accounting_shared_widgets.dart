@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -20,6 +21,7 @@ class AccountingMonthSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final isClosed = periodInfo?.isClosed ?? false;
     final (cBg, cFg) = AppStatusChip.toneColors(context, isClosed ? StatusTone.warning : StatusTone.primary);
@@ -36,18 +38,18 @@ class AccountingMonthSwitcher extends StatelessWidget {
             child: Icon(Icons.calendar_month_rounded, size: 20, color: cFg),
           ),
           title: month.displayLabel,
-          subtitle: 'Kỳ ${month.periodKey}',
+          subtitle: l10n.acctPeriodBadge(month.periodKey),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                tooltip: 'Tháng trước',
+                tooltip: l10n.acctPreviousMonth,
                 constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
                 onPressed: () => onChanged(month.previous()),
                 icon: Icon(Icons.chevron_left_rounded, color: scheme.onSurface),
               ),
               IconButton(
-                tooltip: 'Tháng sau',
+                tooltip: l10n.acctNextMonth,
                 constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
                 onPressed: () => onChanged(month.next()),
                 icon: Icon(Icons.chevron_right_rounded, color: scheme.onSurface),
@@ -61,7 +63,7 @@ class AccountingMonthSwitcher extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: AppStatusChip(
               dense: true,
-              label: isClosed ? 'Kỳ kế toán đã khóa' : 'Kỳ kế toán đang mở',
+              label: isClosed ? l10n.acctPeriodClosedChip : l10n.acctPeriodOpenChip,
               tone: isClosed ? StatusTone.danger : StatusTone.success,
               icon: isClosed ? Icons.lock_outline_rounded : Icons.lock_open_rounded,
             ),
@@ -80,14 +82,14 @@ class PeriodClosedBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: LucianInlineAlert(
         tone: LucianAlertTone.warning,
         icon: Icons.lock_outline_rounded,
-        title: 'Kỳ kế toán đã khóa',
-        message:
-            '$monthLabel đã được Ban Giám hiệu chốt sổ. Các thao tác lập hóa đơn, ghi thu/chi, điều chỉnh và đối soát thuộc kỳ này tạm khóa.',
+        title: l10n.acctPeriodClosedChip,
+        message: l10n.acctPeriodClosedBannerMsg(monthLabel),
       ),
     );
   }

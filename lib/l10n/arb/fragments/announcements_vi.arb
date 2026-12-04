@@ -17,5 +17,6 @@
   "@announcementsConfirmMessage": {"placeholders": {"className": {"type": "String"}}},
   "announcementsCreatedSuccess": "Đã gửi thông báo tới phụ huynh lớp.",
   "announcementsByAuthor": "{author} · {time}",
-  "@announcementsByAuthor": {"placeholders": {"author": {"type": "String"}, "time": {"type": "String"}}}
+  "@announcementsByAuthor": {"placeholders": {"author": {"type": "String"}, "time": {"type": "String"}}},
+  "announcementsAllClasses": "Tất cả lớp"
 }

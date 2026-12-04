@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -27,6 +28,7 @@ class _InternalDirectiveHistoryViewState extends State<InternalDirectiveHistoryV
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
 
@@ -42,7 +44,7 @@ class _InternalDirectiveHistoryViewState extends State<InternalDirectiveHistoryV
                 children: [
                   IconButton(
                     constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                    tooltip: 'Quay lại danh sách đã gửi',
+                    tooltip: l10n.prinBackToSentList,
                     onPressed: () => setState(() => _selected = null),
                     icon: const Icon(Icons.arrow_back_rounded),
                   ),
@@ -64,7 +66,7 @@ class _InternalDirectiveHistoryViewState extends State<InternalDirectiveHistoryV
                 builder: (context) {
                   final rep = state.receipts;
                   if (rep == null) {
-                    return const PrincipalEmptyQueueCard(message: 'Chưa có dữ liệu biên nhận đọc.');
+                    return PrincipalEmptyQueueCard(message: l10n.prinNoReceiptData);
                   }
                   final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
                   final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
@@ -73,30 +75,42 @@ class _InternalDirectiveHistoryViewState extends State<InternalDirectiveHistoryV
                     children: [
                       HnStatStrip(
                         items: [
-                          HnStatItem(label: 'Đã đọc', value: '${rep.readCount}/${rep.total}', accentColor: sem.success),
-                          HnStatItem(label: 'Chưa đọc', value: '${rep.unreadCount}', accentColor: sem.warning),
-                          HnStatItem(label: 'Tỷ lệ đọc', value: '${rep.readPercent}%', accentColor: sem.info),
+                          HnStatItem(
+                            label: l10n.prinReadLabel,
+                            value: '${rep.readCount}/${rep.total}',
+                            accentColor: sem.success,
+                          ),
+                          HnStatItem(label: l10n.commonUnread, value: '${rep.unreadCount}', accentColor: sem.warning),
+                          HnStatItem(
+                            label: l10n.prinReadRateLabel,
+                            value: '${rep.readPercent}%',
+                            accentColor: sem.info,
+                          ),
                         ],
                       ),
                       AppSectionHeader(
-                        title: 'Danh sách người nhận (${rep.recipients.length})',
+                        title: l10n.prinRecipientsListHeader(rep.recipients.length),
                         topPadding: AppSpacing.md,
                       ),
                       if (rep.recipients.isEmpty)
-                        const PrincipalEmptyQueueCard(message: 'Không có người nhận cho thông báo này.')
+                        PrincipalEmptyQueueCard(message: l10n.prinNoRecipientsForNotice)
                       else
                         HnGroupedCard(
                           children: [
                             for (final r in rep.recipients)
                               HnGroupedRow(
                                 title: r.fullName,
-                                subtitle:
-                                    '${PrincipalApprovalLabels.roleLabel(r.role)}${r.readAt != null ? ' · Đọc lúc ${Formatters.dateTime(r.readAt)}' : ''}',
+                                subtitle: r.readAt != null
+                                    ? l10n.prinRoleReadAt(
+                                        PrincipalApprovalLabels.roleLabel(r.role),
+                                        Formatters.dateTime(r.readAt),
+                                      )
+                                    : PrincipalApprovalLabels.roleLabel(r.role),
                                 icon: r.isRead ? Icons.mark_email_read_outlined : Icons.mark_email_unread_outlined,
                                 tintContainer: r.isRead ? sBg : wBg,
                                 tintForeground: r.isRead ? sFg : wFg,
                                 trailing: AppStatusChip(
-                                  label: r.isRead ? 'Đã đọc' : 'Chưa đọc',
+                                  label: r.isRead ? l10n.prinReadLabel : l10n.commonUnread,
                                   tone: r.isRead ? StatusTone.success : StatusTone.warning,
                                   dense: true,
                                 ),
@@ -114,8 +128,8 @@ class _InternalDirectiveHistoryViewState extends State<InternalDirectiveHistoryV
         return AsyncContent(
           status: state.status,
           failure: state.failure,
-          emptyTitle: 'Chưa có chỉ đạo nào được gửi',
-          emptyMessage: 'Các thông báo chỉ đạo toàn trường đã phát hành sẽ hiển thị tại đây.',
+          emptyTitle: l10n.prinNoDirectivesSentTitle,
+          emptyMessage: l10n.prinNoDirectivesSentMsg,
           onRetry: () => bloc.add(const SentDirectivesLoaded()),
           builder: (context) => HnGroupedCard(
             children: [
@@ -144,12 +158,13 @@ class _SentDirectiveRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (prioLabel, prioTone) = PrincipalApprovalLabels.priorityBadge(item.priority);
     final (bg, fg) = AppStatusChip.toneColors(context, prioTone);
     final rolesText = item.targetRoles.map(PrincipalApprovalLabels.roleLabel).join(', ');
     final subtitleParts = [
       PrincipalApprovalLabels.directiveCategory(item.category),
-      if (item.recipientCount > 0) '${item.recipientCount} người nhận',
+      if (item.recipientCount > 0) l10n.prinRecipientCount(item.recipientCount),
       if (rolesText.isNotEmpty) rolesText,
       if (item.createdAt != null) Formatters.dateTime(item.createdAt),
     ];

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../localization/app_locale.dart';
 import '../storage/token_storage.dart';
 
 /// Gắn `Authorization: Bearer` cho request tới đúng host API.
@@ -18,6 +19,9 @@ class AuthInterceptor extends Interceptor {
   Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
     final target = options.uri;
     final sameOrigin = target.scheme == _apiUri.scheme && target.host == _apiUri.host && target.port == _apiUri.port;
+    if (sameOrigin) {
+      options.headers['Accept-Language'] ??= AppLocale.languageCode;
+    }
     if (sameOrigin && options.extra['skipAuth'] != true) {
       final token = await _tokenStorage.readToken();
       if (token != null && token.isNotEmpty) {

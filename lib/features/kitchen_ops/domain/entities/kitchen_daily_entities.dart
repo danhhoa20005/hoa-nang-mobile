@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 export 'kitchen_reconciliation_entities.dart';
 
 /// Lớp học rút gọn lấy từ `GET /nutrition/classrooms` (bếp không gọi `GET /classrooms`).
@@ -135,9 +137,9 @@ class MealServingHistoryItem extends Equatable {
   final DateTime? at;
 
   String get actionLabel => switch (action) {
-    'cooked' => 'Nấu suất',
-    'delivered' => 'Giao lớp',
-    'received' => 'Lớp nhận',
+    'cooked' => PureL10n.pKitchActionCooked(),
+    'delivered' => PureL10n.pKitchActionDelivered(),
+    'received' => PureL10n.pKitchActionReceived(),
     _ => action,
   };
 
@@ -197,12 +199,12 @@ class KitchenAllergyItem extends Equatable {
   final String severity;
   final String note;
 
-  /// Việt hóa mức độ nghiêm trọng dị ứng (không để lọt mã tiếng Anh ra UI).
+  /// Bản địa hóa mức độ nghiêm trọng dị ứng (không để lọt mã raw ra UI).
   static String labelForSeverity(String raw) => switch (raw.toLowerCase().trim()) {
-    'mild' || 'low' => 'Nhẹ',
-    'moderate' || 'medium' => 'Trung bình',
-    'severe' || 'high' => 'Nghiêm trọng',
-    '' => 'Trung bình',
+    'mild' || 'low' => PureL10n.pKitchSeverityMild(),
+    'moderate' || 'medium' => PureL10n.pKitchSeverityModerate(),
+    'severe' || 'high' => PureL10n.pKitchSeveritySevere(),
+    '' => PureL10n.pKitchSeverityModerate(),
     _ => raw,
   };
 

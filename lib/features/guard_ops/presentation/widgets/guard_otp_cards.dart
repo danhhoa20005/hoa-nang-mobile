@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -39,19 +40,20 @@ class GuardOtpRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Bước 1: Gửi mã OTP tới phụ huynh', style: theme.textTheme.titleSmall),
+          Text(l10n.guardOtpStep1Title, style: theme.textTheme.titleSmall),
           const SizedBox(height: AppSpacing.xs),
           if (students.isEmpty)
-            const Text('Hãy tìm học sinh ở mục "Đến cổng" trước khi gửi OTP.')
+            Text(l10n.guardOtpNoStudentsHint)
           else ...[
             DropdownButtonFormField<String>(
               initialValue: students.any((s) => s.id == selectedStudentId) ? selectedStudentId : students.first.id,
-              decoration: const InputDecoration(labelText: 'Chọn học sinh *'),
+              decoration: InputDecoration(labelText: l10n.guardSelectStudentField),
               items: [
                 for (final s in students) DropdownMenuItem(value: s.id, child: Text('${s.fullName} (${s.className})')),
               ],
@@ -60,27 +62,27 @@ class GuardOtpRequestCard extends StatelessWidget {
               },
             ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Họ tên người đón hộ *', controller: nameCtrl),
+            AppTextField(label: l10n.guardOtpProxyNameField, controller: nameCtrl),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Số điện thoại người đón *', controller: phoneCtrl, keyboardType: TextInputType.phone),
+            AppTextField(label: l10n.guardOtpProxyPhoneField, controller: phoneCtrl, keyboardType: TextInputType.phone),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Quan hệ với bé', controller: relationCtrl),
+            AppTextField(label: l10n.guardPickerRelationField, controller: relationCtrl),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(
-              label: '4 số cuối CCCD (tùy chọn)',
+              label: l10n.guardOtpIdLast4Field,
               controller: idLast4Ctrl,
               keyboardType: TextInputType.number,
               maxLength: 4,
             ),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(
-              label: 'Biển số xe (tùy chọn)',
+              label: l10n.guardOtpPlateField,
               controller: plateCtrl,
               textCapitalization: TextCapitalization.characters,
             ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Gửi OTP tới phụ huynh',
+              label: l10n.guardOtpSendBtn,
               icon: Icons.sms_outlined,
               loading: busy,
               onPressed: busy ? null : onSubmit,
@@ -111,37 +113,38 @@ class GuardOtpVerifyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text('Bước 2: Nhập mã OTP từ phụ huynh', style: theme.textTheme.titleSmall),
-            trailing: const AppStatusChip(label: 'Đang chờ OTP', tone: StatusTone.warning, dense: true),
+            title: Text(l10n.guardOtpStep2Title, style: theme.textTheme.titleSmall),
+            trailing: AppStatusChip(label: l10n.guardOtpWaitingChip, tone: StatusTone.warning, dense: true),
           ),
           const SizedBox(height: 6),
           Text(
-            'SĐT người đón: ***${challenge.phoneLast4}'
-            '${challenge.expiresAt == null ? '' : ' · Hết hạn lúc ${Formatters.time(challenge.expiresAt)}'}',
+            '${l10n.guardOtpPickerPhoneLine(challenge.phoneLast4)}'
+            '${challenge.expiresAt == null ? '' : l10n.guardOtpExpiresAtSuffix(Formatters.time(challenge.expiresAt))}',
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
-            label: 'Mã OTP 6 chữ số *',
+            label: l10n.guardOtpSixDigitsField,
             controller: otpCtrl,
             keyboardType: TextInputType.number,
             maxLength: 6,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Xác thực OTP',
+            label: l10n.guardOtpVerifyBtn,
             icon: Icons.lock_open_rounded,
             loading: busy,
             onPressed: busy ? null : onVerify,
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppButton(label: 'Tạo yêu cầu OTP mới', variant: AppButtonVariant.text, onPressed: onReset),
+          AppButton(label: l10n.guardOtpNewRequestBtn, variant: AppButtonVariant.text, onPressed: onReset),
         ],
       ),
     );
@@ -158,26 +161,27 @@ class GuardVerifiedOtpPickupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text('OTP hợp lệ · Bé ${record.studentName}', style: theme.textTheme.titleSmall),
-            subtitle: Text('Người đón hộ: ${record.picker.fullName}', style: theme.textTheme.bodySmall),
-            trailing: const AppStatusChip(label: 'Đã xác thực OTP', tone: StatusTone.success, dense: true),
+            title: Text(l10n.guardOtpValidCardTitle(record.studentName), style: theme.textTheme.titleSmall),
+            subtitle: Text(l10n.guardOtpProxyPickerLine(record.picker.fullName), style: theme.textTheme.bodySmall),
+            trailing: AppStatusChip(label: l10n.guardOtpVerifiedChip, tone: StatusTone.success, dense: true),
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Đối chiếu & xác nhận giao trẻ ngay',
+            label: l10n.guardOtpConfirmNowBtn,
             icon: Icons.verified_user_rounded,
             loading: busy,
             onPressed: busy ? null : () => showGuardConfirmPickupSheet(context, bloc: bloc, record: record),
           ),
           const SizedBox(height: AppSpacing.xs),
           AppButton(
-            label: 'Hoàn tất / Tạo phiên OTP khác',
+            label: l10n.guardOtpResetBtn,
             variant: AppButtonVariant.text,
             onPressed: () => bloc.add(const GuardGateOtpReset()),
           ),

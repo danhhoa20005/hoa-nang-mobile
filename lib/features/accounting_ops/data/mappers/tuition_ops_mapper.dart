@@ -1,4 +1,6 @@
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
 
 /// Mapper DTO → Domain cho hóa đơn, thanh toán, biên lai, công nợ, biểu phí và hoàn phí.
@@ -106,7 +108,7 @@ abstract final class TuitionOpsMapper {
       notifications: data?.intOr('notifications') ?? 0,
       skippedToday: data?.intOr('skippedToday') ?? 0,
       unlinkedInvoices: data?.intOr('unlinkedInvoices') ?? 0,
-      message: root.strOr('message', 'Đã gửi thông báo nhắc đóng học phí'),
+      message: AppLocale.serverMessageOr(root.str('message'), PureL10n.pAcctDebtRemindFallback()),
     );
   }
 

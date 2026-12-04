@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -23,6 +24,7 @@ class GuardHandoversTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<GuardSafetyBloc>();
     final sem = context.semantic;
     final pendingCount = state.handovers.where((h) => !h.isAccepted).length;
@@ -34,27 +36,27 @@ class GuardHandoversTab extends StatelessWidget {
         HnStatStrip(
           items: [
             HnStatItem(
-              label: 'Biên bản',
+              label: l10n.guardHandoverStatTotal,
               value: '${state.handovers.length}',
               accentColor: Theme.of(context).colorScheme.primary,
             ),
             HnStatItem(
-              label: 'Chờ nhận',
+              label: l10n.guardHandoverStatPending,
               value: '$pendingCount',
               accentColor: pendingCount > 0 ? sem.warning : sem.success,
             ),
-            HnStatItem(label: 'Đã nhận', value: '$acceptedCount', accentColor: sem.success),
+            HnStatItem(label: l10n.guardHandoverStatAccepted, value: '$acceptedCount', accentColor: sem.success),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        const LucianInlineAlert(
+        LucianInlineAlert(
           tone: LucianAlertTone.info,
-          title: 'Quy trình bàn giao ca an toàn',
-          message: 'Chỉ người được chỉ định nhận ca mới hiển thị nút xác nhận tiếp nhận bàn giao.',
+          title: l10n.guardHandoverSafeProcessTitle,
+          message: l10n.guardHandoverSafeProcessMsg,
         ),
         const SizedBox(height: AppSpacing.sm),
         AppButton(
-          label: 'Tạo bàn giao ca',
+          label: l10n.guardCreateHandoverBtn,
           icon: Icons.swap_horiz_rounded,
           loading: state.isSubmitting,
           onPressed: state.isSubmitting
@@ -63,7 +65,7 @@ class GuardHandoversTab extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         if (state.handovers.isEmpty)
-          const AppCard(child: Text('Chưa có biên bản bàn giao ca nào trong ngày.'))
+          AppCard(child: Text(l10n.guardHandoverEmptyDay))
         else
           for (final handover in state.handovers) ...[
             _HandoverCard(
@@ -89,6 +91,7 @@ class _HandoverCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       child: Column(
@@ -100,11 +103,11 @@ class _HandoverCard extends StatelessWidget {
               style: theme.textTheme.titleSmall,
             ),
             subtitle: Text(
-              'Giao: ${handover.handedOverByName} → Nhận: ${handover.receiverName}',
+              l10n.guardHandoverFromToLine(handover.handedOverByName, handover.receiverName),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: handover.isAccepted ? 'Đã nhận ca' : 'Chờ xác nhận',
+              label: handover.isAccepted ? l10n.guardHandoverAcceptedChip : l10n.guardHandoverPendingChip,
               tone: handover.isAccepted ? StatusTone.success : StatusTone.warning,
               dense: true,
             ),
@@ -115,12 +118,12 @@ class _HandoverCard extends StatelessWidget {
             runSpacing: 4,
             children: [
               AppStatusChip(
-                label: 'Khách còn lại: ${handover.visitorsRemaining}',
+                label: l10n.guardHandoverVisitorsRemainingChip(handover.visitorsRemaining),
                 tone: handover.visitorsRemaining > 0 ? StatusTone.info : StatusTone.neutral,
                 dense: true,
               ),
               AppStatusChip(
-                label: 'Sự cố đang mở: ${handover.openIncidents}',
+                label: l10n.guardHandoverOpenIncidentsChip(handover.openIncidents),
                 tone: handover.openIncidents > 0 ? StatusTone.danger : StatusTone.neutral,
                 dense: true,
               ),
@@ -128,31 +131,31 @@ class _HandoverCard extends StatelessWidget {
           ),
           if (handover.keysAndEquipment.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text('Trang thiết bị & chìa khóa: ${handover.keysAndEquipment}', style: theme.textTheme.bodySmall),
+            Text(l10n.guardHandoverEquipmentPrefix(handover.keysAndEquipment), style: theme.textTheme.bodySmall),
           ],
           if (handover.notes.isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text('Ghi chú: ${handover.notes}', style: theme.textTheme.bodyMedium),
+            Text(l10n.guardNotePrefix(handover.notes), style: theme.textTheme.bodyMedium),
           ],
           if (handover.acceptanceNote.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              'Ghi chú nhận ca: ${handover.acceptanceNote}',
+              l10n.guardHandoverAcceptNotePrefix(handover.acceptanceNote),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
           if (handover.handedOverAt != null) ...[
             const SizedBox(height: 4),
             Text(
-              'Lập lúc ${Formatters.time(handover.handedOverAt)}'
-              '${handover.acceptedAt == null ? '' : ' · Nhận lúc ${Formatters.time(handover.acceptedAt)}'}',
+              '${l10n.guardHandoverCreatedAt(Formatters.time(handover.handedOverAt))}'
+              '${handover.acceptedAt == null ? '' : l10n.guardHandoverAcceptedAtSuffix(Formatters.time(handover.acceptedAt))}',
               style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
           if (canAccept) ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Xác nhận nhận ca',
+              label: l10n.guardAcceptHandoverBtn,
               icon: Icons.check_circle_outline_rounded,
               loading: busy,
               onPressed: busy ? null : onAccept,

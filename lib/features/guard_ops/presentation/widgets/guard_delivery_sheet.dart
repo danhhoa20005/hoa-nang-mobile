@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_logs_entities.dart';
 import '../../domain/entities/guard_params.dart';
 import '../bloc/guard_logs_bloc.dart';
@@ -39,7 +41,7 @@ class _CreateDeliverySheetBodyState extends State<_CreateDeliverySheetBody> {
   final _plateCtrl = TextEditingController();
   final _itemsCtrl = TextEditingController();
   final _recipientCtrl = TextEditingController();
-  final _areaCtrl = TextEditingController(text: 'Khu vực giao nhận');
+  final _areaCtrl = TextEditingController(text: PureL10n.pGuardDefaultDeliveryArea());
   final _noteCtrl = TextEditingController();
   String _selectedOrderId = '';
   String? _error;
@@ -74,7 +76,7 @@ class _CreateDeliverySheetBodyState extends State<_CreateDeliverySheetBody> {
         _driverCtrl.text.trim().isEmpty ||
         _itemsCtrl.text.trim().isEmpty ||
         _recipientCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng nhập nhà cung cấp, tài xế, hàng hóa và người nhận.');
+      setState(() => _error = context.l10n.guardDeliveryValidationError);
       return;
     }
     widget.bloc.add(
@@ -97,6 +99,7 @@ class _CreateDeliverySheetBodyState extends State<_CreateDeliverySheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -109,7 +112,7 @@ class _CreateDeliverySheetBodyState extends State<_CreateDeliverySheetBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Ghi nhận xe giao hàng vào', style: theme.textTheme.titleLarge),
+          Text(l10n.guardDeliveryLogInBtn, style: theme.textTheme.titleLarge),
           if (_error != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
@@ -118,9 +121,9 @@ class _CreateDeliverySheetBodyState extends State<_CreateDeliverySheetBody> {
           if (widget.expectedOrders.isNotEmpty) ...[
             DropdownButtonFormField<String>(
               initialValue: _selectedOrderId,
-              decoration: const InputDecoration(labelText: 'Liên kết đơn mua hàng (PO)'),
+              decoration: InputDecoration(labelText: l10n.guardDeliveryLinkPoLabel),
               items: [
-                const DropdownMenuItem(value: '', child: Text('Không liên kết đơn mua hàng')),
+                DropdownMenuItem(value: '', child: Text(l10n.guardDeliveryNoPoOption)),
                 for (final po in widget.expectedOrders)
                   DropdownMenuItem(value: po.id, child: Text('${po.orderCode} · ${po.supplierName}')),
               ],
@@ -134,23 +137,27 @@ class _CreateDeliverySheetBodyState extends State<_CreateDeliverySheetBody> {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-          AppTextField(label: 'Nhà cung cấp *', controller: _supplierCtrl),
+          AppTextField(label: l10n.guardDeliverySupplierField, controller: _supplierCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Người giao hàng / Tài xế *', controller: _driverCtrl),
+          AppTextField(label: l10n.guardDeliveryDriverField, controller: _driverCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Hàng hóa giao đến *', controller: _itemsCtrl, maxLines: 2),
+          AppTextField(label: l10n.guardDeliveryItemsField, controller: _itemsCtrl, maxLines: 2),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Người / Bộ phận nhận *', controller: _recipientCtrl),
+          AppTextField(label: l10n.guardDeliveryRecipientField, controller: _recipientCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Số điện thoại', controller: _phoneCtrl, keyboardType: TextInputType.phone),
+          AppTextField(label: l10n.guardPhoneLabel, controller: _phoneCtrl, keyboardType: TextInputType.phone),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Biển số xe', controller: _plateCtrl, textCapitalization: TextCapitalization.characters),
+          AppTextField(
+            label: l10n.guardVehiclePlateLabel,
+            controller: _plateCtrl,
+            textCapitalization: TextCapitalization.characters,
+          ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Khu vực được phép đến', controller: _areaCtrl),
+          AppTextField(label: l10n.guardAllowedAreaField, controller: _areaCtrl),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Ghi chú', controller: _noteCtrl, maxLength: 500, maxLines: 2),
+          AppTextField(label: l10n.commonNote, controller: _noteCtrl, maxLength: 500, maxLines: 2),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Ghi nhận xe vào giao hàng', icon: Icons.local_shipping_rounded, onPressed: _submit),
+          AppButton(label: l10n.guardDeliverySubmitBtn, icon: Icons.local_shipping_rounded, onPressed: _submit),
         ],
       ),
     );

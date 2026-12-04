@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
@@ -41,6 +42,7 @@ class PayrollTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final summary = state.payrollSummary;
     final payrolls = summary?.payrolls ?? const <PayrollRecord>[];
@@ -51,11 +53,11 @@ class PayrollTab extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!revealed) ...[
-          const LucianInlineAlert(
+          LucianInlineAlert(
             tone: LucianAlertTone.info,
             icon: Icons.visibility_off_outlined,
-            title: 'Số liệu lương đang được bảo vệ',
-            message: 'Nhấn "Hiện lương" để đối chiếu tạm thời; hệ thống tự ẩn lại sau khi không thao tác.',
+            title: l10n.acctSalaryProtectedTitle,
+            message: l10n.acctSalaryProtectedMsg,
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
@@ -64,19 +66,22 @@ class PayrollTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AppCardHeader(
-                title: Text('Tổng quỹ lương ${state.month.displayLabel}', style: theme.textTheme.titleSmall),
-                subtitle: Text('${summary?.totalEmployees ?? 0} phiếu lương'),
+                title: Text(
+                  l10n.acctTotalPayrollMonthHeader(state.month.displayLabel),
+                  style: theme.textTheme.titleSmall,
+                ),
+                subtitle: Text(l10n.acctPayslipsFullCount(summary?.totalEmployees ?? 0)),
                 trailing: PrivacyRevealButton(
                   revealed: revealed,
                   onToggle: onToggleReveal,
                   onAutoHide: onAutoHide,
-                  showLabel: 'Hiện lương',
-                  hideLabel: 'Ẩn lương',
+                  showLabel: l10n.acctShowSalary,
+                  hideLabel: l10n.acctHideSalary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
               MoneyRow(
-                label: 'Tổng thực lĩnh',
+                label: l10n.acctTotalNetPayLabel,
                 value: PrivacyMask.money(summary?.totalNet ?? 0, revealed: revealed),
                 emphasize: true,
               ),
@@ -85,9 +90,9 @@ class PayrollTab extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         if (payrolls.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có bảng lương tháng này',
-            message: 'Bộ phận Nhân sự cần lập bảng lương nháp trước khi Kế toán đối soát và chi trả.',
+          AppEmptyState(
+            title: l10n.acctNoPayrollMonthTitle,
+            message: l10n.acctNoPayrollMonthMsg,
             icon: Icons.payments_outlined,
           )
         else
@@ -129,6 +134,7 @@ class _PayrollCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final (label, tone, icon) = AccountingStatusHelpers.payrollStatus(record.status);
@@ -150,30 +156,31 @@ class _PayrollCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           MoneyRow(
-            label: 'Lương gộp',
+            label: l10n.acctGrossShortLabel,
             value: PrivacyMask.money(record.grossSalary, revealed: revealed),
           ),
           MoneyRow(
-            label: 'Thực lĩnh',
+            label: l10n.acctNetShortLabel,
             value: PrivacyMask.money(record.netSalary, revealed: revealed),
             emphasize: true,
             valueColor: semantic.success,
           ),
           Text(
-            'Công: ${record.actualWorkDays}/${record.standardWorkDays} · BHXH: ${record.insuranceConfirmed ? 'Đã xác nhận' : 'Chưa xác nhận'}',
+            l10n.acctWorkAndInsuranceLine(
+              record.actualWorkDays,
+              record.standardWorkDays,
+              record.insuranceConfirmed ? l10n.acctConfirmedLabel : l10n.acctUnconfirmedLabel,
+            ),
             style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
           ),
           if (record.status == 'draft' && !readyForReview) ...[
             const SizedBox(height: AppSpacing.xxs),
-            Text(
-              'Cần xác nhận BHXH và ghi căn cứ trong mục Điều chỉnh trước khi chuyển chờ HT duyệt.',
-              style: theme.textTheme.bodySmall?.copyWith(color: semantic.warning),
-            ),
+            Text(l10n.acctInsuranceConfirmHint, style: theme.textTheme.bodySmall?.copyWith(color: semantic.warning)),
           ],
           if (record.status == 'paid') ...[
             const SizedBox(height: AppSpacing.xxs),
             Text(
-              'Đã chi ${Formatters.date(record.paidAt)} · ${AccountingStatusHelpers.paymentMethodLabel(record.paymentMethod)}${record.paymentReference.isNotEmpty ? ' (${record.paymentReference})' : ''}',
+              '${l10n.acctPaidOnDate(Formatters.date(record.paidAt))} · ${AccountingStatusHelpers.paymentMethodLabel(record.paymentMethod)}${record.paymentReference.isNotEmpty ? ' (${record.paymentReference})' : ''}',
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
           ],
@@ -185,7 +192,7 @@ class _PayrollCard extends StatelessWidget {
               children: [
                 if (record.canEditAdjustments)
                   AppButton(
-                    label: 'Điều chỉnh & BHXH',
+                    label: l10n.acctAdjustAndInsurance,
                     icon: Icons.tune_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -193,7 +200,7 @@ class _PayrollCard extends StatelessWidget {
                   ),
                 if (record.canMarkReviewed)
                   AppButton(
-                    label: 'Chuyển chờ HT duyệt',
+                    label: l10n.acctSendToPrincipalReview,
                     icon: Icons.send_outlined,
                     variant: AppButtonVariant.tonal,
                     expand: false,
@@ -201,7 +208,7 @@ class _PayrollCard extends StatelessWidget {
                   ),
                 if (record.canMarkPaid)
                   AppButton(
-                    label: isPeriodClosed ? 'Kỳ đã khóa' : 'Xác nhận chi lương',
+                    label: isPeriodClosed ? l10n.acctPeriodClosedShort : l10n.acctConfirmPaySalary,
                     icon: Icons.payments_outlined,
                     expand: false,
                     onPressed: isPeriodClosed ? null : onMarkPaid,

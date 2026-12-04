@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -17,18 +18,18 @@ class KitchenHistoryTransactionsView extends StatelessWidget {
 
   final ChefKitchenHistoryState state;
 
-  static const _typeOptions = <(String?, String)>[
-    (null, 'Tất cả'),
-    ('import', 'Nhập kho'),
-    ('export', 'Xuất bếp'),
-    ('return', 'Hoàn trả'),
-    ('spoilage', 'Hủy lô'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<ChefKitchenHistoryBloc>();
     final theme = Theme.of(context);
+    final typeOptions = <(String?, String)>[
+      (null, l10n.kitchFilterAll),
+      ('import', l10n.kitchBtnImportStock),
+      ('export', l10n.kitchFilterExportShort),
+      ('return', l10n.kitchFilterReturnShort),
+      ('spoilage', l10n.kitchBtnDisposeLot),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -37,7 +38,7 @@ class KitchenHistoryTransactionsView extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final (code, label) in _typeOptions) ...[
+              for (final (code, label) in typeOptions) ...[
                 AppFilterChip(
                   label: label,
                   selected: state.txTypeFilter == code,
@@ -60,18 +61,22 @@ class KitchenHistoryTransactionsView extends StatelessWidget {
           runSpacing: AppSpacing.xs,
           children: [
             _DateFilterButton(
-              label: state.txStartDate == null ? 'Từ ngày' : 'Từ ${Formatters.dateKeyDisplay(state.txStartDate)}',
+              label: state.txStartDate == null
+                  ? l10n.kitchFromDate
+                  : l10n.kitchFromDateValue(Formatters.dateKeyDisplay(state.txStartDate)),
               onTap: () => _pickRangeDate(context, bloc, isStart: true),
             ),
             _DateFilterButton(
-              label: state.txEndDate == null ? 'Đến ngày' : 'Đến ${Formatters.dateKeyDisplay(state.txEndDate)}',
+              label: state.txEndDate == null
+                  ? l10n.kitchToDate
+                  : l10n.kitchToDateValue(Formatters.dateKeyDisplay(state.txEndDate)),
               onTap: () => _pickRangeDate(context, bloc, isStart: false),
             ),
             if (state.txStartDate != null || state.txEndDate != null)
               TextButton(
                 style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
                 onPressed: () => bloc.add(ChefKitchenHistoryTransactionsLoaded(type: state.txTypeFilter)),
-                child: const Text('Xóa ngày'),
+                child: Text(l10n.kitchClearDates),
               ),
           ],
         ),
@@ -95,14 +100,14 @@ class KitchenHistoryTransactionsView extends StatelessWidget {
         else if (state.transactions.isEmpty)
           (state.txTypeFilter != null || state.txStartDate != null || state.txEndDate != null)
               ? AppFilterEmptyState(
-                  title: 'Không có giao dịch kho phù hợp bộ lọc',
-                  message: 'Thử xóa loại phiếu hoặc khoảng ngày để xem toàn bộ lịch sử.',
-                  clearLabel: 'Xóa bộ lọc',
+                  title: l10n.kitchHistoryTxFilterEmptyTitle,
+                  message: l10n.kitchHistoryTxFilterEmptyMsg,
+                  clearLabel: l10n.kitchClearFilter,
                   onClearFilter: () => bloc.add(const ChefKitchenHistoryTransactionsLoaded()),
                 )
-              : const AppEmptyState(
-                  title: 'Chưa có giao dịch kho nào',
-                  message: 'Các phiếu nhập, xuất FEFO, hoàn trả và hủy lô sẽ hiển thị tại đây.',
+              : AppEmptyState(
+                  title: l10n.kitchHistoryTxEmptyTitle,
+                  message: l10n.kitchHistoryTxEmptyMsg,
                   icon: Icons.receipt_long_outlined,
                 )
         else
@@ -157,6 +162,7 @@ class _HistoryTxCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tone = switch (tx.type) {
       'import' || 'return' => StatusTone.success,
       'export' => StatusTone.info,
@@ -173,7 +179,7 @@ class _HistoryTxCard extends StatelessWidget {
         subtitle: Text(
           [
             Formatters.dateTime(tx.createdAt),
-            if (tx.batchNumber.isNotEmpty) 'Lô ${tx.batchNumber}',
+            if (tx.batchNumber.isNotEmpty) l10n.kitchLotPrefix(tx.batchNumber),
             if (tx.performedByName.isNotEmpty) tx.performedByName,
             if (tx.reason.isNotEmpty) tx.reason,
           ].join(' · '),

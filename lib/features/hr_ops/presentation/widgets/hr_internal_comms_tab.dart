@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -24,6 +25,7 @@ class HrInternalCommsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrPayrollCommsBloc>();
+    final l10n = context.l10n;
     final overview = state.internalOverview;
     final timesheets = overview?.timesheets ?? const <HrMonthlyTimesheet>[];
     final announcements = overview?.announcements ?? const <HrInternalAnnouncement>[];
@@ -34,18 +36,13 @@ class HrInternalCommsTab extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const LucianInlineAlert(
-          tone: LucianAlertTone.info,
-          title: 'Quy tắc truyền thông nội bộ HR',
-          message:
-              'HR gửi thông báo mức Bình thường (Thông báo chung, Lịch họp, Ca làm). Thông báo Chỉ đạo và mức Khẩn cấp dành riêng cho Ban Giám hiệu.',
-        ),
+        LucianInlineAlert(tone: LucianAlertTone.info, title: l10n.hrOpsCommRulesTitle, message: l10n.hrOpsCommRulesMsg),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
               child: AppButton(
-                label: 'Phát hành bảng công',
+                label: l10n.hrOpsCommPublishTimesheetBtn,
                 icon: Icons.assignment_turned_in_outlined,
                 variant: AppButtonVariant.outlined,
                 loading: busy,
@@ -55,7 +52,7 @@ class HrInternalCommsTab extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: AppButton(
-                label: 'Gửi thông báo',
+                label: l10n.hrOpsCommSendNoticeBtn,
                 icon: Icons.send_outlined,
                 loading: busy,
                 onPressed: () => _openSendAnnouncement(context, bloc),
@@ -63,20 +60,20 @@ class HrInternalCommsTab extends StatelessWidget {
             ),
           ],
         ),
-        const AppSectionHeader(title: 'Bảng công tháng đã phát hành', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.hrOpsCommPublishedHeader, topPadding: AppSpacing.md),
         if (timesheets.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có bảng công nào được phát hành',
-            message: 'Phát hành bảng công các tháng đã kết thúc để nhân sự đối chiếu và xác nhận.',
+          AppEmptyState(
+            title: l10n.hrOpsCommPublishedEmptyTitle,
+            message: l10n.hrOpsCommPublishedEmptyMsg,
             icon: Icons.fact_check_outlined,
           )
         else
           for (final sheet in timesheets) ...[_TimesheetCard(sheet: sheet), const SizedBox(height: AppSpacing.xs)],
-        const AppSectionHeader(title: 'Thông báo nội bộ đã gửi', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.hrOpsCommNoticesHeader, topPadding: AppSpacing.md),
         if (announcements.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có thông báo nội bộ nào',
-            message: 'Bấm Gửi thông báo để thông tin tới nhân sự các bộ phận.',
+          AppEmptyState(
+            title: l10n.hrOpsCommNoticesEmptyTitle,
+            message: l10n.hrOpsCommNoticesEmptyMsg,
             icon: Icons.campaign_outlined,
           )
         else
@@ -89,8 +86,11 @@ class HrInternalCommsTab extends StatelessWidget {
                   AppCardHeader(
                     title: Text(ann.title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                     subtitle: Text(
-                      '${HrAnnouncementGuard.categoryLabel(ann.category)} · ${ann.recipientCount} người nhận · '
-                      '${Formatters.dateTime(ann.createdAt)}',
+                      l10n.hrOpsCommNoticeMeta(
+                        HrAnnouncementGuard.categoryLabel(ann.category),
+                        ann.recipientCount,
+                        Formatters.dateTime(ann.createdAt),
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                     trailing: AppStatusChip(
@@ -104,8 +104,8 @@ class HrInternalCommsTab extends StatelessWidget {
                   if (ann.eventAt != null || ann.location.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      '${ann.eventAt != null ? 'Thời điểm: ${Formatters.dateTime(ann.eventAt)}' : ''}'
-                      '${ann.location.isNotEmpty ? ' · Địa điểm: ${ann.location}' : ''}',
+                      '${ann.eventAt != null ? l10n.hrOpsCommEventAtPrefix(Formatters.dateTime(ann.eventAt)) : ''}'
+                      '${ann.location.isNotEmpty ? l10n.hrOpsCommLocationPrefix(ann.location) : ''}',
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ],
@@ -145,6 +145,7 @@ class _TimesheetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (statusLabel, statusTone) = HrStatusDisplay.timesheetStatus(sheet.status);
     final daysStr = sheet.totalWorkdays == sheet.totalWorkdays.roundToDouble()
@@ -162,14 +163,14 @@ class _TimesheetCard extends StatelessWidget {
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
             subtitle: Text(
-              'Kỳ ${Formatters.period(sheet.period)} · $daysStr công · Lần gửi #${sheet.revision}',
+              l10n.hrOpsCommTimesheetMeta(Formatters.period(sheet.period), daysStr, sheet.revision),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
           ),
           if (sheet.employeeNote.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xxs),
-            Text('Phản hồi NV: ${sheet.employeeNote}', style: theme.textTheme.bodySmall),
+            Text(l10n.hrOpsCommStaffFeedback(sheet.employeeNote), style: theme.textTheme.bodySmall),
           ],
         ],
       ),

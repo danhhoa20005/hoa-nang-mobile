@@ -1,0 +1,2422 @@
+{
+  "prinClearFilters": "Xóa bộ lọc",
+  "prinFilterAll": "Tất cả",
+  "prinViewDetails": "Xem chi tiết",
+  "prinRoleSchoolBoard": "Ban Giám hiệu",
+  "prinSelfCreatedTag": "Tự lập",
+  "prinApproveRequest": "Duyệt đơn",
+  "prinResponseNoteLabel": "Ghi chú phản hồi",
+  "prinRespondParentTitle": "Phản hồi phụ huynh",
+  "prinResponseContentMin3": "Nội dung phản hồi (tối thiểu 3 ký tự) *",
+  "prinSendResponse": "Gửi phản hồi",
+  "prinRejectReasonRequired": "Lý do từ chối *",
+  "prinRejectReasonMin5": "Lý do từ chối (tối thiểu 5 ký tự) *",
+  "prinRejectNoteRequired": "Ghi chú từ chối *",
+  "prinReturnReasonRequired": "Lý do trả lại *",
+  "prinResolutionNoteRequiredLabel": "Ghi chú kết quả xử lý *",
+  "prinStatusClosed": "Đã đóng",
+  "prinStatusInProgress": "Đang xử lý",
+  "prinDaysCount": "{days} ngày",
+  "@prinDaysCount": {
+    "placeholders": {
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
+  "prinRecordsCount": "{count} hồ sơ",
+  "@prinRecordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFieldReason": "Lý do",
+  "prinFieldCreatedAt": "Ngày tạo",
+  "prinFieldNeededBy": "Cần trước ngày",
+  "prinFieldReviewNote": "Ghi chú duyệt",
+  "prinFieldDepartment": "Phòng ban",
+  "prinFieldTotalEstimate": "Tổng dự toán",
+  "prinChildInClass": "Bé {studentName} ({className})",
+  "@prinChildInClass": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinWeekAndClass": "Tuần {week} · {className}",
+  "@prinWeekAndClass": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinClassPeriodSubtitle": "{className} · Kỳ {period}",
+  "@prinClassPeriodSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinClassParentSubtitle": "{className} · PH: {parent}",
+  "@prinClassParentSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCreatedByLabel": "Người lập: {name}",
+  "@prinCreatedByLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinVpApprovalsBarTitle": "Phê duyệt chuyên môn",
+  "prinApprovalsBarTitle": "Trung tâm Phê duyệt",
+  "prinDecisionHistoryBtn": "Lịch sử duyệt",
+  "prinVpApprovalsEyebrow": "PHÓ HIỆU TRƯỞNG · CHUYÊN MÔN",
+  "prinApprovalsEyebrow": "BAN GIÁM ĐỐC · PHÊ DUYỆT",
+  "prinVpApprovalsTitle": "Phê duyệt Chuyên môn & Bán trú",
+  "prinApprovalsTitle": "Phê duyệt toàn trường",
+  "prinVpApprovalsSubtitle": "Duyệt thực đơn tuần, đơn nghỉ phép và phản hồi hồ sơ phụ huynh.",
+  "prinApprovalsSubtitle": "Xác nhận bảng lương, chi vận hành, hoàn học phí, nhân sự và bếp ăn.",
+  "prinTabMenus": "Thực đơn",
+  "prinTabLeaves": "Nghỉ phép",
+  "prinTabParentsStudents": "PH & HS",
+  "prinTabFinance": "Tài chính",
+  "prinTabHr": "Nhân sự",
+  "prinTabKitchenProcurement": "Bếp & Mua",
+  "prinApprovalsSearchHint": "Tìm theo tên nhân sự, học sinh, lớp hoặc nội dung...",
+  "prinResolveEmergencyTitle": "Kết thúc chế độ khẩn cấp?",
+  "prinResolveEmergencyMessage": "Xác nhận tình huống tại cổng trường đã an toàn để tắt cảnh báo khẩn cấp.",
+  "prinResolveEmergencyReasonTitle": "Kết quả xử lý tình huống khẩn cấp",
+  "prinConfirmEndEmergency": "Xác nhận kết thúc",
+  "prinVpWorkspaceSubtitle": "Không gian Phó Hiệu trưởng — Chuyên môn & Bán trú",
+  "prinSystemNotifications": "Thông báo hệ thống",
+  "prinSendInternalDirective": "Gửi chỉ đạo nội bộ",
+  "prinVpHomeEyebrow": "BAN GIÁM ĐỐC · PHÓ HIỆU TRƯỞNG",
+  "prinHomeEyebrow": "BAN GIÁM ĐỐC · HIỆU TRƯỞNG",
+  "prinVpHomeTitle": "Chuyên môn & Bán trú",
+  "prinHomeTitle": "Tổng quan điều hành",
+  "prinHomePartialSummaryError": "Không thể tải đầy đủ số liệu tổng quan",
+  "prinQuickActionsHeader": "Tác vụ điều hành nhanh",
+  "prinApproveStudentLeaveTitle": "Duyệt đơn nghỉ học sinh?",
+  "prinRejectStudentLeaveTitle": "Từ chối đơn nghỉ học sinh",
+  "prinApproveProfileChangeTitle": "Duyệt sửa hồ sơ học sinh?",
+  "prinApplyProfileInfoConfirm": "Áp dụng thông tin mới cho bé {studentName}?",
+  "@prinApplyProfileInfoConfirm": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectProfileChangeTitle": "Từ chối sửa hồ sơ",
+  "prinCloseIncidentTitle": "Đóng sự cố an ninh",
+  "prinIncidentResolutionRequired": "Kết quả xử lý sự cố *",
+  "prinConfirmClose": "Xác nhận đóng",
+  "prinEndEmergencyTitle": "Kết thúc chế độ khẩn cấp",
+  "prinEndEmergencyBtn": "Kết thúc khẩn cấp",
+  "prinCreateClassBtn": "Tạo lớp",
+  "prinOpsBarTitle": "Điều hành nhà trường",
+  "prinOpsEyebrow": "BAN GIÁM ĐỐC · VẬN HÀNH",
+  "prinOpsTitle": "Lớp học, Phụ huynh & Cổng",
+  "prinOpsSubtitle": "Quản lý lớp học, chuyển lớp, phản hồi phụ huynh và giám sát an ninh cổng.",
+  "prinOpsTabClasses": "Lớp & HS",
+  "prinOpsTabParents": "PH & Hồ sơ",
+  "prinOpsTabSecurity": "An ninh",
+  "prinStatClassrooms": "Lớp học",
+  "prinStatStudents": "Học sinh",
+  "prinStatNoHomeroom": "Chưa GVCN",
+  "prinStatStudentLeaves": "Đơn nghỉ HS",
+  "prinStatParentFeedback": "Góp ý PH",
+  "prinStatProfileChanges": "Sửa hồ sơ",
+  "prinStatGateArrived": "Qua cổng",
+  "prinStatVisitorsInside": "Khách vào",
+  "prinStatOpenIncidents": "Sự cố mở",
+  "prinReportTabQuality": "Chất lượng",
+  "prinReportTabAbsence": "Vắng mặt",
+  "prinReportTabServings": "Suất ăn",
+  "prinReportTabSecurityHr": "An ninh & HR",
+  "prinVpReportsBarTitle": "Báo cáo Chuyên môn",
+  "prinReportsBarTitle": "Báo cáo Điều hành",
+  "prinSavedReportsTooltip": "Báo cáo đã lưu",
+  "prinVpReportsEyebrow": "PHÓ HIỆU TRƯỞNG · BÁO CÁO",
+  "prinReportsEyebrow": "BAN GIÁM ĐỐC · BÁO CÁO",
+  "prinVpReportsTitle": "Báo cáo Chuyên môn & Suất ăn",
+  "prinReportsTitle": "Báo cáo Tổng hợp Toàn trường",
+  "prinVpReportsSubtitle": "Theo dõi chất lượng lớp học, tình hình vắng mặt và kế hoạch suất ăn hằng ngày.",
+  "prinReportsSubtitle": "Kế toán thu-chi, chất lượng lớp, vắng mặt, suất ăn, an ninh cổng và kiểm toán HR.",
+  "prinSavedReportsBtn": "Bản đã lưu",
+  "prinMealDateChip": "Ngày suất ăn: {date}",
+  "@prinMealDateChip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinReportsPartialError": "Một phần dữ liệu báo cáo chưa tải được",
+  "prinConfirmPayrollTitle": "Xác nhận bảng lương?",
+  "prinConfirmPayrollMessage": "Xác nhận chốt bảng lương cho {employeeName} tháng {month}/{year}.",
+  "@prinConfirmPayrollMessage": {
+    "placeholders": {
+      "employeeName": {
+        "type": "String"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "prinConfirmApprove": "Xác nhận duyệt",
+  "prinReopenPayrollTitle": "Mở lại phiếu lương",
+  "prinReopenReasonMin10": "Lý do mở lại (tối thiểu 10 ký tự) *",
+  "prinReopenPayslipBtn": "Mở lại phiếu",
+  "prinApproveExpenseTitle": "Phê duyệt đề xuất chi?",
+  "prinApproveExpenseMessage": "Duyệt chi cho {payee}?",
+  "@prinApproveExpenseMessage": {
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectExpenseTitle": "Từ chối đề xuất chi",
+  "prinApproveRefundTitle": "Duyệt hoàn học phí?",
+  "prinApproveRefundMessage": "Xác nhận duyệt hoàn học phí cho bé {studentName}?",
+  "@prinApproveRefundMessage": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectRefundTitle": "Từ chối hoàn học phí",
+  "prinApproveStaffLeaveTitle": "Duyệt đơn nghỉ phép?",
+  "prinApproveStaffLeaveMessage": "Duyệt đơn nghỉ {days} ngày của {employeeName}?",
+  "@prinApproveStaffLeaveMessage": {
+    "placeholders": {
+      "days": {
+        "type": "Object"
+      },
+      "employeeName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectStaffLeaveTitle": "Từ chối đơn nghỉ phép",
+  "prinApproveCorrectionTitle": "Duyệt bổ sung chấm công?",
+  "prinApproveCorrectionMessage": "Duyệt đơn của {employeeName} lúc {time}?",
+  "@prinApproveCorrectionMessage": {
+    "placeholders": {
+      "employeeName": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectCorrectionTitle": "Từ chối bổ sung chấm công",
+  "prinApproveMenuTitle": "Duyệt & công bố thực đơn?",
+  "prinApproveMenuMessage": "Công bố thực đơn tuần {week} lớp {className}?",
+  "@prinApproveMenuMessage": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinReturnMenuTitle": "Trả lại thực đơn chỉnh sửa",
+  "prinApproveKitchenReqTitle": "Duyệt đề xuất bếp?",
+  "prinRejectKitchenReqTitle": "Từ chối đề xuất bếp",
+  "prinApproveProcurementTitle": "Duyệt đề xuất mua sắm?",
+  "prinRejectProcurementTitle": "Từ chối đề xuất mua sắm",
+  "prinRespondFeedbackDialogTitle": "Phản hồi góp ý phụ huynh",
+  "prinApproveChildProfileTitle": "Duyệt cập nhật hồ sơ bé?",
+  "prinApplyChangesForChild": "Áp dụng thay đổi cho bé {studentName}?",
+  "@prinApplyChangesForChild": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectProfileReqTitle": "Từ chối yêu cầu đổi hồ sơ",
+  "prinClosePeriodTitle": "Chốt & khóa kỳ kế toán",
+  "prinReopenPeriodTitle": "Mở lại kỳ kế toán",
+  "prinClosePeriodAlertTitle": "Thao tác khóa sổ tài chính",
+  "prinReopenPeriodAlertTitle": "Thao tác mở lại sổ đã chốt",
+  "prinClosePeriodAlertMsg": "Sau khi khóa kỳ, kế toán sẽ không thể ghi nhận thu/chi, điều chỉnh hóa đơn hay đối soát mới trong tháng này.",
+  "prinReopenPeriodAlertMsg": "Mở lại kỳ cho phép điều chỉnh chứng từ đã khóa và sẽ được ghi nhận vào nhật ký kiểm toán.",
+  "prinPeriodReasonMin10": "Căn cứ / lý do (tối thiểu 10 ký tự) *",
+  "prinClosePeriodReasonHint": "VD: Đã hoàn tất đối soát quỹ và chốt bảng lương tháng",
+  "prinReopenPeriodReasonHint": "VD: Mở điều chỉnh hóa đơn sai lệch",
+  "prinSlideReadyHint": "Đã đủ căn cứ — kéo thanh trượt sang phải để xác nhận gửi máy chủ.",
+  "prinSlideNeedMoreChars": "Nhập thêm {remaining} ký tự để mở khóa thanh trượt xác nhận.",
+  "@prinSlideNeedMoreChars": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "prinSlideToClosePeriod": "Trượt để chốt & khóa kỳ",
+  "prinSlideToReopenPeriod": "Trượt để mở lại kỳ kế toán",
+  "prinPeriodClosedConfirmed": "Đã xác nhận khóa kỳ",
+  "prinPeriodReopenedConfirmed": "Đã xác nhận mở kỳ",
+  "prinExpenseCardSubtitle": "Người lập: {requester} · Nhóm: {category}",
+  "@prinExpenseCardSubtitle": {
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNoSelfApproveProposal": "Người lập không được tự duyệt đề xuất của mình.",
+  "prinRefundCardSubtitle": "Kỳ {period} · Đề nghị bởi: {requester}",
+  "@prinRefundCardSubtitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "requester": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRefundHighlight": "Hoàn {amount} — {reason}",
+  "@prinRefundHighlight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApproveRefundBtn": "Duyệt hoàn phí",
+  "prinNoSelfApproveRequest": "Người lập không được tự duyệt yêu cầu của mình.",
+  "prinMonthlyPayrollHeader": "Bảng lương tháng ({count})",
+  "@prinMonthlyPayrollHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinShowSalaryShort": "Hiện lương",
+  "prinHideSalaryShort": "Ẩn lương",
+  "prinEmptyPayrollQueue": "Không có bảng lương chờ xác nhận hoặc mở lại trong tháng này.",
+  "prinOperatingExpenseHeader": "Đề xuất chi vận hành ({count})",
+  "@prinOperatingExpenseHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyExpenseQueue": "Không có đề xuất chi vận hành đang chờ duyệt.",
+  "prinRefundRequestHeader": "Yêu cầu hoàn học phí ({count})",
+  "@prinRefundRequestHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyRefundQueue": "Không có yêu cầu hoàn học phí chờ duyệt.",
+  "prinAccountingPeriodLabel": "Kỳ kế toán {period}",
+  "@prinAccountingPeriodLabel": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPeriodLastUpdated": "Cập nhật gần nhất: {actor} · Phiên bản {revision}",
+  "@prinPeriodLastUpdated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
+  "prinPeriodClosedChip": "Đã khóa kỳ",
+  "prinPeriodOpenChip": "Đang mở",
+  "prinSourceChangedTitle": "Dữ liệu nguồn thay đổi",
+  "prinSourceChangedMessage": "Phát hiện chứng từ cập nhật sau lần chốt kỳ gần nhất. Vui lòng đối chiếu trước khi chốt lại.",
+  "prinCloseMonthPeriodBtn": "Chốt & khóa kỳ tháng",
+  "prinPayrollWorkdaysSubtitle": "{department} · Công {actual}/{standard}",
+  "@prinPayrollWorkdaysSubtitle": {
+    "placeholders": {
+      "department": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "int"
+      },
+      "standard": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNetSalaryHighlight": "Thực lĩnh (Net): {amount}",
+  "@prinNetSalaryHighlight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApprovePayrollBtn": "Duyệt lương",
+  "prinNoSelfApprovePayrollShort": "Không thể tự duyệt phiếu lương của mình.",
+  "prinStaffLeaveHeader": "Đơn nghỉ phép nhân sự ({count})",
+  "@prinStaffLeaveHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyStaffLeaveQueue": "Không có đơn nghỉ phép nhân sự chờ duyệt.",
+  "prinLeaveDateRangeDays": "{start} → {end} · {days} ngày",
+  "@prinLeaveDateRangeDays": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
+  "prinApproveLeaveBtn": "Duyệt nghỉ",
+  "prinCorrectionHeader": "Đơn bổ sung chấm công ({count})",
+  "@prinCorrectionHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyCorrectionQueue": "Không có đơn bổ sung chấm công chờ duyệt.",
+  "prinCorrectionSubtitle": "{type} · {date} lúc {time}",
+  "@prinCorrectionSubtitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNoSelfApproveOwnSlip": "Không thể tự duyệt phiếu của mình.",
+  "prinPendingMenusHeader": "Thực đơn tuần chờ duyệt ({count})",
+  "@prinPendingMenusHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyMenusQueue": "Không có thực đơn tuần nào chờ phê duyệt.",
+  "prinKitchenRequestsHeader": "Đề xuất nhà bếp ({count})",
+  "@prinKitchenRequestsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyKitchenRequestsQueue": "Không có đề xuất bếp chờ xử lý.",
+  "prinKitchenReqSubtitle": "Bếp: {requester} · {count} hạng mục",
+  "@prinKitchenReqSubtitle": {
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEstimatedCostHighlight": "Dự toán: {amount}",
+  "@prinEstimatedCostHighlight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApproveProposalBtn": "Duyệt đề xuất",
+  "prinProcurementHeader": "Đề xuất mua sắm ({count})",
+  "@prinProcurementHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyProcurementQueue": "Không có đề xuất mua sắm chờ phê duyệt.",
+  "prinDeptItemCountSubtitle": "{department} · {count} hạng mục",
+  "@prinDeptItemCountSubtitle": {
+    "placeholders": {
+      "department": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinApproveProcurementBtn": "Duyệt mua sắm",
+  "prinViewWeeklyMenu": "Xem thực đơn tuần",
+  "prinMenuDateCreatorSubtitle": "{start} → {end} · Lập bởi: {creator}",
+  "@prinMenuDateCreatorSubtitle": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "creator": {
+        "type": "String"
+      }
+    }
+  },
+  "prinMenuAllergyWarningText": "Có {count} lưu ý dị ứng cần kiểm tra kỹ trước khi công bố.",
+  "@prinMenuAllergyWarningText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinMenuReadyPublishText": "Thực đơn năm học {year} sẵn sàng công bố cho phụ huynh.",
+  "@prinMenuReadyPublishText": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApproveAndPublish": "Duyệt & Công bố",
+  "prinReturnForEdit": "Trả lại sửa",
+  "prinAllergyCountChip": "{count} dị ứng",
+  "@prinAllergyCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinReadyChip": "Sẵn sàng",
+  "prinNoSelfApproveMenu": "Người lập thực đơn không thể tự phê duyệt.",
+  "prinStudentLeaveHeader": "Đơn xin nghỉ học sinh",
+  "prinEmptyStudentLeaveQueue": "Chưa có đơn xin nghỉ học sinh cần xử lý.",
+  "prinStudentLeaveSubtitle": "{start} → {end} · PH: {parent}",
+  "@prinStudentLeaveSubtitle": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinParentFeedbackHeader": "Góp ý phụ huynh ({count})",
+  "@prinParentFeedbackHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyParentFeedbackQueue": "Chưa có góp ý phụ huynh chờ phản hồi.",
+  "prinFeedbackCardSubtitle": "Bé {student} ({className}) · PH: {parent}",
+  "@prinFeedbackCardSubtitle": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      },
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinSchoolResponsePrefix": "Phản hồi nhà trường: {response}",
+  "@prinSchoolResponsePrefix": {
+    "placeholders": {
+      "response": {
+        "type": "String"
+      }
+    }
+  },
+  "prinUpdateResponseBtn": "Cập nhật phản hồi",
+  "prinProfileChangeHeader": "Yêu cầu sửa hồ sơ học sinh ({count})",
+  "@prinProfileChangeHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyProfileChangeQueue": "Chưa có yêu cầu cập nhật hồ sơ học sinh.",
+  "prinParentLabel": "Phụ huynh: {parent}",
+  "@prinParentLabel": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApproveUpdateBtn": "Duyệt cập nhật",
+  "prinRequestedFieldsPrefix": "Trường đề nghị sửa: {fields}",
+  "@prinRequestedFieldsPrefix": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "prinProfileInfoFallback": "Thông tin hồ sơ",
+  "prinDetailPayrollTitle": "Phiếu lương · {name}",
+  "@prinDetailPayrollTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDetailPayrollSubtitle": "Mã NV: {code} · Kỳ {month}/{year}",
+  "@prinDetailPayrollSubtitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoDepartment": "Chưa phân bộ phận",
+  "prinFieldPayrollRole": "Vai trò tính lương",
+  "prinFieldActualWorkdays": "Ngày công thực tế",
+  "prinWorkdaysRatioValue": "{actual}/{standard} công",
+  "@prinWorkdaysRatioValue": {
+    "placeholders": {
+      "actual": {
+        "type": "int"
+      },
+      "standard": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFieldCurrentStatus": "Trạng thái hiện tại",
+  "prinNoSelfApproveOwnPayroll": "Bạn không thể tự duyệt phiếu lương của chính mình.",
+  "prinConfirmPayrollApprovalBtn": "Xác nhận duyệt lương",
+  "prinDetailExpenseTitle": "Đề xuất chi · {payee}",
+  "@prinDetailExpenseTitle": {
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldExpenseCategory": "Nhóm chi",
+  "prinFieldRequestedAmount": "Số tiền đề nghị",
+  "prinFieldExpenseDesc": "Nội dung chi",
+  "prinFieldCreatedDate": "Ngày lập",
+  "prinDetailRefundTitle": "Hoàn học phí · {student}",
+  "@prinDetailRefundTitle": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldRefundAmount": "Số tiền hoàn",
+  "prinFieldRefundReason": "Lý do hoàn phí",
+  "prinFieldRequester": "Người đề nghị",
+  "prinFieldInvoiceCode": "Mã hóa đơn",
+  "prinDetailStaffLeaveTitle": "Đơn nghỉ phép · {name}",
+  "@prinDetailStaffLeaveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldLeaveDuration": "Thời gian nghỉ",
+  "prinFieldLeaveDays": "Số ngày nghỉ",
+  "prinDetailCorrectionTitle": "Bổ sung chấm công · {name}",
+  "@prinDetailCorrectionTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinVersionLabel": "Phiên bản v{version}",
+  "@prinVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFieldWorkDate": "Ngày công",
+  "prinFieldRequestedTime": "Giờ đề nghị",
+  "prinFieldAdjustmentReason": "Lý do điều chỉnh",
+  "prinNoSelfApproveOwnCorrection": "Không thể tự duyệt phiếu bổ sung chấm công của mình.",
+  "prinFieldRequestType": "Loại đề xuất",
+  "prinFieldProcurementReason": "Lý do mua sắm",
+  "prinDetailStudentLeaveTitle": "Đơn nghỉ HS · {student}",
+  "@prinDetailStudentLeaveTitle": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDetailProfileChangeTitle": "Cập nhật hồ sơ · {student}",
+  "@prinDetailProfileChangeTitle": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldSubmittedAt": "Ngày gửi",
+  "prinRequestedUpdateFallback": "Đề nghị cập nhật",
+  "prinFieldGrossSalary": "Lương gộp (Gross)",
+  "prinFieldNetSalary": "Thực lĩnh (Net)",
+  "prinShowSalaryAmount": "Hiện mức lương",
+  "prinHideSalaryAmount": "Ẩn mức lương",
+  "prinProfileChangesSectionHeader": "Nội dung đề nghị thay đổi ({count})",
+  "@prinProfileChangesSectionHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinLineItemsSectionHeader": "Danh sách hạng mục ({count})",
+  "@prinLineItemsSectionHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinApprovalQueueHeader": "Hàng đợi chờ phê duyệt",
+  "prinApprovalQueueLoadError": "Không thể tải danh sách chờ duyệt",
+  "prinApprovalQueueEmpty": "Hiện không có hồ sơ tồn đọng cần phê duyệt.",
+  "prinTodayPriorityAlertsHeader": "Cảnh báo ưu tiên hôm nay",
+  "prinOperationalAlertsLoadError": "Không thể tải cảnh báo điều hành",
+  "prinNoOperationalAlerts": "Chưa ghi nhận cảnh báo điều hành.",
+  "prinChipMissingTeachers": "Thiếu GV: {count}",
+  "@prinChipMissingTeachers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinChipSecurityIncidents": "Sự cố an ninh: {count}",
+  "@prinChipSecurityIncidents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinChipMealDiscrepancies": "Lệch suất ăn: {count}",
+  "@prinChipMealDiscrepancies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinChipWaitingPickup": "Chưa đón: {count} bé",
+  "@prinChipWaitingPickup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinViewAlertDetails": "Xem chi tiết cảnh báo",
+  "prinQueuePayroll": "Bảng lương chờ duyệt",
+  "prinQueueOperatingExpenses": "Chi vận hành chờ duyệt",
+  "prinQueueRefunds": "Hoàn học phí chờ duyệt",
+  "prinQueueStaffLeaves": "Đơn nghỉ phép nhân sự",
+  "prinQueueProfileChanges": "Đổi hồ sơ học sinh",
+  "prinQueueParentFeedback": "Góp ý phụ huynh",
+  "prinOverdueDaysShort": "Trễ {days}n",
+  "@prinOverdueDaysShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoMatchingRecordsTitle": "Không tìm thấy hồ sơ phù hợp",
+  "prinNoMatchingRecordsMsg": "Thử nhập từ khóa khác hoặc xóa bộ lọc tìm kiếm hiện tại.",
+  "prinRecoveryConflictTitle": "Hồ sơ đã thay đổi trên hệ thống",
+  "prinRecoveryConflictMessage": "Phiếu phê duyệt hoặc kỳ kế toán đã được cập nhật từ phiên khác. Hãy tải lại trạng thái mới nhất để đối chiếu.",
+  "prinReloadStatus": "Tải lại trạng thái",
+  "prinRecoveryUnknownTitle": "Chưa rõ kết quả thao tác phê duyệt",
+  "prinRecoveryUnknownWithDetail": "{detail} Vui lòng tải lại trạng thái trước khi thao tác lại để tránh duyệt trùng.",
+  "@prinRecoveryUnknownWithDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRecoveryUnknownMessage": "Kết nối bị gián đoạn hoặc hết thời gian chờ. Hệ thống có thể đã xử lý yêu cầu — hãy tải lại trạng thái trước khi thử lại.",
+  "prinFilterPayroll": "Bảng lương",
+  "prinFilterExpense": "Chi vận hành",
+  "prinFilterRefund": "Hoàn phí",
+  "prinFilterTimekeeping": "Chấm công",
+  "prinStatTotalPending": "Tổng chờ",
+  "prinFilterKitchenReq": "Đề xuất bếp",
+  "prinFilterProcurement": "Mua sắm",
+  "prinFilterHasAllergy": "Có dị ứng",
+  "prinFilterTeachers": "Giáo viên",
+  "prinFilterFeedback": "Góp ý",
+  "prinFilterUrgentAllergy": "Ưu tiên / Dị ứng",
+  "prinBackToSentList": "Quay lại danh sách đã gửi",
+  "prinNoReceiptData": "Chưa có dữ liệu biên nhận đọc.",
+  "prinReadLabel": "Đã đọc",
+  "prinReadRateLabel": "Tỷ lệ đọc",
+  "prinRecipientsListHeader": "Danh sách người nhận ({count})",
+  "@prinRecipientsListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoRecipientsForNotice": "Không có người nhận cho thông báo này.",
+  "prinRoleReadAt": "{role} · Đọc lúc {time}",
+  "@prinRoleReadAt": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNoDirectivesSentTitle": "Chưa có chỉ đạo nào được gửi",
+  "prinNoDirectivesSentMsg": "Các thông báo chỉ đạo toàn trường đã phát hành sẽ hiển thị tại đây.",
+  "prinRecipientCount": "{count} người nhận",
+  "@prinRecipientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinDirCatDirective": "Chỉ đạo",
+  "prinDirCatGeneral": "Thông báo chung",
+  "prinDirCatMeeting": "Lịch họp",
+  "prinPriorityNormal": "Bình thường",
+  "prinPriorityImportant": "Quan trọng",
+  "prinPriorityUrgent": "Khẩn cấp",
+  "prinRoleKitchen": "Bếp / Dinh dưỡng",
+  "prinRoleAccountant": "Kế toán",
+  "prinRoleGuard": "Bảo vệ",
+  "prinDirErrMissingTitleMsg": "Vui lòng nhập đầy đủ tiêu đề và nội dung chỉ đạo.",
+  "prinDirErrNoRoles": "Vui lòng chọn ít nhất một bộ phận nhận thông báo.",
+  "prinDirErrMissingMeetingTime": "Vui lòng chọn đầy đủ ngày và giờ họp.",
+  "prinDirErrMeetingPast": "Thời điểm họp phải ở trong tương lai.",
+  "prinDirConfirmMeetingLine": "\nThời gian họp: {time}",
+  "@prinDirConfirmMeetingLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDirConfirmTitle": "Xác nhận phát hành thông báo?",
+  "prinDirConfirmMessage": "Loại: {category} · Mức độ: {priority}\nPhạm vi gửi ({count} bộ phận): {roles}.{meetingLine}\n\nThông báo sẽ được gửi ngay tới toàn bộ nhân sự thuộc các bộ phận đã chọn.",
+  "@prinDirConfirmMessage": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "roles": {
+        "type": "String"
+      },
+      "meetingLine": {
+        "type": "String"
+      }
+    }
+  },
+  "prinConfirmSendBtn": "Xác nhận gửi",
+  "prinDirSheetTitle": "Thông báo nội bộ / Chỉ đạo",
+  "prinDirTabCompose": "Soạn chỉ đạo",
+  "prinDirTabSent": "Đã gửi",
+  "prinSelectMeetingDate": "Chọn ngày họp *",
+  "prinSelectMeetingTime": "Chọn giờ họp *",
+  "prinNoticeTypeLabel": "Loại thông báo",
+  "prinPriorityLevelLabel": "Mức độ ưu tiên",
+  "prinRecipientDeptsLabel": "Bộ phận nhận ({count})",
+  "@prinRecipientDeptsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinMeetingTimeRequiredLabel": "Thời gian họp bắt buộc",
+  "prinTitleRequiredLabel": "Tiêu đề *",
+  "prinDirectiveContentRequired": "Nội dung chỉ đạo *",
+  "prinLocationOptionalLabel": "Địa điểm (tùy chọn)",
+  "prinContinueAndConfirmSend": "Tiếp tục & Xác nhận gửi",
+  "prinClassListHeader": "Danh sách lớp học ({count})",
+  "@prinClassListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyClassList": "Chưa có lớp học nào đang hoạt động.",
+  "prinClassRowSubtitle": "{ageGroup} · {schoolYear} · GVCN: {teacher}",
+  "@prinClassRowSubtitle": {
+    "placeholders": {
+      "ageGroup": {
+        "type": "String"
+      },
+      "schoolYear": {
+        "type": "String"
+      },
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "prinUnassignedLabel": "Chưa phân công",
+  "prinRatioChildren": "{current}/{max} bé",
+  "@prinRatioChildren": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAssignHomeroomBtn": "Phân công GVCN",
+  "prinChangeHomeroomBtn": "Đổi GVCN",
+  "prinStudentListHeader": "Danh sách học sinh ({count})",
+  "@prinStudentListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinStudentSearchHint": "Tìm theo họ tên hoặc mã học sinh...",
+  "prinAllClassesChip": "Tất cả lớp",
+  "prinNoMatchingStudentsTitle": "Không tìm thấy học sinh phù hợp",
+  "prinNoMatchingStudentsMsg": "Thử đổi lớp học hoặc xóa từ khóa tìm kiếm để xem lại toàn bộ danh sách.",
+  "prinEmptyStudentList": "Chưa có học sinh nào trong danh sách.",
+  "prinUnassignedClassLabel": "Chưa xếp lớp",
+  "prinChangeStatusBtn": "Đổi trạng thái",
+  "prinTransferClassBtn": "Chuyển lớp",
+  "prinStudentStatusEnrolled": "Đang học",
+  "prinStudentStatusTempAbsent": "Tạm nghỉ",
+  "prinStudentStatusPending": "Chờ nhập học",
+  "prinStudentStatusTransferred": "Chuyển trường",
+  "prinStudentStatusGraduated": "Đã tốt nghiệp",
+  "prinStudentStatusWithdrawn": "Thôi học",
+  "prinErrClassNameRequired": "Vui lòng nhập tên lớp học.",
+  "prinErrMaxSizeRange": "Sĩ số tối đa phải từ 1 đến 60.",
+  "prinErrSchoolYearFormat": "Năm học phải theo dạng YYYY-YYYY (ví dụ 2026-2027).",
+  "prinCreateClassroomTitle": "Tạo lớp học mới",
+  "prinClassNameRequired": "Tên lớp *",
+  "prinClassNameHint": "VD: Mầm 1, Chồi 2",
+  "prinAgeGroupLabel": "Nhóm tuổi",
+  "prinMaxSizeRequired": "Sĩ số tối đa (1–60) *",
+  "prinSchoolYearRequired": "Năm học (YYYY-YYYY) *",
+  "prinCampusLabel": "Cơ sở / Phân hiệu",
+  "prinCreateClassroomSubmit": "Tạo lớp học",
+  "prinAssignHomeroomTitle": "Phân công GVCN · {className}",
+  "@prinAssignHomeroomTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinUnassignCurrentHomeroom": "Bỏ phân công GVCN hiện tại",
+  "prinNoEligibleTeachers": "Chưa có danh sách giáo viên đủ điều kiện.",
+  "prinCurrentChip": "Hiện tại",
+  "prinTileAlerts": "Cảnh báo",
+  "prinTileAttendance": "Điểm danh",
+  "prinTileKitchenStock": "Bếp & Kho",
+  "prinOpsDrilldownHeader": "Tra cứu nhanh theo phân hệ (Chỉ đọc)",
+  "prinOpenIncidentsBannerTitle": "Có {count} sự cố an ninh cổng chưa đóng",
+  "@prinOpenIncidentsBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinOpenIncidentsBannerMsg": "Chạm vào sự cố để xem đầy đủ diễn biến, ghi chỉ đạo quản lý hoặc đóng sự cố.",
+  "prinLiveGateHeader": "Trực cổng trực tiếp ({date})",
+  "@prinLiveGateHeader": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiGateStudents": "Học sinh qua cổng",
+  "prinGateRemainingDeparted": "Đang trong trường: {remaining} · Đã về: {departed}",
+  "@prinGateRemainingDeparted": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "departed": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiPickupSchedule": "Lịch đón trả",
+  "prinCompletedCountShort": "{count} xong",
+  "@prinCompletedCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinWaitingPickupCount": "Đang chờ đón: {count}",
+  "@prinWaitingPickupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiVisitorsInside": "Khách trong trường",
+  "prinKpiOpenIncidents": "Sự cố đang mở",
+  "prinGateIncidentsHeader": "Sự cố an ninh cổng ({count})",
+  "@prinGateIncidentsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoClosedIncidents": "Chưa có sự cố an ninh đã đóng trong danh sách.",
+  "prinNoOpenIncidents": "Hiện không có sự cố an ninh nào đang mở.",
+  "prinReportedByDate": "Báo cáo bởi: {reporter} · {date}",
+  "@prinReportedByDate": {
+    "placeholders": {
+      "reporter": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAcknowledgedByChip": "Đã tiếp nhận bởi {name}",
+  "@prinAcknowledgedByChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDirectivesCountChip": "{count} chỉ đạo",
+  "@prinDirectivesCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinViewAndInstructBtn": "Xem & Chỉ đạo",
+  "prinAcknowledgeAlertBtn": "Tiếp nhận cảnh báo",
+  "prinCloseIncidentBtn": "Đóng sự cố",
+  "prinSeveritySerious": "Nghiêm trọng",
+  "prinSeverityNormal": "Thông thường",
+  "prinStudentStatusCurrentlyEnrolled": "Đang theo học",
+  "prinChangeStudentStatusTitle": "Đổi trạng thái · {studentName}",
+  "@prinChangeStudentStatusTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinChangeReasonLabel": "Lý do thay đổi",
+  "prinSaveStatusBtn": "Lưu trạng thái",
+  "prinErrSelectTargetClass": "Vui lòng chọn lớp chuyển đến.",
+  "prinErrTransferReason": "Vui lòng nhập lý do chuyển lớp.",
+  "prinErrTransferFailed": "Không thể chuyển lớp học sinh.",
+  "prinTransferStudentTitle": "Chuyển lớp · {studentName}",
+  "@prinTransferStudentTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCurrentClassLabel": "Lớp hiện tại: {className}",
+  "@prinCurrentClassLabel": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinSelectTargetClassLabel": "Chọn lớp chuyển đến *",
+  "prinTransferReasonRequired": "Lý do chuyển lớp *",
+  "prinTransferringBtn": "Đang chuyển lớp...",
+  "prinConfirmTransferBtn": "Xác nhận chuyển lớp",
+  "prinAlertsSheetTitle": "Cảnh báo điều hành",
+  "prinDateLabel": "Ngày {date}",
+  "@prinDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertsLoadError": "Không thể tải dữ liệu cảnh báo",
+  "prinAlertsEmptyToday": "Chưa có dữ liệu cảnh báo cho hôm nay.",
+  "prinFilterKitchen": "Bếp ăn",
+  "prinFilterPickup": "Đón trả",
+  "prinFilterOverdue": "Quá hạn",
+  "prinFilterAllLevels": "Mọi mức",
+  "prinNoMatchingAlertsTitle": "Không có cảnh báo khớp bộ lọc",
+  "prinNoMatchingAlertsMsg": "Thử chuyển bộ lọc về Tất cả để xem toàn bộ cảnh báo hôm nay.",
+  "prinNoAlertsToHandle": "Hiện không ghi nhận cảnh báo điều hành nào cần xử lý.",
+  "prinAlertsSecHeader": "An ninh cổng ({count})",
+  "@prinAlertsSecHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinStatusOpenShort": "Mở",
+  "prinAlertsHrHeader": "Nhân sự & Ca trực ({count})",
+  "@prinAlertsHrHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAlertShortageTitle": "Thiếu GV: {className}",
+  "@prinAlertShortageTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertShortageSubtitle": "Hiện diện {present}/{required} GV (thiếu {missing})",
+  "@prinAlertShortageSubtitle": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAlertUncoveredShiftTitle": "Ca trực trống: {shiftType}",
+  "@prinAlertUncoveredShiftTitle": {
+    "placeholders": {
+      "shiftType": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertHeldInspectionTitle": "Kiểm thực bị giữ: {mealType}",
+  "@prinAlertHeldInspectionTitle": {
+    "placeholders": {
+      "mealType": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDateAndInspector": "Ngày {date} · {inspector}",
+  "@prinDateAndInspector": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "inspector": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertAllergyTitle": "Cảnh báo dị ứng: {studentName}",
+  "@prinAlertAllergyTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertAllergyDish": "Món {dish} ({matched})",
+  "@prinAlertAllergyDish": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      },
+      "matched": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertDiscrepancyTitle": "Lệch suất ăn: {className}",
+  "@prinAlertDiscrepancyTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertNearExpiryTitle": "Kho cận/hết hạn: {ingredient}",
+  "@prinAlertNearExpiryTitle": {
+    "placeholders": {
+      "ingredient": {
+        "type": "String"
+      }
+    }
+  },
+  "prinQtyUnitExpColon": "{qty} {unit} · HSD: {date}",
+  "@prinQtyUnitExpColon": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertPendingKitchenReqTitle": "Đề xuất bếp chờ duyệt: {title}",
+  "@prinAlertPendingKitchenReqTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertsKitchenHeader": "Bếp ăn & An toàn thực phẩm ({count})",
+  "@prinAlertsKitchenHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAlertsPickupHeader": "Trẻ đang chờ đón tại lớp ({count} lớp)",
+  "@prinAlertsPickupHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinPickupClassSummary": "Đang chờ đón: {waiting} bé · Đã đón: {pickedUp} · Vắng: {absent}",
+  "@prinPickupClassSummary": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "pickedUp": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCountChildren": "{count} bé",
+  "@prinCountChildren": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAlertsOverdueHeader": "Phê duyệt & Nhiệm vụ quá hạn ({count})",
+  "@prinAlertsOverdueHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinDueDateLabel": "Hạn: {date}",
+  "@prinDueDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCreatedDateLabel": "Tạo lúc: {date}",
+  "@prinCreatedDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinOpenApprovalCenterBtn": "Mở Trung tâm Phê duyệt",
+  "prinActivatedByLabel": "Kích hoạt bởi: {name}",
+  "@prinActivatedByLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinEmergencyBannerTitle": "KHẨN CẤP: {title}",
+  "@prinEmergencyBannerTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "prinActivationDetailsLabel": "Thông tin kích hoạt",
+  "prinTagSecurity": "AN NINH",
+  "prinRollingSecurityTitle": "{count} sự cố an ninh cổng đang mở",
+  "@prinRollingSecurityTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRollingSecuritySub": "Mở tab Điều hành để tiếp nhận và theo dõi xử lý.",
+  "prinTagHr": "NHÂN SỰ",
+  "prinRollingHrTitle": "Thiếu {count} giáo viên đứng lớp hôm nay",
+  "@prinRollingHrTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRollingHrSub": "Kiểm tra phân công lớp học và điều phối nhân sự thay thế.",
+  "prinTagKitchen": "BẾP ĂN",
+  "prinRollingKitchenTitle": "Có {count} sai lệch suất ăn bán trú",
+  "@prinRollingKitchenTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRollingKitchenSub": "Đối chiếu thực đơn và số suất thực nhận tại các lớp.",
+  "prinTagOverdue": "QUÁ HẠN",
+  "prinRollingOverdueSub": "Quá hạn {days} ngày — cần xử lý ưu tiên.",
+  "@prinRollingOverdueSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prinQuickAssignTasks": "Giao việc",
+  "prinQuickClassNotices": "Thông báo lớp",
+  "prinQuickInternalDirective": "Chỉ đạo nội bộ",
+  "prinQuickNotifications": "Thông báo",
+  "prinKpiTodayAttendance": "Sĩ số đi học hôm nay",
+  "prinRateAndClasses": "{rate}% · {classes} lớp",
+  "@prinRateAndClasses": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      },
+      "classes": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiCareAndPickup": "Chăm sóc & Đón trả",
+  "prinRatioClasses": "{done}/{total} lớp",
+  "@prinRatioClasses": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinWaitingPickupChildren": "Đang chờ đón: {count} bé",
+  "@prinWaitingPickupChildren": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiBoardingSample": "Bán trú & Mẫu 24h",
+  "prinRatioServings": "{cooked}/{planned} suất",
+  "@prinRatioServings": {
+    "placeholders": {
+      "cooked": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "prinSample24hDone": "Đã lưu đủ mẫu 24h",
+  "prinSample24hCheck": "Cần kiểm tra lưu mẫu 24h",
+  "prinKpiStaffPresent": "Nhân sự hiện diện",
+  "prinMissingTeachersShort": "Thiếu {count} GV đứng lớp",
+  "@prinMissingTeachersShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFullTeacherCoverage": "Đủ giáo viên đứng lớp",
+  "prinKpiMonthlyTuition": "Thu học phí tháng",
+  "prinCollectedRateOfBilled": "Đạt {rate}% / {billed}",
+  "@prinCollectedRateOfBilled": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      },
+      "billed": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiOverdueDebt": "Công nợ quá hạn",
+  "prinNetCashflowSubtitle": "Dòng tiền ròng: {amount}",
+  "@prinNetCashflowSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiNetPayrollPool": "Quỹ lương thực lĩnh",
+  "prinPendingSlipsSubtitle": "Chờ duyệt: {count} phiếu",
+  "@prinPendingSlipsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinExcusedShort": "Có phép",
+  "prinAbsentUnmarkedShort": "Vắng/Chưa ĐD",
+  "prinTodayAttendanceBreakdown": "Phân bổ chuyên cần hôm nay",
+  "prinAttendanceMeterSubtitle": "Điểm danh xong {done}/{total} lớp · Đã đón {pickedUp} bé",
+  "@prinAttendanceMeterSubtitle": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "pickedUp": {
+        "type": "int"
+      }
+    }
+  },
+  "prinSectionFinancePayroll": "Tài chính & Quỹ lương",
+  "prinTuitionCollectionBreakdown": "Cơ cấu thu học phí tháng {period}",
+  "@prinTuitionCollectionBreakdown": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAchievedPercent": "Đạt {rate}%",
+  "@prinAchievedPercent": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCollectedLabel": "Đã thu",
+  "prinRemainingReceivable": "Còn phải thu",
+  "prinSectionAcademicBoarding": "Chuyên môn, Chăm sóc & Bán trú",
+  "prinSectionAttendanceBoardingHr": "Sĩ số, Bán trú & Nhân sự",
+  "prinTypePayrollShort": "Lương",
+  "prinTypeProfileShort": "Hồ sơ",
+  "prinDecisionHistoryTitle": "Lịch sử quyết định (Chỉ đọc)",
+  "prinDecisionHistorySubtitle": "Ghi nhận 50 quyết định duyệt / từ chối gần nhất",
+  "prinDecisionHistoryEmptyTitle": "Chưa có lịch sử phê duyệt",
+  "prinDecisionHistoryEmptyMsg": "Các quyết định duyệt hoặc từ chối sẽ được lưu tự động tại đây.",
+  "prinRange7Days": "7 ngày",
+  "prinRange30Days": "30 ngày",
+  "prinNoMatchingDecisionsTitle": "Không có quyết định khớp bộ lọc",
+  "prinNoMatchingDecisionsMsg": "Thử mở rộng khoảng thời gian hoặc chọn loại hồ sơ Tất cả.",
+  "prinShowingLabel": "Hiển thị",
+  "prinDecisionsCountRatio": "{shown}/{total} quyết định",
+  "@prinDecisionsCountRatio": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinStatusReopened": "Mở lại",
+  "prinHeroAttendanceHeadline": "{rate}% · {attended}/{total} bé",
+  "@prinHeroAttendanceHeadline": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      },
+      "attended": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinHeroVpEyebrow": "CHUYÊN CẦN & BÁN TRÚ HÔM NAY",
+  "prinHeroExecEyebrow": "VẬN HÀNH TOÀN TRƯỜNG HÔM NAY",
+  "prinHeroVpSubtitle": "{done}/{total} lớp điểm danh xong · {menu}",
+  "@prinHeroVpSubtitle": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "menu": {
+        "type": "String"
+      }
+    }
+  },
+  "prinHeroExecSubtitle": "Chờ đón: {waiting} bé · {done}/{total} lớp điểm danh xong",
+  "@prinHeroExecSubtitle": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCountClasses": "{count} lớp",
+  "@prinCountClasses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinStatAttendanceRate": "Chuyên cần",
+  "prinStatCollected": "Thực thu",
+  "prinPersonalUtilitiesHeader": "Tiện ích cá nhân",
+  "prinMyTimekeepingTitle": "Chấm công cá nhân",
+  "prinMyTimekeepingSub": "Theo dõi lượt chấm công và bù công trong tháng",
+  "prinWeeklyScheduleTitle": "Lịch phân công tuần",
+  "prinWeeklyScheduleSub": "Xem lịch công tác và ca trực đã phân công",
+  "prinInternalNoticesTitle": "Thông báo nội bộ",
+  "prinInternalNoticesSub": "Đọc bản tin và chỉ đạo nội bộ toàn trường",
+  "prinPrevMonthTooltip": "Tháng trước",
+  "prinMonthPeriodLabel": "Tháng {period}",
+  "@prinMonthPeriodLabel": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNextMonthTooltip": "Tháng sau",
+  "prinBackToClassList": "Quay lại danh sách lớp",
+  "prinAttDrilldownTitle": "Điểm danh toàn trường (Chỉ đọc)",
+  "prinUnmarkedShort": "Chưa ĐD",
+  "prinByAgeGroupHeader": "Theo khối độ tuổi",
+  "prinNurseryBlockFallback": "Khối Nhà trẻ",
+  "prinAttendedChildrenRatio": "{attended}/{enrolled} bé đi học",
+  "@prinAttendedChildrenRatio": {
+    "placeholders": {
+      "attended": {
+        "type": "int"
+      },
+      "enrolled": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKindergartenBlockFallback": "Khối Mẫu giáo",
+  "prinAttendanceByClassHeader": "Điểm danh từng lớp ({count})",
+  "@prinAttendanceByClassHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoClassAttendanceSummary": "Chưa có bảng chi tiết điểm danh theo lớp.",
+  "prinClassAttSummaryRow": "Có mặt {attended}/{enrolled} · Vắng {absent} · Chưa ĐD {unmarked}",
+  "@prinClassAttSummaryRow": {
+    "placeholders": {
+      "attended": {
+        "type": "int"
+      },
+      "enrolled": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      },
+      "unmarked": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoClassAttendanceDetail": "Chưa có dữ liệu điểm danh lớp.",
+  "prinAttendanceExceptionsHeader": "Ngoại lệ điểm danh ({count})",
+  "@prinAttendanceExceptionsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAllStudentsOnTime": "Tất cả học sinh lớp này đều đi học đúng giờ.",
+  "prinArrivedAtTime": "Đến lúc {time}",
+  "@prinArrivedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFinDrilldownTitle": "Tài chính tổng hợp (Chỉ đọc)",
+  "prinFinPartialError": "Một phần dữ liệu tài chính chưa tải được",
+  "prinCollectedThisPeriod": "Đã thu kỳ này",
+  "prinTotalBilledSubtitle": "Tổng thu: {amount}",
+  "@prinTotalBilledSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinOverdueAmountSubtitle": "Quá hạn: {amount}",
+  "@prinOverdueAmountSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinTuitionByClassHeader": "Thu học phí theo lớp ({count})",
+  "@prinTuitionByClassHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinClassInvoiceCount": "{className} ({count} HĐ)",
+  "@prinClassInvoiceCount": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinTuitionDebtsHeader": "Công nợ học phí cần theo dõi ({count})",
+  "@prinTuitionDebtsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinDebtInvoicesStat": "Hóa đơn nợ",
+  "prinTotalDebtStat": "Tổng nợ",
+  "prinNoDebtInvoices": "Không có hóa đơn học phí tồn nợ trong kỳ này.",
+  "prinPeriodLabel": "Kỳ {period}",
+  "@prinPeriodLabel": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPeriodDueDate": "Kỳ {period} · Hạn {dueDate}",
+  "@prinPeriodDueDate": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dueDate": {
+        "type": "String"
+      }
+    }
+  },
+  "prinHrDrilldownTitle": "Nhân sự toàn trường (Chỉ đọc)",
+  "prinHrPartialError": "Một phần dữ liệu nhân sự chưa tải được",
+  "prinStaffTimekeepingTodayHeader": "Chấm công nhân sự hôm nay",
+  "prinNotCheckedInShort": "Chưa chấm",
+  "prinStaffOnLeaveToday": "Nhân sự đang nghỉ phép trong ngày",
+  "prinCountPeople": "{count} người",
+  "@prinCountPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinShortagesAndDutiesHeader": "Thiếu giáo viên & Ca trực trống",
+  "prinFullStaffingToday": "Đủ giáo viên đứng lớp và ca trực trong ngày.",
+  "prinPresentTeachersRatio": "Hiện có {present}/{required} GV đứng lớp",
+  "@prinPresentTeachersRatio": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "prinShortageCountChip": "Thiếu {count}",
+  "@prinShortageCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinReplacementsHeader": "Điều động dạy thay ({count})",
+  "@prinReplacementsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinReplacementTitle": "{replacement} thay {absent}",
+  "@prinReplacementTitle": {
+    "placeholders": {
+      "replacement": {
+        "type": "String"
+      },
+      "absent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinTimekeepingExceptionsHeader": "Ngoại lệ chấm công nhân sự",
+  "prinRoleAndShift": "{role} · Ca {shiftTime}",
+  "@prinRoleAndShift": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "shiftTime": {
+        "type": "String"
+      }
+    }
+  },
+  "prinMissingClockInChip": "Chưa chấm vào",
+  "prinLateMinutesChip": "Muộn {minutes}p",
+  "@prinLateMinutesChip": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAddInstructionTitle": "Thêm chỉ đạo quản lý",
+  "prinInstructionContentRequired": "Nội dung chỉ đạo xử lý *",
+  "prinInstructionDialogMsg": "Chỉ đạo sẽ được lưu vào nhật ký sự cố để tổ bảo vệ và Ban Giám hiệu theo dõi.",
+  "prinSaveInstructionBtn": "Lưu chỉ đạo",
+  "prinIncidentDetailTitle": "Chi tiết sự cố an ninh",
+  "prinFieldIncidentLocation": "Vị trí xảy ra",
+  "prinFieldIncidentTime": "Thời điểm xảy ra",
+  "prinFieldReportedBy": "Người báo cáo",
+  "prinFieldRelatedStudent": "Học sinh liên quan",
+  "prinIncidentDescriptionLabel": "Diễn biến sự cố",
+  "prinInitialGateActionLabel": "Xử lý ban đầu tại cổng",
+  "prinIncidentResolutionTitle": "Kết quả xử lý khi đóng sự cố",
+  "prinManagementNotesHeader": "Chỉ đạo quản lý ({count})",
+  "@prinManagementNotesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoManagementNotes": "Chưa có chỉ đạo quản lý nào cho sự cố này.",
+  "prinKitchenDrilldownTitle": "Dinh dưỡng & Kho bếp (Chỉ đọc)",
+  "prinKitchenPartialError": "Một phần dữ liệu bếp ăn chưa tải được",
+  "prinPlannedMealsStat": "Kế hoạch",
+  "prinCookedMealsStat": "Đã nấu",
+  "prinReceivedMealsStat": "Lớp nhận",
+  "prinKitchenBlockersTitle": "Lưu ý vận hành bếp ({count})",
+  "@prinKitchenBlockersTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRecommendedServingsStat": "Suất đề xuất",
+  "prinCurrentMenuLabel": "Thực đơn hiện hành",
+  "prinFoodAllergyStudentsLabel": "Học sinh dị ứng thực phẩm",
+  "prinSample24hStatusLabel": "Trạng thái lưu mẫu 24h",
+  "prinSample24hComplete": "Đã lưu đủ",
+  "prinSample24hIncomplete": "Chưa đủ mẫu",
+  "prinClassMealProgressHeader": "Tiến độ suất ăn từng lớp ({count})",
+  "@prinClassMealProgressHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinMealProgressSubtitle": "Báo: {planned} · Nấu: {cooked} · Giao: {delivered} · Nhận: {received}",
+  "@prinMealProgressSubtitle": {
+    "placeholders": {
+      "planned": {
+        "type": "int"
+      },
+      "cooked": {
+        "type": "String"
+      },
+      "delivered": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "prinVarianceChip": "Có lệch",
+  "prinMatchedChip": "Khớp",
+  "prinMealSafetyHeader": "Kiểm thực & Dị ứng theo bữa",
+  "prinMealSafetySubtitle": "{dishes} món · Xung đột dị ứng: {conflicts}",
+  "@prinMealSafetySubtitle": {
+    "placeholders": {
+      "dishes": {
+        "type": "int"
+      },
+      "conflicts": {
+        "type": "int"
+      }
+    }
+  },
+  "prinInspectionPassedChip": "Đạt kiểm thực",
+  "prinIncompleteChip": "Chưa xong",
+  "prinInventoryAlertsHeader": "Cảnh báo kho thực phẩm ({count})",
+  "@prinInventoryAlertsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinInventoryHealthyEmpty": "Kho thực phẩm ổn định, chưa có lô cận hạn/tồn thấp.",
+  "prinExpiredItemTitle": "Quá hạn: {name}",
+  "@prinExpiredItemTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinQtyUnitExp": "{qty} {unit} · HSD {date}",
+  "@prinQtyUnitExp": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinExpiredChip": "Hết hạn",
+  "prinExpiringItemTitle": "Cận hạn: {name}",
+  "@prinExpiringItemTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinExpiringChip": "Cận hạn",
+  "prinLowStockItemTitle": "Tồn kho thấp: {name}",
+  "@prinLowStockItemTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinLowStockSubtitle": "Hiện còn {stock} {unit} (ngưỡng {min})",
+  "@prinLowStockSubtitle": {
+    "placeholders": {
+      "stock": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "prinLowStockChip": "Tồn thấp",
+  "prinMenuDetailTitle": "Thực đơn Tuần {week} · {className}",
+  "@prinMenuDetailTitle": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldSchoolYear": "Năm học",
+  "prinFieldCreatedBy": "Người lập",
+  "prinFieldEffectiveRange": "Áp dụng",
+  "prinFieldAllergensExcluded": "Loại trừ dị nguyên",
+  "prinFieldMedicalNotes": "Lưu ý y tế",
+  "prinAllergyMedicalWarningsTitle": "Cảnh báo dị ứng / bệnh lý ({count})",
+  "@prinAllergyMedicalWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinDailyMenuBreakdownHeader": "Chi tiết thực đơn từng ngày ({count})",
+  "@prinDailyMenuBreakdownHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoDailyMenuItems": "Thực đơn chưa có danh sách món theo ngày.",
+  "prinMealBreakfast": "Bữa sáng",
+  "prinMealMorningSnack": "Phụ sáng",
+  "prinMealLunch": "Bữa trưa",
+  "prinMealAfternoonSnack": "Phụ chiều",
+  "prinBackToListTooltip": "Quay lại danh sách",
+  "prinSavedReportsSheetTitle": "Báo cáo định kỳ đã lưu (Chỉ đọc)",
+  "prinSavedReportsEmptyTitle": "Chưa có báo cáo định kỳ đã lưu",
+  "prinSavedReportsEmptyMsg": "Các bản lưu báo cáo từ hệ thống sẽ hiển thị ở đây ở chế độ chỉ đọc.",
+  "prinNoSavedReportsInScope": "Chưa có bản lưu báo cáo trong phạm vi xem.",
+  "prinGeneratedByPrefix": "Lập bởi: {author}",
+  "@prinGeneratedByPrefix": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "prinStatusPublished": "Đã công bố",
+  "prinStatusDraft": "Bản nháp",
+  "prinNoSavedReportDetail": "Không có nội dung chi tiết cho bản báo cáo này.",
+  "prinFieldReportType": "Loại báo cáo",
+  "prinFieldReportPeriod": "Kỳ báo cáo",
+  "prinFieldGeneratedBy": "Người tạo",
+  "prinFieldSavedAt": "Thời điểm lưu",
+  "prinSavedReportMetricsHeader": "Chỉ số trong bản lưu",
+  "prinEmptyClassQuality": "Chưa có dữ liệu chất lượng lớp học trong kỳ.",
+  "prinAvgAttendanceCaption": "Tỷ lệ đi học TB ({start} – {end})",
+  "@prinAvgAttendanceCaption": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCareLogSeriesLabel": "Sổ chăm sóc",
+  "prinCareLogCaption": "Tổng nhật ký chăm sóc đã ghi nhận",
+  "prinCountFlaggedNotes": "{count} lưu ý",
+  "@prinCountFlaggedNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinClassAttendanceChartTitle": "So sánh chuyên cần từng lớp",
+  "prinClassPrefixStrip": "Lớp ",
+  "prinClassQualityDetailHeader": "Chi tiết chất lượng theo lớp ({count})",
+  "@prinClassQualityDetailHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinClassQualityRowSub": "Sĩ số: {enrolled} bé · {days} ngày điểm danh",
+  "@prinClassQualityRowSub": {
+    "placeholders": {
+      "enrolled": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prinPresentLateAbsentLabel": "Có mặt / Đi muộn / Vắng",
+  "prinCareReportsRecordedLabel": "Sổ chăm sóc đã ghi",
+  "prinCareDaysAndFlags": "{days} ngày ({flags} lưu ý)",
+  "@prinCareDaysAndFlags": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "flags": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFeedbackTotalPending": "{total} ({pending} chờ xử lý)",
+  "@prinFeedbackTotalPending": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "prinViewClassDetailBtn": "Xem chi tiết lớp",
+  "prinClassQualitySheetTitle": "Chất lượng lớp {className}",
+  "@prinClassQualitySheetTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPeriodDateRange": "Kỳ {start} – {end}",
+  "@prinPeriodDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldClassEnrollment": "Sĩ số lớp",
+  "prinFieldAttendanceDays": "Số ngày điểm danh",
+  "prinFieldCareFlags": "Lưu ý chăm sóc",
+  "prinCountItems": "{count} mục",
+  "@prinCountItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyAbsenceReport": "Chưa có dữ liệu báo cáo vắng mặt học sinh.",
+  "prinAbsenceSummaryHeader": "Tổng hợp vắng mặt & đi muộn",
+  "prinUnexcusedShort": "Không phép",
+  "prinFrequentAbsencesHeader": "Học sinh vắng / muộn nhiều ({count})",
+  "@prinFrequentAbsencesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoStudentAbsences": "Không có học sinh vắng mặt hoặc đi muộn trong kỳ.",
+  "prinStudentAbsenceRowSub": "Không phép: {absent} · Có phép: {permitted} · Muộn: {late}",
+  "@prinStudentAbsenceRowSub": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      },
+      "permitted": {
+        "type": "int"
+      },
+      "late": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCountOccurrences": "{count} lượt",
+  "@prinCountOccurrences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyDailyServings": "Chưa có dữ liệu kế hoạch suất ăn hôm nay.",
+  "prinDailyServingsHeader": "Suất ăn ngày {date}",
+  "@prinDailyServingsHeader": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDailyServingsBanner": "Đang hiển thị số liệu suất ăn ngày hôm nay ({date}) — độc lập với tháng báo cáo đang chọn.",
+  "@prinDailyServingsBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinServingsByClassChartTitle": "Suất ăn đề xuất theo lớp",
+  "prinCountServings": "{count} suất",
+  "@prinCountServings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinServingsBreakdownHeader": "Phân bổ suất ăn từng lớp",
+  "prinClassServingRowSub": "Có mặt: {present}/{enrolled} · Suất đề xuất: {servings}",
+  "@prinClassServingRowSub": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "enrolled": {
+        "type": "int"
+      },
+      "servings": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAttendanceCompleteChip": "Đủ điểm danh",
+  "prinEmptyFinanceReport": "Chưa có dữ liệu báo cáo tài chính cho tháng này.",
+  "prinTuitionByClassTitle": "Thu học phí theo lớp",
+  "prinCashflowChartTitle": "Cơ cấu thu chi kỳ {period}",
+  "@prinCashflowChartTitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPercentAchievedShort": "{pct}% đạt",
+  "@prinPercentAchievedShort": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiTotalReceivable": "Tổng phải thu",
+  "prinCountInvoices": "{count} hóa đơn",
+  "@prinCountInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiCumulativeCollected": "Đã thu lũy kế",
+  "prinRemainingSubtitle": "Còn lại: {amount}",
+  "@prinRemainingSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiNetCashflow": "Dòng tiền ròng",
+  "prinIncomeSubtitle": "Thu: {amount}",
+  "@prinIncomeSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiMonthlyPayroll": "Quỹ lương tháng",
+  "prinCountPayslips": "{count} phiếu lương",
+  "@prinCountPayslips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCashflowAccordionTitle": "Cơ cấu dòng tiền trong kỳ",
+  "prinCashflowAccordionSub": "Kỳ {period} · Thu-Chi chi tiết",
+  "@prinCashflowAccordionSub": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRowTuitionIncome": "Thu học phí",
+  "prinRowPayrollOutflow": "Chi lương",
+  "prinRowProcurementOutflow": "Chi mua sắm",
+  "prinRowRefundOutflow": "Hoàn học phí",
+  "prinInvoiceStatusTitle": "Trạng thái hóa đơn kỳ {period}",
+  "@prinInvoiceStatusTitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCountTuitionInvoices": "{count} hóa đơn học phí",
+  "@prinCountTuitionInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinPaidCountChip": "{count} đủ",
+  "@prinPaidCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRowTotalInvoices": "Tổng hóa đơn",
+  "prinRowPaidFull": "Đã đóng đủ",
+  "prinRowPartialPaid": "Đóng một phần",
+  "prinRowUnpaid": "Chưa đóng",
+  "prinClassTuitionAccordionTitle": "Chi tiết học phí theo lớp",
+  "prinClassesInPeriodSub": "{count} lớp trong kỳ",
+  "@prinClassesInPeriodSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRemainingTapDetail": "Còn nợ · Chạm xem chi tiết",
+  "prinClassTuitionSheetTitle": "Học phí lớp {className}",
+  "@prinClassTuitionSheetTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPeriodInvoiceCount": "Kỳ {period} · {count} hóa đơn",
+  "@prinPeriodInvoiceCount": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinTuitionCollectedCaption": "Học phí đã thu · Kỳ {period}",
+  "@prinTuitionCollectedCaption": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPercentOfPlan": "{pct}% kế hoạch",
+  "@prinPercentOfPlan": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "prinSeriesTotalOutflow": "Tổng chi",
+  "prinOutflowCaption": "Lương, vận hành, mua sắm & hoàn phí",
+  "prinSeriesNet": "Ròng",
+  "prinNetCaption": "Chênh lệch dòng tiền ghi nhận",
+  "prinPositiveNet": "Dương",
+  "prinNegativeNet": "Âm kỳ",
+  "prinBarShortTuition": "Thu HP",
+  "prinBarShortOps": "V.Hành",
+  "prinGateSecurityReportHeader": "Tổng hợp an ninh cổng trường",
+  "prinEmptyGateSecurityReport": "Chưa có số liệu báo cáo an ninh cổng trong tháng.",
+  "prinKpiGateCrossings": "Lượt qua cổng",
+  "prinGateInOutValue": "{arrivals} vào / {departures} ra",
+  "@prinGateInOutValue": {
+    "placeholders": {
+      "arrivals": {
+        "type": "int"
+      },
+      "departures": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiPickupHandovers": "Bàn giao đón trả",
+  "prinOtpPickupsSub": "Qua OTP: {count}",
+  "@prinOtpPickupsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiVisitorsDeliveries": "Khách & Giao hàng",
+  "prinVisitorsDeliveriesVal": "{visitors} khách · {deliveries} xe",
+  "@prinVisitorsDeliveriesVal": {
+    "placeholders": {
+      "visitors": {
+        "type": "int"
+      },
+      "deliveries": {
+        "type": "int"
+      }
+    }
+  },
+  "prinShiftHandoversSub": "Bàn giao ca: {count}",
+  "@prinShiftHandoversSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiSecurityIncidents": "Sự cố an ninh",
+  "prinEmergencyCountSub": "Khẩn cấp: {count}",
+  "@prinEmergencyCountSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinHrAuditLogHeader": "Nhật ký kiểm toán nhân sự ({count})",
+  "@prinHrAuditLogHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyHrAuditLog": "Không có bản ghi nhật ký kiểm toán HR trong khoảng thời gian này.",
+  "prinFieldAuditSource": "Nguồn thao tác"
+}

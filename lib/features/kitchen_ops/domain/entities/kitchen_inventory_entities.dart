@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Nguyên liệu chuẩn trong kho (`GET /nutrition/ingredients`).
 class KitchenIngredient extends Equatable {
   const KitchenIngredient({
@@ -36,22 +38,22 @@ class KitchenIngredient extends Equatable {
   static const List<String> units = ['kg', 'g', 'l', 'ml', 'piece', 'box', 'can', 'pack'];
 
   static String categoryLabel(String code) => switch (code) {
-    'meat' => 'Thịt',
-    'seafood' => 'Thủy hải sản',
-    'vegetable' => 'Rau củ',
-    'fruit' => 'Trái cây',
-    'dry_grain' => 'Lương thực khô',
-    'dairy' => 'Sữa & chế phẩm',
-    'spice' => 'Gia vị',
-    'equipment' => 'Thiết bị',
-    _ => 'Khác',
+    'meat' => PureL10n.pKitchIngCatMeat(),
+    'seafood' => PureL10n.pKitchIngCatSeafood(),
+    'vegetable' => PureL10n.pKitchIngCatVegetable(),
+    'fruit' => PureL10n.pKitchIngCatFruit(),
+    'dry_grain' => PureL10n.pKitchIngCatDryGrain(),
+    'dairy' => PureL10n.pKitchIngCatDairy(),
+    'spice' => PureL10n.pKitchIngCatSpice(),
+    'equipment' => PureL10n.pKitchIngCatEquipment(),
+    _ => PureL10n.pKitchOther(),
   };
 
   static String unitLabel(String unit) => switch (unit) {
-    'piece' => 'cái/quả',
-    'box' => 'hộp',
-    'can' => 'lon',
-    'pack' => 'gói',
+    'piece' => PureL10n.pKitchUnitPiece(),
+    'box' => PureL10n.pKitchUnitBox(),
+    'can' => PureL10n.pKitchUnitCan(),
+    'pack' => PureL10n.pKitchUnitPack(),
     _ => unit,
   };
 
@@ -97,11 +99,11 @@ class KitchenInventoryLot extends Equatable {
   bool get canReturn => status != 'disposed' && status != 'expired';
 
   String get statusLabel => switch (status) {
-    'available' => 'Khả dụng',
-    'near_expiry' => 'Cận hạn (≤ 3 ngày)',
-    'expired' => 'Đã hết hạn',
-    'depleted' => 'Đã xuất hết',
-    'disposed' => 'Đã hủy lô',
+    'available' => PureL10n.pKitchLotAvailable(),
+    'near_expiry' => PureL10n.pKitchLotNearExpiry(),
+    'expired' => PureL10n.pKitchLotExpired(),
+    'depleted' => PureL10n.pKitchLotDepleted(),
+    'disposed' => PureL10n.pKitchLotDisposed(),
     _ => status,
   };
 
@@ -219,11 +221,11 @@ class KitchenInventoryTransaction extends Equatable {
   final DateTime? createdAt;
 
   String get typeLabel => switch (type) {
-    'import' => 'Nhập kho',
-    'export' => 'Xuất bếp FEFO',
-    'return' => 'Hoàn trả kho',
-    'spoilage' => 'Hủy lô hỏng/hết hạn',
-    'adjustment' => 'Điều chỉnh kiểm kê',
+    'import' => PureL10n.pKitchTxImport(),
+    'export' => PureL10n.pKitchTxExport(),
+    'return' => PureL10n.pKitchTxReturn(),
+    'spoilage' => PureL10n.pKitchTxSpoilage(),
+    'adjustment' => PureL10n.pKitchTxAdjustment(),
     _ => type,
   };
 

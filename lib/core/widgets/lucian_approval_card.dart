@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -160,7 +161,7 @@ class _ExpandedCard extends StatelessWidget {
                       child: Text(
                         card.rejectLabel ??
                             Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonReject ??
-                            'Từ chối',
+                            PureL10n.pCoreReject(),
                       ),
                     ),
                   ),
@@ -179,7 +180,7 @@ class _ExpandedCard extends StatelessWidget {
                       child: Text(
                         card.approveLabel ??
                             Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonApprove ??
-                            'Phê duyệt',
+                            PureL10n.pCoreApprove(),
                       ),
                     ),
                   ),
@@ -210,7 +211,7 @@ class _CollapsedPill extends StatelessWidget {
           dimension: 18,
           child: CircularProgressIndicator(strokeWidth: 2.2, valueColor: AlwaysStoppedAnimation(scheme.primary)),
         ),
-        card.statusLabel ?? l10n?.commonProcessing ?? 'Đang xử lý…',
+        card.statusLabel ?? l10n?.commonProcessing ?? PureL10n.pCoreProcessing(),
         false,
       ),
       LucianApprovalPhase.approved => (
@@ -226,7 +227,7 @@ class _CollapsedPill extends StatelessWidget {
                 : Colors.white,
           ),
         ),
-        card.statusLabel ?? l10n?.commonApproved ?? 'Đã phê duyệt',
+        card.statusLabel ?? l10n?.commonApproved ?? PureL10n.pCoreApproved(),
         false,
       ),
       LucianApprovalPhase.rejected => (
@@ -236,7 +237,7 @@ class _CollapsedPill extends StatelessWidget {
           decoration: BoxDecoration(color: scheme.surfaceContainerHighest, shape: BoxShape.circle),
           child: Icon(Icons.close_rounded, size: 14, color: scheme.onSurfaceVariant),
         ),
-        card.statusLabel ?? l10n?.commonRejected ?? 'Đã từ chối',
+        card.statusLabel ?? l10n?.commonRejected ?? PureL10n.pCoreRejected(),
         true,
       ),
       LucianApprovalPhase.pending => (const SizedBox.shrink(), '', false),

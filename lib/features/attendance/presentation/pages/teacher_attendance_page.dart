@@ -155,9 +155,9 @@ class TeacherAttendanceView extends StatelessWidget {
           headingAndDate,
           if (state.lastOutcome?.hasUnknown ?? false)
             AppUnknownWriteState(
-              title: 'Chưa xác nhận được kết quả lưu',
+              title: l10n.attendanceUnknownSaveTitle,
               message: l10n.attendanceSaveUnknown,
-              reconcileLabel: 'Tải lại trạng thái',
+              reconcileLabel: l10n.attendanceReloadStatus,
               onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
             ),
           Padding(
@@ -170,7 +170,7 @@ class TeacherAttendanceView extends StatelessWidget {
           if (state.isDirty)
             LucianUnsavedBar(
               visible: true,
-              label: 'Có ${state.dirtyCount} thay đổi chưa lưu',
+              label: l10n.attendanceUnsavedCount(state.dirtyCount),
               saveLabel: l10n.commonSave,
               saving: state.isSubmitting,
               onSave: () => _confirmAndSubmit(context, bloc, state),
@@ -198,14 +198,15 @@ class TeacherAttendanceView extends StatelessWidget {
         if (row.draftStatus == null) row.studentId: row.draftStatus,
     };
     if (snapshot.isEmpty) return;
+    final l10n = context.l10n;
     bloc.add(const TeacherAttendanceAllPresentMarked());
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Đã đánh dấu có mặt cho ${snapshot.length} bé chưa chấm.'),
+          content: Text(l10n.attendanceBulkMarkedPresent(snapshot.length)),
           action: SnackBarAction(
-            label: 'Hoàn tác',
+            label: l10n.commonUndo,
             onPressed: () => bloc.add(TeacherAttendanceBulkMarkUndone(snapshot)),
           ),
         ),

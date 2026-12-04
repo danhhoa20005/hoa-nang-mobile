@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -54,6 +55,7 @@ class _HrShortageSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final shortageClasses =
         (overview?.classrooms ?? const <ClassroomStaffingItem>[]).where((c) => c.hasShortage).toList(growable: false)
@@ -74,29 +76,29 @@ class _HrShortageSheet extends StatelessWidget {
         children: [
           AppCardHeader(
             title: Text(
-              'Thiếu nhân sự · ${Formatters.dateKeyDisplay(dateKey)}',
+              l10n.hrOpsShortageTitle(Formatters.dateKeyDisplay(dateKey)),
               style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             subtitle: Text(
-              'Rà soát lớp thiếu giáo viên, ca trực chưa phủ và điều động người thay kịp thời.',
+              l10n.hrOpsShortageSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: hasAnyShortage ? 'Cần điều động' : 'Đủ nhân sự',
+              label: hasAnyShortage ? l10n.hrOpsShortageNeedsCover : l10n.hrOpsShortageSufficient,
               tone: hasAnyShortage ? StatusTone.danger : StatusTone.success,
               dense: true,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           if (!hasAnyShortage)
-            const AppEmptyState(
+            AppEmptyState(
               icon: Icons.verified_outlined,
-              title: 'Đủ giáo viên đứng lớp và ca trực',
-              message: 'Hiện không ghi nhận lớp thiếu định biên hoặc ca trực bếp/bảo vệ bị trống.',
+              title: l10n.hrOpsShortageEmptyTitle,
+              message: l10n.hrOpsShortageEmptyMsg,
             )
           else ...[
             if (shortageClasses.isNotEmpty) ...[
-              const AppSectionHeader(title: 'Lớp thiếu giáo viên', topPadding: AppSpacing.xs),
+              AppSectionHeader(title: l10n.hrOpsShortageClassesHeader, topPadding: AppSpacing.xs),
               for (final cls in shortageClasses) ...[
                 _ShortageClassroomCard(
                   classroom: cls,
@@ -112,7 +114,7 @@ class _HrShortageSheet extends StatelessWidget {
               ],
             ],
             if (uncoveredDuties.isNotEmpty) ...[
-              const AppSectionHeader(title: 'Ca trực hỗ trợ chưa phủ (Bếp / Bảo vệ)', topPadding: AppSpacing.xs),
+              AppSectionHeader(title: l10n.hrOpsShortageDutiesHeader, topPadding: AppSpacing.xs),
               for (final duty in uncoveredDuties) ...[
                 _UncoveredDutyCard(
                   duty: duty,
@@ -128,18 +130,20 @@ class _HrShortageSheet extends StatelessWidget {
               LucianInlineAlert(
                 tone: LucianAlertTone.warning,
                 icon: Icons.event_busy_outlined,
-                title: 'Ảnh hưởng từ nghỉ phép hôm nay',
+                title: l10n.hrOpsShortageLeaveImpactTitle,
                 message: [
-                  if (leaveClasses.isNotEmpty) 'Lớp thiếu GV: ${leaveClasses.join(', ')}',
+                  if (leaveClasses.isNotEmpty) l10n.hrOpsShortageLeaveClassesLine(leaveClasses.join(', ')),
                   if (leaveShifts.isNotEmpty)
-                    'Ca trực trống: ${leaveShifts.map((s) => '${s.shiftName} (${s.employeeName})').join(', ')}',
+                    l10n.hrOpsShortageLeaveShiftsLine(
+                      leaveShifts.map((s) => '${s.shiftName} (${s.employeeName})').join(', '),
+                    ),
                 ].join('\n'),
               ),
             ],
             if (onCreateReplacement != null && employees.length >= 2) ...[
               const SizedBox(height: AppSpacing.md),
               AppButton(
-                label: 'Điều động thay thế',
+                label: l10n.hrOpsAssignReplacement,
                 icon: Icons.swap_horiz_rounded,
                 onPressed: () => _openReplacement(context, kind: shortageClasses.isNotEmpty ? 'classroom' : 'shift'),
               ),
@@ -186,6 +190,7 @@ class _ShortageClassroomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final absentNames = classroom.assigned.where((t) => t.absent).map((t) => t.name).join(', ');
     return AppCard(
@@ -196,22 +201,23 @@ class _ShortageClassroomCard extends StatelessWidget {
           AppCardHeader(
             title: Text(classroom.name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
             subtitle: Text(
-              'Hiện diện ${classroom.presentTeachers}/${classroom.requiredTeachers} GV',
+              l10n.hrOpsPresentTeachersRatio(classroom.presentTeachers, classroom.requiredTeachers),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: 'Thiếu ${classroom.missingTeachers} GV',
+              label: l10n.hrOpsMissingTeachersChip(classroom.missingTeachers),
               tone: StatusTone.danger,
               dense: true,
             ),
           ),
-          if (absentNames.isNotEmpty) HrInfoLine(icon: Icons.person_off_outlined, label: 'GV vắng', value: absentNames),
+          if (absentNames.isNotEmpty)
+            HrInfoLine(icon: Icons.person_off_outlined, label: l10n.hrOpsAbsentTeachersLabel, value: absentNames),
           if (canAssign) ...[
             const SizedBox(height: AppSpacing.xs),
             OutlinedButton.icon(
               onPressed: onAssignReplacement,
               icon: const Icon(Icons.swap_horiz_rounded, size: 16),
-              label: const Text('Điều động thay thế'),
+              label: Text(l10n.hrOpsAssignReplacement),
             ),
           ],
         ],
@@ -229,6 +235,7 @@ class _UncoveredDutyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -244,14 +251,14 @@ class _UncoveredDutyCard extends StatelessWidget {
               '${duty.employeeName} · ${HrHierarchyGuard.roleLabel(duty.role)}',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
-            trailing: const AppStatusChip(label: 'Chưa phủ', tone: StatusTone.danger, dense: true),
+            trailing: AppStatusChip(label: l10n.hrOpsUncovered, tone: StatusTone.danger, dense: true),
           ),
           if (canAssign) ...[
             const SizedBox(height: AppSpacing.xs),
             OutlinedButton.icon(
               onPressed: onAssignReplacement,
               icon: const Icon(Icons.swap_horiz_rounded, size: 16),
-              label: const Text('Điều động thay thế'),
+              label: Text(l10n.hrOpsAssignReplacement),
             ),
           ],
         ],

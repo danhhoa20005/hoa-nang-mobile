@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -33,6 +34,7 @@ class HrStaffingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrStaffingBloc>();
+    final l10n = context.l10n;
 
     return BlocListener<HrStaffingBloc, HrStaffingState>(
       listenWhen: (prev, curr) => prev.actionMessage != curr.actionMessage || prev.actionFailure != curr.actionFailure,
@@ -45,7 +47,7 @@ class HrStaffingView extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const HnManagementTopBar(title: 'Phân công & Chuyển lớp', showBrandLogo: false),
+            HnManagementTopBar(title: l10n.hrOpsStaffingTopTitle, showBrandLogo: false),
             Expanded(
               child: BlocBuilder<HrStaffingBloc, HrStaffingState>(
                 builder: (context, state) {
@@ -77,6 +79,7 @@ class _StaffingBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<HrStaffingBloc>();
+    final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return Center(
@@ -88,20 +91,28 @@ class _StaffingBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const HnPageHeading(
-                eyebrow: 'NHÂN SỰ · PHÂN CÔNG',
-                title: 'Điều phối Phân công & Lớp học',
-                subtitle: 'Gán GV chủ nhiệm, chia ca trực bếp/bảo vệ, dạy thay và chuyển lớp học sinh an toàn.',
+              HnPageHeading(
+                eyebrow: l10n.hrOpsStaffingEyebrow,
+                title: l10n.hrOpsStaffingTitle,
+                subtitle: l10n.hrOpsStaffingSubtitle,
               ),
               HnSegmentedTabs<HrStaffingSegment>(
                 selected: state.segment,
                 onChanged: (seg) => bloc.add(HrStaffingSegmentChanged(seg)),
-                options: const [
-                  HnSegmentOption(value: HrStaffingSegment.classrooms, label: 'Lớp & GV', icon: Icons.school_outlined),
-                  HnSegmentOption(value: HrStaffingSegment.shifts, label: 'Ca & Thay', icon: Icons.schedule_outlined),
+                options: [
+                  HnSegmentOption(
+                    value: HrStaffingSegment.classrooms,
+                    label: l10n.hrOpsSegClassrooms,
+                    icon: Icons.school_outlined,
+                  ),
+                  HnSegmentOption(
+                    value: HrStaffingSegment.shifts,
+                    label: l10n.hrOpsSegShifts,
+                    icon: Icons.schedule_outlined,
+                  ),
                   HnSegmentOption(
                     value: HrStaffingSegment.transfers,
-                    label: 'Chuyển lớp',
+                    label: l10n.hrOpsSegTransfers,
                     icon: Icons.compare_arrows_rounded,
                   ),
                 ],

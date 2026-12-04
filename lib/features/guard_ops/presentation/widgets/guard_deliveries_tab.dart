@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -58,11 +59,12 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
   }
 
   Future<void> _confirmCheckout(BuildContext context, GuardLogsBloc bloc, GuardSupplierDelivery delivery) async {
+    final l10n = context.l10n;
     final ok = await showAppConfirmDialog(
       context,
-      title: 'Xác nhận xe giao hàng rời trường',
-      message: 'Ghi nhận xe giao hàng của ${delivery.supplierName} đã rời khỏi cổng trường?',
-      confirmLabel: 'Xe giao hàng ra',
+      title: l10n.guardDeliveryCheckoutTitle,
+      message: l10n.guardDeliveryCheckoutMsg(delivery.supplierName),
+      confirmLabel: l10n.guardDeliveryCheckoutBtn,
       icon: Icons.logout_rounded,
     );
     if (ok && context.mounted) {
@@ -72,6 +74,7 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<GuardLogsBloc>();
     final theme = Theme.of(context);
     final state = widget.state;
@@ -93,14 +96,18 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
       children: [
         HnStatStrip(
           items: [
-            HnStatItem(label: 'PO chờ giao', value: '${state.expectedOrders.length}', accentColor: sem.info),
             HnStatItem(
-              label: 'Xe hôm nay',
+              label: l10n.guardDeliveryStatExpectedPo,
+              value: '${state.expectedOrders.length}',
+              accentColor: sem.info,
+            ),
+            HnStatItem(
+              label: l10n.guardDeliveryStatTodayVehicles,
               value: '${state.deliveries.length}',
               accentColor: theme.colorScheme.primary,
             ),
             HnStatItem(
-              label: 'Đang giao',
+              label: l10n.guardDeliveryStatusInside,
               value: '${state.deliveriesInsideCount}',
               accentColor: state.deliveriesInsideCount > 0 ? sem.warning : sem.success,
             ),
@@ -109,7 +116,7 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
         const SizedBox(height: AppSpacing.sm),
         if (widget.isToday) ...[
           AppButton(
-            label: 'Ghi nhận xe giao hàng vào',
+            label: l10n.guardDeliveryLogInBtn,
             icon: Icons.local_shipping_outlined,
             loading: state.isSubmitting,
             onPressed: state.isSubmitting
@@ -119,7 +126,7 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
           const SizedBox(height: AppSpacing.sm),
         ],
         if (state.expectedOrders.isNotEmpty) ...[
-          AppSectionHeader(title: 'Đơn PO đã duyệt chờ giao (${state.expectedOrders.length})'),
+          AppSectionHeader(title: l10n.guardDeliveryExpectedOrdersHeader(state.expectedOrders.length)),
           for (final po in state.expectedOrders) ...[
             _ExpectedOrderCard(
               order: po,
@@ -135,12 +142,10 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
             const SizedBox(height: AppSpacing.xs),
           ],
         ],
-        AppSectionHeader(
-          title: 'Sổ xe giao hàng (${state.deliveries.length} · ${state.deliveriesInsideCount} đang giao)',
-        ),
+        AppSectionHeader(title: l10n.guardDeliveryLogHeader(state.deliveries.length, state.deliveriesInsideCount)),
         AppSearchBar(
           controller: _searchCtrl,
-          hint: 'Tìm nhà cung cấp, tài xế, mã PO, SĐT, người nhận, biển số...',
+          hint: l10n.guardDeliverySearchHint,
           onChanged: (value) => setState(() => _query = value),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -149,19 +154,19 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
           runSpacing: AppSpacing.xs,
           children: [
             AppFilterChip(
-              label: 'Tất cả',
+              label: l10n.guardFilterAll,
               count: state.deliveries.length,
               selected: _filter == 'all',
               onSelected: (_) => setState(() => _filter = 'all'),
             ),
             AppFilterChip(
-              label: 'Đang giao',
+              label: l10n.guardDeliveryStatusInside,
               count: state.deliveriesInsideCount,
               selected: _filter == 'inside',
               onSelected: (_) => setState(() => _filter = 'inside'),
             ),
             AppFilterChip(
-              label: 'Đã rời cổng',
+              label: l10n.guardDeliveryStatusDeparted,
               count: completedCount,
               selected: _filter == 'completed',
               onSelected: (_) => setState(() => _filter = 'completed'),
@@ -171,13 +176,13 @@ class _GuardDeliveriesTabState extends State<GuardDeliveriesTab> {
         const SizedBox(height: AppSpacing.sm),
         if (filtered.isEmpty && hasActiveFilter)
           AppFilterEmptyState(
-            title: 'Không có lượt giao hàng phù hợp',
-            message: 'Thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ sổ giao hàng.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.guardDeliveryFilterEmptyTitle,
+            message: l10n.guardDeliveryFilterEmptyMsg,
+            clearLabel: l10n.commonClearFilter,
             onClearFilter: _clearFilters,
           )
         else if (filtered.isEmpty)
-          const AppCard(child: Text('Chưa có lượt xe giao hàng nhà cung cấp nào trong ngày.'))
+          AppCard(child: Text(l10n.guardDeliveryEmptyDay))
         else
           for (final delivery in filtered) ...[
             _DeliveryCard(
@@ -208,6 +213,7 @@ class _ExpectedOrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -231,7 +237,7 @@ class _ExpectedOrderCard extends StatelessWidget {
           if (isToday) ...[
             const SizedBox(height: AppSpacing.xs),
             AppButton(
-              label: 'Tiếp nhận xe theo PO này',
+              label: l10n.guardDeliveryReceiveByPoBtn,
               icon: Icons.add_task_rounded,
               variant: AppButtonVariant.outlined,
               loading: busy,
@@ -259,23 +265,23 @@ class _DeliveryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final platePart = delivery.vehiclePlate.isEmpty ? '' : ' · ${delivery.vehiclePlate}';
     return AppCard(
       onTap: onOpenDetail,
-      semanticLabel: 'Chi tiết giao hàng ${delivery.supplierName}',
+      semanticLabel: l10n.guardDeliveryDetailSemantic(delivery.supplierName),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
             title: Text(delivery.supplierName, style: theme.textTheme.titleSmall),
             subtitle: Text(
-              'Tài xế: ${delivery.driverName}'
-              '${delivery.vehiclePlate.isEmpty ? '' : ' · ${delivery.vehiclePlate}'}'
-              ' · Nhận: ${delivery.recipientName}',
+              l10n.guardDeliveryCardSubtitle(delivery.driverName, platePart, delivery.recipientName),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(
-              label: delivery.isInside ? 'Đang giao' : 'Đã rời cổng',
+              label: delivery.isInside ? l10n.guardDeliveryStatusInside : l10n.guardDeliveryStatusDeparted,
               tone: delivery.isInside ? StatusTone.warning : StatusTone.success,
               dense: true,
             ),
@@ -285,16 +291,16 @@ class _DeliveryCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             [
-              if (delivery.orderCode.isNotEmpty) 'PO: ${delivery.orderCode}',
-              'Vào ${Formatters.time(delivery.checkInAt)}',
-              if (delivery.checkOutAt != null) 'Ra ${Formatters.time(delivery.checkOutAt)}',
+              if (delivery.orderCode.isNotEmpty) l10n.guardDeliveryPoCodePrefix(delivery.orderCode),
+              l10n.guardCheckInAt(Formatters.time(delivery.checkInAt)),
+              if (delivery.checkOutAt != null) l10n.guardCheckOutAt(Formatters.time(delivery.checkOutAt)),
             ].join(' · '),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           if (delivery.isInside) ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Xe giao hàng ra',
+              label: l10n.guardDeliveryCheckoutBtn,
               icon: Icons.logout_rounded,
               variant: AppButtonVariant.outlined,
               loading: busy,

@@ -49,7 +49,7 @@ class AccountantCashbookView extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          const HnManagementTopBar(title: 'Sổ quỹ & Đối soát', showBrandLogo: false),
+          HnManagementTopBar(title: l10n.acctCashbookPageTitle, showBrandLogo: false),
           Expanded(
             child: BlocConsumer<AccountantCashbookBloc, AccountantCashbookState>(
               listenWhen: (a, b) =>
@@ -108,17 +108,17 @@ class AccountantCashbookView extends StatelessWidget {
                           HnStatStrip(
                             items: [
                               HnStatItem(
-                                label: 'Bút toán',
+                                label: l10n.acctEntriesStatLabel,
                                 value: '${state.cashbook?.totalEntries ?? 0}',
                                 accentColor: sem.info,
                               ),
                               HnStatItem(
-                                label: 'Đối soát',
+                                label: l10n.acctReconciliationStatLabel,
                                 value: '$reconciledCount/${activeDays.length}',
                                 accentColor: reconciledCount == activeDays.length ? sem.success : sem.warning,
                               ),
                               HnStatItem(
-                                label: 'Nhật ký',
+                                label: l10n.acctAuditLogStatLabel,
                                 value: '${state.auditTotal > 0 ? state.auditTotal : state.auditLogs.length}',
                                 accentColor: Theme.of(context).colorScheme.primary,
                               ),
@@ -130,7 +130,7 @@ class AccountantCashbookView extends StatelessWidget {
                             child: Row(
                               children: [
                                 AppButton(
-                                  label: 'Giao dịch chờ xử lý',
+                                  label: l10n.acctPendingTxButton,
                                   icon: Icons.pending_actions_rounded,
                                   variant: AppButtonVariant.tonal,
                                   expand: false,
@@ -138,7 +138,7 @@ class AccountantCashbookView extends StatelessWidget {
                                 ),
                                 const SizedBox(width: AppSpacing.xs),
                                 AppButton(
-                                  label: 'Cảnh báo tài chính',
+                                  label: l10n.acctAlertsTitle,
                                   icon: Icons.warning_amber_rounded,
                                   variant: AppButtonVariant.outlined,
                                   expand: false,
@@ -146,7 +146,7 @@ class AccountantCashbookView extends StatelessWidget {
                                 ),
                                 const SizedBox(width: AppSpacing.xs),
                                 AppButton(
-                                  label: 'Báo cáo nhanh',
+                                  label: l10n.acctQuickReportTitle,
                                   icon: Icons.bar_chart_rounded,
                                   variant: AppButtonVariant.outlined,
                                   expand: false,
@@ -159,9 +159,9 @@ class AccountantCashbookView extends StatelessWidget {
                           HnSegmentedTabs<CashbookSegment>(
                             selected: state.segment,
                             onChanged: (seg) => bloc.add(AccountantCashbookSegmentChanged(seg)),
-                            options: const [
-                              HnSegmentOption(value: CashbookSegment.ledger, label: 'Sổ quỹ · Đối soát'),
-                              HnSegmentOption(value: CashbookSegment.audit, label: 'Nhật ký lương'),
+                            options: [
+                              HnSegmentOption(value: CashbookSegment.ledger, label: l10n.acctCashbookReconTab),
+                              HnSegmentOption(value: CashbookSegment.audit, label: l10n.acctPayrollAuditTab),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),

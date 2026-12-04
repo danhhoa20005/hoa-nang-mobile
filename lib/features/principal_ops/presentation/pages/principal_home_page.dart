@@ -58,19 +58,20 @@ class PrincipalHomeView extends StatelessWidget {
   }
 
   Future<void> _confirmResolveEmergency(BuildContext context, String emergencyId) async {
+    final l10n = context.l10n;
     final confirmed = await showAppConfirmDialog(
       context,
-      title: 'Kết thúc chế độ khẩn cấp?',
-      message: 'Xác nhận tình huống tại cổng trường đã an toàn để tắt cảnh báo khẩn cấp.',
-      confirmLabel: 'Tiếp tục',
+      title: l10n.prinResolveEmergencyTitle,
+      message: l10n.prinResolveEmergencyMessage,
+      confirmLabel: l10n.authOnboardingContinue,
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
     final note = await showAppReasonDialog(
       context,
-      title: 'Kết quả xử lý tình huống khẩn cấp',
-      label: 'Ghi chú kết quả xử lý *',
-      confirmLabel: 'Xác nhận kết thúc',
+      title: l10n.prinResolveEmergencyReasonTitle,
+      label: l10n.prinResolutionNoteRequiredLabel,
+      confirmLabel: l10n.prinConfirmEndEmergency,
     );
     if (note != null && note.trim().isNotEmpty && context.mounted) {
       context.read<PrincipalDashboardBloc>().add(EmergencyModeResolved(id: emergencyId, resolutionNote: note.trim()));
@@ -131,12 +132,12 @@ class PrincipalHomeView extends StatelessWidget {
         final isVp = (user?.isVicePrincipal ?? false) || (state.summary?.isVicePrincipalMode ?? false);
         final actorName = state.summary?.actorName.isNotEmpty == true
             ? state.summary!.actorName
-            : (user?.displayName ?? 'Ban Giám hiệu');
+            : (user?.displayName ?? l10n.prinRoleSchoolBoard);
         final pendingTotal = _pendingApprovalsCount(state, isVp);
         final summary = state.summary;
         final headingSubtitle = isVp
-            ? 'Không gian Phó Hiệu trưởng — Chuyên môn & Bán trú'
-            : '$actorName · ${summary?.campus.isNotEmpty == true ? summary!.campus : 'Hoa Nắng'}'
+            ? l10n.prinVpWorkspaceSubtitle
+            : '$actorName · ${summary?.campus.isNotEmpty == true ? summary!.campus : l10n.authBrandShort}'
                   '${summary?.today.isNotEmpty == true ? ' · ${Formatters.dateKeyDisplay(summary!.today)}' : ''}';
 
         void openAttendance() => showPrincipalAttendanceDrilldownSheet(context, initialSummary: summary);
@@ -152,8 +153,8 @@ class PrincipalHomeView extends StatelessWidget {
                   if (isTenantModuleEnabled(context, TenantModules.notifications))
                     LucianBellButton(
                       unreadCount: notificationUnread,
-                      tooltip: 'Thông báo hệ thống',
-                      semanticLabel: 'Thông báo hệ thống',
+                      tooltip: l10n.prinSystemNotifications,
+                      semanticLabel: l10n.prinSystemNotifications,
                       onTap: () async {
                         await context.push(NotificationsPaths.forRole(UserRole.principal));
                         if (context.mounted) refreshUnreadBadges(context);
@@ -162,7 +163,7 @@ class PrincipalHomeView extends StatelessWidget {
                   if (hrInternalEnabled)
                     HnTopBarIconButton(
                       icon: Icons.campaign_outlined,
-                      tooltip: 'Gửi chỉ đạo nội bộ',
+                      tooltip: l10n.prinSendInternalDirective,
                       onTap: () => showInternalDirectiveSheet(context, bloc: bloc),
                     ),
                 ],
@@ -188,8 +189,8 @@ class PrincipalHomeView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             HnPageHeading(
-                              eyebrow: isVp ? 'BAN GIÁM ĐỐC · PHÓ HIỆU TRƯỞNG' : 'BAN GIÁM ĐỐC · HIỆU TRƯỞNG',
-                              title: isVp ? 'Chuyên môn & Bán trú' : 'Tổng quan điều hành',
+                              eyebrow: isVp ? l10n.prinVpHomeEyebrow : l10n.prinHomeEyebrow,
+                              title: isVp ? l10n.prinVpHomeTitle : l10n.prinHomeTitle,
                               subtitle: headingSubtitle,
                             ),
                             if (state.month.isNotEmpty) ...[
@@ -210,9 +211,9 @@ class PrincipalHomeView extends StatelessWidget {
                             if (state.summaryFailure != null) ...[
                               AppNoticeBanner(
                                 tone: StatusTone.warning,
-                                title: 'Không thể tải đầy đủ số liệu tổng quan',
+                                title: l10n.prinHomePartialSummaryError,
                                 message: failureMessage(l10n, state.summaryFailure!),
-                                actionLabel: 'Thử lại',
+                                actionLabel: l10n.commonRetry,
                                 onAction: () => bloc.add(const PrincipalDashboardRefreshed()),
                               ),
                               const SizedBox(height: AppSpacing.sm),
@@ -251,7 +252,7 @@ class PrincipalHomeView extends StatelessWidget {
                               onOpenOperations: () => context.go(AppPaths.principalOperations),
                               onOpenAlertsSheet: () => _openAlerts(context, state, isVp: isVp),
                             ),
-                            const AppSectionHeader(title: 'Tác vụ điều hành nhanh', topPadding: AppSpacing.md),
+                            AppSectionHeader(title: l10n.prinQuickActionsHeader, topPadding: AppSpacing.md),
                             PrincipalQuickActionsRow(
                               showInternalDirective: hrInternalEnabled,
                               pendingApprovalsCount: pendingTotal,

@@ -70,17 +70,18 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
   }
 
   void _submit() {
+    final l10n = context.l10n;
     final amount = AccountingStatusHelpers.parseVnd(_amountCtrl.text);
     if (_payeeCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Nhập tên đơn vị / người nhận tiền');
+      setState(() => _error = l10n.acctErrPayeeRequired);
       return;
     }
     if (_descCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Nhập nội dung khoản chi');
+      setState(() => _error = l10n.acctErrExpenseDescRequired);
       return;
     }
     if (amount == null || amount <= 0) {
-      setState(() => _error = 'Số tiền đề xuất phải là số nguyên dương');
+      setState(() => _error = l10n.acctErrProposedAmountPositive);
       return;
     }
     final input = CreateOperatingRequestInput(
@@ -100,6 +101,7 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
   }
 
   Widget _buildBody(BuildContext context, {bool submitting = false}) {
+    final l10n = context.l10n;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -112,7 +114,7 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Tạo đề xuất chi vận hành', style: Theme.of(context).textTheme.titleMedium),
+            Text(l10n.acctCreateOperatingRequestTitle, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: AppSpacing.xs,
@@ -127,18 +129,22 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppTextField(label: 'Đơn vị / người nhận tiền *', controller: _payeeCtrl),
+            AppTextField(label: l10n.acctPayeeRequiredField, controller: _payeeCtrl),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Nội dung khoản chi *', controller: _descCtrl, maxLines: 2),
+            AppTextField(label: l10n.acctExpenseDescRequiredField, controller: _descCtrl, maxLines: 2),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: 'Số tiền đề xuất (VNĐ) *', controller: _amountCtrl, keyboardType: TextInputType.number),
+            AppTextField(
+              label: l10n.acctProposedAmountVndField,
+              controller: _amountCtrl,
+              keyboardType: TextInputType.number,
+            ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
             const SizedBox(height: AppSpacing.md),
             AppButton(
-              label: submitting ? 'Đang gửi đề xuất...' : 'Gửi đề xuất chờ duyệt',
+              label: submitting ? l10n.acctSubmittingProposal : l10n.acctSubmitProposalForApproval,
               icon: Icons.send_outlined,
               onPressed: submitting ? null : _submit,
             ),
@@ -164,7 +170,7 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
           setState(() {
             _error = state.submitFailure != null
                 ? failureMessage(context.l10n, state.submitFailure!)
-                : 'Không thể gửi đề xuất chi vận hành';
+                : context.l10n.acctOperatingRequestFailedFallback;
           });
         }
       },

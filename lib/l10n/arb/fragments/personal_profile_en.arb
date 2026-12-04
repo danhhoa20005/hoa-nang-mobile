@@ -46,5 +46,6 @@
   "personalProfileErrorFullName": "Full name must be between 2 and 120 characters.",
   "personalProfileErrorPhone": "Phone number format is invalid (8–20 characters).",
   "personalProfileErrorEmail": "Email address format is invalid.",
-  "personalProfileErrorBirthDate": "Date of birth is invalid or in the future."
+  "personalProfileErrorBirthDate": "Date of birth is invalid or in the future.",
+  "personalProfileCopyEmployeeCode": "Copy employee ID"
 }

@@ -57,14 +57,6 @@ class _ChangeStudentStatusSheetState extends State<_ChangeStudentStatusSheet> {
   late String _status = widget.student.status;
   final _reasonCtrl = TextEditingController();
 
-  static const _statuses = [
-    ('enrolled', 'Đang theo học'),
-    ('temporarily_absent', 'Tạm nghỉ'),
-    ('withdrawn', 'Thôi học'),
-    ('transferred', 'Chuyển trường'),
-    ('graduated', 'Đã tốt nghiệp'),
-  ];
-
   @override
   void dispose() {
     _reasonCtrl.dispose();
@@ -73,7 +65,16 @@ class _ChangeStudentStatusSheetState extends State<_ChangeStudentStatusSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final statuses = [
+      ('enrolled', l10n.prinStudentStatusCurrentlyEnrolled),
+      ('temporarily_absent', l10n.prinStudentStatusTempAbsent),
+      ('withdrawn', l10n.prinStudentStatusWithdrawn),
+      ('transferred', l10n.prinStudentStatusTransferred),
+      ('graduated', l10n.prinStudentStatusGraduated),
+    ];
+
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -86,7 +87,7 @@ class _ChangeStudentStatusSheetState extends State<_ChangeStudentStatusSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Đổi trạng thái · ${widget.student.fullName}',
+            l10n.prinChangeStudentStatusTitle(widget.student.fullName),
             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -94,7 +95,7 @@ class _ChangeStudentStatusSheetState extends State<_ChangeStudentStatusSheet> {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              for (final (code, label) in _statuses)
+              for (final (code, label) in statuses)
                 AppFilterChip(
                   label: label,
                   selected: _status == code,
@@ -103,10 +104,10 @@ class _ChangeStudentStatusSheetState extends State<_ChangeStudentStatusSheet> {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Lý do thay đổi', controller: _reasonCtrl, maxLines: 2),
+          AppTextField(label: l10n.prinChangeReasonLabel, controller: _reasonCtrl, maxLines: 2),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Lưu trạng thái',
+            label: l10n.prinSaveStatusBtn,
             onPressed: () {
               widget.bloc.add(
                 StudentStatusChanged(studentId: widget.student.id, status: _status, reason: _reasonCtrl.text.trim()),
@@ -158,12 +159,13 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
   }
 
   void _submit() {
+    final l10n = context.l10n;
     if (_targetClassId == null) {
-      setState(() => _error = 'Vui lòng chọn lớp chuyển đến.');
+      setState(() => _error = l10n.prinErrSelectTargetClass);
       return;
     }
     if (_reasonCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Vui lòng nhập lý do chuyển lớp.');
+      setState(() => _error = l10n.prinErrTransferReason);
       return;
     }
     setState(() {
@@ -182,6 +184,7 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final options = widget.classrooms.where((c) => c.id != widget.student.classroomId).toList();
     return BlocConsumer<PrincipalOperationsBloc, PrincipalOperationsState>(
@@ -195,7 +198,7 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
           setState(() {
             _error = state.submitFailure != null
                 ? failureMessage(context.l10n, state.submitFailure!)
-                : 'Không thể chuyển lớp học sinh.';
+                : context.l10n.prinErrTransferFailed;
           });
         }
       },
@@ -213,13 +216,13 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Chuyển lớp · ${widget.student.fullName}',
+                l10n.prinTransferStudentTitle(widget.student.fullName),
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
-              Text('Lớp hiện tại: ${widget.student.className}', style: theme.textTheme.bodySmall),
+              Text(l10n.prinCurrentClassLabel(widget.student.className), style: theme.textTheme.bodySmall),
               const SizedBox(height: AppSpacing.sm),
-              Text('Chọn lớp chuyển đến *', style: theme.textTheme.labelMedium),
+              Text(l10n.prinSelectTargetClassLabel, style: theme.textTheme.labelMedium),
               const SizedBox(height: 6),
               Wrap(
                 spacing: AppSpacing.xs,
@@ -237,14 +240,14 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              AppTextField(label: 'Lý do chuyển lớp *', controller: _reasonCtrl, maxLines: 2),
+              AppTextField(label: l10n.prinTransferReasonRequired, controller: _reasonCtrl, maxLines: 2),
               if (_error != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
               ],
               const SizedBox(height: AppSpacing.md),
               AppButton(
-                label: submitting ? 'Đang chuyển lớp...' : 'Xác nhận chuyển lớp',
+                label: submitting ? l10n.prinTransferringBtn : l10n.prinConfirmTransferBtn,
                 icon: Icons.drive_file_move_outlined,
                 onPressed: submitting ? null : _submit,
               ),

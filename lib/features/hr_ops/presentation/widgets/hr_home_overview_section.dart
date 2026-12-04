@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -15,6 +16,7 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_bar_chart.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../../core/widgets/lucian_segmented_meter.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../bloc/hr_directory_state.dart';
 
@@ -26,6 +28,7 @@ class HrHomeHeroStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final isDark = theme.brightness == Brightness.dark;
@@ -33,14 +36,14 @@ class HrHomeHeroStrip extends StatelessWidget {
     final active = state.activeCount;
     final activePct = total == 0 ? 0 : ((active / total) * 100).round();
     final heroTitleColor = isDark ? AppPalette.darkOnBrandContainer : AppPalette.onBrandContainer;
-    final headlineText = '$active/$total đang làm';
+    final headlineText = l10n.hrOpsHeroActiveHeadline(active, total);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HnStatusHeroCard(
           tone: HnHeroTone.mint,
-          eyebrow: 'TỔNG QUAN NHÂN SỰ',
+          eyebrow: l10n.hrOpsHeroEyebrow,
           headline: headlineText,
           headlineWidget: FittedBox(
             fit: BoxFit.scaleDown,
@@ -56,18 +59,20 @@ class HrHomeHeroStrip extends StatelessWidget {
               ),
             ),
           ),
-          subtitle:
-              'Tỷ lệ hiện diện hồ sơ $activePct% · ${state.departments.length} tổ/bộ phận · '
-              '${state.accounts.length} tài khoản nội bộ',
+          subtitle: l10n.hrOpsHeroSubtitle(activePct, state.departments.length, state.accounts.length),
           badge: AppStatusChip(label: '$activePct%', tone: StatusTone.success, dense: true),
           mascotAsset: HoaNangKitAssets.mascotWave,
         ),
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Đang làm', value: '$active', accentColor: sem.success),
-            HnStatItem(label: 'Tạm nghỉ', value: '${state.onLeaveCount}', accentColor: sem.warning),
-            HnStatItem(label: 'Đã nghỉ', value: '${state.resignedCount}', accentColor: theme.colorScheme.onSurface),
+            HnStatItem(label: l10n.hrOpsActiveShort, value: '$active', accentColor: sem.success),
+            HnStatItem(label: l10n.hrOpsOnLeave, value: '${state.onLeaveCount}', accentColor: sem.warning),
+            HnStatItem(
+              label: l10n.hrOpsResignedShort,
+              value: '${state.resignedCount}',
+              accentColor: theme.colorScheme.onSurface,
+            ),
           ],
         ),
       ],
@@ -83,6 +88,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final sem = context.semantic;
@@ -93,29 +99,29 @@ class HrHomeAnalyticsSection extends StatelessWidget {
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
     final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
 
-    final roleBars = _buildRoleBars(state);
+    final roleBars = _buildRoleBars(state, l10n);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LucianSegmentedMeter(
-          title: 'Cơ cấu trạng thái nhân sự',
-          summaryText: '${state.activeCount}/$total hoạt động',
+          title: l10n.hrOpsMeterTitle,
+          summaryText: l10n.hrOpsMeterSummary(state.activeCount, total),
           segments: [
             LucianMeterSegment(
-              label: 'Đang làm',
+              label: l10n.hrOpsActiveShort,
               value: state.activeCount.toDouble(),
               valueText: '${state.activeCount}',
               color: sem.success,
             ),
             LucianMeterSegment(
-              label: 'Tạm nghỉ',
+              label: l10n.hrOpsOnLeave,
               value: state.onLeaveCount.toDouble(),
               valueText: '${state.onLeaveCount}',
               color: sem.warning,
             ),
             LucianMeterSegment(
-              label: 'Đã nghỉ',
+              label: l10n.hrOpsResignedShort,
               value: state.resignedCount.toDouble(),
               valueText: '${state.resignedCount}',
               color: scheme.surfaceContainerHighest,
@@ -126,28 +132,26 @@ class HrHomeAnalyticsSection extends StatelessWidget {
         if (roleBars.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           LucianMorphBarChart(
-            title: 'Phân bổ nhân sự theo khối',
-            summaryValueText: '$total nhân sự',
-            summaryDeltaText: '${state.activeCount} hoạt động',
+            title: l10n.hrOpsRoleChartTitle,
+            summaryValueText: l10n.hrOpsRoleChartTotal(total),
+            summaryDeltaText: l10n.hrOpsRoleChartActive(state.activeCount),
             bars: roleBars,
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
-        const LucianInlineAlert(
+        LucianInlineAlert(
           tone: LucianAlertTone.info,
           icon: Icons.verified_user_outlined,
-          title: 'Bảo vệ dữ liệu & phân cấp HR',
-          message:
-              'SĐT và Email mặc định được che bằng PrivacyMask; CCCD, STK và lương chỉ hiển thị trong biểu mẫu hồ sơ. '
-              'Hồ sơ Hiệu trưởng và Admin được khóa chỉnh sửa theo phân quyền.',
+          title: l10n.hrOpsPrivacyGuardTitle,
+          message: l10n.hrOpsPrivacyGuardMsg,
         ),
-        const AppSectionHeader(title: 'Tác vụ nhân sự nhanh', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.hrOpsQuickActionsHeader, topPadding: AppSpacing.md),
         Builder(
           builder: (context) {
             final tiles = <HnQuickTileItem>[
               if (isAnyTenantModuleEnabled(context, const [TenantModules.hr, TenantModules.classrooms]))
                 HnQuickTileItem(
-                  label: 'Phân công',
+                  label: l10n.hrOpsTileStaffing,
                   icon: Icons.school_rounded,
                   imageAsset: HoaNangKitAssets.moduleSchool,
                   tintContainer: sBg,
@@ -156,7 +160,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 ),
               if (isAnyTenantModuleEnabled(context, const [TenantModules.hr, TenantModules.timekeeping]))
                 HnQuickTileItem(
-                  label: 'Chấm công trường',
+                  label: l10n.hrOpsTileSchoolAttendance,
                   icon: Icons.access_time_filled_rounded,
                   imageAsset: HoaNangKitAssets.moduleAttendance,
                   tintContainer: iBg,
@@ -165,7 +169,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 ),
               if (isTenantModuleEnabled(context, TenantModules.hr))
                 HnQuickTileItem(
-                  label: 'Lương & Tin',
+                  label: l10n.hrOpsTilePayrollComms,
                   icon: Icons.payments_rounded,
                   imageAsset: HoaNangKitAssets.moduleFees,
                   tintContainer: wBg,
@@ -174,7 +178,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 ),
               if (isTenantModuleEnabled(context, TenantModules.timekeeping))
                 HnQuickTileItem(
-                  label: 'Chấm công tôi',
+                  label: l10n.hrOpsTileMyAttendance,
                   icon: Icons.fingerprint_rounded,
                   imageAsset: HoaNangKitAssets.moduleGrowth,
                   tintContainer: pBg,
@@ -183,7 +187,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 ),
               if (isTenantModuleEnabled(context, TenantModules.hr))
                 HnQuickTileItem(
-                  label: 'Lịch làm việc',
+                  label: l10n.hrOpsTileWorkSchedule,
                   icon: Icons.calendar_month_rounded,
                   imageAsset: HoaNangKitAssets.moduleCalendar,
                   tintContainer: iBg,
@@ -192,7 +196,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 ),
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 HnQuickTileItem(
-                  label: 'Thông báo',
+                  label: l10n.hrOpsNotifications,
                   icon: Icons.notifications_rounded,
                   imageAsset: HoaNangKitAssets.moduleNotifications,
                   tintContainer: wBg,
@@ -205,13 +209,13 @@ class HrHomeAnalyticsSection extends StatelessWidget {
           },
         ),
         if (isAnyTenantModuleEnabled(context, const [TenantModules.reports, TenantModules.notifications])) ...[
-          const AppSectionHeader(title: 'Lối tắt nhanh'),
+          AppSectionHeader(title: l10n.hrOpsShortcutsHeader),
           HnGroupedCard(
             children: [
               if (isTenantModuleEnabled(context, TenantModules.reports))
                 HnGroupedRow(
-                  title: 'Nhiệm vụ Ban Giám hiệu',
-                  subtitle: 'Theo dõi và cập nhật tiến độ đầu việc được giao cho phòng Nhân sự',
+                  title: l10n.hrOpsBoardTasks,
+                  subtitle: l10n.hrOpsBoardTasksSubtitle,
                   icon: Icons.assignment_turned_in_outlined,
                   tintContainer: pBg,
                   tintForeground: pFg,
@@ -220,8 +224,8 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 ),
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 HnGroupedRow(
-                  title: 'Thông báo nhân sự & hệ thống',
-                  subtitle: 'Xem thông báo chấm công, hồ sơ và nhắc việc nội bộ',
+                  title: l10n.hrOpsSystemNotifsTitle,
+                  subtitle: l10n.hrOpsSystemNotifsSubtitle,
                   icon: Icons.notifications_active_outlined,
                   tintContainer: iBg,
                   tintForeground: iFg,
@@ -235,7 +239,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
     );
   }
 
-  static List<LucianBarDatum> _buildRoleBars(HrDirectoryState state) {
+  static List<LucianBarDatum> _buildRoleBars(HrDirectoryState state, AppLocalizations l10n) {
     if (state.employees.isEmpty) return const [];
     int teachers = 0;
     int kitchen = 0;
@@ -258,31 +262,31 @@ class HrHomeAnalyticsSection extends StatelessWidget {
 
     return [
       LucianBarDatum(
-        shortLabel: 'GV',
-        fullLabel: 'Khối Giáo viên',
+        shortLabel: l10n.hrOpsBarTeachersShort,
+        fullLabel: l10n.hrOpsBarTeachersFull,
         value: teachers.toDouble(),
-        formattedValue: '$teachers người',
+        formattedValue: l10n.hrOpsPeopleCount(teachers),
         deltaText: pct(teachers),
       ),
       LucianBarDatum(
-        shortLabel: 'Bếp',
-        fullLabel: 'Khối Bếp & Dinh dưỡng',
+        shortLabel: l10n.hrOpsBarKitchenShort,
+        fullLabel: l10n.hrOpsBarKitchenFull,
         value: kitchen.toDouble(),
-        formattedValue: '$kitchen người',
+        formattedValue: l10n.hrOpsPeopleCount(kitchen),
         deltaText: pct(kitchen),
       ),
       LucianBarDatum(
-        shortLabel: 'Hỗ trợ',
-        fullLabel: 'Bảo vệ & Hỗ trợ',
+        shortLabel: l10n.hrOpsBarSupportShort,
+        fullLabel: l10n.hrOpsBarSupportFull,
         value: support.toDouble(),
-        formattedValue: '$support người',
+        formattedValue: l10n.hrOpsPeopleCount(support),
         deltaText: pct(support),
       ),
       LucianBarDatum(
-        shortLabel: 'VP/BGH',
-        fullLabel: 'Văn phòng & Quản lý',
+        shortLabel: l10n.hrOpsBarOfficeShort,
+        fullLabel: l10n.hrOpsBarOfficeFull,
         value: office.toDouble(),
-        formattedValue: '$office người',
+        formattedValue: l10n.hrOpsPeopleCount(office),
         deltaText: pct(office),
       ),
     ];

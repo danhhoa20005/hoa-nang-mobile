@@ -1,29 +1,30 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_params.dart';
 import '../bloc/guard_safety_bloc.dart';
 
 /// Danh mục loại sự cố an ninh (khớp 100% `SecurityIncident.category`).
-const Map<String, String> guardIncidentCategories = {
-  'unauthorized_person': 'Người lạ xâm nhập',
-  'invalid_picker': 'Người đón không hợp lệ',
-  'child_safety': 'An toàn trẻ',
-  'accident': 'Tai nạn / va chạm',
-  'lost_property': 'Thất lạc tài sản',
-  'equipment': 'Sự cố thiết bị',
-  'fire': 'Cháy / khói',
-  'traffic': 'Giao thông cổng trường',
-  'other': 'Sự cố khác',
+Map<String, String> get guardIncidentCategories => {
+  'unauthorized_person': PureL10n.pGuardIncidentCatUnauthorized(),
+  'invalid_picker': PureL10n.pGuardIncidentCatInvalidPicker(),
+  'child_safety': PureL10n.pGuardIncidentCatChildSafety(),
+  'accident': PureL10n.pGuardIncidentCatAccident(),
+  'lost_property': PureL10n.pGuardIncidentCatLostProperty(),
+  'equipment': PureL10n.pGuardIncidentCatEquipment(),
+  'fire': PureL10n.pGuardIncidentCatFire(),
+  'traffic': PureL10n.pGuardIncidentCatTraffic(),
+  'other': PureL10n.pGuardIncidentCatOther(),
 };
 
 /// Cảnh báo ứng cứu tại chỗ bắt buộc hiển thị trên G09 và thẻ kích hoạt khẩn cấp.
-const String kGuardOnSiteEmergencyNotice =
-    'Khẩn cấp hãy thực hiện ngay quy trình an toàn tại chỗ (liên hệ Ban giám hiệu / 114 / 115) — ứng dụng không phải kênh ứng cứu duy nhất.';
+String get kGuardOnSiteEmergencyNotice => PureL10n.pGuardOnSiteEmergencyNotice();
 
 /// **G09 — Bottom sheet báo cáo sự cố an ninh mới** (`POST /guard/incidents`).
 ///
@@ -33,7 +34,7 @@ Future<void> showGuardCreateIncidentSheet(
   GuardSafetyBloc? bloc,
   ValueChanged<CreateGuardIncidentParams>? onSubmit,
 }) {
-  assert(bloc != null || onSubmit != null, 'Cần truyền bloc hoặc onSubmit cho G09');
+  assert(bloc != null || onSubmit != null, 'Either bloc or onSubmit must be provided for G09');
   return showAppBottomSheet<void>(
     context,
     builder: (_) => _CreateIncidentSheetBody(bloc: bloc, onSubmit: onSubmit),
@@ -51,7 +52,7 @@ class _CreateIncidentSheetBody extends StatefulWidget {
 }
 
 class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
-  final _locationCtrl = TextEditingController(text: 'Cổng chính');
+  final _locationCtrl = TextEditingController(text: PureL10n.pGuardDefaultIncidentLocation());
   final _descCtrl = TextEditingController();
   final _actionCtrl = TextEditingController();
 
@@ -70,6 +71,7 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -82,18 +84,18 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Báo cáo sự cố an ninh', style: theme.textTheme.titleLarge),
+          Text(l10n.guardReportIncidentSheetTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppSpacing.xs),
-          const LucianInlineAlert(
+          LucianInlineAlert(
             tone: LucianAlertTone.danger,
             icon: Icons.local_hospital_outlined,
-            title: 'Lưu ý quy trình khẩn cấp tại chỗ',
+            title: l10n.guardOnSiteEmergencyAlertTitle,
             message: kGuardOnSiteEmergencyNotice,
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<String>(
             initialValue: _category,
-            decoration: const InputDecoration(labelText: 'Loại sự cố *'),
+            decoration: InputDecoration(labelText: l10n.guardIncidentCategoryField),
             items: [
               for (final entry in guardIncidentCategories.entries)
                 DropdownMenuItem(value: entry.key, child: Text(entry.value)),
@@ -105,31 +107,40 @@ class _CreateIncidentSheetBodyState extends State<_CreateIncidentSheetBody> {
           const SizedBox(height: AppSpacing.xs),
           DropdownButtonFormField<String>(
             initialValue: _severity,
-            decoration: const InputDecoration(labelText: 'Mức độ nghiêm trọng *'),
-            items: const [
-              DropdownMenuItem(value: 'normal', child: Text('Thông thường')),
-              DropdownMenuItem(value: 'serious', child: Text('Nghiêm trọng (cảnh báo BGH)')),
-              DropdownMenuItem(value: 'emergency', child: Text('Khẩn cấp (cảnh báo ưu tiên)')),
+            decoration: InputDecoration(labelText: l10n.guardIncidentSeverityField),
+            items: [
+              DropdownMenuItem(value: 'normal', child: Text(l10n.guardIncidentSeverityNormalOpt)),
+              DropdownMenuItem(value: 'serious', child: Text(l10n.guardIncidentSeveritySeriousOpt)),
+              DropdownMenuItem(value: 'emergency', child: Text(l10n.guardIncidentSeverityEmergencyOpt)),
             ],
             onChanged: (v) {
               if (v != null) setState(() => _severity = v);
             },
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Vị trí xảy ra *', controller: _locationCtrl, onChanged: (_) => setState(() {})),
+          AppTextField(
+            label: l10n.guardIncidentLocationField,
+            controller: _locationCtrl,
+            onChanged: (_) => setState(() {}),
+          ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(
-            label: 'Mô tả sự việc *',
+            label: l10n.guardIncidentDescField,
             controller: _descCtrl,
             maxLines: 3,
             maxLength: 2000,
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Biện pháp xử lý ban đầu', controller: _actionCtrl, maxLines: 2, maxLength: 1000),
+          AppTextField(
+            label: l10n.guardIncidentActionTakenLabel,
+            controller: _actionCtrl,
+            maxLines: 2,
+            maxLength: 1000,
+          ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Gửi báo cáo sự cố',
+            label: l10n.guardIncidentSubmitBtn,
             icon: Icons.report_problem_outlined,
             variant: _severity == 'normal' ? AppButtonVariant.primary : AppButtonVariant.danger,
             onPressed: !_canSubmit

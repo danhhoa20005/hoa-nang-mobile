@@ -3,6 +3,7 @@ import '../../../../core/network/api_response.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_inventory_entities.dart';
 import '../../domain/entities/kitchen_safety_entities.dart';
 import '../mappers/kitchen_inventory_mapper.dart';
@@ -51,13 +52,14 @@ mixin KitchenSafetyInventoryOpsMixin on KitchenOpsBaseRepository {
     required String mealDateKey,
     required KitchenMealSlot mealType,
     required String dishName,
-    String dishCategory = 'Món chính',
+    String? dishCategory,
     required double sampleWeightGram,
     String sampleUnit = 'g',
     required double storageTemperature,
     required String storageFridge,
     String notes = '',
   }) => guardResult(() async {
+    final category = dishCategory?.trim();
     final body = await api.post(
       ApiEndpoints.nutritionFoodSamples,
       body: {
@@ -65,7 +67,7 @@ mixin KitchenSafetyInventoryOpsMixin on KitchenOpsBaseRepository {
         'mealDate': mealDateKey,
         'mealType': mealType.apiValue,
         'dishName': dishName.trim(),
-        'dishCategory': dishCategory.trim(),
+        'dishCategory': (category != null && category.isNotEmpty) ? category : PureL10n.pKitchDefaultMainDish(),
         'sampleWeightGram': sampleWeightGram,
         'sampleUnit': sampleUnit,
         'storageTemperature': storageTemperature,

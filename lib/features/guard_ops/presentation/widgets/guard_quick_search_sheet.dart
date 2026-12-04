@@ -89,16 +89,16 @@ class _GuardQuickSearchBodyState extends State<_GuardQuickSearchBody> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Tra cứu nhanh học sinh & người đón', style: theme.textTheme.titleLarge),
+            Text(l10n.guardQuickSearchTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: 4),
             Text(
-              'Tìm xuyên tất cả lớp học — chỉ hiển thị 4 số cuối SĐT/CCCD để bảo vệ thông tin trẻ.',
+              l10n.guardQuickSearchSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.sm),
             AppSearchBar(
               controller: _searchCtrl,
-              hint: 'Nhập tên bé, mã học sinh hoặc mã thẻ...',
+              hint: l10n.guardQuickSearchHint,
               onChanged: (q) => bloc.add(GuardQuickSearchQueryChanged(q)),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -122,9 +122,9 @@ class _GuardQuickSearchBodyState extends State<_GuardQuickSearchBody> {
                   if (state.students.isEmpty && state.query.trim().isNotEmpty) {
                     return SingleChildScrollView(
                       child: AppFilterEmptyState(
-                        title: 'Không tìm thấy học sinh phù hợp',
-                        message: 'Thử lại tên bé, mã học sinh hoặc xóa bộ lọc.',
-                        clearLabel: 'Xóa bộ lọc',
+                        title: l10n.guardNoMatchingStudentsTitle,
+                        message: l10n.guardQuickSearchFilterEmptyMsg,
+                        clearLabel: l10n.commonClearFilter,
                         onClearFilter: () {
                           _searchCtrl.clear();
                           bloc.add(const GuardQuickSearchQueryChanged(''));
@@ -133,11 +133,11 @@ class _GuardQuickSearchBodyState extends State<_GuardQuickSearchBody> {
                     );
                   }
                   if (state.students.isEmpty) {
-                    return const SingleChildScrollView(
+                    return SingleChildScrollView(
                       child: AppEmptyState(
                         icon: Icons.person_search_outlined,
-                        title: 'Chưa có danh sách học sinh',
-                        message: 'Nhập tên hoặc mã học sinh để tra cứu nhanh.',
+                        title: l10n.guardQuickSearchEmptyTitle,
+                        message: l10n.guardQuickSearchEmptyMsg,
                       ),
                     );
                   }
@@ -151,7 +151,7 @@ class _GuardQuickSearchBodyState extends State<_GuardQuickSearchBody> {
                         return Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.xs),
                           child: AppButton(
-                            label: 'Tải thêm',
+                            label: l10n.guardLoadMore,
                             icon: Icons.expand_more_rounded,
                             variant: AppButtonVariant.outlined,
                             loading: state.loadingMore,
@@ -197,7 +197,11 @@ class _QuickSearchStudentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
+    final emergencyContact =
+        '${student.emergencyContactName}'
+        '${student.emergencyContactRelation.isEmpty ? '' : ' (${student.emergencyContactRelation})'}';
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,9 +219,7 @@ class _QuickSearchStudentCard extends StatelessWidget {
           if (student.emergencyPhoneLast4.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              'Liên hệ khẩn cấp: ${student.emergencyContactName}'
-              '${student.emergencyContactRelation.isEmpty ? '' : ' (${student.emergencyContactRelation})'}'
-              ' · ***${student.emergencyPhoneLast4}',
+              l10n.guardEmergencyContactLine(emergencyContact, student.emergencyPhoneLast4),
               style: theme.textTheme.bodySmall,
             ),
           ],
@@ -232,7 +234,7 @@ class _QuickSearchStudentCard extends StatelessWidget {
                     label: [
                       picker.fullName,
                       if (picker.phoneLast4.isNotEmpty) '***${picker.phoneLast4}',
-                      if (picker.identityCardLast4.isNotEmpty) 'CCCD ***${picker.identityCardLast4}',
+                      if (picker.identityCardLast4.isNotEmpty) l10n.guardIdLast4Chip(picker.identityCardLast4),
                     ].join(' · '),
                     tone: StatusTone.neutral,
                     dense: true,
@@ -246,14 +248,14 @@ class _QuickSearchStudentCard extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               AppButton(
-                label: 'Ghi nhận đến cổng',
+                label: l10n.guardRecordArrivalShortBtn,
                 icon: Icons.login_rounded,
                 expand: false,
                 loading: busy,
                 onPressed: busy ? null : onRecordArrival,
               ),
               AppButton(
-                label: 'Mở cổng đón trẻ',
+                label: l10n.guardOpenGatePickupBtn,
                 icon: Icons.qr_code_scanner_rounded,
                 variant: AppButtonVariant.outlined,
                 expand: false,

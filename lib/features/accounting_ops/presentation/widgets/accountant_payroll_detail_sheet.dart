@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
@@ -65,6 +66,7 @@ class _PayrollDetailSheetBodyState extends State<_PayrollDetailSheetBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final r = widget.record;
@@ -81,7 +83,7 @@ class _PayrollDetailSheetBodyState extends State<_PayrollDetailSheetBody> {
             AppCardHeader(
               title: Text(r.employeeName, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
               subtitle: Text(
-                '${r.employeeCode}${r.departmentName.isNotEmpty ? ' · ${r.departmentName}' : ''} · Lương ${r.month}/${r.year}',
+                '${r.employeeCode}${r.departmentName.isNotEmpty ? ' · ${r.departmentName}' : ''}${l10n.acctPayrollPeriodSuffix(r.month, r.year)}',
                 style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
               ),
               trailing: AppStatusChip(dense: true, label: statusLabel, tone: statusTone, icon: statusIcon),
@@ -95,8 +97,8 @@ class _PayrollDetailSheetBodyState extends State<_PayrollDetailSheetBody> {
                 onAutoHide: () {
                   if (mounted && _revealed) setState(() => _revealed = false);
                 },
-                showLabel: 'Hiện lương',
-                hideLabel: 'Ẩn lương',
+                showLabel: l10n.acctShowSalary,
+                hideLabel: l10n.acctHideSalary,
               ),
             ),
             if (r.deductionShortfall > 0) ...[
@@ -104,9 +106,10 @@ class _PayrollDetailSheetBodyState extends State<_PayrollDetailSheetBody> {
               LucianInlineAlert(
                 tone: LucianAlertTone.warning,
                 icon: Icons.warning_amber_rounded,
-                title: 'Thiếu hụt khấu trừ',
-                message:
-                    'Phiếu lương còn thiếu hụt khấu trừ ${PrivacyMask.money(r.deductionShortfall, revealed: _revealed)}. Cần kiểm tra trước khi chuyển duyệt.',
+                title: l10n.acctDeductionShortfallTitle,
+                message: l10n.acctDeductionShortfallDetail(
+                  PrivacyMask.money(r.deductionShortfall, revealed: _revealed),
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.sm),
@@ -119,7 +122,7 @@ class _PayrollDetailSheetBodyState extends State<_PayrollDetailSheetBody> {
                 children: [
                   if (r.canEditAdjustments && widget.onAdjust != null)
                     AppButton(
-                      label: 'Điều chỉnh & BHXH',
+                      label: l10n.acctAdjustAndInsurance,
                       icon: Icons.tune_rounded,
                       variant: AppButtonVariant.outlined,
                       expand: false,
@@ -132,7 +135,7 @@ class _PayrollDetailSheetBodyState extends State<_PayrollDetailSheetBody> {
                     ),
                   if (r.canMarkReviewed && widget.onMarkReviewed != null)
                     AppButton(
-                      label: 'Chuyển chờ HT duyệt',
+                      label: l10n.acctSendToPrincipalReview,
                       icon: Icons.send_outlined,
                       variant: AppButtonVariant.tonal,
                       expand: false,
@@ -145,7 +148,7 @@ class _PayrollDetailSheetBodyState extends State<_PayrollDetailSheetBody> {
                     ),
                   if (r.canMarkPaid && widget.onMarkPaid != null)
                     AppButton(
-                      label: widget.isPeriodClosed ? 'Kỳ đã khóa' : 'Xác nhận chi lương',
+                      label: widget.isPeriodClosed ? l10n.acctPeriodClosedShort : l10n.acctConfirmPaySalary,
                       icon: Icons.payments_outlined,
                       expand: false,
                       onPressed: widget.isPeriodClosed
@@ -173,6 +176,7 @@ class _PayrollBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final r = record;
@@ -182,70 +186,69 @@ class _PayrollBreakdownCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Công & Thu nhập', style: theme.textTheme.titleSmall),
+          Text(l10n.acctWorkAndIncomeHeader, style: theme.textTheme.titleSmall),
           const Divider(height: AppSpacing.md),
           InfoRow(
             icon: Icons.calendar_month_outlined,
-            label: 'Ngày công',
-            value:
-                '${r.actualWorkDays}/${r.standardWorkDays} (Nghỉ phép: ${r.paidLeaveDays}, Không lương: ${r.unpaidLeaveDays})',
+            label: l10n.acctWorkDaysLabel,
+            value: l10n.acctWorkDaysDetail(r.actualWorkDays, r.standardWorkDays, r.paidLeaveDays, r.unpaidLeaveDays),
           ),
           MoneyRow(
-            label: 'Lương cơ bản',
+            label: l10n.acctBaseSalaryLabel,
             value: PrivacyMask.money(r.baseSalary, revealed: revealed),
           ),
           MoneyRow(
-            label: 'Phụ cấp chức vụ',
+            label: l10n.acctPositionAllowanceLabel,
             value: PrivacyMask.money(r.positionAllowance, revealed: revealed),
           ),
           MoneyRow(
-            label: 'Phụ cấp ăn trưa',
+            label: l10n.acctLunchAllowanceLabel,
             value: PrivacyMask.money(r.lunchAllowance, revealed: revealed),
           ),
           MoneyRow(
-            label: 'Phụ cấp khác',
+            label: l10n.acctOtherAllowanceLabel,
             value: PrivacyMask.money(r.otherAllowance, revealed: revealed),
           ),
           MoneyRow(
-            label: 'Tăng ca (${r.overtimeMinutes} phút)',
+            label: l10n.acctOvertimeLabel(r.overtimeMinutes),
             value: PrivacyMask.money(r.overtimePay, revealed: revealed),
           ),
           MoneyRow(
-            label: 'Lương gộp (Gross)',
+            label: l10n.acctGrossSalaryLabel,
             value: PrivacyMask.money(r.grossSalary, revealed: revealed),
             emphasize: true,
           ),
           const Divider(height: AppSpacing.md),
-          Text('Khấu trừ & Bảo hiểm', style: theme.textTheme.titleSmall),
+          Text(l10n.acctDeductionsAndInsuranceHeader, style: theme.textTheme.titleSmall),
           const SizedBox(height: AppSpacing.xxs),
           MoneyRow(
-            label: 'Khấu trừ BHXH',
+            label: l10n.acctSocialInsuranceDeduction,
             value: PrivacyMask.money(r.insuranceDeduction, revealed: revealed),
           ),
           MoneyRow(
-            label: 'Tạm ứng',
+            label: l10n.acctSalaryAdvanceLabel,
             value: PrivacyMask.money(r.advancePayment, revealed: revealed),
           ),
           MoneyRow(
-            label: 'Khấu trừ khác',
+            label: l10n.acctOtherDeductionLabel,
             value: PrivacyMask.money(r.otherDeduction, revealed: revealed),
           ),
           if (r.deductionShortfall > 0)
             MoneyRow(
-              label: 'Thiếu hụt khấu trừ',
+              label: l10n.acctDeductionShortfallTitle,
               value: PrivacyMask.money(r.deductionShortfall, revealed: revealed),
               valueColor: semantic.warning,
             ),
           InfoRow(
             icon: Icons.verified_user_outlined,
-            label: 'Căn cứ BHXH',
+            label: l10n.acctInsuranceBasisLabel,
             value: r.insuranceBasisNote.isEmpty
-                ? (r.insuranceConfirmed ? 'Đã xác nhận' : 'Chưa xác nhận')
+                ? (r.insuranceConfirmed ? l10n.acctConfirmedLabel : l10n.acctUnconfirmedLabel)
                 : r.insuranceBasisNote,
           ),
           const Divider(height: AppSpacing.md),
           MoneyRow(
-            label: 'Thực lĩnh (Net)',
+            label: l10n.acctNetSalaryLabel,
             value: PrivacyMask.money(r.netSalary, revealed: revealed),
             emphasize: true,
             valueColor: semantic.success,
@@ -253,12 +256,12 @@ class _PayrollBreakdownCard extends StatelessWidget {
           if (r.paidAt != null)
             InfoRow(
               icon: Icons.schedule_rounded,
-              label: 'Chi trả lúc',
+              label: l10n.acctPaidAtLabel,
               value:
                   '${Formatters.dateTime(r.paidAt)} · ${AccountingStatusHelpers.paymentMethodLabel(r.paymentMethod)}'
                   '${r.paymentReference.isNotEmpty ? ' (${r.paymentReference})' : ''}',
             ),
-          if (r.note.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: 'Ghi chú', value: r.note),
+          if (r.note.isNotEmpty) InfoRow(icon: Icons.notes_rounded, label: l10n.acctNoteLabel, value: r.note),
         ],
       ),
     );

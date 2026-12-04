@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -56,6 +57,7 @@ class _MenuDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
 
@@ -77,7 +79,7 @@ class _MenuDetailBody extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Thực đơn Tuần ${item.weekNumber} · ${item.className}',
+                            l10n.prinMenuDetailTitle(item.weekNumber, item.className),
                             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           Text(
@@ -89,7 +91,7 @@ class _MenuDetailBody extends StatelessWidget {
                     ),
                     IconButton(
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: 'Đóng',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -111,7 +113,7 @@ class _MenuDetailBody extends StatelessWidget {
                   children: [
                     if (isSelf) ...[
                       Text(
-                        'Người lập thực đơn không thể tự phê duyệt.',
+                        l10n.prinNoSelfApproveMenu,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -120,7 +122,7 @@ class _MenuDetailBody extends StatelessWidget {
                       children: [
                         Expanded(
                           child: AppButton(
-                            label: 'Trả lại sửa',
+                            label: l10n.prinReturnForEdit,
                             variant: AppButtonVariant.outlined,
                             onPressed: busy
                                 ? null
@@ -133,7 +135,7 @@ class _MenuDetailBody extends StatelessWidget {
                         const SizedBox(width: AppSpacing.xs),
                         Expanded(
                           child: AppButton(
-                            label: 'Duyệt & Công bố',
+                            label: l10n.prinApproveAndPublish,
                             onPressed: (busy || isSelf)
                                 ? null
                                 : () {
@@ -162,6 +164,7 @@ class _MenuDetailLoadedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
@@ -172,16 +175,19 @@ class _MenuDetailLoadedView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PrincipalKeyValueRow(label: 'Năm học', value: detail.schoolYear),
-                PrincipalKeyValueRow(label: 'Người lập', value: detail.createdByName),
+                PrincipalKeyValueRow(label: l10n.prinFieldSchoolYear, value: detail.schoolYear),
+                PrincipalKeyValueRow(label: l10n.prinFieldCreatedBy, value: detail.createdByName),
                 PrincipalKeyValueRow(
-                  label: 'Áp dụng',
+                  label: l10n.prinFieldEffectiveRange,
                   value: '${Formatters.date(detail.startDate)} → ${Formatters.date(detail.endDate)}',
                 ),
                 if (detail.allergensExcluded.isNotEmpty)
-                  PrincipalKeyValueRow(label: 'Loại trừ dị nguyên', value: detail.allergensExcluded.join(', ')),
+                  PrincipalKeyValueRow(
+                    label: l10n.prinFieldAllergensExcluded,
+                    value: detail.allergensExcluded.join(', '),
+                  ),
                 if (detail.medicalNotes.isNotEmpty)
-                  PrincipalKeyValueRow(label: 'Lưu ý y tế', value: detail.medicalNotes),
+                  PrincipalKeyValueRow(label: l10n.prinFieldMedicalNotes, value: detail.medicalNotes),
               ],
             ),
           ),
@@ -190,7 +196,7 @@ class _MenuDetailLoadedView extends StatelessWidget {
             LucianInlineAlert(
               tone: LucianAlertTone.danger,
               icon: Icons.warning_amber_rounded,
-              title: 'Cảnh báo dị ứng / bệnh lý (${detail.allergyWarnings.length})',
+              title: l10n.prinAllergyMedicalWarningsTitle(detail.allergyWarnings.length),
               message: detail.allergyWarnings
                   .map(
                     (w) =>
@@ -199,9 +205,9 @@ class _MenuDetailLoadedView extends StatelessWidget {
                   .join('\n'),
             ),
           ],
-          AppSectionHeader(title: 'Chi tiết thực đơn từng ngày (${detail.days.length})', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.prinDailyMenuBreakdownHeader(detail.days.length), topPadding: AppSpacing.md),
           if (detail.days.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Thực đơn chưa có danh sách món theo ngày.')
+            PrincipalEmptyQueueCard(message: l10n.prinNoDailyMenuItems)
           else
             for (final day in detail.days) ...[
               AppCard(
@@ -223,12 +229,13 @@ class _MenuDetailLoadedView extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     if (day.breakfast.isNotEmpty)
-                      PrincipalKeyValueRow(label: 'Bữa sáng', value: day.breakfast.join(', ')),
+                      PrincipalKeyValueRow(label: l10n.prinMealBreakfast, value: day.breakfast.join(', ')),
                     if (day.morningSnack.isNotEmpty)
-                      PrincipalKeyValueRow(label: 'Phụ sáng', value: day.morningSnack.join(', ')),
-                    if (day.lunch.isNotEmpty) PrincipalKeyValueRow(label: 'Bữa trưa', value: day.lunch.join(', ')),
+                      PrincipalKeyValueRow(label: l10n.prinMealMorningSnack, value: day.morningSnack.join(', ')),
+                    if (day.lunch.isNotEmpty)
+                      PrincipalKeyValueRow(label: l10n.prinMealLunch, value: day.lunch.join(', ')),
                     if (day.afternoonSnack.isNotEmpty)
-                      PrincipalKeyValueRow(label: 'Phụ chiều', value: day.afternoonSnack.join(', ')),
+                      PrincipalKeyValueRow(label: l10n.prinMealAfternoonSnack, value: day.afternoonSnack.join(', ')),
                   ],
                 ),
               ),

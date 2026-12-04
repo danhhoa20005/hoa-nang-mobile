@@ -5,6 +5,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -54,6 +55,7 @@ class _AttendanceDrilldownBodyState extends State<_AttendanceDrilldownBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.88;
 
@@ -76,7 +78,7 @@ class _AttendanceDrilldownBodyState extends State<_AttendanceDrilldownBody> {
                     if (_selectedClass != null)
                       IconButton(
                         constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                        tooltip: 'Quay lại danh sách lớp',
+                        tooltip: l10n.prinBackToClassList,
                         onPressed: () => setState(() => _selectedClass = null),
                         icon: const Icon(Icons.arrow_back_rounded),
                       ),
@@ -85,12 +87,12 @@ class _AttendanceDrilldownBodyState extends State<_AttendanceDrilldownBody> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _selectedClass == null ? 'Điểm danh toàn trường (Chỉ đọc)' : _selectedClass!.className,
+                            _selectedClass == null ? l10n.prinAttDrilldownTitle : _selectedClass!.className,
                             style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           if (summary != null && summary.today.isNotEmpty)
                             Text(
-                              'Ngày ${Formatters.dateKeyDisplay(summary.today)}',
+                              l10n.prinDateLabel(Formatters.dateKeyDisplay(summary.today)),
                               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                             ),
                         ],
@@ -98,7 +100,7 @@ class _AttendanceDrilldownBodyState extends State<_AttendanceDrilldownBody> {
                     ),
                     IconButton(
                       constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                      tooltip: 'Đóng',
+                      tooltip: l10n.commonClose,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
@@ -146,6 +148,7 @@ class _OverviewList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final st = summary.students;
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
@@ -158,53 +161,66 @@ class _OverviewList extends StatelessWidget {
         children: [
           HnStatStrip(
             items: [
-              HnStatItem(label: 'Có mặt', value: '${st.attendedToday}/${st.totalEnrolled}', accentColor: sem.success),
               HnStatItem(
-                label: 'Vắng mặt',
+                label: l10n.statusPresent,
+                value: '${st.attendedToday}/${st.totalEnrolled}',
+                accentColor: sem.success,
+              ),
+              HnStatItem(
+                label: l10n.prinReportTabAbsence,
                 value: '${st.excusedAbsentToday + st.unexcusedAbsentToday}',
                 accentColor: sem.warning,
               ),
               HnStatItem(
-                label: 'Chưa ĐD',
+                label: l10n.prinUnmarkedShort,
                 value: '${st.notCheckedInToday}',
                 accentColor: st.notCheckedInToday > 0 ? sem.danger : sem.success,
               ),
             ],
           ),
           if (st.nurseryBlock != null || st.kindergartenBlock != null) ...[
-            const AppSectionHeader(title: 'Theo khối độ tuổi', topPadding: AppSpacing.md),
+            AppSectionHeader(title: l10n.prinByAgeGroupHeader, topPadding: AppSpacing.md),
             PrincipalKpiGrid(
               items: [
                 if (st.nurseryBlock != null)
                   PrincipalKpiData(
-                    label: st.nurseryBlock!.label.isEmpty ? 'Khối Nhà trẻ' : st.nurseryBlock!.label,
+                    label: st.nurseryBlock!.label.isEmpty ? l10n.prinNurseryBlockFallback : st.nurseryBlock!.label,
                     value: '${st.nurseryBlock!.rate}%',
-                    subtitle: '${st.nurseryBlock!.attendedToday}/${st.nurseryBlock!.enrolled} bé đi học',
+                    subtitle: l10n.prinAttendedChildrenRatio(st.nurseryBlock!.attendedToday, st.nurseryBlock!.enrolled),
                     icon: Icons.child_friendly_rounded,
                     tone: StatusTone.primary,
                   ),
                 if (st.kindergartenBlock != null)
                   PrincipalKpiData(
-                    label: st.kindergartenBlock!.label.isEmpty ? 'Khối Mẫu giáo' : st.kindergartenBlock!.label,
+                    label: st.kindergartenBlock!.label.isEmpty
+                        ? l10n.prinKindergartenBlockFallback
+                        : st.kindergartenBlock!.label,
                     value: '${st.kindergartenBlock!.rate}%',
-                    subtitle: '${st.kindergartenBlock!.attendedToday}/${st.kindergartenBlock!.enrolled} bé đi học',
+                    subtitle: l10n.prinAttendedChildrenRatio(
+                      st.kindergartenBlock!.attendedToday,
+                      st.kindergartenBlock!.enrolled,
+                    ),
                     icon: Icons.school_rounded,
                     tone: StatusTone.info,
                   ),
               ],
             ),
           ],
-          AppSectionHeader(title: 'Điểm danh từng lớp (${st.byClass.length})', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.prinAttendanceByClassHeader(st.byClass.length), topPadding: AppSpacing.md),
           if (st.byClass.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Chưa có bảng chi tiết điểm danh theo lớp.')
+            PrincipalEmptyQueueCard(message: l10n.prinNoClassAttendanceSummary)
           else
             HnGroupedCard(
               children: [
                 for (final cls in st.byClass)
                   HnGroupedRow(
                     title: cls.className,
-                    subtitle:
-                        'Có mặt ${cls.attendedToday}/${cls.enrolled} · Vắng ${cls.absentToday} · Chưa ĐD ${cls.notCheckedInToday}',
+                    subtitle: l10n.prinClassAttSummaryRow(
+                      cls.attendedToday,
+                      cls.enrolled,
+                      cls.absentToday,
+                      cls.notCheckedInToday,
+                    ),
                     icon: Icons.meeting_room_rounded,
                     tintContainer: cls.notCheckedInToday == 0 ? sBg : wBg,
                     tintForeground: cls.notCheckedInToday == 0 ? sFg : wFg,
@@ -243,6 +259,7 @@ class _ClassAttendanceDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     return AsyncContent(
       status: status,
@@ -251,9 +268,9 @@ class _ClassAttendanceDetailView extends StatelessWidget {
       builder: (context) {
         final data = report;
         if (data == null) {
-          return const Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: PrincipalEmptyQueueCard(message: 'Chưa có dữ liệu điểm danh lớp.'),
+          return Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: PrincipalEmptyQueueCard(message: l10n.prinNoClassAttendanceDetail),
           );
         }
         final exceptions = data.details.where((d) => d.status != 'present').toList(growable: false);
@@ -264,14 +281,21 @@ class _ClassAttendanceDetailView extends StatelessWidget {
             children: [
               HnStatStrip(
                 items: [
-                  HnStatItem(label: 'Có mặt', value: '${data.present}', accentColor: sem.success),
-                  HnStatItem(label: 'Đi muộn', value: '${data.late}', accentColor: sem.info),
-                  HnStatItem(label: 'Vắng', value: '${data.absent + data.absentPermission}', accentColor: sem.danger),
+                  HnStatItem(label: l10n.statusPresent, value: '${data.present}', accentColor: sem.success),
+                  HnStatItem(label: l10n.statusLate, value: '${data.late}', accentColor: sem.info),
+                  HnStatItem(
+                    label: l10n.statusAbsent,
+                    value: '${data.absent + data.absentPermission}',
+                    accentColor: sem.danger,
+                  ),
                 ],
               ),
-              AppSectionHeader(title: 'Ngoại lệ điểm danh (${exceptions.length})', topPadding: AppSpacing.md),
+              AppSectionHeader(
+                title: l10n.prinAttendanceExceptionsHeader(exceptions.length),
+                topPadding: AppSpacing.md,
+              ),
               if (exceptions.isEmpty)
-                const PrincipalEmptyQueueCard(message: 'Tất cả học sinh lớp này đều đi học đúng giờ.')
+                PrincipalEmptyQueueCard(message: l10n.prinAllStudentsOnTime)
               else
                 HnGroupedCard(
                   children: [
@@ -279,7 +303,7 @@ class _ClassAttendanceDetailView extends StatelessWidget {
                       HnGroupedRow(
                         title: row.studentName,
                         subtitle: [
-                          if (row.checkInTime != null) 'Đến lúc ${Formatters.time(row.checkInTime)}',
+                          if (row.checkInTime != null) l10n.prinArrivedAtTime(Formatters.time(row.checkInTime)),
                           if (row.note.isNotEmpty) row.note,
                         ].join(' · '),
                         icon: Icons.child_care_rounded,

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -27,6 +28,7 @@ class ChefSafetyTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final bloc = context.read<ChefSafetyInventoryBloc>();
     final theme = Theme.of(context);
     final sem = context.semantic;
@@ -54,13 +56,13 @@ class ChefSafetyTab extends StatelessWidget {
           HnStatStrip(
             items: [
               HnStatItem(
-                label: 'Đạt 3 bước',
+                label: l10n.kitchStat3StepPassed,
                 value: '$readyMeals/${KitchenMealSlot.values.length}',
                 accentColor: sem.success,
               ),
-              HnStatItem(label: 'Mẫu lưu', value: '${state.foodSamples.length}', accentColor: sem.info),
+              HnStatItem(label: l10n.kitchStatSamples, value: '${state.foodSamples.length}', accentColor: sem.info),
               HnStatItem(
-                label: 'Khóa 24h',
+                label: l10n.kitchStatLocked24h,
                 value: '$lockedSamples',
                 accentColor: lockedSamples > 0 ? sem.warning : theme.colorScheme.onSurface,
               ),
@@ -70,10 +72,10 @@ class ChefSafetyTab extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             LucianInlineAlert(
               tone: LucianAlertTone.warning,
-              title: 'Một phần dữ liệu ATTP/kho chưa tải đủ',
-              message: 'Không tải được: ${state.partialLoadErrors.join(', ')}.',
+              title: l10n.kitchPartialSafetyTitle,
+              message: l10n.kitchPartialLoadListMsg(state.partialLoadErrors.join(', ')),
               action: AppButton(
-                label: 'Thử lại',
+                label: l10n.kitchRetry,
                 icon: Icons.refresh_rounded,
                 variant: AppButtonVariant.outlined,
                 expand: false,
@@ -83,7 +85,7 @@ class ChefSafetyTab extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.sm),
           AppButton(
-            label: 'Lịch sử bếp (kiểm thực · mẫu 24h · kho · đối soát)',
+            label: l10n.kitchKitchenHistoryFullBtn,
             icon: Icons.history_rounded,
             variant: AppButtonVariant.outlined,
             onPressed: () => showChefKitchenHistorySheet(
@@ -96,8 +98,8 @@ class ChefSafetyTab extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             LucianInlineAlert(
               tone: LucianAlertTone.warning,
-              title: 'Thiếu thực đơn công bố trong ngày',
-              message: 'Còn ${safetyDay!.missingMenus} lớp chưa có thực đơn công bố cho ngày này.',
+              title: l10n.kitchMissingPublishedMenuTitle,
+              message: l10n.kitchMissingPublishedMenuMsg(safetyDay!.missingMenus),
             ),
           ],
           if (lockedSamples > 0) ...[
@@ -105,13 +107,11 @@ class ChefSafetyTab extends StatelessWidget {
             LucianInlineAlert(
               tone: LucianAlertTone.info,
               icon: Icons.lock_clock_rounded,
-              title: 'Khóa hủy mẫu trước 24 giờ',
-              message:
-                  'Hiện có $lockedSamples mẫu thức ăn đang trong thời hạn lưu mẫu bắt buộc 24 giờ; '
-                  'chỉ có thể niêm phong hoặc gửi xét nghiệm trước thời hạn.',
+              title: l10n.kitchSampleLock24hTitle,
+              message: l10n.kitchSampleLock24hMsg(lockedSamples),
             ),
           ],
-          const AppSectionHeader(title: 'Kiểm thực 3 bước theo bữa'),
+          AppSectionHeader(title: l10n.kitchSafety3StepHeader),
           for (final slot in KitchenMealSlot.values) ...[
             _MealInspectionCard(
               slot: slot,
@@ -131,8 +131,8 @@ class ChefSafetyTab extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
           ],
           AppSectionHeader(
-            title: 'Sổ lưu mẫu thức ăn 24h (${state.foodSamples.length})',
-            actionLabel: isToday ? '+ Lưu mẫu mới' : null,
+            title: l10n.kitchSampleLogHeader(state.foodSamples.length),
+            actionLabel: isToday ? l10n.kitchAddSampleAction : null,
             onAction: isToday && !busy
                 ? () => showCreateFoodSampleSheet(context, bloc: bloc, safetyDay: safetyDay, now: clockNow)
                 : null,
@@ -140,7 +140,7 @@ class ChefSafetyTab extends StatelessWidget {
           if (state.foodSamples.isEmpty)
             AppCard(
               child: Text(
-                'Chưa có mẫu thức ăn nào được ghi nhận.',
+                l10n.kitchNoFoodSamplesMsg,
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             )
@@ -181,6 +181,7 @@ class _MealInspectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sem = context.semantic;
     final s1Done = inspection?.step1?.passed ?? false;
     final s2Done = inspection?.step2?.passed ?? false;
@@ -193,33 +194,33 @@ class _MealInspectionCard extends StatelessWidget {
       children: [
         LucianChecklistCard(
           title: slot.label,
-          subtitle: expectedDishes.isEmpty ? 'Chưa có món trong thực đơn công bố' : expectedDishes.join(' · '),
-          allDoneSubtitle: 'Hoàn tất đủ 3 bước kiểm thực · Sẵn sàng chia suất',
+          subtitle: expectedDishes.isEmpty ? l10n.kitchNoPublishedDishesSub : expectedDishes.join(' · '),
+          allDoneSubtitle: l10n.kitchSafetyAll3Done,
           items: [
             LucianChecklistItem(
               id: '${slot.name}-1',
-              title: s1Done ? 'B1 · Nguyên liệu (Đạt)' : 'B1 · Nguyên liệu đầu vào',
-              subtitle: 'Nguồn gốc, bao bì & cảm quan nguyên liệu tươi mới',
+              title: s1Done ? l10n.kitchStep1DoneTitle : l10n.kitchStep1TodoTitle,
+              subtitle: l10n.kitchStep1Sub,
               completed: s1Done,
-              tag: s1Done ? 'Đạt' : (canEdit(1) ? 'Kiểm tra' : 'Khóa'),
+              tag: s1Done ? l10n.kitchPass : (canEdit(1) ? l10n.kitchTagInspect : l10n.kitchTagLocked),
               tagColor: s1Done ? sem.success : sem.info,
               onTap: canEdit(1) ? () => onTapStep(1) : null,
             ),
             LucianChecklistItem(
               id: '${slot.name}-2',
-              title: s2Done ? 'B2 · Chế biến (Đạt)' : 'B2 · Quá trình chế biến',
-              subtitle: 'Vệ sinh bếp, dụng cụ, tách sống-chín & nhiệt độ nấu',
+              title: s2Done ? l10n.kitchStep2DoneTitle : l10n.kitchStep2TodoTitle,
+              subtitle: l10n.kitchStep2Sub,
               completed: s2Done,
-              tag: s2Done ? 'Đạt' : (canEdit(2) ? 'Kiểm tra' : 'Chờ B1'),
+              tag: s2Done ? l10n.kitchPass : (canEdit(2) ? l10n.kitchTagInspect : l10n.kitchTagWaitS1),
               tagColor: s2Done ? sem.success : sem.warning,
               onTap: canEdit(2) ? () => onTapStep(2) : null,
             ),
             LucianChecklistItem(
               id: '${slot.name}-3',
-              title: s3Done ? 'B3 · Chia suất (Đạt)' : 'B3 · Trước khi chia suất & ăn',
-              subtitle: 'Cảm quan món chín, khử khuẩn khay & đã lưu mẫu 24h',
+              title: s3Done ? l10n.kitchStep3DoneTitle : l10n.kitchStep3TodoTitle,
+              subtitle: l10n.kitchStep3Sub,
               completed: s3Done,
-              tag: s3Done ? 'Đạt' : (canEdit(3) ? 'Kiểm tra' : 'Chờ B2'),
+              tag: s3Done ? l10n.kitchPass : (canEdit(3) ? l10n.kitchTagInspect : l10n.kitchTagWaitS2),
               tagColor: s3Done ? sem.success : Theme.of(context).colorScheme.primary,
               onTap: canEdit(3) ? () => onTapStep(3) : null,
             ),
@@ -229,8 +230,8 @@ class _MealInspectionCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           LucianInlineAlert(
             tone: LucianAlertTone.danger,
-            title: '$allergyConflicts xung đột dị ứng cần xử lý trước B3',
-            message: 'Kiểm tra thực đơn ${slot.label.toLowerCase()} và ghi nhận món thay thế cho bé dị ứng.',
+            title: l10n.kitchSafetyAllergyConflictTitle(allergyConflicts),
+            message: l10n.kitchSafetyAllergyConflictMsg(slot.label.toLowerCase()),
           ),
         ],
       ],
@@ -248,6 +249,7 @@ class _FoodSampleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final remaining = sample.remainingUntil24h(now);
     final canDisposeNormal = sample.canDisposeNormal(now);
@@ -278,7 +280,7 @@ class _FoodSampleCard extends StatelessWidget {
             children: [
               if (sample.storedAt != null)
                 AppStatusChip(
-                  label: 'Lưu: ${Formatters.dateTime(sample.storedAt)}',
+                  label: l10n.kitchSampleStoredChip(Formatters.dateTime(sample.storedAt)),
                   tone: StatusTone.neutral,
                   icon: Icons.schedule_rounded,
                   dense: true,
@@ -295,7 +297,7 @@ class _FoodSampleCard extends StatelessWidget {
           if (sample.isActiveForAction) ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: canDisposeNormal ? 'Hủy mẫu sau 24h / Xử lý' : 'Niêm phong / Gửi xét nghiệm (khóa hủy 24h)',
+              label: canDisposeNormal ? l10n.kitchSampleDisposeBtnReady : l10n.kitchSampleDisposeBtnLocked,
               icon: canDisposeNormal ? Icons.delete_sweep_outlined : Icons.shield_outlined,
               variant: canDisposeNormal ? AppButtonVariant.primary : AppButtonVariant.outlined,
               expand: false,

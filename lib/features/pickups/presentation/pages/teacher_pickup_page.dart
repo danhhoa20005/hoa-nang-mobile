@@ -8,6 +8,7 @@ import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -118,16 +119,20 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   void _onActionChanged(BuildContext ctx, TeacherPickupState state) {
+    final l10n = ctx.l10n;
     if (state.actionStatus == SubmitStatus.success) {
-      return _snack(ctx, state.actionMessage ?? ctx.l10n.pickupsHandoverSuccess);
+      return _snack(
+        ctx,
+        AppLocale.serverMessageOr(state.actionMessage, l10n.pickupsHandoverSuccess, locale: l10n.localeName),
+      );
     }
     if (state.actionStatus != SubmitStatus.failure || state.actionFailure == null) return;
-    final serverMsg = state.actionFailure!.message?.trim() ?? '';
+    final serverMsg = AppLocale.serverMessageOr(state.actionFailure!.message, '', locale: l10n.localeName);
     final msg = state.needsVerificationReload
-        ? ctx.l10n.pickupsUnknownOutcomeMessage
+        ? l10n.pickupsUnknownOutcomeMessage
         : state.conflictReloaded
-        ? (serverMsg.isNotEmpty ? '$serverMsg\n${ctx.l10n.pickupsConflictReloaded}' : ctx.l10n.pickupsConflictReloaded)
-        : pickupFailureMessage(ctx.l10n, state.actionFailure!);
+        ? (serverMsg.isNotEmpty ? '$serverMsg\n${l10n.pickupsConflictReloaded}' : l10n.pickupsConflictReloaded)
+        : pickupFailureMessage(l10n, state.actionFailure!);
     _snack(
       ctx,
       msg,
@@ -271,9 +276,9 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
         const SizedBox(height: AppSpacing.xs),
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Ở trường', value: '${state.waitingCount}', accentColor: sem.warning),
-            HnStatItem(label: 'Đã trả', value: '${state.departedCount}', accentColor: sem.success),
-            HnStatItem(label: 'Đón hộ', value: '$scheduledCount', accentColor: sem.info),
+            HnStatItem(label: l10n.pickupsStatAtSchool, value: '${state.waitingCount}', accentColor: sem.warning),
+            HnStatItem(label: l10n.pickupsStatHandedOver, value: '${state.departedCount}', accentColor: sem.success),
+            HnStatItem(label: l10n.pickupsStatSubstitute, value: '$scheduledCount', accentColor: sem.info),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -322,13 +327,11 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
           ? Icons.error_outline_rounded
           : (unmarked ? Icons.pending_actions_outlined : Icons.verified_user_outlined),
       title: state.needsVerificationReload
-          ? 'Cần kiểm tra lại danh sách bàn giao'
-          : (unmarked ? l10n.pickupsFilterUnmarked : 'Đối chiếu danh tính trước khi bàn giao'),
+          ? l10n.pickupsSafetyReloadTitle
+          : (unmarked ? l10n.pickupsFilterUnmarked : l10n.pickupsSafetyVerifyTitle),
       message: state.needsVerificationReload
           ? l10n.pickupsUnknownOutcomeMessage
-          : (unmarked
-                ? l10n.pickupsUnmarkedNotice(state.unmarkedCount)
-                : 'Kiểm tra trực tiếp người đón, ảnh hồ sơ hoặc mã OTP đón hộ.'),
+          : (unmarked ? l10n.pickupsUnmarkedNotice(state.unmarkedCount) : l10n.pickupsSafetyVerifyMessage),
       dismissible: !state.needsVerificationReload && !unmarked,
       action: state.needsVerificationReload
           ? TextButton.icon(

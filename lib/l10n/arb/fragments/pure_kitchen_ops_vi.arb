@@ -1,0 +1,229 @@
+{
+  "pKitchUnknown": "Chưa rõ",
+  "pKitchDefaultMainKitchen": "Bếp ăn chính",
+  "pKitchDefaultDepartmentKitchen": "Bếp ăn",
+  "pKitchDefaultMainDish": "Món chính",
+  "pKitchDefaultUnitPiece": "cái",
+  "pKitchDefaultSampleFridge": "Tủ lưu mẫu 01",
+  "pKitchDefaultColdStorage": "Kho mát 01",
+  "pKitchDefaultExportReason": "Xuất chế biến bữa ăn học sinh",
+  "pKitchDefaultReturnReason": "Hoàn trả nguyên liệu chưa sử dụng",
+  "pKitchActionCooked": "Nấu suất",
+  "pKitchActionDelivered": "Giao lớp",
+  "pKitchActionReceived": "Lớp nhận",
+  "pKitchSeverityMild": "Nhẹ",
+  "pKitchSeverityModerate": "Trung bình",
+  "pKitchSeveritySevere": "Nghiêm trọng",
+  "pKitchAllergenGluten": "Gluten / Lúa mì",
+  "pKitchAllergenCrustacean": "Tôm / Cua / Giáp xác",
+  "pKitchAllergenFish": "Cá",
+  "pKitchAllergenEgg": "Trứng",
+  "pKitchAllergenMilk": "Sữa bò / Lactose",
+  "pKitchAllergenPeanut": "Đậu phộng / Lạc",
+  "pKitchAllergenSoy": "Đậu nành",
+  "pKitchAllergenSesame": "Mè / Vừng",
+  "pKitchAllergenTreeNut": "Hạt cây",
+  "pKitchAllergenMollusc": "Nhuyễn thể (nghêu/sò/mực)",
+  "pKitchDishCatMain": "Món mặn chính",
+  "pKitchDishCatStirFry": "Món xào / Rau",
+  "pKitchDishCatSoup": "Món canh",
+  "pKitchDishCatSnack": "Bữa phụ / Cháo / Súp",
+  "pKitchDishCatDessert": "Tráng miệng",
+  "pKitchDishCatBeverage": "Đồ uống / Sữa",
+  "pKitchDishCatSide": "Món ăn kèm",
+  "pKitchAge6To12m": "6–12 tháng",
+  "pKitchAge1To2": "1–2 tuổi",
+  "pKitchAge2To3": "2–3 tuổi",
+  "pKitchAge3To4": "3–4 tuổi",
+  "pKitchAge4To5": "4–5 tuổi",
+  "pKitchAge5To6": "5–6 tuổi",
+  "pKitchAgeAll": "Mọi độ tuổi",
+  "pKitchIngCatMeat": "Thịt",
+  "pKitchIngCatSeafood": "Thủy hải sản",
+  "pKitchIngCatVegetable": "Rau củ",
+  "pKitchIngCatFruit": "Trái cây",
+  "pKitchIngCatDryGrain": "Lương thực khô",
+  "pKitchIngCatDairy": "Sữa & chế phẩm",
+  "pKitchIngCatSpice": "Gia vị",
+  "pKitchIngCatEquipment": "Thiết bị",
+  "pKitchOther": "Khác",
+  "pKitchUnitPiece": "cái/quả",
+  "pKitchUnitBox": "hộp",
+  "pKitchUnitCan": "lon",
+  "pKitchUnitPack": "gói",
+  "pKitchLotAvailable": "Khả dụng",
+  "pKitchLotNearExpiry": "Cận hạn (≤ 3 ngày)",
+  "pKitchLotExpired": "Đã hết hạn",
+  "pKitchLotDepleted": "Đã xuất hết",
+  "pKitchLotDisposed": "Đã hủy lô",
+  "pKitchTxImport": "Nhập kho",
+  "pKitchTxExport": "Xuất bếp FEFO",
+  "pKitchTxReturn": "Hoàn trả kho",
+  "pKitchTxSpoilage": "Hủy lô hỏng/hết hạn",
+  "pKitchTxAdjustment": "Điều chỉnh kiểm kê",
+  "pKitchDayMon": "Thứ Hai",
+  "pKitchDayTue": "Thứ Ba",
+  "pKitchDayWed": "Thứ Tư",
+  "pKitchDayThu": "Thứ Năm",
+  "pKitchDayFri": "Thứ Sáu",
+  "pKitchDaySat": "Thứ Bảy",
+  "pKitchDietStandard": "Tiêu chuẩn",
+  "pKitchDietAllergyFree": "Loại trừ dị ứng",
+  "pKitchDietMedical": "Chế độ bệnh lý",
+  "pKitchDietVegetarian": "Ăn chay",
+  "pKitchMenuDraft": "Bản nháp",
+  "pKitchMenuPending": "Chờ BGH duyệt",
+  "pKitchMenuPublished": "Đã công bố",
+  "pKitchMenuArchived": "Đã lưu trữ",
+  "pKitchSupActive": "Đang hợp tác",
+  "pKitchSupInactive": "Ngừng hợp tác",
+  "pKitchSupSuspended": "Tạm ngưng",
+  "pKitchSupBlacklisted": "Cảnh báo",
+  "pKitchEqCatCooking": "Bếp nấu",
+  "pKitchEqCatCooling": "Tủ mát / Đông",
+  "pKitchEqCatStorage": "Lưu trữ / Giá kệ",
+  "pKitchEqCatSanitization": "Sấy / Khử khuẩn",
+  "pKitchEqCatProcessing": "Sơ chế",
+  "pKitchEqCatWaterFilter": "Lọc nước",
+  "pKitchEqCondGood": "Hoạt động tốt",
+  "pKitchEqCondMaintenance": "Cần bảo dưỡng",
+  "pKitchEqCondBroken": "Hư hỏng",
+  "pKitchEqCondRepairing": "Đang sửa chữa",
+  "pKitchReqTypeIngredient": "Mua thực phẩm",
+  "pKitchReqTypeEqRepair": "Sửa thiết bị",
+  "pKitchReqTypeEqNew": "Mua thiết bị mới",
+  "pKitchReqTypeSpecialDiet": "Chế độ ăn đặc biệt",
+  "pKitchReqTypeCleaning": "Vật tư vệ sinh",
+  "pKitchStatusPending": "Chờ duyệt",
+  "pKitchStatusApproved": "Đã duyệt",
+  "pKitchStatusRejected": "Từ chối",
+  "pKitchStatusCompleted": "Hoàn tất",
+  "pKitchProcApprovedL1": "Đã duyệt cấp 1",
+  "pKitchProcApprovedL2": "Đã duyệt cấp 2",
+  "pKitchProcPurchased": "Đã đặt hàng",
+  "pKitchMealBreakfast": "Bữa sáng",
+  "pKitchMealMorningSnack": "Phụ sáng",
+  "pKitchMealLunch": "Bữa trưa",
+  "pKitchMealAfternoonSnack": "Xế chiều",
+  "pKitchStageRawChecked": "Đạt B1 · Nguyên liệu",
+  "pKitchStageProcessingChecked": "Đạt B2 · Chế biến",
+  "pKitchStageReady": "Hoàn tất 3 bước",
+  "pKitchStageHeld": "Đang tạm giữ xử lý",
+  "pKitchStageUnchecked": "Chưa kiểm thực",
+  "pKitchSampleStored": "Đang lưu mẫu",
+  "pKitchSampleInvestigating": "Niêm phong kiểm tra",
+  "pKitchSampleSentToLab": "Đã gửi xét nghiệm",
+  "pKitchSampleDisposed": "Đã hủy sau 24h",
+  "pKitchSample24hReady": "Đã đủ 24h · Có thể hủy thường",
+  "pKitchSample24hRemaining": "Còn {hours}g {minutes}p mới đủ 24h",
+  "@pKitchSample24hRemaining": {
+    "placeholders": {
+      "hours": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchHistoryTabTx": "Xuất/Nhập kho",
+  "pKitchHistoryTabInspections": "Kiểm thực 3 bước",
+  "pKitchHistoryTabSamples": "Mẫu lưu 24h",
+  "pKitchHistoryTabReconciliation": "Đối soát ngày",
+  "pKitchMsgDishDeleted": "Đã xóa món ăn.",
+  "pKitchErrLoadDaily": "Không thể tải dữ liệu bếp hôm nay",
+  "pKitchMsgCookedRecorded": "Đã ghi nhận nấu xong {count} suất.",
+  "@pKitchMsgCookedRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgDeliveredRecorded": "Đã ghi nhận giao lớp {count} suất.",
+  "@pKitchMsgDeliveredRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgReconciliationClosed": "Đã chốt đối soát suất ăn cuối ngày.",
+  "pKitchMsgMenuAllergySafe": "Thực đơn an toàn, không phát hiện xung đột dị ứng.",
+  "pKitchMsgMenuAllergyFound": "Phát hiện {count} cảnh báo dị ứng trong thực đơn!",
+  "@pKitchMsgMenuAllergyFound": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgMenuCreated": "Đã tạo thực đơn tuần mới.",
+  "pKitchMsgMenuUpdated": "Đã cập nhật thực đơn tuần.",
+  "pKitchMsgMenuCloned": "Đã sao chép thực đơn sang bản nháp mới.",
+  "pKitchMsgMenuSubmitted": "Đã gửi Ban Giám hiệu duyệt thực đơn.",
+  "pKitchMsgDishCreated": "Đã thêm món ăn mới.",
+  "pKitchMsgDishUpdated": "Đã cập nhật món ăn.",
+  "pKitchMsgDishDeleteProcessed": "Đã xử lý xóa món ăn.",
+  "pKitchMsgSampleDisposedNormal": "Đã hủy mẫu lưu an toàn sau 24h.",
+  "pKitchMsgSampleStatusUpdated": "Đã cập nhật trạng thái niêm phong/xét nghiệm mẫu.",
+  "pKitchMsgLotDisposed": "Đã lập biên bản hủy lô hàng.",
+  "pKitchMsgSafetyStepSaved": "Đã lưu kiểm thực Bước {step} ({mealLabel}).",
+  "@pKitchMsgSafetyStepSaved": {
+    "placeholders": {
+      "step": {
+        "type": "Object"
+      },
+      "mealLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgSampleCreated": "Đã lưu mẫu thức ăn {dishName} (24h).",
+  "@pKitchMsgSampleCreated": {
+    "placeholders": {
+      "dishName": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgIngredientCreated": "Đã thêm nguyên liệu {name}.",
+  "@pKitchMsgIngredientCreated": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgInventoryImported": "Đã nhập kho lô hàng mới.",
+  "pKitchMsgInventoryExported": "Đã xuất bếp theo nguyên tắc FEFO.",
+  "pKitchMsgInventoryReturned": "Đã hoàn trả nguyên liệu chưa dùng về kho.",
+  "pKitchMsgKitchenRequestSent": "Đã gửi phiếu đề xuất nhà bếp.",
+  "pKitchMsgProcurementSent": "Đã gửi đề xuất mua sắm.",
+  "pKitchMsgSupplierCreated": "Đã thêm nhà cung cấp {name}.",
+  "@pKitchMsgSupplierCreated": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgEquipmentCreated": "Đã thêm thiết bị bếp {name}.",
+  "@pKitchMsgEquipmentCreated": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "pKitchMsgMaintenanceLogged": "Đã ghi nhận nhật ký bảo dưỡng thiết bị.",
+  "pKitchPartialSafety": "Kiểm thực 3 bước",
+  "pKitchPartialSamples": "Sổ lưu mẫu 24h",
+  "pKitchPartialAlerts": "Cảnh báo kho FEFO",
+  "pKitchPartialLots": "Danh sách lô kho",
+  "pKitchPartialTx": "Giao dịch kho",
+  "pKitchPartialIngredients": "Danh mục nguyên liệu",
+  "pKitchPartialRequests": "Đề xuất bếp",
+  "pKitchPartialSuppliers": "Nhà cung cấp",
+  "pKitchPartialEquipments": "Thiết bị bếp"
+}

@@ -71,21 +71,21 @@ class _ChefMenusViewState extends State<ChefMenusView> {
       child: Scaffold(
         body: Column(
           children: [
-            const HnManagementTopBar(title: 'Thực đơn & Món ăn', showBrandLogo: false),
+            HnManagementTopBar(title: l10n.kitchMenusDishesTitle, showBrandLogo: false),
             Padding(
               padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
               child: HnSegmentedTabs<_MenusSegment>(
                 selected: _segment,
                 onChanged: (next) => setState(() => _segment = next),
-                options: const [
+                options: [
                   HnSegmentOption(
                     value: _MenusSegment.weeklyMenus,
-                    label: 'Thực đơn tuần',
+                    label: l10n.kitchTabWeeklyMenus,
                     icon: Icons.calendar_view_week_rounded,
                   ),
                   HnSegmentOption(
                     value: _MenusSegment.dishes,
-                    label: 'Danh mục món ăn',
+                    label: l10n.kitchTabDishesCatalog,
                     icon: Icons.restaurant_menu_rounded,
                   ),
                 ],

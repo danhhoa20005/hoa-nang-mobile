@@ -5,7 +5,9 @@ import 'package:equatable/equatable.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/app_locale.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../../domain/entities/guard_params.dart';
 import '../../domain/repositories/guard_ops_repository.dart';
@@ -103,7 +105,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
 
     final classrooms = classroomsRes.valueOrNull;
     if (classrooms == null) {
-      final failure = classroomsRes.failureOrNull ?? const UnknownFailure(message: 'Không thể tải danh sách lớp');
+      final failure = classroomsRes.failureOrNull ?? UnknownFailure(message: PureL10n.pGuardErrLoadClassrooms());
       if (failure is CancelledFailure) return;
       emit(state.copyWith(status: LoadStatus.failure, failure: failure));
       return;
@@ -230,13 +232,15 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.recordStudentArrival(studentId: event.studentId, method: event.method, note: event.note);
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, 'ghi nhận bé ${event.studentName} đến cổng'), (_) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionRecordArrival(event.studentName)), (
+      _,
+    ) async {
       final gateEventsRes = await _repo.getGateEvents(dateKey: dateKey);
       if (emit.isDone) return;
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận bé ${event.studentName} đến cổng trường.',
+          feedbackMessage: PureL10n.pGuardFeedbackArrivalRecorded(event.studentName),
           gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
           clearQrResult: true,
           clearUnknownOutcome: true,
@@ -255,10 +259,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         submitStatus: SubmitStatus.failure,
         submitFailure: failure,
         unknownOutcome: isUnknown ? true : state.unknownOutcome,
-        unknownOutcomeMessage: isUnknown
-            ? 'Chưa rõ kết quả $actionLabel do mất kết nối hoặc quá thời gian chờ. '
-                  'Hãy tải lại trạng thái từ máy chủ trước khi thao tác lại để tránh ghi trùng.'
-            : state.unknownOutcomeMessage,
+        unknownOutcomeMessage: isUnknown ? PureL10n.pGuardUnknownOutcomeMsg(actionLabel) : state.unknownOutcomeMessage,
       ),
     );
   }

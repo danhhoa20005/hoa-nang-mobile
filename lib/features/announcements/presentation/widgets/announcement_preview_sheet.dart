@@ -72,7 +72,7 @@ class _AnnouncementPreviewSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Chỉnh sửa',
+                    label: l10n.commonEdit,
                     variant: AppButtonVariant.outlined,
                     onPressed: () => Navigator.of(context).pop(false),
                   ),

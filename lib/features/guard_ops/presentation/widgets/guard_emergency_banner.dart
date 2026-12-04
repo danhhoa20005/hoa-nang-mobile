@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -19,24 +20,27 @@ class GuardEmergencyBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final isDark = theme.brightness == Brightness.dark;
-    final actor = emergency.activatedByName.isEmpty ? 'Nhân sự trường' : emergency.activatedByName;
-    final timeSuffix = emergency.activatedAt == null ? '' : ' lúc ${Formatters.time(emergency.activatedAt)}';
+    final actor = emergency.activatedByName.isEmpty ? l10n.guardSchoolStaffFallback : emergency.activatedByName;
+    final timeSuffix = emergency.activatedAt == null
+        ? ''
+        : l10n.guardAtTimeSuffix(Formatters.time(emergency.activatedAt));
     final detailLines = <String>[
       emergency.title,
       if (emergency.instructions.isNotEmpty) emergency.instructions,
-      'Kích hoạt bởi $actor$timeSuffix',
+      l10n.guardActivatedByLine(actor, timeSuffix),
     ];
 
     return Semantics(
       liveRegion: true,
-      label: 'Cảnh báo chế độ khẩn cấp đang bật: ${emergency.title}',
+      label: l10n.guardEmergencyActiveSemantic(emergency.title),
       child: LucianInlineAlert(
         tone: LucianAlertTone.danger,
         icon: Icons.warning_amber_rounded,
-        title: 'CHẾ ĐỘ KHẨN CẤP ĐANG BẬT',
+        title: l10n.guardEmergencyActiveBannerTitle,
         message: detailLines.join('\n'),
         dismissible: false,
         action: Column(
@@ -64,7 +68,7 @@ class GuardEmergencyBanner extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Liên hệ Ban Giám hiệu để kết thúc chế độ khẩn cấp.',
+                      l10n.guardEmergencyContactBoardNote,
                       style: theme.textTheme.labelMedium?.copyWith(color: semantic.danger, fontWeight: FontWeight.w700),
                     ),
                   ),

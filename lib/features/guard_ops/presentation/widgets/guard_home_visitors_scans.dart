@@ -6,6 +6,7 @@ import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -22,6 +23,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (pBg, pFg) = AppStatusChip.toneColors(context, StatusTone.primary);
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
@@ -30,7 +32,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
     final tiles = <HnQuickTileItem>[
       if (isAnyTenantModuleEnabled(context, const [TenantModules.guard, TenantModules.pickups]))
         HnQuickTileItem(
-          label: 'Đón trẻ & QR',
+          label: l10n.guardTileGatePickup,
           icon: Icons.qr_code_scanner_rounded,
           imageAsset: HoaNangKitAssets.moduleAttendance,
           tintContainer: sBg,
@@ -39,7 +41,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
         ),
       if (isTenantModuleEnabled(context, TenantModules.guard)) ...[
         HnQuickTileItem(
-          label: 'Khách & Hàng',
+          label: l10n.guardTileVisitorsDeliveries,
           icon: Icons.badge_rounded,
           imageAsset: HoaNangKitAssets.moduleSchool,
           tintContainer: iBg,
@@ -47,7 +49,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
           onTap: () => context.go(AppPaths.guardLogs),
         ),
         HnQuickTileItem(
-          label: 'Sự cố & Ca',
+          label: l10n.guardTileSafetyShift,
           icon: Icons.report_problem_rounded,
           imageAsset: HoaNangKitAssets.moduleHealth,
           tintContainer: wBg,
@@ -57,7 +59,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
       ],
       if (isTenantModuleEnabled(context, TenantModules.timekeeping))
         HnQuickTileItem(
-          label: 'Chấm công',
+          label: l10n.guardTileTimekeeping,
           icon: Icons.fingerprint_rounded,
           imageAsset: HoaNangKitAssets.moduleGrowth,
           tintContainer: pBg,
@@ -66,7 +68,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
         ),
       if (isTenantModuleEnabled(context, TenantModules.hr))
         HnQuickTileItem(
-          label: 'Lịch trực',
+          label: l10n.guardTileSchedule,
           icon: Icons.calendar_month_rounded,
           imageAsset: HoaNangKitAssets.moduleCalendar,
           tintContainer: iBg,
@@ -75,7 +77,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
         ),
       if (isTenantModuleEnabled(context, TenantModules.notifications))
         HnQuickTileItem(
-          label: 'Thông báo',
+          label: l10n.guardNotifications,
           icon: Icons.notifications_rounded,
           imageAsset: HoaNangKitAssets.moduleNotifications,
           tintContainer: wBg,
@@ -94,8 +96,8 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
           HnGroupedCard(
             children: [
               HnGroupedRow(
-                title: 'Nhiệm vụ Ban Giám hiệu',
-                subtitle: 'Xem công việc phân công cho tổ bảo vệ trong ngày',
+                title: l10n.guardBoardTasksTitle,
+                subtitle: l10n.guardBoardTasksSecuritySub,
                 icon: Icons.assignment_turned_in_outlined,
                 tintContainer: pBg,
                 tintForeground: pFg,
@@ -127,6 +129,7 @@ class GuardInsideVisitorsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     if (visitors.isEmpty) {
       return AppCard(
@@ -134,7 +137,7 @@ class GuardInsideVisitorsSection extends StatelessWidget {
           children: [
             Icon(Icons.check_circle_outline_rounded, color: context.semantic.success),
             const SizedBox(width: AppSpacing.sm),
-            const Expanded(child: Text('Hiện không có khách ngoài nào đang ở trong khuôn viên trường.')),
+            Expanded(child: Text(l10n.guardNoVisitorsInside)),
           ],
         ),
       );
@@ -145,18 +148,18 @@ class GuardInsideVisitorsSection extends StatelessWidget {
         for (final v in visitors) ...[
           AppCard(
             onTap: onOpenDetail == null ? null : () => onOpenDetail!(v),
-            semanticLabel: 'Xem chi tiết khách ${v.fullName}',
+            semanticLabel: l10n.guardVisitorDetailViewSemantic(v.fullName),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppCardHeader(
                   title: Text(v.fullName, style: theme.textTheme.titleSmall),
                   subtitle: Text(
-                    'Gặp: ${v.hostName}${v.organization.isEmpty ? '' : ' · ${v.organization}'}',
+                    '${l10n.guardHostPrefix(v.hostName)}${v.organization.isEmpty ? '' : ' · ${v.organization}'}',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                   trailing: AppStatusChip(
-                    label: 'Vào ${Formatters.time(v.checkInAt)}',
+                    label: l10n.guardCheckInAt(Formatters.time(v.checkInAt)),
                     tone: StatusTone.info,
                     dense: true,
                   ),
@@ -167,15 +170,15 @@ class GuardInsideVisitorsSection extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     [
-                      if (v.badgeNumber.isNotEmpty) 'Thẻ: ${v.badgeNumber}',
-                      if (v.vehiclePlate.isNotEmpty) 'Biển số: ${v.vehiclePlate}',
+                      if (v.badgeNumber.isNotEmpty) l10n.guardBadgePrefix(v.badgeNumber),
+                      if (v.vehiclePlate.isNotEmpty) l10n.guardVehiclePlatePrefix(v.vehiclePlate),
                     ].join(' · '),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(
-                  label: 'Check-out khách rời trường',
+                  label: l10n.guardCheckoutVisitorBtn,
                   icon: Icons.logout_rounded,
                   variant: AppButtonVariant.outlined,
                   loading: busy,
@@ -199,6 +202,7 @@ class GuardLiveScanStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     if (events.isEmpty) {
       return AppCard(
@@ -206,7 +210,7 @@ class GuardLiveScanStrip extends StatelessWidget {
           children: [
             Icon(Icons.face_retouching_natural_rounded, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(width: AppSpacing.sm),
-            const Expanded(child: Text('Chưa ghi nhận lượt quét khuôn mặt gần đây từ thiết bị cổng.')),
+            Expanded(child: Text(l10n.guardNoLiveScans)),
           ],
         ),
       );

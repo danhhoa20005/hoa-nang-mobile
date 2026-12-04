@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 
@@ -142,7 +143,7 @@ class _LucianOtpInputState extends State<LucianOtpInput> with TickerProviderStat
             textField: true,
             label: widget.label,
             hint:
-                Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonOtpHint ?? 'Nhập mã OTP 6 chữ số',
+                Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonOtpHint ?? PureL10n.pCoreOtpHint(),
             child: Stack(
               alignment: Alignment.center,
               children: [

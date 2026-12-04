@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 import '../../domain/repositories/kitchen_ops_repository.dart';
@@ -113,7 +114,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       emit(
         state.copyWith(
           status: state.servingPlan == null ? LoadStatus.failure : LoadStatus.success,
-          failure: primaryFailure ?? const UnknownFailure(message: 'Không thể tải dữ liệu bếp hôm nay'),
+          failure: primaryFailure ?? UnknownFailure(message: PureL10n.pKitchErrLoadDaily()),
         ),
       );
       return;
@@ -198,7 +199,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận nấu xong ${event.count} suất.',
+          feedbackMessage: PureL10n.pKitchMsgCookedRecorded(event.count),
         ),
       );
       await _fetchAll(emit, dateKey);
@@ -221,7 +222,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
-          feedbackMessage: 'Đã ghi nhận giao lớp ${event.count} suất.',
+          feedbackMessage: PureL10n.pKitchMsgDeliveredRecorded(event.count),
         ),
       );
       await _fetchAll(emit, dateKey);
@@ -241,7 +242,9 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
     );
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
-      emit(state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: 'Đã chốt đối soát suất ăn cuối ngày.'));
+      emit(
+        state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pKitchMsgReconciliationClosed()),
+      );
       await _fetchAll(emit, dateKey);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));

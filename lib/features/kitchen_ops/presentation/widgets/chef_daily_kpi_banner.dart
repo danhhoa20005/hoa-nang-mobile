@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -10,6 +11,7 @@ import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
 import '../../../../core/widgets/lucian_segmented_meter.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../bloc/chef_daily_bloc.dart';
 
@@ -31,6 +33,7 @@ class ChefDailyKpiBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final sem = context.semantic;
@@ -45,17 +48,17 @@ class ChefDailyKpiBanner extends StatelessWidget {
     final inTransit = (delivered - received).clamp(0, planned);
     final waitingDeliver = (cooked - delivered).clamp(0, planned);
     final remainingCook = (planned - cooked).clamp(0, planned);
-    final headlineText = '$cooked/$planned suất';
+    final headlineText = l10n.kitchPortionsRatio(cooked, planned);
     final allergyHeroText = state.allergyLoadFailed
-        ? 'Thiếu dữ liệu dị ứng (${state.failedAllergyClassroomNames.length} lớp)'
-        : '${state.totalAllergyStudents} bé dị ứng/bệnh lý';
+        ? l10n.kitchHeroAllergyMissing(state.failedAllergyClassroomNames.length)
+        : l10n.kitchAllergyStudentsBadge(state.totalAllergyStudents);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HnStatusHeroCard(
           tone: HnHeroTone.warm,
-          eyebrow: 'SUẤT ĂN HÔM NAY',
+          eyebrow: l10n.kitchHeroEyebrow,
           headline: headlineText,
           headlineWidget: FittedBox(
             fit: BoxFit.scaleDown,
@@ -71,9 +74,9 @@ class ChefDailyKpiBanner extends StatelessWidget {
               ),
             ),
           ),
-          subtitle: 'Đã giao: $delivered · Lớp nhận: $received · $allergyHeroText',
+          subtitle: l10n.kitchHeroSubtitle(delivered, received, allergyHeroText),
           badge: AppStatusChip(
-            label: state.isClosed ? 'Đã chốt sổ' : 'Đang vận hành',
+            label: state.isClosed ? l10n.kitchStatusClosedBook : l10n.kitchStatusOperating,
             tone: state.isClosed ? StatusTone.success : StatusTone.warning,
             dense: true,
           ),
@@ -84,17 +87,18 @@ class ChefDailyKpiBanner extends StatelessWidget {
           LucianInlineAlert(
             tone: LucianAlertTone.danger,
             icon: Icons.gpp_maybe_rounded,
-            title: 'Chưa tải được dữ liệu dị ứng (${state.failedAllergyClassroomNames.length} lớp)',
-            message:
-                'Chưa tải được dữ liệu dị ứng của ${state.failedAllergyClassroomNames.length} lớp '
-                '(${state.failedAllergyClassroomNames.join(', ')}) — KHÔNG suy diễn là không có dị ứng.',
+            title: l10n.kitchAllergyFailTitle(state.failedAllergyClassroomNames.length),
+            message: l10n.kitchAllergyFailMessage(
+              state.failedAllergyClassroomNames.length,
+              state.failedAllergyClassroomNames.join(', '),
+            ),
             action: Wrap(
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
               children: [
                 if (onRetryAllergies != null)
                   AppButton(
-                    label: 'Thử lại',
+                    label: l10n.kitchRetry,
                     icon: Icons.refresh_rounded,
                     variant: AppButtonVariant.danger,
                     expand: false,
@@ -102,7 +106,7 @@ class ChefDailyKpiBanner extends StatelessWidget {
                   ),
                 if (onOpenAllergyDirectory != null)
                   AppButton(
-                    label: 'Sổ dị ứng',
+                    label: l10n.kitchQuickAllergyDirectory,
                     icon: Icons.no_meals_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -117,12 +121,12 @@ class ChefDailyKpiBanner extends StatelessWidget {
           LucianInlineAlert(
             tone: LucianAlertTone.danger,
             icon: Icons.no_meals_rounded,
-            title: 'Lưu ý ${state.totalAllergyStudents} bé dị ứng / chế độ ăn riêng',
-            message: 'Tách khay và dán nhãn tên bé rõ ràng trước khi bàn giao suất ăn cho giáo viên lớp.',
+            title: l10n.kitchAllergyNoticeTitle(state.totalAllergyStudents),
+            message: l10n.kitchAllergyNoticeMessage,
             action: onOpenAllergyDirectory == null
                 ? null
                 : AppButton(
-                    label: 'Tra cứu sổ dị ứng',
+                    label: l10n.kitchOpenAllergyDirectoryBtn,
                     icon: Icons.search_rounded,
                     variant: AppButtonVariant.outlined,
                     expand: false,
@@ -133,9 +137,13 @@ class ChefDailyKpiBanner extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
-            HnStatItem(label: 'Đã chốt ĐD', value: '${state.confirmedServings}', accentColor: sem.success),
-            HnStatItem(label: 'Dự kiến', value: '${state.projectedServings}', accentColor: sem.warning),
-            HnStatItem(label: 'Đã nấu', value: '$cooked', accentColor: sem.info),
+            HnStatItem(
+              label: l10n.kitchStatConfirmedAtt,
+              value: '${state.confirmedServings}',
+              accentColor: sem.success,
+            ),
+            HnStatItem(label: l10n.kitchStatProjected, value: '${state.projectedServings}', accentColor: sem.warning),
+            HnStatItem(label: l10n.kitchStatCooked, value: '$cooked', accentColor: sem.info),
           ],
         ),
         if (onOpenServingsBreakdown != null) ...[
@@ -146,36 +154,36 @@ class ChefDailyKpiBanner extends StatelessWidget {
               style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
               onPressed: onOpenServingsBreakdown,
               icon: const Icon(Icons.table_chart_outlined, size: 18),
-              label: const Text('Bảng suất theo lớp & lịch sử'),
+              label: Text(l10n.kitchServingsTableBtn),
             ),
           ),
         ],
         const SizedBox(height: AppSpacing.xs),
         LucianSegmentedMeter(
-          title: 'Tiến độ nấu & chia suất',
-          summaryText: '$received/$planned nhận',
-          subtitle: _meterSubtitle(state),
+          title: l10n.kitchMeterTitle,
+          summaryText: l10n.kitchMeterSummary(received, planned),
+          subtitle: _meterSubtitle(l10n, state),
           segments: [
             LucianMeterSegment(
-              label: 'Lớp nhận',
+              label: l10n.kitchMeterReceived,
               value: received.toDouble(),
               valueText: '$received',
               color: sem.success,
             ),
             LucianMeterSegment(
-              label: 'Đang giao',
+              label: l10n.kitchMeterInTransit,
               value: inTransit.toDouble(),
               valueText: '$inTransit',
               color: sem.warning,
             ),
             LucianMeterSegment(
-              label: 'Chờ giao',
+              label: l10n.kitchMeterWaitingDeliver,
               value: waitingDeliver.toDouble(),
               valueText: '$waitingDeliver',
               color: sem.info,
             ),
             LucianMeterSegment(
-              label: 'Chưa nấu',
+              label: l10n.kitchFilterNotCooked,
               value: remainingCook.toDouble(),
               valueText: '$remainingCook',
               color: scheme.surfaceContainerHighest,
@@ -187,10 +195,10 @@ class ChefDailyKpiBanner extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           LucianInlineAlert(
             tone: LucianAlertTone.success,
-            title: 'Đã chốt đối soát suất ăn cuối ngày',
+            title: l10n.kitchClosedBannerTitle,
             message:
-                '${closing.closedAt != null ? 'Chốt lúc ${Formatters.dateTime(closing.closedAt)} · ' : ''}'
-                'Còn lại: ${closing.leftoverCookedCount} suất · Hủy: ${closing.disposedCookedCount} suất'
+                '${closing.closedAt != null ? l10n.kitchClosedAtPrefix(Formatters.dateTime(closing.closedAt)) : ''}'
+                '${l10n.kitchClosedCounts(closing.leftoverCookedCount, closing.disposedCookedCount)}'
                 '${closing.note.isNotEmpty ? ' · ${closing.note}' : ''}',
           ),
         ],
@@ -198,27 +206,23 @@ class ChefDailyKpiBanner extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           LucianInlineAlert(
             tone: LucianAlertTone.warning,
-            title:
-                '${missingClasses.length} lớp chưa hoàn tất điểm danh '
-                '(${state.servingPlan?.totalUnmarkedStudents ?? 0} trẻ)',
-            message: missingClasses.map((c) => '${c.className} (còn ${c.unmarkedCount})').join(' · '),
-            details:
-                'Số suất dự kiến sẽ tự cập nhật ngay khi giáo viên hoàn tất điểm danh. '
-                'Bếp nên kiểm tra lại trước khi nấu mẻ cuối.',
-            detailsLabel: 'Lưu ý chia suất',
+            title: l10n.kitchMissingAttTitle(missingClasses.length, state.servingPlan?.totalUnmarkedStudents ?? 0),
+            message: missingClasses.map((c) => l10n.kitchMissingAttClassItem(c.className, c.unmarkedCount)).join(' · '),
+            details: l10n.kitchMissingAttDetails,
+            detailsLabel: l10n.kitchMissingAttDetailsLabel,
           ),
         ],
       ],
     );
   }
 
-  static String _meterSubtitle(ChefDailyState state) {
+  static String _meterSubtitle(AppLocalizations l10n, ChefDailyState state) {
     if (state.allergyLoadFailed) {
-      return 'Chưa tải đủ dữ liệu dị ứng (${state.failedAllergyClassroomNames.length} lớp lỗi) — KHÔNG suy diễn là không có dị ứng.';
+      return l10n.kitchMeterAllergyFailed(state.failedAllergyClassroomNames.length);
     }
     if (state.totalAllergyStudents > 0) {
-      return 'Có ${state.totalAllergyStudents} bé cần khay dị ứng/bệnh lý riêng hôm nay.';
+      return l10n.kitchMeterAllergyPresent(state.totalAllergyStudents);
     }
-    return 'Không có cảnh báo khay dị ứng phát sinh hôm nay.';
+    return l10n.kitchMeterAllergyNone;
   }
 }

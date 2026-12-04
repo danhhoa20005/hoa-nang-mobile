@@ -4,6 +4,7 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 
 /// Lối tắt nghiệp vụ hằng ngày cho nhân viên hỗ trợ không trực cổng.
@@ -28,64 +29,64 @@ class GuardSupportShortcut {
 
   static List<GuardSupportShortcut> defaults() => [
     GuardSupportShortcut(
-      title: 'Chấm công cá nhân',
-      subtitle: 'Ghi nhận giờ vào ca / ra ca hằng ngày',
+      title: PureL10n.pGuardSupportShortcutTimekeepingTitle(),
+      subtitle: PureL10n.pGuardSupportShortcutTimekeepingSub(),
       asset: HoaNangKitAssets.moduleGrowth,
       tone: StatusTone.primary,
       route: StaffTimekeepingPaths.timekeepingFor(UserRole.guard),
       requiredModule: TenantModules.timekeeping,
     ),
     GuardSupportShortcut(
-      title: 'Lịch phân công',
-      subtitle: 'Xem ca trực và khu vực phụ trách hôm nay',
+      title: PureL10n.pGuardSupportShortcutScheduleTitle(),
+      subtitle: PureL10n.pGuardSupportShortcutScheduleSub(),
       asset: HoaNangKitAssets.moduleCalendar,
       tone: StatusTone.success,
       route: StaffTimekeepingPaths.scheduleFor(UserRole.guard),
       requiredModule: TenantModules.hr,
     ),
     GuardSupportShortcut(
-      title: 'Bảng công tháng',
-      subtitle: 'Kiểm tra và xác nhận ngày công hằng tháng',
+      title: PureL10n.pGuardSupportShortcutTimesheetTitle(),
+      subtitle: PureL10n.pGuardSupportShortcutTimesheetSub(),
       asset: HoaNangKitAssets.moduleAttendance,
       tone: StatusTone.info,
       route: StaffTimekeepingPaths.timesheetsFor(UserRole.guard),
       requiredAnyOf: TenantModules.hrInternalAnyOf,
     ),
     GuardSupportShortcut(
-      title: 'Bảng lương',
-      subtitle: 'Tra cứu chi tiết ngày công, phụ cấp và thực lĩnh',
+      title: PureL10n.pGuardSupportShortcutPayrollTitle(),
+      subtitle: PureL10n.pGuardSupportShortcutPayrollSub(),
       asset: HoaNangKitAssets.moduleFees,
       tone: StatusTone.primary,
       route: StaffPayrollPaths.payrollFor(UserRole.guard),
       requiredModule: TenantModules.hr,
     ),
     GuardSupportShortcut(
-      title: 'Xin nghỉ phép',
-      subtitle: 'Gửi đơn nghỉ phép và theo dõi kết quả duyệt',
+      title: PureL10n.pGuardSupportShortcutLeaveTitle(),
+      subtitle: PureL10n.pGuardSupportShortcutLeaveSub(),
       asset: HoaNangKitAssets.stickerBook,
       tone: StatusTone.warning,
       route: StaffPayrollPaths.staffLeaveFor(UserRole.guard),
       requiredModule: TenantModules.hr,
     ),
     GuardSupportShortcut(
-      title: 'Thông báo nội bộ',
-      subtitle: 'Cập nhật bảng tin và hướng dẫn từ nhà trường',
+      title: PureL10n.pGuardSupportShortcutInternalNoticeTitle(),
+      subtitle: PureL10n.pGuardSupportShortcutInternalNoticeSub(),
       asset: HoaNangKitAssets.moduleNotifications,
       tone: StatusTone.info,
       route: StaffTimekeepingPaths.internalNoticesFor(UserRole.guard),
       requiredAnyOf: TenantModules.hrInternalAnyOf,
     ),
     GuardSupportShortcut(
-      title: 'Nhiệm vụ Ban Giám hiệu',
-      subtitle: 'Theo dõi và cập nhật đầu việc được giao',
+      title: PureL10n.pGuardSupportShortcutTasksTitle(),
+      subtitle: PureL10n.pGuardSupportShortcutTasksSub(),
       asset: HoaNangKitAssets.moduleLearning,
       tone: StatusTone.success,
       route: StaffTasksPaths.forRole(UserRole.guard),
       requiredModule: TenantModules.reports,
     ),
     GuardSupportShortcut(
-      title: 'Thông báo',
-      subtitle: 'Xem toàn bộ cảnh báo và tin mới của tài khoản',
+      title: PureL10n.pGuardSupportShortcutNotifsTitle(),
+      subtitle: PureL10n.pGuardSupportShortcutNotifsSub(),
       asset: HoaNangKitAssets.moduleMessages,
       tone: StatusTone.warning,
       route: NotificationsPaths.forRole(UserRole.guard),
@@ -113,52 +114,52 @@ class GuardSupportPositionMeta {
   final List<String> checklist;
 
   static GuardSupportPositionMeta fromPosition(String position) => switch (position) {
-    'nurse' => const GuardSupportPositionMeta(
-      badgeLabel: 'Y tế học đường',
+    'nurse' => GuardSupportPositionMeta(
+      badgeLabel: PureL10n.pGuardSupportNurseBadge(),
       badgeIcon: Icons.medical_services_outlined,
-      subtitle: 'Theo dõi ca trực phòng y tế, thông báo sức khỏe, chấm công và bảng lương.',
+      subtitle: PureL10n.pGuardSupportNurseSub(),
       iconAsset: HoaNangKitAssets.moduleHealth,
-      checklistTitle: 'Nhắc việc phòng Y tế hằng ngày',
+      checklistTitle: PureL10n.pGuardSupportNurseChecklistTitle(),
       checklist: [
-        'Kiểm tra tủ thuốc sơ cứu, nhiệt kế và vật tư y tế đầu ca sáng.',
-        'Phối hợp giáo viên khi trẻ có biểu hiện sốt hoặc dị ứng thực phẩm.',
-        'Chấm công đầu giờ và cuối giờ đầy đủ để hệ thống tính công tự động.',
+        PureL10n.pGuardSupportNurseCheck1(),
+        PureL10n.pGuardSupportNurseCheck2(),
+        PureL10n.pGuardSupportNurseCheck3(),
       ],
     ),
-    'maintenance' => const GuardSupportPositionMeta(
-      badgeLabel: 'Kỹ thuật / Bảo trì',
+    'maintenance' => GuardSupportPositionMeta(
+      badgeLabel: PureL10n.pGuardSupportMaintBadge(),
       badgeIcon: Icons.build_outlined,
-      subtitle: 'Theo dõi lịch trực điện nước - thiết bị, thông báo sửa chữa, chấm công và lương.',
+      subtitle: PureL10n.pGuardSupportMaintSub(),
       iconAsset: HoaNangKitAssets.moduleSettings,
-      checklistTitle: 'Nhắc việc kiểm tra an toàn kỹ thuật',
+      checklistTitle: PureL10n.pGuardSupportMaintChecklistTitle(),
       checklist: [
-        'Kiểm tra hệ thống điện, chiếu sáng, điều hòa và nguồn nước đầu ngày.',
-        'Theo dõi thông báo nội bộ từ Ban Giám hiệu để xử lý yêu cầu bảo trì tại lớp.',
-        'Chấm công ca trực và bàn giao thiết bị cuối ngày.',
+        PureL10n.pGuardSupportMaintCheck1(),
+        PureL10n.pGuardSupportMaintCheck2(),
+        PureL10n.pGuardSupportMaintCheck3(),
       ],
     ),
-    'driver' => const GuardSupportPositionMeta(
-      badgeLabel: 'Tài xế',
+    'driver' => GuardSupportPositionMeta(
+      badgeLabel: PureL10n.pGuardSupportDriverBadge(),
       badgeIcon: Icons.directions_bus_outlined,
-      subtitle: 'Xem lịch ca chạy trong ngày, thông báo điều hành, chấm công và phiếu lương.',
+      subtitle: PureL10n.pGuardSupportDriverSub(),
       iconAsset: HoaNangKitAssets.moduleSchool,
-      checklistTitle: 'Quy tắc an toàn trước & sau mỗi chuyến xe',
+      checklistTitle: PureL10n.pGuardSupportDriverChecklistTitle(),
       checklist: [
-        'Kiểm tra kỹ thuật xe, ghế ngồi và dây an toàn trước giờ xuất phát.',
-        'Đối chiếu kỹ toàn bộ hàng ghế cuối xe tuyệt đối không để sót trẻ sau mỗi lượt.',
-        'Chấm công đầy đủ và cập nhật thông báo mới từ Ban Giám hiệu.',
+        PureL10n.pGuardSupportDriverCheck1(),
+        PureL10n.pGuardSupportDriverCheck2(),
+        PureL10n.pGuardSupportDriverCheck3(),
       ],
     ),
-    _ => const GuardSupportPositionMeta(
-      badgeLabel: 'Tạp vụ',
+    _ => GuardSupportPositionMeta(
+      badgeLabel: PureL10n.pGuardSupportCleanerBadge(),
       badgeIcon: Icons.cleaning_services_outlined,
-      subtitle: 'Chấm công ca làm, xem lịch trực khu vực, xin nghỉ phép và tra cứu phiếu lương.',
+      subtitle: PureL10n.pGuardSupportCleanerSub(),
       iconAsset: HoaNangKitAssets.moduleHome,
-      checklistTitle: 'Nhắc việc vệ sinh khu vực trong ngày',
+      checklistTitle: PureL10n.pGuardSupportCleanerChecklistTitle(),
       checklist: [
-        'Vệ sinh khử khuẩn hành lang, khu vui chơi và nhà vệ sinh trước giờ đón trẻ.',
-        'Thu gom rác và lau dọn sạch sẽ sau giờ ăn trưa của các lớp.',
-        'Kiểm tra chấm công đầu ca / cuối ca hoặc quét mặt tại thiết bị cổng.',
+        PureL10n.pGuardSupportCleanerCheck1(),
+        PureL10n.pGuardSupportCleanerCheck2(),
+        PureL10n.pGuardSupportCleanerCheck3(),
       ],
     ),
   };

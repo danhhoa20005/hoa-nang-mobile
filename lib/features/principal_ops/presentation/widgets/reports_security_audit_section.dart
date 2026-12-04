@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -18,48 +19,49 @@ class ReportsSecurityAuditSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppSectionHeader(title: 'Tổng hợp an ninh cổng trường', topPadding: AppSpacing.xs),
+        AppSectionHeader(title: l10n.prinGateSecurityReportHeader, topPadding: AppSpacing.xs),
         if (guardReport == null)
-          const PrincipalEmptyQueueCard(message: 'Chưa có số liệu báo cáo an ninh cổng trong tháng.')
+          PrincipalEmptyQueueCard(message: l10n.prinEmptyGateSecurityReport)
         else
           PrincipalKpiGrid(
             items: [
               PrincipalKpiData(
-                label: 'Lượt qua cổng',
-                value: '${guardReport!.arrivals} vào / ${guardReport!.departures} ra',
+                label: l10n.prinKpiGateCrossings,
+                value: l10n.prinGateInOutValue(guardReport!.arrivals, guardReport!.departures),
                 icon: Icons.door_front_door_rounded,
                 tone: StatusTone.primary,
               ),
               PrincipalKpiData(
-                label: 'Bàn giao đón trả',
+                label: l10n.prinKpiPickupHandovers,
                 value: '${guardReport!.pickups}',
-                subtitle: 'Qua OTP: ${guardReport!.otpPickups}',
+                subtitle: l10n.prinOtpPickupsSub(guardReport!.otpPickups),
                 icon: Icons.verified_user_outlined,
                 tone: StatusTone.info,
               ),
               PrincipalKpiData(
-                label: 'Khách & Giao hàng',
-                value: '${guardReport!.visitors} khách · ${guardReport!.deliveries} xe',
-                subtitle: 'Bàn giao ca: ${guardReport!.handovers}',
+                label: l10n.prinKpiVisitorsDeliveries,
+                value: l10n.prinVisitorsDeliveriesVal(guardReport!.visitors, guardReport!.deliveries),
+                subtitle: l10n.prinShiftHandoversSub(guardReport!.handovers),
                 icon: Icons.local_shipping_outlined,
                 tone: StatusTone.neutral,
               ),
               PrincipalKpiData(
-                label: 'Sự cố an ninh',
+                label: l10n.prinKpiSecurityIncidents,
                 value: '${guardReport!.incidents}',
-                subtitle: 'Khẩn cấp: ${guardReport!.emergencyIncidents}',
+                subtitle: l10n.prinEmergencyCountSub(guardReport!.emergencyIncidents),
                 icon: Icons.warning_amber_rounded,
                 tone: guardReport!.incidents > 0 ? StatusTone.danger : StatusTone.success,
               ),
             ],
           ),
-        AppSectionHeader(title: 'Nhật ký kiểm toán nhân sự (${hrAudit.length})', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinHrAuditLogHeader(hrAudit.length), topPadding: AppSpacing.md),
         if (hrAudit.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Không có bản ghi nhật ký kiểm toán HR trong khoảng thời gian này.')
+          PrincipalEmptyQueueCard(message: l10n.prinEmptyHrAuditLog)
         else
           LucianAccordion(
             initialOpenIndex: 0,
@@ -79,7 +81,7 @@ class ReportsSecurityAuditSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       PrincipalKeyValueRow(
-                        label: 'Nguồn thao tác',
+                        label: l10n.prinFieldAuditSource,
                         value: PrincipalApprovalLabels.auditSource(entry.source),
                       ),
                       if (entry.reason.isNotEmpty) ...[

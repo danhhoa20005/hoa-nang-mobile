@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -55,6 +56,7 @@ class _ChefIngredientDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final sem = context.semantic;
     final master = _resolveIngredient();
@@ -89,9 +91,9 @@ class _ChefIngredientDetailBody extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               [
-                if (master != null && master.code.isNotEmpty) 'Mã: ${master.code}',
+                if (master != null && master.code.isNotEmpty) l10n.kitchCodeColon(master.code),
                 if (master != null) KitchenIngredient.categoryLabel(master.category),
-                if (unitText.isNotEmpty) 'ĐVT chuẩn: $unitText',
+                if (unitText.isNotEmpty) l10n.kitchStdUnitColon(unitText),
               ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -101,19 +103,19 @@ class _ChefIngredientDetailBody extends StatelessWidget {
               runSpacing: AppSpacing.xs,
               children: [
                 AppStatusChip(
-                  label: 'Tồn hiện tại: ${_fmtQty(matchingStock)} $unitText',
+                  label: l10n.kitchCurrentStockChip(_fmtQty(matchingStock), unitText),
                   tone: isLowStock ? StatusTone.warning : StatusTone.success,
                   dense: true,
                 ),
                 if (master != null)
                   AppStatusChip(
-                    label: 'Ngưỡng cảnh báo: ${_fmtQty(master.minStockAlert)} $unitText',
+                    label: l10n.kitchMinStockChip(_fmtQty(master.minStockAlert), unitText),
                     tone: StatusTone.info,
                     dense: true,
                   ),
                 if (mismatchedLots.isNotEmpty)
-                  const AppStatusChip(
-                    label: 'Cảnh báo khác đơn vị tính',
+                  AppStatusChip(
+                    label: l10n.kitchUnitMismatchWarn,
                     tone: StatusTone.danger,
                     icon: Icons.warning_amber_rounded,
                     dense: true,
@@ -129,15 +131,16 @@ class _ChefIngredientDetailBody extends StatelessWidget {
               LucianInlineAlert(
                 tone: LucianAlertTone.danger,
                 icon: Icons.warning_amber_rounded,
-                title: 'Cảnh báo khác đơn vị tính',
-                message:
-                    'Có ${mismatchedLots.length} lô có đơn vị tính khác với ĐVT chuẩn '
-                    '(${KitchenIngredient.unitLabel(master!.unit)}). Tổng tồn ở trên chỉ cộng các lô cùng đơn vị.',
+                title: l10n.kitchUnitMismatchWarn,
+                message: l10n.kitchUnitMismatchDetailMsg(
+                  mismatchedLots.length,
+                  KitchenIngredient.unitLabel(master!.unit),
+                ),
               ),
             ],
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Các lô hàng trong kho (${lots.length})',
+              l10n.kitchIngredientLotsHeader(lots.length),
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -145,7 +148,7 @@ class _ChefIngredientDetailBody extends StatelessWidget {
               AppCard(
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 child: Text(
-                  'Hiện không có lô hàng tồn kho nào (không hiển thị hạn sử dụng giả định).',
+                  l10n.kitchIngredientNoLotsMsg,
                   style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
                 ),
               )
@@ -159,17 +162,14 @@ class _ChefIngredientDetailBody extends StatelessWidget {
               ],
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Giao dịch kho gần đây (${recentTxs.length})',
+              l10n.kitchRecentTxHeader(recentTxs.length),
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: AppSpacing.xs),
             if (recentTxs.isEmpty)
               AppCard(
                 padding: const EdgeInsets.all(AppSpacing.sm),
-                child: Text(
-                  'Chưa có giao dịch gần đây cho nguyên liệu này.',
-                  style: theme.textTheme.bodySmall?.copyWith(color: sem.muted),
-                ),
+                child: Text(l10n.kitchNoRecentTxMsg, style: theme.textTheme.bodySmall?.copyWith(color: sem.muted)),
               )
             else
               for (final tx in recentTxs) ...[_IngredientTxTile(tx: tx), const SizedBox(height: AppSpacing.xs)],
@@ -190,6 +190,7 @@ class _LotDetailTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final tone = switch (lot.status) {
       'available' => StatusTone.success,
@@ -205,11 +206,15 @@ class _LotDetailTile extends StatelessWidget {
         children: [
           AppCardHeader(
             title: Text(
-              'Lô ${lot.batchNumber.isEmpty ? '—' : lot.batchNumber}',
+              l10n.kitchLotPrefix(lot.batchNumber.isEmpty ? '—' : lot.batchNumber),
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
             subtitle: Text(
-              'HSD: ${Formatters.date(lot.expiryDate)} · Tồn: ${lot.quantity} ${KitchenIngredient.unitLabel(lot.unit)}',
+              l10n.kitchLotDetailSub(
+                Formatters.date(lot.expiryDate),
+                lot.quantity,
+                KitchenIngredient.unitLabel(lot.unit),
+              ),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(label: lot.statusLabel, tone: tone, dense: true),
@@ -220,28 +225,28 @@ class _LotDetailTile extends StatelessWidget {
             runSpacing: 4,
             children: [
               if (unitMismatch)
-                const AppStatusChip(
-                  label: 'Khác đơn vị tính',
+                AppStatusChip(
+                  label: l10n.kitchUnitMismatchShort,
                   tone: StatusTone.danger,
                   icon: Icons.warning_amber_rounded,
                   dense: true,
                 ),
               if (lot.costPerUnit > 0)
                 AppStatusChip(
-                  label: 'Đơn giá: ${Formatters.money(lot.costPerUnit)}',
+                  label: l10n.kitchUnitPriceChip(Formatters.money(lot.costPerUnit)),
                   tone: StatusTone.neutral,
                   dense: true,
                 ),
               if (lot.supplierName.isNotEmpty)
-                AppStatusChip(label: 'NCC: ${lot.supplierName}', tone: StatusTone.neutral, dense: true),
+                AppStatusChip(label: l10n.kitchSupplierChip(lot.supplierName), tone: StatusTone.neutral, dense: true),
               if (lot.storageLocation.isNotEmpty)
-                AppStatusChip(label: 'Vị trí: ${lot.storageLocation}', tone: StatusTone.info, dense: true),
+                AppStatusChip(label: l10n.kitchLocationChip(lot.storageLocation), tone: StatusTone.info, dense: true),
             ],
           ),
           if (lot.updatedAt != null) ...[
             const SizedBox(height: 4),
             Text(
-              'Cập nhật: ${Formatters.dateTime(lot.updatedAt)}',
+              l10n.kitchUpdatedAtColon(Formatters.dateTime(lot.updatedAt)),
               style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
@@ -258,6 +263,7 @@ class _IngredientTxTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final tone = switch (tx.type) {
       'import' || 'return' => StatusTone.success,
@@ -275,7 +281,7 @@ class _IngredientTxTile extends StatelessWidget {
         ),
         subtitle: Text(
           '${Formatters.dateTime(tx.createdAt)}'
-          '${tx.batchNumber.isNotEmpty ? ' · Lô ${tx.batchNumber}' : ''}'
+          '${tx.batchNumber.isNotEmpty ? ' · ${l10n.kitchLotPrefix(tx.batchNumber)}' : ''}'
           '${tx.reason.isNotEmpty ? ' · ${tx.reason}' : ''}',
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           maxLines: 2,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -57,7 +58,7 @@ class _DishEditorBodyState extends State<_DishEditorBody> {
   void _save() {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      setState(() => _nameError = 'Vui lòng nhập tên món ăn');
+      setState(() => _nameError = context.l10n.kitchErrDishNameRequired);
       return;
     }
     widget.bloc.add(
@@ -79,6 +80,7 @@ class _DishEditorBodyState extends State<_DishEditorBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -91,10 +93,13 @@ class _DishEditorBodyState extends State<_DishEditorBody> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.existing == null ? 'Thêm món ăn mới' : 'Chỉnh sửa món ăn', style: theme.textTheme.titleLarge),
+          Text(
+            widget.existing == null ? l10n.kitchAddDishTitle : l10n.kitchEditDishTitle,
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: AppSpacing.sm),
           AppTextField(
-            label: 'Tên món ăn *',
+            label: l10n.kitchFieldDishName,
             controller: _nameCtrl,
             errorText: _nameError,
             onChanged: (_) => setState(() => _nameError = null),
@@ -102,7 +107,7 @@ class _DishEditorBodyState extends State<_DishEditorBody> {
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<String>(
             initialValue: _category,
-            decoration: const InputDecoration(labelText: 'Nhóm món'),
+            decoration: InputDecoration(labelText: l10n.kitchFieldDishCategory),
             items: [
               for (final code in KitchenDishCategoryCatalog.codes)
                 DropdownMenuItem(value: code, child: Text(KitchenDishCategoryCatalog.label(code))),
@@ -116,14 +121,18 @@ class _DishEditorBodyState extends State<_DishEditorBody> {
             children: [
               Expanded(
                 child: AppTextField(
-                  label: 'Năng lượng (kcal)',
+                  label: l10n.kitchFieldCalories,
                   controller: _calCtrl,
                   keyboardType: TextInputType.number,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: AppTextField(label: 'Khẩu phần (g)', controller: _gramCtrl, keyboardType: TextInputType.number),
+                child: AppTextField(
+                  label: l10n.kitchFieldServingSize,
+                  controller: _gramCtrl,
+                  keyboardType: TextInputType.number,
+                ),
               ),
             ],
           ),
@@ -131,20 +140,32 @@ class _DishEditorBodyState extends State<_DishEditorBody> {
           Row(
             children: [
               Expanded(
-                child: AppTextField(label: 'Đạm (g)', controller: _proteinCtrl, keyboardType: TextInputType.number),
+                child: AppTextField(
+                  label: l10n.kitchFieldProtein,
+                  controller: _proteinCtrl,
+                  keyboardType: TextInputType.number,
+                ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: AppTextField(label: 'Béo (g)', controller: _fatCtrl, keyboardType: TextInputType.number),
+                child: AppTextField(
+                  label: l10n.kitchFieldFat,
+                  controller: _fatCtrl,
+                  keyboardType: TextInputType.number,
+                ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: AppTextField(label: 'Tinh bột (g)', controller: _carbsCtrl, keyboardType: TextInputType.number),
+                child: AppTextField(
+                  label: l10n.kitchFieldCarbs,
+                  controller: _carbsCtrl,
+                  keyboardType: TextInputType.number,
+                ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text('Dị nguyên có trong món (chọn để tự cảnh báo)', style: theme.textTheme.labelLarge),
+          Text(l10n.kitchFieldDishAllergens, style: theme.textTheme.labelLarge),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
@@ -159,9 +180,9 @@ class _DishEditorBodyState extends State<_DishEditorBody> {
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          AppTextField(label: 'Cách chế biến / ghi chú', controller: _recipeCtrl, maxLines: 2),
+          AppTextField(label: l10n.kitchFieldRecipeNotes, controller: _recipeCtrl, maxLines: 2),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: 'Lưu món ăn', icon: Icons.save_outlined, onPressed: _save),
+          AppButton(label: l10n.kitchBtnSaveDish, icon: Icons.save_outlined, onPressed: _save),
         ],
       ),
     );

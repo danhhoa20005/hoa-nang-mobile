@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Danh mục mã dị nguyên chuẩn hóa khớp `nutritionService.js` (`ALLERGEN_CODES`).
 abstract final class KitchenAllergenCatalog {
   static const List<String> codes = [
@@ -16,16 +18,16 @@ abstract final class KitchenAllergenCatalog {
   ];
 
   static String label(String code) => switch (code.toLowerCase().trim()) {
-    'gluten' => 'Gluten / Lúa mì',
-    'crustacean' => 'Tôm / Cua / Giáp xác',
-    'fish' => 'Cá',
-    'egg' => 'Trứng',
-    'milk' => 'Sữa bò / Lactose',
-    'peanut' => 'Đậu phộng / Lạc',
-    'soy' => 'Đậu nành',
-    'sesame' => 'Mè / Vừng',
-    'tree_nut' => 'Hạt cây',
-    'mollusc' => 'Nhuyễn thể (nghêu/sò/mực)',
+    'gluten' => PureL10n.pKitchAllergenGluten(),
+    'crustacean' => PureL10n.pKitchAllergenCrustacean(),
+    'fish' => PureL10n.pKitchAllergenFish(),
+    'egg' => PureL10n.pKitchAllergenEgg(),
+    'milk' => PureL10n.pKitchAllergenMilk(),
+    'peanut' => PureL10n.pKitchAllergenPeanut(),
+    'soy' => PureL10n.pKitchAllergenSoy(),
+    'sesame' => PureL10n.pKitchAllergenSesame(),
+    'tree_nut' => PureL10n.pKitchAllergenTreeNut(),
+    'mollusc' => PureL10n.pKitchAllergenMollusc(),
     _ => code,
   };
 }
@@ -35,13 +37,13 @@ abstract final class KitchenDishCategoryCatalog {
   static const List<String> codes = ['main_course', 'stir_fry', 'soup', 'snack', 'dessert', 'beverage', 'side_dish'];
 
   static String label(String code) => switch (code) {
-    'main_course' => 'Món mặn chính',
-    'stir_fry' => 'Món xào / Rau',
-    'soup' => 'Món canh',
-    'snack' => 'Bữa phụ / Cháo / Súp',
-    'dessert' => 'Tráng miệng',
-    'beverage' => 'Đồ uống / Sữa',
-    'side_dish' => 'Món ăn kèm',
+    'main_course' => PureL10n.pKitchDishCatMain(),
+    'stir_fry' => PureL10n.pKitchDishCatStirFry(),
+    'soup' => PureL10n.pKitchDishCatSoup(),
+    'snack' => PureL10n.pKitchDishCatSnack(),
+    'dessert' => PureL10n.pKitchDishCatDessert(),
+    'beverage' => PureL10n.pKitchDishCatBeverage(),
+    'side_dish' => PureL10n.pKitchDishCatSide(),
     _ => code,
   };
 }
@@ -49,13 +51,13 @@ abstract final class KitchenDishCategoryCatalog {
 /// Danh mục độ tuổi phù hợp khớp `Dish.js` (`ageGroup`).
 abstract final class KitchenDishAgeGroupCatalog {
   static String label(String code) => switch (code.trim().toLowerCase()) {
-    '6-12m' => '6–12 tháng',
-    '1-2' => '1–2 tuổi',
-    '2-3' => '2–3 tuổi',
-    '3-4' => '3–4 tuổi',
-    '4-5' => '4–5 tuổi',
-    '5-6' => '5–6 tuổi',
-    'all' => 'Mọi độ tuổi',
+    '6-12m' => PureL10n.pKitchAge6To12m(),
+    '1-2' => PureL10n.pKitchAge1To2(),
+    '2-3' => PureL10n.pKitchAge2To3(),
+    '3-4' => PureL10n.pKitchAge3To4(),
+    '4-5' => PureL10n.pKitchAge4To5(),
+    '5-6' => PureL10n.pKitchAge5To6(),
+    'all' => PureL10n.pKitchAgeAll(),
     _ => code,
   };
 }

@@ -1,220 +1,221 @@
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 
-/// Bộ ánh xạ nhãn tiếng Việt chuẩn hóa dùng chung cho phân hệ Hiệu trưởng / Phó Hiệu trưởng.
+/// Bộ ánh xạ nhãn chuẩn hóa (VI/EN theo `AppLocale`) dùng chung cho phân hệ Hiệu trưởng / Phó Hiệu trưởng.
 ///
-/// Đảm bảo không rò rỉ enum tiếng Anh từ API ra giao diện và đồng bộ từ vựng với Bảo vệ, HR & Kế toán.
+/// Đảm bảo không rò rỉ enum thô từ API ra giao diện và đồng bộ từ vựng với Bảo vệ, HR & Kế toán.
 abstract final class PrincipalApprovalLabels {
   /// Dịch loại đơn nghỉ phép nhân sự (`annual`, `sick`, `unpaid`, `maternity`, `personal`...).
   static String staffLeaveType(String raw) => switch (raw.toLowerCase().trim()) {
-    'annual' => 'Nghỉ phép năm',
-    'sick' => 'Nghỉ ốm',
-    'unpaid' => 'Nghỉ không lương',
-    'maternity' => 'Nghỉ thai sản',
-    'personal' => 'Việc riêng',
-    'compensatory' => 'Nghỉ bù',
-    _ => 'Khác',
+    'annual' => PureL10n.pPrinLeaveAnnual(),
+    'sick' => PureL10n.pPrinLeaveSick(),
+    'unpaid' => PureL10n.pPrinLeaveUnpaid(),
+    'maternity' => PureL10n.pPrinLeaveMaternity(),
+    'personal' => PureL10n.pPrinLeavePersonal(),
+    'compensatory' => PureL10n.pPrinLeaveCompensatory(),
+    _ => PureL10n.pPrinOther(),
   };
 
   /// Dịch nhóm chi vận hành (`utilities`, `rent`, `maintenance`, `supplies`, `marketing`, `other`...).
   static String operatingExpenseCategory(String raw) => switch (raw.toLowerCase().trim()) {
-    'utilities' => 'Điện nước & Tiện ích',
-    'rent' => 'Mặt bằng',
-    'maintenance' => 'Bảo trì & Sửa chữa',
-    'supplies' => 'Vật tư & Văn phòng phẩm',
-    'marketing' => 'Tuyển sinh & Truyền thông',
-    'services' => 'Dịch vụ thuê ngoài',
-    'equipment' => 'Thiết bị',
-    'other' => 'Chi khác',
-    _ => 'Chi khác',
+    'utilities' => PureL10n.pPrinExpenseUtilities(),
+    'rent' => PureL10n.pPrinExpenseRent(),
+    'maintenance' => PureL10n.pPrinExpenseMaintenance(),
+    'supplies' => PureL10n.pPrinExpenseSupplies(),
+    'marketing' => PureL10n.pPrinExpenseMarketing(),
+    'services' => PureL10n.pPrinExpenseServices(),
+    'equipment' => PureL10n.pPrinCategoryEquipment(),
+    'other' => PureL10n.pPrinExpenseOther(),
+    _ => PureL10n.pPrinExpenseOther(),
   };
 
   /// Dịch nhóm đề xuất mua sắm (`food`/`ingredients`, `equipment`, `supplies`, `cleaning`, `other`...).
   static String procurementCategory(String raw) => switch (raw.toLowerCase().trim()) {
-    'food' || 'ingredients' => 'Thực phẩm',
-    'equipment' => 'Thiết bị',
-    'supplies' => 'Vật tư',
-    'cleaning' => 'Vệ sinh',
-    'stationery' => 'Văn phòng phẩm',
-    'toy' => 'Đồ chơi giáo dục',
-    'furniture' => 'Nội thất lớp học',
-    'it' => 'Thiết bị CNTT',
-    'other' => 'Khác',
-    _ => 'Khác',
+    'food' || 'ingredients' => PureL10n.pPrinProcFood(),
+    'equipment' => PureL10n.pPrinCategoryEquipment(),
+    'supplies' => PureL10n.pPrinProcSupplies(),
+    'cleaning' => PureL10n.pPrinProcCleaning(),
+    'stationery' => PureL10n.pPrinProcStationery(),
+    'toy' => PureL10n.pPrinProcToy(),
+    'furniture' => PureL10n.pPrinProcFurniture(),
+    'it' => PureL10n.pPrinProcIt(),
+    'other' => PureL10n.pPrinOther(),
+    _ => PureL10n.pPrinOther(),
   };
 
   /// Dịch loại đề xuất nhà bếp.
   static String kitchenRequestType(String raw) => switch (raw.toLowerCase().trim()) {
-    'ingredient_purchase' => 'Mua nguyên liệu',
-    'equipment_repair' => 'Sửa thiết bị bếp',
-    'equipment_new' => 'Mua thiết bị mới',
-    'special_diet' => 'Chế độ ăn đặc biệt',
-    'cleaning_supplies' => 'Vật tư vệ sinh',
-    _ => 'Đề xuất bếp',
+    'ingredient_purchase' => PureL10n.pPrinKitchenIngredientPurchase(),
+    'equipment_repair' => PureL10n.pPrinKitchenEquipmentRepair(),
+    'equipment_new' => PureL10n.pPrinKitchenEquipmentNew(),
+    'special_diet' => PureL10n.pPrinKitchenSpecialDiet(),
+    'cleaning_supplies' => PureL10n.pPrinKitchenCleaningSupplies(),
+    _ => PureL10n.pPrinKitchenOther(),
   };
 
   /// Dịch danh mục sự cố an ninh khớp 100% với phân hệ Bảo vệ (`guard_ops`).
   static String securityIncidentCategory(String raw) => switch (raw.toLowerCase().trim()) {
-    'unauthorized_person' => 'Người lạ xâm nhập',
-    'invalid_picker' => 'Người đón không hợp lệ',
-    'child_safety' => 'An toàn trẻ',
-    'accident' => 'Tai nạn / va chạm',
-    'lost_property' => 'Thất lạc tài sản',
-    'equipment' => 'Sự cố thiết bị',
-    'fire' => 'Cháy / khói',
-    'traffic' => 'Giao thông cổng trường',
-    'other' => 'Sự cố khác',
-    _ => 'Sự cố khác',
+    'unauthorized_person' => PureL10n.pPrinIncidentUnauthorized(),
+    'invalid_picker' => PureL10n.pPrinIncidentInvalidPicker(),
+    'child_safety' => PureL10n.pPrinIncidentChildSafety(),
+    'accident' => PureL10n.pPrinIncidentAccident(),
+    'lost_property' => PureL10n.pPrinIncidentLostProperty(),
+    'equipment' => PureL10n.pPrinIncidentEquipment(),
+    'fire' => PureL10n.pPrinIncidentFire(),
+    'traffic' => PureL10n.pPrinIncidentTraffic(),
+    'other' => PureL10n.pPrinIncidentOther(),
+    _ => PureL10n.pPrinIncidentOther(),
   };
 
   /// Dịch trạng thái sự cố an ninh (`open`, `in_progress`, `handed_over`, `closed`).
   static (String, StatusTone) securityIncidentStatus(String raw) => switch (raw.toLowerCase().trim()) {
-    'open' => ('Mới ghi nhận', StatusTone.warning),
-    'in_progress' => ('Đang xử lý', StatusTone.info),
-    'handed_over' => ('Đã bàn giao', StatusTone.primary),
-    'closed' => ('Đã đóng', StatusTone.success),
-    _ => ('Không xác định', StatusTone.neutral),
+    'open' => (PureL10n.pPrinIncidentStatusOpen(), StatusTone.warning),
+    'in_progress' => (PureL10n.pPrinIncidentStatusInProgress(), StatusTone.info),
+    'handed_over' => (PureL10n.pPrinIncidentStatusHandedOver(), StatusTone.primary),
+    'closed' => (PureL10n.pPrinIncidentStatusClosed(), StatusTone.success),
+    _ => (PureL10n.pPrinStatusUnknown(), StatusTone.neutral),
   };
 
   /// Nhãn trạng thái bảng lương đồng bộ giữa HR, Kế toán và Hiệu trưởng.
   static String payrollStatus(String raw) => switch (raw.toLowerCase().trim()) {
-    'draft' => 'Bản nháp',
-    'reviewed' => 'Đã đối soát',
-    'confirmed' => 'Đã xác nhận',
-    'paid' => 'Đã chi trả',
-    _ => 'Không xác định',
+    'draft' => PureL10n.pPrinPayrollDraft(),
+    'reviewed' => PureL10n.pPrinPayrollReviewed(),
+    'confirmed' => PureL10n.pPrinPayrollConfirmed(),
+    'paid' => PureL10n.pPrinPayrollPaid(),
+    _ => PureL10n.pPrinStatusUnknown(),
   };
 
   /// Dịch loại đơn điều chỉnh / bổ sung chấm công.
   static String adjustmentType(String raw) => switch (raw.toUpperCase().trim()) {
-    'MISSING_CHECK_IN' => 'Thiếu giờ vào',
-    'MISSING_CHECK_OUT' => 'Thiếu giờ ra',
-    'LATE_CHECK_IN' => 'Đi muộn',
-    'EARLY_CHECK_OUT' => 'Về sớm',
-    'MANUAL_ADJUSTMENT' => 'Điều chỉnh công',
-    _ => 'Điều chỉnh công',
+    'MISSING_CHECK_IN' => PureL10n.pPrinAdjMissingCheckIn(),
+    'MISSING_CHECK_OUT' => PureL10n.pPrinAdjMissingCheckOut(),
+    'LATE_CHECK_IN' => PureL10n.pPrinAdjLateCheckIn(),
+    'EARLY_CHECK_OUT' => PureL10n.pPrinAdjEarlyCheckOut(),
+    'MANUAL_ADJUSTMENT' => PureL10n.pPrinAdjManual(),
+    _ => PureL10n.pPrinAdjManual(),
   };
 
   /// Dịch mức ưu tiên / độ khẩn (`low`, `normal`, `medium`, `high`, `urgent`, `critical`).
   static (String, StatusTone) priorityBadge(String raw) => switch (raw.toLowerCase().trim()) {
-    'critical' || 'urgent' => ('Khẩn cấp', StatusTone.danger),
-    'high' => ('Ưu tiên cao', StatusTone.warning),
-    'low' => ('Thấp', StatusTone.neutral),
-    _ => ('Bình thường', StatusTone.info),
+    'critical' || 'urgent' => (PureL10n.pPrinPriorityUrgent(), StatusTone.danger),
+    'high' => (PureL10n.pPrinPriorityHigh(), StatusTone.warning),
+    'low' => (PureL10n.pPrinPriorityLow(), StatusTone.neutral),
+    _ => (PureL10n.pPrinPriorityNormal(), StatusTone.info),
   };
 
   /// Dịch thứ trong tuần cho thực đơn.
   static String dayOfWeek(String raw) => switch (raw.toLowerCase().trim()) {
-    'monday' => 'Thứ 2',
-    'tuesday' => 'Thứ 3',
-    'wednesday' => 'Thứ 4',
-    'thursday' => 'Thứ 5',
-    'friday' => 'Thứ 6',
-    'saturday' => 'Thứ 7',
-    'sunday' => 'Chủ nhật',
+    'monday' => PureL10n.pPrinDayMon(),
+    'tuesday' => PureL10n.pPrinDayTue(),
+    'wednesday' => PureL10n.pPrinDayWed(),
+    'thursday' => PureL10n.pPrinDayThu(),
+    'friday' => PureL10n.pPrinDayFri(),
+    'saturday' => PureL10n.pPrinDaySat(),
+    'sunday' => PureL10n.pPrinDaySun(),
     _ => raw,
   };
 
   /// Dịch buổi ăn / loại bữa.
   static String mealType(String raw) => switch (raw.toLowerCase().trim()) {
-    'breakfast' => 'Bữa sáng',
-    'morning_snack' || 'morningsnack' => 'Phụ sáng',
-    'lunch' => 'Bữa trưa',
-    'afternoon_snack' || 'afternoonsnack' => 'Phụ chiều',
+    'breakfast' => PureL10n.pPrinMealBreakfast(),
+    'morning_snack' || 'morningsnack' => PureL10n.pPrinMealMorningSnack(),
+    'lunch' => PureL10n.pPrinMealLunch(),
+    'afternoon_snack' || 'afternoonsnack' => PureL10n.pPrinMealAfternoonSnack(),
     _ => raw,
   };
 
   /// Dịch tên vai trò hiển thị trong chỉ đạo nội bộ và nhật ký.
   static String roleLabel(String raw) => switch (raw.toLowerCase().trim()) {
-    'principal' => 'Ban Giám hiệu',
-    'vice_principal' => 'Phó Hiệu trưởng',
-    'teacher' => 'Giáo viên',
-    'chef' || 'kitchen' => 'Bếp / Dinh dưỡng',
-    'accountant' => 'Kế toán',
-    'hr' => 'Nhân sự',
-    'guard' || 'security' => 'Bảo vệ',
-    'admin' => 'Quản trị',
-    'system' => 'Hệ thống',
+    'principal' => PureL10n.pPrinRolePrincipal(),
+    'vice_principal' => PureL10n.pPrinRoleVicePrincipal(),
+    'teacher' => PureL10n.pPrinRoleTeacher(),
+    'chef' || 'kitchen' => PureL10n.pPrinRoleKitchen(),
+    'accountant' => PureL10n.pPrinRoleAccountant(),
+    'hr' => PureL10n.pPrinRoleHr(),
+    'guard' || 'security' => PureL10n.pPrinRoleGuard(),
+    'admin' => PureL10n.pPrinRoleAdmin(),
+    'system' => PureL10n.pPrinRoleSystem(),
     _ => raw,
   };
 
-  /// Dịch phân loại nhật ký kiểm toán HR sang tiếng Việt.
+  /// Dịch phân loại nhật ký kiểm toán HR.
   static String auditCategory(String raw) => switch (raw.toLowerCase().trim()) {
-    'leave' => 'Nghỉ phép',
-    'payroll' => 'Bảng lương',
-    'timekeeping' || 'attendance' => 'Chấm công',
-    'employee' || 'staff' || 'hr' => 'Nhân sự',
-    'contract' => 'Hợp đồng',
-    'shift' => 'Ca trực',
-    'security' => 'An ninh',
-    'announcement' => 'Thông báo',
-    'system' || 'audit' => 'Hệ thống',
-    '' => 'Khác',
+    'leave' => PureL10n.pPrinAuditLeave(),
+    'payroll' => PureL10n.pPrinAuditPayroll(),
+    'timekeeping' || 'attendance' => PureL10n.pPrinAuditTimekeeping(),
+    'employee' || 'staff' || 'hr' => PureL10n.pPrinRoleHr(),
+    'contract' => PureL10n.pPrinAuditContract(),
+    'shift' => PureL10n.pPrinAuditShift(),
+    'security' => PureL10n.pPrinAuditSecurity(),
+    'announcement' => PureL10n.pPrinAuditAnnouncement(),
+    'system' || 'audit' => PureL10n.pPrinRoleSystem(),
+    '' => PureL10n.pPrinOther(),
     _ => raw,
   };
 
-  /// Dịch nguồn thao tác nhật ký kiểm toán HR sang tiếng Việt.
+  /// Dịch nguồn thao tác nhật ký kiểm toán HR.
   static String auditSource(String raw) => switch (raw.toLowerCase().trim()) {
-    '' || 'system' => 'Hệ thống',
-    'mobile' => 'Ứng dụng di động',
-    'web' => 'Cổng quản trị web',
-    'api' => 'Kết nối API',
-    'cron' || 'scheduler' => 'Tác vụ định kỳ',
-    'device' => 'Thiết bị chấm công',
+    '' || 'system' => PureL10n.pPrinRoleSystem(),
+    'mobile' => PureL10n.pPrinAuditSrcMobile(),
+    'web' => PureL10n.pPrinAuditSrcWeb(),
+    'api' => PureL10n.pPrinAuditSrcApi(),
+    'cron' || 'scheduler' => PureL10n.pPrinAuditSrcCron(),
+    'device' => PureL10n.pPrinAuditSrcDevice(),
     _ => raw,
   };
 
   /// Dịch loại quyết định trong lịch sử phê duyệt (`PR12`).
   static String decisionType(String raw) => switch (raw.toLowerCase().trim()) {
-    'payroll' => 'Lương',
-    'leave' => 'Nghỉ phép',
-    'expense' => 'Chi vận hành',
-    'refund' => 'Hoàn phí',
-    'profile' => 'Hồ sơ',
-    'recruitment' => 'Nhân sự',
-    _ => 'Khác',
+    'payroll' => PureL10n.pPrinDecisionPayroll(),
+    'leave' => PureL10n.pPrinAuditLeave(),
+    'expense' => PureL10n.pPrinDecisionExpense(),
+    'refund' => PureL10n.pPrinDecisionRefund(),
+    'profile' => PureL10n.pPrinDecisionProfile(),
+    'recruitment' => PureL10n.pPrinRoleHr(),
+    _ => PureL10n.pPrinOther(),
   };
 
   /// Dịch tên trường hồ sơ học sinh khi phụ huynh đề nghị cập nhật.
   static String profileField(String raw) => switch (raw.trim()) {
-    'fullName' => 'Họ tên học sinh',
-    'birthDate' => 'Ngày sinh',
-    'gender' => 'Giới tính',
-    'address' => 'Địa chỉ liên hệ',
-    'allergies' => 'Dị ứng thực phẩm',
-    'disease' => 'Tiền sử bệnh lý',
-    'bloodType' => 'Nhóm máu',
-    'parentName' => 'Họ tên phụ huynh',
-    'parentPhone' => 'SĐT phụ huynh',
-    'emergencyContact' => 'Liên hệ khẩn cấp',
-    'authorizedPickups' => 'Người đón ủy quyền',
+    'fullName' => PureL10n.pPrinFieldFullName(),
+    'birthDate' => PureL10n.pPrinFieldBirthDate(),
+    'gender' => PureL10n.pPrinFieldGender(),
+    'address' => PureL10n.pPrinFieldAddress(),
+    'allergies' => PureL10n.pPrinFieldAllergies(),
+    'disease' => PureL10n.pPrinFieldDisease(),
+    'bloodType' => PureL10n.pPrinFieldBloodType(),
+    'parentName' => PureL10n.pPrinFieldParentName(),
+    'parentPhone' => PureL10n.pPrinFieldParentPhone(),
+    'emergencyContact' => PureL10n.pPrinFieldEmergencyContact(),
+    'authorizedPickups' => PureL10n.pPrinFieldAuthorizedPickups(),
     _ => raw,
   };
 
   /// Dịch loại báo cáo lưu trữ (`PR13`).
   static String reportType(String raw) => switch (raw.toLowerCase().trim()) {
-    'finance' => 'Tài chính',
-    'attendance' => 'Điểm danh',
-    'academic' => 'Chuyên môn',
-    'student' => 'Học sinh',
-    'hr' => 'Nhân sự',
-    'class' => 'Lớp học',
-    _ => 'Tổng hợp',
+    'finance' => PureL10n.pPrinReportFinance(),
+    'attendance' => PureL10n.pPrinReportAttendance(),
+    'academic' => PureL10n.pPrinReportAcademic(),
+    'student' => PureL10n.pPrinReportStudent(),
+    'hr' => PureL10n.pPrinRoleHr(),
+    'class' => PureL10n.pPrinReportClass(),
+    _ => PureL10n.pPrinReportGeneral(),
   };
 
   /// Dịch loại thông báo nội bộ (`PR15`).
   static String directiveCategory(String raw) => switch (raw.toLowerCase().trim()) {
-    'directive' => 'Chỉ đạo',
-    'meeting' => 'Lịch họp',
-    'shift' => 'Ca trực',
-    _ => 'Thông báo chung',
+    'directive' => PureL10n.pPrinDirDirective(),
+    'meeting' => PureL10n.pPrinDirMeeting(),
+    'shift' => PureL10n.pPrinAuditShift(),
+    _ => PureL10n.pPrinDirGeneral(),
   };
 
   /// Dịch trạng thái điểm danh chi tiết của học sinh (`PR08`).
   static (String, StatusTone) attendanceStatus(String raw) => switch (raw.toLowerCase().trim()) {
-    'present' => ('Có mặt', StatusTone.success),
-    'late' => ('Đi muộn', StatusTone.info),
-    'absent_permission' => ('Nghỉ có phép', StatusTone.warning),
-    'absent' => ('Vắng không phép', StatusTone.danger),
-    _ => ('Chưa điểm danh', StatusTone.neutral),
+    'present' => (PureL10n.pPrinAttPresent(), StatusTone.success),
+    'late' => (PureL10n.pPrinAttLate(), StatusTone.info),
+    'absent_permission' => (PureL10n.pPrinAttExcused(), StatusTone.warning),
+    'absent' => (PureL10n.pPrinAttUnexcused(), StatusTone.danger),
+    _ => (PureL10n.pPrinAttUnmarked(), StatusTone.neutral),
   };
 }

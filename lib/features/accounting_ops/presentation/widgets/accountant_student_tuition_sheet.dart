@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -66,13 +67,14 @@ class _StudentTuitionBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     return BlocBuilder<AccountantInvoiceDetailBloc, AccountantInvoiceDetailState>(
       builder: (context, state) {
         final resolvedName = studentName.isNotEmpty
             ? studentName
-            : (state.studentInvoices.firstOrNull?.studentName ?? 'Học sinh');
+            : (state.studentInvoices.firstOrNull?.studentName ?? l10n.acctStudentFallback);
         final resolvedClass = className.isNotEmpty ? className : (state.studentInvoices.firstOrNull?.className ?? '');
 
         return Padding(
@@ -84,16 +86,16 @@ class _StudentTuitionBody extends StatelessWidget {
               children: [
                 AppCardHeader(
                   title: Text(
-                    'Hồ sơ học phí bé',
+                    l10n.acctStudentTuitionTitle,
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   subtitle: Text(
                     '$resolvedName${resolvedClass.isNotEmpty ? ' · $resolvedClass' : ''}',
                     style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
                   ),
-                  trailing: const AppStatusChip(
+                  trailing: AppStatusChip(
                     dense: true,
-                    label: 'Phạm vi học phí',
+                    label: l10n.acctTuitionScopeChip,
                     tone: StatusTone.info,
                     icon: Icons.school_outlined,
                   ),
@@ -111,9 +113,9 @@ class _StudentTuitionBody extends StatelessWidget {
                         context.read<AccountantInvoiceDetailBloc>().add(AccountantStudentTuitionLoaded(studentId)),
                   )
                 else if (state.studentInvoices.isEmpty)
-                  const AppEmptyState(
-                    title: 'Chưa có hóa đơn học phí',
-                    message: 'Học sinh này chưa phát sinh hóa đơn nào trong hệ thống.',
+                  AppEmptyState(
+                    title: l10n.acctNoTuitionInvoicesTitle,
+                    message: l10n.acctStudentNoInvoicesMsg,
                     icon: Icons.receipt_long_outlined,
                   )
                 else ...[
@@ -124,28 +126,28 @@ class _StudentTuitionBody extends StatelessWidget {
                       children: [
                         AppCardHeader(
                           title: Text(
-                            'Tổng hợp đa kỳ (${state.studentInvoices.length} hóa đơn)',
+                            l10n.acctMultiPeriodSummary(state.studentInvoices.length),
                             style: theme.textTheme.titleSmall,
                           ),
                           trailing: AppStatusChip(
                             dense: true,
                             label: state.studentOverdueCount > 0
-                                ? '${state.studentOverdueCount} quá hạn'
-                                : (state.studentTotalRemaining > 0 ? 'Còn công nợ' : 'Đã đóng đủ'),
+                                ? l10n.acctOverdueCountChip(state.studentOverdueCount)
+                                : (state.studentTotalRemaining > 0 ? l10n.acctHasBalanceChip : l10n.acctFullyPaidChip),
                             tone: state.studentOverdueCount > 0
                                 ? StatusTone.danger
                                 : (state.studentTotalRemaining > 0 ? StatusTone.warning : StatusTone.success),
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
-                        MoneyRow(label: 'Tổng phải thu nhiều kỳ', value: Formatters.money(state.studentTotalBilled)),
+                        MoneyRow(label: l10n.acctTotalBilledMulti, value: Formatters.money(state.studentTotalBilled)),
                         MoneyRow(
-                          label: 'Tổng đã thu',
+                          label: l10n.acctTotalCollected,
                           value: Formatters.money(state.studentTotalPaid),
                           valueColor: semantic.success,
                         ),
                         MoneyRow(
-                          label: 'Tổng công nợ còn lại',
+                          label: l10n.acctTotalRemainingDebt,
                           value: Formatters.money(state.studentTotalRemaining),
                           emphasize: true,
                           valueColor: state.studentTotalRemaining > 0 ? semantic.danger : semantic.success,
@@ -154,7 +156,7 @@ class _StudentTuitionBody extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text('Lịch sử hóa đơn theo kỳ', style: theme.textTheme.titleSmall),
+                  Text(l10n.acctInvoiceHistoryByPeriod, style: theme.textTheme.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
                   for (final inv in state.studentInvoices) ...[
                     _StudentInvoiceRow(
@@ -186,6 +188,7 @@ class _StudentInvoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final statusPres = StatusPresentation.invoice(context, invoice.status);
@@ -198,29 +201,29 @@ class _StudentInvoiceRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text('Kỳ ${invoice.period}', style: theme.textTheme.titleSmall),
+            title: Text(l10n.acctPeriodBadge(invoice.period), style: theme.textTheme.titleSmall),
             subtitle: Text(
-              '${invoice.className}${invoice.dueDate != null ? ' · Hạn ${Formatters.date(invoice.dueDate)}' : ''}',
+              '${invoice.className}${invoice.dueDate != null ? l10n.acctDueDatePrefix(Formatters.date(invoice.dueDate)) : ''}',
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
             trailing: Wrap(
               spacing: AppSpacing.xxs,
               children: [
                 statusPres.chip(dense: true),
-                if (overdue) const AppStatusChip(dense: true, label: 'Quá hạn', tone: StatusTone.danger),
+                if (overdue) AppStatusChip(dense: true, label: l10n.acctOverdueChip, tone: StatusTone.danger),
               ],
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          MoneyRow(label: 'Tổng phải thu', value: Formatters.money(invoice.totalAmount)),
+          MoneyRow(label: l10n.acctKpiTotalBilled, value: Formatters.money(invoice.totalAmount)),
           MoneyRow(
-            label: 'Đã thu / Còn nợ',
+            label: l10n.acctPaidSlashRemaining,
             value: '${Formatters.money(invoice.paidAmount)} / ${Formatters.money(invoice.remainingAmount)}',
             valueColor: invoice.remainingAmount > 0 ? semantic.danger : semantic.success,
           ),
           if (onTap != null)
             Text(
-              'Chạm để mở chi tiết hóa đơn',
+              l10n.acctTapToOpenInvoiceDetail,
               style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary),
             ),
         ],

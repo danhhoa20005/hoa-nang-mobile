@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -29,6 +30,7 @@ class TuitionRefundsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final semantic = context.semantic;
     final isClosed = state.isPeriodClosed;
@@ -40,10 +42,13 @@ class TuitionRefundsTab extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('Yêu cầu hoàn học phí (${state.refundRequests.length})', style: theme.textTheme.titleMedium),
+              child: Text(
+                l10n.acctRefundRequestsCount(state.refundRequests.length),
+                style: theme.textTheme.titleMedium,
+              ),
             ),
             AppButton(
-              label: 'Tạo đề nghị',
+              label: l10n.acctCreateRequestBtn,
               icon: Icons.add_rounded,
               variant: AppButtonVariant.tonal,
               expand: false,
@@ -53,16 +58,13 @@ class TuitionRefundsTab extends StatelessWidget {
         ),
         if (!canCreate) ...[
           const SizedBox(height: AppSpacing.xs),
-          const AppNoticeBanner(
-            tone: StatusTone.info,
-            message: 'Chỉ có thể lập yêu cầu hoàn học phí cho hóa đơn đã phát sinh thu tiền trong kỳ đang xem.',
-          ),
+          AppNoticeBanner(tone: StatusTone.info, message: l10n.acctRefundEligibleHint),
         ],
         const SizedBox(height: AppSpacing.sm),
         if (state.refundRequests.isEmpty)
-          const AppEmptyState(
-            title: 'Chưa có yêu cầu hoàn học phí',
-            message: 'Các yêu cầu chờ duyệt hoặc đã được Ban Giám hiệu phê duyệt sẽ hiển thị tại đây.',
+          AppEmptyState(
+            title: l10n.acctNoRefundRequestsTitle,
+            message: l10n.acctNoRefundRequestsMsg,
             icon: Icons.currency_exchange_rounded,
           )
         else
@@ -98,6 +100,7 @@ class _RefundCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final (label, tone, icon) = AccountingStatusHelpers.requestStatus(refund.status);
     // SECURITY: Nút chi trả CHỈ bật khi Ban Giám hiệu đã phê duyệt (`approved`) và kỳ đang mở.
@@ -110,37 +113,38 @@ class _RefundCard extends StatelessWidget {
         children: [
           AppCardHeader(
             title: Text(
-              refund.studentName.isEmpty ? 'Hóa đơn #${refund.invoiceId}' : refund.studentName,
+              refund.studentName.isEmpty ? l10n.acctInvoiceNumberHash(refund.invoiceId) : refund.studentName,
               style: theme.textTheme.titleSmall,
             ),
             subtitle: Text(
-              '${refund.className}${refund.period.isNotEmpty ? ' · Kỳ ${refund.period}' : ''}',
+              '${refund.className}${refund.period.isNotEmpty ? l10n.acctPeriodPrefixDot(refund.period) : ''}',
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
             trailing: AppStatusChip(dense: true, label: label, tone: tone, icon: icon),
           ),
           const SizedBox(height: AppSpacing.xs),
           MoneyRow(
-            label: 'Số tiền hoàn',
+            label: l10n.acctRefundAmountLabel,
             value: Formatters.money(refund.amount),
             emphasize: true,
             valueColor: semantic.danger,
           ),
-          Text('Lý do: ${refund.reason}', style: theme.textTheme.bodyMedium),
+          Text(l10n.acctReasonWithText(refund.reason), style: theme.textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.xxs),
           Text(
-            'Người đề nghị: ${refund.requestedByName}${refund.reviewedByName.isNotEmpty ? ' · Duyệt bởi: ${refund.reviewedByName}' : ''}',
+            '${l10n.acctRequestedByPrefix(refund.requestedByName)}'
+            '${refund.reviewedByName.isNotEmpty ? l10n.acctApprovedBySuffix(refund.reviewedByName) : ''}',
             style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
           ),
           if (refund.reviewNote.isNotEmpty)
             Text(
-              'Ghi chú duyệt: ${refund.reviewNote}',
+              l10n.acctReviewNoteWithText(refund.reviewNote),
               style: theme.textTheme.bodySmall?.copyWith(color: semantic.muted),
             ),
           if (refund.status == 'approved') ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: isPeriodClosed ? 'Kỳ kế toán đã khóa' : 'Chi trả hoàn phí',
+              label: isPeriodClosed ? l10n.acctPeriodClosedChip : l10n.acctPayRefundAction,
               icon: Icons.payments_outlined,
               onPressed: canPayNow ? onPay : null,
             ),

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_approval_card.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import 'principal_approval_card_wrapper.dart';
 import 'principal_approval_detail_helpers.dart';
@@ -20,22 +22,24 @@ class StudentLeaveListSection extends StatelessWidget {
     required this.items,
     required this.busy,
     required this.onReview,
-    this.titlePrefix = 'Đơn xin nghỉ học sinh',
+    this.titlePrefix,
   });
 
   final List<StudentLeaveItem> items;
   final bool busy;
   final void Function(StudentLeaveItem item, bool approve) onReview;
-  final String titlePrefix;
+  final String? titlePrefix;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final prefix = titlePrefix ?? l10n.prinStudentLeaveHeader;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: '$titlePrefix (${items.length})', topPadding: AppSpacing.sm),
+        AppSectionHeader(title: '$prefix (${items.length})', topPadding: AppSpacing.sm),
         if (items.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Chưa có đơn xin nghỉ học sinh cần xử lý.')
+          PrincipalEmptyQueueCard(message: l10n.prinEmptyStudentLeaveQueue)
         else
           for (final item in items) ...[
             PrincipalApprovalCardWrapper(
@@ -48,17 +52,20 @@ class StudentLeaveListSection extends StatelessWidget {
               ),
               child: LucianApprovalCard(
                 title: '${item.studentName} · ${item.className}',
-                subtitle:
-                    '${Formatters.dateKeyDisplay(item.startDate)} → ${Formatters.dateKeyDisplay(item.endDate)} · PH: ${item.requesterName}',
+                subtitle: l10n.prinStudentLeaveSubtitle(
+                  Formatters.dateKeyDisplay(item.startDate),
+                  Formatters.dateKeyDisplay(item.endDate),
+                  item.requesterName,
+                ),
                 highlightText: item.reason,
                 icon: Icons.child_care_rounded,
                 phase: _phaseOf(item.status),
-                statusLabel: _statusText(item.status),
-                approveLabel: 'Duyệt đơn',
-                rejectLabel: 'Từ chối',
+                statusLabel: _statusText(l10n, item.status),
+                approveLabel: l10n.prinApproveRequest,
+                rejectLabel: l10n.commonReject,
                 onApprove: (busy || item.status != 'pending') ? null : () => onReview(item, true),
                 onReject: (busy || item.status != 'pending') ? null : () => onReview(item, false),
-                metaChip: _statusChip(item.status),
+                metaChip: _statusChip(l10n, item.status),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -77,13 +84,14 @@ class ParentFeedbackListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: 'Góp ý phụ huynh (${items.length})', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinParentFeedbackHeader(items.length), topPadding: AppSpacing.md),
         if (items.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Chưa có góp ý phụ huynh chờ phản hồi.')
+          PrincipalEmptyQueueCard(message: l10n.prinEmptyParentFeedbackQueue)
         else
           for (final item in items) ...[
             AppCard(
@@ -93,17 +101,17 @@ class ParentFeedbackListSection extends StatelessWidget {
                   AppCardHeader(
                     title: Text(item.subject, style: theme.textTheme.titleSmall),
                     subtitle: Text(
-                      'Bé ${item.studentName} (${item.className}) · PH: ${item.parentName}',
+                      l10n.prinFeedbackCardSubtitle(item.studentName, item.className, item.parentName),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
-                    trailing: _statusChip(item.status),
+                    trailing: _statusChip(l10n, item.status),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(item.message, style: theme.textTheme.bodyMedium),
                   if (item.response.isNotEmpty) ...[
                     const Divider(height: AppSpacing.md),
                     Text(
-                      'Phản hồi nhà trường: ${item.response}',
+                      l10n.prinSchoolResponsePrefix(item.response),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w600,
@@ -113,7 +121,7 @@ class ParentFeedbackListSection extends StatelessWidget {
                   if (item.status != 'closed') ...[
                     const SizedBox(height: AppSpacing.sm),
                     AppButton(
-                      label: item.response.isEmpty ? 'Phản hồi phụ huynh' : 'Cập nhật phản hồi',
+                      label: item.response.isEmpty ? l10n.prinRespondParentTitle : l10n.prinUpdateResponseBtn,
                       icon: Icons.reply_rounded,
                       variant: AppButtonVariant.outlined,
                       expand: false,
@@ -139,12 +147,13 @@ class ProfileChangeListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: 'Yêu cầu sửa hồ sơ học sinh (${items.length})', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.prinProfileChangeHeader(items.length), topPadding: AppSpacing.md),
         if (items.isEmpty)
-          const PrincipalEmptyQueueCard(message: 'Chưa có yêu cầu cập nhật hồ sơ học sinh.')
+          PrincipalEmptyQueueCard(message: l10n.prinEmptyProfileChangeQueue)
         else
           for (final item in items) ...[
             PrincipalApprovalCardWrapper(
@@ -157,16 +166,16 @@ class ProfileChangeListSection extends StatelessWidget {
               ),
               child: LucianApprovalCard(
                 title: '${item.studentName} · ${item.className}',
-                subtitle: 'Phụ huynh: ${item.requesterName}',
-                highlightText: _changesSummary(item),
+                subtitle: l10n.prinParentLabel(item.requesterName),
+                highlightText: _changesSummary(l10n, item),
                 icon: Icons.manage_accounts_rounded,
                 phase: _phaseOf(item.status),
-                statusLabel: _statusText(item.status),
-                approveLabel: 'Duyệt cập nhật',
-                rejectLabel: 'Từ chối',
+                statusLabel: _statusText(l10n, item.status),
+                approveLabel: l10n.prinApproveUpdateBtn,
+                rejectLabel: l10n.commonReject,
                 onApprove: (busy || item.status != 'pending') ? null : () => onReview(item, true),
                 onReject: (busy || item.status != 'pending') ? null : () => onReview(item, false),
-                metaChip: _statusChip(item.status),
+                metaChip: _statusChip(l10n, item.status),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -175,14 +184,17 @@ class ProfileChangeListSection extends StatelessWidget {
     );
   }
 
-  static String _changesSummary(ProfileChangeRequestItem item) {
+  static String _changesSummary(AppLocalizations l10n, ProfileChangeRequestItem item) {
     if (item.changes.isNotEmpty) {
       return item.changes.entries
           .take(2)
           .map((e) => '${PrincipalApprovalLabels.profileField(e.key)}: ${e.value}')
           .join(' · ');
     }
-    return 'Trường đề nghị sửa: ${item.changedFields.isEmpty ? 'Thông tin hồ sơ' : item.changedFields.map(PrincipalApprovalLabels.profileField).join(', ')}';
+    final fields = item.changedFields.isEmpty
+        ? l10n.prinProfileInfoFallback
+        : item.changedFields.map(PrincipalApprovalLabels.profileField).join(', ');
+    return l10n.prinRequestedFieldsPrefix(fields);
   }
 }
 
@@ -192,24 +204,24 @@ LucianApprovalPhase _phaseOf(String status) => switch (status) {
   _ => LucianApprovalPhase.pending,
 };
 
-AppStatusChip _statusChip(String status) => switch (status) {
+AppStatusChip _statusChip(AppLocalizations l10n, String status) => switch (status) {
   'approved' ||
   'responded' ||
-  'closed' => AppStatusChip(label: _statusText(status), tone: StatusTone.success, dense: true),
-  'rejected' => AppStatusChip(label: _statusText(status), tone: StatusTone.danger, dense: true),
-  'cancelled' => AppStatusChip(label: _statusText(status), tone: StatusTone.neutral, dense: true),
-  'in_progress' => AppStatusChip(label: _statusText(status), tone: StatusTone.info, dense: true),
-  'pending' => AppStatusChip(label: _statusText(status), tone: StatusTone.warning, dense: true),
-  _ => AppStatusChip(label: _statusText(status), tone: StatusTone.neutral, dense: true),
+  'closed' => AppStatusChip(label: _statusText(l10n, status), tone: StatusTone.success, dense: true),
+  'rejected' => AppStatusChip(label: _statusText(l10n, status), tone: StatusTone.danger, dense: true),
+  'cancelled' => AppStatusChip(label: _statusText(l10n, status), tone: StatusTone.neutral, dense: true),
+  'in_progress' => AppStatusChip(label: _statusText(l10n, status), tone: StatusTone.info, dense: true),
+  'pending' => AppStatusChip(label: _statusText(l10n, status), tone: StatusTone.warning, dense: true),
+  _ => AppStatusChip(label: _statusText(l10n, status), tone: StatusTone.neutral, dense: true),
 };
 
-String _statusText(String status) => switch (status) {
-  'approved' => 'Đã duyệt',
-  'responded' => 'Đã phản hồi',
-  'closed' => 'Đã đóng',
-  'rejected' => 'Từ chối',
-  'cancelled' => 'Đã hủy',
-  'in_progress' => 'Đang xử lý',
-  'pending' => 'Chờ duyệt',
-  _ => 'Không xác định',
+String _statusText(AppLocalizations l10n, String status) => switch (status) {
+  'approved' => l10n.statusApproved,
+  'responded' => l10n.statusResponded,
+  'closed' => l10n.prinStatusClosed,
+  'rejected' => l10n.statusRejected,
+  'cancelled' => l10n.statusCancelled,
+  'in_progress' => l10n.prinStatusInProgress,
+  'pending' => l10n.statusPending,
+  _ => l10n.statusUnknown,
 };

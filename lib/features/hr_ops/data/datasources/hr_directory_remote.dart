@@ -4,6 +4,7 @@ import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_directory_entities.dart';
 import '../../domain/entities/hr_guards.dart';
 import '../mappers/hr_directory_mapper.dart';
@@ -30,9 +31,7 @@ class HrDirectoryRemote {
 
   Future<Result<HrEmployee>> createEmployee(EmployeeDraftInput input) async {
     if (!HrHierarchyGuard.canHrAssignEmployeePosition(input.position)) {
-      return const Result.failure(
-        ForbiddenFailure(message: 'Nhân sự (HR) không có quyền bổ nhiệm chức vụ Hiệu trưởng hoặc Quản trị trường.'),
-      );
+      return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemotePositionForbidden()));
     }
     return guardResult(() async {
       final body = await _client.post(ApiEndpoints.hrEmployees, body: HrDirectoryMapper.employeeDraftToJson(input));
@@ -42,9 +41,7 @@ class HrDirectoryRemote {
 
   Future<Result<HrEmployee>> updateEmployee(String employeeId, EmployeeDraftInput input) async {
     if (!HrHierarchyGuard.canHrAssignEmployeePosition(input.position)) {
-      return const Result.failure(
-        ForbiddenFailure(message: 'Nhân sự (HR) không có quyền bổ nhiệm chức vụ Hiệu trưởng hoặc Quản trị trường.'),
-      );
+      return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemotePositionForbidden()));
     }
     return guardResult(() async {
       final body = await _client.put(
@@ -85,9 +82,7 @@ class HrDirectoryRemote {
 
   Future<Result<InternalAccount>> createInternalAccount(InternalAccountCreateInput input) async {
     if (!HrHierarchyGuard.canHrAssignRole(input.role, position: input.position)) {
-      return const Result.failure(
-        ForbiddenFailure(message: 'Nhân sự (HR) không có quyền tạo tài khoản Admin hoặc Hiệu trưởng.'),
-      );
+      return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemoteCreateAccountForbidden()));
     }
     return guardResult(() async {
       final body = await _client.post(
@@ -133,9 +128,7 @@ class HrDirectoryRemote {
     bool releaseClassroomAssignments = false,
   }) async {
     if (!HrHierarchyGuard.canHrAssignRole(role, position: position)) {
-      return const Result.failure(
-        ForbiddenFailure(message: 'Nhân sự (HR) không có quyền gán vai trò Admin hoặc Hiệu trưởng.'),
-      );
+      return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemoteAssignRoleForbidden()));
     }
     return guardResult(() async {
       final body = await _client.patch(

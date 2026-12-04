@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/guard_dashboard_entities.dart';
 import 'guard_logs_mapper.dart';
 
@@ -24,7 +25,7 @@ abstract final class GuardDashboardMapper {
     id: json.str('id') ?? json.id('_id') ?? '',
     type: json.strOr('type', json.strOr('category', 'CAMPUS_EVENT')),
     tone: json.strOr('tone', 'info'),
-    title: json.strOr('title', 'Sự kiện tại cổng'),
+    title: json.strOr('title', PureL10n.pGuardLiveScanDefaultTitle()),
     message: json.strOr('message'),
     subjectType: json.strOr('subjectType'),
     personCode: json.strOr('personCode'),

@@ -7,6 +7,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/principal_dashboard_entities.dart';
 import '../../domain/entities/principal_operations_entities.dart';
 import 'principal_alerts_sheet_sections.dart';
@@ -101,12 +102,12 @@ class _PrincipalAlertsSheetContentState extends State<PrincipalAlertsSheetConten
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Cảnh báo điều hành',
+                        l10n.prinAlertsSheetTitle,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       if (alerts != null && alerts.date.isNotEmpty)
                         Text(
-                          'Ngày ${Formatters.dateKeyDisplay(alerts.date)}',
+                          l10n.prinDateLabel(Formatters.dateKeyDisplay(alerts.date)),
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                     ],
@@ -114,7 +115,7 @@ class _PrincipalAlertsSheetContentState extends State<PrincipalAlertsSheetConten
                 ),
                 IconButton(
                   constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                  tooltip: 'Đóng',
+                  tooltip: l10n.commonClose,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -130,9 +131,9 @@ class _PrincipalAlertsSheetContentState extends State<PrincipalAlertsSheetConten
                   if (widget.alertsFailure != null) ...[
                     AppNoticeBanner(
                       tone: StatusTone.danger,
-                      title: 'Không thể tải dữ liệu cảnh báo',
+                      title: l10n.prinAlertsLoadError,
                       message: failureMessage(l10n, widget.alertsFailure!),
-                      actionLabel: widget.onRetry != null ? 'Thử lại' : null,
+                      actionLabel: widget.onRetry != null ? l10n.commonRetry : null,
                       onAction: widget.onRetry == null
                           ? null
                           : () {
@@ -143,11 +144,11 @@ class _PrincipalAlertsSheetContentState extends State<PrincipalAlertsSheetConten
                     const SizedBox(height: AppSpacing.sm),
                   ],
                   if (alerts == null && widget.alertsFailure == null)
-                    const PrincipalEmptyQueueCard(message: 'Chưa có dữ liệu cảnh báo cho hôm nay.')
+                    PrincipalEmptyQueueCard(message: l10n.prinAlertsEmptyToday)
                   else if (alerts != null) ...[
-                    _buildFilters(),
+                    _buildFilters(l10n),
                     const SizedBox(height: AppSpacing.sm),
-                    ..._buildSections(alerts),
+                    ..._buildSections(l10n, alerts),
                   ],
                 ],
               ),
@@ -158,19 +159,19 @@ class _PrincipalAlertsSheetContentState extends State<PrincipalAlertsSheetConten
     );
   }
 
-  Widget _buildFilters() {
-    const cats = [
-      (_AlertCategory.all, 'Tất cả'),
-      (_AlertCategory.security, 'An ninh'),
-      (_AlertCategory.hr, 'Nhân sự'),
-      (_AlertCategory.kitchen, 'Bếp ăn'),
-      (_AlertCategory.pickup, 'Đón trả'),
-      (_AlertCategory.overdue, 'Quá hạn'),
+  Widget _buildFilters(AppLocalizations l10n) {
+    final cats = [
+      (_AlertCategory.all, l10n.prinFilterAll),
+      (_AlertCategory.security, l10n.prinOpsTabSecurity),
+      (_AlertCategory.hr, l10n.prinTabHr),
+      (_AlertCategory.kitchen, l10n.prinFilterKitchen),
+      (_AlertCategory.pickup, l10n.prinFilterPickup),
+      (_AlertCategory.overdue, l10n.prinFilterOverdue),
     ];
-    const sevs = [
-      (_AlertSeverity.all, 'Mọi mức'),
-      (_AlertSeverity.critical, 'Khẩn cấp'),
-      (_AlertSeverity.warning, 'Cảnh báo'),
+    final sevs = [
+      (_AlertSeverity.all, l10n.prinFilterAllLevels),
+      (_AlertSeverity.critical, l10n.prinPriorityUrgent),
+      (_AlertSeverity.warning, l10n.prinTileAlerts),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,7 +208,7 @@ class _PrincipalAlertsSheetContentState extends State<PrincipalAlertsSheetConten
     );
   }
 
-  List<Widget> _buildSections(PrincipalAlerts alerts) {
+  List<Widget> _buildSections(AppLocalizations l10n, PrincipalAlerts alerts) {
     final widgets = <Widget>[];
     final showCritical = _severity == _AlertSeverity.all || _severity == _AlertSeverity.critical;
     final showWarning = _severity == _AlertSeverity.all || _severity == _AlertSeverity.warning;
@@ -278,16 +279,16 @@ class _PrincipalAlertsSheetContentState extends State<PrincipalAlertsSheetConten
       return [
         if (_category != _AlertCategory.all || _severity != _AlertSeverity.all)
           AppFilterEmptyState(
-            title: 'Không có cảnh báo khớp bộ lọc',
-            message: 'Thử chuyển bộ lọc về Tất cả để xem toàn bộ cảnh báo hôm nay.',
-            clearLabel: 'Xóa bộ lọc',
+            title: l10n.prinNoMatchingAlertsTitle,
+            message: l10n.prinNoMatchingAlertsMsg,
+            clearLabel: l10n.prinClearFilters,
             onClearFilter: () => setState(() {
               _category = _AlertCategory.all;
               _severity = _AlertSeverity.all;
             }),
           )
         else
-          const PrincipalEmptyQueueCard(message: 'Hiện không ghi nhận cảnh báo điều hành nào cần xử lý.'),
+          PrincipalEmptyQueueCard(message: l10n.prinNoAlertsToHandle),
       ];
     }
     return widgets;

@@ -1,4 +1,5 @@
 import '../../../../core/network/api_response.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_module_drilldown_entities.dart';
 
 /// Mapper thuần cho các báo cáo drill-down Tài chính, Bếp/Kho, Báo cáo lưu trữ & Chỉ đạo đã gửi (`PR10`, `PR11`, `PR13`, `PR15`).
@@ -22,7 +23,7 @@ abstract final class PrincipalModuleDrilldownMapper {
 
   static FinanceDebtItem _debtItemFromJson(JsonMap e) => FinanceDebtItem(
     id: e.id('_id') ?? '',
-    studentName: e.strOr('studentName', 'Học sinh'),
+    studentName: e.strOr('studentName', PureL10n.pPrinFallbackStudent()),
     className: e.strOr('className'),
     period: e.strOr('period'),
     totalAmount: e.optionalMoney('totalAmount'),
@@ -88,7 +89,7 @@ abstract final class PrincipalModuleDrilldownMapper {
     final ing = e.obj('ingredientId');
     return InventoryExpiryAlertItem(
       id: e.id('_id') ?? '',
-      ingredientName: e.strOr('ingredientName', ing?.strOr('name') ?? 'Nguyên liệu'),
+      ingredientName: e.strOr('ingredientName', ing?.strOr('name') ?? PureL10n.pPrinFallbackIngredient()),
       quantity: _doubleOf(e['quantity']),
       unit: e.strOr('unit', ing?.strOr('unit') ?? ''),
       lotNumber: e.strOr('lotNumber', e.strOr('batchNumber')),
@@ -98,7 +99,7 @@ abstract final class PrincipalModuleDrilldownMapper {
 
   static InventoryLowStockItem _lowStockFromJson(JsonMap e) => InventoryLowStockItem(
     ingredientId: e.id('ingredientId') ?? '',
-    name: e.strOr('name', 'Nguyên liệu'),
+    name: e.strOr('name', PureL10n.pPrinFallbackIngredient()),
     code: e.strOr('code'),
     unit: e.strOr('unit'),
     currentStock: _doubleOf(e['currentStock']),
@@ -110,7 +111,7 @@ abstract final class PrincipalModuleDrilldownMapper {
     reportType: json.strOr('reportType'),
     period: json.strOr('period'),
     periodValue: json.strOr('periodValue'),
-    generatedByName: json.strOr('generatedByName', 'Hệ thống'),
+    generatedByName: json.strOr('generatedByName', PureL10n.pPrinRoleSystem()),
     status: json.strOr('status', 'draft'),
     note: json.strOr('note'),
     generatedAt: json.dateTime('generatedAt') ?? json.dateTime('createdAt'),
@@ -135,7 +136,7 @@ abstract final class PrincipalModuleDrilldownMapper {
       if (val is Map<String, Object?> && prefix.isEmpty) {
         _flattenMetrics(val, key, out);
       } else if (val is List) {
-        out[key] = '${val.length} mục';
+        out[key] = PureL10n.pPrinItemCount(val.length);
       } else {
         out[key] = val.toString();
       }
@@ -172,7 +173,7 @@ abstract final class PrincipalModuleDrilldownMapper {
           .map(
             (r) => DirectiveRecipientReceipt(
               userId: r.id('userId') ?? '',
-              fullName: r.strOr('fullName', 'Nhân sự'),
+              fullName: r.strOr('fullName', PureL10n.pPrinFallbackStaff()),
               role: r.strOr('role'),
               isRead: r.boolOr('isRead'),
               readAt: r.dateTime('readAt'),

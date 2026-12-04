@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../l10n/gen/pure_l10n.dart';
+
 /// Khách ra vào trường (`GET /guard/visitors`, `POST /guard/visitors`).
 class GuardVisitor extends Equatable {
   const GuardVisitor({
@@ -99,7 +101,7 @@ class GuardSupplierDelivery extends Equatable {
     this.orderCode = '',
     this.phone = '',
     this.vehiclePlate = '',
-    this.allowedArea = 'Khu vực giao nhận',
+    this.allowedArea = '',
     this.note = '',
     this.checkInAt,
     this.checkOutAt,
@@ -155,13 +157,17 @@ class GuardSupplierDelivery extends Equatable {
 /// SECURITY: Cố ý KHÔNG có `'closed'` — bảo vệ chỉ được chuyển sang `'in_progress'`
 /// hoặc `'handed_over'` (gửi `'closed'` bị server chặn 403).
 enum GuardIncidentUpdateStatus {
-  inProgress('in_progress', 'Đang xử lý'),
-  handedOver('handed_over', 'Bàn giao quản lý');
+  inProgress('in_progress'),
+  handedOver('handed_over');
 
-  const GuardIncidentUpdateStatus(this.apiValue, this.label);
+  const GuardIncidentUpdateStatus(this.apiValue);
 
   final String apiValue;
-  final String label;
+
+  String get label => switch (this) {
+    GuardIncidentUpdateStatus.inProgress => PureL10n.pGuardIncidentStatusInProgress(),
+    GuardIncidentUpdateStatus.handedOver => PureL10n.pGuardIncidentStatusHandedOver(),
+  };
 }
 
 /// Chỉ đạo từ Ban Giám hiệu gắn trên sự cố an ninh (chỉ đọc đối với bảo vệ).

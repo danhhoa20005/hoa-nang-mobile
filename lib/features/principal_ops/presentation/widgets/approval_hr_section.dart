@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -36,6 +37,7 @@ class ApprovalHrSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final showLeaves = categoryFilter == 'all' || categoryFilter == 'leave';
     final showCorr =
         showCorrections && onReviewCorrection != null && (categoryFilter == 'all' || categoryFilter == 'correction');
@@ -44,9 +46,9 @@ class ApprovalHrSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showLeaves) ...[
-          AppSectionHeader(title: 'Đơn nghỉ phép nhân sự (${staffLeaves.length})', topPadding: AppSpacing.xs),
+          AppSectionHeader(title: l10n.prinStaffLeaveHeader(staffLeaves.length), topPadding: AppSpacing.xs),
           if (staffLeaves.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Không có đơn nghỉ phép nhân sự chờ duyệt.')
+            PrincipalEmptyQueueCard(message: l10n.prinEmptyStaffLeaveQueue)
           else
             for (final item in staffLeaves) ...[
               PrincipalApprovalCardWrapper(
@@ -59,13 +61,16 @@ class ApprovalHrSection extends StatelessWidget {
                 ),
                 child: LucianApprovalCard(
                   title: item.employeeName,
-                  subtitle:
-                      '${Formatters.date(item.startDate)} → ${Formatters.date(item.endDate)} · ${item.totalDays} ngày',
+                  subtitle: l10n.prinLeaveDateRangeDays(
+                    Formatters.date(item.startDate),
+                    Formatters.date(item.endDate),
+                    item.totalDays,
+                  ),
                   highlightText: item.reason,
                   icon: Icons.event_busy_rounded,
                   phase: LucianApprovalPhase.pending,
-                  approveLabel: 'Duyệt nghỉ',
-                  rejectLabel: 'Từ chối',
+                  approveLabel: l10n.prinApproveLeaveBtn,
+                  rejectLabel: l10n.commonReject,
                   onApprove: busy ? null : () => onReviewLeave(item, true),
                   onReject: busy ? null : () => onReviewLeave(item, false),
                   metaChip: AppStatusChip(
@@ -79,9 +84,9 @@ class ApprovalHrSection extends StatelessWidget {
             ],
         ],
         if (showCorr) ...[
-          AppSectionHeader(title: 'Đơn bổ sung chấm công (${corrections.length})', topPadding: AppSpacing.md),
+          AppSectionHeader(title: l10n.prinCorrectionHeader(corrections.length), topPadding: AppSpacing.md),
           if (corrections.isEmpty)
-            const PrincipalEmptyQueueCard(message: 'Không có đơn bổ sung chấm công chờ duyệt.')
+            PrincipalEmptyQueueCard(message: l10n.prinEmptyCorrectionQueue)
           else
             for (final item in corrections) ...[
               _CorrectionApprovalCard(
@@ -116,6 +121,7 @@ class _CorrectionApprovalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typeLabel = PrincipalApprovalLabels.adjustmentType(item.adjustmentType);
     return PrincipalApprovalCardWrapper(
       onTapDetail: () => PrincipalApprovalDetailSheets.correction(
@@ -128,20 +134,20 @@ class _CorrectionApprovalCard extends StatelessWidget {
       ),
       child: LucianApprovalCard(
         title: item.employeeName,
-        subtitle: '$typeLabel · ${Formatters.date(item.workDate)} lúc ${item.requestedTime}',
+        subtitle: l10n.prinCorrectionSubtitle(typeLabel, Formatters.date(item.workDate), item.requestedTime),
         highlightText: item.reason,
         icon: Icons.access_time_filled_rounded,
         phase: LucianApprovalPhase.pending,
-        approveLabel: 'Phê duyệt',
-        rejectLabel: 'Từ chối',
+        approveLabel: l10n.commonApprove,
+        rejectLabel: l10n.commonReject,
         onApprove: (busy || isSelf) ? null : onApprove,
         onReject: (busy || isSelf) ? null : onReject,
         metaChip: AppStatusChip(
-          label: isSelf ? 'Tự lập' : 'v${item.version}',
+          label: isSelf ? l10n.prinSelfCreatedTag : 'v${item.version}',
           tone: isSelf ? StatusTone.danger : StatusTone.neutral,
           dense: true,
         ),
-        footerNote: isSelf ? 'Không thể tự duyệt phiếu của mình.' : null,
+        footerNote: isSelf ? l10n.prinNoSelfApproveOwnSlip : null,
       ),
     );
   }

@@ -43,7 +43,7 @@ extension JsonReader on JsonMap {
   int requireMoney(String key) {
     final parsed = _parseStrictMoney(this[key]);
     if (parsed == null) {
-      throw AppException(MalformedResponseFailure(message: 'Dữ liệu số tiền không hợp lệ tại trường $key'));
+      throw AppException(MalformedResponseFailure(message: 'Invalid monetary value for field $key'));
     }
     return parsed;
   }
@@ -105,7 +105,7 @@ extension JsonReader on JsonMap {
 List<JsonMap> requireDataList(Object? body) {
   final map = requireMap(body);
   final data = map['data'];
-  if (data is! List<Object?>) throw const AppException(MalformedResponseFailure(message: 'Thiếu danh sách data'));
+  if (data is! List<Object?>) throw const AppException(MalformedResponseFailure(message: 'Missing data list'));
   return data.whereType<Map<String, Object?>>().toList(growable: false);
 }
 
@@ -113,13 +113,13 @@ List<JsonMap> requireDataList(Object? body) {
 JsonMap requireDataMap(Object? body) {
   final map = requireMap(body);
   final data = map['data'];
-  if (data is! Map<String, Object?>) throw const AppException(MalformedResponseFailure(message: 'Thiếu object data'));
+  if (data is! Map<String, Object?>) throw const AppException(MalformedResponseFailure(message: 'Missing data object'));
   return data;
 }
 
 JsonMap requireMap(Object? body) {
   if (body is Map<String, Object?>) return body;
-  throw const AppException(MalformedResponseFailure(message: 'Response không phải JSON object'));
+  throw const AppException(MalformedResponseFailure(message: 'Response is not a JSON object'));
 }
 
 /// Thông tin phân trang chuẩn `{page,limit,total,totalPages}`.

@@ -11,6 +11,8 @@ import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/hr_payroll_comms_entities.dart';
 
+export 'hr_status_display.dart';
+
 /// Đọc ID tài khoản đang đăng nhập một cách an toàn (trả `null` trong widget test độc lập).
 String? readCurrentUserId(BuildContext context) {
   try {
@@ -117,13 +119,14 @@ class HrMonthSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xxs),
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Tháng trước',
+            tooltip: l10n.hrOpsPrevMonth,
             onPressed: () => onChanged(month.previous()),
             icon: const Icon(Icons.chevron_left_rounded),
           ),
@@ -135,7 +138,7 @@ class HrMonthSelector extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'Tháng sau',
+            tooltip: l10n.hrOpsNextMonth,
             onPressed: () => onChanged(month.next()),
             icon: const Icon(Icons.chevron_right_rounded),
           ),
@@ -180,159 +183,3 @@ class HrInfoLine extends StatelessWidget {
     );
   }
 }
-
-/// Ánh xạ trạng thái nghiệp vụ HR sang nhãn tiếng Việt & sắc độ WCAG AA.
-abstract final class HrStatusDisplay {
-  static (String, StatusTone) employeeStatus(String status) => switch (status) {
-    'active' => ('Đang làm việc', StatusTone.success),
-    'on_leave' => ('Tạm nghỉ', StatusTone.warning),
-    'resigned' => ('Đã nghỉ việc', StatusTone.neutral),
-    _ => ('Không xác định', StatusTone.neutral),
-  };
-
-  static (String, StatusTone) accountStatus(String status) => switch (status) {
-    'active' => ('Hoạt động', StatusTone.success),
-    'suspended' => ('Tạm ngưng', StatusTone.warning),
-    'inactive' => ('Đã vô hiệu hóa', StatusTone.danger),
-    _ => ('Không xác định', StatusTone.neutral),
-  };
-
-  static (String, StatusTone) payrollStatus(String status) => switch (status) {
-    'draft' => ('Bản nháp', StatusTone.neutral),
-    'reviewed' => ('Đã đối soát', StatusTone.warning),
-    'confirmed' => ('Đã xác nhận', StatusTone.info),
-    'paid' => ('Đã chi trả', StatusTone.success),
-    _ => ('Không xác định', StatusTone.neutral),
-  };
-
-  static (String, StatusTone) leaveStatus(String status) => switch (status) {
-    'pending' => ('Chờ HT duyệt', StatusTone.warning),
-    'approved' => ('Đã duyệt', StatusTone.success),
-    'rejected' => ('Từ chối', StatusTone.danger),
-    'cancelled' => ('Đã hủy', StatusTone.neutral),
-    _ => ('Không xác định', StatusTone.neutral),
-  };
-
-  static String leaveTypeLabel(String type) => switch (type.toLowerCase().trim()) {
-    'annual' => 'Nghỉ phép năm',
-    'sick' => 'Nghỉ ốm',
-    'maternity' => 'Nghỉ thai sản',
-    'personal' => 'Việc riêng',
-    'unpaid' => 'Nghỉ không lương',
-    'compensatory' => 'Nghỉ bù',
-    _ => 'Khác',
-  };
-
-  /// Dịch mã loại đơn điều chỉnh chấm công sang tiếng Việt rõ nghĩa.
-  static String adjustmentTypeLabel(String type) => switch (type.toUpperCase().trim()) {
-    'MISSING_CHECK_IN' => 'Thiếu giờ vào',
-    'MISSING_CHECK_OUT' => 'Thiếu giờ ra',
-    'LATE_CHECK_IN' => 'Đi muộn',
-    'EARLY_CHECK_OUT' => 'Về sớm',
-    'ATTENDANCE_CORRECTION' => 'Điều chỉnh chấm công',
-    'LATE_JUSTIFICATION' => 'Giải trình đi muộn',
-    'DEVICE_FAILURE' => 'Lỗi máy chấm công',
-    'COMPENSATION' => 'Chấm công bù',
-    'MANUAL_ADJUSTMENT' => 'Điều chỉnh công',
-    _ => 'Điều chỉnh công',
-  };
-
-  /// Dịch nguồn chấm công (`biometric` / `manual` / `correction` / `merged`) sang tiếng Việt.
-  static String timekeepingSourceLabel(String source) => switch (source.toLowerCase().trim()) {
-    'biometric' => 'Máy chấm công',
-    'manual' => 'Thủ công',
-    'correction' => 'Điều chỉnh',
-    'merged' => 'Tổng hợp',
-    _ => 'Chưa xác định',
-  };
-
-  /// Nhãn ngắn ngày trong tuần theo quy ước JS/backend (`0 = CN`, `1 = T2` ... `6 = T7`).
-  static String weekdayShortLabel(int weekday) => switch (weekday) {
-    0 => 'CN',
-    1 => 'T2',
-    2 => 'T3',
-    3 => 'T4',
-    4 => 'T5',
-    5 => 'T6',
-    6 => 'T7',
-    _ => '—',
-  };
-
-  /// Định dạng tổng số phút công thành chuỗi dễ đọc (`8g 15p` / `30 phút`).
-  static String minutesLabel(int? minutes) {
-    if (minutes == null || minutes <= 0) return '—';
-    final hours = minutes ~/ 60;
-    final rem = minutes % 60;
-    if (hours == 0) return '$rem phút';
-    if (rem == 0) return '${hours}g';
-    return '${hours}g ${rem}p';
-  }
-
-  /// Dịch danh mục nhật ký kiểm toán HR sang tiếng Việt.
-  static String auditCategoryLabel(String category) => switch (category.toLowerCase().trim()) {
-    'profile' => 'Hồ sơ nhân sự',
-    'payroll' => 'Lương',
-    'timekeeping' => 'Chấm công',
-    'staffing' => 'Phân công',
-    'leave' => 'Nghỉ phép',
-    'accounts' => 'Tài khoản',
-    'internal' => 'Thông báo nội bộ',
-    'audit' => 'Nhật ký',
-    _ => category,
-  };
-
-  /// Dịch loại thao tác kiểm toán (`read` / `change` / `export` / `blocked`).
-  static String auditOperationLabel(String operation) => switch (operation.toLowerCase().trim()) {
-    'read' => 'Truy cập xem',
-    'change' => 'Thay đổi dữ liệu',
-    'export' => 'Xuất dữ liệu',
-    'blocked' => 'Bị chặn quyền',
-    _ => operation,
-  };
-
-  static (String, StatusTone) deviceStatus(String status) => switch (status) {
-    'ONLINE' => ('Trực tuyến', StatusTone.success),
-    'OFFLINE' => ('Ngoại tuyến', StatusTone.danger),
-    'AUTH_FAILED' => ('Lỗi xác thực', StatusTone.danger),
-    'ERROR' => ('Lỗi kết nối', StatusTone.warning),
-    _ => ('Chưa kiểm tra', StatusTone.neutral),
-  };
-
-  static (String, StatusTone) timesheetStatus(String status) => switch (status) {
-    'confirmed' => ('Đã xác nhận', StatusTone.success),
-    'disputed' => ('Cần điều chỉnh', StatusTone.danger),
-    _ => ('Chờ NV xác nhận', StatusTone.warning),
-  };
-
-  /// Dịch mã hành động lịch sử biến động hồ sơ nhân sự sang tiêu đề, nhãn chip ngắn và tông màu.
-  static (String, String, StatusTone) employeeHistoryAction(String action) => switch (action.toUpperCase().trim()) {
-    'EMPLOYEE_CREATED' => ('Khởi tạo hồ sơ', 'Tạo mới', StatusTone.success),
-    'EMPLOYEE_UPDATED' => ('Cập nhật hồ sơ', 'Cập nhật', StatusTone.info),
-    'EMPLOYEE_RESIGNED' => ('Đánh dấu nghỉ việc', 'Nghỉ việc', StatusTone.warning),
-    _ => (action.isEmpty ? 'Biến động hồ sơ' : action, 'Cập nhật', StatusTone.info),
-  };
-
-  /// Dịch mã nguồn ghi nhận kiểm toán (`security` / `payroll` / `employee_history`...) sang tiếng Việt.
-  static String auditSourceLabel(String source) => switch (source.toLowerCase().trim()) {
-    'security' => 'Bảo mật & phân quyền',
-    'payroll' => 'Bảng lương',
-    'employee_history' => 'Biến động hồ sơ',
-    'timekeeping' => 'Chấm công',
-    'leave' => 'Nghỉ phép',
-    'staffing' => 'Phân công lớp & ca',
-    'accounts' => 'Tài khoản nội bộ',
-    'internal' => 'Truyền thông nội bộ',
-    '' => 'Hệ thống HR',
-    _ => source,
-  };
-
-  /// Dịch loại đối tượng ánh xạ máy chấm công (`EMPLOYEE` / `STUDENT`) sang tiếng Việt.
-  static String biometricSubjectLabel(String subjectType) => switch (subjectType.toUpperCase().trim()) {
-    'STUDENT' => 'Học sinh',
-    'EMPLOYEE' => 'Nhân sự',
-    _ => 'Nhân sự',
-  };
-}
-
-/// Alias ngắn đồng bộ tên cho helper nhãn trạng thái HR.
-typedef HrStatusLabels = HrStatusDisplay;

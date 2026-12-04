@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -39,6 +40,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (dBg, dFg) = AppStatusChip.toneColors(context, StatusTone.danger);
     final (sBg, sFg) = AppStatusChip.toneColors(context, StatusTone.success);
     final (iBg, iFg) = AppStatusChip.toneColors(context, StatusTone.info);
@@ -47,21 +49,21 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
 
     final tiles = <HnQuickTileItem>[
       HnQuickTileItem(
-        label: 'Cảnh báo',
+        label: l10n.prinTileAlerts,
         icon: Icons.notifications_active_outlined,
         tintContainer: dBg,
         tintForeground: dFg,
         onTap: () => _openLiveAlerts(context),
       ),
       HnQuickTileItem(
-        label: 'Điểm danh',
+        label: l10n.prinTileAttendance,
         icon: Icons.fact_check_outlined,
         tintContainer: sBg,
         tintForeground: sFg,
         onTap: () => showPrincipalAttendanceDrilldownSheet(context),
       ),
       HnQuickTileItem(
-        label: 'Nhân sự',
+        label: l10n.prinTabHr,
         icon: Icons.badge_outlined,
         tintContainer: iBg,
         tintForeground: iFg,
@@ -69,14 +71,14 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
       ),
       if (!isVicePrincipal)
         HnQuickTileItem(
-          label: 'Tài chính',
+          label: l10n.prinTabFinance,
           icon: Icons.account_balance_wallet_outlined,
           tintContainer: pBg,
           tintForeground: pFg,
           onTap: () => showPrincipalFinanceDrilldownSheet(context, isVicePrincipal: false),
         ),
       HnQuickTileItem(
-        label: 'Bếp & Kho',
+        label: l10n.prinTileKitchenStock,
         icon: Icons.restaurant_menu_rounded,
         tintContainer: wBg,
         tintForeground: wFg,
@@ -87,7 +89,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppSectionHeader(title: 'Tra cứu nhanh theo phân hệ (Chỉ đọc)', topPadding: AppSpacing.xs),
+        AppSectionHeader(title: l10n.prinOpsDrilldownHeader, topPadding: AppSpacing.xs),
         HnQuickTileGrid(items: tiles),
       ],
     );

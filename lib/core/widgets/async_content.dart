@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../../l10n/gen/pure_l10n.dart';
 import '../bloc/load_status.dart';
 import '../errors/failure.dart';
 import '../formatting/formatters.dart';
@@ -137,7 +138,7 @@ class LastUpdatedLabel extends StatelessWidget {
     if (timestamp == null) return const SizedBox.shrink();
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final formattedTime = Formatters.time(timestamp);
-    final baseText = l10n?.commonUpdatedAt(formattedTime) ?? 'Cập nhật lúc $formattedTime';
+    final baseText = l10n?.commonUpdatedAt(formattedTime) ?? PureL10n.pCoreUpdatedAt(formattedTime);
     final current = now ?? DateTime.now();
     final isStale = showStaleHint && current.difference(timestamp) > staleThreshold;
     final theme = Theme.of(context);
@@ -146,7 +147,7 @@ class LastUpdatedLabel extends StatelessWidget {
     if (!isStale) {
       return Text(baseText, style: theme.textTheme.bodySmall?.copyWith(color: textColor));
     }
-    final staleHint = l10n?.commonStaleShort ?? 'Có thể đã cũ';
+    final staleHint = l10n?.commonStaleShort ?? PureL10n.pCoreStaleShort();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

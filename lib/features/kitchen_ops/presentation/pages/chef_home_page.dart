@@ -94,8 +94,8 @@ class ChefHomeView extends StatelessWidget {
                     if (isTenantModuleEnabled(context, TenantModules.notifications))
                       LucianBellButton(
                         unreadCount: notificationUnread,
-                        tooltip: 'Thông báo nhà bếp',
-                        semanticLabel: 'Thông báo nhà bếp',
+                        tooltip: l10n.kitchNotificationsTooltip,
+                        semanticLabel: l10n.kitchNotificationsTooltip,
                         onTap: () async {
                           await context.push(NotificationsPaths.forRole(UserRole.chef));
                           if (context.mounted) refreshUnreadBadges(context);
@@ -109,8 +109,8 @@ class ChefHomeView extends StatelessWidget {
                     failure: state.failure,
                     lastUpdated: state.lastUpdated,
                     showLastUpdated: true,
-                    emptyTitle: 'Chưa có lớp học hoạt động',
-                    emptyMessage: 'Không có kế hoạch suất ăn nào cho ngày đã chọn.',
+                    emptyTitle: l10n.kitchEmptyActiveClassesTitle,
+                    emptyMessage: l10n.kitchEmptyServingPlanMsg,
                     emptyIcon: Icons.restaurant_menu_rounded,
                     onRetry: () => context.read<ChefDailyBloc>().add(ChefDailyLoaded(dateKey: state.dateKey)),
                     onRefresh: () async {
@@ -177,6 +177,7 @@ class _DailyBodyState extends State<_DailyBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = widget.state;
     final bloc = context.read<ChefDailyBloc>();
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
@@ -184,6 +185,13 @@ class _DailyBodyState extends State<_DailyBody> {
     final filtered = _filteredClasses(classes);
     final rec = state.reconciliation;
     final busy = state.submitStatus == SubmitStatus.submitting;
+    final filterChips = [
+      (_ChefServingFilter.all, l10n.kitchFilterAll),
+      (_ChefServingFilter.missingAttendance, l10n.kitchFilterMissingAttendance),
+      (_ChefServingFilter.hasAllergy, l10n.kitchFilterHasAllergy),
+      (_ChefServingFilter.notCooked, l10n.kitchFilterNotCooked),
+      (_ChefServingFilter.notDelivered, l10n.kitchFilterNotDelivered),
+    ];
     void retryAllergies() => bloc.add(const ChefDailyAllergiesRetried());
     void openAllergySheet() => showChefAllergyDirectorySheet(context, state: state, onRetryAllergies: retryAllergies);
     void openBreakdownSheet() => showChefServingsBreakdownSheet(context, state: state);
@@ -198,11 +206,9 @@ class _DailyBodyState extends State<_DailyBody> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               HnPageHeading(
-                eyebrow: 'BẾP & DINH DƯỠNG',
-                title: widget.isKitchenHelper ? 'Ca phụ bếp hôm nay' : 'Điều phối nhà bếp hôm nay',
-                subtitle: widget.isKitchenHelper
-                    ? 'Tập trung số suất theo lớp, khay dị ứng và xác nhận nấu/giao lớp.'
-                    : 'Theo dõi điểm danh, nấu & giao suất từng lớp và chốt đối soát cuối ngày.',
+                eyebrow: l10n.kitchEyebrow,
+                title: widget.isKitchenHelper ? l10n.kitchHomeTitleHelper : l10n.kitchHomeTitleChef,
+                subtitle: widget.isKitchenHelper ? l10n.kitchHomeSubtitleHelper : l10n.kitchHomeSubtitleChef,
               ),
               AppDateSelector(
                 date: widget.selectedDate,
@@ -223,16 +229,20 @@ class _DailyBodyState extends State<_DailyBody> {
                   onOpenMenus: () => context.go(AppPaths.chefMenus),
                 ),
               ],
-              const AppSectionHeader(title: 'Tác vụ nhà bếp nhanh', topPadding: AppSpacing.md),
+              AppSectionHeader(title: l10n.kitchQuickActionsHeader, topPadding: AppSpacing.md),
               ChefQuickActionsGrid(onOpenAllergyDirectory: openAllergySheet),
               const SizedBox(height: AppSpacing.sm),
               ChefHomeChecklistSection(state: state, onOpenServingsBreakdown: openBreakdownSheet),
-              AppSectionHeader(title: 'Suất ăn theo lớp', actionLabel: 'Bảng chi tiết', onAction: openBreakdownSheet),
+              AppSectionHeader(
+                title: l10n.kitchServingsByClassHeader,
+                actionLabel: l10n.kitchBreakdownAction,
+                onAction: openBreakdownSheet,
+              ),
               Wrap(
                 spacing: AppSpacing.xs,
                 runSpacing: AppSpacing.xs,
                 children: [
-                  for (final entry in _filterChips)
+                  for (final entry in filterChips)
                     AppFilterChip(
                       label: entry.$2,
                       selected: _filter == entry.$1,
@@ -243,9 +253,9 @@ class _DailyBodyState extends State<_DailyBody> {
               const SizedBox(height: AppSpacing.sm),
               if (filtered.isEmpty && classes.isNotEmpty)
                 AppFilterEmptyState(
-                  title: 'Không có lớp phù hợp bộ lọc',
-                  message: 'Thử chọn lại toàn bộ lớp để xem đủ danh sách suất ăn.',
-                  clearLabel: 'Xóa bộ lọc',
+                  title: l10n.kitchFilterEmptyClassesTitle,
+                  message: l10n.kitchFilterEmptyClassesMsg,
+                  clearLabel: l10n.kitchClearFilter,
                   onClearFilter: () => setState(() => _filter = _ChefServingFilter.all),
                 )
               else
@@ -288,7 +298,7 @@ class _DailyBodyState extends State<_DailyBody> {
                   isToday: widget.isToday,
                   busy: busy,
                 ),
-              const AppSectionHeader(title: 'Lối tắt nhanh'),
+              AppSectionHeader(title: l10n.kitchShortcutsHeader),
               const ChefHomeShortcutsCard(),
             ],
           ),
@@ -296,12 +306,4 @@ class _DailyBodyState extends State<_DailyBody> {
       ),
     );
   }
-
-  static const _filterChips = [
-    (_ChefServingFilter.all, 'Tất cả'),
-    (_ChefServingFilter.missingAttendance, 'Chưa đủ ĐD'),
-    (_ChefServingFilter.hasAllergy, 'Có dị ứng'),
-    (_ChefServingFilter.notCooked, 'Chưa nấu'),
-    (_ChefServingFilter.notDelivered, 'Chưa giao'),
-  ];
 }

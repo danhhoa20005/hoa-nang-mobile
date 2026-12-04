@@ -1,0 +1,2422 @@
+{
+  "prinClearFilters": "Clear Filters",
+  "prinFilterAll": "All",
+  "prinViewDetails": "View Details",
+  "prinRoleSchoolBoard": "School Board",
+  "prinSelfCreatedTag": "Self-created",
+  "prinApproveRequest": "Approve Request",
+  "prinResponseNoteLabel": "Response note",
+  "prinRespondParentTitle": "Reply to Parent",
+  "prinResponseContentMin3": "Response content (minimum 3 characters) *",
+  "prinSendResponse": "Send Reply",
+  "prinRejectReasonRequired": "Rejection reason *",
+  "prinRejectReasonMin5": "Rejection reason (minimum 5 characters) *",
+  "prinRejectNoteRequired": "Rejection note *",
+  "prinReturnReasonRequired": "Return reason *",
+  "prinResolutionNoteRequiredLabel": "Resolution notes *",
+  "prinStatusClosed": "Closed",
+  "prinStatusInProgress": "In Progress",
+  "prinDaysCount": "{days} days",
+  "@prinDaysCount": {
+    "placeholders": {
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
+  "prinRecordsCount": "{count} items",
+  "@prinRecordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFieldReason": "Reason",
+  "prinFieldCreatedAt": "Created At",
+  "prinFieldNeededBy": "Needed By",
+  "prinFieldReviewNote": "Review Note",
+  "prinFieldDepartment": "Department",
+  "prinFieldTotalEstimate": "Total Estimate",
+  "prinChildInClass": "{studentName} ({className})",
+  "@prinChildInClass": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinWeekAndClass": "Week {week} · {className}",
+  "@prinWeekAndClass": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinClassPeriodSubtitle": "{className} · Period {period}",
+  "@prinClassPeriodSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinClassParentSubtitle": "{className} · Parent: {parent}",
+  "@prinClassParentSubtitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCreatedByLabel": "Submitted by: {name}",
+  "@prinCreatedByLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinVpApprovalsBarTitle": "Academic Approvals",
+  "prinApprovalsBarTitle": "Approval Center",
+  "prinDecisionHistoryBtn": "Decision History",
+  "prinVpApprovalsEyebrow": "VICE PRINCIPAL · ACADEMICS",
+  "prinApprovalsEyebrow": "LEADERSHIP · APPROVALS",
+  "prinVpApprovalsTitle": "Academic & Boarding Approvals",
+  "prinApprovalsTitle": "School-wide Approvals",
+  "prinVpApprovalsSubtitle": "Approve weekly menus, leave requests, and parent profile updates.",
+  "prinApprovalsSubtitle": "Confirm payrolls, operating expenses, tuition refunds, HR, and kitchen requests.",
+  "prinTabMenus": "Menus",
+  "prinTabLeaves": "Leaves",
+  "prinTabParentsStudents": "Parents & Students",
+  "prinTabFinance": "Finance",
+  "prinTabHr": "HR",
+  "prinTabKitchenProcurement": "Kitchen & Buy",
+  "prinApprovalsSearchHint": "Search by staff, student, class, or keyword...",
+  "prinResolveEmergencyTitle": "End emergency mode?",
+  "prinResolveEmergencyMessage": "Confirm the school gate situation is safe to turn off the emergency alert.",
+  "prinResolveEmergencyReasonTitle": "Emergency resolution summary",
+  "prinConfirmEndEmergency": "Confirm End",
+  "prinVpWorkspaceSubtitle": "Vice Principal Workspace — Academics & Boarding",
+  "prinSystemNotifications": "System Notifications",
+  "prinSendInternalDirective": "Send Internal Directive",
+  "prinVpHomeEyebrow": "LEADERSHIP · VICE PRINCIPAL",
+  "prinHomeEyebrow": "LEADERSHIP · PRINCIPAL",
+  "prinVpHomeTitle": "Academics & Boarding",
+  "prinHomeTitle": "Executive Overview",
+  "prinHomePartialSummaryError": "Could not load complete overview metrics",
+  "prinQuickActionsHeader": "Quick Management Actions",
+  "prinApproveStudentLeaveTitle": "Approve student leave request?",
+  "prinRejectStudentLeaveTitle": "Reject student leave request",
+  "prinApproveProfileChangeTitle": "Approve student profile update?",
+  "prinApplyProfileInfoConfirm": "Apply the updated information for {studentName}?",
+  "@prinApplyProfileInfoConfirm": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectProfileChangeTitle": "Reject profile update",
+  "prinCloseIncidentTitle": "Close security incident",
+  "prinIncidentResolutionRequired": "Incident resolution outcome *",
+  "prinConfirmClose": "Confirm Close",
+  "prinEndEmergencyTitle": "End emergency mode",
+  "prinEndEmergencyBtn": "End Emergency",
+  "prinCreateClassBtn": "New Class",
+  "prinOpsBarTitle": "School Operations",
+  "prinOpsEyebrow": "LEADERSHIP · OPERATIONS",
+  "prinOpsTitle": "Classes, Parents & Gate",
+  "prinOpsSubtitle": "Manage classrooms, class transfers, parent feedback, and gate security monitoring.",
+  "prinOpsTabClasses": "Classes",
+  "prinOpsTabParents": "Parents",
+  "prinOpsTabSecurity": "Security",
+  "prinStatClassrooms": "Classes",
+  "prinStatStudents": "Students",
+  "prinStatNoHomeroom": "No Homeroom",
+  "prinStatStudentLeaves": "Student Leaves",
+  "prinStatParentFeedback": "Parent Feedback",
+  "prinStatProfileChanges": "Profile Edits",
+  "prinStatGateArrived": "Checked In",
+  "prinStatVisitorsInside": "Visitors",
+  "prinStatOpenIncidents": "Open Incidents",
+  "prinReportTabQuality": "Quality",
+  "prinReportTabAbsence": "Absences",
+  "prinReportTabServings": "Meals",
+  "prinReportTabSecurityHr": "Security & HR",
+  "prinVpReportsBarTitle": "Academic Reports",
+  "prinReportsBarTitle": "Executive Reports",
+  "prinSavedReportsTooltip": "Saved Reports",
+  "prinVpReportsEyebrow": "VICE PRINCIPAL · REPORTS",
+  "prinReportsEyebrow": "LEADERSHIP · REPORTS",
+  "prinVpReportsTitle": "Academic & Meal Reports",
+  "prinReportsTitle": "School-wide Executive Reports",
+  "prinVpReportsSubtitle": "Track classroom quality, student absences, and daily meal plans.",
+  "prinReportsSubtitle": "Income & expenses, classroom quality, absences, meals, gate security, and HR audit.",
+  "prinSavedReportsBtn": "Saved",
+  "prinMealDateChip": "Meal date: {date}",
+  "@prinMealDateChip": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinReportsPartialError": "Some report data failed to load",
+  "prinConfirmPayrollTitle": "Confirm payroll?",
+  "prinConfirmPayrollMessage": "Confirm finalizing payroll for {employeeName} for {month}/{year}.",
+  "@prinConfirmPayrollMessage": {
+    "placeholders": {
+      "employeeName": {
+        "type": "String"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "prinConfirmApprove": "Confirm Approval",
+  "prinReopenPayrollTitle": "Reopen payslip",
+  "prinReopenReasonMin10": "Reopen reason (minimum 10 characters) *",
+  "prinReopenPayslipBtn": "Reopen Payslip",
+  "prinApproveExpenseTitle": "Approve expense request?",
+  "prinApproveExpenseMessage": "Approve expense for {payee}?",
+  "@prinApproveExpenseMessage": {
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectExpenseTitle": "Reject expense request",
+  "prinApproveRefundTitle": "Approve tuition refund?",
+  "prinApproveRefundMessage": "Confirm approving tuition refund for {studentName}?",
+  "@prinApproveRefundMessage": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectRefundTitle": "Reject tuition refund",
+  "prinApproveStaffLeaveTitle": "Approve leave request?",
+  "prinApproveStaffLeaveMessage": "Approve {days}-day leave request for {employeeName}?",
+  "@prinApproveStaffLeaveMessage": {
+    "placeholders": {
+      "days": {
+        "type": "Object"
+      },
+      "employeeName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectStaffLeaveTitle": "Reject leave request",
+  "prinApproveCorrectionTitle": "Approve attendance adjustment?",
+  "prinApproveCorrectionMessage": "Approve request for {employeeName} at {time}?",
+  "@prinApproveCorrectionMessage": {
+    "placeholders": {
+      "employeeName": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectCorrectionTitle": "Reject attendance adjustment",
+  "prinApproveMenuTitle": "Approve & publish menu?",
+  "prinApproveMenuMessage": "Publish week {week} menu for {className}?",
+  "@prinApproveMenuMessage": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinReturnMenuTitle": "Return menu for revision",
+  "prinApproveKitchenReqTitle": "Approve kitchen request?",
+  "prinRejectKitchenReqTitle": "Reject kitchen request",
+  "prinApproveProcurementTitle": "Approve procurement request?",
+  "prinRejectProcurementTitle": "Reject procurement request",
+  "prinRespondFeedbackDialogTitle": "Reply to Parent Feedback",
+  "prinApproveChildProfileTitle": "Approve child profile update?",
+  "prinApplyChangesForChild": "Apply changes for {studentName}?",
+  "@prinApplyChangesForChild": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRejectProfileReqTitle": "Reject profile change request",
+  "prinClosePeriodTitle": "Close & lock accounting period",
+  "prinReopenPeriodTitle": "Reopen accounting period",
+  "prinClosePeriodAlertTitle": "Financial period closing",
+  "prinReopenPeriodAlertTitle": "Reopening closed period",
+  "prinClosePeriodAlertMsg": "Once closed, accounting cannot record new transactions, adjust invoices, or reconcile entries for this month.",
+  "prinReopenPeriodAlertMsg": "Reopening allows modifying locked records and will be logged in the audit trail.",
+  "prinPeriodReasonMin10": "Basis / reason (minimum 10 characters) *",
+  "prinClosePeriodReasonHint": "e.g. Completed cash reconciliation and finalized monthly payroll",
+  "prinReopenPeriodReasonHint": "e.g. Reopening to adjust discrepant invoice",
+  "prinSlideReadyHint": "Reason complete — slide right to confirm and submit.",
+  "prinSlideNeedMoreChars": "Enter {remaining} more characters to unlock the confirmation slider.",
+  "@prinSlideNeedMoreChars": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "prinSlideToClosePeriod": "Slide to close & lock period",
+  "prinSlideToReopenPeriod": "Slide to reopen period",
+  "prinPeriodClosedConfirmed": "Period closing confirmed",
+  "prinPeriodReopenedConfirmed": "Period reopening confirmed",
+  "prinExpenseCardSubtitle": "Submitted by: {requester} · Category: {category}",
+  "@prinExpenseCardSubtitle": {
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNoSelfApproveProposal": "Submitters cannot approve their own proposal.",
+  "prinRefundCardSubtitle": "Period {period} · Requested by: {requester}",
+  "@prinRefundCardSubtitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "requester": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRefundHighlight": "Refund {amount} — {reason}",
+  "@prinRefundHighlight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApproveRefundBtn": "Approve Refund",
+  "prinNoSelfApproveRequest": "Submitters cannot approve their own request.",
+  "prinMonthlyPayrollHeader": "Monthly Payroll ({count})",
+  "@prinMonthlyPayrollHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinShowSalaryShort": "Show Salary",
+  "prinHideSalaryShort": "Hide Salary",
+  "prinEmptyPayrollQueue": "No payrolls awaiting confirmation or reopening this month.",
+  "prinOperatingExpenseHeader": "Operating Expense Requests ({count})",
+  "@prinOperatingExpenseHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyExpenseQueue": "No pending operating expense requests.",
+  "prinRefundRequestHeader": "Tuition Refund Requests ({count})",
+  "@prinRefundRequestHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyRefundQueue": "No pending tuition refund requests.",
+  "prinAccountingPeriodLabel": "Accounting Period {period}",
+  "@prinAccountingPeriodLabel": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPeriodLastUpdated": "Last updated by: {actor} · Revision {revision}",
+  "@prinPeriodLastUpdated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
+  "prinPeriodClosedChip": "Closed",
+  "prinPeriodOpenChip": "Open",
+  "prinSourceChangedTitle": "Source Data Changed",
+  "prinSourceChangedMessage": "Records were updated after the last period close. Please reconcile before closing again.",
+  "prinCloseMonthPeriodBtn": "Close & Lock Period",
+  "prinPayrollWorkdaysSubtitle": "{department} · Workdays {actual}/{standard}",
+  "@prinPayrollWorkdaysSubtitle": {
+    "placeholders": {
+      "department": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "int"
+      },
+      "standard": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNetSalaryHighlight": "Net Salary: {amount}",
+  "@prinNetSalaryHighlight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApprovePayrollBtn": "Approve Payroll",
+  "prinNoSelfApprovePayrollShort": "You cannot approve your own payslip.",
+  "prinStaffLeaveHeader": "Staff Leave Requests ({count})",
+  "@prinStaffLeaveHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyStaffLeaveQueue": "No pending staff leave requests.",
+  "prinLeaveDateRangeDays": "{start} → {end} · {days} days",
+  "@prinLeaveDateRangeDays": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "days": {
+        "type": "Object"
+      }
+    }
+  },
+  "prinApproveLeaveBtn": "Approve Leave",
+  "prinCorrectionHeader": "Attendance Adjustments ({count})",
+  "@prinCorrectionHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyCorrectionQueue": "No pending attendance adjustments.",
+  "prinCorrectionSubtitle": "{type} · {date} at {time}",
+  "@prinCorrectionSubtitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNoSelfApproveOwnSlip": "You cannot approve your own submission.",
+  "prinPendingMenusHeader": "Pending Weekly Menus ({count})",
+  "@prinPendingMenusHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyMenusQueue": "No weekly menus pending approval.",
+  "prinKitchenRequestsHeader": "Kitchen Requests ({count})",
+  "@prinKitchenRequestsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyKitchenRequestsQueue": "No pending kitchen requests.",
+  "prinKitchenReqSubtitle": "Kitchen: {requester} · {count} items",
+  "@prinKitchenReqSubtitle": {
+    "placeholders": {
+      "requester": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEstimatedCostHighlight": "Estimate: {amount}",
+  "@prinEstimatedCostHighlight": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApproveProposalBtn": "Approve Request",
+  "prinProcurementHeader": "Procurement Requests ({count})",
+  "@prinProcurementHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyProcurementQueue": "No pending procurement requests.",
+  "prinDeptItemCountSubtitle": "{department} · {count} items",
+  "@prinDeptItemCountSubtitle": {
+    "placeholders": {
+      "department": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinApproveProcurementBtn": "Approve Purchase",
+  "prinViewWeeklyMenu": "View Weekly Menu",
+  "prinMenuDateCreatorSubtitle": "{start} → {end} · Created by: {creator}",
+  "@prinMenuDateCreatorSubtitle": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "creator": {
+        "type": "String"
+      }
+    }
+  },
+  "prinMenuAllergyWarningText": "{count} allergy warnings require review before publishing.",
+  "@prinMenuAllergyWarningText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinMenuReadyPublishText": "School year {year} menu is ready to publish to parents.",
+  "@prinMenuReadyPublishText": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApproveAndPublish": "Approve & Publish",
+  "prinReturnForEdit": "Return",
+  "prinAllergyCountChip": "{count} allergies",
+  "@prinAllergyCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinReadyChip": "Ready",
+  "prinNoSelfApproveMenu": "Menu creators cannot approve their own menu.",
+  "prinStudentLeaveHeader": "Student Leave Requests",
+  "prinEmptyStudentLeaveQueue": "No pending student leave requests.",
+  "prinStudentLeaveSubtitle": "{start} → {end} · Parent: {parent}",
+  "@prinStudentLeaveSubtitle": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinParentFeedbackHeader": "Parent Feedback ({count})",
+  "@prinParentFeedbackHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyParentFeedbackQueue": "No parent feedback awaiting reply.",
+  "prinFeedbackCardSubtitle": "{student} ({className}) · Parent: {parent}",
+  "@prinFeedbackCardSubtitle": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      },
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinSchoolResponsePrefix": "School reply: {response}",
+  "@prinSchoolResponsePrefix": {
+    "placeholders": {
+      "response": {
+        "type": "String"
+      }
+    }
+  },
+  "prinUpdateResponseBtn": "Update Reply",
+  "prinProfileChangeHeader": "Student Profile Updates ({count})",
+  "@prinProfileChangeHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyProfileChangeQueue": "No pending student profile update requests.",
+  "prinParentLabel": "Parent: {parent}",
+  "@prinParentLabel": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinApproveUpdateBtn": "Approve Update",
+  "prinRequestedFieldsPrefix": "Requested fields: {fields}",
+  "@prinRequestedFieldsPrefix": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "prinProfileInfoFallback": "Profile information",
+  "prinDetailPayrollTitle": "Payslip · {name}",
+  "@prinDetailPayrollTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDetailPayrollSubtitle": "Staff ID: {code} · Period {month}/{year}",
+  "@prinDetailPayrollSubtitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoDepartment": "Unassigned department",
+  "prinFieldPayrollRole": "Payroll Role",
+  "prinFieldActualWorkdays": "Actual Workdays",
+  "prinWorkdaysRatioValue": "{actual}/{standard} days",
+  "@prinWorkdaysRatioValue": {
+    "placeholders": {
+      "actual": {
+        "type": "int"
+      },
+      "standard": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFieldCurrentStatus": "Current Status",
+  "prinNoSelfApproveOwnPayroll": "You cannot approve your own payslip.",
+  "prinConfirmPayrollApprovalBtn": "Confirm Payroll",
+  "prinDetailExpenseTitle": "Expense · {payee}",
+  "@prinDetailExpenseTitle": {
+    "placeholders": {
+      "payee": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldExpenseCategory": "Expense Category",
+  "prinFieldRequestedAmount": "Requested Amount",
+  "prinFieldExpenseDesc": "Description",
+  "prinFieldCreatedDate": "Submitted Date",
+  "prinDetailRefundTitle": "Tuition Refund · {student}",
+  "@prinDetailRefundTitle": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldRefundAmount": "Refund Amount",
+  "prinFieldRefundReason": "Refund Reason",
+  "prinFieldRequester": "Requested By",
+  "prinFieldInvoiceCode": "Invoice ID",
+  "prinDetailStaffLeaveTitle": "Leave Request · {name}",
+  "@prinDetailStaffLeaveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldLeaveDuration": "Leave Period",
+  "prinFieldLeaveDays": "Total Days",
+  "prinDetailCorrectionTitle": "Attendance Adjustment · {name}",
+  "@prinDetailCorrectionTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinVersionLabel": "Version v{version}",
+  "@prinVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFieldWorkDate": "Work Date",
+  "prinFieldRequestedTime": "Requested Time",
+  "prinFieldAdjustmentReason": "Adjustment Reason",
+  "prinNoSelfApproveOwnCorrection": "You cannot approve your own attendance adjustment.",
+  "prinFieldRequestType": "Request Type",
+  "prinFieldProcurementReason": "Purchase Reason",
+  "prinDetailStudentLeaveTitle": "Student Leave · {student}",
+  "@prinDetailStudentLeaveTitle": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDetailProfileChangeTitle": "Profile Update · {student}",
+  "@prinDetailProfileChangeTitle": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldSubmittedAt": "Submitted At",
+  "prinRequestedUpdateFallback": "Update requested",
+  "prinFieldGrossSalary": "Gross Salary",
+  "prinFieldNetSalary": "Net Salary",
+  "prinShowSalaryAmount": "Show Salary",
+  "prinHideSalaryAmount": "Hide Salary",
+  "prinProfileChangesSectionHeader": "Requested Changes ({count})",
+  "@prinProfileChangesSectionHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinLineItemsSectionHeader": "Line Items ({count})",
+  "@prinLineItemsSectionHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinApprovalQueueHeader": "Pending Approval Queue",
+  "prinApprovalQueueLoadError": "Could not load approval queue",
+  "prinApprovalQueueEmpty": "No pending items require approval.",
+  "prinTodayPriorityAlertsHeader": "Today's Priority Alerts",
+  "prinOperationalAlertsLoadError": "Could not load operational alerts",
+  "prinNoOperationalAlerts": "No operational alerts recorded.",
+  "prinChipMissingTeachers": "Teacher shortage: {count}",
+  "@prinChipMissingTeachers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinChipSecurityIncidents": "Security incidents: {count}",
+  "@prinChipSecurityIncidents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinChipMealDiscrepancies": "Meal discrepancies: {count}",
+  "@prinChipMealDiscrepancies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinChipWaitingPickup": "Waiting pickup: {count}",
+  "@prinChipWaitingPickup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinViewAlertDetails": "View alert details",
+  "prinQueuePayroll": "Pending Payrolls",
+  "prinQueueOperatingExpenses": "Pending Operating Expenses",
+  "prinQueueRefunds": "Pending Tuition Refunds",
+  "prinQueueStaffLeaves": "Staff Leave Requests",
+  "prinQueueProfileChanges": "Student Profile Updates",
+  "prinQueueParentFeedback": "Parent Feedback",
+  "prinOverdueDaysShort": "{days}d late",
+  "@prinOverdueDaysShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoMatchingRecordsTitle": "No matching records found",
+  "prinNoMatchingRecordsMsg": "Try another keyword or clear the active search filter.",
+  "prinRecoveryConflictTitle": "Record changed on the server",
+  "prinRecoveryConflictMessage": "This approval or accounting period was updated from another session. Reload to see the latest status.",
+  "prinReloadStatus": "Reload Status",
+  "prinRecoveryUnknownTitle": "Approval outcome uncertain",
+  "prinRecoveryUnknownWithDetail": "{detail} Please reload the status before retrying to avoid duplicate approvals.",
+  "@prinRecoveryUnknownWithDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRecoveryUnknownMessage": "The connection was interrupted or timed out. The server may have already processed your request — please reload before retrying.",
+  "prinFilterPayroll": "Payroll",
+  "prinFilterExpense": "Expenses",
+  "prinFilterRefund": "Refunds",
+  "prinFilterTimekeeping": "Attendance",
+  "prinStatTotalPending": "Total Pending",
+  "prinFilterKitchenReq": "Kitchen Req",
+  "prinFilterProcurement": "Procurement",
+  "prinFilterHasAllergy": "Has Allergies",
+  "prinFilterTeachers": "Teachers",
+  "prinFilterFeedback": "Feedback",
+  "prinFilterUrgentAllergy": "Urgent / Allergy",
+  "prinBackToSentList": "Back to sent list",
+  "prinNoReceiptData": "No read receipt data yet.",
+  "prinReadLabel": "Read",
+  "prinReadRateLabel": "Read Rate",
+  "prinRecipientsListHeader": "Recipients ({count})",
+  "@prinRecipientsListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoRecipientsForNotice": "No recipients for this announcement.",
+  "prinRoleReadAt": "{role} · Read at {time}",
+  "@prinRoleReadAt": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNoDirectivesSentTitle": "No directives sent yet",
+  "prinNoDirectivesSentMsg": "School-wide directives you publish will appear here.",
+  "prinRecipientCount": "{count} recipients",
+  "@prinRecipientCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinDirCatDirective": "Directive",
+  "prinDirCatGeneral": "General Notice",
+  "prinDirCatMeeting": "Meeting",
+  "prinPriorityNormal": "Normal",
+  "prinPriorityImportant": "Important",
+  "prinPriorityUrgent": "Urgent",
+  "prinRoleKitchen": "Kitchen / Nutrition",
+  "prinRoleAccountant": "Accountant",
+  "prinRoleGuard": "Security",
+  "prinDirErrMissingTitleMsg": "Please enter both a title and directive message.",
+  "prinDirErrNoRoles": "Please select at least one recipient department.",
+  "prinDirErrMissingMeetingTime": "Please select both the meeting date and time.",
+  "prinDirErrMeetingPast": "The meeting time must be in the future.",
+  "prinDirConfirmMeetingLine": "\nMeeting time: {time}",
+  "@prinDirConfirmMeetingLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDirConfirmTitle": "Confirm publishing announcement?",
+  "prinDirConfirmMessage": "Type: {category} · Priority: {priority}\nRecipients ({count} departments): {roles}.{meetingLine}\n\nThis announcement will be sent immediately to all staff in the selected departments.",
+  "@prinDirConfirmMessage": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "priority": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "roles": {
+        "type": "String"
+      },
+      "meetingLine": {
+        "type": "String"
+      }
+    }
+  },
+  "prinConfirmSendBtn": "Confirm Send",
+  "prinDirSheetTitle": "Internal Notice / Directive",
+  "prinDirTabCompose": "Compose",
+  "prinDirTabSent": "Sent",
+  "prinSelectMeetingDate": "Select date *",
+  "prinSelectMeetingTime": "Select time *",
+  "prinNoticeTypeLabel": "Announcement Type",
+  "prinPriorityLevelLabel": "Priority Level",
+  "prinRecipientDeptsLabel": "Recipient Departments ({count})",
+  "@prinRecipientDeptsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinMeetingTimeRequiredLabel": "Meeting schedule (required)",
+  "prinTitleRequiredLabel": "Title *",
+  "prinDirectiveContentRequired": "Directive content *",
+  "prinLocationOptionalLabel": "Location (optional)",
+  "prinContinueAndConfirmSend": "Continue & Confirm Send",
+  "prinClassListHeader": "Classrooms ({count})",
+  "@prinClassListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyClassList": "No active classrooms yet.",
+  "prinClassRowSubtitle": "{ageGroup} · {schoolYear} · Homeroom: {teacher}",
+  "@prinClassRowSubtitle": {
+    "placeholders": {
+      "ageGroup": {
+        "type": "String"
+      },
+      "schoolYear": {
+        "type": "String"
+      },
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "prinUnassignedLabel": "Unassigned",
+  "prinRatioChildren": "{current}/{max} children",
+  "@prinRatioChildren": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAssignHomeroomBtn": "Assign Homeroom",
+  "prinChangeHomeroomBtn": "Change Homeroom",
+  "prinStudentListHeader": "Students ({count})",
+  "@prinStudentListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinStudentSearchHint": "Search by student name or code...",
+  "prinAllClassesChip": "All Classes",
+  "prinNoMatchingStudentsTitle": "No matching students found",
+  "prinNoMatchingStudentsMsg": "Try switching classrooms or clearing your search query to view all students.",
+  "prinEmptyStudentList": "No students in this list yet.",
+  "prinUnassignedClassLabel": "Unassigned class",
+  "prinChangeStatusBtn": "Change Status",
+  "prinTransferClassBtn": "Transfer Class",
+  "prinStudentStatusEnrolled": "Enrolled",
+  "prinStudentStatusTempAbsent": "On Hold",
+  "prinStudentStatusPending": "Pending Admission",
+  "prinStudentStatusTransferred": "Transferred",
+  "prinStudentStatusGraduated": "Graduated",
+  "prinStudentStatusWithdrawn": "Withdrawn",
+  "prinErrClassNameRequired": "Please enter a classroom name.",
+  "prinErrMaxSizeRange": "Maximum capacity must be between 1 and 60.",
+  "prinErrSchoolYearFormat": "School year must follow YYYY-YYYY format (e.g. 2026-2027).",
+  "prinCreateClassroomTitle": "Create New Classroom",
+  "prinClassNameRequired": "Classroom name *",
+  "prinClassNameHint": "e.g. Nursery 1, Pre-K 2",
+  "prinAgeGroupLabel": "Age Group",
+  "prinMaxSizeRequired": "Max capacity (1–60) *",
+  "prinSchoolYearRequired": "School year (YYYY-YYYY) *",
+  "prinCampusLabel": "Campus / Branch",
+  "prinCreateClassroomSubmit": "Create Classroom",
+  "prinAssignHomeroomTitle": "Assign Homeroom Teacher · {className}",
+  "@prinAssignHomeroomTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinUnassignCurrentHomeroom": "Remove Current Homeroom Teacher",
+  "prinNoEligibleTeachers": "No eligible teachers available.",
+  "prinCurrentChip": "Current",
+  "prinTileAlerts": "Alerts",
+  "prinTileAttendance": "Attendance",
+  "prinTileKitchenStock": "Kitchen",
+  "prinOpsDrilldownHeader": "Quick Module Lookup (Read-only)",
+  "prinOpenIncidentsBannerTitle": "{count} open gate security incidents",
+  "@prinOpenIncidentsBannerTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinOpenIncidentsBannerMsg": "Tap an incident to review full details, record management instructions, or close it.",
+  "prinLiveGateHeader": "Live Gate Duty ({date})",
+  "@prinLiveGateHeader": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiGateStudents": "Gate Check-Ins",
+  "prinGateRemainingDeparted": "On campus: {remaining} · Departed: {departed}",
+  "@prinGateRemainingDeparted": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "departed": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiPickupSchedule": "Pickup Schedule",
+  "prinCompletedCountShort": "{count} done",
+  "@prinCompletedCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinWaitingPickupCount": "Waiting pickup: {count}",
+  "@prinWaitingPickupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiVisitorsInside": "Visitors On Campus",
+  "prinKpiOpenIncidents": "Open Incidents",
+  "prinGateIncidentsHeader": "Gate Security Incidents ({count})",
+  "@prinGateIncidentsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoClosedIncidents": "No closed security incidents yet.",
+  "prinNoOpenIncidents": "No open security incidents.",
+  "prinReportedByDate": "Reported by: {reporter} · {date}",
+  "@prinReportedByDate": {
+    "placeholders": {
+      "reporter": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAcknowledgedByChip": "Acknowledged by {name}",
+  "@prinAcknowledgedByChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDirectivesCountChip": "{count} notes",
+  "@prinDirectivesCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinViewAndInstructBtn": "View & Instruct",
+  "prinAcknowledgeAlertBtn": "Acknowledge",
+  "prinCloseIncidentBtn": "Close Incident",
+  "prinSeveritySerious": "Serious",
+  "prinSeverityNormal": "Normal",
+  "prinStudentStatusCurrentlyEnrolled": "Currently Enrolled",
+  "prinChangeStudentStatusTitle": "Change Status · {studentName}",
+  "@prinChangeStudentStatusTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinChangeReasonLabel": "Reason for change",
+  "prinSaveStatusBtn": "Save Status",
+  "prinErrSelectTargetClass": "Please select a destination classroom.",
+  "prinErrTransferReason": "Please enter a reason for the transfer.",
+  "prinErrTransferFailed": "Could not transfer the student.",
+  "prinTransferStudentTitle": "Transfer Class · {studentName}",
+  "@prinTransferStudentTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCurrentClassLabel": "Current class: {className}",
+  "@prinCurrentClassLabel": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinSelectTargetClassLabel": "Select destination classroom *",
+  "prinTransferReasonRequired": "Transfer reason *",
+  "prinTransferringBtn": "Transferring...",
+  "prinConfirmTransferBtn": "Confirm Transfer",
+  "prinAlertsSheetTitle": "Operational Alerts",
+  "prinDateLabel": "Date {date}",
+  "@prinDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertsLoadError": "Could not load alert data",
+  "prinAlertsEmptyToday": "No alert data for today yet.",
+  "prinFilterKitchen": "Kitchen",
+  "prinFilterPickup": "Pickup",
+  "prinFilterOverdue": "Overdue",
+  "prinFilterAllLevels": "All Levels",
+  "prinNoMatchingAlertsTitle": "No matching alerts",
+  "prinNoMatchingAlertsMsg": "Try resetting the filter to All to view all of today's alerts.",
+  "prinNoAlertsToHandle": "No operational alerts require attention.",
+  "prinAlertsSecHeader": "Gate Security ({count})",
+  "@prinAlertsSecHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinStatusOpenShort": "Open",
+  "prinAlertsHrHeader": "HR & Duty Shifts ({count})",
+  "@prinAlertsHrHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAlertShortageTitle": "Teacher shortage: {className}",
+  "@prinAlertShortageTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertShortageSubtitle": "Present {present}/{required} teachers ({missing} short)",
+  "@prinAlertShortageSubtitle": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAlertUncoveredShiftTitle": "Uncovered shift: {shiftType}",
+  "@prinAlertUncoveredShiftTitle": {
+    "placeholders": {
+      "shiftType": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertHeldInspectionTitle": "Inspection held: {mealType}",
+  "@prinAlertHeldInspectionTitle": {
+    "placeholders": {
+      "mealType": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDateAndInspector": "Date {date} · {inspector}",
+  "@prinDateAndInspector": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "inspector": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertAllergyTitle": "Allergy alert: {studentName}",
+  "@prinAlertAllergyTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertAllergyDish": "Dish: {dish} ({matched})",
+  "@prinAlertAllergyDish": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      },
+      "matched": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertDiscrepancyTitle": "Meal discrepancy: {className}",
+  "@prinAlertDiscrepancyTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertNearExpiryTitle": "Expiring / expired stock: {ingredient}",
+  "@prinAlertNearExpiryTitle": {
+    "placeholders": {
+      "ingredient": {
+        "type": "String"
+      }
+    }
+  },
+  "prinQtyUnitExpColon": "{qty} {unit} · Exp: {date}",
+  "@prinQtyUnitExpColon": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertPendingKitchenReqTitle": "Pending kitchen request: {title}",
+  "@prinAlertPendingKitchenReqTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAlertsKitchenHeader": "Kitchen & Food Safety ({count})",
+  "@prinAlertsKitchenHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAlertsPickupHeader": "Children Waiting for Pickup ({count} classes)",
+  "@prinAlertsPickupHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinPickupClassSummary": "Waiting: {waiting} · Picked up: {pickedUp} · Absent: {absent}",
+  "@prinPickupClassSummary": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "pickedUp": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCountChildren": "{count} children",
+  "@prinCountChildren": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAlertsOverdueHeader": "Overdue Approvals & Tasks ({count})",
+  "@prinAlertsOverdueHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinDueDateLabel": "Due: {date}",
+  "@prinDueDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCreatedDateLabel": "Created: {date}",
+  "@prinCreatedDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinOpenApprovalCenterBtn": "Open Approval Center",
+  "prinActivatedByLabel": "Activated by: {name}",
+  "@prinActivatedByLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinEmergencyBannerTitle": "EMERGENCY: {title}",
+  "@prinEmergencyBannerTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "prinActivationDetailsLabel": "Activation details",
+  "prinTagSecurity": "SECURITY",
+  "prinRollingSecurityTitle": "{count} open gate security incidents",
+  "@prinRollingSecurityTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRollingSecuritySub": "Open the Operations tab to acknowledge and monitor resolution.",
+  "prinTagHr": "HR",
+  "prinRollingHrTitle": "Short {count} classroom teachers today",
+  "@prinRollingHrTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRollingHrSub": "Review classroom assignments and arrange substitute staff.",
+  "prinTagKitchen": "KITCHEN",
+  "prinRollingKitchenTitle": "{count} boarding meal discrepancies",
+  "@prinRollingKitchenTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRollingKitchenSub": "Reconcile menus and actual meal counts received by classes.",
+  "prinTagOverdue": "OVERDUE",
+  "prinRollingOverdueSub": "Overdue by {days} days — priority action required.",
+  "@prinRollingOverdueSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prinQuickAssignTasks": "Assign Tasks",
+  "prinQuickClassNotices": "Class Notices",
+  "prinQuickInternalDirective": "Directives",
+  "prinQuickNotifications": "Notices",
+  "prinKpiTodayAttendance": "Today's Attendance",
+  "prinRateAndClasses": "{rate}% · {classes} classes",
+  "@prinRateAndClasses": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      },
+      "classes": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiCareAndPickup": "Care & Pickup",
+  "prinRatioClasses": "{done}/{total} classes",
+  "@prinRatioClasses": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinWaitingPickupChildren": "Waiting pickup: {count} children",
+  "@prinWaitingPickupChildren": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiBoardingSample": "Boarding & 24h Samples",
+  "prinRatioServings": "{cooked}/{planned} meals",
+  "@prinRatioServings": {
+    "placeholders": {
+      "cooked": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "prinSample24hDone": "All 24h food samples stored",
+  "prinSample24hCheck": "Check 24h food sample logs",
+  "prinKpiStaffPresent": "Staff Present",
+  "prinMissingTeachersShort": "Short {count} teachers",
+  "@prinMissingTeachersShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFullTeacherCoverage": "Full teacher coverage",
+  "prinKpiMonthlyTuition": "Monthly Tuition Collected",
+  "prinCollectedRateOfBilled": "{rate}% of {billed}",
+  "@prinCollectedRateOfBilled": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      },
+      "billed": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiOverdueDebt": "Overdue Receivables",
+  "prinNetCashflowSubtitle": "Net cashflow: {amount}",
+  "@prinNetCashflowSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiNetPayrollPool": "Net Payroll Total",
+  "prinPendingSlipsSubtitle": "Pending approval: {count} slips",
+  "@prinPendingSlipsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinExcusedShort": "Excused",
+  "prinAbsentUnmarkedShort": "Absent / Unmarked",
+  "prinTodayAttendanceBreakdown": "Today's Attendance Breakdown",
+  "prinAttendanceMeterSubtitle": "Marked {done}/{total} classes · Picked up {pickedUp} children",
+  "@prinAttendanceMeterSubtitle": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "pickedUp": {
+        "type": "int"
+      }
+    }
+  },
+  "prinSectionFinancePayroll": "Finance & Payroll",
+  "prinTuitionCollectionBreakdown": "Tuition Collection · {period}",
+  "@prinTuitionCollectionBreakdown": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinAchievedPercent": "{rate}% achieved",
+  "@prinAchievedPercent": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCollectedLabel": "Collected",
+  "prinRemainingReceivable": "Remaining",
+  "prinSectionAcademicBoarding": "Academics, Care & Boarding",
+  "prinSectionAttendanceBoardingHr": "Attendance, Boarding & HR",
+  "prinTypePayrollShort": "Payroll",
+  "prinTypeProfileShort": "Profiles",
+  "prinDecisionHistoryTitle": "Decision History (Read-only)",
+  "prinDecisionHistorySubtitle": "Shows the 50 most recent approvals and rejections",
+  "prinDecisionHistoryEmptyTitle": "No approval history yet",
+  "prinDecisionHistoryEmptyMsg": "Your approval and rejection decisions will be logged here automatically.",
+  "prinRange7Days": "7 days",
+  "prinRange30Days": "30 days",
+  "prinNoMatchingDecisionsTitle": "No matching decisions",
+  "prinNoMatchingDecisionsMsg": "Try widening the date range or selecting All record types.",
+  "prinShowingLabel": "Showing",
+  "prinDecisionsCountRatio": "{shown}/{total} decisions",
+  "@prinDecisionsCountRatio": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinStatusReopened": "Reopened",
+  "prinHeroAttendanceHeadline": "{rate}% · {attended}/{total} children",
+  "@prinHeroAttendanceHeadline": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      },
+      "attended": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinHeroVpEyebrow": "TODAY'S ATTENDANCE & BOARDING",
+  "prinHeroExecEyebrow": "TODAY'S SCHOOL OPERATIONS",
+  "prinHeroVpSubtitle": "{done}/{total} classes marked · {menu}",
+  "@prinHeroVpSubtitle": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "menu": {
+        "type": "String"
+      }
+    }
+  },
+  "prinHeroExecSubtitle": "Waiting pickup: {waiting} · {done}/{total} classes marked",
+  "@prinHeroExecSubtitle": {
+    "placeholders": {
+      "waiting": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCountClasses": "{count} classes",
+  "@prinCountClasses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinStatAttendanceRate": "Attendance",
+  "prinStatCollected": "Collected",
+  "prinPersonalUtilitiesHeader": "Personal Utilities",
+  "prinMyTimekeepingTitle": "My Timekeeping",
+  "prinMyTimekeepingSub": "View daily clock-ins and monthly adjustment requests",
+  "prinWeeklyScheduleTitle": "Weekly Duty Schedule",
+  "prinWeeklyScheduleSub": "View assigned work schedules and duty shifts",
+  "prinInternalNoticesTitle": "Internal Announcements",
+  "prinInternalNoticesSub": "Read school-wide bulletins and leadership directives",
+  "prinPrevMonthTooltip": "Previous month",
+  "prinMonthPeriodLabel": "Month {period}",
+  "@prinMonthPeriodLabel": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinNextMonthTooltip": "Next month",
+  "prinBackToClassList": "Back to class list",
+  "prinAttDrilldownTitle": "School Attendance (Read-only)",
+  "prinUnmarkedShort": "Unmarked",
+  "prinByAgeGroupHeader": "By Age Group",
+  "prinNurseryBlockFallback": "Nursery Group",
+  "prinAttendedChildrenRatio": "{attended}/{enrolled} attending",
+  "@prinAttendedChildrenRatio": {
+    "placeholders": {
+      "attended": {
+        "type": "int"
+      },
+      "enrolled": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKindergartenBlockFallback": "Kindergarten Group",
+  "prinAttendanceByClassHeader": "Attendance by Classroom ({count})",
+  "@prinAttendanceByClassHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoClassAttendanceSummary": "No classroom attendance breakdown yet.",
+  "prinClassAttSummaryRow": "Present {attended}/{enrolled} · Absent {absent} · Unmarked {unmarked}",
+  "@prinClassAttSummaryRow": {
+    "placeholders": {
+      "attended": {
+        "type": "int"
+      },
+      "enrolled": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      },
+      "unmarked": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoClassAttendanceDetail": "No attendance records for this class.",
+  "prinAttendanceExceptionsHeader": "Attendance Exceptions ({count})",
+  "@prinAttendanceExceptionsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAllStudentsOnTime": "All students in this class arrived on time.",
+  "prinArrivedAtTime": "Arrived at {time}",
+  "@prinArrivedAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFinDrilldownTitle": "Consolidated Finance (Read-only)",
+  "prinFinPartialError": "Some financial data failed to load",
+  "prinCollectedThisPeriod": "Collected This Period",
+  "prinTotalBilledSubtitle": "Total billed: {amount}",
+  "@prinTotalBilledSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinOverdueAmountSubtitle": "Overdue: {amount}",
+  "@prinOverdueAmountSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinTuitionByClassHeader": "Tuition by Classroom ({count})",
+  "@prinTuitionByClassHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinClassInvoiceCount": "{className} ({count} inv.)",
+  "@prinClassInvoiceCount": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinTuitionDebtsHeader": "Outstanding Tuition Invoices ({count})",
+  "@prinTuitionDebtsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinDebtInvoicesStat": "Unpaid Invoices",
+  "prinTotalDebtStat": "Total Balance",
+  "prinNoDebtInvoices": "No unpaid tuition invoices for this period.",
+  "prinPeriodLabel": "Period {period}",
+  "@prinPeriodLabel": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPeriodDueDate": "Period {period} · Due {dueDate}",
+  "@prinPeriodDueDate": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "dueDate": {
+        "type": "String"
+      }
+    }
+  },
+  "prinHrDrilldownTitle": "School Staffing & HR (Read-only)",
+  "prinHrPartialError": "Some HR data failed to load",
+  "prinStaffTimekeepingTodayHeader": "Staff Attendance Today",
+  "prinNotCheckedInShort": "Not Clocked In",
+  "prinStaffOnLeaveToday": "Staff on leave today",
+  "prinCountPeople": "{count} staff",
+  "@prinCountPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinShortagesAndDutiesHeader": "Teacher Shortages & Uncovered Shifts",
+  "prinFullStaffingToday": "All classrooms and duty shifts are fully covered today.",
+  "prinPresentTeachersRatio": "{present}/{required} teachers present",
+  "@prinPresentTeachersRatio": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
+  "prinShortageCountChip": "{count} short",
+  "@prinShortageCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinReplacementsHeader": "Substitute Assignments ({count})",
+  "@prinReplacementsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinReplacementTitle": "{replacement} covering for {absent}",
+  "@prinReplacementTitle": {
+    "placeholders": {
+      "replacement": {
+        "type": "String"
+      },
+      "absent": {
+        "type": "String"
+      }
+    }
+  },
+  "prinTimekeepingExceptionsHeader": "Staff Attendance Exceptions",
+  "prinRoleAndShift": "{role} · Shift {shiftTime}",
+  "@prinRoleAndShift": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "shiftTime": {
+        "type": "String"
+      }
+    }
+  },
+  "prinMissingClockInChip": "Not Clocked In",
+  "prinLateMinutesChip": "{minutes}m late",
+  "@prinLateMinutesChip": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAddInstructionTitle": "Add Management Instruction",
+  "prinInstructionContentRequired": "Instruction details *",
+  "prinInstructionDialogMsg": "This instruction will be logged on the incident for Security and School Leadership.",
+  "prinSaveInstructionBtn": "Save Instruction",
+  "prinIncidentDetailTitle": "Security Incident Details",
+  "prinFieldIncidentLocation": "Location",
+  "prinFieldIncidentTime": "Occurred At",
+  "prinFieldReportedBy": "Reported By",
+  "prinFieldRelatedStudent": "Related Student",
+  "prinIncidentDescriptionLabel": "Incident Description",
+  "prinInitialGateActionLabel": "Initial Gate Response",
+  "prinIncidentResolutionTitle": "Closing Resolution Outcome",
+  "prinManagementNotesHeader": "Management Instructions ({count})",
+  "@prinManagementNotesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoManagementNotes": "No management instructions recorded for this incident yet.",
+  "prinKitchenDrilldownTitle": "Nutrition & Kitchen Stock (Read-only)",
+  "prinKitchenPartialError": "Some kitchen data failed to load",
+  "prinPlannedMealsStat": "Planned",
+  "prinCookedMealsStat": "Cooked",
+  "prinReceivedMealsStat": "Received",
+  "prinKitchenBlockersTitle": "Kitchen Operational Notes ({count})",
+  "@prinKitchenBlockersTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRecommendedServingsStat": "Recommended",
+  "prinCurrentMenuLabel": "Active Menu",
+  "prinFoodAllergyStudentsLabel": "Students with Food Allergies",
+  "prinSample24hStatusLabel": "24h Food Sample Status",
+  "prinSample24hComplete": "Complete",
+  "prinSample24hIncomplete": "Incomplete",
+  "prinClassMealProgressHeader": "Meal Progress by Classroom ({count})",
+  "@prinClassMealProgressHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinMealProgressSubtitle": "Plan: {planned} · Cook: {cooked} · Deliv: {delivered} · Recv: {received}",
+  "@prinMealProgressSubtitle": {
+    "placeholders": {
+      "planned": {
+        "type": "int"
+      },
+      "cooked": {
+        "type": "String"
+      },
+      "delivered": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "prinVarianceChip": "Variance",
+  "prinMatchedChip": "Matched",
+  "prinMealSafetyHeader": "Food Inspection & Allergies by Meal",
+  "prinMealSafetySubtitle": "{dishes} dishes · Allergy conflicts: {conflicts}",
+  "@prinMealSafetySubtitle": {
+    "placeholders": {
+      "dishes": {
+        "type": "int"
+      },
+      "conflicts": {
+        "type": "int"
+      }
+    }
+  },
+  "prinInspectionPassedChip": "Passed",
+  "prinIncompleteChip": "Pending",
+  "prinInventoryAlertsHeader": "Kitchen Inventory Alerts ({count})",
+  "@prinInventoryAlertsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinInventoryHealthyEmpty": "Kitchen inventory is healthy with no expiring or low-stock items.",
+  "prinExpiredItemTitle": "Expired: {name}",
+  "@prinExpiredItemTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinQtyUnitExp": "{qty} {unit} · Exp {date}",
+  "@prinQtyUnitExp": {
+    "placeholders": {
+      "qty": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinExpiredChip": "Expired",
+  "prinExpiringItemTitle": "Expiring Soon: {name}",
+  "@prinExpiringItemTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinExpiringChip": "Expiring",
+  "prinLowStockItemTitle": "Low Stock: {name}",
+  "@prinLowStockItemTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prinLowStockSubtitle": "In stock: {stock} {unit} (min {min})",
+  "@prinLowStockSubtitle": {
+    "placeholders": {
+      "stock": {
+        "type": "Object"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "min": {
+        "type": "Object"
+      }
+    }
+  },
+  "prinLowStockChip": "Low Stock",
+  "prinMenuDetailTitle": "Week {week} Menu · {className}",
+  "@prinMenuDetailTitle": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldSchoolYear": "School Year",
+  "prinFieldCreatedBy": "Created By",
+  "prinFieldEffectiveRange": "Effective",
+  "prinFieldAllergensExcluded": "Excluded Allergens",
+  "prinFieldMedicalNotes": "Medical Notes",
+  "prinAllergyMedicalWarningsTitle": "Allergy / Medical Warnings ({count})",
+  "@prinAllergyMedicalWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinDailyMenuBreakdownHeader": "Daily Menu Breakdown ({count})",
+  "@prinDailyMenuBreakdownHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoDailyMenuItems": "No daily dish list available for this menu.",
+  "prinMealBreakfast": "Breakfast",
+  "prinMealMorningSnack": "Morning Snack",
+  "prinMealLunch": "Lunch",
+  "prinMealAfternoonSnack": "Afternoon Snack",
+  "prinBackToListTooltip": "Back to list",
+  "prinSavedReportsSheetTitle": "Saved Periodic Reports (Read-only)",
+  "prinSavedReportsEmptyTitle": "No saved periodic reports",
+  "prinSavedReportsEmptyMsg": "Saved system reports will appear here in read-only mode.",
+  "prinNoSavedReportsInScope": "No saved reports available within your access scope.",
+  "prinGeneratedByPrefix": "Generated by: {author}",
+  "@prinGeneratedByPrefix": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "prinStatusPublished": "Published",
+  "prinStatusDraft": "Draft",
+  "prinNoSavedReportDetail": "No detail data available for this report.",
+  "prinFieldReportType": "Report Type",
+  "prinFieldReportPeriod": "Report Period",
+  "prinFieldGeneratedBy": "Generated By",
+  "prinFieldSavedAt": "Saved At",
+  "prinSavedReportMetricsHeader": "Report Metrics",
+  "prinEmptyClassQuality": "No classroom quality data for this period.",
+  "prinAvgAttendanceCaption": "Avg attendance ({start} – {end})",
+  "@prinAvgAttendanceCaption": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCareLogSeriesLabel": "Care Logs",
+  "prinCareLogCaption": "Total daily care logs recorded",
+  "prinCountFlaggedNotes": "{count} flags",
+  "@prinCountFlaggedNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinClassAttendanceChartTitle": "Attendance by Classroom",
+  "prinClassPrefixStrip": "Class ",
+  "prinClassQualityDetailHeader": "Classroom Quality Details ({count})",
+  "@prinClassQualityDetailHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinClassQualityRowSub": "Enrolled: {enrolled} · {days} attendance days",
+  "@prinClassQualityRowSub": {
+    "placeholders": {
+      "enrolled": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prinPresentLateAbsentLabel": "Present / Late / Absent",
+  "prinCareReportsRecordedLabel": "Care Logs Recorded",
+  "prinCareDaysAndFlags": "{days} days ({flags} flags)",
+  "@prinCareDaysAndFlags": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "flags": {
+        "type": "int"
+      }
+    }
+  },
+  "prinFeedbackTotalPending": "{total} ({pending} pending)",
+  "@prinFeedbackTotalPending": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "prinViewClassDetailBtn": "View Class Details",
+  "prinClassQualitySheetTitle": "Classroom Quality · {className}",
+  "@prinClassQualitySheetTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPeriodDateRange": "Period {start} – {end}",
+  "@prinPeriodDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "prinFieldClassEnrollment": "Class Enrollment",
+  "prinFieldAttendanceDays": "Attendance Days",
+  "prinFieldCareFlags": "Care Flags",
+  "prinCountItems": "{count} items",
+  "@prinCountItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyAbsenceReport": "No student absence report data.",
+  "prinAbsenceSummaryHeader": "Absences & Tardiness Summary",
+  "prinUnexcusedShort": "Unexcused",
+  "prinFrequentAbsencesHeader": "Frequent Absences & Tardies ({count})",
+  "@prinFrequentAbsencesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinNoStudentAbsences": "No student absences or tardies in this period.",
+  "prinStudentAbsenceRowSub": "Unexcused: {absent} · Excused: {permitted} · Late: {late}",
+  "@prinStudentAbsenceRowSub": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      },
+      "permitted": {
+        "type": "int"
+      },
+      "late": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCountOccurrences": "{count} times",
+  "@prinCountOccurrences": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyDailyServings": "No daily meal plan data for today.",
+  "prinDailyServingsHeader": "Meals for {date}",
+  "@prinDailyServingsHeader": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinDailyServingsBanner": "Showing today's meal figures ({date}) — independent of the selected report month.",
+  "@prinDailyServingsBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prinServingsByClassChartTitle": "Recommended Meals by Class",
+  "prinCountServings": "{count} meals",
+  "@prinCountServings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinServingsBreakdownHeader": "Meal Allocation by Classroom",
+  "prinClassServingRowSub": "Present: {present}/{enrolled} · Recommended: {servings}",
+  "@prinClassServingRowSub": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "enrolled": {
+        "type": "int"
+      },
+      "servings": {
+        "type": "int"
+      }
+    }
+  },
+  "prinAttendanceCompleteChip": "Completed",
+  "prinEmptyFinanceReport": "No financial report data for this month.",
+  "prinTuitionByClassTitle": "Tuition by Classroom",
+  "prinCashflowChartTitle": "Cashflow Structure · {period}",
+  "@prinCashflowChartTitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPercentAchievedShort": "{pct}% achieved",
+  "@prinPercentAchievedShort": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiTotalReceivable": "Total Billed",
+  "prinCountInvoices": "{count} invoices",
+  "@prinCountInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiCumulativeCollected": "Total Collected",
+  "prinRemainingSubtitle": "Remaining: {amount}",
+  "@prinRemainingSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiNetCashflow": "Net Cashflow",
+  "prinIncomeSubtitle": "Income: {amount}",
+  "@prinIncomeSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "prinKpiMonthlyPayroll": "Monthly Payroll",
+  "prinCountPayslips": "{count} payslips",
+  "@prinCountPayslips": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinCashflowAccordionTitle": "Period Cashflow Breakdown",
+  "prinCashflowAccordionSub": "Period {period} · Income & Outflows",
+  "@prinCashflowAccordionSub": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinRowTuitionIncome": "Tuition Income",
+  "prinRowPayrollOutflow": "Payroll Outflow",
+  "prinRowProcurementOutflow": "Procurement Outflow",
+  "prinRowRefundOutflow": "Tuition Refunds",
+  "prinInvoiceStatusTitle": "Invoice Status · {period}",
+  "@prinInvoiceStatusTitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinCountTuitionInvoices": "{count} tuition invoices",
+  "@prinCountTuitionInvoices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinPaidCountChip": "{count} paid",
+  "@prinPaidCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRowTotalInvoices": "Total Invoices",
+  "prinRowPaidFull": "Paid in Full",
+  "prinRowPartialPaid": "Partially Paid",
+  "prinRowUnpaid": "Unpaid",
+  "prinClassTuitionAccordionTitle": "Tuition Breakdown by Class",
+  "prinClassesInPeriodSub": "{count} classes in period",
+  "@prinClassesInPeriodSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinRemainingTapDetail": "Balance due · Tap for details",
+  "prinClassTuitionSheetTitle": "Class Tuition · {className}",
+  "@prinClassTuitionSheetTitle": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPeriodInvoiceCount": "Period {period} · {count} invoices",
+  "@prinPeriodInvoiceCount": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinTuitionCollectedCaption": "Tuition collected · Period {period}",
+  "@prinTuitionCollectedCaption": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "prinPercentOfPlan": "{pct}% of target",
+  "@prinPercentOfPlan": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "prinSeriesTotalOutflow": "Total Outflow",
+  "prinOutflowCaption": "Payroll, operations, procurement & refunds",
+  "prinSeriesNet": "Net",
+  "prinNetCaption": "Recorded net cashflow",
+  "prinPositiveNet": "Positive",
+  "prinNegativeNet": "Deficit",
+  "prinBarShortTuition": "Tuition",
+  "prinBarShortOps": "Ops",
+  "prinGateSecurityReportHeader": "School Gate Security Summary",
+  "prinEmptyGateSecurityReport": "No gate security report data for this month.",
+  "prinKpiGateCrossings": "Gate Crossings",
+  "prinGateInOutValue": "{arrivals} in / {departures} out",
+  "@prinGateInOutValue": {
+    "placeholders": {
+      "arrivals": {
+        "type": "int"
+      },
+      "departures": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiPickupHandovers": "Pickup Handovers",
+  "prinOtpPickupsSub": "Via OTP: {count}",
+  "@prinOtpPickupsSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiVisitorsDeliveries": "Visitors & Deliveries",
+  "prinVisitorsDeliveriesVal": "{visitors} visitors · {deliveries} deliveries",
+  "@prinVisitorsDeliveriesVal": {
+    "placeholders": {
+      "visitors": {
+        "type": "int"
+      },
+      "deliveries": {
+        "type": "int"
+      }
+    }
+  },
+  "prinShiftHandoversSub": "Shift handovers: {count}",
+  "@prinShiftHandoversSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinKpiSecurityIncidents": "Security Incidents",
+  "prinEmergencyCountSub": "Emergency: {count}",
+  "@prinEmergencyCountSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinHrAuditLogHeader": "HR Audit Log ({count})",
+  "@prinHrAuditLogHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prinEmptyHrAuditLog": "No HR audit log entries for this period.",
+  "prinFieldAuditSource": "Action Source"
+}
