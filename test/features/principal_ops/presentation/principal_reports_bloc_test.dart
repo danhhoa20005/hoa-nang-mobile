@@ -21,7 +21,7 @@ void main() {
     blocTest<PrincipalReportsBloc, PrincipalReportsState>(
       'loads accounting summary (YYYY-MM) and finance report (MM-YYYY) for Principal',
       build: () {
-        when(() => repo.getAccountingSummary('2026-11')).thenAnswer(
+        when(() => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             AccountingSummaryReport(
               month: '2026-11',
@@ -42,7 +42,7 @@ void main() {
             ),
           ),
         );
-        when(() => repo.getFinanceReport('11-2026')).thenAnswer(
+        when(() => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             FinancePeriodReport(
               period: '11-2026',
@@ -71,11 +71,17 @@ void main() {
     blocTest<PrincipalReportsBloc, PrincipalReportsState>(
       'Vice Principal only loads class quality, absence, and daily servings — never accounting/finance/audit',
       build: () {
-        when(() => repo.getClassQualityReport(startDate: '2026-11-01', endDate: '2026-11-30')).thenAnswer(
+        when(
+          () => repo.getClassQualityReport(
+            startDate: '2026-11-01',
+            endDate: '2026-11-30',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
           (_) async =>
               const Result.success(ClassQualityReport(startDate: '2026-11-01', endDate: '2026-11-30', classes: [])),
         );
-        when(() => repo.getDailyServings(any())).thenAnswer(
+        when(() => repo.getDailyServings(any(), cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             DailyServingsReport(
               dateKey: '2026-12-03',
@@ -103,12 +109,13 @@ void main() {
             .having((s) => s.dailyServings?.totalRecommendedServings, 'servings', 90),
       ],
       verify: (_) {
-        verifyNever(() => repo.getAccountingSummary(any()));
-        verifyNever(() => repo.getFinanceReport(any()));
+        verifyNever(() => repo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')));
+        verifyNever(() => repo.getFinanceReport(any(), cancellation: any(named: 'cancellation')));
         verifyNever(
           () => repo.getHrAudit(
             fromDate: any(named: 'fromDate'),
             toDate: any(named: 'toDate'),
+            cancellation: any(named: 'cancellation'),
           ),
         );
       },
@@ -117,7 +124,7 @@ void main() {
     blocTest<PrincipalReportsBloc, PrincipalReportsState>(
       'Principal can view Absence and Daily Servings segments with explicit isDailyServingsActive flag',
       build: () {
-        when(() => repo.getAccountingSummary('2026-11')).thenAnswer(
+        when(() => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             AccountingSummaryReport(
               month: '2026-11',
@@ -138,7 +145,7 @@ void main() {
             ),
           ),
         );
-        when(() => repo.getFinanceReport('11-2026')).thenAnswer(
+        when(() => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             FinancePeriodReport(
               period: '11-2026',
@@ -152,7 +159,13 @@ void main() {
             ),
           ),
         );
-        when(() => repo.getAbsenceReport(startDate: '2026-11-01', endDate: '2026-11-30')).thenAnswer(
+        when(
+          () => repo.getAbsenceReport(
+            startDate: '2026-11-01',
+            endDate: '2026-11-30',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
           (_) async => const Result.success(
             AbsenceReport(
               startDate: '2026-11-01',
@@ -163,7 +176,7 @@ void main() {
             ),
           ),
         );
-        when(() => repo.getDailyServings(any())).thenAnswer(
+        when(() => repo.getDailyServings(any(), cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             DailyServingsReport(
               dateKey: '2026-12-03',
@@ -203,7 +216,7 @@ void main() {
     blocTest<PrincipalReportsBloc, PrincipalReportsState>(
       'surfaces partialFailure honestly when one sub-call in dual-fetch finance segment fails',
       build: () {
-        when(() => repo.getAccountingSummary('2026-11')).thenAnswer(
+        when(() => repo.getAccountingSummary('2026-11', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
             AccountingSummaryReport(
               month: '2026-11',
@@ -225,7 +238,7 @@ void main() {
           ),
         );
         when(
-          () => repo.getFinanceReport('11-2026'),
+          () => repo.getFinanceReport('11-2026', cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi tải báo cáo học phí')));
         return PrincipalReportsBloc(repo);
       },

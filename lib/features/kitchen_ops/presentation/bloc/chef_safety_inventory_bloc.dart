@@ -70,20 +70,26 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
 
   Future<void> _onLoaded(ChefSafetyInventoryLoaded event, Emitter<ChefSafetyInventoryState> emit) async {
     final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
-    emit(state.copyWith(status: LoadStatus.loading, dateKey: targetDate, clearFailure: true));
+    final dateChanged = state.dateKey != targetDate;
+    emit(
+      state.copyWith(status: LoadStatus.loading, dateKey: targetDate, clearSafetyDay: dateChanged, clearFailure: true),
+    );
     await _fetchAll(emit, targetDate);
   }
 
   Future<void> _onRefreshed(ChefSafetyInventoryRefreshed event, Emitter<ChefSafetyInventoryState> emit) async {
     final targetDate = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
-    if (state.status.hasContent) emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    emit(
+      state.copyWith(status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true),
+    );
     await _fetchAll(emit, targetDate);
   }
 
   Future<void> _fetchAll(Emitter<ChefSafetyInventoryState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
-    final data = await _fetchSafetyInventoryBundle(_repo, dateKey, _loadCancel = _replaceCancel(_loadCancel));
-    if (emit.isDone || epoch != _loadEpoch) return;
+    final c = _loadCancel = _replaceCancel(_loadCancel);
+    final data = await _fetchSafetyInventoryBundle(_repo, dateKey, c);
+    if (emit.isDone || epoch != _loadEpoch || c.isCancelled) return;
 
     final primaryFail = data.safetyRes.failureOrNull ?? data.lotsRes.failureOrNull;
     if (data.safetyRes.valueOrNull == null && data.lotsRes.valueOrNull == null) {
@@ -96,12 +102,15 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
     final procurementAvailable =
         procFail == null ||
         (procFail is! ForbiddenFailure && procFail is! ModuleUnavailableFailure && procFail is! NotFoundFailure);
+    final nextSafetyDay = data.safetyRes.valueOrNull;
+    final keepSafetyDay = nextSafetyDay == null && state.safetyDay?.dateKey == dateKey;
 
     emit(
       state.copyWith(
         status: LoadStatus.success,
         dateKey: dateKey,
-        safetyDay: data.safetyRes.valueOrNull ?? state.safetyDay,
+        safetyDay: nextSafetyDay ?? (keepSafetyDay ? state.safetyDay : null),
+        clearSafetyDay: nextSafetyDay == null && !keepSafetyDay,
         foodSamples: data.samplesRes.valueOrNull ?? state.foodSamples,
         inventoryAlerts: data.alertsRes.valueOrNull ?? state.inventoryAlerts,
         inventoryLots: data.lotsRes.valueOrNull ?? state.inventoryLots,

@@ -26,6 +26,7 @@ class AccountantTuitionState extends Equatable {
     this.receiptStatus = LoadStatus.initial,
     this.selectedReceipt,
     this.failure,
+    this.partialFailure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
     this.writeRecoveryFailure,
@@ -56,6 +57,7 @@ class AccountantTuitionState extends Equatable {
   final LoadStatus receiptStatus;
   final InvoiceReceiptDetail? selectedReceipt;
   final Failure? failure;
+  final Failure? partialFailure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
   final Failure? writeRecoveryFailure;
@@ -75,6 +77,7 @@ class AccountantTuitionState extends Equatable {
     TuitionSegment? segment,
     LoadStatus? status,
     AccountingPeriodInfo? periodInfo,
+    bool clearPeriodInfo = false,
     List<FinanceClassroom>? classrooms,
     String? classroomFilter,
     bool clearClassroomFilter = false,
@@ -87,6 +90,7 @@ class AccountantTuitionState extends Equatable {
     int? invoiceTotal,
     bool? loadingMoreInvoices,
     DebtReportData? debtReport,
+    bool clearDebtReport = false,
     List<FeeScheduleEntry>? feeSchedules,
     List<TuitionRefundEntry>? refundRequests,
     BulkTuitionPreview? bulkPreview,
@@ -99,6 +103,8 @@ class AccountantTuitionState extends Equatable {
     bool clearReceipt = false,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
@@ -112,7 +118,7 @@ class AccountantTuitionState extends Equatable {
       month: month ?? this.month,
       segment: segment ?? this.segment,
       status: status ?? this.status,
-      periodInfo: periodInfo ?? this.periodInfo,
+      periodInfo: clearPeriodInfo ? null : (periodInfo ?? this.periodInfo),
       classrooms: classrooms ?? this.classrooms,
       classroomFilter: clearClassroomFilter ? null : (classroomFilter ?? this.classroomFilter),
       statusFilter: clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
@@ -122,7 +128,7 @@ class AccountantTuitionState extends Equatable {
       invoiceTotalPages: invoiceTotalPages ?? this.invoiceTotalPages,
       invoiceTotal: invoiceTotal ?? this.invoiceTotal,
       loadingMoreInvoices: loadingMoreInvoices ?? this.loadingMoreInvoices,
-      debtReport: debtReport ?? this.debtReport,
+      debtReport: clearDebtReport ? null : (debtReport ?? this.debtReport),
       feeSchedules: feeSchedules ?? this.feeSchedules,
       refundRequests: refundRequests ?? this.refundRequests,
       bulkPreview: clearBulkPreview ? null : (bulkPreview ?? this.bulkPreview),
@@ -132,6 +138,7 @@ class AccountantTuitionState extends Equatable {
       receiptStatus: receiptStatus ?? this.receiptStatus,
       selectedReceipt: clearReceipt ? null : (selectedReceipt ?? this.selectedReceipt),
       failure: clearFailure ? null : (failure ?? this.failure),
+      partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
       submitStatus: submitStatus ?? this.submitStatus,
       submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
       writeRecoveryFailure: clearWriteRecoveryFailure ? null : (writeRecoveryFailure ?? this.writeRecoveryFailure),
@@ -165,6 +172,7 @@ class AccountantTuitionState extends Equatable {
     receiptStatus,
     selectedReceipt,
     failure,
+    partialFailure,
     submitStatus,
     submitFailure,
     writeRecoveryFailure,

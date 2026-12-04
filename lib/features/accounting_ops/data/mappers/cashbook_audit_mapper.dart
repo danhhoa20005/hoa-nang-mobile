@@ -97,7 +97,7 @@ abstract final class CashbookAuditMapper {
     targetType: json.strOr('targetType'),
     targetId: json.id('targetId') ?? '',
     reason: json.strOr('reason'),
-    result: json.strOr('result', 'allowed'),
+    result: json.strOr('result', 'unknown'),
     changes: json.strList('changes'),
   );
 

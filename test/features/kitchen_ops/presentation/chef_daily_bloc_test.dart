@@ -270,4 +270,111 @@ void main() {
           .having((s) => s.allergyByClass.containsKey('c2'), 'c2 loaded', isTrue),
     ],
   );
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'F-25 P0-4: khi getServingOperations lỗi trên cùng ngày, giữ nguyên số suất đã nấu thay vì xóa về 0',
+    setUp: () {
+      when(
+        () => repo.getServingOperations(
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng ops')));
+    },
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    seed: () => const ChefDailyState(
+      status: LoadStatus.success,
+      dateKey: _dateKey,
+      servingPlan: _samplePlan,
+      operationsByClass: {'c1': _sampleOp},
+      reconciliation: _sampleRec,
+    ),
+    act: (bloc) => bloc.add(const ChefDailyRefreshed()),
+    expect: () => [
+      isA<ChefDailyState>().having((s) => s.status, 'refreshing', LoadStatus.refreshing),
+      isA<ChefDailyState>()
+          .having((s) => s.status, 'success', LoadStatus.success)
+          .having((s) => s.operationsByClass['c1']?.cookedCount, 'preserved cooked', 22)
+          .having((s) => s.operationsFailure, 'operationsFailure', isA<NetworkFailure>()),
+    ],
+  );
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'F-25 P0-4: khi đổi ngày mà ops/reconciliation lỗi, xóa dữ liệu ngày cũ (không rò sang ngày mới)',
+    setUp: () {
+      when(
+        () => repo.getDailyServingPlan(
+          dateKey: '2026-12-04',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => const Result.success(
+          DailyServingPlan(
+            dateKey: '2026-12-04',
+            classBreakdown: [
+              ClassroomServingPlan(
+                classroomId: 'c1',
+                className: 'Lớp Mầm 1',
+                totalEnrolledStudents: 25,
+                actualPresentStudents: 20,
+                recommendedServings: 20,
+              ),
+            ],
+          ),
+        ),
+      );
+      when(
+        () => repo.getServingOperations(
+          dateKey: '2026-12-04',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng ops')));
+      when(
+        () => repo.getReconciliation(
+          dateKey: '2026-12-04',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng rec')));
+    },
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    seed: () => const ChefDailyState(
+      status: LoadStatus.success,
+      dateKey: _dateKey,
+      servingPlan: _samplePlan,
+      operationsByClass: {'c1': _sampleOp},
+      reconciliation: _sampleRec,
+    ),
+    act: (bloc) => bloc.add(const ChefDailyLoaded(dateKey: '2026-12-04')),
+    expect: () => [
+      isA<ChefDailyState>()
+          .having((s) => s.status, 'loading', LoadStatus.loading)
+          .having((s) => s.dateKey, 'new date', '2026-12-04')
+          .having((s) => s.operationsByClass, 'cleared ops', isEmpty)
+          .having((s) => s.reconciliation, 'cleared rec', isNull),
+      isA<ChefDailyState>()
+          .having((s) => s.status, 'success', LoadStatus.success)
+          .having((s) => s.dateKey, 'new date', '2026-12-04')
+          .having((s) => s.operationsByClass, 'still empty ops', isEmpty)
+          .having((s) => s.reconciliation, 'still null rec', isNull)
+          .having((s) => s.operationsFailure, 'operationsFailure', isA<NetworkFailure>()),
+    ],
+  );
+
+  blocTest<ChefDailyBloc, ChefDailyState>(
+    'F-25 P0-4: khi ghi nấu suất gặp TimeoutFailure, đặt writeRecoveryFailure để yêu cầu tải lại trước khi thử lại',
+    setUp: () {
+      when(
+        () => repo.recordCooked(classroomId: 'c1', dateKey: _dateKey, count: 22, note: ''),
+      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+    },
+    build: () => ChefDailyBloc(repo, clock: () => _fixedClock),
+    seed: () => const ChefDailyState(status: LoadStatus.success, dateKey: _dateKey, servingPlan: _samplePlan),
+    act: (bloc) => bloc.add(const ChefDailyCookedRecorded(classroomId: 'c1', count: 22)),
+    expect: () => [
+      isA<ChefDailyState>().having((s) => s.submitStatus, 'submitting', SubmitStatus.submitting),
+      isA<ChefDailyState>()
+          .having((s) => s.submitStatus, 'failure', SubmitStatus.failure)
+          .having((s) => s.writeRecoveryFailure, 'writeRecoveryFailure', isA<TimeoutFailure>()),
+    ],
+  );
 }

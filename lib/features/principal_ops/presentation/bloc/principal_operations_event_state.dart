@@ -184,6 +184,7 @@ class PrincipalOperationsState extends Equatable {
     this.incidents = const [],
     this.activeEmergency,
     this.failure,
+    this.partialFailure,
     this.lastUpdated,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
@@ -205,6 +206,7 @@ class PrincipalOperationsState extends Equatable {
   final List<SecurityIncidentItem> incidents;
   final EmergencyModeInfo? activeEmergency;
   final Failure? failure;
+  final Failure? partialFailure;
   final DateTime? lastUpdated;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
@@ -229,6 +231,8 @@ class PrincipalOperationsState extends Equatable {
     bool clearEmergency = false,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     DateTime? lastUpdated,
     SubmitStatus? submitStatus,
     Failure? submitFailure,
@@ -250,6 +254,7 @@ class PrincipalOperationsState extends Equatable {
     incidents: incidents ?? this.incidents,
     activeEmergency: clearEmergency ? null : (activeEmergency ?? this.activeEmergency),
     failure: clearFailure ? null : (failure ?? this.failure),
+    partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     lastUpdated: lastUpdated ?? this.lastUpdated,
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
@@ -273,6 +278,7 @@ class PrincipalOperationsState extends Equatable {
     incidents,
     activeEmergency,
     failure,
+    partialFailure,
     lastUpdated,
     submitStatus,
     submitFailure,

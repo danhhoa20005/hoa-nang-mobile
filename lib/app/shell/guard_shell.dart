@@ -35,7 +35,7 @@ StatefulShellRoute guardShellRoute() {
       );
     },
     branches: [
-      _branch(AppPaths.guardHome, const GuardHomePage()),
+      _branch(AppPaths.guardHome, const _GuardHomeBranchPage()),
       _branch(
         AppPaths.guardGate,
         const TenantModuleGate(anyOf: RoleNavRegistry.guardGateModules, child: GuardGatePickupPage()),
@@ -51,6 +51,21 @@ StatefulShellRoute guardShellRoute() {
       _branch(AppPaths.guardAccount, const AccountPage()),
     ],
   );
+}
+
+/// Khóa `/guard/home` theo `TenantModules.guard` cho bảo vệ trực cổng,
+/// đồng thời giữ nguyên không gian cho nhân viên hỗ trợ không trực cổng.
+class _GuardHomeBranchPage extends StatelessWidget {
+  const _GuardHomeBranchPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final session = watchAuthSessionForShell(context);
+    if (session?.user.isNonSecuritySupportStaff ?? false) {
+      return const GuardHomePage();
+    }
+    return const TenantModuleGate(module: TenantModules.guard, child: GuardHomePage());
+  }
 }
 
 StatefulShellBranch _branch(String path, Widget page) => StatefulShellBranch(

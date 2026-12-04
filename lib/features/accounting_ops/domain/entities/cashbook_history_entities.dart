@@ -86,7 +86,7 @@ class PayrollAuditLogEntry extends Equatable {
     this.targetType = '',
     this.targetId = '',
     this.reason = '',
-    this.result = 'allowed',
+    this.result = 'unknown',
     this.changes = const [],
   });
 

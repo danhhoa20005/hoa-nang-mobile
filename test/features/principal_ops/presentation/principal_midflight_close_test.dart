@@ -172,12 +172,21 @@ void main() {
 
     test('PrincipalDashboardBloc: đóng giữa Future.wait không ném StateError', () async {
       final summaryCompleter = Completer<Result<ExecutiveSummary>>();
-      when(() => opsRepo.getExecutiveSummary(month: any(named: 'month'))).thenAnswer((_) => summaryCompleter.future);
-      when(() => opsRepo.getPrincipalWork()).thenAnswer((_) async => const Result.success(PrincipalWorkCounts()));
       when(
-        () => opsRepo.getPrincipalAlerts(),
+        () => opsRepo.getExecutiveSummary(
+          month: any(named: 'month'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) => summaryCompleter.future);
+      when(
+        () => opsRepo.getPrincipalWork(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success(PrincipalWorkCounts()));
+      when(
+        () => opsRepo.getPrincipalAlerts(cancellation: any(named: 'cancellation')),
       ).thenAnswer((_) async => const Result.success(PrincipalAlerts(date: '2026-12-03')));
-      when(() => opsRepo.getActiveEmergencyMode()).thenAnswer((_) async => const Result.success(null));
+      when(
+        () => opsRepo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success(null));
 
       await _expectZeroZoneErrors(() async {
         final bloc = PrincipalDashboardBloc(opsRepo)..add(const PrincipalDashboardLoaded(month: '2026-12'));
@@ -194,12 +203,17 @@ void main() {
         () => opsRepo.getPayrolls(
           month: any(named: 'month'),
           year: any(named: 'year'),
+          cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) => payrollCompleter.future);
-      when(() => opsRepo.getOperatingExpenseRequests()).thenAnswer((_) async => const Result.success([]));
-      when(() => opsRepo.getRefundRequests()).thenAnswer((_) async => const Result.success([]));
       when(
-        () => opsRepo.getAccountingPeriod(any()),
+        () => opsRepo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => opsRepo.getRefundRequests(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => opsRepo.getAccountingPeriod(any(), cancellation: any(named: 'cancellation')),
       ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
 
       await _expectZeroZoneErrors(() async {
@@ -215,16 +229,23 @@ void main() {
     test('PrincipalOperationsBloc & PrincipalReportsBloc: đóng giữa restartable fetch an toàn', () async {
       final classCompleter = Completer<Result<List<PrincipalClassroom>>>();
       final accCompleter = Completer<Result<AccountingSummaryReport>>();
-      when(() => opsRepo.getClassrooms()).thenAnswer((_) => classCompleter.future);
+      when(
+        () => opsRepo.getClassrooms(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) => classCompleter.future);
       when(
         () => opsRepo.getStudents(
           classroomId: any(named: 'classroomId'),
           search: any(named: 'search'),
+          cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.success([]));
-      when(() => opsRepo.getTeacherCandidates()).thenAnswer((_) async => const Result.success([]));
-      when(() => opsRepo.getAccountingSummary(any())).thenAnswer((_) => accCompleter.future);
-      when(() => opsRepo.getFinanceReport(any())).thenAnswer(
+      when(
+        () => opsRepo.getTeacherCandidates(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => opsRepo.getAccountingSummary(any(), cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) => accCompleter.future);
+      when(() => opsRepo.getFinanceReport(any(), cancellation: any(named: 'cancellation'))).thenAnswer(
         (_) async => const Result.success(
           FinancePeriodReport(
             period: '12-2026',

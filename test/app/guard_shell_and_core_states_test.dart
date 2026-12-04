@@ -226,6 +226,93 @@ void main() {
       expect(find.text('An ninh'), findsOneWidget);
       expect(find.text('Menu'), findsOneWidget);
     });
+
+    testWidgets(
+      'F-27 P1-1: khi module guard bị tắt, /guard/home khóa bằng ModuleUnavailableView cho security nhưng vẫn mở cho nurse',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(sl.reset);
+
+        Future<(bool, _MockGuardDashboardBloc)> pumpDisabledGuardModule(String position) async {
+          await sl.reset();
+          var createdGuardBloc = false;
+          final authBloc = _MockAuthBloc();
+          final guardBloc = _MockGuardDashboardBloc();
+          final settingsBloc = _MockSettingsBloc();
+          when(() => guardBloc.state).thenReturn(
+            GuardDashboardState(
+              status: LoadStatus.success,
+              supportStaffOnly: position != 'security',
+              guardModuleEnabled: false,
+            ),
+          );
+          when(() => settingsBloc.state).thenReturn(const SettingsState());
+          when(() => authBloc.state).thenReturn(
+            AuthState(
+              status: AuthStatus.authenticated,
+              session: AuthSession(
+                user: AuthUser(
+                  id: 'g1',
+                  username: position,
+                  role: UserRole.guard,
+                  rawRole: 'guard',
+                  fullName: 'Nhân sự $position',
+                  position: position,
+                ),
+                tenant: const Tenant(
+                  id: 't1',
+                  code: 'A',
+                  name: 'School A',
+                  status: 'active',
+                  moduleGateConfigured: true,
+                  enabledModules: [TenantModules.timekeeping, TenantModules.notifications],
+                ),
+              ),
+            ),
+          );
+          sl.registerFactory<GuardDashboardBloc>(() {
+            createdGuardBloc = true;
+            return guardBloc;
+          });
+
+          final router = GoRouter(initialLocation: AppPaths.guardHome, routes: [guardShellRoute()]);
+          addTearDown(router.dispose);
+
+          await tester.pumpWidget(
+            MultiBlocProvider(
+              providers: [
+                BlocProvider<AuthBloc>.value(value: authBloc),
+                BlocProvider<SettingsBloc>.value(value: settingsBloc),
+              ],
+              child: MaterialApp.router(
+                theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+                locale: const Locale('vi'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                routerConfig: router,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          return (createdGuardBloc, guardBloc);
+        }
+
+        final (secCreated, _) = await pumpDisabledGuardModule('security');
+        expect(secCreated, isFalse);
+        expect(find.byType(ModuleUnavailableView, skipOffstage: false), findsOneWidget);
+
+        final (nurseCreated, nurseBloc) = await pumpDisabledGuardModule('nurse');
+        expect(nurseCreated, isTrue);
+        verify(
+          () => nurseBloc.add(const GuardDashboardLoaded(supportStaffOnly: true, guardModuleEnabled: false)),
+        ).called(1);
+        expect(find.byType(ModuleUnavailableView, skipOffstage: false), findsNothing);
+        expect(find.text('Không gian nhân viên hỗ trợ'), findsOneWidget);
+      },
+    );
   });
 
   group('Standalone route TenantModuleGate redirect -> ModuleUnavailableView', () {

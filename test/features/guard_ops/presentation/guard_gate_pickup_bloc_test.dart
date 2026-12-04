@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -395,6 +397,112 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       ).called(1);
+    },
+  );
+
+  test(
+    'F-27 P0-2: đổi lớp xóa roster/pickups lớp A ngay khi lớp B lỗi và bỏ qua phản hồi trễ (lỗi && CancelledFailure)',
+    () async {
+      final slowRosterA = Completer<Result<GuardPickupRoster>>();
+      final slowPickupsA = Completer<Result<List<GuardPickupRecord>>>();
+      const rosterB = GuardPickupRoster(
+        classroomId: 'c2',
+        classroomName: 'Lớp Chồi 2',
+        pickupDate: '2026-12-03',
+        totalStudents: 2,
+        presentCount: 2,
+        departedCount: 0,
+        waitingCount: 2,
+      );
+
+      when(
+        () => repo.getPickupRoster(
+          classroomId: 'c1',
+          pickupDate: any(named: 'pickupDate'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) => slowRosterA.future);
+      when(
+        () => repo.getScheduledPickups(
+          pickupDate: any(named: 'pickupDate'),
+          classroomId: 'c1',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) => slowPickupsA.future);
+      when(
+        () => repo.getPickupRoster(
+          classroomId: 'c2',
+          pickupDate: any(named: 'pickupDate'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(rosterB));
+      when(
+        () => repo.getScheduledPickups(
+          pickupDate: any(named: 'pickupDate'),
+          classroomId: 'c2',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+
+      final bloc = GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0));
+      bloc.emit(
+        const GuardGatePickupState(
+          status: LoadStatus.success,
+          dateKey: '2026-12-03',
+          selectedClassroomId: 'c1',
+          roster: _roster,
+          scheduledPickups: [_pickupRecord],
+        ),
+      );
+
+      // Chuyển sang c2 khi c2 lỗi -> KHÔNG được giữ lại trẻ của c1 dưới tiêu đề c2
+      when(
+        () => repo.getPickupRoster(
+          classroomId: 'c3',
+          pickupDate: any(named: 'pickupDate'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải lớp c3')));
+      when(
+        () => repo.getScheduledPickups(
+          pickupDate: any(named: 'pickupDate'),
+          classroomId: 'c3',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải lịch đón c3')));
+
+      bloc.add(const GuardGateClassroomSelected('c3'));
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      expect(bloc.state.selectedClassroomId, 'c3');
+      expect(bloc.state.roster, isNull);
+      expect(bloc.state.scheduledPickups, isEmpty);
+      expect(bloc.state.rosterFailure, isA<NetworkFailure>());
+
+      // Lỗi tìm kiếm được hiển thị ra state.searchFailure thay vì nuốt im lặng
+      when(
+        () => repo.searchGuardStudents(
+          search: 'err',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tìm kiếm')));
+      bloc.add(const GuardGateStudentSearchChanged('err'));
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      expect(bloc.state.searchFailure, isA<NetworkFailure>());
+
+      // Race: chọn c1 (chậm) -> chọn ngay c2 (nhanh) -> c1 trả về 1 success + 1 CancelledFailure
+      bloc.add(const GuardGateClassroomSelected('c1'));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const GuardGateClassroomSelected('c2'));
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      expect(bloc.state.roster?.classroomId, 'c2');
+
+      slowRosterA.complete(const Result.success(_roster));
+      slowPickupsA.complete(const Result.failure(CancelledFailure()));
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      expect(bloc.state.selectedClassroomId, 'c2');
+      expect(bloc.state.roster?.classroomId, 'c2');
+      await bloc.close();
     },
   );
 }

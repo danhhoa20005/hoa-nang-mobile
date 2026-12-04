@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/formatting/formatters.dart';
@@ -91,7 +93,9 @@ class AccountingPeriodInfo extends Equatable {
   final bool sourceChanged;
   final List<PeriodHistoryItem> history;
 
+  bool get isOpen => status == 'open';
   bool get isClosed => status == 'closed';
+  bool get isUnknown => !isOpen && !isClosed;
 
   @override
   List<Object?> get props => [month, status, revision, sourceChanged, history];
@@ -146,7 +150,7 @@ class ClassFinanceStat extends Equatable {
   final int paidAmount;
   final int paidCount;
 
-  int get remainingAmount => (totalAmount - paidAmount).clamp(0, totalAmount);
+  int get remainingAmount => math.max(0, totalAmount - paidAmount);
 
   double get collectionRate => totalAmount > 0 ? (paidAmount / totalAmount).clamp(0.0, 1.0) : 0.0;
 

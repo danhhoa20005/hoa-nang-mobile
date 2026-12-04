@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/network/api_client.dart';
 import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/features/guard_ops/data/repositories/guard_ops_repository_impl.dart';
@@ -265,5 +266,29 @@ void main() {
     );
     expect(activeRes.valueOrNull?.isActive, isTrue);
     expect(activeRes.valueOrNull?.level, GuardEmergencyLevel.fire);
+  });
+
+  test('F-27 P0-2: readList trả MalformedResponseFailure khi API trả data sai kiểu thay vì danh sách rỗng', () async {
+    when(
+      () => api.get(ApiEndpoints.pickupClassrooms, cancellation: any(named: 'cancellation')),
+    ).thenAnswer((_) async => {'success': true, 'data': null});
+    when(
+      () => api.get(
+        ApiEndpoints.guardVisitors,
+        query: any(named: 'query'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'success': true,
+        'data': {'unexpected': 'map'},
+      },
+    );
+
+    final classesRes = await repo.getPickupClassrooms();
+    final visitorsRes = await repo.getVisitors(dateKey: '2026-12-03');
+
+    expect(classesRes.failureOrNull, isA<MalformedResponseFailure>());
+    expect(visitorsRes.failureOrNull, isA<MalformedResponseFailure>());
   });
 }

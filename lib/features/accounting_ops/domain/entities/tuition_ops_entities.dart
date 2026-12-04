@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/formatting/formatters.dart';
@@ -22,10 +24,11 @@ class AccountantInvoice extends Equatable {
     required this.discount,
     required this.totalAmount,
     required this.paidAmount,
+    int? remainingAmount,
     required this.status,
     this.dueDate,
     this.note = '',
-  });
+  }) : _serverRemainingAmount = remainingAmount;
 
   final String id;
   final String studentId;
@@ -41,12 +44,19 @@ class AccountantInvoice extends Equatable {
   final int discount;
   final int totalAmount;
   final int paidAmount;
+  final int? _serverRemainingAmount;
   final String status;
   final DateTime? dueDate;
   final String note;
 
   bool get isCancelled => status == 'cancelled';
-  int get remainingAmount => isCancelled ? 0 : (totalAmount - paidAmount).clamp(0, totalAmount);
+  int get remainingAmount {
+    if (isCancelled) return 0;
+    final server = _serverRemainingAmount;
+    if (server != null) return math.max(0, server);
+    return math.max(0, totalAmount - paidAmount);
+  }
+
   bool get canCollect => !isCancelled && status != 'paid' && remainingAmount > 0;
   bool get canAdjust => !isCancelled;
 
@@ -74,6 +84,7 @@ class AccountantInvoice extends Equatable {
     discount,
     totalAmount,
     paidAmount,
+    _serverRemainingAmount,
     status,
     dueDate,
     note,

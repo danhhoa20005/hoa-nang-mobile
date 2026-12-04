@@ -4,6 +4,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_guards.dart';
@@ -37,6 +38,17 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
   }
 
   final HrOpsRepository _repo;
+  int _loadGen = 0;
+  int _auditGen = 0;
+  Cancellation? _loadCancel;
+  Cancellation? _auditCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _auditCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(HrPayrollCommsStarted e, Emitter<HrPayrollCommsState> emit) =>
       _loadAll(emit, month: e.month ?? state.month, refreshing: false);
@@ -45,12 +57,34 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
       _loadAll(emit, month: state.month, refreshing: true);
 
   Future<void> _onMonthChanged(HrPayrollMonthChanged e, Emitter<HrPayrollCommsState> emit) async {
-    emit(state.copyWith(month: e.month, status: LoadStatus.refreshing, clearFailure: true));
-    final payrollRes = await _repo.getPayroll(month: e.month.month, year: e.month.year);
-    if (emit.isDone) return;
+    final gen = ++_loadGen;
+    final monthChanged = state.month != e.month;
+    _loadCancel?.cancel();
+    final c = _loadCancel = Cancellation();
+    emit(
+      state.copyWith(
+        month: e.month,
+        status: LoadStatus.refreshing,
+        clearPayrollReport: monthChanged,
+        clearPartialFailure: true,
+        clearFailure: true,
+      ),
+    );
+    final payrollRes = await _repo.getPayroll(month: e.month.month, year: e.month.year, cancellation: c);
+    if (emit.isDone || c.isCancelled || gen != _loadGen) return;
     payrollRes.fold(
-      (f) => emit(state.copyWith(status: LoadStatus.success, actionFailure: f)),
-      (report) => emit(state.copyWith(status: LoadStatus.success, payrollReport: report, lastUpdated: DateTime.now())),
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(status: LoadStatus.success, partialFailure: f, actionFailure: f));
+      },
+      (report) => emit(
+        state.copyWith(
+          status: LoadStatus.success,
+          payrollReport: report,
+          clearPartialFailure: true,
+          lastUpdated: DateTime.now(),
+        ),
+      ),
     );
   }
 
@@ -59,31 +93,53 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
     required HrPayrollMonth month,
     required bool refreshing,
   }) async {
+    final gen = ++_loadGen;
+    final monthChanged = state.month != month;
+    _loadCancel?.cancel();
+    _auditCancel?.cancel();
+    final c = _loadCancel = Cancellation();
     emit(
-      state.copyWith(month: month, status: refreshing ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true),
+      state.copyWith(
+        month: month,
+        status: refreshing ? LoadStatus.refreshing : LoadStatus.loading,
+        clearPayrollReport: monthChanged,
+        clearPartialFailure: true,
+        clearFailure: true,
+      ),
     );
     final (payrollRes, internalRes, optionsRes, auditRes) = await (
-      _repo.getPayroll(month: month.month, year: month.year),
-      _repo.getInternalOverview(),
-      _repo.getAuditOptions(),
-      _repo.getAuditLogs(category: state.selectedAuditCategory, page: 1),
+      _repo.getPayroll(month: month.month, year: month.year, cancellation: c),
+      _repo.getInternalOverview(cancellation: c),
+      _repo.getAuditOptions(cancellation: c),
+      _repo.getAuditLogs(category: state.selectedAuditCategory, page: 1, cancellation: c),
     ).wait;
-    if (emit.isDone) return;
+    if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
     if (payrollRes is Err<HrPayrollReport> && internalRes is Err<HrInternalOverview> && auditRes is Err<HrAuditPage>) {
+      if (payrollRes.failure is CancelledFailure) return;
       emit(state.copyWith(status: LoadStatus.failure, failure: payrollRes.failure));
       return;
     }
+
+    final partial = [
+      payrollRes.failureOrNull,
+      internalRes.failureOrNull,
+      optionsRes.failureOrNull,
+      auditRes.failureOrNull,
+    ].where((f) => f != null && f is! CancelledFailure).firstOrNull;
 
     final page = auditRes.valueOrNull;
     emit(
       state.copyWith(
         status: LoadStatus.success,
-        payrollReport: payrollRes.valueOrNull ?? state.payrollReport,
+        payrollReport: payrollRes.valueOrNull ?? (monthChanged ? null : state.payrollReport),
+        clearPayrollReport: payrollRes.valueOrNull == null && monthChanged,
         internalOverview: internalRes.valueOrNull ?? state.internalOverview,
         auditOptions: optionsRes.valueOrNull ?? state.auditOptions,
         auditPage: page ?? state.auditPage,
         auditRows: page?.rows ?? state.auditRows,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
         lastUpdated: DateTime.now(),
         clearFailure: true,
       ),
@@ -91,23 +147,26 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
   }
 
   Future<void> _onGeneratePayroll(HrDraftPayrollGenerated e, Emitter<HrPayrollCommsState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
+    final targetMonth = state.month;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
-    final res = await _repo.generateDraftPayroll(month: state.month.month, year: state.month.year);
+    final res = await _repo.generateDraftPayroll(month: targetMonth.month, year: targetMonth.year);
     if (emit.isDone) return;
     await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, actionFailure: f)), (
       gen,
     ) async {
       emit(state.copyWith(submitStatus: SubmitStatus.success, actionMessage: gen.message));
-      final reloaded = await _repo.getPayroll(month: state.month.month, year: state.month.year);
-      if (emit.isDone) return;
+      final reloaded = await _repo.getPayroll(month: targetMonth.month, year: targetMonth.year);
+      if (emit.isDone || state.month != targetMonth) return;
       reloaded.fold(
         (f) => emit(state.copyWith(actionFailure: f)),
-        (report) => emit(state.copyWith(payrollReport: report, lastUpdated: DateTime.now())),
+        (report) => emit(state.copyWith(payrollReport: report, clearPartialFailure: true, lastUpdated: DateTime.now())),
       );
     });
   }
 
   Future<void> _onPublishTimesheet(HrMonthlyTimesheetPublished e, Emitter<HrPayrollCommsState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.publishMonthlyTimesheet(employeeId: e.employeeId, period: e.period);
     if (emit.isDone) return;
@@ -125,6 +184,7 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
   }
 
   Future<void> _onSendAnnouncement(HrInternalAnnouncementSent e, Emitter<HrPayrollCommsState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     if (!HrAnnouncementGuard.isAllowedForHr(category: e.input.category, priority: e.input.priority)) {
       emit(
         state.copyWith(
@@ -151,26 +211,51 @@ class HrPayrollCommsBloc extends Bloc<HrPayrollCommsEvent, HrPayrollCommsState> 
   }
 
   Future<void> _onAuditCategoryChanged(HrAuditCategoryChanged e, Emitter<HrPayrollCommsState> emit) async {
+    final gen = ++_auditGen;
+    _auditCancel?.cancel();
+    final c = _auditCancel = Cancellation();
     final clear = e.category == null || e.category!.isEmpty;
-    emit(state.copyWith(selectedAuditCategory: e.category, clearAuditCategory: clear, loadingMoreAudit: true));
-    final res = await _repo.getAuditLogs(category: clear ? null : e.category, page: 1);
-    if (emit.isDone) return;
-    res.fold(
-      (f) => emit(state.copyWith(loadingMoreAudit: false, actionFailure: f)),
-      (page) => emit(state.copyWith(loadingMoreAudit: false, auditPage: page, auditRows: page.rows)),
+    final targetCategory = clear ? null : e.category;
+    emit(
+      state.copyWith(
+        selectedAuditCategory: targetCategory,
+        clearAuditCategory: clear,
+        auditRows: const [],
+        loadingMoreAudit: true,
+      ),
     );
+    final res = await _repo.getAuditLogs(category: targetCategory, page: 1, cancellation: c);
+    if (emit.isDone || c.isCancelled || gen != _auditGen || state.selectedAuditCategory != targetCategory) return;
+    res.fold((f) {
+      if (f is CancelledFailure) return;
+      emit(state.copyWith(loadingMoreAudit: false, actionFailure: f));
+    }, (page) => emit(state.copyWith(loadingMoreAudit: false, auditPage: page, auditRows: page.rows)));
   }
 
   Future<void> _onAuditLoadMore(HrAuditLoadMoreRequested e, Emitter<HrPayrollCommsState> emit) async {
     if (!state.hasMoreAudit || state.loadingMoreAudit) return;
+    final gen = _auditGen;
+    final category = state.selectedAuditCategory;
     final nextPage = (state.auditPage?.page ?? 1) + 1;
+    _auditCancel?.cancel();
+    final c = _auditCancel = Cancellation();
     emit(state.copyWith(loadingMoreAudit: true));
-    final res = await _repo.getAuditLogs(category: state.selectedAuditCategory, page: nextPage);
-    if (emit.isDone) return;
+    final res = await _repo.getAuditLogs(category: category, page: nextPage, cancellation: c);
+    if (emit.isDone || c.isCancelled || gen != _auditGen || state.selectedAuditCategory != category) return;
     res.fold(
-      (f) => emit(state.copyWith(loadingMoreAudit: false, actionFailure: f)),
-      (page) =>
-          emit(state.copyWith(loadingMoreAudit: false, auditPage: page, auditRows: [...state.auditRows, ...page.rows])),
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(loadingMoreAudit: false, actionFailure: f));
+      },
+      (page) {
+        final seen = <(String, String)>{for (final r in state.auditRows) (r.source, r.id)};
+        final merged = [
+          ...state.auditRows,
+          for (final r in page.rows)
+            if (seen.add((r.source, r.id))) r,
+        ];
+        emit(state.copyWith(loadingMoreAudit: false, auditPage: page, auditRows: List.unmodifiable(merged)));
+      },
     );
   }
 }

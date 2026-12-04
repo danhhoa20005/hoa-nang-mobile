@@ -21,6 +21,7 @@ class HrPayrollCommsState extends Equatable {
     this.auditRows = const [],
     this.loadingMoreAudit = false,
     this.failure,
+    this.partialFailure,
     this.actionFailure,
     this.actionMessage,
     this.lastUpdated,
@@ -39,6 +40,7 @@ class HrPayrollCommsState extends Equatable {
   final List<HrAuditEntry> auditRows;
   final bool loadingMoreAudit;
   final Failure? failure;
+  final Failure? partialFailure;
   final Failure? actionFailure;
   final String? actionMessage;
   final DateTime? lastUpdated;
@@ -52,6 +54,7 @@ class HrPayrollCommsState extends Equatable {
     SubmitStatus? submitStatus,
     bool? salaryRevealed,
     HrPayrollReport? payrollReport,
+    bool clearPayrollReport = false,
     HrInternalOverview? internalOverview,
     List<HrAuditCategoryOption>? auditOptions,
     String? selectedAuditCategory,
@@ -61,6 +64,8 @@ class HrPayrollCommsState extends Equatable {
     bool? loadingMoreAudit,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     Failure? actionFailure,
     bool clearActionFailure = false,
     String? actionMessage,
@@ -72,7 +77,7 @@ class HrPayrollCommsState extends Equatable {
     status: status ?? this.status,
     submitStatus: submitStatus ?? this.submitStatus,
     salaryRevealed: salaryRevealed ?? this.salaryRevealed,
-    payrollReport: payrollReport ?? this.payrollReport,
+    payrollReport: clearPayrollReport ? null : (payrollReport ?? this.payrollReport),
     internalOverview: internalOverview ?? this.internalOverview,
     auditOptions: auditOptions ?? this.auditOptions,
     selectedAuditCategory: clearAuditCategory ? null : (selectedAuditCategory ?? this.selectedAuditCategory),
@@ -80,6 +85,7 @@ class HrPayrollCommsState extends Equatable {
     auditRows: auditRows ?? this.auditRows,
     loadingMoreAudit: loadingMoreAudit ?? this.loadingMoreAudit,
     failure: clearFailure ? null : (failure ?? this.failure),
+    partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
     actionMessage: clearActionMessage ? null : (actionMessage ?? this.actionMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
@@ -100,6 +106,7 @@ class HrPayrollCommsState extends Equatable {
     auditRows,
     loadingMoreAudit,
     failure,
+    partialFailure,
     actionFailure,
     actionMessage,
     lastUpdated,

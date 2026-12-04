@@ -7,6 +7,8 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
@@ -64,7 +66,7 @@ class GuardIncidentsHandoverView extends StatelessWidget {
       listener: (context, state) {
         if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
           showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
-        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+        } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null && !state.unknownOutcome) {
           showLucianPopupToast(
             context,
             message: failureMessage(l10n, state.submitFailure!),
@@ -100,6 +102,18 @@ class GuardIncidentsHandoverView extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (state.unknownOutcome)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.xs),
+                    child: AppNoticeBanner(
+                      tone: StatusTone.warning,
+                      icon: Icons.help_outline_rounded,
+                      title: l10n.guardUnknownOutcomeTitle,
+                      message: l10n.guardUnknownOutcomeFallback,
+                      actionLabel: l10n.guardReloadStatusBtn,
+                      onAction: () => context.read<GuardSafetyBloc>().add(const GuardSafetyRefreshed()),
+                    ),
+                  ),
                 Expanded(
                   child: AsyncContent(
                     status: state.status,
@@ -128,6 +142,20 @@ class GuardIncidentsHandoverView extends StatelessWidget {
                                   onActivate: () =>
                                       showGuardEmergencyActivateSheet(context, bloc: context.read<GuardSafetyBloc>()),
                                 ),
+                              if (state.emergencyFailure != null) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                LucianInlineAlert(
+                                  tone: LucianAlertTone.warning,
+                                  title: l10n.commonStaleData,
+                                  message: failureMessage(l10n, state.emergencyFailure!),
+                                  action: AppButton(
+                                    label: l10n.commonRetry,
+                                    variant: AppButtonVariant.outlined,
+                                    expand: false,
+                                    onPressed: () => context.read<GuardSafetyBloc>().add(const GuardSafetyRefreshed()),
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: AppSpacing.md),
                               if (state.segment == GuardSafetySegment.incidents)
                                 GuardIncidentsTab(state: state)

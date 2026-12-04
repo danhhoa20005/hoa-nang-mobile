@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
 import 'guard_pickup_roster_cards.dart';
@@ -130,92 +132,110 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
               padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
               child: Center(child: CircularProgressIndicator()),
             )
-          else if (roster != null) ...[
-            _RosterSummaryCard(roster: roster),
-            if (roster.items.isNotEmpty) ...[
+          else ...[
+            if (state.rosterFailure != null) ...[
+              LucianInlineAlert(
+                tone: LucianAlertTone.warning,
+                title: l10n.commonStaleData,
+                message: failureMessage(l10n, state.rosterFailure!),
+                action: state.selectedClassroomId.isEmpty
+                    ? null
+                    : AppButton(
+                        label: l10n.commonRetry,
+                        variant: AppButtonVariant.outlined,
+                        expand: false,
+                        onPressed: () => bloc.add(GuardGateClassroomSelected(state.selectedClassroomId)),
+                      ),
+              ),
               const SizedBox(height: AppSpacing.sm),
-              AppSearchBar(
-                controller: _searchCtrl,
-                hint: l10n.guardRosterSearchHint,
-                onChanged: (value) => setState(() => _query = value),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    AppFilterChip(
-                      label: l10n.guardFilterAll,
-                      count: items.length,
-                      selected: _statusFilter == _RosterStatusFilter.all,
-                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.all),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    AppFilterChip(
-                      label: l10n.guardStatusWaitingPickup,
-                      count: waitingCount,
-                      selected: _statusFilter == _RosterStatusFilter.waiting,
-                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.waiting),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    AppFilterChip(
-                      label: l10n.statusScheduled,
-                      count: scheduledCount,
-                      selected: _statusFilter == _RosterStatusFilter.scheduled,
-                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.scheduled),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    AppFilterChip(
-                      label: l10n.statusConfirmed,
-                      count: departedCount,
-                      selected: _statusFilter == _RosterStatusFilter.departed,
-                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.departed),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    AppFilterChip(
-                      label: l10n.guardStatusAbsent,
-                      count: absentCount,
-                      selected: _statusFilter == _RosterStatusFilter.absent,
-                      onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.absent),
-                    ),
-                  ],
-                ),
-              ),
             ],
-            if (scheduledOnly.isNotEmpty) ...[
-              AppSectionHeader(title: l10n.guardScheduledPickupsHeader),
-              for (final rec in scheduledOnly) ...[
-                GuardScheduledPickupCard(
-                  record: rec,
-                  busy: state.isSubmitting,
-                  onOpenDetail: () => showGuardPickupDetailSheet(
-                    context,
-                    bloc: bloc,
-                    item: _findRosterItem(roster, rec.studentId),
-                    scheduledRecord: rec,
-                    busy: state.isSubmitting,
+            if (roster != null) ...[
+              _RosterSummaryCard(roster: roster),
+              if (roster.items.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.sm),
+                AppSearchBar(
+                  controller: _searchCtrl,
+                  hint: l10n.guardRosterSearchHint,
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      AppFilterChip(
+                        label: l10n.guardFilterAll,
+                        count: items.length,
+                        selected: _statusFilter == _RosterStatusFilter.all,
+                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.all),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      AppFilterChip(
+                        label: l10n.guardStatusWaitingPickup,
+                        count: waitingCount,
+                        selected: _statusFilter == _RosterStatusFilter.waiting,
+                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.waiting),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      AppFilterChip(
+                        label: l10n.statusScheduled,
+                        count: scheduledCount,
+                        selected: _statusFilter == _RosterStatusFilter.scheduled,
+                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.scheduled),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      AppFilterChip(
+                        label: l10n.statusConfirmed,
+                        count: departedCount,
+                        selected: _statusFilter == _RosterStatusFilter.departed,
+                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.departed),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      AppFilterChip(
+                        label: l10n.guardStatusAbsent,
+                        count: absentCount,
+                        selected: _statusFilter == _RosterStatusFilter.absent,
+                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.absent),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
               ],
-            ],
-            AppSectionHeader(title: l10n.guardStudentListHeader(filteredItems.length)),
-            if (roster.items.isEmpty)
-              AppCard(child: Text(l10n.guardClassroomNoStudents))
-            else if (filteredItems.isEmpty)
-              AppFilterEmptyState(
-                title: l10n.guardNoMatchingStudentsTitle,
-                message: l10n.guardRosterFilterEmptyMsg,
-                clearLabel: l10n.commonClearFilter,
-                onClearFilter: _clearFilters,
-              )
-            else
-              for (final item in filteredItems) ...[
-                GuardRosterStudentCard(item: item, busy: state.isSubmitting, bloc: bloc),
-                const SizedBox(height: AppSpacing.xs),
+              if (scheduledOnly.isNotEmpty) ...[
+                AppSectionHeader(title: l10n.guardScheduledPickupsHeader),
+                for (final rec in scheduledOnly) ...[
+                  GuardScheduledPickupCard(
+                    record: rec,
+                    busy: state.isSubmitting,
+                    onOpenDetail: () => showGuardPickupDetailSheet(
+                      context,
+                      bloc: bloc,
+                      item: _findRosterItem(roster, rec.studentId),
+                      scheduledRecord: rec,
+                      busy: state.isSubmitting,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
               ],
-          ] else
-            AppCard(child: Text(l10n.guardSelectClassroomPrompt, style: theme.textTheme.bodyMedium)),
+              AppSectionHeader(title: l10n.guardStudentListHeader(filteredItems.length)),
+              if (roster.items.isEmpty)
+                AppCard(child: Text(l10n.guardClassroomNoStudents))
+              else if (filteredItems.isEmpty)
+                AppFilterEmptyState(
+                  title: l10n.guardNoMatchingStudentsTitle,
+                  message: l10n.guardRosterFilterEmptyMsg,
+                  clearLabel: l10n.commonClearFilter,
+                  onClearFilter: _clearFilters,
+                )
+              else
+                for (final item in filteredItems) ...[
+                  GuardRosterStudentCard(item: item, busy: state.isSubmitting, bloc: bloc),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
+            ] else if (state.rosterFailure == null)
+              AppCard(child: Text(l10n.guardSelectClassroomPrompt, style: theme.textTheme.bodyMedium)),
+          ],
         ],
       ],
     );

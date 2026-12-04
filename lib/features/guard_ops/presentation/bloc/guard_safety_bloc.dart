@@ -51,8 +51,17 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
 
   Future<void> _onLoaded(GuardSafetyLoaded event, Emitter<GuardSafetyState> emit) async {
     final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
-    emit(state.copyWith(status: LoadStatus.loading, dateKey: targetDate, clearFailure: true));
-    await _fetchAll(emit, targetDate);
+    final dateChanged = state.dateKey.isNotEmpty && state.dateKey != targetDate;
+    emit(
+      state.copyWith(
+        status: LoadStatus.loading,
+        dateKey: targetDate,
+        handovers: dateChanged ? const [] : state.handovers,
+        clearFailure: true,
+        clearEmergencyFailure: true,
+      ),
+    );
+    await _fetchAll(emit, targetDate, dateChanged: dateChanged);
   }
 
   Future<void> _onRefreshed(GuardSafetyRefreshed event, Emitter<GuardSafetyState> emit) async {
@@ -61,21 +70,18 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     await _fetchAll(emit, targetDate);
   }
 
-  Future<void> _fetchAll(Emitter<GuardSafetyState> emit, String dateKey) async {
+  Future<void> _fetchAll(Emitter<GuardSafetyState> emit, String dateKey, {bool dateChanged = false}) async {
     final epoch = ++_loadEpoch;
     _loadCancel?.cancel();
     final cancellation = _loadCancel = Cancellation();
 
-    final emergencyFuture = _repo.getEmergencyMode(cancellation: cancellation);
-    final incidentsFuture = _repo.getIncidents(cancellation: cancellation);
-    final handoversFuture = _repo.getHandovers(dateKey: dateKey, cancellation: cancellation);
-    final receiversFuture = _repo.getReceivers(cancellation: cancellation);
-
-    final emergencyRes = await emergencyFuture;
-    final incidentsRes = await incidentsFuture;
-    final handoversRes = await handoversFuture;
-    final receiversRes = await receiversFuture;
-    if (emit.isDone || epoch != _loadEpoch) return;
+    final (emergencyRes, incidentsRes, handoversRes, receiversRes) = await (
+      _repo.getEmergencyMode(cancellation: cancellation),
+      _repo.getIncidents(cancellation: cancellation),
+      _repo.getHandovers(dateKey: dateKey, cancellation: cancellation),
+      _repo.getReceivers(cancellation: cancellation),
+    ).wait;
+    if (emit.isDone || cancellation.isCancelled || epoch != _loadEpoch) return;
 
     final incidents = incidentsRes.valueOrNull;
     final handovers = handoversRes.valueOrNull;
@@ -90,17 +96,32 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     }
 
     final activeEmergency = emergencyRes.valueOrNull;
+    final emergencyOk = emergencyRes.isSuccess;
     emit(
       state.copyWith(
         status: LoadStatus.success,
         dateKey: dateKey,
-        activeEmergency: activeEmergency != null && activeEmergency.isActive ? activeEmergency : null,
-        clearEmergency: activeEmergency == null || !activeEmergency.isActive,
+        activeEmergency: emergencyOk && activeEmergency != null && activeEmergency.isActive ? activeEmergency : null,
+        clearEmergency: emergencyOk && (activeEmergency == null || !activeEmergency.isActive),
+        emergencyFailure: emergencyRes.failureOrNull,
+        clearEmergencyFailure: emergencyOk,
         incidents: incidents ?? state.incidents,
-        handovers: handovers ?? state.handovers,
+        handovers: handovers ?? (dateChanged ? const [] : state.handovers),
         receivers: receiversRes.valueOrNull ?? state.receivers,
         lastUpdated: _clock(),
         clearFailure: true,
+        clearUnknownOutcome: true,
+      ),
+    );
+  }
+
+  void _emitWriteFailure(Emitter<GuardSafetyState> emit, Failure failure) {
+    final isUnknown = failure is TimeoutFailure || failure is NetworkFailure;
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.failure,
+        submitFailure: failure,
+        unknownOutcome: isUnknown ? true : state.unknownOutcome,
       ),
     );
   }
@@ -110,9 +131,13 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createIncident(event.params);
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (_) async {
       emit(
-        state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pGuardFeedbackIncidentCreated()),
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          feedbackMessage: PureL10n.pGuardFeedbackIncidentCreated(),
+          clearUnknownOutcome: true,
+        ),
       );
       await _fetchAll(emit, dateKey);
       if (emit.isDone) return;
@@ -139,11 +164,12 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
       resolutionNote: event.resolutionNote,
     );
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (_) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           feedbackMessage: PureL10n.pGuardFeedbackIncidentUpdated(event.nextStatus.label),
+          clearUnknownOutcome: true,
         ),
       );
       await _fetchAll(emit, dateKey);
@@ -157,9 +183,13 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.createHandover(event.params);
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (_) async {
       emit(
-        state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pGuardFeedbackHandoverCreated()),
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          feedbackMessage: PureL10n.pGuardFeedbackHandoverCreated(),
+          clearUnknownOutcome: true,
+        ),
       );
       await _fetchAll(emit, dateKey);
       if (emit.isDone) return;
@@ -172,9 +202,13 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.acceptHandover(handoverId: event.handoverId, acceptanceNote: event.acceptanceNote);
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (_) async {
       emit(
-        state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pGuardFeedbackHandoverAccepted()),
+        state.copyWith(
+          submitStatus: SubmitStatus.success,
+          feedbackMessage: PureL10n.pGuardFeedbackHandoverAccepted(),
+          clearUnknownOutcome: true,
+        ),
       );
       await _fetchAll(emit, dateKey);
       if (emit.isDone) return;
@@ -187,14 +221,13 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.activateEmergencyMode(event.params);
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      emergency,
-    ) async {
+    await res.fold((f) async => _emitWriteFailure(emit, f), (emergency) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           activeEmergency: emergency,
           feedbackMessage: PureL10n.pGuardFeedbackEmergencyActivated(),
+          clearUnknownOutcome: true,
         ),
       );
       await _fetchAll(emit, dateKey);

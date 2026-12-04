@@ -177,4 +177,35 @@ void main() {
           .having((s) => s.partialLoadErrors, 'errors', containsAll(['Cảnh báo kho FEFO', 'Danh mục nguyên liệu'])),
     ],
   );
+
+  blocTest<ChefSafetyInventoryBloc, ChefSafetyInventoryState>(
+    'F-25 P1-4: đổi ngày sang ngày mới khi getSafetyDay lỗi phải xóa safetyDay ngày cũ',
+    setUp: () {
+      when(
+        () => repo.getSafetyDay(
+          dateKey: '2026-12-04',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng ATTP')));
+    },
+    build: () => ChefSafetyInventoryBloc(repo, clock: () => _fixedClock),
+    seed: () => const ChefSafetyInventoryState(
+      status: LoadStatus.success,
+      dateKey: _dateKey,
+      safetyDay: _safetyDay,
+      inventoryLots: [_sampleLot],
+    ),
+    act: (bloc) => bloc.add(const ChefSafetyInventoryLoaded(dateKey: '2026-12-04')),
+    expect: () => [
+      isA<ChefSafetyInventoryState>()
+          .having((s) => s.status, 'loading', LoadStatus.loading)
+          .having((s) => s.dateKey, 'new date', '2026-12-04')
+          .having((s) => s.safetyDay, 'cleared safetyDay', isNull),
+      isA<ChefSafetyInventoryState>()
+          .having((s) => s.status, 'success', LoadStatus.success)
+          .having((s) => s.dateKey, 'new date', '2026-12-04')
+          .having((s) => s.safetyDay, 'still null safetyDay', isNull)
+          .having((s) => s.hasPartialLoadErrors, 'hasPartialLoadErrors', isTrue),
+    ],
+  );
 }

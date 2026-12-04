@@ -1,3 +1,4 @@
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../entities/hr_attendance_entities.dart';
 import '../entities/hr_directory_entities.dart';
@@ -14,14 +15,24 @@ import '../entities/hr_staffing_entities.dart';
 ///   `directive` hay `high`/`urgent`, không duyệt nghỉ phép/bổ sung công/lương).
 abstract interface class HrOpsRepository {
   // ── 1. Hồ sơ nhân sự & Tài khoản nội bộ ────────────────────────────────────
-  Future<Result<List<HrDepartment>>> getDepartments();
-  Future<Result<List<HrEmployee>>> getEmployees({String? status, String? departmentId, String? search});
+  Future<Result<List<HrDepartment>>> getDepartments({Cancellation? cancellation});
+  Future<Result<List<HrEmployee>>> getEmployees({
+    String? status,
+    String? departmentId,
+    String? search,
+    Cancellation? cancellation,
+  });
   Future<Result<HrEmployee>> createEmployee(EmployeeDraftInput input);
   Future<Result<HrEmployee>> updateEmployee(String employeeId, EmployeeDraftInput input);
   Future<Result<HrEmployee>> resignEmployee(String employeeId, {String reason = ''});
-  Future<Result<List<EmployeeHistoryEntry>>> getEmployeeHistory(String employeeId);
+  Future<Result<List<EmployeeHistoryEntry>>> getEmployeeHistory(String employeeId, {Cancellation? cancellation});
 
-  Future<Result<List<InternalAccount>>> getInternalAccounts({String? search, String? role, String? status});
+  Future<Result<List<InternalAccount>>> getInternalAccounts({
+    String? search,
+    String? role,
+    String? status,
+    Cancellation? cancellation,
+  });
   Future<Result<StaffAccountSyncResult>> syncStaffAccounts();
   Future<Result<InternalAccount>> createInternalAccount(InternalAccountCreateInput input);
   Future<Result<InternalAccount>> updateInternalAccount(String accountId, InternalAccountUpdateInput input);
@@ -34,9 +45,9 @@ abstract interface class HrOpsRepository {
   Future<Result<InternalAccount>> deactivateInternalAccount(String accountId);
 
   // ── 2. Phân công nhân sự & Chuyển lớp học sinh ─────────────────────────────
-  Future<Result<StaffingOverview>> getStaffing({required String date});
-  Future<Result<List<ClassroomOption>>> getClassrooms();
-  Future<Result<List<TeacherCandidate>>> getTeacherCandidates();
+  Future<Result<StaffingOverview>> getStaffing({required String date, Cancellation? cancellation});
+  Future<Result<List<ClassroomOption>>> getClassrooms({Cancellation? cancellation});
+  Future<Result<List<TeacherCandidate>>> getTeacherCandidates({Cancellation? cancellation});
   Future<Result<void>> assignHomeroomTeacher(String classroomId, {String? teacherId});
   Future<Result<void>> assignClassroomStaff(
     String classroomId, {
@@ -65,8 +76,8 @@ abstract interface class HrOpsRepository {
     String note = '',
   });
   Future<Result<void>> cancelReplacement(String replacementId);
-  Future<Result<List<HrStudentItem>>> searchStudents({String? search, String? classroomId});
-  Future<Result<List<StudentTransferRecord>>> getStudentTransferHistory(String studentId);
+  Future<Result<List<HrStudentItem>>> searchStudents({String? search, String? classroomId, Cancellation? cancellation});
+  Future<Result<List<StudentTransferRecord>>> getStudentTransferHistory(String studentId, {Cancellation? cancellation});
   Future<Result<void>> transferStudent(
     String studentId, {
     required String toClassroomId,
@@ -76,15 +87,19 @@ abstract interface class HrOpsRepository {
   });
 
   // ── 3. Chấm công, Nghỉ phép (chỉ xem) & Sinh trắc học ──────────────────────
-  Future<Result<DailyTimekeepingReport>> getDailyTimekeeping(String date);
-  Future<Result<List<PendingCorrectionItem>>> getPendingCorrections();
-  Future<Result<List<LiveScanEvent>>> getLiveScanEvents({int limit = 15});
-  Future<Result<LeaveOverviewReport>> getLeaveOverview({required int year, required String date});
-  Future<Result<List<HrLeaveRequestItem>>> getLeaveRequests({int? year});
-  Future<Result<BiometricOverview>> getBiometricOverview();
-  Future<Result<List<BiometricDevice>>> getBiometricDevices();
-  Future<Result<List<UnmappedScanEvent>>> getUnmappedEvents();
-  Future<Result<List<DevicePersonMapping>>> getDevicePersonMappings(String deviceId);
+  Future<Result<DailyTimekeepingReport>> getDailyTimekeeping(String date, {Cancellation? cancellation});
+  Future<Result<List<PendingCorrectionItem>>> getPendingCorrections({Cancellation? cancellation});
+  Future<Result<List<LiveScanEvent>>> getLiveScanEvents({int limit = 15, Cancellation? cancellation});
+  Future<Result<LeaveOverviewReport>> getLeaveOverview({
+    required int year,
+    required String date,
+    Cancellation? cancellation,
+  });
+  Future<Result<List<HrLeaveRequestItem>>> getLeaveRequests({int? year, Cancellation? cancellation});
+  Future<Result<BiometricOverview>> getBiometricOverview({Cancellation? cancellation});
+  Future<Result<List<BiometricDevice>>> getBiometricDevices({Cancellation? cancellation});
+  Future<Result<List<UnmappedScanEvent>>> getUnmappedEvents({Cancellation? cancellation});
+  Future<Result<List<DevicePersonMapping>>> getDevicePersonMappings(String deviceId, {Cancellation? cancellation});
   Future<Result<DevicePersonMapping>> upsertDevicePersonMapping(
     String deviceId, {
     required String externalPersonId,
@@ -96,11 +111,11 @@ abstract interface class HrOpsRepository {
   Future<Result<void>> deleteDevicePersonMapping(String deviceId, String mappingId);
 
   // ── 4. Bảng lương nháp, Bảng công, Thông báo nội bộ & Kiểm toán HR ─────────
-  Future<Result<HrPayrollReport>> getPayroll({required int month, required int year});
+  Future<Result<HrPayrollReport>> getPayroll({required int month, required int year, Cancellation? cancellation});
   Future<Result<HrPayrollGenerateResult>> generateDraftPayroll({required int month, required int year});
-  Future<Result<HrInternalOverview>> getInternalOverview();
+  Future<Result<HrInternalOverview>> getInternalOverview({Cancellation? cancellation});
   Future<Result<String>> sendInternalAnnouncement(InternalAnnouncementInput input);
   Future<Result<String>> publishMonthlyTimesheet({required String employeeId, required String period});
-  Future<Result<List<HrAuditCategoryOption>>> getAuditOptions();
-  Future<Result<HrAuditPage>> getAuditLogs({String? category, int page = 1});
+  Future<Result<List<HrAuditCategoryOption>>> getAuditOptions({Cancellation? cancellation});
+  Future<Result<HrAuditPage>> getAuditLogs({String? category, int page = 1, Cancellation? cancellation});
 }

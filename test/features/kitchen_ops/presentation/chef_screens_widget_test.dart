@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_daily_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_inventory_entities.dart';
 import 'package:school_mobile/features/kitchen_ops/domain/entities/kitchen_menu_entities.dart';
@@ -19,6 +22,7 @@ import 'package:school_mobile/features/kitchen_ops/presentation/widgets/chef_all
 import 'package:school_mobile/features/kitchen_ops/presentation/widgets/chef_ingredient_detail_sheet.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/widgets/chef_inventory_tab.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/widgets/chef_kitchen_history_sheet.dart';
+import 'package:school_mobile/features/kitchen_ops/presentation/widgets/chef_menu_editor_sheet.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/widgets/chef_serving_action_sheets.dart';
 import 'package:school_mobile/features/kitchen_ops/presentation/widgets/chef_servings_breakdown_sheet.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -48,6 +52,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const ChefDailyAllergiesRetried());
     registerFallbackValue(const ChefKitchenHistoryTransactionsLoaded());
+    registerFallbackValue(const ChefMenuUpdated(menuId: 'm1', days: []));
   });
 
   testWidgets(
@@ -407,5 +412,90 @@ void main() {
     await tester.tap(find.text('Mở CH07 rỗng'));
     await tester.pumpAndSettle();
     expect(find.textContaining('không hiển thị hạn sử dụng giả định'), findsOneWidget);
+  });
+
+  test('F-25 P1-4: snapToMonday chuẩn hóa UTC về giờ trường UTC+7 và không lệch tuần', () {
+    // 2026-12-06 18:00 UTC == 2026-12-07 01:00 ICT (Thứ Hai)
+    final monday = snapToMonday(DateTime.utc(2026, 12, 6, 18, 0));
+    expect(monday, DateTime(2026, 12, 7));
+  });
+
+  testWidgets('F-25 P1-4: ChefMenuEditorSheet bảo toàn món phụ, Thứ Bảy và giữ nguyên draft khi lưu thất bại', (
+    tester,
+  ) async {
+    final bloc = _MockChefMenusBloc();
+    final states = StreamController<ChefMenusState>.broadcast();
+    when(() => bloc.state).thenReturn(const ChefMenusState(status: LoadStatus.success));
+    whenListen(bloc, states.stream, initialState: const ChefMenusState(status: LoadStatus.success));
+
+    const existing = KitchenWeeklyMenu(
+      id: 'm1',
+      classroomId: 'c1',
+      className: 'Lớp Mầm 1',
+      weekNumber: 49,
+      days: [
+        KitchenMenuDay(
+          dayOfWeek: 'monday',
+          breakfast: KitchenMenuMeal(
+            items: [
+              KitchenMenuMealItem(dishId: 'd1', dishName: 'Phở gà', calories: 250),
+              KitchenMenuMealItem(dishId: 'd2', dishName: 'Sữa hạt', calories: 120),
+            ],
+          ),
+        ),
+        KitchenMenuDay(
+          dayOfWeek: 'saturday',
+          breakfast: KitchenMenuMeal(
+            items: [KitchenMenuMealItem(dishId: 'd3', dishName: 'Bánh cuốn', calories: 220)],
+          ),
+        ),
+      ],
+    );
+    const dishes = [
+      KitchenDish(id: 'd1', name: 'Phở gà', category: 'breakfast', calories: 250),
+      KitchenDish(id: 'd2', name: 'Sữa hạt', category: 'beverage', calories: 120),
+      KitchenDish(id: 'd3', name: 'Bánh cuốn', category: 'breakfast', calories: 220),
+    ];
+
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: Builder(
+            builder: (ctx) => ElevatedButton(
+              onPressed: () => showChefMenuEditorSheet(
+                ctx,
+                bloc: bloc,
+                classroomId: 'c1',
+                classroomName: 'Lớp Mầm 1',
+                dishes: dishes,
+                existing: existing,
+              ),
+              child: const Text('Mở sửa thực đơn'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Mở sửa thực đơn'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Lưu thực đơn'));
+    await tester.tap(find.text('Lưu thực đơn'));
+    await tester.pump();
+
+    final captured = verify(() => bloc.add(captureAny())).captured.single as ChefMenuUpdated;
+    final mon = captured.days.firstWhere((d) => d.dayOfWeek == 'monday');
+    expect(mon.breakfast.items.map((e) => e.dishId).toList(), ['d1', 'd2']);
+    final sat = captured.days.where((d) => d.dayOfWeek == 'saturday');
+    expect(sat, hasLength(1));
+    expect(sat.single.breakfast.items.single.dishId, 'd3');
+
+    // Khi lưu thất bại -> sheet vẫn mở, giữ draft và hiện thông báo lỗi
+    states.add(const ChefMenusState(submitStatus: SubmitStatus.failure, submitFailure: NetworkFailure()));
+    await tester.pumpAndSettle();
+    expect(find.text('Lưu thực đơn'), findsOneWidget);
+
+    await states.close();
   });
 }

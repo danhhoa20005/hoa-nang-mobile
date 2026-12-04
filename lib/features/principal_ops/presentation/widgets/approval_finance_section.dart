@@ -186,8 +186,10 @@ class _AccountingPeriodCard extends StatelessWidget {
                   )
                 : null,
             trailing: AppStatusChip(
-              label: info.isClosed ? l10n.prinPeriodClosedChip : l10n.prinPeriodOpenChip,
-              tone: info.isClosed ? StatusTone.success : StatusTone.info,
+              label: info.isClosed
+                  ? l10n.prinPeriodClosedChip
+                  : (info.isOpen ? l10n.prinPeriodOpenChip : l10n.statusUnknown),
+              tone: info.isClosed ? StatusTone.success : (info.isOpen ? StatusTone.info : StatusTone.warning),
               dense: true,
             ),
           ),
@@ -200,14 +202,16 @@ class _AccountingPeriodCard extends StatelessWidget {
               message: l10n.prinSourceChangedMessage,
             ),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          AppButton(
-            label: info.isClosed ? l10n.prinReopenPeriodTitle : l10n.prinCloseMonthPeriodBtn,
-            icon: info.isClosed ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
-            variant: info.isClosed ? AppButtonVariant.outlined : AppButtonVariant.primary,
-            expand: false,
-            onPressed: busy ? null : () => onToggle(!info.isClosed),
-          ),
+          if (info.isOpen || info.isClosed) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: info.isClosed ? l10n.prinReopenPeriodTitle : l10n.prinCloseMonthPeriodBtn,
+              icon: info.isClosed ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
+              variant: info.isClosed ? AppButtonVariant.outlined : AppButtonVariant.primary,
+              expand: false,
+              onPressed: busy ? null : () => onToggle(!info.isClosed),
+            ),
+          ],
         ],
       ),
     );

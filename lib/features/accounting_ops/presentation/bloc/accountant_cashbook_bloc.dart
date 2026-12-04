@@ -28,22 +28,33 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
 
   final AccountingOpsRepository _repo;
   Cancellation? _loadCancel;
-  Cancellation? _moreCancel;
+  Cancellation? _entriesMoreCancel;
+  Cancellation? _auditMoreCancel;
 
   @override
   Future<void> close() {
     _loadCancel?.cancel();
-    _moreCancel?.cancel();
+    _entriesMoreCancel?.cancel();
+    _auditMoreCancel?.cancel();
     return super.close();
   }
 
   Future<void> _onStarted(AccountantCashbookStarted event, Emitter<AccountantCashbookState> emit) async {
     final target = event.month ?? state.month;
+    final monthChanged = target != state.month;
     emit(
       state.copyWith(
         month: target,
         status: LoadStatus.loading,
+        clearPeriodInfo: monthChanged,
+        clearCashbook: monthChanged,
+        clearSummary: monthChanged,
+        cashbookPage: monthChanged ? 1 : null,
+        cashbookTotalPages: monthChanged ? 1 : null,
+        loadingMoreEntries: monthChanged ? false : null,
+        loadingMoreAudit: monthChanged ? false : null,
         clearFailure: true,
+        clearPartialFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
       ),
@@ -56,7 +67,15 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       state.copyWith(
         month: event.month,
         status: LoadStatus.loading,
+        clearPeriodInfo: true,
+        clearCashbook: true,
+        clearSummary: true,
+        cashbookPage: 1,
+        cashbookTotalPages: 1,
+        loadingMoreEntries: false,
+        loadingMoreAudit: false,
         clearFailure: true,
+        clearPartialFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
       ),
@@ -73,6 +92,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       state.copyWith(
         status: state.status.hasContent ? LoadStatus.refreshing : state.status,
         clearFailure: true,
+        clearPartialFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
       ),
@@ -82,7 +102,8 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
 
   Future<void> _load(AccountingMonth month, Emitter<AccountantCashbookState> emit) async {
     _loadCancel?.cancel();
-    _moreCancel?.cancel();
+    _entriesMoreCancel?.cancel();
+    _auditMoreCancel?.cancel();
     final c = _loadCancel = Cancellation();
     final (cashRes, summaryRes, periodRes, auditRes) = await (
       _repo.getCashbook(fromDateKey: month.fromDateKey, toDateKey: month.toDateKey, cancellation: c),
@@ -90,25 +111,42 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       _repo.getAccountingPeriod(month.monthKey, cancellation: c),
       _repo.getPayrollAuditLogs(cancellation: c),
     ).wait;
-    if (emit.isDone) return;
+    if (emit.isDone || c.isCancelled) return;
 
-    if (cashRes.failureOrNull is CancelledFailure) return;
+    final failures = [
+      cashRes.failureOrNull,
+      summaryRes.failureOrNull,
+      periodRes.failureOrNull,
+      auditRes.failureOrNull,
+    ].whereType<Failure>().toList(growable: false);
+    if (failures.any((f) => f is CancelledFailure)) return;
+
     if (!cashRes.isSuccess && !summaryRes.isSuccess && !auditRes.isSuccess) {
-      emit(state.copyWith(status: LoadStatus.failure, failure: cashRes.failureOrNull ?? summaryRes.failureOrNull));
+      emit(
+        state.copyWith(
+          status: LoadStatus.failure,
+          failure: cashRes.failureOrNull ?? summaryRes.failureOrNull ?? auditRes.failureOrNull,
+          clearPartialFailure: true,
+        ),
+      );
       return;
     }
 
     final cashbook = cashRes.valueOrNull;
     final auditPage = auditRes.valueOrNull;
+    final partial = failures.firstOrNull;
     emit(
       state.copyWith(
         status: LoadStatus.success,
         cashbook: cashbook,
+        clearCashbook: !cashRes.isSuccess,
         cashbookPage: cashbook?.page ?? 1,
         cashbookTotalPages: cashbook?.totalPages ?? 1,
         loadingMoreEntries: false,
         summary: summaryRes.valueOrNull,
+        clearSummary: !summaryRes.isSuccess,
         periodInfo: periodRes.valueOrNull,
+        clearPeriodInfo: !periodRes.isSuccess,
         auditLogs: auditPage?.items ?? state.auditLogs,
         auditPage: auditPage?.page ?? 1,
         auditTotalPages: auditPage?.totalPages ?? 1,
@@ -116,6 +154,8 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
         loadingMoreAudit: false,
         lastUpdated: DateTime.now(),
         clearFailure: true,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
       ),
     );
   }
@@ -127,8 +167,8 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
     final current = state.cashbook;
     if (current == null || state.loadingMoreEntries || !state.hasMoreEntries) return;
     emit(state.copyWith(loadingMoreEntries: true, clearSubmitFailure: true));
-    _moreCancel?.cancel();
-    final c = _moreCancel = Cancellation();
+    _entriesMoreCancel?.cancel();
+    final c = _entriesMoreCancel = Cancellation();
     final res = await _repo.getCashbook(
       fromDateKey: state.month.fromDateKey,
       toDateKey: state.month.toDateKey,
@@ -136,10 +176,14 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       cancellation: c,
     );
     if (emit.isDone) return;
-    res.fold((f) {
-      if (f is CancelledFailure) return;
-      emit(state.copyWith(loadingMoreEntries: false, submitStatus: SubmitStatus.failure, submitFailure: f));
-    }, (nextSnap) => _emitMergedCashbook(emit, current, nextSnap));
+    if (c.isCancelled || res.failureOrNull is CancelledFailure) {
+      if (state.loadingMoreEntries) emit(state.copyWith(loadingMoreEntries: false));
+      return;
+    }
+    res.fold(
+      (f) => emit(state.copyWith(loadingMoreEntries: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
+      (nextSnap) => _emitMergedCashbook(emit, current, nextSnap),
+    );
   }
 
   void _emitMergedCashbook(Emitter<AccountantCashbookState> emit, CashbookSnapshot current, CashbookSnapshot nextSnap) {
@@ -168,15 +212,16 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
   Future<void> _onMoreAuditLoaded(AccountantAuditMoreLoaded event, Emitter<AccountantCashbookState> emit) async {
     if (state.loadingMoreAudit || !state.hasMoreAudit) return;
     emit(state.copyWith(loadingMoreAudit: true, clearSubmitFailure: true));
-    _moreCancel?.cancel();
-    final c = _moreCancel = Cancellation();
+    _auditMoreCancel?.cancel();
+    final c = _auditMoreCancel = Cancellation();
     final res = await _repo.getPayrollAuditLogs(page: state.auditPage + 1, cancellation: c);
     if (emit.isDone) return;
+    if (c.isCancelled || res.failureOrNull is CancelledFailure) {
+      if (state.loadingMoreAudit) emit(state.copyWith(loadingMoreAudit: false));
+      return;
+    }
     res.fold(
-      (f) {
-        if (f is CancelledFailure) return;
-        emit(state.copyWith(loadingMoreAudit: false, submitStatus: SubmitStatus.failure, submitFailure: f));
-      },
+      (f) => emit(state.copyWith(loadingMoreAudit: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
       (pageData) {
         final merged = [
           ...state.auditLogs,

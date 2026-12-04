@@ -112,6 +112,7 @@ class KitchenEquipment extends Equatable {
     'maintenance_needed' => PureL10n.pKitchEqCondMaintenance(),
     'broken' => PureL10n.pKitchEqCondBroken(),
     'repairing' => PureL10n.pKitchEqCondRepairing(),
+    'unknown' => PureL10n.pKitchUnknown(),
     _ => value,
   };
 

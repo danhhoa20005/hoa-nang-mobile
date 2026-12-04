@@ -87,12 +87,31 @@ void main() {
         final corrC = Completer<Result<List<PendingCorrectionItem>>>();
         final payrollC = Completer<Result<HrPayrollReport>>();
 
-        when(() => opsRepo.getDailyTimekeeping('2026-12-03')).thenAnswer((_) => dailyC.future);
-        when(() => opsRepo.getStaffing(date: '2026-12-03')).thenAnswer((_) => staffingC.future);
-        when(() => opsRepo.getLeaveOverview(year: 2026, date: '2026-12-03')).thenAnswer((_) => leaveOvC.future);
-        when(() => opsRepo.getLeaveRequests(year: 2026)).thenAnswer((_) => leaveReqC.future);
-        when(() => opsRepo.getPendingCorrections()).thenAnswer((_) => corrC.future);
-        when(() => opsRepo.getPayroll(month: 12, year: 2026)).thenAnswer((_) => payrollC.future);
+        when(
+          () => opsRepo.getDailyTimekeeping('2026-12-03', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => dailyC.future);
+        when(
+          () => opsRepo.getStaffing(
+            date: '2026-12-03',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => staffingC.future);
+        when(
+          () => opsRepo.getLeaveOverview(
+            year: 2026,
+            date: '2026-12-03',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => leaveOvC.future);
+        when(
+          () => opsRepo.getLeaveRequests(year: 2026, cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => leaveReqC.future);
+        when(
+          () => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => corrC.future);
+        when(
+          () => opsRepo.getPayroll(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => payrollC.future);
 
         final bloc = HrTodayOpsBloc(opsRepo, clock: () => DateTime(2026, 12, 3, 8));
         bloc.add(const HrTodayOpsStarted());
@@ -121,10 +140,18 @@ void main() {
         final fastSecond = Completer<Result<HrTimetableReport>>();
 
         when(
-          () => drillRepo.getStaffingTimetable(startDate: '2026-12-03', days: 7),
+          () => drillRepo.getStaffingTimetable(
+            startDate: '2026-12-03',
+            days: 7,
+            cancellation: any(named: 'cancellation'),
+          ),
         ).thenAnswer((_) => slowFirst.future);
         when(
-          () => drillRepo.getStaffingTimetable(startDate: '2026-12-10', days: 7),
+          () => drillRepo.getStaffingTimetable(
+            startDate: '2026-12-10',
+            days: 7,
+            cancellation: any(named: 'cancellation'),
+          ),
         ).thenAnswer((_) => fastSecond.future);
 
         bloc = HrTimetableBloc(drillRepo, initialStartDate: DateTime(2026, 12, 3));
@@ -169,7 +196,13 @@ void main() {
       // Tiếp tục kiểm tra đóng giữa chừng khi đang tải lại
       await runZonedGuarded(() async {
         final refreshC = Completer<Result<HrTimetableReport>>();
-        when(() => drillRepo.getStaffingTimetable(startDate: '2026-12-10', days: 7)).thenAnswer((_) => refreshC.future);
+        when(
+          () => drillRepo.getStaffingTimetable(
+            startDate: '2026-12-10',
+            days: 7,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => refreshC.future);
         bloc.add(const HrTimetableRefreshed());
         await Future<void>.delayed(Duration.zero);
         await bloc.close();
@@ -264,40 +297,79 @@ void main() {
         final candC = Completer<Result<List<TeacherCandidate>>>();
         final stuC = Completer<Result<List<HrStudentItem>>>();
 
-        when(() => opsRepo.getDailyTimekeeping(any())).thenAnswer((_) => dailyC.future);
-        when(() => opsRepo.getPendingCorrections()).thenAnswer((_) => corrC.future);
-        when(() => opsRepo.getLiveScanEvents()).thenAnswer((_) => liveC.future);
+        when(
+          () => opsRepo.getDailyTimekeeping(any(), cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => dailyC.future);
+        when(
+          () => opsRepo.getPendingCorrections(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => corrC.future);
+        when(() => opsRepo.getLiveScanEvents(cancellation: any(named: 'cancellation'))).thenAnswer((_) => liveC.future);
         when(
           () => opsRepo.getLeaveOverview(
             year: any(named: 'year'),
             date: any(named: 'date'),
+            cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => leaveOvC.future);
-        when(() => opsRepo.getLeaveRequests(year: any(named: 'year'))).thenAnswer((_) => leaveReqC.future);
-        when(() => opsRepo.getBiometricOverview()).thenAnswer((_) => bioC.future);
-        when(() => opsRepo.getBiometricDevices()).thenAnswer((_) => devC.future);
-        when(() => opsRepo.getUnmappedEvents()).thenAnswer((_) => unmappedC.future);
-        when(() => opsRepo.getEmployees(status: any(named: 'status'))).thenAnswer((_) => empC.future);
-        when(() => opsRepo.getDepartments()).thenAnswer((_) => deptC.future);
-        when(() => opsRepo.getInternalAccounts()).thenAnswer((_) => accC.future);
+        when(
+          () => opsRepo.getLeaveRequests(
+            year: any(named: 'year'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => leaveReqC.future);
+        when(
+          () => opsRepo.getBiometricOverview(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => bioC.future);
+        when(
+          () => opsRepo.getBiometricDevices(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => devC.future);
+        when(
+          () => opsRepo.getUnmappedEvents(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => unmappedC.future);
+        when(
+          () => opsRepo.getEmployees(
+            status: any(named: 'status'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => empC.future);
+        when(() => opsRepo.getDepartments(cancellation: any(named: 'cancellation'))).thenAnswer((_) => deptC.future);
+        when(
+          () => opsRepo.getInternalAccounts(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => accC.future);
         when(
           () => opsRepo.getPayroll(
             month: any(named: 'month'),
             year: any(named: 'year'),
+            cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => payrollC.future);
-        when(() => opsRepo.getInternalOverview()).thenAnswer((_) => internalC.future);
-        when(() => opsRepo.getAuditOptions()).thenAnswer((_) => optsC.future);
+        when(
+          () => opsRepo.getInternalOverview(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => internalC.future);
+        when(() => opsRepo.getAuditOptions(cancellation: any(named: 'cancellation'))).thenAnswer((_) => optsC.future);
         when(
           () => opsRepo.getAuditLogs(
             category: any(named: 'category'),
             page: any(named: 'page'),
+            cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => auditC.future);
-        when(() => opsRepo.getStaffing(date: any(named: 'date'))).thenAnswer((_) => staffingC.future);
-        when(() => opsRepo.getClassrooms()).thenAnswer((_) => classC.future);
-        when(() => opsRepo.getTeacherCandidates()).thenAnswer((_) => candC.future);
-        when(() => opsRepo.searchStudents(search: any(named: 'search'))).thenAnswer((_) => stuC.future);
+        when(
+          () => opsRepo.getStaffing(
+            date: any(named: 'date'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => staffingC.future);
+        when(() => opsRepo.getClassrooms(cancellation: any(named: 'cancellation'))).thenAnswer((_) => classC.future);
+        when(
+          () => opsRepo.getTeacherCandidates(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) => candC.future);
+        when(
+          () => opsRepo.searchStudents(
+            search: any(named: 'search'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => stuC.future);
 
         final attBloc = HrAttendanceBloc(opsRepo, initialDate: DateTime(2026, 12, 3));
         final dirBloc = HrDirectoryBloc(opsRepo);

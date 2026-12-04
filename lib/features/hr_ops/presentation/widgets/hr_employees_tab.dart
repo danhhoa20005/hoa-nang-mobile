@@ -169,7 +169,7 @@ class _HrEmployeesTabState extends State<HrEmployeesTab> {
   }) async {
     final input = await showHrEmployeeFormSheet(context, departments: departments, initial: initial);
     if (input != null && context.mounted) {
-      bloc.add(HrEmployeeSaved(employeeId: initial?.id, input: input));
+      bloc.add(HrEmployeeSaved(employeeId: initial?.id, input: input, existingTarget: initial));
     }
   }
 

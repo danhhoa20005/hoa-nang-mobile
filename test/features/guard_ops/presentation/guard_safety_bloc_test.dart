@@ -171,4 +171,77 @@ void main() {
       expect(bloc.state.activeEmergency?.level, GuardEmergencyLevel.fire);
     },
   );
+
+  blocTest<GuardSafetyBloc, GuardSafetyState>(
+    'F-27 P0-2 & P1-5: giữ nguyên activeEmergency khi getEmergencyMode lỗi tạm thời và xóa handovers cũ khi đổi ngày lỗi',
+    setUp: () {
+      when(
+        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng tạm thời')));
+      when(
+        () => repo.getIncidents(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.getHandovers(
+          dateKey: '2026-12-04',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi tải bàn giao')));
+    },
+    seed: () => const GuardSafetyState(
+      status: LoadStatus.success,
+      dateKey: '2026-12-03',
+      activeEmergency: GuardEmergencyMode(
+        id: 'em-active',
+        level: GuardEmergencyLevel.lockdown,
+        title: 'Phong tỏa cổng',
+        instructions: 'Đóng cổng ngay',
+        status: 'active',
+      ),
+      handovers: [
+        GuardShiftHandover(
+          id: 'ho-old',
+          handoverDate: '2026-12-03',
+          shiftName: GuardShiftName.morning,
+          receiverName: 'Anh Hùng',
+          status: 'pending',
+        ),
+      ],
+    ),
+    build: () => GuardSafetyBloc(repo, clock: () => DateTime.utc(2026, 12, 4, 3, 0)),
+    act: (bloc) => bloc.add(const GuardSafetyLoaded(dateKey: '2026-12-04')),
+    wait: const Duration(milliseconds: 30),
+    verify: (bloc) {
+      expect(bloc.state.activeEmergency?.id, 'em-active');
+      expect(bloc.state.activeEmergency?.isActive, isTrue);
+      expect(bloc.state.emergencyFailure, isA<NetworkFailure>());
+      expect(bloc.state.dateKey, '2026-12-04');
+      expect(bloc.state.handovers, isEmpty);
+    },
+  );
+
+  blocTest<GuardSafetyBloc, GuardSafetyState>(
+    'F-27 P0-2: GuardSafetyBloc bật unknownOutcome=true khi kích hoạt khẩn cấp gặp TimeoutFailure và xóa khi tải lại',
+    setUp: () {
+      when(
+        () => repo.activateEmergencyMode(any()),
+      ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+    },
+    seed: () => const GuardSafetyState(status: LoadStatus.success, dateKey: '2026-12-03'),
+    build: () => GuardSafetyBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 3, 0)),
+    act: (bloc) async {
+      bloc.add(
+        const GuardEmergencyActivated(
+          ActivateGuardEmergencyParams(level: GuardEmergencyLevel.fire, title: 'Báo khói', instructions: 'Sơ tán'),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.unknownOutcome, isTrue);
+      bloc.add(const GuardSafetyRefreshed());
+    },
+    wait: const Duration(milliseconds: 40),
+    verify: (bloc) {
+      expect(bloc.state.unknownOutcome, isFalse);
+    },
+  );
 }

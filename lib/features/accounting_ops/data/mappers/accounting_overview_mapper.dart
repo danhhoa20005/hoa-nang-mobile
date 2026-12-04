@@ -7,7 +7,7 @@ abstract final class AccountingOverviewMapper {
   static AccountingPeriodInfo periodFromJson(JsonMap json) {
     return AccountingPeriodInfo(
       month: json.strOr('month'),
-      status: json.strOr('status', 'open'),
+      status: json.strOr('status', 'unknown'),
       revision: json.intOr('revision'),
       sourceChanged: json.boolOr('sourceChanged'),
       history: json.objList('history').map(_historyFromJson).toList(growable: false),

@@ -11,12 +11,14 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/guard_logs_entities.dart';
@@ -43,9 +45,12 @@ class GuardHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = _readUser(context);
     final isSupportStaff = user?.isNonSecuritySupportStaff ?? false;
+    final guardModuleEnabled = isTenantModuleEnabled(context, TenantModules.guard);
 
     return BlocProvider(
-      create: (_) => sl<GuardDashboardBloc>()..add(GuardDashboardLoaded(supportStaffOnly: isSupportStaff)),
+      create: (_) =>
+          sl<GuardDashboardBloc>()
+            ..add(GuardDashboardLoaded(supportStaffOnly: isSupportStaff, guardModuleEnabled: guardModuleEnabled)),
       child: GuardHomeView(user: user),
     );
   }
@@ -75,6 +80,7 @@ class GuardHomeView extends StatelessWidget {
         builder: (context, state) => GuardSupportHomeView(
           user: currentUser,
           activeEmergency: state.activeEmergency,
+          emergencyFailure: state.emergencyFailure,
           onRefresh: () async {
             refreshUnreadBadges(context);
             final bloc = context.read<GuardDashboardBloc>()..add(const GuardDashboardRefreshed());
@@ -224,6 +230,20 @@ class _SecurityHomeBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               if (state.activeEmergency != null && state.activeEmergency!.isActive) ...[
                 GuardEmergencyBanner(emergency: state.activeEmergency!),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              if (state.emergencyFailure != null) ...[
+                LucianInlineAlert(
+                  tone: LucianAlertTone.warning,
+                  title: l10n.commonStaleData,
+                  message: failureMessage(l10n, state.emergencyFailure!),
+                  action: AppButton(
+                    label: l10n.commonRetry,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    onPressed: () => bloc.add(const GuardDashboardRefreshed()),
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.sm),
               ],
               GuardPrimaryActionsBar(

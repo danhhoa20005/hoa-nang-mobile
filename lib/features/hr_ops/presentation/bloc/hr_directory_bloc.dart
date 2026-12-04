@@ -3,6 +3,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_directory_entities.dart';
@@ -53,6 +54,16 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   final HrOpsRepository _repo;
+  int _loadGen = 0;
+  Cancellation? _loadCancel;
+  Cancellation? _historyCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _historyCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onLoad(HrDirectoryStarted event, Emitter<HrDirectoryState> emit) => _fetchAll(emit, refreshing: false);
 
@@ -60,19 +71,35 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
       _fetchAll(emit, refreshing: true);
 
   Future<void> _fetchAll(Emitter<HrDirectoryState> emit, {required bool refreshing}) async {
-    emit(state.copyWith(status: refreshing ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true));
+    final gen = ++_loadGen;
+    _loadCancel?.cancel();
+    final c = _loadCancel = Cancellation();
+    emit(
+      state.copyWith(
+        status: refreshing ? LoadStatus.refreshing : LoadStatus.loading,
+        clearFailure: true,
+        clearPartialFailure: true,
+      ),
+    );
     final (empRes, deptRes, accRes) = await (
-      _repo.getEmployees(),
-      _repo.getDepartments(),
-      _repo.getInternalAccounts(),
+      _repo.getEmployees(cancellation: c),
+      _repo.getDepartments(cancellation: c),
+      _repo.getInternalAccounts(cancellation: c),
     ).wait;
-    if (emit.isDone) return;
+    if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
     final primaryFailure = empRes.failureOrNull ?? accRes.failureOrNull;
     if (empRes is Err<List<HrEmployee>> && accRes is Err<List<InternalAccount>>) {
+      if (primaryFailure is CancelledFailure) return;
       emit(state.copyWith(status: LoadStatus.failure, failure: primaryFailure));
       return;
     }
+
+    final partial = [
+      empRes.failureOrNull,
+      deptRes.failureOrNull,
+      accRes.failureOrNull,
+    ].where((f) => f != null && f is! CancelledFailure).firstOrNull;
 
     emit(
       state.copyWith(
@@ -80,6 +107,8 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
         employees: empRes.valueOrNull ?? state.employees,
         departments: deptRes.valueOrNull ?? state.departments,
         accounts: accRes.valueOrNull ?? state.accounts,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
         lastUpdated: DateTime.now(),
         clearFailure: true,
       ),
@@ -87,6 +116,27 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   Future<void> _onEmployeeSaved(HrEmployeeSaved event, Emitter<HrDirectoryState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (event.employeeId != null) {
+      final target = event.existingTarget ?? state.employees.where((e) => e.id == event.employeeId).firstOrNull;
+      if (target != null) {
+        final restriction = HrHierarchyGuard.employeeRestrictionReason(
+          position: target.position,
+          payrollRole: target.payrollRole,
+          linkedRole: target.linkedRole,
+          linkedUserId: target.linkedUserId,
+        );
+        if (restriction != null) {
+          emit(
+            state.copyWith(
+              submitStatus: SubmitStatus.failure,
+              actionFailure: ForbiddenFailure(message: restriction),
+            ),
+          );
+          return;
+        }
+      }
+    }
     if (!HrHierarchyGuard.canHrAssignEmployeePosition(event.input.position)) {
       emit(
         state.copyWith(
@@ -113,6 +163,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   Future<void> _onEmployeeResigned(HrEmployeeResigned event, Emitter<HrDirectoryState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     final reason = HrHierarchyGuard.employeeRestrictionReason(
       position: event.employee.position,
       payrollRole: event.employee.payrollRole,
@@ -145,11 +196,16 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   Future<void> _onHistoryRequested(HrEmployeeHistoryRequested event, Emitter<HrDirectoryState> emit) async {
+    _historyCancel?.cancel();
+    final c = _historyCancel = Cancellation();
     emit(state.copyWith(historyStatus: LoadStatus.loading, historyEntries: const []));
-    final res = await _repo.getEmployeeHistory(event.employeeId);
-    if (emit.isDone) return;
+    final res = await _repo.getEmployeeHistory(event.employeeId, cancellation: c);
+    if (emit.isDone || c.isCancelled) return;
     res.fold(
-      (f) => emit(state.copyWith(historyStatus: LoadStatus.failure, actionFailure: f)),
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(historyStatus: LoadStatus.failure, actionFailure: f));
+      },
       (items) => emit(
         state.copyWith(historyStatus: items.isEmpty ? LoadStatus.empty : LoadStatus.success, historyEntries: items),
       ),
@@ -157,6 +213,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   Future<void> _onAccountsSync(HrAccountsSyncRequested event, Emitter<HrDirectoryState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.syncStaffAccounts();
     if (emit.isDone) return;
@@ -169,6 +226,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   Future<void> _onAccountCreated(HrAccountCreated event, Emitter<HrDirectoryState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     if (!HrHierarchyGuard.canHrAssignRole(event.input.role, position: event.input.position)) {
       emit(
         state.copyWith(
@@ -190,6 +248,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   Future<void> _onAccountUpdated(HrAccountUpdated event, Emitter<HrDirectoryState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     final blocked = HrHierarchyGuard.accountRestrictionReason(
       targetId: event.account.id,
       targetRole: event.account.role,
@@ -217,6 +276,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   Future<void> _onAccountRoleChanged(HrAccountRoleChanged event, Emitter<HrDirectoryState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     final blocked = HrHierarchyGuard.accountRestrictionReason(
       targetId: event.account.id,
       targetRole: event.account.role,
@@ -251,6 +311,7 @@ class HrDirectoryBloc extends Bloc<HrDirectoryEvent, HrDirectoryState> {
   }
 
   Future<void> _onAccountDeactivated(HrAccountDeactivated event, Emitter<HrDirectoryState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     final blocked = HrHierarchyGuard.accountRestrictionReason(
       targetId: event.account.id,
       targetRole: event.account.role,

@@ -35,7 +35,9 @@ class _MaintenanceLogBodyState extends State<_MaintenanceLogBody> {
   final _costCtrl = TextEditingController(text: '0');
   final _techCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
-  late String _newCondition = widget.equipment.condition;
+  late String _newCondition = KitchenEquipment.conditions.contains(widget.equipment.condition)
+      ? widget.equipment.condition
+      : KitchenEquipment.conditions.first;
   String? _error;
 
   @override

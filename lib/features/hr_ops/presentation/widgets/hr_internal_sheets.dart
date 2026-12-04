@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -134,6 +135,7 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
   final _titleCtrl = TextEditingController();
   final _messageCtrl = TextEditingController();
   final _locationCtrl = TextEditingController();
+  late final String _requestId = generateIdempotencyKey();
   String _category = HrAnnouncementGuard.allowedCategories.first;
   final Set<String> _selectedRoles = {'teacher'};
   DateTime? _eventAt;
@@ -187,6 +189,7 @@ class _SendAnnouncementSheetState extends State<_SendAnnouncementSheet> {
         roles: _selectedRoles.toList(growable: false),
         location: _locationCtrl.text.trim(),
         eventAt: _eventAt,
+        requestId: _requestId,
       ),
     );
   }

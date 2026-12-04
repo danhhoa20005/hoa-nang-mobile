@@ -140,7 +140,10 @@ class _HrPayrollDetailSheetState extends State<_HrPayrollDetailSheet> {
                 ),
                 HrInfoLine(
                   label: l10n.hrOpsLeaveTab,
-                  value: l10n.hrOpsPayLeaveBreakdown(_entry.paidLeaveDays, _entry.unpaidLeaveDays),
+                  value: l10n.hrOpsPayLeaveBreakdown(
+                    _formatLeaveDays(_entry.paidLeaveDays),
+                    _formatLeaveDays(_entry.unpaidLeaveDays),
+                  ),
                 ),
                 HrInfoLine(
                   label: l10n.hrOpsPayPosAllowance,
@@ -239,4 +242,6 @@ class _HrPayrollDetailSheetState extends State<_HrPayrollDetailSheet> {
       if (entry.needsInsuranceConfirmation) l10n.hrOpsPayAnomalyNoIns,
     ];
   }
+
+  static String _formatLeaveDays(double v) => v == v.truncateToDouble() ? '${v.toInt()}' : '$v';
 }

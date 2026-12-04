@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -13,9 +15,11 @@ import '../bloc/chef_menus_bloc.dart';
 
 const List<String> _weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
 
-/// Chuẩn hóa bất kỳ ngày nào về ngày Thứ Hai cùng tuần (khớp quy tắc `isMonday` của backend).
-DateTime snapToMonday(DateTime date) =>
-    DateTime(date.year, date.month, date.day).subtract(Duration(days: date.weekday - 1));
+/// Chuẩn hóa bất kỳ ngày nào về ngày Thứ Hai cùng tuần theo giờ trường (khớp quy tắc `isMonday` của backend).
+DateTime snapToMonday(DateTime date) {
+  final s = date.isUtc ? SchoolTime.toSchool(date) : date;
+  return DateTime(s.year, s.month, s.day - (s.weekday - 1));
+}
 
 /// Tính số tuần ISO-8601 khớp `getIsoWeekNumber` trong `nutritionController.js`.
 int isoWeekNumber(DateTime date) {
@@ -76,15 +80,34 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
   late final TextEditingController _notesCtrl = TextEditingController(text: widget.existing?.medicalNotes ?? '');
   String _activeDay = 'monday';
   late final Map<String, Map<String, KitchenMenuMealItem?>> _slots = _initSlots();
+  bool _dirty = false;
+  bool _submitting = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _notesCtrl.addListener(_onNotesChanged);
+  }
+
+  void _onNotesChanged() {
+    final initial = widget.existing?.medicalNotes ?? '';
+    if (!_dirty && _notesCtrl.text != initial) {
+      setState(() => _dirty = true);
+    }
+  }
+
+  KitchenMenuDay? _existingDay(String dayOfWeek) {
+    for (final d in widget.existing?.days ?? const <KitchenMenuDay>[]) {
+      if (d.dayOfWeek == dayOfWeek) return d;
+    }
+    return null;
+  }
 
   Map<String, Map<String, KitchenMenuMealItem?>> _initSlots() {
     final map = <String, Map<String, KitchenMenuMealItem?>>{};
     for (final day in _weekdays) {
-      KitchenMenuDay? found;
-      for (final d in widget.existing?.days ?? const <KitchenMenuDay>[]) {
-        if (d.dayOfWeek == day) found = d;
-      }
+      final found = _existingDay(day);
       map[day] = {
         'breakfast': found?.breakfast.items.firstOrNull,
         'morningSnack': found?.morningSnack.items.firstOrNull,
@@ -100,39 +123,79 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
 
   @override
   void dispose() {
+    _notesCtrl.removeListener(_onNotesChanged);
     _notesCtrl.dispose();
     super.dispose();
   }
 
-  List<KitchenMenuDay> _buildDays() {
-    List<KitchenMenuMealItem> wrap(KitchenMenuMealItem? item) => item == null ? const [] : [item];
+  List<KitchenMenuMealItem> _mergeSlot(KitchenMenuMealItem? primary, List<KitchenMenuMealItem>? original) {
+    final tail = (original != null && original.length > 1) ? original.sublist(1) : const <KitchenMenuMealItem>[];
+    if (primary == null) return tail;
     return [
-      for (final day in _weekdays)
-        KitchenMenuDay(
-          dayOfWeek: day,
-          breakfast: KitchenMenuMeal(items: wrap(_slots[day]!['breakfast'])),
-          morningSnack: KitchenMenuMeal(items: wrap(_slots[day]!['morningSnack'])),
-          lunch: KitchenMenuLunch(
-            mainDishes: wrap(_slots[day]!['lunchMain']),
-            stirFryDishes: wrap(_slots[day]!['lunchStirFry']),
-            soupDishes: wrap(_slots[day]!['lunchSoup']),
-            desserts: wrap(_slots[day]!['lunchDessert']),
-          ),
-          afternoonSnack: KitchenMenuMeal(items: wrap(_slots[day]!['afternoonSnack'])),
-        ),
+      primary,
+      for (final item in tail)
+        if (primary.dishId == null || item.dishId != primary.dishId) item,
     ];
   }
 
+  List<KitchenMenuDay> _buildDays() {
+    final days = <KitchenMenuDay>[
+      for (final day in _weekdays)
+        () {
+          final existing = _existingDay(day);
+          final slots = _slots[day]!;
+          return KitchenMenuDay(
+            dayOfWeek: day,
+            date: existing?.date,
+            breakfast: KitchenMenuMeal(
+              items: _mergeSlot(slots['breakfast'], existing?.breakfast.items),
+              notes: existing?.breakfast.notes ?? '',
+            ),
+            morningSnack: KitchenMenuMeal(
+              items: _mergeSlot(slots['morningSnack'], existing?.morningSnack.items),
+              notes: existing?.morningSnack.notes ?? '',
+            ),
+            lunch: KitchenMenuLunch(
+              mainDishes: _mergeSlot(slots['lunchMain'], existing?.lunch.mainDishes),
+              stirFryDishes: _mergeSlot(slots['lunchStirFry'], existing?.lunch.stirFryDishes),
+              soupDishes: _mergeSlot(slots['lunchSoup'], existing?.lunch.soupDishes),
+              desserts: _mergeSlot(slots['lunchDessert'], existing?.lunch.desserts),
+              notes: existing?.lunch.notes ?? '',
+            ),
+            afternoonSnack: KitchenMenuMeal(
+              items: _mergeSlot(slots['afternoonSnack'], existing?.afternoonSnack.items),
+              notes: existing?.afternoonSnack.notes ?? '',
+            ),
+          );
+        }(),
+      // Bảo toàn Thứ Bảy và mọi ngày bổ sung đã có trên thực đơn gốc (không âm thầm cắt bỏ khi sửa).
+      for (final extra in widget.existing?.days ?? const <KitchenMenuDay>[])
+        if (!_weekdays.contains(extra.dayOfWeek)) extra,
+    ];
+    return days;
+  }
+
   void _save() {
+    if (_submitting) return;
     final days = _buildDays();
     final hasAnyDish = days.any(
       (d) =>
-          !d.breakfast.isEmpty || !d.morningSnack.isEmpty || d.lunch.mainDishes.isNotEmpty || !d.afternoonSnack.isEmpty,
+          !d.breakfast.isEmpty ||
+          !d.morningSnack.isEmpty ||
+          d.lunch.mainDishes.isNotEmpty ||
+          d.lunch.stirFryDishes.isNotEmpty ||
+          d.lunch.soupDishes.isNotEmpty ||
+          d.lunch.desserts.isNotEmpty ||
+          !d.afternoonSnack.isEmpty,
     );
     if (!hasAnyDish) {
       setState(() => _error = context.l10n.kitchErrMenuNoDish);
       return;
     }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
     if (widget.existing == null) {
       widget.bloc.add(
         ChefMenuCreated(
@@ -150,10 +213,10 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
           days: days,
           dietaryType: _dietaryType,
           medicalNotes: _notesCtrl.text.trim(),
+          allergensExcluded: widget.existing!.allergensExcluded,
         ),
       );
     }
-    Navigator.of(context).pop();
   }
 
   @override
@@ -162,142 +225,206 @@ class _MenuEditorBodyState extends State<_MenuEditorBody> {
     final theme = Theme.of(context);
     final daySlots = _slots[_activeDay]!;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.xs,
-        AppSpacing.lg,
-        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            widget.existing == null
-                ? l10n.kitchCreateMenuTitle(widget.classroomName)
-                : l10n.kitchEditMenuTitle(widget.classroomName),
-            style: theme.textTheme.titleLarge,
+    return BlocListener<ChefMenusBloc, ChefMenusState>(
+      bloc: widget.bloc,
+      listenWhen: (prev, curr) => _submitting && prev.submitStatus != curr.submitStatus,
+      listener: (context, state) {
+        if (state.submitStatus == SubmitStatus.success) {
+          setState(() {
+            _dirty = false;
+            _submitting = false;
+          });
+          if (mounted) Navigator.of(context).pop();
+        } else if (state.submitStatus == SubmitStatus.failure) {
+          setState(() {
+            _submitting = false;
+            _error = state.submitFailure != null ? failureMessage(l10n, state.submitFailure!) : null;
+          });
+        }
+      },
+      child: FormGuardScope(
+        isDirty: _dirty && !_submitting,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.xs,
+            AppSpacing.lg,
+            MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
           ),
-          const SizedBox(height: AppSpacing.sm),
-          if (widget.existing == null)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.calendar_month_rounded),
-              title: Text(l10n.kitchMenuMondayStart(Formatters.date(_monday), isoWeekNumber(_monday))),
-              trailing: TextButton(
-                onPressed: () async {
-                  final picked = await pickAppDate(context, initial: _monday);
-                  if (picked != null && mounted) setState(() => _monday = snapToMonday(picked));
-                },
-                child: Text(l10n.kitchBtnChangeWeek),
-              ),
-            ),
-          DropdownButtonFormField<String>(
-            initialValue: _dietaryType,
-            decoration: InputDecoration(labelText: l10n.kitchFieldDietaryType),
-            items: [
-              DropdownMenuItem(value: 'standard', child: Text(l10n.kitchDietStandard)),
-              DropdownMenuItem(value: 'allergy_adjusted', child: Text(l10n.kitchDietAllergyAdjusted)),
-              DropdownMenuItem(value: 'medical_diet', child: Text(l10n.kitchDietMedical)),
-              DropdownMenuItem(value: 'custom', child: Text(l10n.kitchDietCustom)),
-            ],
-            onChanged: (v) {
-              if (v != null) setState(() => _dietaryType = v);
-            },
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final day in _weekdays) ...[
-                  AppFilterChip(
-                    label: KitchenMenuDay.dayLabel(day),
-                    selected: _activeDay == day,
-                    onSelected: (_) => setState(() => _activeDay = day),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          _DishDropdown(
-            label: l10n.kitchMealBreakfast,
-            value: daySlots['breakfast'],
-            dishes: widget.dishes,
-            onChanged: (v) => setState(() => daySlots['breakfast'] = v),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _DishDropdown(
-            label: l10n.kitchMealMorningSnack,
-            value: daySlots['morningSnack'],
-            dishes: widget.dishes,
-            onChanged: (v) => setState(() => daySlots['morningSnack'] = v),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _DishDropdown(
-            label: l10n.kitchSlotLunchMain,
-            value: daySlots['lunchMain'],
-            dishes: widget.dishes,
-            onChanged: (v) => setState(() => daySlots['lunchMain'] = v),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _DishDropdown(
-            label: l10n.kitchSlotLunchStirFry,
-            value: daySlots['lunchStirFry'],
-            dishes: widget.dishes,
-            onChanged: (v) => setState(() => daySlots['lunchStirFry'] = v),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _DishDropdown(
-            label: l10n.kitchSlotLunchSoup,
-            value: daySlots['lunchSoup'],
-            dishes: widget.dishes,
-            onChanged: (v) => setState(() => daySlots['lunchSoup'] = v),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _DishDropdown(
-            label: l10n.kitchSlotLunchDessert,
-            value: daySlots['lunchDessert'],
-            dishes: widget.dishes,
-            onChanged: (v) => setState(() => daySlots['lunchDessert'] = v),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          _DishDropdown(
-            label: l10n.kitchMealAfternoonSnack,
-            value: daySlots['afternoonSnack'],
-            dishes: widget.dishes,
-            onChanged: (v) => setState(() => daySlots['afternoonSnack'] = v),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          AppTextField(
-            label: l10n.kitchFieldMedicalAllergyNote,
-            controller: _notesCtrl,
-            maxLines: 2,
-            errorText: _error,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: AppButton(
-                  label: l10n.kitchBtnCheckAllergies,
-                  icon: Icons.health_and_safety_outlined,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: () {
-                    widget.bloc.add(ChefMenuAllergiesChecked(classroomId: widget.classroomId, days: _buildDays()));
-                  },
+              Text(
+                widget.existing == null
+                    ? l10n.kitchCreateMenuTitle(widget.classroomName)
+                    : l10n.kitchEditMenuTitle(widget.classroomName),
+                style: theme.textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (widget.existing == null)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.calendar_month_rounded),
+                  title: Text(l10n.kitchMenuMondayStart(Formatters.date(_monday), isoWeekNumber(_monday))),
+                  trailing: TextButton(
+                    onPressed: _submitting
+                        ? null
+                        : () async {
+                            final picked = await pickAppDate(context, initial: _monday);
+                            if (picked != null && mounted) {
+                              setState(() {
+                                _monday = snapToMonday(picked);
+                                _dirty = true;
+                              });
+                            }
+                          },
+                    child: Text(l10n.kitchBtnChangeWeek),
+                  ),
+                ),
+              DropdownButtonFormField<String>(
+                initialValue: _dietaryType,
+                decoration: InputDecoration(labelText: l10n.kitchFieldDietaryType),
+                items: [
+                  DropdownMenuItem(value: 'standard', child: Text(l10n.kitchDietStandard)),
+                  DropdownMenuItem(value: 'allergy_adjusted', child: Text(l10n.kitchDietAllergyAdjusted)),
+                  DropdownMenuItem(value: 'medical_diet', child: Text(l10n.kitchDietMedical)),
+                  DropdownMenuItem(value: 'custom', child: Text(l10n.kitchDietCustom)),
+                ],
+                onChanged: _submitting
+                    ? null
+                    : (v) {
+                        if (v != null) {
+                          setState(() {
+                            _dietaryType = v;
+                            _dirty = true;
+                          });
+                        }
+                      },
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final day in _weekdays) ...[
+                      AppFilterChip(
+                        label: KitchenMenuDay.dayLabel(day),
+                        selected: _activeDay == day,
+                        onSelected: (_) => setState(() => _activeDay = day),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: AppButton(label: l10n.kitchBtnSaveMenu, icon: Icons.save_outlined, onPressed: _save),
+              const SizedBox(height: AppSpacing.sm),
+              _DishDropdown(
+                label: l10n.kitchMealBreakfast,
+                value: daySlots['breakfast'],
+                dishes: widget.dishes,
+                onChanged: (v) => setState(() {
+                  daySlots['breakfast'] = v;
+                  _dirty = true;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _DishDropdown(
+                label: l10n.kitchMealMorningSnack,
+                value: daySlots['morningSnack'],
+                dishes: widget.dishes,
+                onChanged: (v) => setState(() {
+                  daySlots['morningSnack'] = v;
+                  _dirty = true;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _DishDropdown(
+                label: l10n.kitchSlotLunchMain,
+                value: daySlots['lunchMain'],
+                dishes: widget.dishes,
+                onChanged: (v) => setState(() {
+                  daySlots['lunchMain'] = v;
+                  _dirty = true;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _DishDropdown(
+                label: l10n.kitchSlotLunchStirFry,
+                value: daySlots['lunchStirFry'],
+                dishes: widget.dishes,
+                onChanged: (v) => setState(() {
+                  daySlots['lunchStirFry'] = v;
+                  _dirty = true;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _DishDropdown(
+                label: l10n.kitchSlotLunchSoup,
+                value: daySlots['lunchSoup'],
+                dishes: widget.dishes,
+                onChanged: (v) => setState(() {
+                  daySlots['lunchSoup'] = v;
+                  _dirty = true;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _DishDropdown(
+                label: l10n.kitchSlotLunchDessert,
+                value: daySlots['lunchDessert'],
+                dishes: widget.dishes,
+                onChanged: (v) => setState(() {
+                  daySlots['lunchDessert'] = v;
+                  _dirty = true;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              _DishDropdown(
+                label: l10n.kitchMealAfternoonSnack,
+                value: daySlots['afternoonSnack'],
+                dishes: widget.dishes,
+                onChanged: (v) => setState(() {
+                  daySlots['afternoonSnack'] = v;
+                  _dirty = true;
+                }),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.kitchFieldMedicalAllergyNote,
+                controller: _notesCtrl,
+                maxLines: 2,
+                errorText: _error,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.kitchBtnCheckAllergies,
+                      icon: Icons.health_and_safety_outlined,
+                      variant: AppButtonVariant.outlined,
+                      onPressed: _submitting
+                          ? null
+                          : () {
+                              widget.bloc.add(
+                                ChefMenuAllergiesChecked(classroomId: widget.classroomId, days: _buildDays()),
+                              );
+                            },
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: AppButton(
+                      label: l10n.kitchBtnSaveMenu,
+                      icon: Icons.save_outlined,
+                      onPressed: _submitting ? null : _save,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

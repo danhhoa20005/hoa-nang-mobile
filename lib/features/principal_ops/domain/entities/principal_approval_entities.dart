@@ -171,7 +171,9 @@ class AccountingPeriodInfo extends Equatable {
   final String lastActionReason;
   final String lastActorName;
 
+  bool get isOpen => status == 'open';
   bool get isClosed => status == 'closed';
+  bool get isUnknown => !isOpen && !isClosed;
 
   @override
   List<Object?> get props => [month, status, revision, sourceChanged, lastActionReason, lastActorName];

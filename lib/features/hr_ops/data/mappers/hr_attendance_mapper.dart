@@ -1,3 +1,4 @@
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/hr_attendance_entities.dart';
 
@@ -106,7 +107,7 @@ abstract final class HrAttendanceMapper {
         const <UncoveredShiftImpact>[];
 
     return LeaveOverviewReport(
-      year: data.intOr('year', DateTime.now().year),
+      year: data.intOr('year', SchoolTime.now().year),
       date: data.strOr('date'),
       missingTeacherTotal: impact?.intOr('missingTeacherTotal', 0) ?? 0,
       employees: employees,

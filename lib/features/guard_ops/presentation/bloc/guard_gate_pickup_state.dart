@@ -10,6 +10,7 @@ class GuardGatePickupState extends Equatable {
     this.selectedClassroomId = '',
     this.roster,
     this.rosterLoading = false,
+    this.rosterFailure,
     this.scheduledPickups = const [],
     this.searchQuery = '',
     this.students = const [],
@@ -17,6 +18,7 @@ class GuardGatePickupState extends Equatable {
     this.studentsHasMore = false,
     this.studentsLoading = false,
     this.studentsLoadingMore = false,
+    this.searchFailure,
     this.gateEvents = const [],
     this.qrResult,
     this.otpChallenge,
@@ -37,6 +39,7 @@ class GuardGatePickupState extends Equatable {
   final String selectedClassroomId;
   final GuardPickupRoster? roster;
   final bool rosterLoading;
+  final Failure? rosterFailure;
   final List<GuardPickupRecord> scheduledPickups;
   final String searchQuery;
   final List<GuardStudentSummary> students;
@@ -44,6 +47,7 @@ class GuardGatePickupState extends Equatable {
   final bool studentsHasMore;
   final bool studentsLoading;
   final bool studentsLoadingMore;
+  final Failure? searchFailure;
   final List<GuardGateEvent> gateEvents;
   final GuardQrResolveResult? qrResult;
   final GuardPickupOtpChallenge? otpChallenge;
@@ -71,6 +75,8 @@ class GuardGatePickupState extends Equatable {
     GuardPickupRoster? roster,
     bool clearRoster = false,
     bool? rosterLoading,
+    Failure? rosterFailure,
+    bool clearRosterFailure = false,
     List<GuardPickupRecord>? scheduledPickups,
     String? searchQuery,
     List<GuardStudentSummary>? students,
@@ -78,6 +84,8 @@ class GuardGatePickupState extends Equatable {
     bool? studentsHasMore,
     bool? studentsLoading,
     bool? studentsLoadingMore,
+    Failure? searchFailure,
+    bool clearSearchFailure = false,
     List<GuardGateEvent>? gateEvents,
     GuardQrResolveResult? qrResult,
     bool clearQrResult = false,
@@ -104,6 +112,7 @@ class GuardGatePickupState extends Equatable {
     selectedClassroomId: selectedClassroomId ?? this.selectedClassroomId,
     roster: clearRoster ? null : (roster ?? this.roster),
     rosterLoading: rosterLoading ?? this.rosterLoading,
+    rosterFailure: clearRosterFailure ? null : (rosterFailure ?? this.rosterFailure),
     scheduledPickups: scheduledPickups ?? this.scheduledPickups,
     searchQuery: searchQuery ?? this.searchQuery,
     students: students ?? this.students,
@@ -111,6 +120,7 @@ class GuardGatePickupState extends Equatable {
     studentsHasMore: studentsHasMore ?? this.studentsHasMore,
     studentsLoading: studentsLoading ?? this.studentsLoading,
     studentsLoadingMore: studentsLoadingMore ?? this.studentsLoadingMore,
+    searchFailure: clearSearchFailure ? null : (searchFailure ?? this.searchFailure),
     gateEvents: gateEvents ?? this.gateEvents,
     qrResult: clearQrResult ? null : (qrResult ?? this.qrResult),
     otpChallenge: clearOtpChallenge ? null : (otpChallenge ?? this.otpChallenge),
@@ -133,6 +143,7 @@ class GuardGatePickupState extends Equatable {
     selectedClassroomId,
     roster,
     rosterLoading,
+    rosterFailure,
     scheduledPickups,
     searchQuery,
     students,
@@ -140,6 +151,7 @@ class GuardGatePickupState extends Equatable {
     studentsHasMore,
     studentsLoading,
     studentsLoadingMore,
+    searchFailure,
     gateEvents,
     qrResult,
     otpChallenge,

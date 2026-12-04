@@ -71,7 +71,7 @@ class HrAuditDetail extends Equatable {
     this.targetType = '',
     this.targetLabel = '',
     this.reason = '',
-    this.result = 'allowed',
+    this.result = '',
     this.occurredAt,
     this.changes = const [],
     this.beforeEntries = const {},

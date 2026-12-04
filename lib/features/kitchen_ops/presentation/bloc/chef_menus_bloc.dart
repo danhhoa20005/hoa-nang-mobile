@@ -18,7 +18,7 @@ part 'chef_menus_state.dart';
 class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   ChefMenusBloc(this._repo) : super(const ChefMenusState()) {
     on<ChefMenusStarted>(_onStarted, transformer: restartable());
-    on<ChefMenusRefreshed>(_onRefreshed, transformer: droppable());
+    on<ChefMenusRefreshed>(_onRefreshed, transformer: restartable());
     on<ChefMenusClassroomSelected>(_onClassroomSelected, transformer: restartable());
     on<ChefMenuCreated>(_onMenuCreated, transformer: droppable());
     on<ChefMenuUpdated>(_onMenuUpdated, transformer: droppable());
@@ -42,6 +42,9 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   final KitchenOpsRepository _repo;
+  int _loadGen = 0;
+  int _classroomGen = 0;
+  int _dishesGen = 0;
   Cancellation? _loadCancel;
   Cancellation? _classroomCancel;
   Cancellation? _dishesCancel;
@@ -55,12 +58,18 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   Future<void> _onStarted(ChefMenusStarted event, Emitter<ChefMenusState> emit) async {
-    emit(state.copyWith(status: LoadStatus.loading, clearFailure: true));
+    emit(state.copyWith(status: LoadStatus.loading, clearFailure: true, clearDishesFailure: true));
     await _loadAll(emit, requestedClassroomId: state.selectedClassroomId);
   }
 
   Future<void> _onRefreshed(ChefMenusRefreshed event, Emitter<ChefMenusState> emit) async {
-    if (state.status.hasContent) emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    emit(
+      state.copyWith(
+        status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
+        clearFailure: true,
+        clearDishesFailure: true,
+      ),
+    );
     await _loadAll(emit, requestedClassroomId: state.selectedClassroomId);
   }
 
@@ -69,6 +78,10 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
       state.copyWith(
         selectedClassroomId: event.classroomId,
         status: LoadStatus.refreshing,
+        menus: const [],
+        clearDietaryAlerts: true,
+        failedAllergyClassroomIds: const [],
+        failedAllergyClassroomNames: const [],
         hasCheckedAllergies: false,
         checkedWarnings: const [],
         clearFailure: true,
@@ -78,18 +91,19 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   Future<void> _loadAll(Emitter<ChefMenusState> emit, {String? requestedClassroomId}) async {
+    final gen = ++_loadGen;
     _loadCancel?.cancel();
     _classroomCancel?.cancel();
     final c = _loadCancel = Cancellation();
-    final classesFuture = _repo.getKitchenClassrooms(cancellation: c);
-    final dishesFuture = _repo.getDishes(
-      search: state.dishSearch.isEmpty ? null : state.dishSearch,
-      category: state.dishCategory,
-      cancellation: c,
-    );
-    final classesRes = await classesFuture;
-    final dishesRes = await dishesFuture;
-    if (emit.isDone) return;
+    final (classesRes, dishesRes) = await (
+      _repo.getKitchenClassrooms(cancellation: c),
+      _repo.getDishes(
+        search: state.dishSearch.isEmpty ? null : state.dishSearch,
+        category: state.dishCategory,
+        cancellation: c,
+      ),
+    ).wait;
+    if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
     final classes = classesRes.valueOrNull;
     if (classes == null) {
@@ -102,12 +116,16 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
     final selectedId = (requestedClassroomId != null && classes.any((x) => x.id == requestedClassroomId))
         ? requestedClassroomId
         : (classes.isNotEmpty ? classes.first.id : null);
+    final dishesFail = dishesRes.failureOrNull;
+    final recordDishesFail = dishesFail != null && dishesFail is! CancelledFailure;
 
     emit(
       state.copyWith(
         classrooms: classes,
         selectedClassroomId: selectedId,
         dishes: dishesRes.valueOrNull ?? state.dishes,
+        dishesFailure: recordDishesFail ? dishesFail : null,
+        clearDishesFailure: !recordDishesFail,
       ),
     );
 
@@ -128,13 +146,14 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   Future<void> _loadClassroomData(Emitter<ChefMenusState> emit, String classroomId) async {
+    final gen = ++_classroomGen;
     _classroomCancel?.cancel();
     final c = _classroomCancel = Cancellation();
-    final menusFuture = _repo.getMenus(classroomId: classroomId, cancellation: c);
-    final alertsFuture = _repo.getClassroomDietaryAlerts(classroomId: classroomId, cancellation: c);
-    final menusRes = await menusFuture;
-    final alertsRes = await alertsFuture;
-    if (emit.isDone) return;
+    final (menusRes, alertsRes) = await (
+      _repo.getMenus(classroomId: classroomId, cancellation: c),
+      _repo.getClassroomDietaryAlerts(classroomId: classroomId, cancellation: c),
+    ).wait;
+    if (emit.isDone || c.isCancelled || gen != _classroomGen || state.selectedClassroomId != classroomId) return;
     final className = _classroomNameFor(state.classrooms, classroomId);
     final alerts = alertsRes.valueOrNull;
     final allergyFailed = alerts == null && alertsRes.failureOrNull is! CancelledFailure;
@@ -161,8 +180,14 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   Future<void> _onDishesFiltered(ChefDishesFiltered event, Emitter<ChefMenusState> emit) async {
+    final gen = ++_dishesGen;
     emit(
-      state.copyWith(dishSearch: event.search, dishCategory: event.category, clearDishCategory: event.category == null),
+      state.copyWith(
+        dishSearch: event.search,
+        dishCategory: event.category,
+        clearDishCategory: event.category == null,
+        clearDishesFailure: true,
+      ),
     );
     _dishesCancel?.cancel();
     final c = _dishesCancel = Cancellation();
@@ -171,8 +196,11 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
       category: event.category,
       cancellation: c,
     );
-    if (emit.isDone) return;
-    res.fold((_) {}, (dishes) => emit(state.copyWith(dishes: dishes, lastUpdated: DateTime.now())));
+    if (emit.isDone || c.isCancelled || gen != _dishesGen) return;
+    res.fold((f) {
+      if (f is CancelledFailure) return;
+      emit(state.copyWith(dishesFailure: f));
+    }, (dishes) => emit(state.copyWith(dishes: dishes, clearDishesFailure: true, lastUpdated: DateTime.now())));
   }
 
   Future<void> _onAllergiesChecked(ChefMenuAllergiesChecked event, Emitter<ChefMenusState> emit) async {

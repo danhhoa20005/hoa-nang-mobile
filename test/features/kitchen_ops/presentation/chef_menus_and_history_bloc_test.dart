@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -63,6 +65,120 @@ void main() {
             .having((s) => s.failedAllergyClassroomIds, 'failedIds', ['c1'])
             .having((s) => s.failedAllergyClassroomNames, 'failedNames', ['Lớp Mầm 1'])
             .having((s) => s.dietaryAlerts, 'alerts null', isNull),
+      ],
+    );
+
+    test(
+      'F-25 P0-2: chặn race cross-bucket giữa ChefMenusStarted (lớp A) và ChefMenusClassroomSelected (lớp B)',
+      () async {
+        final c1Menus = Completer<Result<List<KitchenWeeklyMenu>>>();
+        final c1Alerts = Completer<Result<ClassroomAllergySummary>>();
+        final c2Menus = Completer<Result<List<KitchenWeeklyMenu>>>();
+        final c2Alerts = Completer<Result<ClassroomAllergySummary>>();
+
+        when(() => repo.getKitchenClassrooms(cancellation: any(named: 'cancellation'))).thenAnswer(
+          (_) async => const Result.success([
+            KitchenClassroomSummary(id: 'c1', name: 'Lớp Mầm 1'),
+            KitchenClassroomSummary(id: 'c2', name: 'Lớp Chồi 1'),
+          ]),
+        );
+        when(
+          () => repo.getMenus(
+            classroomId: 'c1',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => c1Menus.future);
+        when(
+          () => repo.getClassroomDietaryAlerts(
+            classroomId: 'c1',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => c1Alerts.future);
+        when(
+          () => repo.getMenus(
+            classroomId: 'c2',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => c2Menus.future);
+        when(
+          () => repo.getClassroomDietaryAlerts(
+            classroomId: 'c2',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) => c2Alerts.future);
+
+        final bloc = ChefMenusBloc(repo);
+        // Bucket 1: ChefMenusStarted bắt đầu tải lớp đầu tiên c1 (chậm)
+        bloc.add(const ChefMenusStarted());
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        // Bucket 2: Người dùng chọn nhanh sang lớp c2 trong lúc c1 còn đang bay
+        bloc.add(const ChefMenusClassroomSelected('c2'));
+        await Future<void>.delayed(Duration.zero);
+
+        // Lớp B hoàn tất trước với cảnh báo dị ứng đậu phộng
+        c2Menus.complete(
+          const Result.success([
+            KitchenWeeklyMenu(id: 'm2', classroomId: 'c2', className: 'Lớp Chồi 1', weekNumber: 49),
+          ]),
+        );
+        c2Alerts.complete(
+          const Result.success(
+            ClassroomAllergySummary(
+              classroomId: 'c2',
+              classroomName: 'Lớp Chồi 1',
+              count: 1,
+              blockedAllergens: ['peanut'],
+            ),
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        // Response trễ của lớp A (không có dị ứng) hoàn tất sau -> tuyệt đối KHÔNG được ghi đè lớp B!
+        c1Menus.complete(const Result.success([_menu]));
+        c1Alerts.complete(
+          const Result.success(ClassroomAllergySummary(classroomId: 'c1', classroomName: 'Lớp Mầm 1', count: 0)),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(bloc.state.selectedClassroomId, 'c2');
+        expect(bloc.state.dietaryAlerts?.classroomId, 'c2');
+        expect(bloc.state.dietaryAlerts?.blockedAllergens, ['peanut']);
+        expect(bloc.state.menus.single.id, 'm2');
+        await bloc.close();
+      },
+    );
+
+    blocTest<ChefMenusBloc, ChefMenusState>(
+      'F-25 P0-4/P1-4: ChefDishesFiltered phơi bày dishesFailure khi lỗi và ChefMenusRefreshed luôn emit loading',
+      setUp: () {
+        when(
+          () => repo.getDishes(
+            search: 'cá',
+            category: any(named: 'category'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Lỗi lọc món')));
+        when(
+          () => repo.getClassroomDietaryAlerts(
+            classroomId: 'c1',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(ClassroomAllergySummary(classroomId: 'c1', classroomName: 'Lớp Mầm 1')),
+        );
+      },
+      build: () => ChefMenusBloc(repo),
+      act: (bloc) async {
+        bloc.add(const ChefMenusRefreshed());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        bloc.add(const ChefDishesFiltered(search: 'cá'));
+      },
+      expect: () => [
+        isA<ChefMenusState>().having((s) => s.status, 'loading before await', LoadStatus.loading),
+        isA<ChefMenusState>().having((s) => s.selectedClassroomId, 'c1', 'c1'),
+        isA<ChefMenusState>().having((s) => s.status, 'success', LoadStatus.success),
+        isA<ChefMenusState>().having((s) => s.dishSearch, 'search', 'cá'),
+        isA<ChefMenusState>().having((s) => s.dishesFailure, 'dishesFailure exposed', isA<NetworkFailure>()),
       ],
     );
   });

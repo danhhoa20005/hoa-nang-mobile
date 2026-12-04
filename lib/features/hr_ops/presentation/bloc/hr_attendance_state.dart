@@ -24,6 +24,7 @@ class HrAttendanceState extends Equatable {
     this.mappingsStatus = LoadStatus.initial,
     this.deviceMappings = const [],
     this.failure,
+    this.partialFailure,
     this.actionFailure,
     this.actionMessage,
     this.lastUpdated,
@@ -45,6 +46,7 @@ class HrAttendanceState extends Equatable {
   final LoadStatus mappingsStatus;
   final List<DevicePersonMapping> deviceMappings;
   final Failure? failure;
+  final Failure? partialFailure;
   final Failure? actionFailure;
   final String? actionMessage;
   final DateTime? lastUpdated;
@@ -55,9 +57,11 @@ class HrAttendanceState extends Equatable {
     LoadStatus? status,
     SubmitStatus? submitStatus,
     DailyTimekeepingReport? dailyReport,
+    bool clearDailyReport = false,
     List<PendingCorrectionItem>? pendingCorrections,
     List<LiveScanEvent>? liveEvents,
     LeaveOverviewReport? leaveOverview,
+    bool clearLeaveOverview = false,
     List<HrLeaveRequestItem>? leaveRequests,
     BiometricOverview? biometricOverview,
     List<BiometricDevice>? devices,
@@ -67,6 +71,8 @@ class HrAttendanceState extends Equatable {
     List<DevicePersonMapping>? deviceMappings,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     Failure? actionFailure,
     bool clearActionFailure = false,
     String? actionMessage,
@@ -77,10 +83,10 @@ class HrAttendanceState extends Equatable {
     segment: segment ?? this.segment,
     status: status ?? this.status,
     submitStatus: submitStatus ?? this.submitStatus,
-    dailyReport: dailyReport ?? this.dailyReport,
+    dailyReport: clearDailyReport ? null : (dailyReport ?? this.dailyReport),
     pendingCorrections: pendingCorrections ?? this.pendingCorrections,
     liveEvents: liveEvents ?? this.liveEvents,
-    leaveOverview: leaveOverview ?? this.leaveOverview,
+    leaveOverview: clearLeaveOverview ? null : (leaveOverview ?? this.leaveOverview),
     leaveRequests: leaveRequests ?? this.leaveRequests,
     biometricOverview: biometricOverview ?? this.biometricOverview,
     devices: devices ?? this.devices,
@@ -89,6 +95,7 @@ class HrAttendanceState extends Equatable {
     mappingsStatus: mappingsStatus ?? this.mappingsStatus,
     deviceMappings: deviceMappings ?? this.deviceMappings,
     failure: clearFailure ? null : (failure ?? this.failure),
+    partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
     actionMessage: clearActionMessage ? null : (actionMessage ?? this.actionMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
@@ -112,6 +119,7 @@ class HrAttendanceState extends Equatable {
     mappingsStatus,
     deviceMappings,
     failure,
+    partialFailure,
     actionFailure,
     actionMessage,
     lastUpdated,

@@ -3,6 +3,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_attendance_entities.dart';
@@ -41,26 +42,37 @@ class HrTodayOpsBloc extends Bloc<HrTodayOpsEvent, HrTodayOpsState> {
 
   final HrOpsRepository _repo;
   final DateTime Function() _clock;
+  int _loadGen = 0;
+  Cancellation? _loadCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(HrTodayOpsStarted event, Emitter<HrTodayOpsState> emit) => _load(emit, refreshing: false);
 
   Future<void> _onRefreshed(HrTodayOpsRefreshed event, Emitter<HrTodayOpsState> emit) => _load(emit, refreshing: true);
 
   Future<void> _load(Emitter<HrTodayOpsState> emit, {required bool refreshing}) async {
+    _loadCancel?.cancel();
+    final c = _loadCancel = Cancellation();
+    final gen = ++_loadGen;
     emit(state.copyWith(status: refreshing ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true));
     final today = _clock();
     final todayKey = SchoolTime.dateKey(today);
     final month = HrPayrollMonth.fromDate(today);
 
     final batch = await (
-      _repo.getDailyTimekeeping(todayKey),
-      _repo.getStaffing(date: todayKey),
-      _repo.getLeaveOverview(year: today.year, date: todayKey),
-      _repo.getLeaveRequests(year: today.year),
-      _repo.getPendingCorrections(),
-      _repo.getPayroll(month: month.month, year: month.year),
+      _repo.getDailyTimekeeping(todayKey, cancellation: c),
+      _repo.getStaffing(date: todayKey, cancellation: c),
+      _repo.getLeaveOverview(year: today.year, date: todayKey, cancellation: c),
+      _repo.getLeaveRequests(year: today.year, cancellation: c),
+      _repo.getPendingCorrections(cancellation: c),
+      _repo.getPayroll(month: month.month, year: month.year, cancellation: c),
     ).wait;
-    if (emit.isDone) return;
+    if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
     final failures = [
       batch.$1.failureOrNull,

@@ -1,3 +1,4 @@
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
@@ -33,12 +34,12 @@ abstract final class HrPayrollCommsMapper {
       position: json.str('position') ?? empObj?.strOr('position') ?? 'teacher',
       payrollRole: json.strOr('payrollRole', 'teacher'),
       month: json.intOr('month', 1),
-      year: json.intOr('year', DateTime.now().year),
+      year: json.intOr('year', SchoolTime.now().year),
       baseSalary: json.optionalMoney('baseSalary', 0),
       standardWorkDays: json.intOr('standardWorkDays', 26),
       actualWorkDays: actualWorkDays,
-      paidLeaveDays: json.intOr('paidLeaveDays', 0),
-      unpaidLeaveDays: json.intOr('unpaidLeaveDays', 0),
+      paidLeaveDays: _doubleOr(json['paidLeaveDays']),
+      unpaidLeaveDays: _doubleOr(json['unpaidLeaveDays']),
       positionAllowance: allowances?.optionalMoney('position', 0) ?? 0,
       lunchAllowance: allowances?.optionalMoney('lunch', 0) ?? 0,
       otherAllowance: allowances?.optionalMoney('other', 0) ?? 0,
@@ -151,8 +152,10 @@ abstract final class HrPayrollCommsMapper {
     targetType: json.strOr('targetType'),
     targetLabel: json.strOr('targetLabel'),
     reason: json.strOr('reason'),
-    result: json.strOr('result', 'allowed'),
+    result: json.strOr('result'),
     changes: json.strList('changes'),
     occurredAt: json.dateTime('occurredAt'),
   );
+
+  static double _doubleOr(Object? raw) => raw is num ? raw.toDouble() : double.tryParse('$raw') ?? 0;
 }

@@ -59,7 +59,7 @@ abstract final class PrincipalApprovalMapper {
     final latest = history.isNotEmpty ? history.last : null;
     return AccountingPeriodInfo(
       month: json.strOr('month'),
-      status: json.strOr('status', 'open'),
+      status: json.strOr('status', 'unknown'),
       revision: json.intOr('revision'),
       sourceChanged: json.boolOr('sourceChanged'),
       lastActionReason: latest?.strOr('reason') ?? '',

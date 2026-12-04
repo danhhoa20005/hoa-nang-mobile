@@ -51,11 +51,13 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   final GuardOpsRepository _repo;
   final DateTime Function() _clock;
   int _loadEpoch = 0;
+  int _rosterGen = 0;
   Cancellation? _loadCancel;
   Cancellation? _rosterCancel;
   Cancellation? _searchCancel;
 
   Cancellation _resetLoadCancel() {
+    _rosterGen++;
     _loadCancel?.cancel();
     _rosterCancel?.cancel();
     return _loadCancel = Cancellation();
@@ -101,7 +103,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
       _repo.getGateEvents(dateKey: dateKey, cancellation: cancellation),
       _repo.searchGuardStudents(search: state.searchQuery, cancellation: cancellation),
     ).wait;
-    if (emit.isDone || epoch != _loadEpoch) return;
+    if (emit.isDone || cancellation.isCancelled || epoch != _loadEpoch) return;
 
     final classrooms = classroomsRes.valueOrNull;
     if (classrooms == null) {
@@ -117,17 +119,22 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
 
     GuardPickupRoster? roster;
     List<GuardPickupRecord> pickups = const [];
+    Failure? rosterFailure;
     if (selectedId.isNotEmpty) {
       final (rosterRes, pickupsRes) = await (
         _repo.getPickupRoster(classroomId: selectedId, pickupDate: dateKey, cancellation: cancellation),
         _repo.getScheduledPickups(pickupDate: dateKey, classroomId: selectedId, cancellation: cancellation),
       ).wait;
-      if (emit.isDone || epoch != _loadEpoch) return;
+      if (emit.isDone || cancellation.isCancelled || epoch != _loadEpoch) return;
       roster = rosterRes.valueOrNull;
       pickups = pickupsRes.valueOrNull ?? const [];
+      final rf = rosterRes.failureOrNull ?? pickupsRes.failureOrNull;
+      if (rf != null && rf is! CancelledFailure) rosterFailure = rf;
     }
 
     final initialStudents = studentsRes.valueOrNull;
+    final sf = studentsRes.failureOrNull;
+    final searchFailure = sf != null && sf is! CancelledFailure ? sf : null;
     emit(
       state.copyWith(
         status: LoadStatus.success,
@@ -137,11 +144,15 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
         roster: roster,
         clearRoster: roster == null,
         rosterLoading: false,
+        rosterFailure: rosterFailure,
+        clearRosterFailure: rosterFailure == null,
         scheduledPickups: pickups,
         students: initialStudents ?? state.students,
         studentsPage: 1,
         studentsHasMore: initialStudents != null ? initialStudents.length >= _studentsPageSize : state.studentsHasMore,
         studentsLoadingMore: false,
+        searchFailure: searchFailure,
+        clearSearchFailure: searchFailure == null,
         gateEvents: gateEventsRes.valueOrNull ?? state.gateEvents,
         lastUpdated: _clock(),
         clearFailure: true,
@@ -152,24 +163,47 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
 
   Future<void> _onClassroomSelected(GuardGateClassroomSelected event, Emitter<GuardGatePickupState> emit) async {
     final dateKey = _effectiveDateKey();
-    emit(state.copyWith(selectedClassroomId: event.classroomId, rosterLoading: true));
-    await _reloadRosterAndPickups(emit, event.classroomId, dateKey);
+    final classroomChanged = state.selectedClassroomId != event.classroomId;
+    emit(
+      state.copyWith(
+        selectedClassroomId: event.classroomId,
+        clearRoster: classroomChanged,
+        scheduledPickups: classroomChanged ? const [] : state.scheduledPickups,
+        rosterLoading: true,
+        clearRosterFailure: true,
+      ),
+    );
+    await _reloadRosterAndPickups(emit, event.classroomId, dateKey, preserveOnError: !classroomChanged);
   }
 
-  Future<void> _reloadRosterAndPickups(Emitter<GuardGatePickupState> emit, String classroomId, String dateKey) async {
+  Future<void> _reloadRosterAndPickups(
+    Emitter<GuardGatePickupState> emit,
+    String classroomId,
+    String dateKey, {
+    bool preserveOnError = true,
+  }) async {
     if (classroomId.isEmpty) return;
+    final gen = ++_rosterGen;
     final cancellation = _resetRosterCancel();
     final (rosterRes, pickupsRes) = await (
       _repo.getPickupRoster(classroomId: classroomId, pickupDate: dateKey, cancellation: cancellation),
       _repo.getScheduledPickups(pickupDate: dateKey, classroomId: classroomId, cancellation: cancellation),
     ).wait;
-    if (emit.isDone) return;
-    if (rosterRes.failureOrNull is CancelledFailure && pickupsRes.failureOrNull is CancelledFailure) return;
+    if (emit.isDone || cancellation.isCancelled || gen != _rosterGen || state.selectedClassroomId != classroomId) {
+      return;
+    }
+    if (rosterRes.failureOrNull is CancelledFailure || pickupsRes.failureOrNull is CancelledFailure) return;
+    final rosterFailure = rosterRes.failureOrNull ?? pickupsRes.failureOrNull;
+    final nextRoster = rosterRes.valueOrNull ?? (preserveOnError ? state.roster : null);
+    final nextPickups = pickupsRes.valueOrNull ?? (preserveOnError ? state.scheduledPickups : const []);
     emit(
       state.copyWith(
-        roster: rosterRes.valueOrNull ?? state.roster,
-        scheduledPickups: pickupsRes.valueOrNull ?? state.scheduledPickups,
+        roster: nextRoster,
+        clearRoster: nextRoster == null,
+        scheduledPickups: nextPickups,
         rosterLoading: false,
+        rosterFailure: rosterFailure,
+        clearRosterFailure: rosterFailure == null,
         lastUpdated: _clock(),
       ),
     );
@@ -181,13 +215,21 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
       return;
     }
     final cancellation = _resetSearchCancel();
-    emit(state.copyWith(searchQuery: event.query, studentsLoading: true, studentsPage: 1, studentsLoadingMore: false));
+    emit(
+      state.copyWith(
+        searchQuery: event.query,
+        studentsLoading: true,
+        studentsPage: 1,
+        studentsLoadingMore: false,
+        clearSearchFailure: true,
+      ),
+    );
     final res = await _repo.searchGuardStudents(search: event.query, page: 1, cancellation: cancellation);
-    if (emit.isDone) return;
+    if (emit.isDone || cancellation.isCancelled) return;
     res.fold(
       (f) {
         if (f is CancelledFailure) return;
-        emit(state.copyWith(studentsLoading: false));
+        emit(state.copyWith(studentsLoading: false, searchFailure: f));
       },
       (items) => emit(
         state.copyWith(
@@ -195,6 +237,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
           studentsPage: 1,
           studentsHasMore: items.length >= _studentsPageSize,
           studentsLoading: false,
+          clearSearchFailure: true,
         ),
       ),
     );
@@ -204,13 +247,13 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     if (!state.studentsHasMore || state.studentsLoadingMore) return;
     final nextPage = state.studentsPage + 1;
     final cancellation = _resetSearchCancel();
-    emit(state.copyWith(studentsLoadingMore: true));
+    emit(state.copyWith(studentsLoadingMore: true, clearSearchFailure: true));
     final res = await _repo.searchGuardStudents(search: state.searchQuery, page: nextPage, cancellation: cancellation);
-    if (emit.isDone) return;
+    if (emit.isDone || cancellation.isCancelled) return;
     res.fold(
       (f) {
         if (f is CancelledFailure) return;
-        emit(state.copyWith(studentsLoadingMore: false));
+        emit(state.copyWith(studentsLoadingMore: false, searchFailure: f));
       },
       (nextItems) {
         final seen = <String>{for (final s in state.students) s.id};
@@ -221,6 +264,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
             studentsPage: nextPage,
             studentsHasMore: nextItems.length >= _studentsPageSize,
             studentsLoadingMore: false,
+            clearSearchFailure: true,
           ),
         );
       },

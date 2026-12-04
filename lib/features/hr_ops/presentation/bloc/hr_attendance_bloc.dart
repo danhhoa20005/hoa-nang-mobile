@@ -2,7 +2,9 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_attendance_entities.dart';
@@ -31,6 +33,16 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
   }
 
   final HrOpsRepository _repo;
+  int _loadGen = 0;
+  Cancellation? _loadCancel;
+  Cancellation? _mappingsCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _mappingsCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(HrAttendanceStarted e, Emitter<HrAttendanceState> emit) =>
       _loadAll(emit, date: e.date ?? state.date, refreshing: false);
@@ -42,41 +54,71 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
       _loadAll(emit, date: e.date, refreshing: true);
 
   Future<void> _loadAll(Emitter<HrAttendanceState> emit, {required DateTime date, required bool refreshing}) async {
-    emit(
-      state.copyWith(date: date, status: refreshing ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true),
-    );
+    final gen = ++_loadGen;
     final dateKey = SchoolTime.dateKey(date);
+    final dateChanged = SchoolTime.dateKey(state.date) != dateKey;
+    final yearChanged = state.date.year != date.year;
+    _loadCancel?.cancel();
+    final c = _loadCancel = Cancellation();
+
+    emit(
+      state.copyWith(
+        date: date,
+        status: refreshing ? LoadStatus.refreshing : LoadStatus.loading,
+        clearDailyReport: dateChanged,
+        clearLeaveOverview: dateChanged,
+        leaveRequests: yearChanged ? const [] : null,
+        clearPartialFailure: true,
+        clearFailure: true,
+      ),
+    );
     final (dailyRes, corrRes, liveRes, leaveOvRes, leaveReqRes, bioRes, devRes, unmappedRes) = await (
-      _repo.getDailyTimekeeping(dateKey),
-      _repo.getPendingCorrections(),
-      _repo.getLiveScanEvents(),
-      _repo.getLeaveOverview(year: date.year, date: dateKey),
-      _repo.getLeaveRequests(year: date.year),
-      _repo.getBiometricOverview(),
-      _repo.getBiometricDevices(),
-      _repo.getUnmappedEvents(),
+      _repo.getDailyTimekeeping(dateKey, cancellation: c),
+      _repo.getPendingCorrections(cancellation: c),
+      _repo.getLiveScanEvents(cancellation: c),
+      _repo.getLeaveOverview(year: date.year, date: dateKey, cancellation: c),
+      _repo.getLeaveRequests(year: date.year, cancellation: c),
+      _repo.getBiometricOverview(cancellation: c),
+      _repo.getBiometricDevices(cancellation: c),
+      _repo.getUnmappedEvents(cancellation: c),
     ).wait;
-    if (emit.isDone) return;
+    if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
     if (dailyRes is Err<DailyTimekeepingReport> &&
         leaveOvRes is Err<LeaveOverviewReport> &&
         devRes is Err<List<BiometricDevice>>) {
+      if (dailyRes.failure is CancelledFailure) return;
       emit(state.copyWith(status: LoadStatus.failure, failure: dailyRes.failure));
       return;
     }
+
+    final partial = [
+      dailyRes.failureOrNull,
+      corrRes.failureOrNull,
+      liveRes.failureOrNull,
+      leaveOvRes.failureOrNull,
+      leaveReqRes.failureOrNull,
+      bioRes.failureOrNull,
+      devRes.failureOrNull,
+      unmappedRes.failureOrNull,
+    ].where((f) => f != null && f is! CancelledFailure).firstOrNull;
 
     final devices = devRes.valueOrNull ?? bioRes.valueOrNull?.devices ?? state.devices;
     emit(
       state.copyWith(
         status: LoadStatus.success,
-        dailyReport: dailyRes.valueOrNull ?? state.dailyReport,
+        dailyReport: dailyRes.valueOrNull ?? (dateChanged ? null : state.dailyReport),
+        clearDailyReport: dailyRes.valueOrNull == null && dateChanged,
         pendingCorrections: corrRes.valueOrNull ?? state.pendingCorrections,
         liveEvents: liveRes.valueOrNull ?? state.liveEvents,
-        leaveOverview: leaveOvRes.valueOrNull ?? state.leaveOverview,
-        leaveRequests: leaveReqRes.valueOrNull ?? state.leaveRequests,
+        leaveOverview: leaveOvRes.valueOrNull ?? (dateChanged ? null : state.leaveOverview),
+        clearLeaveOverview: leaveOvRes.valueOrNull == null && dateChanged,
+        leaveRequests: leaveReqRes.valueOrNull ?? (yearChanged ? const [] : state.leaveRequests),
         biometricOverview: bioRes.valueOrNull ?? state.biometricOverview,
         devices: devices,
         unmappedEvents: unmappedRes.valueOrNull ?? state.unmappedEvents,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
         lastUpdated: DateTime.now(),
         clearFailure: true,
       ),
@@ -84,11 +126,16 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
   }
 
   Future<void> _onMappingsRequested(HrDeviceMappingsRequested event, Emitter<HrAttendanceState> emit) async {
+    _mappingsCancel?.cancel();
+    final c = _mappingsCancel = Cancellation();
     emit(state.copyWith(selectedDeviceId: event.deviceId, mappingsStatus: LoadStatus.loading));
-    final res = await _repo.getDevicePersonMappings(event.deviceId);
-    if (emit.isDone) return;
+    final res = await _repo.getDevicePersonMappings(event.deviceId, cancellation: c);
+    if (emit.isDone || c.isCancelled) return;
     res.fold(
-      (f) => emit(state.copyWith(mappingsStatus: LoadStatus.failure, actionFailure: f)),
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(mappingsStatus: LoadStatus.failure, actionFailure: f));
+      },
       (items) => emit(
         state.copyWith(mappingsStatus: items.isEmpty ? LoadStatus.empty : LoadStatus.success, deviceMappings: items),
       ),
@@ -96,6 +143,7 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
   }
 
   Future<void> _onMappingSaved(HrDeviceMappingSaved event, Emitter<HrAttendanceState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.upsertDevicePersonMapping(
       event.deviceId,
@@ -115,6 +163,7 @@ class HrAttendanceBloc extends Bloc<HrAttendanceEvent, HrAttendanceState> {
   }
 
   Future<void> _onMappingDeleted(HrDeviceMappingDeleted event, Emitter<HrAttendanceState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearActionFailure: true, clearActionMessage: true));
     final res = await _repo.deleteDevicePersonMapping(event.deviceId, event.mappingId);
     if (emit.isDone) return;

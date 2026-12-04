@@ -142,7 +142,8 @@ class KitchenHistorySamplesView extends StatelessWidget {
                   title: Text(s.dishName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                   subtitle: Text(
                     '${s.sampleCode} · ${KitchenMealSlot.labelFor(s.mealType)} · '
-                    '${s.sampleWeightGram.round()}${s.sampleUnit} · ${s.storageTemperature}°C (${s.storageFridge})',
+                    '${s.sampleWeightGram.round()}${s.sampleUnit} · '
+                    '${s.storageTemperature != null ? '${s.storageTemperature}°C' : l10n.commonNotAvailable} (${s.storageFridge})',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                   trailing: AppStatusChip(

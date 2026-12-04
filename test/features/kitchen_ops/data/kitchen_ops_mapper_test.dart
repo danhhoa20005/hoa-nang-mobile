@@ -432,5 +432,39 @@ void main() {
       expect(inspections.single.isReady, isTrue);
       expect(inspections.single.notes, contains('an toàn'));
     });
+
+    test('F-25 P0-4: mapper ATTP không dựng giá trị an toàn giả khi thiếu trường từ server', () {
+      final sample = KitchenSafetyMapper.foodSample({
+        '_id': 'smp-missing-temp',
+        'sampleCode': 'MAU-99',
+        'mealType': 'lunch',
+        'dishName': 'Canh chua cá',
+      });
+      expect(sample.storageTemperature, isNull);
+
+      final lot = KitchenInventoryMapper.inventoryLot({
+        '_id': 'lot-missing-status',
+        'ingredientId': 'ing1',
+        'ingredientName': 'Thịt bò',
+        'batchNumber': 'LOT-99',
+        'quantity': 3,
+        'unit': 'kg',
+      });
+      expect(lot.status, 'unknown');
+
+      final eq = KitchenInventoryMapper.equipment({'_id': 'eq-missing-cond', 'name': 'Tủ hấp cơm', 'code': 'TB-09'});
+      expect(eq.condition, 'unknown');
+
+      final plan = KitchenDailyMapper.dailyServingPlan({
+        'success': true,
+        'data': {
+          'dateKey': '2026-12-03',
+          'classBreakdown': [
+            {'classroomId': 'c1', 'className': 'Lớp Mầm 1', 'actualPresentStudents': 15, 'recommendedServings': 15},
+          ],
+        },
+      });
+      expect(plan.classBreakdown.single.attendanceComplete, isFalse);
+    });
   });
 }

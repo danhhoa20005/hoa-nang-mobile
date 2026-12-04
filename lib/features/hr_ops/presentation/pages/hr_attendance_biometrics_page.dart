@@ -5,10 +5,12 @@ import '../../../../app/di/injector.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../bloc/hr_attendance_bloc.dart';
 import '../widgets/hr_biometrics_tab.dart';
 import '../widgets/hr_daily_attendance_tab.dart';
@@ -121,6 +123,21 @@ class _AttendanceBody extends StatelessWidget {
               if (state.segment != HrAttendanceSegment.biometrics) ...[
                 const SizedBox(height: AppSpacing.sm),
                 AppDateSelector(date: state.date, onChanged: (d) => bloc.add(HrAttendanceDateChanged(d))),
+              ],
+              if (state.partialFailure != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                LucianInlineAlert(
+                  tone: LucianAlertTone.warning,
+                  title: l10n.commonStaleData,
+                  message: failureMessage(l10n, state.partialFailure!),
+                  action: AppButton(
+                    label: l10n.commonRetry,
+                    icon: Icons.refresh_rounded,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    onPressed: () => bloc.add(const HrAttendanceRefreshed()),
+                  ),
+                ),
               ],
               const SizedBox(height: AppSpacing.sm),
               if (state.segment == HrAttendanceSegment.daily)

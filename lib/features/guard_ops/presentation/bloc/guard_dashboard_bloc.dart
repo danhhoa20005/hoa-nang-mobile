@@ -57,10 +57,17 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
         status: LoadStatus.loading,
         dateKey: targetDate,
         supportStaffOnly: event.supportStaffOnly,
+        guardModuleEnabled: event.guardModuleEnabled,
         clearFailure: true,
+        clearEmergencyFailure: true,
       ),
     );
-    await _fetchAll(emit, targetDate, supportStaffOnly: event.supportStaffOnly);
+    await _fetchAll(
+      emit,
+      targetDate,
+      supportStaffOnly: event.supportStaffOnly,
+      guardModuleEnabled: event.guardModuleEnabled,
+    );
   }
 
   Future<void> _onRefreshed(GuardDashboardRefreshed event, Emitter<GuardDashboardState> emit) async {
@@ -68,31 +75,70 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
     if (state.status.hasContent) {
       emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
     }
-    await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
+    await _fetchAll(
+      emit,
+      targetDate,
+      supportStaffOnly: state.supportStaffOnly,
+      guardModuleEnabled: state.guardModuleEnabled,
+    );
   }
 
-  Future<void> _fetchAll(Emitter<GuardDashboardState> emit, String dateKey, {required bool supportStaffOnly}) async {
+  Future<void> _fetchAll(
+    Emitter<GuardDashboardState> emit,
+    String dateKey, {
+    required bool supportStaffOnly,
+    required bool guardModuleEnabled,
+  }) async {
     final epoch = ++_loadEpoch;
     if (supportStaffOnly) {
-      await _fetchSupportStaff(emit, dateKey, epoch);
+      await _fetchSupportStaff(emit, dateKey, epoch, guardModuleEnabled: guardModuleEnabled);
       return;
     }
     await _fetchSecurityDashboard(emit, dateKey, epoch);
   }
 
-  Future<void> _fetchSupportStaff(Emitter<GuardDashboardState> emit, String dateKey, int epoch) async {
+  Future<void> _fetchSupportStaff(
+    Emitter<GuardDashboardState> emit,
+    String dateKey,
+    int epoch, {
+    required bool guardModuleEnabled,
+  }) async {
     _loadCancel?.cancel();
+    if (!guardModuleEnabled) {
+      emit(
+        state.copyWith(
+          status: LoadStatus.success,
+          dateKey: dateKey,
+          supportStaffOnly: true,
+          guardModuleEnabled: false,
+          clearEmergency: true,
+          clearEmergencyFailure: true,
+          lastUpdated: _clock(),
+          clearFailure: true,
+        ),
+      );
+      return;
+    }
     final cancellation = _loadCancel = Cancellation();
     final emergencyRes = await _repo.getEmergencyMode(cancellation: cancellation);
-    if (emit.isDone || epoch != _loadEpoch || emergencyRes.failureOrNull is CancelledFailure) return;
+    if (emit.isDone ||
+        cancellation.isCancelled ||
+        epoch != _loadEpoch ||
+        emergencyRes.failureOrNull is CancelledFailure) {
+      return;
+    }
     final active = emergencyRes.valueOrNull;
+    final emergencyOk = emergencyRes.isSuccess;
     emit(
       state.copyWith(
         status: LoadStatus.success,
         dateKey: dateKey,
         supportStaffOnly: true,
-        activeEmergency: active != null && active.isActive ? active : null,
-        clearEmergency: active == null || !active.isActive,
+        guardModuleEnabled: true,
+        activeEmergency: emergencyOk && active != null && active.isActive ? active : null,
+        clearEmergency: emergencyOk && (active == null || !active.isActive),
+        emergencyFailure: emergencyRes.failureOrNull,
+        clearEmergencyFailure: emergencyOk,
         lastUpdated: _clock(),
         clearFailure: true,
       ),
@@ -117,7 +163,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
 
     final (emergencyRes, dashboardRes, visitorsRes, incidentsRes) = await coreFuture;
     final (deliveriesRes, liveEventsRes, pickupsRes, handoversRes) = await auxFuture;
-    if (emit.isDone || epoch != _loadEpoch) return;
+    if (emit.isDone || cancellation.isCancelled || epoch != _loadEpoch) return;
 
     final summary = dashboardRes.valueOrNull;
     if (summary == null) {
@@ -131,6 +177,8 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       emit,
       dateKey: dateKey,
       summary: summary,
+      emergencyOk: emergencyRes.isSuccess,
+      emergencyFailure: emergencyRes.failureOrNull,
       activeEmergency: emergencyRes.valueOrNull,
       visitors: visitorsRes.valueOrNull ?? summary.visitorsInside,
       incidents: incidentsRes.valueOrNull ?? summary.incidents,
@@ -145,6 +193,8 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
     Emitter<GuardDashboardState> emit, {
     required String dateKey,
     required GuardDashboardSummary summary,
+    required bool emergencyOk,
+    required Failure? emergencyFailure,
     required GuardEmergencyMode? activeEmergency,
     required List<GuardVisitor> visitors,
     required List<GuardIncident> incidents,
@@ -157,8 +207,10 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       status: LoadStatus.success,
       dateKey: dateKey,
       supportStaffOnly: false,
-      activeEmergency: activeEmergency != null && activeEmergency.isActive ? activeEmergency : null,
-      clearEmergency: activeEmergency == null || !activeEmergency.isActive,
+      activeEmergency: emergencyOk && activeEmergency != null && activeEmergency.isActive ? activeEmergency : null,
+      clearEmergency: emergencyOk && (activeEmergency == null || !activeEmergency.isActive),
+      emergencyFailure: emergencyFailure,
+      clearEmergencyFailure: emergencyOk,
       summary: summary,
       visitorsInside: List.unmodifiable(visitors.where((v) => v.isInside)),
       openIncidents: List.unmodifiable(incidents.where((inc) => !inc.isClosed)),
@@ -185,7 +237,12 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
           feedbackMessage: PureL10n.pGuardFeedbackVisitorCheckedOutShort(visitor.fullName),
         ),
       );
-      await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
+      await _fetchAll(
+        emit,
+        targetDate,
+        supportStaffOnly: state.supportStaffOnly,
+        guardModuleEnabled: state.guardModuleEnabled,
+      );
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
@@ -200,7 +257,12 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       emit(
         state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pGuardFeedbackIncidentCreated()),
       );
-      await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
+      await _fetchAll(
+        emit,
+        targetDate,
+        supportStaffOnly: state.supportStaffOnly,
+        guardModuleEnabled: state.guardModuleEnabled,
+      );
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
@@ -232,7 +294,12 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
           feedbackMessage: PureL10n.pGuardFeedbackIncidentUpdated(event.nextStatus.label),
         ),
       );
-      await _fetchAll(emit, targetDate, supportStaffOnly: state.supportStaffOnly);
+      await _fetchAll(
+        emit,
+        targetDate,
+        supportStaffOnly: state.supportStaffOnly,
+        guardModuleEnabled: state.guardModuleEnabled,
+      );
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });

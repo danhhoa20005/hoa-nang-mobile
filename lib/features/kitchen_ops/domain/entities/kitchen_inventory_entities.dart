@@ -104,6 +104,7 @@ class KitchenInventoryLot extends Equatable {
     'expired' => PureL10n.pKitchLotExpired(),
     'depleted' => PureL10n.pKitchLotDepleted(),
     'disposed' => PureL10n.pKitchLotDisposed(),
+    'unknown' => PureL10n.pKitchUnknown(),
     _ => status,
   };
 

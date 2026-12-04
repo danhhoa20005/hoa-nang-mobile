@@ -18,7 +18,9 @@ part 'guard_quick_search_state.dart';
 /// - Chỉ hiển thị trường che nhạy cảm (`phoneLast4`, `identityCardLast4`, `emergencyPhoneLast4`).
 /// - Chỉ hỗ trợ ghi nhận chiều **đến cổng** (`recordStudentArrival`), không bàn giao trực tiếp.
 class GuardQuickSearchBloc extends Bloc<GuardQuickSearchEvent, GuardQuickSearchState> {
-  GuardQuickSearchBloc(this._repo) : super(const GuardQuickSearchState()) {
+  GuardQuickSearchBloc(this._repo, {Duration searchDebounce = const Duration(milliseconds: 280)})
+    : _searchDebounce = searchDebounce,
+      super(const GuardQuickSearchState()) {
     on<GuardQuickSearchStarted>(_onStarted, transformer: restartable());
     on<GuardQuickSearchQueryChanged>(_onQueryChanged, transformer: restartable());
     on<GuardQuickSearchNextPageRequested>(_onNextPage, transformer: droppable());
@@ -28,6 +30,7 @@ class GuardQuickSearchBloc extends Bloc<GuardQuickSearchEvent, GuardQuickSearchS
   static const int _pageSize = 10;
 
   final GuardOpsRepository _repo;
+  final Duration _searchDebounce;
   int _loadEpoch = 0;
   Cancellation? _loadCancel;
   Cancellation? _nextPageCancel;
@@ -44,6 +47,11 @@ class GuardQuickSearchBloc extends Bloc<GuardQuickSearchEvent, GuardQuickSearchS
   }
 
   Future<void> _onQueryChanged(GuardQuickSearchQueryChanged event, Emitter<GuardQuickSearchState> emit) async {
+    if (_searchDebounce > Duration.zero) {
+      final debounceEpoch = ++_loadEpoch;
+      await Future<void>.delayed(_searchDebounce);
+      if (emit.isDone || debounceEpoch != _loadEpoch) return;
+    }
     await _loadPageOne(emit, query: event.query);
   }
 

@@ -78,8 +78,8 @@ class HrPayrollEntry extends Equatable {
   final int baseSalary;
   final int standardWorkDays;
   final double actualWorkDays;
-  final int paidLeaveDays;
-  final int unpaidLeaveDays;
+  final double paidLeaveDays;
+  final double unpaidLeaveDays;
   final int positionAllowance;
   final int lunchAllowance;
   final int otherAllowance;

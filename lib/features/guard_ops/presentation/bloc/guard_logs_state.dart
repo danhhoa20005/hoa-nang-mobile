@@ -10,6 +10,7 @@ class GuardLogsState extends Equatable {
     this.expectedOrders = const [],
     this.deliveries = const [],
     this.failure,
+    this.partialFailure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
     this.feedbackMessage,
@@ -23,6 +24,7 @@ class GuardLogsState extends Equatable {
   final List<GuardExpectedOrder> expectedOrders;
   final List<GuardSupplierDelivery> deliveries;
   final Failure? failure;
+  final Failure? partialFailure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
   final String? feedbackMessage;
@@ -41,6 +43,8 @@ class GuardLogsState extends Equatable {
     List<GuardSupplierDelivery>? deliveries,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
@@ -55,6 +59,7 @@ class GuardLogsState extends Equatable {
     expectedOrders: expectedOrders ?? this.expectedOrders,
     deliveries: deliveries ?? this.deliveries,
     failure: clearFailure ? null : (failure ?? this.failure),
+    partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
     feedbackMessage: clearFeedback ? null : (feedbackMessage ?? this.feedbackMessage),
@@ -70,6 +75,7 @@ class GuardLogsState extends Equatable {
     expectedOrders,
     deliveries,
     failure,
+    partialFailure,
     submitStatus,
     submitFailure,
     feedbackMessage,

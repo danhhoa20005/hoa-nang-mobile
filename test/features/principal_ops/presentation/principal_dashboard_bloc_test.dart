@@ -71,16 +71,19 @@ void main() {
       'loads executive summary, work, alerts, and active emergency in parallel (tolerating partial failure)',
       build: () {
         when(
-          () => repo.getExecutiveSummary(month: any(named: 'month')),
+          () => repo.getExecutiveSummary(
+            month: any(named: 'month'),
+            cancellation: any(named: 'cancellation'),
+          ),
         ).thenAnswer((_) async => Result.success(_sampleSummary()));
         when(
-          () => repo.getPrincipalWork(),
+          () => repo.getPrincipalWork(cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.success(PrincipalWorkCounts(payroll: 2, leave: 1)));
         when(
-          () => repo.getPrincipalAlerts(),
+          () => repo.getPrincipalAlerts(cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.success(PrincipalAlerts(date: '2026-12-03', missingTeacherTotal: 1)));
         when(
-          () => repo.getActiveEmergencyMode(),
+          () => repo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.failure(ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN')));
         return PrincipalDashboardBloc(repo);
       },
@@ -103,7 +106,12 @@ void main() {
       'preserves alertsFailure and summaryFailure honestly on partial failure and clears them on successful refresh',
       build: () {
         var call = 0;
-        when(() => repo.getExecutiveSummary(month: any(named: 'month'))).thenAnswer((_) async {
+        when(
+          () => repo.getExecutiveSummary(
+            month: any(named: 'month'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async {
           call++;
           if (call == 1) {
             return const Result.failure(NetworkFailure(message: 'Mất kết nối KPI'));
@@ -111,15 +119,17 @@ void main() {
           return Result.success(_sampleSummary());
         });
         when(
-          () => repo.getPrincipalWork(),
+          () => repo.getPrincipalWork(cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.success(PrincipalWorkCounts(leave: 2)));
-        when(() => repo.getPrincipalAlerts()).thenAnswer((_) async {
+        when(() => repo.getPrincipalAlerts(cancellation: any(named: 'cancellation'))).thenAnswer((_) async {
           if (call == 1) {
             return const Result.failure(ServerFailure(message: 'Lỗi tải cảnh báo'));
           }
           return const Result.success(PrincipalAlerts(date: '2026-12-03'));
         });
-        when(() => repo.getActiveEmergencyMode()).thenAnswer((_) async => const Result.success(null));
+        when(
+          () => repo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success(null));
         return PrincipalDashboardBloc(repo);
       },
       act: (bloc) async {
@@ -152,13 +162,20 @@ void main() {
           () => repo.resolveEmergencyMode(id: 'em1', resolutionNote: 'An toàn'),
         ).thenAnswer((_) async => const Result.success('Đã kết thúc chế độ khẩn cấp'));
         when(
-          () => repo.getExecutiveSummary(month: any(named: 'month')),
+          () => repo.getExecutiveSummary(
+            month: any(named: 'month'),
+            cancellation: any(named: 'cancellation'),
+          ),
         ).thenAnswer((_) async => Result.success(_sampleSummary()));
-        when(() => repo.getPrincipalWork()).thenAnswer((_) async => const Result.success(PrincipalWorkCounts()));
         when(
-          () => repo.getPrincipalAlerts(),
+          () => repo.getPrincipalWork(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success(PrincipalWorkCounts()));
+        when(
+          () => repo.getPrincipalAlerts(cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.success(PrincipalAlerts(date: '2026-12-03')));
-        when(() => repo.getActiveEmergencyMode()).thenAnswer((_) async => const Result.success(null));
+        when(
+          () => repo.getActiveEmergencyMode(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success(null));
         return PrincipalDashboardBloc(repo);
       },
       act: (bloc) => bloc.add(const EmergencyModeResolved(id: 'em1', resolutionNote: 'An toàn')),

@@ -51,6 +51,7 @@ class ChefSafetyInventoryState extends Equatable {
     LoadStatus? status,
     String? dateKey,
     KitchenSafetyDayReport? safetyDay,
+    bool clearSafetyDay = false,
     List<KitchenFoodSample>? foodSamples,
     KitchenInventoryAlerts? inventoryAlerts,
     List<KitchenInventoryLot>? inventoryLots,
@@ -74,7 +75,7 @@ class ChefSafetyInventoryState extends Equatable {
   }) => ChefSafetyInventoryState(
     status: status ?? this.status,
     dateKey: dateKey ?? this.dateKey,
-    safetyDay: safetyDay ?? this.safetyDay,
+    safetyDay: clearSafetyDay ? null : (safetyDay ?? this.safetyDay),
     foodSamples: foodSamples ?? this.foodSamples,
     inventoryAlerts: inventoryAlerts ?? this.inventoryAlerts,
     inventoryLots: inventoryLots ?? this.inventoryLots,

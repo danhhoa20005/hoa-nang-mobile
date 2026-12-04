@@ -6,7 +6,9 @@ class GuardDashboardState extends Equatable {
     this.status = LoadStatus.initial,
     this.dateKey = '',
     this.supportStaffOnly = false,
+    this.guardModuleEnabled = true,
     this.activeEmergency,
+    this.emergencyFailure,
     this.summary,
     this.visitorsInside = const [],
     this.openIncidents = const [],
@@ -24,7 +26,9 @@ class GuardDashboardState extends Equatable {
   final LoadStatus status;
   final String dateKey;
   final bool supportStaffOnly;
+  final bool guardModuleEnabled;
   final GuardEmergencyMode? activeEmergency;
+  final Failure? emergencyFailure;
   final GuardDashboardSummary? summary;
   final List<GuardVisitor> visitorsInside;
   final List<GuardIncident> openIncidents;
@@ -71,8 +75,11 @@ class GuardDashboardState extends Equatable {
     LoadStatus? status,
     String? dateKey,
     bool? supportStaffOnly,
+    bool? guardModuleEnabled,
     GuardEmergencyMode? activeEmergency,
     bool clearEmergency = false,
+    Failure? emergencyFailure,
+    bool clearEmergencyFailure = false,
     GuardDashboardSummary? summary,
     List<GuardVisitor>? visitorsInside,
     List<GuardIncident>? openIncidents,
@@ -92,7 +99,9 @@ class GuardDashboardState extends Equatable {
     status: status ?? this.status,
     dateKey: dateKey ?? this.dateKey,
     supportStaffOnly: supportStaffOnly ?? this.supportStaffOnly,
+    guardModuleEnabled: guardModuleEnabled ?? this.guardModuleEnabled,
     activeEmergency: clearEmergency ? null : (activeEmergency ?? this.activeEmergency),
+    emergencyFailure: clearEmergencyFailure ? null : (emergencyFailure ?? this.emergencyFailure),
     summary: summary ?? this.summary,
     visitorsInside: visitorsInside ?? this.visitorsInside,
     openIncidents: openIncidents ?? this.openIncidents,
@@ -112,7 +121,9 @@ class GuardDashboardState extends Equatable {
     status,
     dateKey,
     supportStaffOnly,
+    guardModuleEnabled,
     activeEmergency,
+    emergencyFailure,
     summary,
     visitorsInside,
     openIncidents,

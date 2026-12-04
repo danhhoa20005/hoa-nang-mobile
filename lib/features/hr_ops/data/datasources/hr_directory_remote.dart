@@ -1,40 +1,42 @@
 import '../../../../core/errors/failure.dart';
-import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/hr_directory_entities.dart';
 import '../../domain/entities/hr_guards.dart';
 import '../mappers/hr_directory_mapper.dart';
+import '../repositories/hr_ops_base.dart';
 
 /// Nguồn dữ liệu API cho hồ sơ nhân sự và tài khoản nội bộ.
-class HrDirectoryRemote {
-  const HrDirectoryRemote(this._client);
-
-  final ApiClient _client;
-
-  Future<Result<List<HrDepartment>>> getDepartments() => guardResult(() async {
-    final body = await _client.get(ApiEndpoints.hrDepartments);
+mixin HrDirectoryRemote on HrOpsBaseRepository {
+  Future<Result<List<HrDepartment>>> getDepartments({Cancellation? cancellation}) => guardResult(() async {
+    final body = await client.get(ApiEndpoints.hrDepartments, cancellation: cancellation);
     return requireDataList(body).map(HrDirectoryMapper.departmentFromJson).toList(growable: false);
   });
 
-  Future<Result<List<HrEmployee>>> getEmployees({String? status, String? departmentId, String? search}) =>
-      guardResult(() async {
-        final body = await _client.get(
-          ApiEndpoints.hrEmployees,
-          query: {'status': status, 'departmentId': departmentId, 'search': search},
-        );
-        return requireDataList(body).map(HrDirectoryMapper.employeeFromJson).toList(growable: false);
-      });
+  Future<Result<List<HrEmployee>>> getEmployees({
+    String? status,
+    String? departmentId,
+    String? search,
+    Cancellation? cancellation,
+  }) => guardResult(() async {
+    final body = await client.get(
+      ApiEndpoints.hrEmployees,
+      query: {'status': status, 'departmentId': departmentId, 'search': search},
+      cancellation: cancellation,
+    );
+    return requireDataList(body).map(HrDirectoryMapper.employeeFromJson).toList(growable: false);
+  });
 
   Future<Result<HrEmployee>> createEmployee(EmployeeDraftInput input) async {
     if (!HrHierarchyGuard.canHrAssignEmployeePosition(input.position)) {
       return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemotePositionForbidden()));
     }
     return guardResult(() async {
-      final body = await _client.post(ApiEndpoints.hrEmployees, body: HrDirectoryMapper.employeeDraftToJson(input));
+      final body = await client.post(ApiEndpoints.hrEmployees, body: HrDirectoryMapper.employeeDraftToJson(input));
       return HrDirectoryMapper.employeeFromJson(requireDataMap(body));
     });
   }
@@ -44,7 +46,7 @@ class HrDirectoryRemote {
       return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemotePositionForbidden()));
     }
     return guardResult(() async {
-      final body = await _client.put(
+      final body = await client.put(
         ApiEndpoints.hrEmployee(employeeId),
         body: HrDirectoryMapper.employeeDraftToJson(input),
       );
@@ -54,29 +56,35 @@ class HrDirectoryRemote {
 
   Future<Result<HrEmployee>> resignEmployee(String employeeId, {String reason = ''}) => guardResult(() async {
     // SECURITY/CONTRACT: DELETE /hr/employees/:id luôn trả 409; bắt buộc dùng PUT status='resigned'.
-    final body = await _client.put(
+    final body = await client.put(
       ApiEndpoints.hrEmployee(employeeId),
       body: <String, Object?>{'status': 'resigned', if (reason.trim().isNotEmpty) 'notes': reason.trim()},
     );
     return HrDirectoryMapper.employeeFromJson(requireDataMap(body));
   });
 
-  Future<Result<List<EmployeeHistoryEntry>>> getEmployeeHistory(String employeeId) => guardResult(() async {
-    final body = await _client.get(ApiEndpoints.hrEmployeeHistory(employeeId));
-    return requireDataList(body).map(HrDirectoryMapper.historyFromJson).toList(growable: false);
-  });
-
-  Future<Result<List<InternalAccount>>> getInternalAccounts({String? search, String? role, String? status}) =>
+  Future<Result<List<EmployeeHistoryEntry>>> getEmployeeHistory(String employeeId, {Cancellation? cancellation}) =>
       guardResult(() async {
-        final body = await _client.get(
-          ApiEndpoints.systemAccounts,
-          query: {'limit': 50, 'search': search, 'role': role, 'status': status},
-        );
-        return requireDataList(body).map(HrDirectoryMapper.internalAccountFromJson).toList(growable: false);
+        final body = await client.get(ApiEndpoints.hrEmployeeHistory(employeeId), cancellation: cancellation);
+        return requireDataList(body).map(HrDirectoryMapper.historyFromJson).toList(growable: false);
       });
 
+  Future<Result<List<InternalAccount>>> getInternalAccounts({
+    String? search,
+    String? role,
+    String? status,
+    Cancellation? cancellation,
+  }) => guardResult(() async {
+    final body = await client.get(
+      ApiEndpoints.systemAccounts,
+      query: {'limit': 50, 'search': search, 'role': role, 'status': status},
+      cancellation: cancellation,
+    );
+    return requireDataList(body).map(HrDirectoryMapper.internalAccountFromJson).toList(growable: false);
+  });
+
   Future<Result<StaffAccountSyncResult>> syncStaffAccounts() => guardResult(() async {
-    final body = await _client.post(ApiEndpoints.hrStaffAccountsSync);
+    final body = await client.post(ApiEndpoints.hrStaffAccountsSync);
     return HrDirectoryMapper.syncResultFromJson(requireMap(body));
   });
 
@@ -85,7 +93,7 @@ class HrDirectoryRemote {
       return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemoteCreateAccountForbidden()));
     }
     return guardResult(() async {
-      final body = await _client.post(
+      final body = await client.post(
         ApiEndpoints.systemAccounts,
         body: <String, Object?>{
           'username': input.username.trim(),
@@ -106,7 +114,7 @@ class HrDirectoryRemote {
 
   Future<Result<InternalAccount>> updateInternalAccount(String accountId, InternalAccountUpdateInput input) =>
       guardResult(() async {
-        final body = await _client.patch(
+        final body = await client.patch(
           ApiEndpoints.systemAccount(accountId),
           body: <String, Object?>{
             'profile': <String, Object?>{
@@ -131,7 +139,7 @@ class HrDirectoryRemote {
       return Result.failure(ForbiddenFailure(message: PureL10n.pHrGuardRemoteAssignRoleForbidden()));
     }
     return guardResult(() async {
-      final body = await _client.patch(
+      final body = await client.patch(
         ApiEndpoints.systemAccountRole(accountId),
         body: <String, Object?>{
           'role': role,
@@ -144,7 +152,7 @@ class HrDirectoryRemote {
   }
 
   Future<Result<InternalAccount>> deactivateInternalAccount(String accountId) => guardResult(() async {
-    final body = await _client.delete(ApiEndpoints.systemAccount(accountId));
+    final body = await client.delete(ApiEndpoints.systemAccount(accountId));
     return HrDirectoryMapper.internalAccountFromJson(requireDataMap(body));
   });
 }

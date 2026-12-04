@@ -46,12 +46,16 @@ void main() {
       'loads finance queues for principal and confirms payroll without optimistic update',
       build: () {
         when(
-          () => repo.getPayrolls(month: 12, year: 2026),
+          () => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.success([_samplePayroll]));
-        when(() => repo.getOperatingExpenseRequests()).thenAnswer((_) async => const Result.success([]));
-        when(() => repo.getRefundRequests()).thenAnswer((_) async => const Result.success([]));
         when(
-          () => repo.getAccountingPeriod('2026-12'),
+          () => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
         when(
           () => repo.confirmPayroll('pay-1'),
@@ -76,7 +80,7 @@ void main() {
       ],
       verify: (_) {
         verify(() => repo.confirmPayroll('pay-1')).called(1);
-        verify(() => repo.getPayrolls(month: 12, year: 2026)).called(2);
+        verify(() => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation'))).called(2);
       },
     );
 
@@ -86,11 +90,17 @@ void main() {
         when(() => repo.confirmPayroll('pay-self')).thenAnswer(
           (_) async => const Result.failure(ForbiddenFailure(message: 'Không được tự duyệt phiếu lương của mình.')),
         );
-        when(() => repo.getPayrolls(month: 12, year: 2026)).thenAnswer((_) async => const Result.success([]));
-        when(() => repo.getOperatingExpenseRequests()).thenAnswer((_) async => const Result.success([]));
-        when(() => repo.getRefundRequests()).thenAnswer((_) async => const Result.success([]));
         when(
-          () => repo.getAccountingPeriod('2026-12'),
+          () => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getRefundRequests(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getAccountingPeriod('2026-12', cancellation: any(named: 'cancellation')),
         ).thenAnswer((_) async => const Result.success(AccountingPeriodInfo(month: '2026-12', status: 'open')));
         return PrincipalApprovalsBloc(repo);
       },
@@ -104,14 +114,16 @@ void main() {
         isA<PrincipalApprovalsState>().having((s) => s.status, 'reloaded', LoadStatus.success),
       ],
       verify: (_) {
-        verify(() => repo.getPayrolls(month: 12, year: 2026)).called(1);
+        verify(() => repo.getPayrolls(month: 12, year: 2026, cancellation: any(named: 'cancellation'))).called(1);
       },
     );
 
     blocTest<PrincipalApprovalsBloc, PrincipalApprovalsState>(
       'strictly gates vice_principal away from finance/payroll endpoints and mutations',
       build: () {
-        when(() => repo.getPendingMenus()).thenAnswer((_) async => const Result.success([_sampleMenu]));
+        when(
+          () => repo.getPendingMenus(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([_sampleMenu]));
         return PrincipalApprovalsBloc(repo);
       },
       act: (bloc) async {
@@ -131,15 +143,16 @@ void main() {
             .having((s) => s.submitFailure, 'forbidden', isA<ForbiddenFailure>()),
       ],
       verify: (_) {
-        verify(() => repo.getPendingMenus()).called(1);
+        verify(() => repo.getPendingMenus(cancellation: any(named: 'cancellation'))).called(1);
         verifyNever(
           () => repo.getPayrolls(
             month: any(named: 'month'),
             year: any(named: 'year'),
+            cancellation: any(named: 'cancellation'),
           ),
         );
-        verifyNever(() => repo.getOperatingExpenseRequests());
-        verifyNever(() => repo.getRefundRequests());
+        verifyNever(() => repo.getOperatingExpenseRequests(cancellation: any(named: 'cancellation')));
+        verifyNever(() => repo.getRefundRequests(cancellation: any(named: 'cancellation')));
         verifyNever(() => repo.confirmPayroll(any()));
       },
     );
@@ -150,8 +163,12 @@ void main() {
         when(() => repo.approveTimekeepingCorrection(id: 'tc1', version: 2, reviewNote: '')).thenAnswer(
           (_) async => const Result.failure(ConflictFailure(message: 'Phiếu đã thay đổi, vui lòng tải lại')),
         );
-        when(() => repo.getStaffLeaveRequests()).thenAnswer((_) async => const Result.success([]));
-        when(() => repo.getPendingTimekeepingCorrections()).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getStaffLeaveRequests(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getPendingTimekeepingCorrections(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
         return PrincipalApprovalsBloc(repo);
       },
       seed: () =>
@@ -168,15 +185,19 @@ void main() {
             .having((s) => s.writeRecoveryFailure, 'kept until user refresh', isA<ConflictFailure>()),
       ],
       verify: (_) {
-        verify(() => repo.getPendingTimekeepingCorrections()).called(1);
+        verify(() => repo.getPendingTimekeepingCorrections(cancellation: any(named: 'cancellation'))).called(1);
       },
     );
 
     blocTest<PrincipalApprovalsBloc, PrincipalApprovalsState>(
       'clears persistent writeRecoveryFailure when user triggers ApprovalsRefreshed',
       build: () {
-        when(() => repo.getStaffLeaveRequests()).thenAnswer((_) async => const Result.success([]));
-        when(() => repo.getPendingTimekeepingCorrections()).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getStaffLeaveRequests(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => repo.getPendingTimekeepingCorrections(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([]));
         return PrincipalApprovalsBloc(repo);
       },
       seed: () => const PrincipalApprovalsState(

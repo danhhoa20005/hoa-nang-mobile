@@ -6,14 +6,17 @@ import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
 import '../../../../core/widgets/lucian_checklist_card.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../domain/entities/guard_dashboard_entities.dart';
 import 'guard_emergency_banner.dart';
@@ -26,10 +29,17 @@ import 'guard_support_position_meta.dart';
 /// biểu ngữ khẩn cấp chỉ đọc (**Lucian #072**), nhóm lối tắt nghiệp vụ (`HnGroupedCard`)
 /// và checklist nhắc việc trong ngày (**Lucian #014**).
 class GuardSupportHomeView extends StatefulWidget {
-  const GuardSupportHomeView({super.key, required this.user, this.activeEmergency, this.onRefresh});
+  const GuardSupportHomeView({
+    super.key,
+    required this.user,
+    this.activeEmergency,
+    this.emergencyFailure,
+    this.onRefresh,
+  });
 
   final AuthUser user;
   final GuardEmergencyMode? activeEmergency;
+  final Failure? emergencyFailure;
   final Future<void> Function()? onRefresh;
 
   @override
@@ -84,6 +94,22 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
               ),
               if (hasEmergency) ...[
                 GuardEmergencyBanner(emergency: widget.activeEmergency!),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              if (widget.emergencyFailure != null) ...[
+                LucianInlineAlert(
+                  tone: LucianAlertTone.warning,
+                  title: l10n.commonStaleData,
+                  message: failureMessage(l10n, widget.emergencyFailure!),
+                  action: widget.onRefresh == null
+                      ? null
+                      : AppButton(
+                          label: l10n.commonRetry,
+                          variant: AppButtonVariant.outlined,
+                          expand: false,
+                          onPressed: widget.onRefresh,
+                        ),
+                ),
                 const SizedBox(height: AppSpacing.sm),
               ],
               HnStatusHeroCard(

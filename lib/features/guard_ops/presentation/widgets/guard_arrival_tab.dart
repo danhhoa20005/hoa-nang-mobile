@@ -59,6 +59,20 @@ class _GuardArrivalTabState extends State<GuardArrivalTab> {
           message: l10n.guardArrivalRuleMsg,
         ),
         AppSectionHeader(title: l10n.guardArrivalLookupSection),
+        if (state.searchFailure != null && !state.studentsLoading) ...[
+          LucianInlineAlert(
+            tone: LucianAlertTone.warning,
+            title: l10n.commonStaleData,
+            message: failureMessage(l10n, state.searchFailure!),
+            action: AppButton(
+              label: l10n.commonRetry,
+              variant: AppButtonVariant.outlined,
+              expand: false,
+              onPressed: () => bloc.add(GuardGateStudentSearchChanged(state.searchQuery)),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         if (state.studentsLoading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.md),

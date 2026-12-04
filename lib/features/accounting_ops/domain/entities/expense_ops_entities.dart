@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 /// Đơn đặt mua đã giao nhưng chưa chi hết (`GET /finance/expense-orders`).
@@ -9,7 +11,7 @@ class ExpenseOrderItem extends Equatable {
     required this.totalAmount,
     required this.paidAmount,
     this.orderDate,
-    this.status = 'delivered',
+    this.status = 'unknown',
   });
 
   final String id;
@@ -20,7 +22,7 @@ class ExpenseOrderItem extends Equatable {
   final DateTime? orderDate;
   final String status;
 
-  int get remainingAmount => (totalAmount - paidAmount).clamp(0, totalAmount);
+  int get remainingAmount => math.max(0, totalAmount - paidAmount);
 
   @override
   List<Object?> get props => [id, orderCode, supplierName, totalAmount, paidAmount, orderDate, status];

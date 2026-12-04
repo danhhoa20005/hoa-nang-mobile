@@ -268,7 +268,8 @@ class _FoodSampleCard extends StatelessWidget {
             title: Text(sample.dishName, style: theme.textTheme.titleMedium),
             subtitle: Text(
               '${sample.sampleCode} · ${KitchenMealSlot.labelFor(sample.mealType)} · '
-              '${sample.sampleWeightGram.round()}${sample.sampleUnit} · ${sample.storageTemperature}°C (${sample.storageFridge})',
+              '${sample.sampleWeightGram.round()}${sample.sampleUnit} · '
+              '${sample.storageTemperature != null ? '${sample.storageTemperature}°C' : l10n.commonNotAvailable} (${sample.storageFridge})',
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             trailing: AppStatusChip(label: sample.statusLabel, tone: statusTone, dense: true),

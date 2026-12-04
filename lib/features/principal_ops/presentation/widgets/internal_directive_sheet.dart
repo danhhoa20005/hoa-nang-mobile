@@ -5,6 +5,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -18,20 +19,22 @@ Future<void> showInternalDirectiveSheet(
   BuildContext context, {
   required PrincipalDashboardBloc bloc,
   PrincipalDirectivesHistoryBloc? historyBloc,
+  String? pinnedRequestId,
 }) {
   return showAppBottomSheet<void>(
     context,
-    builder: (_) => _InternalDirectiveSheet(bloc: bloc, historyBloc: historyBloc),
+    builder: (_) => _InternalDirectiveSheet(bloc: bloc, historyBloc: historyBloc, pinnedRequestId: pinnedRequestId),
   );
 }
 
 enum _DirectiveTab { compose, history }
 
 class _InternalDirectiveSheet extends StatefulWidget {
-  const _InternalDirectiveSheet({required this.bloc, this.historyBloc});
+  const _InternalDirectiveSheet({required this.bloc, this.historyBloc, this.pinnedRequestId});
 
   final PrincipalDashboardBloc bloc;
   final PrincipalDirectivesHistoryBloc? historyBloc;
+  final String? pinnedRequestId;
 
   @override
   State<_InternalDirectiveSheet> createState() => _InternalDirectiveSheetState();
@@ -41,6 +44,7 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
   final _titleCtrl = TextEditingController();
   final _messageCtrl = TextEditingController();
   final _locationCtrl = TextEditingController();
+  late final String _requestId = widget.pinnedRequestId ?? generateIdempotencyKey();
 
   _DirectiveTab _tab = _DirectiveTab.compose;
   PrincipalDirectivesHistoryBloc? _ownedHistoryBloc;
@@ -172,6 +176,7 @@ class _InternalDirectiveSheetState extends State<_InternalDirectiveSheet> {
         roles: _selectedRoles.toList(growable: false),
         location: _locationCtrl.text.trim(),
         eventAt: eventAt,
+        requestId: _requestId,
       ),
     );
     Navigator.of(context).pop();

@@ -59,7 +59,7 @@ abstract final class HrDrilldownMapper {
       targetType: data.strOr('targetType'),
       targetLabel: data.strOr('targetLabel'),
       reason: data.strOr('reason'),
-      result: data.strOr('result', 'allowed'),
+      result: data.strOr('result'),
       occurredAt: data.dateTime('occurredAt'),
       changes: changes,
       beforeEntries: _flattenSnapshot(data.obj('before')),

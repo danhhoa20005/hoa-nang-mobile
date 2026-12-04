@@ -481,5 +481,46 @@ void main() {
       expect(auditDetail.changes.first.beforeValue, 'pending');
       expect(auditDetail.changes.first.afterValue, 'approved');
     });
+
+    test('F-26 P1-3: bảo toàn nửa ngày nghỉ phép (double) và không mặc định audit result thành allowed', () {
+      final payroll = HrPayrollCommsMapper.payrollEntryFromJson({
+        '_id': 'pr-half',
+        'employeeId': 'e-1',
+        'employeeCode': 'GV01',
+        'employeeName': 'Cô Hoa',
+        'position': 'teacher',
+        'payrollRole': 'teacher',
+        'month': 12,
+        'year': 2026,
+        'baseSalary': 9000000,
+        'standardWorkDays': 26,
+        'actualWorkDays': 24.5,
+        'paidLeaveDays': 1.5,
+        'unpaidLeaveDays': 0.5,
+        'grossSalary': 9000000,
+        'netSalary': 8000000,
+        'status': 'draft',
+      });
+      expect(payroll.paidLeaveDays, 1.5);
+      expect(payroll.unpaidLeaveDays, 0.5);
+
+      final audit = HrPayrollCommsMapper.auditPageFromJson({
+        'total': 1,
+        'page': 1,
+        'pageSize': 10,
+        'rows': [
+          {'_id': 'au-no-result', 'source': 'security', 'category': 'profile', 'action': 'UPDATE'},
+        ],
+      });
+      expect(audit.rows.single.result, isNot('allowed'));
+
+      final detail = HrDrilldownMapper.auditDetailFromJson({
+        '_id': 'au-no-result',
+        'source': 'security',
+        'category': 'profile',
+        'action': 'UPDATE',
+      });
+      expect(detail.result, isNot('allowed'));
+    });
   });
 }

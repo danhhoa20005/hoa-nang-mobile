@@ -44,8 +44,18 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
 
   Future<void> _onLoaded(GuardLogsLoaded event, Emitter<GuardLogsState> emit) async {
     final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
-    emit(state.copyWith(status: LoadStatus.loading, dateKey: targetDate, clearFailure: true));
-    await _fetchAll(emit, targetDate);
+    final dateChanged = state.dateKey.isNotEmpty && state.dateKey != targetDate;
+    emit(
+      state.copyWith(
+        status: LoadStatus.loading,
+        dateKey: targetDate,
+        visitors: dateChanged ? const [] : state.visitors,
+        deliveries: dateChanged ? const [] : state.deliveries,
+        clearFailure: true,
+        clearPartialFailure: true,
+      ),
+    );
+    await _fetchAll(emit, targetDate, dateChanged: dateChanged);
   }
 
   Future<void> _onRefreshed(GuardLogsRefreshed event, Emitter<GuardLogsState> emit) async {
@@ -54,19 +64,17 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
     await _fetchAll(emit, targetDate);
   }
 
-  Future<void> _fetchAll(Emitter<GuardLogsState> emit, String dateKey) async {
+  Future<void> _fetchAll(Emitter<GuardLogsState> emit, String dateKey, {bool dateChanged = false}) async {
     final epoch = ++_loadEpoch;
     _loadCancel?.cancel();
     final cancellation = _loadCancel = Cancellation();
 
-    final visitorsFuture = _repo.getVisitors(dateKey: dateKey, cancellation: cancellation);
-    final ordersFuture = _repo.getExpectedOrders(cancellation: cancellation);
-    final deliveriesFuture = _repo.getDeliveries(dateKey: dateKey, cancellation: cancellation);
-
-    final visitorsRes = await visitorsFuture;
-    final ordersRes = await ordersFuture;
-    final deliveriesRes = await deliveriesFuture;
-    if (emit.isDone || epoch != _loadEpoch) return;
+    final (visitorsRes, ordersRes, deliveriesRes) = await (
+      _repo.getVisitors(dateKey: dateKey, cancellation: cancellation),
+      _repo.getExpectedOrders(cancellation: cancellation),
+      _repo.getDeliveries(dateKey: dateKey, cancellation: cancellation),
+    ).wait;
+    if (emit.isDone || cancellation.isCancelled || epoch != _loadEpoch) return;
 
     final visitors = visitorsRes.valueOrNull;
     final deliveries = deliveriesRes.valueOrNull;
@@ -80,13 +88,20 @@ class GuardLogsBloc extends Bloc<GuardLogsEvent, GuardLogsState> {
       return;
     }
 
+    final partial = [
+      visitorsRes.failureOrNull,
+      ordersRes.failureOrNull,
+      deliveriesRes.failureOrNull,
+    ].where((f) => f != null && f is! CancelledFailure).firstOrNull;
     emit(
       state.copyWith(
         status: LoadStatus.success,
         dateKey: dateKey,
-        visitors: visitors ?? state.visitors,
+        visitors: visitors ?? (dateChanged ? const [] : state.visitors),
         expectedOrders: ordersRes.valueOrNull ?? state.expectedOrders,
-        deliveries: deliveries ?? state.deliveries,
+        deliveries: deliveries ?? (dateChanged ? const [] : state.deliveries),
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
         lastUpdated: _clock(),
         clearFailure: true,
       ),

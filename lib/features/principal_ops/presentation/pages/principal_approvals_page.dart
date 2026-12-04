@@ -6,7 +6,9 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
@@ -223,6 +225,16 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                               hint: l10n.prinApprovalsSearchHint,
                               onChanged: (q) => setState(() => _query = q),
                             ),
+                            if (state.partialFailure != null) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              AppNoticeBanner(
+                                tone: StatusTone.warning,
+                                title: l10n.prinApprovalQueueLoadError,
+                                message: failureMessage(l10n, state.partialFailure!),
+                                actionLabel: l10n.commonRetry,
+                                onAction: () => bloc.add(const ApprovalsRefreshed()),
+                              ),
+                            ],
                             const SizedBox(height: AppSpacing.sm),
                             PrincipalApprovalsBody(
                               isVicePrincipal: isVp,

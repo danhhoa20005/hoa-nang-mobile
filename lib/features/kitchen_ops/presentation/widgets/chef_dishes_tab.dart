@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 import '../bloc/chef_menus_bloc.dart';
 import 'chef_dish_editor_sheet.dart';
@@ -79,6 +80,22 @@ class _ChefDishesTabState extends State<ChefDishesTab> {
             label: l10n.kitchAddDishTitle,
             icon: Icons.add_rounded,
             onPressed: busy ? null : () => showChefDishEditorSheet(context, bloc: bloc),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (widget.state.dishesFailure != null) ...[
+          LucianInlineAlert(
+            tone: LucianAlertTone.warning,
+            title: l10n.commonStaleData,
+            message: failureMessage(l10n, widget.state.dishesFailure!),
+            action: AppButton(
+              label: l10n.kitchRetry,
+              icon: Icons.refresh_rounded,
+              variant: AppButtonVariant.outlined,
+              expand: false,
+              onPressed: () =>
+                  bloc.add(ChefDishesFiltered(search: _searchCtrl.text, category: widget.state.dishCategory)),
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

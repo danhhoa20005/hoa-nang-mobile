@@ -7,6 +7,8 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_feedback_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
@@ -134,6 +136,16 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                               HnSegmentOption(value: PrincipalOpsSegment.security, label: l10n.prinOpsTabSecurity),
                             ],
                           ),
+                          if (state.partialFailure != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            AppNoticeBanner(
+                              tone: StatusTone.warning,
+                              title: l10n.prinHomePartialSummaryError,
+                              message: failureMessage(l10n, state.partialFailure!),
+                              actionLabel: l10n.commonRetry,
+                              onAction: () => bloc.add(const OperationsRefreshed()),
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.sm),
                           _buildSegment(context, state, bloc, busy),
                         ],

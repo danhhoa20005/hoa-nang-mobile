@@ -37,7 +37,7 @@ abstract final class KitchenInventoryMapper {
       supplierId: json.id('supplierId'),
       supplierName: json.strOr('supplierName'),
       storageLocation: json.strOr('storageLocation'),
-      status: json.strOr('status', 'available'),
+      status: json.strOr('status', 'unknown'),
       createdAt: json.dateTime('createdAt'),
       updatedAt: json.dateTime('updatedAt'),
     );
@@ -119,7 +119,7 @@ abstract final class KitchenInventoryMapper {
     name: json.strOr('name'),
     code: json.strOr('code'),
     category: json.strOr('category', 'other'),
-    condition: json.strOr('condition', 'good'),
+    condition: json.strOr('condition', 'unknown'),
     location: json.strOr('location', PureL10n.pKitchDefaultMainKitchen()),
     notes: json.strOr('notes'),
     maintenanceLogs: json

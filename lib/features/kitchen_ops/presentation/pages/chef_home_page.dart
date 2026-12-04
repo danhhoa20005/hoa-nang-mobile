@@ -218,6 +218,7 @@ class _DailyBodyState extends State<_DailyBody> {
               ChefDailyKpiBanner(
                 state: state,
                 onRetryAllergies: retryAllergies,
+                onRetryDaily: () => bloc.add(const ChefDailyRefreshed()),
                 onOpenAllergyDirectory: openAllergySheet,
                 onOpenServingsBreakdown: openBreakdownSheet,
               ),
@@ -265,6 +266,7 @@ class _DailyBodyState extends State<_DailyBody> {
                     operation: state.operationsByClass[cls.classroomId],
                     allergySummary: state.allergyByClass[cls.classroomId],
                     allergyLoadFailed: state.isAllergyLoadFailedFor(cls.classroomId),
+                    operationsLoadFailed: state.operationsLoadFailed,
                     canOperateToday: widget.canOperateToday,
                     busy: busy,
                     onRetryAllergies: retryAllergies,

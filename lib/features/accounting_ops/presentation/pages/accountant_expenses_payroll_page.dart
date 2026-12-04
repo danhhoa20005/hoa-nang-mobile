@@ -8,6 +8,8 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_feedback_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
@@ -203,6 +205,16 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                             onChanged: (m) => bloc.add(AccountantExpensesMonthChanged(m)),
                           ),
                           if (state.isPeriodClosed) PeriodClosedBanner(monthLabel: state.month.displayLabel),
+                          if (state.partialFailure != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            AppNoticeBanner(
+                              tone: StatusTone.warning,
+                              title: l10n.acctPartialData,
+                              message: failureMessage(l10n, state.partialFailure!),
+                              actionLabel: l10n.acctRetry,
+                              onAction: () => bloc.add(const AccountantExpensesRefreshed()),
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.sm),
                           HnStatStrip(
                             items: [

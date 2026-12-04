@@ -27,6 +27,7 @@ abstract final class TuitionOpsMapper {
     discount: json.optionalMoney('discount'),
     totalAmount: json.requireMoney('totalAmount'),
     paidAmount: json.optionalMoney('paidAmount'),
+    remainingAmount: json['remainingAmount'] == null ? null : json.optionalMoney('remainingAmount'),
     status: json.strOr('status', 'unpaid'),
     dueDate: json.dateTime('dueDate'),
     note: json.strOr('note'),

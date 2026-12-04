@@ -18,6 +18,7 @@ class AccountantCashbookState extends Equatable {
     this.auditTotal = 0,
     this.loadingMoreAudit = false,
     this.failure,
+    this.partialFailure,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
     this.writeRecoveryFailure,
@@ -40,6 +41,7 @@ class AccountantCashbookState extends Equatable {
   final int auditTotal;
   final bool loadingMoreAudit;
   final Failure? failure;
+  final Failure? partialFailure;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
   final Failure? writeRecoveryFailure;
@@ -55,8 +57,11 @@ class AccountantCashbookState extends Equatable {
     CashbookSegment? segment,
     LoadStatus? status,
     AccountingPeriodInfo? periodInfo,
+    bool clearPeriodInfo = false,
     CashbookSnapshot? cashbook,
+    bool clearCashbook = false,
     AccountingSummaryReport? summary,
+    bool clearSummary = false,
     List<PayrollAuditLogEntry>? auditLogs,
     int? cashbookPage,
     int? cashbookTotalPages,
@@ -67,6 +72,8 @@ class AccountantCashbookState extends Equatable {
     bool? loadingMoreAudit,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     SubmitStatus? submitStatus,
     Failure? submitFailure,
     bool clearSubmitFailure = false,
@@ -80,9 +87,9 @@ class AccountantCashbookState extends Equatable {
       month: month ?? this.month,
       segment: segment ?? this.segment,
       status: status ?? this.status,
-      periodInfo: periodInfo ?? this.periodInfo,
-      cashbook: cashbook ?? this.cashbook,
-      summary: summary ?? this.summary,
+      periodInfo: clearPeriodInfo ? null : (periodInfo ?? this.periodInfo),
+      cashbook: clearCashbook ? null : (cashbook ?? this.cashbook),
+      summary: clearSummary ? null : (summary ?? this.summary),
       auditLogs: auditLogs ?? this.auditLogs,
       cashbookPage: cashbookPage ?? this.cashbookPage,
       cashbookTotalPages: cashbookTotalPages ?? this.cashbookTotalPages,
@@ -92,6 +99,7 @@ class AccountantCashbookState extends Equatable {
       auditTotal: auditTotal ?? this.auditTotal,
       loadingMoreAudit: loadingMoreAudit ?? this.loadingMoreAudit,
       failure: clearFailure ? null : (failure ?? this.failure),
+      partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
       submitStatus: submitStatus ?? this.submitStatus,
       submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
       writeRecoveryFailure: clearWriteRecoveryFailure ? null : (writeRecoveryFailure ?? this.writeRecoveryFailure),
@@ -117,6 +125,7 @@ class AccountantCashbookState extends Equatable {
     auditTotal,
     loadingMoreAudit,
     failure,
+    partialFailure,
     submitStatus,
     submitFailure,
     writeRecoveryFailure,

@@ -23,6 +23,7 @@ import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_audit_deta
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_audit_tab.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_classroom_staffing_tab.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_daily_attendance_tab.dart';
+import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_employee_form_sheet.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_leave_correction_sheets.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_payroll_tab.dart';
 import 'package:school_mobile/features/hr_ops/presentation/widgets/hr_shortage_sheet.dart';
@@ -541,5 +542,69 @@ void main() {
     expect(find.text('Nhật ký bất biến · Chỉ xem'), findsOneWidget);
     expect(find.text('pending'), findsOneWidget);
     expect(find.text('approved'), findsOneWidget);
+  });
+
+  testWidgets('F-26 P0-1: showHrEmployeeFormSheet yêu cầu xác nhận khi lương < 1.000.000 và chặn đóng nhầm khi bẩn', (
+    tester,
+  ) async {
+    EmployeeDraftInput? submitted;
+
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: Builder(
+            builder: (ctx) => ElevatedButton(
+              onPressed: () async {
+                submitted = await showHrEmployeeFormSheet(ctx, departments: const []);
+              },
+              child: const Text('Mở form nhân sự'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Mở form nhân sự'));
+    await tester.pumpAndSettle();
+
+    // Nhập họ tên + lương cơ bản bất thường 500000
+    await tester.enterText(find.widgetWithText(TextField, 'Họ và tên *'), 'Cô Minh Thư');
+    final salaryField = find.widgetWithText(TextField, 'Lương cơ bản tháng (VNĐ)');
+    await tester.ensureVisible(salaryField);
+    await tester.pumpAndSettle();
+    await tester.enterText(salaryField, '500000');
+
+    final submitBtn = find.text('Tạo hồ sơ');
+    await tester.ensureVisible(submitBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(submitBtn);
+    await tester.pumpAndSettle();
+
+    // Phải mở hộp thoại cảnh báo lương thấp, hủy thì KHÔNG đóng sheet và KHÔNG submit
+    expect(find.text('Lương CB thấp'), findsOneWidget);
+    await tester.tap(find.text('Hủy'));
+    await tester.pumpAndSettle();
+    expect(submitted, isNull);
+    expect(find.text('Tạo hồ sơ'), findsOneWidget);
+
+    // Thử quay lại khi form đã chỉnh sửa -> phải mở xác nhận hủy thay đổi (FormGuardScope)
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Bỏ thay đổi chưa lưu?'), findsOneWidget);
+    await tester.tap(find.text('Hủy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tạo hồ sơ'), findsOneWidget);
+
+    // Bấm lưu lần 2 và xác nhận lương thấp -> submit với lowMonthlySalaryConfirmed = true
+    await tester.ensureVisible(submitBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(submitBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xác nhận'));
+    await tester.pumpAndSettle();
+
+    expect(submitted, isNotNull);
+    expect(submitted!.baseSalary, 500000);
+    expect(submitted!.lowMonthlySalaryConfirmed, isTrue);
   });
 }

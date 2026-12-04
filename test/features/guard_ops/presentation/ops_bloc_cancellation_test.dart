@@ -213,7 +213,8 @@ void main() {
           _captureCancel(inv, searchTokens);
           return Completer<Result<List<GuardStudentSummary>>>().future;
         });
-        final searchBloc = GuardQuickSearchBloc(repo)..add(const GuardQuickSearchQueryChanged('an'));
+        final searchBloc = GuardQuickSearchBloc(repo, searchDebounce: Duration.zero)
+          ..add(const GuardQuickSearchQueryChanged('an'));
         await _tick();
         searchBloc.add(const GuardQuickSearchQueryChanged('anh'));
         await _tick();

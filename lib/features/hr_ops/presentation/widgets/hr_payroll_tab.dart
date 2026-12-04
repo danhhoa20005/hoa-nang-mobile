@@ -226,7 +226,12 @@ class _PayrollMonitorCard extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.xs),
           Text(
-            l10n.hrOpsPayWorkdaysLine(workDaysStr, entry.standardWorkDays, entry.paidLeaveDays, entry.unpaidLeaveDays),
+            l10n.hrOpsPayWorkdaysLine(
+              workDaysStr,
+              entry.standardWorkDays,
+              _formatDays(entry.paidLeaveDays),
+              _formatDays(entry.unpaidLeaveDays),
+            ),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 2),
@@ -248,4 +253,6 @@ class _PayrollMonitorCard extends StatelessWidget {
       ),
     );
   }
+
+  static String _formatDays(double v) => v == v.truncateToDouble() ? '${v.toInt()}' : '$v';
 }

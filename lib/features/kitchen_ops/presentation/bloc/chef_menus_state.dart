@@ -10,6 +10,7 @@ class ChefMenusState extends Equatable {
     this.failedAllergyClassroomIds = const [],
     this.failedAllergyClassroomNames = const [],
     this.dishes = const [],
+    this.dishesFailure,
     this.dishSearch = '',
     this.dishCategory,
     this.checkedWarnings = const [],
@@ -29,6 +30,7 @@ class ChefMenusState extends Equatable {
   final List<String> failedAllergyClassroomIds;
   final List<String> failedAllergyClassroomNames;
   final List<KitchenDish> dishes;
+  final Failure? dishesFailure;
   final String dishSearch;
   final String? dishCategory;
   final List<KitchenMenuAllergyWarning> checkedWarnings;
@@ -58,6 +60,8 @@ class ChefMenusState extends Equatable {
     List<String>? failedAllergyClassroomIds,
     List<String>? failedAllergyClassroomNames,
     List<KitchenDish>? dishes,
+    Failure? dishesFailure,
+    bool clearDishesFailure = false,
     String? dishSearch,
     String? dishCategory,
     bool clearDishCategory = false,
@@ -80,6 +84,7 @@ class ChefMenusState extends Equatable {
     failedAllergyClassroomIds: failedAllergyClassroomIds ?? this.failedAllergyClassroomIds,
     failedAllergyClassroomNames: failedAllergyClassroomNames ?? this.failedAllergyClassroomNames,
     dishes: dishes ?? this.dishes,
+    dishesFailure: clearDishesFailure ? null : (dishesFailure ?? this.dishesFailure),
     dishSearch: dishSearch ?? this.dishSearch,
     dishCategory: clearDishCategory ? null : (dishCategory ?? this.dishCategory),
     checkedWarnings: checkedWarnings ?? this.checkedWarnings,
@@ -101,6 +106,7 @@ class ChefMenusState extends Equatable {
     failedAllergyClassroomIds,
     failedAllergyClassroomNames,
     dishes,
+    dishesFailure,
     dishSearch,
     dishCategory,
     checkedWarnings,

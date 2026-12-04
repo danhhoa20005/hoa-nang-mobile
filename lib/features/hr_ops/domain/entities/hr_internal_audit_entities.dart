@@ -129,6 +129,7 @@ class InternalAnnouncementInput extends Equatable {
     this.employeeIds = const [],
     this.location = '',
     this.eventAt,
+    this.requestId,
   });
 
   final String category;
@@ -139,9 +140,10 @@ class InternalAnnouncementInput extends Equatable {
   final List<String> employeeIds;
   final String location;
   final DateTime? eventAt;
+  final String? requestId;
 
   @override
-  List<Object?> get props => [category, priority, title, message, roles, employeeIds, location, eventAt];
+  List<Object?> get props => [category, priority, title, message, roles, employeeIds, location, eventAt, requestId];
 }
 
 /// Tùy chọn lọc danh mục nhật ký kiểm toán HR (`GET /hr/audit/options`).

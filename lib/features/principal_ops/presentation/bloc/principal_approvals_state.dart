@@ -32,6 +32,7 @@ class PrincipalApprovalsState extends Equatable {
     this.parentFeedbacks = const [],
     this.profileChanges = const [],
     this.failure,
+    this.partialFailure,
     this.lastUpdated,
     this.submitStatus = SubmitStatus.idle,
     this.submitFailure,
@@ -58,6 +59,7 @@ class PrincipalApprovalsState extends Equatable {
   final List<ParentFeedbackItem> parentFeedbacks;
   final List<ProfileChangeRequestItem> profileChanges;
   final Failure? failure;
+  final Failure? partialFailure;
   final DateTime? lastUpdated;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
@@ -75,6 +77,7 @@ class PrincipalApprovalsState extends Equatable {
     List<OperatingExpenseApprovalItem>? operatingExpenses,
     List<RefundApprovalItem>? refunds,
     AccountingPeriodInfo? accountingPeriod,
+    bool clearAccountingPeriod = false,
     List<StaffLeaveApprovalItem>? staffLeaves,
     List<TimekeepingCorrectionItem>? timekeepingCorrections,
     List<WeeklyMenuApprovalItem>? menus,
@@ -85,6 +88,8 @@ class PrincipalApprovalsState extends Equatable {
     List<ProfileChangeRequestItem>? profileChanges,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     DateTime? lastUpdated,
     SubmitStatus? submitStatus,
     Failure? submitFailure,
@@ -102,7 +107,7 @@ class PrincipalApprovalsState extends Equatable {
     payrolls: payrolls ?? this.payrolls,
     operatingExpenses: operatingExpenses ?? this.operatingExpenses,
     refunds: refunds ?? this.refunds,
-    accountingPeriod: accountingPeriod ?? this.accountingPeriod,
+    accountingPeriod: clearAccountingPeriod ? null : (accountingPeriod ?? this.accountingPeriod),
     staffLeaves: staffLeaves ?? this.staffLeaves,
     timekeepingCorrections: timekeepingCorrections ?? this.timekeepingCorrections,
     menus: menus ?? this.menus,
@@ -112,6 +117,7 @@ class PrincipalApprovalsState extends Equatable {
     parentFeedbacks: parentFeedbacks ?? this.parentFeedbacks,
     profileChanges: profileChanges ?? this.profileChanges,
     failure: clearFailure ? null : (failure ?? this.failure),
+    partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     lastUpdated: lastUpdated ?? this.lastUpdated,
     submitStatus: submitStatus ?? this.submitStatus,
     submitFailure: clearSubmitFailure ? null : (submitFailure ?? this.submitFailure),
@@ -140,6 +146,7 @@ class PrincipalApprovalsState extends Equatable {
     parentFeedbacks,
     profileChanges,
     failure,
+    partialFailure,
     lastUpdated,
     submitStatus,
     submitFailure,

@@ -2,9 +2,9 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
-import '../../domain/entities/principal_dashboard_entities.dart';
-import '../../domain/entities/principal_operations_entities.dart';
 import '../../domain/repositories/principal_ops_repository.dart';
 import 'principal_operations_event_state.dart';
 
@@ -18,32 +18,106 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
     on<OperationsSegmentChanged>(_onSegmentChanged, transformer: restartable());
     on<OperationsStudentFilterChanged>(_onFilterChanged, transformer: restartable());
 
-    on<ClassroomCreated>(_onCreateClassroom, transformer: sequential());
-    on<HomeroomTeacherAssigned>(_onAssignHomeroom, transformer: sequential());
-    on<StudentStatusChanged>(_onChangeStudentStatus, transformer: sequential());
-    on<StudentTransferred>(_onTransferStudent, transformer: sequential());
-    on<OpsStudentLeaveReviewed>(_onReviewStudentLeave, transformer: sequential());
-    on<OpsFeedbackResponded>(_onRespondFeedback, transformer: sequential());
-    on<OpsProfileChangeReviewed>(_onReviewProfileChange, transformer: sequential());
-    on<SecurityIncidentAcknowledged>(_onAcknowledgeIncident, transformer: sequential());
-    on<SecurityIncidentClosed>(_onCloseIncident, transformer: sequential());
-    on<OpsEmergencyResolved>(_onResolveEmergency, transformer: sequential());
+    on<ClassroomCreated>(
+      (e, emit) => _runMutation(
+        () => _repository.createClassroom(
+          name: e.name,
+          ageGroup: e.ageGroup,
+          maxSize: e.maxSize,
+          schoolYear: e.schoolYear,
+          fullName: e.fullName,
+          campus: e.campus,
+        ),
+        emit,
+      ),
+      transformer: sequential(),
+    );
+    on<HomeroomTeacherAssigned>(
+      (e, emit) => _runMutation(
+        () => _repository.assignHomeroomTeacher(classroomId: e.classroomId, teacherId: e.teacherId),
+        emit,
+      ),
+      transformer: sequential(),
+    );
+    on<StudentStatusChanged>(
+      (e, emit) => _runMutation(
+        () => _repository.changeStudentStatus(studentId: e.studentId, status: e.status, reason: e.reason),
+        emit,
+      ),
+      transformer: sequential(),
+    );
+    on<StudentTransferred>(
+      (e, emit) => _runMutation(
+        () => _repository.transferStudent(
+          studentId: e.studentId,
+          toClassroomId: e.toClassroomId,
+          reason: e.reason,
+          idempotencyKey: e.idempotencyKey,
+        ),
+        emit,
+      ),
+      transformer: sequential(),
+    );
+    on<OpsStudentLeaveReviewed>(
+      (e, emit) => _runMutation(
+        () => _repository.reviewStudentLeave(id: e.id, decision: e.decision, reviewNote: e.reviewNote),
+        emit,
+      ),
+      transformer: sequential(),
+    );
+    on<OpsFeedbackResponded>(
+      (e, emit) =>
+          _runMutation(() => _repository.respondParentFeedback(id: e.id, response: e.response, status: e.status), emit),
+      transformer: sequential(),
+    );
+    on<OpsProfileChangeReviewed>(
+      (e, emit) => _runMutation(
+        () => _repository.reviewProfileChangeRequest(id: e.id, decision: e.decision, reviewNote: e.reviewNote),
+        emit,
+      ),
+      transformer: sequential(),
+    );
+    on<SecurityIncidentAcknowledged>(
+      (e, emit) => _runMutation(() => _repository.acknowledgeIncident(e.id), emit),
+      transformer: sequential(),
+    );
+    on<SecurityIncidentClosed>(
+      (e, emit) => _runMutation(() => _repository.closeIncident(id: e.id, resolutionNote: e.resolutionNote), emit),
+      transformer: sequential(),
+    );
+    on<OpsEmergencyResolved>(
+      (e, emit) =>
+          _runMutation(() => _repository.resolveEmergencyMode(id: e.id, resolutionNote: e.resolutionNote), emit),
+      transformer: sequential(),
+    );
   }
 
   final PrincipalOpsRepository _repository;
+  int _loadGen = 0;
+  Cancellation? _loadCancel;
+  Cancellation? _filterCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _filterCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(OperationsStarted event, Emitter<PrincipalOperationsState> emit) async {
-    emit(state.copyWith(status: LoadStatus.loading, clearFailure: true));
+    emit(state.copyWith(status: LoadStatus.loading, clearFailure: true, clearPartialFailure: true));
     await _loadActive(emit);
   }
 
   Future<void> _onRefreshed(OperationsRefreshed event, Emitter<PrincipalOperationsState> emit) async {
-    emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+    emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true, clearPartialFailure: true));
     await _loadActive(emit);
   }
 
   Future<void> _onSegmentChanged(OperationsSegmentChanged event, Emitter<PrincipalOperationsState> emit) async {
-    emit(state.copyWith(segment: event.segment, status: LoadStatus.loading, clearFailure: true));
+    emit(
+      state.copyWith(segment: event.segment, status: LoadStatus.loading, clearFailure: true, clearPartialFailure: true),
+    );
     await _loadActive(emit);
   }
 
@@ -55,15 +129,27 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
         searchQuery: event.search ?? state.searchQuery,
       ),
     );
+    _filterCancel?.cancel();
+    final c = _filterCancel = Cancellation();
+    final expectedClass = state.selectedClassroomId;
+    final expectedSearch = state.searchQuery;
     final res = await _repository.getStudents(
-      classroomId: state.selectedClassroomId,
-      search: state.searchQuery.trim().isEmpty ? null : state.searchQuery.trim(),
+      classroomId: expectedClass,
+      search: expectedSearch.trim().isEmpty ? null : expectedSearch.trim(),
+      cancellation: c,
     );
-    if (emit.isDone) return;
+    if (emit.isDone ||
+        c.isCancelled ||
+        state.segment != PrincipalOpsSegment.classes ||
+        state.selectedClassroomId != expectedClass ||
+        state.searchQuery != expectedSearch) {
+      return;
+    }
     switch (res) {
       case Success(:final value):
         emit(state.copyWith(students: value, lastUpdated: DateTime.now()));
       case Err(:final failure):
+        if (failure is CancelledFailure) return;
         emit(
           state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure, actionTick: state.actionTick + 1),
         );
@@ -71,34 +157,53 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
   }
 
   Future<void> _loadActive(Emitter<PrincipalOperationsState> emit) async {
+    _loadCancel?.cancel();
+    _filterCancel?.cancel();
+    final c = _loadCancel = Cancellation();
+    final gen = ++_loadGen;
     switch (state.segment) {
       case PrincipalOpsSegment.classes:
-        await _loadClassesAndStudents(emit);
+        await _loadClassesAndStudents(emit, c: c, gen: gen);
       case PrincipalOpsSegment.parents:
-        await _loadParentsAndProfiles(emit);
+        await _loadParentsAndProfiles(emit, c: c, gen: gen);
       case PrincipalOpsSegment.security:
-        await _loadSecurity(emit);
+        await _loadSecurity(emit, c: c, gen: gen);
     }
   }
 
-  Future<void> _loadClassesAndStudents(Emitter<PrincipalOperationsState> emit) async {
-    final res = await Future.wait<Object?>([
-      _repository.getClassrooms(),
+  Future<void> _loadClassesAndStudents(
+    Emitter<PrincipalOperationsState> emit, {
+    required Cancellation c,
+    required int gen,
+  }) async {
+    final (classRes, studentRes, candidateRes) = await (
+      _repository.getClassrooms(cancellation: c),
       _repository.getStudents(
         classroomId: state.selectedClassroomId,
         search: state.searchQuery.trim().isEmpty ? null : state.searchQuery.trim(),
+        cancellation: c,
       ),
-      _repository.getTeacherCandidates(),
-    ]);
-    if (emit.isDone) return;
-    final classRes = res[0]! as Result<List<PrincipalClassroom>>;
-    final studentRes = res[1]! as Result<List<PrincipalStudent>>;
-    final candidateRes = res[2]! as Result<List<TeacherCandidate>>;
+      _repository.getTeacherCandidates(cancellation: c),
+    ).wait;
+    if (emit.isDone || c.isCancelled || gen != _loadGen || state.segment != PrincipalOpsSegment.classes) return;
+    final failures = [
+      classRes.failureOrNull,
+      studentRes.failureOrNull,
+      candidateRes.failureOrNull,
+    ].whereType<Failure>().toList(growable: false);
+    if (failures.any((f) => f is CancelledFailure)) return;
 
     if (!classRes.isSuccess && !studentRes.isSuccess) {
-      emit(state.copyWith(status: LoadStatus.failure, failure: classRes.failureOrNull ?? studentRes.failureOrNull));
+      emit(
+        state.copyWith(
+          status: LoadStatus.failure,
+          failure: classRes.failureOrNull ?? studentRes.failureOrNull,
+          clearPartialFailure: true,
+        ),
+      );
       return;
     }
+    final partial = failures.firstOrNull;
     emit(
       state.copyWith(
         status: LoadStatus.success,
@@ -106,26 +211,36 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
         students: studentRes.valueOrNull ?? state.students,
         teacherCandidates: candidateRes.valueOrNull ?? state.teacherCandidates,
         clearFailure: true,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
         lastUpdated: DateTime.now(),
       ),
     );
   }
 
-  Future<void> _loadParentsAndProfiles(Emitter<PrincipalOperationsState> emit) async {
-    final res = await Future.wait<Object?>([
-      _repository.getStudentLeaveRequests(),
-      _repository.getParentFeedback(),
-      _repository.getProfileChangeRequests(),
-    ]);
-    if (emit.isDone) return;
-    final leaveRes = res[0]! as Result<List<StudentLeaveItem>>;
-    final fbRes = res[1]! as Result<List<ParentFeedbackItem>>;
-    final profRes = res[2]! as Result<List<ProfileChangeRequestItem>>;
+  Future<void> _loadParentsAndProfiles(
+    Emitter<PrincipalOperationsState> emit, {
+    required Cancellation c,
+    required int gen,
+  }) async {
+    final (leaveRes, fbRes, profRes) = await (
+      _repository.getStudentLeaveRequests(cancellation: c),
+      _repository.getParentFeedback(cancellation: c),
+      _repository.getProfileChangeRequests(cancellation: c),
+    ).wait;
+    if (emit.isDone || c.isCancelled || gen != _loadGen || state.segment != PrincipalOpsSegment.parents) return;
+    final failures = [
+      leaveRes.failureOrNull,
+      fbRes.failureOrNull,
+      profRes.failureOrNull,
+    ].whereType<Failure>().toList(growable: false);
+    if (failures.any((f) => f is CancelledFailure)) return;
 
     if (!leaveRes.isSuccess && !fbRes.isSuccess && !profRes.isSuccess) {
-      emit(state.copyWith(status: LoadStatus.failure, failure: leaveRes.failureOrNull ?? fbRes.failureOrNull));
+      emit(state.copyWith(status: LoadStatus.failure, failure: failures.firstOrNull, clearPartialFailure: true));
       return;
     }
+    final partial = failures.firstOrNull;
     emit(
       state.copyWith(
         status: LoadStatus.success,
@@ -133,26 +248,42 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
         parentFeedbacks: fbRes.valueOrNull ?? state.parentFeedbacks,
         profileChanges: profRes.valueOrNull ?? state.profileChanges,
         clearFailure: true,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
         lastUpdated: DateTime.now(),
       ),
     );
   }
 
-  Future<void> _loadSecurity(Emitter<PrincipalOperationsState> emit) async {
-    final res = await Future.wait<Object?>([
-      _repository.getGuardDashboard(),
-      _repository.getSecurityIncidents(),
-      _repository.getActiveEmergencyMode(),
-    ]);
-    if (emit.isDone) return;
-    final dashRes = res[0]! as Result<GuardLiveDashboard>;
-    final incRes = res[1]! as Result<List<SecurityIncidentItem>>;
-    final emerRes = res[2]! as Result<EmergencyModeInfo?>;
+  Future<void> _loadSecurity(
+    Emitter<PrincipalOperationsState> emit, {
+    required Cancellation c,
+    required int gen,
+  }) async {
+    final (dashRes, incRes, emerRes) = await (
+      _repository.getGuardDashboard(cancellation: c),
+      _repository.getSecurityIncidents(cancellation: c),
+      _repository.getActiveEmergencyMode(cancellation: c),
+    ).wait;
+    if (emit.isDone || c.isCancelled || gen != _loadGen || state.segment != PrincipalOpsSegment.security) return;
+    final failures = [
+      dashRes.failureOrNull,
+      incRes.failureOrNull,
+      emerRes.failureOrNull,
+    ].whereType<Failure>().toList(growable: false);
+    if (failures.any((f) => f is CancelledFailure)) return;
 
     if (!dashRes.isSuccess && !incRes.isSuccess) {
-      emit(state.copyWith(status: LoadStatus.failure, failure: dashRes.failureOrNull ?? incRes.failureOrNull));
+      emit(
+        state.copyWith(
+          status: LoadStatus.failure,
+          failure: dashRes.failureOrNull ?? incRes.failureOrNull,
+          clearPartialFailure: true,
+        ),
+      );
       return;
     }
+    final partial = failures.firstOrNull;
     final emergency = emerRes.valueOrNull;
     emit(
       state.copyWith(
@@ -162,12 +293,15 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
         activeEmergency: emergency,
         clearEmergency: emerRes.isSuccess && emergency == null,
         clearFailure: true,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
         lastUpdated: DateTime.now(),
       ),
     );
   }
 
   Future<void> _runMutation(Future<Result<String>> Function() action, Emitter<PrincipalOperationsState> emit) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
     final res = await action();
     if (emit.isDone) return;
@@ -183,57 +317,4 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
         );
     }
   }
-
-  Future<void> _onCreateClassroom(ClassroomCreated e, Emitter<PrincipalOperationsState> emit) => _runMutation(
-    () => _repository.createClassroom(
-      name: e.name,
-      ageGroup: e.ageGroup,
-      maxSize: e.maxSize,
-      schoolYear: e.schoolYear,
-      fullName: e.fullName,
-      campus: e.campus,
-    ),
-    emit,
-  );
-
-  Future<void> _onAssignHomeroom(HomeroomTeacherAssigned e, Emitter<PrincipalOperationsState> emit) =>
-      _runMutation(() => _repository.assignHomeroomTeacher(classroomId: e.classroomId, teacherId: e.teacherId), emit);
-
-  Future<void> _onChangeStudentStatus(StudentStatusChanged e, Emitter<PrincipalOperationsState> emit) => _runMutation(
-    () => _repository.changeStudentStatus(studentId: e.studentId, status: e.status, reason: e.reason),
-    emit,
-  );
-
-  Future<void> _onTransferStudent(StudentTransferred e, Emitter<PrincipalOperationsState> emit) => _runMutation(
-    () => _repository.transferStudent(
-      studentId: e.studentId,
-      toClassroomId: e.toClassroomId,
-      reason: e.reason,
-      idempotencyKey: e.idempotencyKey,
-    ),
-    emit,
-  );
-
-  Future<void> _onReviewStudentLeave(OpsStudentLeaveReviewed e, Emitter<PrincipalOperationsState> emit) => _runMutation(
-    () => _repository.reviewStudentLeave(id: e.id, decision: e.decision, reviewNote: e.reviewNote),
-    emit,
-  );
-
-  Future<void> _onRespondFeedback(OpsFeedbackResponded e, Emitter<PrincipalOperationsState> emit) =>
-      _runMutation(() => _repository.respondParentFeedback(id: e.id, response: e.response, status: e.status), emit);
-
-  Future<void> _onReviewProfileChange(OpsProfileChangeReviewed e, Emitter<PrincipalOperationsState> emit) =>
-      _runMutation(
-        () => _repository.reviewProfileChangeRequest(id: e.id, decision: e.decision, reviewNote: e.reviewNote),
-        emit,
-      );
-
-  Future<void> _onAcknowledgeIncident(SecurityIncidentAcknowledged e, Emitter<PrincipalOperationsState> emit) =>
-      _runMutation(() => _repository.acknowledgeIncident(e.id), emit);
-
-  Future<void> _onCloseIncident(SecurityIncidentClosed e, Emitter<PrincipalOperationsState> emit) =>
-      _runMutation(() => _repository.closeIncident(id: e.id, resolutionNote: e.resolutionNote), emit);
-
-  Future<void> _onResolveEmergency(OpsEmergencyResolved e, Emitter<PrincipalOperationsState> emit) =>
-      _runMutation(() => _repository.resolveEmergencyMode(id: e.id, resolutionNote: e.resolutionNote), emit);
 }

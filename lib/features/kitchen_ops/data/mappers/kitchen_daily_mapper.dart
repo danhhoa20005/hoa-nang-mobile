@@ -38,7 +38,7 @@ abstract final class KitchenDailyMapper {
     absentCount: json.intOr('absentCount'),
     unmarkedCount: json.intOr('unmarkedCount'),
     recommendedServings: json.intOr('recommendedServings'),
-    attendanceComplete: json.boolOr('attendanceComplete', json.intOr('unmarkedCount') == 0),
+    attendanceComplete: json.boolOr('attendanceComplete'),
     presentStudentIds: json.strList('presentStudentIds'),
   );
 

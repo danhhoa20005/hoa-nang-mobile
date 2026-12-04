@@ -94,11 +94,21 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     bool loadClassrooms = false,
     bool clearPreview = false,
   }) async {
+    final clearMonthData = clearPreview || month != state.month;
     emit(
       state.copyWith(
         month: month,
         status: LoadStatus.loading,
+        clearPeriodInfo: clearMonthData,
+        invoices: clearMonthData ? const [] : null,
+        invoicePage: clearMonthData ? 1 : null,
+        invoiceTotalPages: clearMonthData ? 1 : null,
+        invoiceTotal: clearMonthData ? 0 : null,
+        loadingMoreInvoices: clearMonthData ? false : null,
+        clearDebtReport: clearMonthData,
+        feeSchedules: clearMonthData ? const [] : null,
         clearFailure: true,
+        clearPartialFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
         clearBulkPreview: clearPreview,
@@ -121,6 +131,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         clearStatusFilter: event.clearFilters,
         searchQuery: event.clearFilters ? '' : state.searchQuery,
         clearFailure: true,
+        clearPartialFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
       ),
@@ -178,37 +189,56 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       _repo.getFeeSchedules(month.periodKey, cancellation: c),
       _repo.getRefundRequests(cancellation: c),
     ).wait;
-    if (emit.isDone) return;
+    if (emit.isDone || c.isCancelled) return;
 
     final (periodRes, classRes, invRes, debtRes, schedRes, refundRes) = futures;
-    if (invRes.failureOrNull is CancelledFailure) return;
+    final failures = [
+      periodRes.failureOrNull,
+      classRes.failureOrNull,
+      invRes.failureOrNull,
+      debtRes.failureOrNull,
+      schedRes.failureOrNull,
+      refundRes.failureOrNull,
+    ].whereType<Failure>().toList(growable: false);
+    if (failures.any((f) => f is CancelledFailure)) return;
 
     if (!invRes.isSuccess && !debtRes.isSuccess && !schedRes.isSuccess && !refundRes.isSuccess) {
-      emit(state.copyWith(status: LoadStatus.failure, failure: invRes.failureOrNull ?? debtRes.failureOrNull));
+      emit(
+        state.copyWith(
+          status: LoadStatus.failure,
+          failure: invRes.failureOrNull ?? debtRes.failureOrNull ?? schedRes.failureOrNull ?? refundRes.failureOrNull,
+          clearPartialFailure: true,
+        ),
+      );
       return;
     }
 
     final pageData = invRes.valueOrNull;
-    final rawInvoices = pageData?.items ?? state.invoices;
+    final rawInvoices = invRes.isSuccess ? (pageData?.items ?? const <AccountantInvoice>[]) : state.invoices;
     final filtered = state.statusFilter == 'overdue'
         ? rawInvoices.where((inv) => inv.isOverdue()).toList(growable: false)
         : rawInvoices;
+    final partial = failures.firstOrNull;
 
     emit(
       state.copyWith(
         status: LoadStatus.success,
-        periodInfo: periodRes.valueOrNull ?? state.periodInfo,
+        periodInfo: periodRes.valueOrNull,
+        clearPeriodInfo: !periodRes.isSuccess,
         classrooms: classRes.valueOrNull ?? state.classrooms,
         invoices: filtered,
-        invoicePage: pageData?.page ?? 1,
-        invoiceTotalPages: pageData?.totalPages ?? 1,
-        invoiceTotal: pageData?.total ?? filtered.length,
+        invoicePage: invRes.isSuccess ? (pageData?.page ?? 1) : state.invoicePage,
+        invoiceTotalPages: invRes.isSuccess ? (pageData?.totalPages ?? 1) : state.invoiceTotalPages,
+        invoiceTotal: invRes.isSuccess ? (pageData?.total ?? filtered.length) : state.invoiceTotal,
         loadingMoreInvoices: false,
-        debtReport: debtRes.valueOrNull ?? state.debtReport,
+        debtReport: debtRes.valueOrNull,
+        clearDebtReport: !debtRes.isSuccess,
         feeSchedules: schedRes.valueOrNull ?? state.feeSchedules,
         refundRequests: refundRes.valueOrNull ?? state.refundRequests,
         lastUpdated: DateTime.now(),
         clearFailure: true,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
       ),
     );
   }
@@ -226,9 +256,12 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       cancellation: c,
     );
     if (emit.isDone) return;
+    if (c.isCancelled || res.failureOrNull is CancelledFailure) {
+      if (state.loadingMoreInvoices) emit(state.copyWith(loadingMoreInvoices: false));
+      return;
+    }
     res.fold(
       (f) {
-        if (f is CancelledFailure) return;
         emit(
           state.copyWith(
             status: LoadStatus.success,
@@ -325,8 +358,9 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   Future<void> _onPaymentsLoaded(AccountantTuitionPaymentsLoaded event, Emitter<AccountantTuitionState> emit) async {
     emit(state.copyWith(paymentsStatus: LoadStatus.loading, invoicePayments: const [], clearReceipt: true));
     _paymentsCancel?.cancel();
-    final res = await _repo.getInvoicePayments(event.invoiceId, cancellation: _paymentsCancel = Cancellation());
-    if (emit.isDone || res.failureOrNull is CancelledFailure) return;
+    final c = _paymentsCancel = Cancellation();
+    final res = await _repo.getInvoicePayments(event.invoiceId, cancellation: c);
+    if (emit.isDone || c.isCancelled || res.failureOrNull is CancelledFailure) return;
     res.fold(
       (f) => emit(state.copyWith(paymentsStatus: LoadStatus.failure, submitFailure: f)),
       (items) => emit(
@@ -338,8 +372,9 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   Future<void> _onReceiptLoaded(AccountantTuitionReceiptLoaded event, Emitter<AccountantTuitionState> emit) async {
     emit(state.copyWith(receiptStatus: LoadStatus.loading, clearReceipt: true));
     _receiptCancel?.cancel();
-    final res = await _repo.getPaymentReceipt(event.paymentId, cancellation: _receiptCancel = Cancellation());
-    if (emit.isDone || res.failureOrNull is CancelledFailure) return;
+    final c = _receiptCancel = Cancellation();
+    final res = await _repo.getPaymentReceipt(event.paymentId, cancellation: c);
+    if (emit.isDone || c.isCancelled || res.failureOrNull is CancelledFailure) return;
     res.fold(
       (f) => emit(state.copyWith(receiptStatus: LoadStatus.failure, submitFailure: f)),
       (receipt) => emit(state.copyWith(receiptStatus: LoadStatus.success, selectedReceipt: receipt)),

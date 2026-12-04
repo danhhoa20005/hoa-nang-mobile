@@ -48,11 +48,17 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
 
   Future<void> _onStarted(AccountantExpensesStarted event, Emitter<AccountantExpensesState> emit) async {
     final target = event.month ?? state.month;
+    final monthChanged = target != state.month;
     emit(
       state.copyWith(
         month: target,
         status: LoadStatus.loading,
+        clearPeriodInfo: monthChanged,
+        clearPayrollSummary: monthChanged,
+        clearPurchaseExpenses: monthChanged,
+        clearOperatingExpenses: monthChanged,
         clearFailure: true,
+        clearPartialFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
       ),
@@ -65,7 +71,12 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
       state.copyWith(
         month: event.month,
         status: LoadStatus.loading,
+        clearPeriodInfo: true,
+        clearPayrollSummary: true,
+        clearPurchaseExpenses: true,
+        clearOperatingExpenses: true,
         clearFailure: true,
+        clearPartialFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
       ),
@@ -82,6 +93,7 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
       state.copyWith(
         status: state.status.hasContent ? LoadStatus.refreshing : state.status,
         clearFailure: true,
+        clearPartialFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
       ),
@@ -108,10 +120,18 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
       _repo.getOperatingExpenseRequests(status: 'all', cancellation: c),
       _repo.getOperatingExpenses(month.monthKey, cancellation: c),
     ).wait;
-    if (emit.isDone) return;
+    if (emit.isDone || c.isCancelled) return;
 
     final (periodRes, payrollRes, ordersRes, purchaseRes, opReqRes, opExpRes) = results;
-    if (payrollRes.failureOrNull is CancelledFailure) return;
+    final failures = [
+      periodRes.failureOrNull,
+      payrollRes.failureOrNull,
+      ordersRes.failureOrNull,
+      purchaseRes.failureOrNull,
+      opReqRes.failureOrNull,
+      opExpRes.failureOrNull,
+    ].whereType<Failure>().toList(growable: false);
+    if (failures.any((f) => f is CancelledFailure)) return;
 
     final anyOk =
         payrollRes.isSuccess ||
@@ -120,21 +140,34 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
         opReqRes.isSuccess ||
         opExpRes.isSuccess;
     if (!anyOk) {
-      emit(state.copyWith(status: LoadStatus.failure, failure: payrollRes.failureOrNull ?? purchaseRes.failureOrNull));
+      emit(
+        state.copyWith(
+          status: LoadStatus.failure,
+          failure: payrollRes.failureOrNull ?? purchaseRes.failureOrNull ?? failures.firstOrNull,
+          clearPartialFailure: true,
+        ),
+      );
       return;
     }
 
+    final partial = failures.firstOrNull;
     emit(
       state.copyWith(
         status: LoadStatus.success,
-        periodInfo: periodRes.valueOrNull ?? state.periodInfo,
-        payrollSummary: payrollRes.valueOrNull ?? state.payrollSummary,
+        periodInfo: periodRes.valueOrNull,
+        clearPeriodInfo: !periodRes.isSuccess,
+        payrollSummary: payrollRes.valueOrNull,
+        clearPayrollSummary: !payrollRes.isSuccess,
         expenseOrders: ordersRes.valueOrNull ?? state.expenseOrders,
-        purchaseExpenses: purchaseRes.valueOrNull ?? state.purchaseExpenses,
+        purchaseExpenses: purchaseRes.valueOrNull,
+        clearPurchaseExpenses: !purchaseRes.isSuccess,
         operatingRequests: opReqRes.valueOrNull ?? state.operatingRequests,
-        operatingExpenses: opExpRes.valueOrNull ?? state.operatingExpenses,
+        operatingExpenses: opExpRes.valueOrNull,
+        clearOperatingExpenses: !opExpRes.isSuccess,
         lastUpdated: DateTime.now(),
         clearFailure: true,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
       ),
     );
   }

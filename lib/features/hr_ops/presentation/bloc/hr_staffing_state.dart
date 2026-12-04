@@ -23,6 +23,7 @@ class HrStaffingState extends Equatable {
     this.transferHistoryStatus = LoadStatus.initial,
     this.transferHistory = const [],
     this.failure,
+    this.partialFailure,
     this.actionFailure,
     this.actionMessage,
     this.lastUpdated,
@@ -42,6 +43,7 @@ class HrStaffingState extends Equatable {
   final LoadStatus transferHistoryStatus;
   final List<StudentTransferRecord> transferHistory;
   final Failure? failure;
+  final Failure? partialFailure;
   final Failure? actionFailure;
   final String? actionMessage;
   final DateTime? lastUpdated;
@@ -52,6 +54,7 @@ class HrStaffingState extends Equatable {
     LoadStatus? status,
     SubmitStatus? submitStatus,
     StaffingOverview? overview,
+    bool clearOverview = false,
     List<ClassroomOption>? classrooms,
     List<TeacherCandidate>? teacherCandidates,
     List<HrEmployee>? activeEmployees,
@@ -62,6 +65,8 @@ class HrStaffingState extends Equatable {
     List<StudentTransferRecord>? transferHistory,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     Failure? actionFailure,
     bool clearActionFailure = false,
     String? actionMessage,
@@ -72,7 +77,7 @@ class HrStaffingState extends Equatable {
     segment: segment ?? this.segment,
     status: status ?? this.status,
     submitStatus: submitStatus ?? this.submitStatus,
-    overview: overview ?? this.overview,
+    overview: clearOverview ? null : (overview ?? this.overview),
     classrooms: classrooms ?? this.classrooms,
     teacherCandidates: teacherCandidates ?? this.teacherCandidates,
     activeEmployees: activeEmployees ?? this.activeEmployees,
@@ -82,6 +87,7 @@ class HrStaffingState extends Equatable {
     transferHistoryStatus: transferHistoryStatus ?? this.transferHistoryStatus,
     transferHistory: transferHistory ?? this.transferHistory,
     failure: clearFailure ? null : (failure ?? this.failure),
+    partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
     actionMessage: clearActionMessage ? null : (actionMessage ?? this.actionMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
@@ -103,6 +109,7 @@ class HrStaffingState extends Equatable {
     transferHistoryStatus,
     transferHistory,
     failure,
+    partialFailure,
     actionFailure,
     actionMessage,
     lastUpdated,

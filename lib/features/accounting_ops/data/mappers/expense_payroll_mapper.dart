@@ -19,7 +19,7 @@ abstract final class ExpensePayrollMapper {
     totalAmount: json.requireMoney('totalAmount'),
     paidAmount: json.optionalMoney('paidAmount'),
     orderDate: json.dateTime('orderDate'),
-    status: json.strOr('status', 'delivered'),
+    status: json.strOr('status', 'unknown'),
   );
 
   static PurchaseExpenseRecord purchaseExpenseFromJson(JsonMap json) => PurchaseExpenseRecord(

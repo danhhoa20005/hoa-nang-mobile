@@ -19,6 +19,7 @@ class ChefClassroomServingCard extends StatefulWidget {
     this.operation,
     this.allergySummary,
     this.allergyLoadFailed = false,
+    this.operationsLoadFailed = false,
     required this.canOperateToday,
     required this.busy,
     required this.onRecordCooked,
@@ -30,6 +31,7 @@ class ChefClassroomServingCard extends StatefulWidget {
   final MealServingOperation? operation;
   final ClassroomAllergySummary? allergySummary;
   final bool allergyLoadFailed;
+  final bool operationsLoadFailed;
   final bool canOperateToday;
   final bool busy;
   final VoidCallback onRecordCooked;
@@ -54,7 +56,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
     final isConfirmed = widget.plan.attendanceComplete && widget.plan.unmarkedCount == 0;
     final canCook = widget.canOperateToday && !(op?.isDelivered ?? false);
     final canDeliver = widget.canOperateToday && op != null && !op.isReceived;
-    final (statusLabel, statusTone) = _resolveStatus(l10n, op);
+    final (statusLabel, statusTone) = _resolveStatus(l10n, op, widget.operationsLoadFailed);
 
     final specialPresent = (!widget.allergyLoadFailed && allergies != null)
         ? widget.plan.presentSpecialDietCount(allergies)
@@ -276,8 +278,16 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
     return a.note.trim().isEmpty ? base : '$base — ${a.note.trim()}';
   }
 
-  static (String, StatusTone) _resolveStatus(AppLocalizations l10n, MealServingOperation? op) {
-    if (op == null) return (l10n.kitchStatusWaitingCook, StatusTone.neutral);
+  static (String, StatusTone) _resolveStatus(
+    AppLocalizations l10n,
+    MealServingOperation? op,
+    bool operationsLoadFailed,
+  ) {
+    if (op == null) {
+      return operationsLoadFailed
+          ? (l10n.statusUnknown, StatusTone.warning)
+          : (l10n.kitchStatusWaitingCook, StatusTone.neutral);
+    }
     if (op.isReceived) return (l10n.kitchStatusClassReceived, StatusTone.success);
     if (op.isDelivered) return (l10n.kitchBtnDelivered, StatusTone.warning);
     return (l10n.kitchBtnCookedDone, StatusTone.info);

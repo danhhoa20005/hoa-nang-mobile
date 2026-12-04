@@ -63,9 +63,13 @@ class AccountingMonthSwitcher extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: AppStatusChip(
               dense: true,
-              label: isClosed ? l10n.acctPeriodClosedChip : l10n.acctPeriodOpenChip,
-              tone: isClosed ? StatusTone.danger : StatusTone.success,
-              icon: isClosed ? Icons.lock_outline_rounded : Icons.lock_open_rounded,
+              label: isClosed
+                  ? l10n.acctPeriodClosedChip
+                  : (periodInfo!.isOpen ? l10n.acctPeriodOpenChip : l10n.statusUnknown),
+              tone: isClosed ? StatusTone.danger : (periodInfo!.isOpen ? StatusTone.success : StatusTone.warning),
+              icon: isClosed
+                  ? Icons.lock_outline_rounded
+                  : (periodInfo!.isOpen ? Icons.lock_open_rounded : Icons.help_outline_rounded),
             ),
           ),
         ],

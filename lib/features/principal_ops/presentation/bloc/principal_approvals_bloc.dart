@@ -4,10 +4,9 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
-import '../../domain/entities/principal_approval_entities.dart';
-import '../../domain/entities/principal_operations_entities.dart';
 import '../../domain/repositories/principal_ops_repository.dart';
 import 'principal_approvals_event_state.dart';
 
@@ -100,27 +99,40 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
   }
 
   final PrincipalOpsRepository _repo;
+  int _loadGen = 0;
+  Cancellation? _loadCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    return super.close();
+  }
 
   PrincipalApprovalsState _loadingState({
     LoadStatus status = LoadStatus.loading,
     bool? isVicePrincipal,
     String? month,
+    bool clearMonthScoped = false,
     PrincipalApprovalSegment? principalSegment,
     VicePrincipalApprovalSegment? vpSegment,
   }) => state.copyWith(
     status: status,
     isVicePrincipal: isVicePrincipal,
     month: month,
+    payrolls: clearMonthScoped ? const [] : null,
+    clearAccountingPeriod: clearMonthScoped,
     principalSegment: principalSegment,
     vpSegment: vpSegment,
     clearFailure: true,
+    clearPartialFailure: true,
     clearSubmitFailure: true,
     clearWriteRecoveryFailure: true,
   );
 
   Future<void> _onStarted(ApprovalsStarted e, Emitter<PrincipalApprovalsState> emit) async {
     final month = e.month ?? (state.month.isNotEmpty ? state.month : _currentMonth());
-    emit(_loadingState(isVicePrincipal: e.isVicePrincipal, month: month));
+    final monthChanged = state.month.isNotEmpty && state.month != month;
+    emit(_loadingState(isVicePrincipal: e.isVicePrincipal, month: month, clearMonthScoped: monthChanged));
     await _loadActive(emit);
   }
 
@@ -130,7 +142,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
   }
 
   Future<void> _onMonthChanged(ApprovalsMonthChanged e, Emitter<PrincipalApprovalsState> emit) async {
-    emit(_loadingState(month: e.month));
+    emit(_loadingState(month: e.month, clearMonthScoped: true));
     await _loadActive(emit);
   }
 
@@ -155,29 +167,46 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     );
   }
 
+  bool _isStale(
+    Cancellation c,
+    int gen, {
+    required bool isVp,
+    String? month,
+    PrincipalApprovalSegment? principalSeg,
+    VicePrincipalApprovalSegment? vpSeg,
+  }) =>
+      c.isCancelled ||
+      gen != _loadGen ||
+      state.isVicePrincipal != isVp ||
+      (month != null && state.month.isNotEmpty && state.month != month) ||
+      (principalSeg != null && state.principalSegment != principalSeg) ||
+      (vpSeg != null && state.vpSegment != vpSeg);
+
   Future<void> _loadActive(Emitter<PrincipalApprovalsState> emit) async {
+    _loadCancel?.cancel();
+    final c = _loadCancel = Cancellation();
+    final gen = ++_loadGen;
     if (state.isVicePrincipal) {
-      await _loadVp(emit);
+      await _loadVp(emit, c: c, gen: gen);
       return;
     }
     switch (state.principalSegment) {
       case PrincipalApprovalSegment.finance:
         final m = state.month.isNotEmpty ? state.month : _currentMonth();
         final p = m.split('-');
-        final res = await Future.wait<Object?>([
+        final (r0, r1, r2, r3) = await (
           _repo.getPayrolls(
             month: int.tryParse(p.last) ?? SchoolTime.now().month,
             year: int.tryParse(p.first) ?? SchoolTime.now().year,
+            cancellation: c,
           ),
-          _repo.getOperatingExpenseRequests(),
-          _repo.getRefundRequests(),
-          _repo.getAccountingPeriod(m),
-        ]);
-        if (emit.isDone) return;
-        final r0 = res[0]! as Result<List<PayrollApprovalItem>>;
-        final r1 = res[1]! as Result<List<OperatingExpenseApprovalItem>>;
-        final r2 = res[2]! as Result<List<RefundApprovalItem>>;
-        final r3 = res[3]! as Result<AccountingPeriodInfo>;
+          _repo.getOperatingExpenseRequests(cancellation: c),
+          _repo.getRefundRequests(cancellation: c),
+          _repo.getAccountingPeriod(m, cancellation: c),
+        ).wait;
+        if (emit.isDone || _isStale(c, gen, isVp: false, month: m, principalSeg: PrincipalApprovalSegment.finance)) {
+          return;
+        }
         _emitBatch(
           emit,
           [r0, r1, r2, r3],
@@ -189,13 +218,11 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           ),
         );
       case PrincipalApprovalSegment.hr:
-        final res = await Future.wait<Object?>([
-          _repo.getStaffLeaveRequests(),
-          _repo.getPendingTimekeepingCorrections(),
-        ]);
-        if (emit.isDone) return;
-        final r0 = res[0]! as Result<List<StaffLeaveApprovalItem>>;
-        final r1 = res[1]! as Result<List<TimekeepingCorrectionItem>>;
+        final (r0, r1) = await (
+          _repo.getStaffLeaveRequests(cancellation: c),
+          _repo.getPendingTimekeepingCorrections(cancellation: c),
+        ).wait;
+        if (emit.isDone || _isStale(c, gen, isVp: false, principalSeg: PrincipalApprovalSegment.hr)) return;
         _emitBatch(
           emit,
           [r0, r1],
@@ -205,15 +232,12 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           ),
         );
       case PrincipalApprovalSegment.kitchen:
-        final res = await Future.wait<Object?>([
-          _repo.getPendingMenus(),
-          _repo.getKitchenRequests(),
-          _repo.getProcurementRequests(),
-        ]);
-        if (emit.isDone) return;
-        final r0 = res[0]! as Result<List<WeeklyMenuApprovalItem>>;
-        final r1 = res[1]! as Result<List<KitchenRequestApprovalItem>>;
-        final r2 = res[2]! as Result<List<ProcurementRequestApprovalItem>>;
+        final (r0, r1, r2) = await (
+          _repo.getPendingMenus(cancellation: c),
+          _repo.getKitchenRequests(cancellation: c),
+          _repo.getProcurementRequests(cancellation: c),
+        ).wait;
+        if (emit.isDone || _isStale(c, gen, isVp: false, principalSeg: PrincipalApprovalSegment.kitchen)) return;
         _emitBatch(
           emit,
           [r0, r1, r2],
@@ -226,20 +250,18 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     }
   }
 
-  Future<void> _loadVp(Emitter<PrincipalApprovalsState> emit) async {
+  Future<void> _loadVp(Emitter<PrincipalApprovalsState> emit, {required Cancellation c, required int gen}) async {
     switch (state.vpSegment) {
       case VicePrincipalApprovalSegment.menus:
-        final r = await _repo.getPendingMenus();
-        if (emit.isDone) return;
+        final r = await _repo.getPendingMenus(cancellation: c);
+        if (emit.isDone || _isStale(c, gen, isVp: true, vpSeg: VicePrincipalApprovalSegment.menus)) return;
         _emitBatch(emit, [r], () => state.copyWith(menus: r.valueOrNull ?? state.menus));
       case VicePrincipalApprovalSegment.leaves:
-        final res = await Future.wait<Object?>([
-          _repo.getStaffLeaveRequests(),
-          _repo.getStudentLeaveRequests(status: 'pending'),
-        ]);
-        if (emit.isDone) return;
-        final r0 = res[0]! as Result<List<StaffLeaveApprovalItem>>;
-        final r1 = res[1]! as Result<List<StudentLeaveItem>>;
+        final (r0, r1) = await (
+          _repo.getStaffLeaveRequests(cancellation: c),
+          _repo.getStudentLeaveRequests(status: 'pending', cancellation: c),
+        ).wait;
+        if (emit.isDone || _isStale(c, gen, isVp: true, vpSeg: VicePrincipalApprovalSegment.leaves)) return;
         _emitBatch(
           emit,
           [r0, r1],
@@ -249,13 +271,11 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
           ),
         );
       case VicePrincipalApprovalSegment.parents:
-        final res = await Future.wait<Object?>([
-          _repo.getParentFeedback(status: 'pending'),
-          _repo.getProfileChangeRequests(status: 'pending'),
-        ]);
-        if (emit.isDone) return;
-        final r0 = res[0]! as Result<List<ParentFeedbackItem>>;
-        final r1 = res[1]! as Result<List<ProfileChangeRequestItem>>;
+        final (r0, r1) = await (
+          _repo.getParentFeedback(status: 'pending', cancellation: c),
+          _repo.getProfileChangeRequests(status: 'pending', cancellation: c),
+        ).wait;
+        if (emit.isDone || _isStale(c, gen, isVp: true, vpSeg: VicePrincipalApprovalSegment.parents)) return;
         _emitBatch(
           emit,
           [r0, r1],
@@ -273,12 +293,22 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     PrincipalApprovalsState Function() onSuccess,
   ) {
     if (emit.isDone) return;
+    final failures = results.map((r) => r.failureOrNull).whereType<Failure>().toList(growable: false);
+    if (failures.any((f) => f is CancelledFailure)) return;
     if (results.every((r) => !r.isSuccess)) {
-      final f = results.map((r) => r.failureOrNull).whereType<Failure>().firstOrNull;
-      emit(state.copyWith(status: LoadStatus.failure, failure: f));
+      emit(state.copyWith(status: LoadStatus.failure, failure: failures.firstOrNull, clearPartialFailure: true));
       return;
     }
-    emit(onSuccess().copyWith(status: LoadStatus.success, clearFailure: true, lastUpdated: DateTime.now()));
+    final partial = failures.firstOrNull;
+    emit(
+      onSuccess().copyWith(
+        status: LoadStatus.success,
+        clearFailure: true,
+        partialFailure: partial,
+        clearPartialFailure: partial == null,
+        lastUpdated: DateTime.now(),
+      ),
+    );
   }
 
   Future<void> _run(
@@ -286,6 +316,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
     Emitter<PrincipalApprovalsState> emit, {
     bool principalOnly = false,
   }) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
     if (principalOnly && state.isVicePrincipal) {
       emit(
         state.copyWith(

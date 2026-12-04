@@ -21,6 +21,7 @@ class HrDirectoryState extends Equatable {
     this.historyStatus = LoadStatus.initial,
     this.historyEntries = const [],
     this.failure,
+    this.partialFailure,
     this.actionFailure,
     this.actionMessage,
     this.lastUpdated,
@@ -39,6 +40,7 @@ class HrDirectoryState extends Equatable {
   final LoadStatus historyStatus;
   final List<EmployeeHistoryEntry> historyEntries;
   final Failure? failure;
+  final Failure? partialFailure;
   final Failure? actionFailure;
   final String? actionMessage;
   final DateTime? lastUpdated;
@@ -93,6 +95,8 @@ class HrDirectoryState extends Equatable {
     List<EmployeeHistoryEntry>? historyEntries,
     Failure? failure,
     bool clearFailure = false,
+    Failure? partialFailure,
+    bool clearPartialFailure = false,
     Failure? actionFailure,
     bool clearActionFailure = false,
     String? actionMessage,
@@ -112,6 +116,7 @@ class HrDirectoryState extends Equatable {
     historyStatus: historyStatus ?? this.historyStatus,
     historyEntries: historyEntries ?? this.historyEntries,
     failure: clearFailure ? null : (failure ?? this.failure),
+    partialFailure: clearPartialFailure ? null : (partialFailure ?? this.partialFailure),
     actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
     actionMessage: clearActionMessage ? null : (actionMessage ?? this.actionMessage),
     lastUpdated: lastUpdated ?? this.lastUpdated,
@@ -132,6 +137,7 @@ class HrDirectoryState extends Equatable {
     historyStatus,
     historyEntries,
     failure,
+    partialFailure,
     actionFailure,
     actionMessage,
     lastUpdated,

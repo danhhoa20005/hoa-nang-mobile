@@ -22,12 +22,14 @@ class ChefDailyKpiBanner extends StatelessWidget {
     super.key,
     required this.state,
     this.onRetryAllergies,
+    this.onRetryDaily,
     this.onOpenAllergyDirectory,
     this.onOpenServingsBreakdown,
   });
 
   final ChefDailyState state;
   final VoidCallback? onRetryAllergies;
+  final VoidCallback? onRetryDaily;
   final VoidCallback? onOpenAllergyDirectory;
   final VoidCallback? onOpenServingsBreakdown;
 
@@ -82,6 +84,42 @@ class ChefDailyKpiBanner extends StatelessWidget {
           ),
           mascotAsset: HoaNangKitAssets.mascotCelebrate,
         ),
+        if (state.writeRecoveryFailure != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          LucianInlineAlert(
+            tone: LucianAlertTone.warning,
+            icon: Icons.help_outline_rounded,
+            title: l10n.errorTimeoutMutation,
+            message: failureMessage(l10n, state.writeRecoveryFailure!),
+            action: onRetryDaily == null
+                ? null
+                : AppButton(
+                    label: l10n.kitchRetry,
+                    icon: Icons.refresh_rounded,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    onPressed: onRetryDaily,
+                  ),
+          ),
+        ],
+        if (state.operationsFailure != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          LucianInlineAlert(
+            tone: LucianAlertTone.warning,
+            icon: Icons.sync_problem_rounded,
+            title: l10n.commonStaleData,
+            message: failureMessage(l10n, state.operationsFailure!),
+            action: onRetryDaily == null
+                ? null
+                : AppButton(
+                    label: l10n.kitchRetry,
+                    icon: Icons.refresh_rounded,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    onPressed: onRetryDaily,
+                  ),
+          ),
+        ],
         if (state.allergyLoadFailed) ...[
           const SizedBox(height: AppSpacing.sm),
           LucianInlineAlert(

@@ -46,13 +46,24 @@ const _ownHrAccount = InternalAccount(
 void main() {
   late _MockHrOpsRepository repo;
 
+  setUpAll(() {
+    registerFallbackValue(const EmployeeDraftInput(fullName: '', position: 'teacher'));
+  });
+
   setUp(() {
     repo = _MockHrOpsRepository();
-    when(() => repo.getEmployees()).thenAnswer((_) async => const Result.success([_teacherEmp, _principalEmp]));
     when(
-      () => repo.getDepartments(),
+      () => repo.getEmployees(
+        status: any(named: 'status'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => const Result.success([_teacherEmp, _principalEmp]));
+    when(
+      () => repo.getDepartments(cancellation: any(named: 'cancellation')),
     ).thenAnswer((_) async => const Result.success([HrDepartment(id: 'd1', code: 'MN', name: 'Tổ Mầm Non')]));
-    when(() => repo.getInternalAccounts()).thenAnswer((_) async => const Result.success([_ownHrAccount]));
+    when(
+      () => repo.getInternalAccounts(cancellation: any(named: 'cancellation')),
+    ).thenAnswer((_) async => const Result.success([_ownHrAccount]));
   });
 
   group('HrDirectoryBloc', () {
@@ -126,6 +137,40 @@ void main() {
       verify: (bloc) {
         verify(() => repo.syncStaffAccounts()).called(1);
         expect(bloc.state.actionMessage, 'Đã liên kết 1 tài khoản');
+      },
+    );
+
+    blocTest<HrDirectoryBloc, HrDirectoryState>(
+      'F-26 P0-1: Hierarchy Guard chặn sửa/hạ chức hồ sơ Hiệu trưởng hiện có dù chức danh mới hợp lệ',
+      build: () => HrDirectoryBloc(repo),
+      seed: () => const HrDirectoryState(status: LoadStatus.success, employees: [_teacherEmp, _principalEmp]),
+      act: (bloc) => bloc.add(
+        const HrEmployeeSaved(
+          employeeId: 'emp-ht',
+          input: EmployeeDraftInput(fullName: 'Cô Hiệu Trưởng', position: 'teacher'),
+        ),
+      ),
+      verify: (bloc) {
+        verifyNever(() => repo.updateEmployee(any(), any()));
+        expect(bloc.state.submitStatus, SubmitStatus.failure);
+        expect(bloc.state.actionFailure, isA<ForbiddenFailure>());
+      },
+    );
+
+    blocTest<HrDirectoryBloc, HrDirectoryState>(
+      'F-26 P0-1: Hierarchy Guard chặn sửa hồ sơ Hiệu trưởng qua existingTarget kể cả khi danh sách chưa tải',
+      build: () => HrDirectoryBloc(repo),
+      act: (bloc) => bloc.add(
+        const HrEmployeeSaved(
+          employeeId: 'emp-ht',
+          existingTarget: _principalEmp,
+          input: EmployeeDraftInput(fullName: 'Cô Hiệu Trưởng', position: 'teacher'),
+        ),
+      ),
+      verify: (bloc) {
+        verifyNever(() => repo.updateEmployee(any(), any()));
+        expect(bloc.state.submitStatus, SubmitStatus.failure);
+        expect(bloc.state.actionFailure, isA<ForbiddenFailure>());
       },
     );
   });

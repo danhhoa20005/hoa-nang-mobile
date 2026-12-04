@@ -9,13 +9,14 @@ sealed class GuardDashboardEvent extends Equatable {
 }
 
 final class GuardDashboardLoaded extends GuardDashboardEvent {
-  const GuardDashboardLoaded({this.dateKey, this.supportStaffOnly = false});
+  const GuardDashboardLoaded({this.dateKey, this.supportStaffOnly = false, this.guardModuleEnabled = true});
 
   final String? dateKey;
   final bool supportStaffOnly;
+  final bool guardModuleEnabled;
 
   @override
-  List<Object?> get props => [dateKey, supportStaffOnly];
+  List<Object?> get props => [dateKey, supportStaffOnly, guardModuleEnabled];
 }
 
 final class GuardDashboardRefreshed extends GuardDashboardEvent {

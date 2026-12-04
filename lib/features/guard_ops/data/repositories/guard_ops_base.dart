@@ -22,12 +22,6 @@ abstract class GuardOpsBaseRepository {
 
   String nowIsoUtc() => _clock().toUtc().toIso8601String();
 
-  List<JsonMap> readList(Object? body) {
-    final map = requireMap(body);
-    final data = map['data'];
-    if (data is List<Object?>) {
-      return data.whereType<Map<String, Object?>>().toList(growable: false);
-    }
-    return const [];
-  }
+  /// Đọc mảng bản ghi từ envelope `data`, đóng an toàn bằng `MalformedResponseFailure` khi payload sai định dạng.
+  List<JsonMap> readList(Object? body) => requireDataList(body);
 }

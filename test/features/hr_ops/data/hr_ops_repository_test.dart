@@ -218,5 +218,35 @@ void main() {
       expect(body['priority'], 'normal');
       expect((body['requestId']! as String).isNotEmpty, isTrue);
     });
+
+    test('F-26 P1-3: sendInternalAnnouncement giữ nguyên requestId cố định từ input qua các lần thử lại', () async {
+      when(
+        () => client.post(
+          ApiEndpoints.hrInternalAnnouncements,
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          cancellation: any(named: 'cancellation'),
+          skipAuth: any(named: 'skipAuth'),
+        ),
+      ).thenAnswer((_) async => {'message': 'Đã gửi thông báo'});
+
+      const input = InternalAnnouncementInput(
+        category: 'general',
+        priority: 'normal',
+        title: 'Nhắc họp tổ',
+        message: 'Họp 16h30',
+        roles: ['teacher'],
+        requestId: 'fixed_req_key_1234567890',
+      );
+      await repo.sendInternalAnnouncement(input);
+      await repo.sendInternalAnnouncement(input);
+
+      final bodies = verify(
+        () => client.post(ApiEndpoints.hrInternalAnnouncements, body: captureAny(named: 'body')),
+      ).captured;
+      expect(bodies.length, 2);
+      expect((bodies[0] as Map<String, Object?>)['requestId'], 'fixed_req_key_1234567890');
+      expect((bodies[1] as Map<String, Object?>)['requestId'], 'fixed_req_key_1234567890');
+    });
   });
 }

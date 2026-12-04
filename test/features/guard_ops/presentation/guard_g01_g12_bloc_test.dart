@@ -11,6 +11,7 @@ import 'package:school_mobile/features/guard_ops/domain/entities/guard_params.da
 import 'package:school_mobile/features/guard_ops/domain/repositories/guard_ops_repository.dart';
 import 'package:school_mobile/features/guard_ops/presentation/bloc/guard_dashboard_bloc.dart';
 import 'package:school_mobile/features/guard_ops/presentation/bloc/guard_gate_log_bloc.dart';
+import 'package:school_mobile/features/guard_ops/presentation/bloc/guard_logs_bloc.dart';
 import 'package:school_mobile/features/guard_ops/presentation/bloc/guard_quick_search_bloc.dart';
 
 class _MockGuardOpsRepository extends Mock implements GuardOpsRepository {}
@@ -347,5 +348,177 @@ void main() {
         verify(() => repo.recordStudentArrival(studentId: 's10')).called(1);
       },
     );
+
+    test('F-27 P1-9: debounce 280ms khi gõ liên tiếp chỉ gọi repo 1 lần với từ khóa cuối', () async {
+      when(
+        () => repo.searchGuardStudents(
+          search: any(named: 'search'),
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+
+      final bloc = GuardQuickSearchBloc(repo);
+      bloc.add(const GuardQuickSearchQueryChanged('b'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      bloc.add(const GuardQuickSearchQueryChanged('bé'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      bloc.add(const GuardQuickSearchQueryChanged('bé an'));
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+
+      verify(
+        () => repo.searchGuardStudents(
+          search: 'bé an',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
+      verifyNever(
+        () => repo.searchGuardStudents(
+          search: 'b',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      );
+      verifyNever(
+        () => repo.searchGuardStudents(
+          search: 'bé',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      );
+      await bloc.close();
+    });
+  });
+
+  group('F-27 P0-2 & P1-5: Emergency retention & GuardLogsBloc stale date clear', () {
+    test('GuardDashboardBloc giữ nguyên activeEmergency khi getEmergencyMode lỗi tạm thời', () async {
+      const liveEm = GuardEmergencyMode(
+        id: 'em-1',
+        level: GuardEmergencyLevel.fire,
+        title: 'Cháy khu bếp',
+        instructions: 'Sơ tán',
+        status: 'active',
+      );
+      when(
+        () => repo.getEmergencyMode(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
+      when(
+        () => repo.getDashboard(
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(GuardDashboardSummary(dateKey: '2026-12-03')));
+      when(
+        () => repo.getVisitors(
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.getIncidents(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.getDeliveries(
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.getLiveScanEvents(
+          limit: any(named: 'limit'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.getScheduledPickups(
+          pickupDate: any(named: 'pickupDate'),
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.getHandovers(
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+
+      final bloc = GuardDashboardBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0));
+      bloc.emit(const GuardDashboardState(status: LoadStatus.success, dateKey: '2026-12-03', activeEmergency: liveEm));
+      bloc.add(const GuardDashboardRefreshed());
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(bloc.state.activeEmergency?.id, 'em-1');
+      expect(bloc.state.emergencyFailure, isA<NetworkFailure>());
+      await bloc.close();
+
+      final supportBloc = GuardDashboardBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0));
+      supportBloc.emit(
+        const GuardDashboardState(
+          status: LoadStatus.success,
+          dateKey: '2026-12-03',
+          supportStaffOnly: true,
+          activeEmergency: liveEm,
+        ),
+      );
+      supportBloc.add(const GuardDashboardRefreshed());
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(supportBloc.state.activeEmergency?.id, 'em-1');
+      expect(supportBloc.state.emergencyFailure, isA<NetworkFailure>());
+      await supportBloc.close();
+    });
+
+    test('F-27 P1-1: supportStaffOnly với guardModuleEnabled=false bỏ qua gọi getEmergencyMode (tránh 403)', () async {
+      final supportBloc = GuardDashboardBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0));
+      supportBloc.add(const GuardDashboardLoaded(supportStaffOnly: true, guardModuleEnabled: false));
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+
+      expect(supportBloc.state.status, LoadStatus.success);
+      expect(supportBloc.state.guardModuleEnabled, isFalse);
+      verifyNever(() => repo.getEmergencyMode(cancellation: any(named: 'cancellation')));
+      await supportBloc.close();
+    });
+
+    test('GuardLogsBloc xóa visitors cũ khi đổi sang ngày mới mà getVisitors lỗi cục bộ', () async {
+      when(
+        () => repo.getVisitors(
+          dateKey: '2026-12-04',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.failure(NetworkFailure(message: 'Mất mạng')));
+      when(
+        () => repo.getExpectedOrders(cancellation: any(named: 'cancellation')),
+      ).thenAnswer((_) async => const Result.success([]));
+      when(
+        () => repo.getDeliveries(
+          dateKey: '2026-12-04',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([]));
+
+      final bloc = GuardLogsBloc(repo, clock: () => DateTime.utc(2026, 12, 4, 2, 0));
+      bloc.emit(
+        const GuardLogsState(
+          status: LoadStatus.success,
+          dateKey: '2026-12-03',
+          visitors: [
+            GuardVisitor(
+              id: 'v-old',
+              fullName: 'Khách hôm qua',
+              purpose: 'Họp',
+              hostName: 'BGH',
+              visitDate: '2026-12-03',
+              status: 'inside',
+            ),
+          ],
+        ),
+      );
+      bloc.add(const GuardLogsLoaded(dateKey: '2026-12-04'));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(bloc.state.dateKey, '2026-12-04');
+      expect(bloc.state.visitors, isEmpty);
+      await bloc.close();
+    });
   });
 }

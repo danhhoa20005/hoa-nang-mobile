@@ -66,13 +66,14 @@ final class HrDirectoryPrivacyHidden extends HrDirectoryEvent {
 }
 
 final class HrEmployeeSaved extends HrDirectoryEvent {
-  const HrEmployeeSaved({this.employeeId, required this.input});
+  const HrEmployeeSaved({this.employeeId, required this.input, this.existingTarget});
 
   final String? employeeId;
   final EmployeeDraftInput input;
+  final HrEmployee? existingTarget;
 
   @override
-  List<Object?> get props => [employeeId, input];
+  List<Object?> get props => [employeeId, input, existingTarget];
 }
 
 final class HrEmployeeResigned extends HrDirectoryEvent {

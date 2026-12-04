@@ -198,7 +198,7 @@ class KitchenFoodSample extends Equatable {
     this.dishCategory = '',
     this.sampleWeightGram = 100,
     this.sampleUnit = 'g',
-    this.storageTemperature = 4,
+    this.storageTemperature,
     this.storageFridge = '',
     this.storedAt,
     this.storedByName = '',
@@ -218,7 +218,7 @@ class KitchenFoodSample extends Equatable {
   final String dishCategory;
   final double sampleWeightGram;
   final String sampleUnit;
-  final double storageTemperature;
+  final double? storageTemperature;
   final String storageFridge;
   final DateTime? storedAt;
   final String storedByName;

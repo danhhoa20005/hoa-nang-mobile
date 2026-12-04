@@ -63,16 +63,27 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
 
   Future<void> _onLoaded(ChefDailyLoaded event, Emitter<ChefDailyState> emit) async {
     final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
-    emit(state.copyWith(status: LoadStatus.loading, dateKey: targetDate, clearFailure: true));
-    await _fetchAll(emit, targetDate);
+    final dateChanged = state.dateKey != targetDate;
+    emit(
+      state.copyWith(
+        status: LoadStatus.loading,
+        dateKey: targetDate,
+        operationsByClass: dateChanged ? const {} : null,
+        clearOperationsFailure: true,
+        clearReconciliation: dateChanged,
+        clearWriteRecoveryFailure: dateChanged,
+        clearFailure: true,
+      ),
+    );
+    await _fetchAll(emit, targetDate, preserveOnError: !dateChanged);
   }
 
   Future<void> _onRefreshed(ChefDailyRefreshed event, Emitter<ChefDailyState> emit) async {
     final targetDate = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
-    if (state.status.hasContent) {
-      emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
-    }
-    await _fetchAll(emit, targetDate);
+    emit(
+      state.copyWith(status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true),
+    );
+    await _fetchAll(emit, targetDate, preserveOnError: true);
   }
 
   Future<void> _onAllergiesRetried(ChefDailyAllergiesRetried event, Emitter<ChefDailyState> emit) async {
@@ -96,7 +107,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
     );
   }
 
-  Future<void> _fetchAll(Emitter<ChefDailyState> emit, String dateKey) async {
+  Future<void> _fetchAll(Emitter<ChefDailyState> emit, String dateKey, {bool preserveOnError = false}) async {
     final epoch = ++_loadEpoch;
     final cancellation = _resetLoadCancel();
     final (planRes, opsRes, recRes, menuPair) = await (
@@ -105,7 +116,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       _repo.getReconciliation(dateKey: dateKey, cancellation: cancellation),
       _loadTodayMenuSafely(dateKey, cancellation),
     ).wait;
-    if (emit.isDone || epoch != _loadEpoch) return;
+    if (emit.isDone || epoch != _loadEpoch || cancellation.isCancelled) return;
 
     final plan = planRes.valueOrNull;
     if (plan == null) {
@@ -120,9 +131,18 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       return;
     }
 
-    final opsMap = {for (final op in opsRes.valueOrNull ?? const <MealServingOperation>[]) op.classroomId: op};
+    final sameDate = preserveOnError && state.dateKey == dateKey;
+    final opsFailure = opsRes.failureOrNull;
+    final opsFailed = opsFailure != null && opsFailure is! CancelledFailure;
+    final resolvedOps = opsRes.isSuccess
+        ? {for (final op in opsRes.valueOrNull!) op.classroomId: op}
+        : (sameDate ? state.operationsByClass : const <String, MealServingOperation>{});
+
+    final recValue = recRes.valueOrNull;
+    final keepPrevRec = !recRes.isSuccess && sameDate;
+
     final allergyResult = await _loadAllergyMap(plan, cancellation);
-    if (emit.isDone || epoch != _loadEpoch) return;
+    if (emit.isDone || epoch != _loadEpoch || cancellation.isCancelled) return;
 
     final (activeMenu, todayMenuDay) = menuPair;
     emit(
@@ -130,8 +150,11 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
         status: plan.classBreakdown.isEmpty ? LoadStatus.empty : LoadStatus.success,
         dateKey: dateKey,
         servingPlan: plan,
-        operationsByClass: Map.unmodifiable(opsMap),
-        reconciliation: recRes.valueOrNull,
+        operationsByClass: Map.unmodifiable(resolvedOps),
+        operationsFailure: opsFailed ? opsFailure : null,
+        clearOperationsFailure: !opsFailed,
+        reconciliation: recRes.isSuccess ? recValue : (keepPrevRec ? state.reconciliation : null),
+        clearReconciliation: recRes.isSuccess ? recValue == null : !keepPrevRec,
         allergyByClass: Map.unmodifiable(allergyResult.loaded),
         failedAllergyClassroomIds: List.unmodifiable(allergyResult.failedIds),
         failedAllergyClassroomNames: List.unmodifiable(allergyResult.failedNames),
@@ -140,6 +163,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
         clearTodayMenu: todayMenuDay == null,
         lastUpdated: _clock(),
         clearFailure: true,
+        clearWriteRecoveryFailure: !opsFailed,
       ),
     );
   }
@@ -185,9 +209,28 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
     }
   }
 
+  void _emitMutationFailure(Emitter<ChefDailyState> emit, Failure f) {
+    final isRecovery = f is TimeoutFailure || f is NetworkFailure;
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.failure,
+        submitFailure: f,
+        writeRecoveryFailure: isRecovery ? f : null,
+        clearWriteRecoveryFailure: !isRecovery,
+      ),
+    );
+  }
+
   Future<void> _onCooked(ChefDailyCookedRecorded event, Emitter<ChefDailyState> emit) async {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.submitting,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+        clearFeedback: true,
+      ),
+    );
     final res = await _repo.recordCooked(
       classroomId: event.classroomId,
       dateKey: dateKey,
@@ -195,14 +238,14 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       note: event.note,
     );
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+    await res.fold((f) async => _emitMutationFailure(emit, f), (_) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           feedbackMessage: PureL10n.pKitchMsgCookedRecorded(event.count),
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, dateKey, preserveOnError: true);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
@@ -210,7 +253,14 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
 
   Future<void> _onDelivered(ChefDailyDeliveredRecorded event, Emitter<ChefDailyState> emit) async {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.submitting,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+        clearFeedback: true,
+      ),
+    );
     final res = await _repo.recordDelivered(
       classroomId: event.classroomId,
       dateKey: dateKey,
@@ -218,14 +268,14 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       note: event.note,
     );
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+    await res.fold((f) async => _emitMutationFailure(emit, f), (_) async {
       emit(
         state.copyWith(
           submitStatus: SubmitStatus.success,
           feedbackMessage: PureL10n.pKitchMsgDeliveredRecorded(event.count),
         ),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, dateKey, preserveOnError: true);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
@@ -233,7 +283,14 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
 
   Future<void> _onCloseReconciliation(ChefDailyReconciliationClosed event, Emitter<ChefDailyState> emit) async {
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
-    emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.submitting,
+        clearSubmitFailure: true,
+        clearWriteRecoveryFailure: true,
+        clearFeedback: true,
+      ),
+    );
     final res = await _repo.closeReconciliation(
       dateKey: dateKey,
       leftoverCookedCount: event.leftoverCookedCount,
@@ -241,11 +298,11 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       note: event.note,
     );
     if (emit.isDone) return;
-    await res.fold((f) async => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: f)), (_) async {
+    await res.fold((f) async => _emitMutationFailure(emit, f), (_) async {
       emit(
         state.copyWith(submitStatus: SubmitStatus.success, feedbackMessage: PureL10n.pKitchMsgReconciliationClosed()),
       );
-      await _fetchAll(emit, dateKey);
+      await _fetchAll(emit, dateKey, preserveOnError: true);
       if (emit.isDone) return;
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
     });
