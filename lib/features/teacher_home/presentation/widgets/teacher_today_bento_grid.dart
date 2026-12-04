@@ -79,8 +79,8 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
               headline: l10n.teacherHomePresentCountLabel(attended, data.totalStudents),
               headlineWidget: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 6,
-                runSpacing: 2,
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
                 children: [
                   LucianRollingMetric(
                     value: '$attended/${data.totalStudents}',

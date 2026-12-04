@@ -103,7 +103,7 @@ class _GuardIncidentDetailBody extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
-            runSpacing: 4,
+            runSpacing: AppSpacing.xxs,
             children: [
               AppStatusChip(label: sevLabel, tone: sevTone, dense: true),
               if (incident.studentName.isNotEmpty)
@@ -121,18 +121,18 @@ class _GuardIncidentDetailBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.guardIncidentDescLabel, style: theme.textTheme.labelMedium),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(incident.description, style: theme.textTheme.bodyMedium),
                 if (incident.actionTaken.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(l10n.guardIncidentActionTakenLabel, style: theme.textTheme.labelMedium),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(incident.actionTaken, style: theme.textTheme.bodySmall),
                 ],
                 if (incident.resolutionNote.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(l10n.guardIncidentResolutionLabel, style: theme.textTheme.labelMedium),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(incident.resolutionNote, style: theme.textTheme.bodySmall),
                 ],
               ],
@@ -253,7 +253,7 @@ class _TimelineStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.only(top: AppSpacing.xxs),
           child: Container(
             width: 10,
             height: 10,
@@ -266,13 +266,13 @@ class _TimelineStep extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: theme.textTheme.titleSmall),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               Text(
                 [if (actor.isNotEmpty) actor, if (timestamp != null) Formatters.dateTime(timestamp)].join(' · '),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               if (body != null && body!.trim().isNotEmpty) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(body!, style: theme.textTheme.bodyMedium),
               ],
             ],

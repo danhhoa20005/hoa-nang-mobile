@@ -197,7 +197,7 @@ class _GateLogEventCard extends StatelessWidget {
               dense: true,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             [
               if (event.occurredAt != null) Formatters.time(event.occurredAt),
@@ -207,7 +207,7 @@ class _GateLogEventCard extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           if (event.note.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(l10n.guardNotePrefix(event.note), style: theme.textTheme.bodySmall),
           ],
         ],

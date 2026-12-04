@@ -117,7 +117,7 @@ class _LucianAccountMenuSurface extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.all(AppSpacing.xs),
                     decoration: BoxDecoration(
                       color: scheme.surface,
                       borderRadius: AppRadius.card,
@@ -136,7 +136,12 @@ class _LucianAccountMenuSurface extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.sm,
+                            AppSpacing.xs,
+                            AppSpacing.sm,
+                            AppSpacing.xs,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -157,11 +162,11 @@ class _LucianAccountMenuSurface extends StatelessWidget {
                           ),
                         ),
                         Divider(height: 1, color: tactile.outlineSubtle),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xxs),
                         for (final item in items) ...[
                           if (item.dividerBefore) ...[
                             Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+                              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs, horizontal: AppSpacing.xs),
                               child: Divider(height: 1, color: tactile.outlineSubtle),
                             ),
                           ],
@@ -178,7 +183,10 @@ class _LucianAccountMenuSurface extends StatelessWidget {
                                 constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
                                 child: ExcludeSemantics(
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.sm,
+                                      vertical: AppSpacing.sm,
+                                    ),
                                     child: Row(
                                       children: [
                                         Icon(
@@ -186,7 +194,7 @@ class _LucianAccountMenuSurface extends StatelessWidget {
                                           size: 19,
                                           color: item.destructive ? semantic.danger : scheme.onSurfaceVariant,
                                         ),
-                                        const SizedBox(width: 10),
+                                        const SizedBox(width: AppSpacing.sm),
                                         Expanded(
                                           child: AppReadableText(
                                             item.label,

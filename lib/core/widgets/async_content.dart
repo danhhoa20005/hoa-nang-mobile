@@ -300,7 +300,7 @@ class LastUpdatedLabel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(child: Icon(Icons.schedule_outlined, size: 14, color: textColor)),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.xxs),
         Flexible(
           child: Text(
             '$baseText · $staleHint',

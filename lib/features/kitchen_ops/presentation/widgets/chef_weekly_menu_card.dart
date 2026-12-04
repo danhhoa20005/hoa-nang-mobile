@@ -202,7 +202,7 @@ class _MenuDayBreakdown extends StatelessWidget {
         children: [
           for (final (label, value) in lines)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
               child: RichText(
                 text: TextSpan(
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),

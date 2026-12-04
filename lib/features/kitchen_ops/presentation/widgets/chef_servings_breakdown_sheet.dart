@@ -41,7 +41,7 @@ class _ChefServingsBreakdownBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l10n.kitchBreakdownTitle(Formatters.dateKeyDisplay(state.dateKey)), style: theme.textTheme.titleLarge),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.kitchBreakdownSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -189,14 +189,14 @@ class _BreakdownClassCard extends StatelessWidget {
               (specialCount ?? 0) == 0 &&
               plan.presentStudentIds.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Text(
                 l10n.kitchAllergyAbsentTodayNote(enrolledAllergyCount),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
           if (op?.deliveredAt != null || op?.receivedAt != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               [
                 if (op?.deliveredAt != null) l10n.kitchDeliveredColonTime(Formatters.time(op!.deliveredAt)),
@@ -211,7 +211,7 @@ class _BreakdownClassCard extends StatelessWidget {
               l10n.kitchRecordHistoryLabel,
               style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             for (final item in op.history)
               Padding(
                 padding: const EdgeInsets.only(top: 2),

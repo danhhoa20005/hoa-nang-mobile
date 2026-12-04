@@ -186,10 +186,10 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                     ],
                   ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xs),
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
             children: [
               for (var i = 0; i < widget.segments.length; i++)
                 _LegendChip(
@@ -239,7 +239,7 @@ class _LegendChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: AnimatedContainer(
           duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 220),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.xxs),
           decoration: BoxDecoration(
             color: active ? scheme.surfaceContainerHigh : Colors.transparent,
             borderRadius: BorderRadius.circular(8),

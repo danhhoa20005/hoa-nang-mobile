@@ -291,7 +291,7 @@ class _InvoiceGroupedRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -304,7 +304,7 @@ class _InvoiceGroupedRow extends StatelessWidget {
                 elevated: false,
                 fallbackIcon: Icons.receipt_long_rounded,
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,9 +313,9 @@ class _InvoiceGroupedRow extends StatelessWidget {
                       l10n.tuitionPeriod(invoice.period),
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: AppSpacing.xs),
                     TuitionStatusChips(invoice: invoice),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       '${l10n.tuitionRemainingAmount}: ${Formatters.money(invoice.remainingAmount, locale)}',
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -324,7 +324,7 @@ class _InvoiceGroupedRow extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     AppReadableText(
                       '${l10n.tuitionTotalAmount}: ${Formatters.money(invoice.totalAmount, locale)}'
                       '${invoice.dueDate != null ? ' · ${l10n.tuitionDueDate}: ${Formatters.date(invoice.dueDate, locale)}' : ''}',
@@ -334,7 +334,7 @@ class _InvoiceGroupedRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
               Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
             ],
           ),

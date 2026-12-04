@@ -178,17 +178,17 @@ class _StudentArrivalCard extends StatelessWidget {
             ),
           ),
           if (student.emergencyPhoneLast4.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.guardEmergencyContactLine(emergencyContact, student.emergencyPhoneLast4),
               style: theme.textTheme.bodySmall,
             ),
           ],
           if (student.authorizedPickers.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
-              runSpacing: 4,
+              runSpacing: AppSpacing.xxs,
               children: [
                 for (final picker in student.authorizedPickers)
                   AppStatusChip(

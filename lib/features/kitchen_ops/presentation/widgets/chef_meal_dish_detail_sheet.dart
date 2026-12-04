@@ -59,7 +59,7 @@ class _ChefMenuDayDetailBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('${KitchenMenuDay.dayLabel(day.dayOfWeek)} · ${menu.className}', style: theme.textTheme.titleLarge),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               '${l10n.kitchWeekNumber(menu.weekNumber)}'
               '${day.date != null ? ' · ${Formatters.date(day.date)}' : ''} · ${menu.dietaryTypeLabel}',
@@ -185,7 +185,7 @@ class _MealSectionCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           for (final (groupLabel, items) in groups) ...[
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: AppSpacing.xxs),
               child: Text(
                 groupLabel,
                 style: theme.textTheme.labelSmall?.copyWith(color: sem.muted, fontWeight: FontWeight.w700),

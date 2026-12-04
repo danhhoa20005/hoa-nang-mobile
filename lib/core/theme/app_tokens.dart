@@ -1,17 +1,36 @@
 import 'package:flutter/widgets.dart';
 
-/// Design tokens dùng chung chuẩn **Duolingo × Hoa Nắng v7.0** (`design-system/tokens.json`).
+/// Design tokens dùng chung chuẩn **Duolingo × Hoa Nắng v7.1** (`design-system/tokens.json`).
 /// Lưới cơ sở 4dp; mọi kích thước là logical minimum thích ứng font scaling & bàn phím.
 abstract final class AppSpacing {
+  /// 4dp — Tiêu đề và mô tả ngắn.
   static const double xxs = 4;
+
+  /// 8dp — Icon và chữ.
   static const double xs = 8;
+
+  /// 12dp — Thành phần trong nhóm.
   static const double sm = 12;
+
+  /// 16dp — Padding card, khoảng cách form.
   static const double md = 16;
+
+  /// 20dp — Lề ngang màn hình.
   static const double lg = 20;
+
+  /// 24dp — Phân chia section.
   static const double xl = 24;
+
+  /// 32dp — Phân chia nhóm lớn.
   static const double xxl = 32;
+
+  /// 40dp — Bố cục mở rộng.
   static const double xxxl = 40;
+
+  /// 48dp — Vùng chạm tối thiểu.
   static const double touch = 48;
+
+  /// 64dp — Khu vực hero, onboarding.
   static const double sectionLarge = 64;
 
   static const double authPreferredGutter = xl;

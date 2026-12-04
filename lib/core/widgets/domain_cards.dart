@@ -140,9 +140,9 @@ class NotificationTile extends StatelessWidget {
                   title,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: isRead ? FontWeight.w500 : FontWeight.w800),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xxs),
                 AppReadableText(message, style: theme.textTheme.bodySmall, preferSingleLine: false),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   Formatters.dateTime(time),
                   style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -157,7 +157,7 @@ class NotificationTile extends StatelessWidget {
               child: Container(
                 width: 10,
                 height: 10,
-                margin: const EdgeInsets.only(top: 6, left: AppSpacing.xs),
+                margin: const EdgeInsets.only(top: AppSpacing.xs, left: AppSpacing.xs),
                 decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
               ),
             ),
@@ -233,7 +233,7 @@ class MessageBubble extends StatelessWidget {
                       fontStyle: deleted ? FontStyle.italic : null,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(
                     meta,
                     style: theme.textTheme.labelSmall?.copyWith(

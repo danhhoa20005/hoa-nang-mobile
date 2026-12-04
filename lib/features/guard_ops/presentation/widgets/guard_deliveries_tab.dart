@@ -282,9 +282,9 @@ class _DeliveryCard extends StatelessWidget {
               dense: true,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           Text(delivery.itemsDescription, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             [
               if (delivery.orderCode.isNotEmpty) l10n.guardDeliveryPoCodePrefix(delivery.orderCode),

@@ -146,7 +146,7 @@ class _LucianMorphBarChartState extends State<LucianMorphBarChart> {
                               painter: _DashedLinePainter(color: scheme.primary.withValues(alpha: 0.7)),
                             ),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: AppSpacing.xxs),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                             decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(5)),

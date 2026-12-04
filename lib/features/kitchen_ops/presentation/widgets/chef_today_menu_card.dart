@@ -68,7 +68,7 @@ class ChefTodayMenuCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             for (final (mealLabel, dishes) in meals)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

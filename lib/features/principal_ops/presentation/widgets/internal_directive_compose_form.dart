@@ -64,7 +64,7 @@ class InternalDirectiveComposeForm extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.prinNoticeTypeLabel, style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
@@ -75,7 +75,7 @@ class InternalDirectiveComposeForm extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(l10n.prinPriorityLevelLabel, style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,
@@ -86,7 +86,7 @@ class InternalDirectiveComposeForm extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(l10n.prinRecipientDeptsLabel(selectedRoles.length), style: theme.textTheme.labelMedium),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xs),
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: AppSpacing.xs,

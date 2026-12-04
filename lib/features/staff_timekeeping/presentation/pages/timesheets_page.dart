@@ -169,7 +169,7 @@ class _TimesheetCard extends StatelessWidget {
               children: [
                 for (final day in sheet.days)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                     child: Row(
                       children: [
                         Expanded(

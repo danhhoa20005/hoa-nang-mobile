@@ -85,7 +85,7 @@ class ReportsSecurityAuditSection extends StatelessWidget {
                         value: PrincipalApprovalLabels.auditSource(entry.source),
                       ),
                       if (entry.reason.isNotEmpty) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(entry.reason, style: theme.textTheme.bodySmall),
                       ],
                     ],

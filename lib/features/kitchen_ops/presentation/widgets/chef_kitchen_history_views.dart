@@ -82,7 +82,7 @@ class KitchenHistoryInspectionsView extends StatelessWidget {
                   ],
                 ),
                 if (item.notes.trim().isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(l10n.kitchNoteColon(item.notes.trim()), style: theme.textTheme.bodySmall),
                 ],
               ],
@@ -157,7 +157,7 @@ class KitchenHistorySamplesView extends StatelessWidget {
                     dense: true,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   [
                     if (s.storedAt != null) l10n.kitchSampleStoredChip(Formatters.dateTime(s.storedAt)),
@@ -167,7 +167,7 @@ class KitchenHistorySamplesView extends StatelessWidget {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 if (s.notes.trim().isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(l10n.kitchNoteColon(s.notes.trim()), style: theme.textTheme.bodySmall),
                 ],
               ],

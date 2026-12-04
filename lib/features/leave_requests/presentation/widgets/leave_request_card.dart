@@ -47,7 +47,7 @@ class LeaveRequestCard extends StatelessWidget {
                   children: [
                     if (showStudent && item.studentName.isNotEmpty) ...[
                       Text(item.studentName, style: theme.textTheme.titleSmall),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xxs),
                     ],
                     Row(
                       children: [

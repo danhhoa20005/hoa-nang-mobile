@@ -225,7 +225,7 @@ class _DetailFieldRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           Text(clean, style: theme.textTheme.bodyMedium),
         ],
       ),

@@ -117,7 +117,7 @@ class _Header extends StatelessWidget {
                 student.fullName,
                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -126,7 +126,7 @@ class _Header extends StatelessWidget {
                     size: 14,
                     color: student.birthDate != null ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xxs),
                   Expanded(
                     child: AppReadableText(
                       birthDateText,
@@ -141,7 +141,7 @@ class _Header extends StatelessWidget {
                 ],
               ),
               if (metaText.isNotEmpty || row.isDirty) ...[
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xxs),
                 Wrap(
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xxs,
@@ -290,7 +290,7 @@ Future<void> _showStudentIdentityDialog(BuildContext context, StudentSummary stu
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.cake_outlined, size: 16, color: scheme.primary),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.xs),
                       Flexible(
                         child: AppReadableText(
                           birthDateText,
@@ -300,7 +300,7 @@ Future<void> _showStudentIdentityDialog(BuildContext context, StudentSummary stu
                     ],
                   ),
                   if (student.studentCode.isNotEmpty || student.className.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xxs),
                     AppReadableText(
                       [
                         if (student.studentCode.isNotEmpty) '${l10n.classroomsStudentCode}: ${student.studentCode}',

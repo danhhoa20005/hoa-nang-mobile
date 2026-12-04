@@ -145,7 +145,7 @@ class _DeviceCard extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
           if (device.lastSeenAt != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.hrOpsBioLastSeen(Formatters.dateTime(device.lastSeenAt)),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

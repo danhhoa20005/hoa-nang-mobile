@@ -56,7 +56,7 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
         alignment: Alignment.centerLeft,
         child: Container(
           constraints: const BoxConstraints(minHeight: 46),
-          padding: EdgeInsets.fromLTRB(7, 6, _minimized ? 7 : 6, 6),
+          padding: EdgeInsets.fromLTRB(7, AppSpacing.xs, _minimized ? 7 : AppSpacing.xs, AppSpacing.xs),
           decoration: BoxDecoration(
             color: scheme.surface,
             borderRadius: AppRadius.chip,
@@ -98,7 +98,7 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
                 ),
               ),
               if (!_minimized) ...[
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Semantics(
                     button: true,
@@ -107,7 +107,7 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
                       borderRadius: AppRadius.input,
                       onTap: widget.onTap,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                         child: Row(
                           children: [
                             Expanded(
@@ -121,7 +121,7 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
                                 minSingleLineScale: 0.76,
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: AppSpacing.xs),
                             Text(
                               '${widget.actionLabel} →',
                               style: theme.textTheme.labelSmall?.copyWith(
@@ -135,7 +135,7 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xxs),
                 Semantics(
                   button: true,
                   label:

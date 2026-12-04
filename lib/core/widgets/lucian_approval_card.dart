@@ -86,7 +86,7 @@ class _ExpandedCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -99,7 +99,7 @@ class _ExpandedCard extends StatelessWidget {
                 decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(11)),
                 child: Icon(card.icon, size: 19, color: scheme.onPrimaryContainer),
               ),
-              const SizedBox(width: 11),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,7 +109,7 @@ class _ExpandedCard extends StatelessWidget {
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                       preferSingleLine: true,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     AppReadableText(
                       card.subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -121,10 +121,10 @@ class _ExpandedCard extends StatelessWidget {
               if (card.metaChip != null) ...[const SizedBox(width: AppSpacing.xs), card.metaChip!],
             ],
           ),
-          const SizedBox(height: 11),
+          const SizedBox(height: AppSpacing.sm),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
             decoration: BoxDecoration(
               color: isDark ? AppPalette.darkSurfaceSubtle : AppPalette.surfaceSubtle,
               borderRadius: BorderRadius.circular(11),
@@ -139,11 +139,11 @@ class _ExpandedCard extends StatelessWidget {
             ),
           ),
           if (card.footerNote != null && card.footerNote!.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             Text(card.footerNote!, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
           ],
           if (card.onApprove != null || card.onReject != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 if (card.onReject != null)
@@ -164,7 +164,7 @@ class _ExpandedCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (card.onReject != null && card.onApprove != null) const SizedBox(width: 8),
+                if (card.onReject != null && card.onApprove != null) const SizedBox(width: AppSpacing.xs),
                 if (card.onApprove != null)
                   Expanded(
                     child: FilledButton(
@@ -243,11 +243,11 @@ class _CollapsedPill extends StatelessWidget {
     };
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       child: Row(
         children: [
           leading,
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: AppReadableText(
               card.title,
@@ -259,7 +259,7 @@ class _CollapsedPill extends StatelessWidget {
               preferSingleLine: true,
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.xs),
           Text(
             label,
             style: theme.textTheme.labelSmall?.copyWith(

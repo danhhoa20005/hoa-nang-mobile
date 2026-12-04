@@ -193,12 +193,12 @@ class ChefReconciliationFooterCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             for (final b in report.blockers)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(Icons.info_outline_rounded, size: 16, color: semantic.warning),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(b, style: theme.textTheme.bodySmall?.copyWith(color: semantic.warning)),
                     ),

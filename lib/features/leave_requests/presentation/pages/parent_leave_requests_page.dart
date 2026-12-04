@@ -224,7 +224,7 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -237,7 +237,7 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
             elevated: false,
             fallbackIcon: Icons.calendar_today_outlined,
           ),
-          const SizedBox(width: 11),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,7 +252,7 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
                     StatusPresentation.request(context, item.status).chip(dense: true),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(item.reason, style: theme.textTheme.bodyMedium),
                 if (item.hasReview) ...[
                   const SizedBox(height: AppSpacing.xs),
@@ -268,11 +268,11 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
                       children: [
                         Text(l10n.leaveRequestsReviewSection, style: theme.textTheme.labelLarge),
                         if (item.reviewNote.isNotEmpty) ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpacing.xxs),
                           Text(item.reviewNote, style: theme.textTheme.bodyMedium),
                         ],
                         if (item.reviewerName.isNotEmpty) ...[
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpacing.xxs),
                           Text(l10n.leaveRequestsReviewer(item.reviewerName), style: muted),
                         ],
                       ],

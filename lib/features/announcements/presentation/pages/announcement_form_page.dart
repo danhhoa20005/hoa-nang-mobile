@@ -144,7 +144,7 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpacing.xxs),
                               if (hasClass)
                                 const Align(alignment: Alignment.centerLeft, child: ClassSwitcher())
                               else

@@ -117,7 +117,7 @@ class _ChefAllergyDirectoryBodyState extends State<_ChefAllergyDirectoryBody> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.kitchAllergyDirTitle, style: theme.textTheme.titleLarge),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   l10n.kitchAllergyDirSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -301,7 +301,7 @@ class _AllergyDirectoryCard extends StatelessWidget {
             ),
             for (final a in alert.allergies.where((x) => x.note.trim().isNotEmpty))
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text(
                   l10n.kitchAllergyInstruction(KitchenAllergenCatalog.label(a.allergen), a.note),
                   style: theme.textTheme.bodySmall?.copyWith(color: sem.danger, fontWeight: FontWeight.w600),
@@ -309,7 +309,7 @@ class _AllergyDirectoryCard extends StatelessWidget {
               ),
           ],
           if (alert.medicalNote.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.kitchMedicalNoteLine(alert.medicalNote),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface),

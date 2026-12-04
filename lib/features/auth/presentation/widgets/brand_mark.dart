@@ -305,7 +305,10 @@ class HoaNangLogoLockup extends StatelessWidget {
         ),
         SizedBox(height: compact ? 3 : 6),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 10 : effectiveSize * 0.62, vertical: compact ? 2 : 4),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 10 : effectiveSize * 0.62,
+            vertical: compact ? 2 : AppSpacing.xxs,
+          ),
           decoration: BoxDecoration(
             color: pillBg,
             borderRadius: AppRadius.chip,

@@ -155,7 +155,7 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
           children: [
             Text(l10n.leaveRequestsForChild(widget.child.fullName), style: theme.textTheme.titleMedium),
             if (widget.child.className.isNotEmpty) ...[
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               Text(
                 widget.child.className,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

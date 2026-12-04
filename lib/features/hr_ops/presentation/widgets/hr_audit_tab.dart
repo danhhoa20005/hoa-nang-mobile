@@ -123,11 +123,11 @@ class _HrAuditTabState extends State<HrAuditTab> {
                     ),
                   ],
                   if (row.reason.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(l10n.hrOpsReasonPrefix(row.reason), style: theme.textTheme.bodySmall),
                   ],
                   if (row.changes.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(
                       l10n.hrOpsAuditChangesPrefix(row.changes.join(', ')),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

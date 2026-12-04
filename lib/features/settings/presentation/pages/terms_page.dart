@@ -118,7 +118,7 @@ class TermsPage extends StatelessWidget {
                                       configuredLinks[i].$1,
                                       style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                                     ),
-                                    const SizedBox(height: 2),
+                                    const SizedBox(height: AppSpacing.xxs),
                                     SelectableText(
                                       configuredLinks[i].$2,
                                       style: theme.textTheme.bodySmall?.copyWith(color: context.tactile.linkText),

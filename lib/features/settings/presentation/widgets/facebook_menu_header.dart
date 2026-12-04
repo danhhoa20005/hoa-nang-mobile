@@ -127,7 +127,7 @@ class FacebookMenuTopBar extends StatelessWidget {
                     ),
                     filled: true,
                     fillColor: circleBg,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.sm),
                     border: OutlineInputBorder(
                       borderRadius: AppRadius.chip,
                       borderSide: BorderSide(color: tactile.outlineSubtle, width: 1.5),
@@ -174,8 +174,8 @@ class FacebookQuickShortcutRail extends StatelessWidget {
       compactColumns: 2,
       compactWidth: 310,
       compactTextScale: 1.55,
-      spacing: 8,
-      runSpacing: 8,
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       children: [
         for (final item in visible)
           _QuickRailTile(
@@ -230,7 +230,7 @@ class _QuickRailTile extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs, horizontal: 2),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,

@@ -160,7 +160,7 @@ class HrInfoLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: AppSpacing.xxs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -169,7 +169,7 @@ class HrInfoLine extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Icon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.xs),
           ],
           SizedBox(
             width: 108,

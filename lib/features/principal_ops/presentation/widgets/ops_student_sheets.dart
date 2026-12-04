@@ -219,11 +219,11 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
                 l10n.prinTransferStudentTitle(widget.student.fullName),
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xxs),
               Text(l10n.prinCurrentClassLabel(widget.student.className), style: theme.textTheme.bodySmall),
               const SizedBox(height: AppSpacing.sm),
               Text(l10n.prinSelectTargetClassLabel, style: theme.textTheme.labelMedium),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.xs),
               Wrap(
                 spacing: AppSpacing.xs,
                 runSpacing: AppSpacing.xs,

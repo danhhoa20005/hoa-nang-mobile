@@ -109,7 +109,7 @@ class ChefInventoryLotCard extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           if (unitMismatch) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             AppStatusChip(
               label: l10n.kitchUnitMismatchWarn,
               tone: StatusTone.danger,

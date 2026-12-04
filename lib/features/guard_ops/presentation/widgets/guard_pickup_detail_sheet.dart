@@ -211,7 +211,7 @@ class _ScheduledPickupDetailCard extends StatelessWidget {
         children: [
           Wrap(
             spacing: AppSpacing.xs,
-            runSpacing: 4,
+            runSpacing: AppSpacing.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(picker.fullName, style: theme.textTheme.titleSmall),
@@ -234,7 +234,7 @@ class _ScheduledPickupDetailCard extends StatelessWidget {
           if (picker.vehiclePlate.isNotEmpty || picker.vehicleType.isNotEmpty)
             Text(l10n.guardVehicleInfoLine(vehicleInfo), style: theme.textTheme.bodySmall),
           if (record.note.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.guardParentNotePrefix(record.note),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -274,7 +274,7 @@ class _RegisteredPickerOptionCard extends StatelessWidget {
         children: [
           Wrap(
             spacing: AppSpacing.xs,
-            runSpacing: 4,
+            runSpacing: AppSpacing.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(option.fullName, style: theme.textTheme.titleSmall),
@@ -282,7 +282,7 @@ class _RegisteredPickerOptionCard extends StatelessWidget {
                 AppStatusChip(label: option.relationship, tone: StatusTone.neutral, dense: true),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xxs),
           if (option.phone.isNotEmpty) Text(l10n.guardPhonePrefix(option.phone), style: theme.textTheme.bodySmall),
           if (option.vehicleType.isNotEmpty || option.vehiclePlate.isNotEmpty)
             Text(l10n.guardVehicleInfoLine(vehicleInfo), style: theme.textTheme.bodySmall),

@@ -122,7 +122,7 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
               ),
               if (current.deltaText != null && current.deltaText!.isNotEmpty)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: AppSpacing.xxs),
                   decoration: BoxDecoration(
                     color: (current.isDown ? sem.danger : sem.success).withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(999),

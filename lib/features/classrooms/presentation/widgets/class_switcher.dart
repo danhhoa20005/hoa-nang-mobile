@@ -38,7 +38,7 @@ class ClassSwitcher extends StatelessWidget {
               ),
             ),
             if (state.hasMultiple) ...[
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpacing.xxs),
               Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
             ],
           ],
@@ -46,7 +46,7 @@ class ClassSwitcher extends StatelessWidget {
         final isDark = theme.brightness == Brightness.dark;
         final pill = Container(
           constraints: const BoxConstraints(minHeight: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
           decoration: BoxDecoration(
             color: isDark ? AppPalette.darkSurfaceSubtle : AppPalette.surfaceSubtle,
             borderRadius: AppRadius.chip,

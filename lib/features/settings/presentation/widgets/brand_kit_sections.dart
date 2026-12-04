@@ -75,7 +75,7 @@ class BrandKitHeroBanner extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: isDark ? AppPalette.darkBrandGreen : AppPalette.brandGreen,
                           foregroundColor: isDark ? AppPalette.darkOnBrand : Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                           minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                           shape: const StadiumBorder(),
                         ),
@@ -100,7 +100,7 @@ class BrandKitHeroBanner extends StatelessWidget {
                       borderRadius: AppRadius.card,
                       border: Border.all(color: tactile.outlineSubtle),
                     ),
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(AppSpacing.xxs),
                     child: const AppKitImage(asset: HoaNangKitAssets.glassFullBody, size: 80),
                   ),
                 ),
@@ -181,12 +181,12 @@ class BrandKitAssetGrid extends StatelessWidget {
                   Expanded(
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(AppSpacing.xs),
                       decoration: BoxDecoration(color: previewBg, borderRadius: BorderRadius.circular(12)),
                       child: AppKitImage(asset: entry.asset, height: imageHeight, fit: BoxFit.contain),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.xs),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 32),
                     child: AppReadableText(

@@ -131,7 +131,7 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             onChanged: (q) => bloc.add(ClassStudentsSearchChanged(q)),
           ),
           if (state.lastUpdated != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Align(
               alignment: Alignment.centerRight,
               child: LastUpdatedLabel(time: state.lastUpdated),

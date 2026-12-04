@@ -211,7 +211,7 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
                     duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 220),
                     opacity: isBack ? 0.0 : 1.0,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 8, 6, 10),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.xs, AppSpacing.sm),
                       child: Row(
                         children: [
                           LucianToastBadge(
@@ -221,7 +221,7 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
                             animation: _check,
                             reducedMotion: reducedMotion,
                           ),
-                          const SizedBox(width: 11),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: AppReadableText(
                               displayMessage,
@@ -235,7 +235,7 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
                               style: TextButton.styleFrom(
                                 minimumSize: const Size(AppSizes.minTouch, 44),
                                 tapTargetSize: MaterialTapTargetSize.padded,
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                                 backgroundColor: scheme.surfaceContainerLow,
                                 foregroundColor: scheme.onSurface,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

@@ -89,7 +89,7 @@ class _ChefIngredientDetailBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(title, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               [
                 if (master != null && master.code.isNotEmpty) l10n.kitchCodeColon(master.code),
@@ -220,10 +220,10 @@ class _LotDetailTile extends StatelessWidget {
             ),
             trailing: AppStatusChip(label: lot.statusLabel, tone: tone, dense: true),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
-            runSpacing: 4,
+            runSpacing: AppSpacing.xxs,
             children: [
               if (unitMismatch)
                 AppStatusChip(
@@ -245,7 +245,7 @@ class _LotDetailTile extends StatelessWidget {
             ],
           ),
           if (lot.updatedAt != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.kitchUpdatedAtColon(Formatters.dateTime(lot.updatedAt)),
               style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

@@ -211,7 +211,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                               ),
                               const SizedBox(height: 2),
                               const StickerSmileArc(width: 118, height: 11),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.xs),
                               Text(
                                 l10n.authSplashTagline,
                                 textAlign: TextAlign.center,

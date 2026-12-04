@@ -178,7 +178,7 @@ class _OfficialLinksCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(links[i].$1, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.xxs),
                         SelectableText(
                           links[i].$2,
                           style: theme.textTheme.bodySmall?.copyWith(color: context.tactile.linkText),

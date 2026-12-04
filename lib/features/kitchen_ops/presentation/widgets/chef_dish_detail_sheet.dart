@@ -37,7 +37,7 @@ class _ChefDishDetailBody extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(dish.name, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.kitchDishDetailSubtitle(
                 KitchenDishCategoryCatalog.label(dish.category),
@@ -126,7 +126,7 @@ class _ChefDishDetailBody extends StatelessWidget {
                   else
                     for (final ing in dish.ingredients)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                         child: Row(
                           children: [
                             Expanded(child: Text('• ${ing.ingredientName}', style: theme.textTheme.bodyMedium)),

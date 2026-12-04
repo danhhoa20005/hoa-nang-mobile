@@ -165,8 +165,8 @@ class _ClassroomStaffSheetState extends State<_ClassroomStaffSheet> {
           Text(l10n.hrOpsSupportTeachersLabel, style: theme.textTheme.labelMedium),
           const SizedBox(height: AppSpacing.xxs),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
             children: [
               for (final c in widget.candidates.where((c) => c.userId != _homeroomId))
                 FilterChip(

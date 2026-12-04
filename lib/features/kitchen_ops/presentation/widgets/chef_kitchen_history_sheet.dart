@@ -99,7 +99,7 @@ class _ChefKitchenHistoryBodyState extends State<_ChefKitchenHistoryBody> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.kitchHistorySheetTitle, style: theme.textTheme.titleLarge),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   l10n.kitchHistorySheetSub,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

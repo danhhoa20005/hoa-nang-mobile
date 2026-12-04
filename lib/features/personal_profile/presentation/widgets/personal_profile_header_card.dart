@@ -56,7 +56,7 @@ class PersonalProfileHeaderCard extends StatelessWidget {
                   Row(
                     children: [
                       Icon(Icons.school_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: AppSpacing.xxs),
                       Expanded(
                         child: AppReadableText(
                           school,

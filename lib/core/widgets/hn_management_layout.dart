@@ -115,7 +115,7 @@ class HnManagementTopBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: AppSizes.headerMinHeight),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
               child: Row(
                 children: [
                   if (leading != null) ...[leading!, const SizedBox(width: AppSpacing.xs)],
@@ -165,7 +165,7 @@ class HnPageHeading extends StatelessWidget {
     this.eyebrow,
     this.subtitle,
     this.trailing,
-    this.padding = const EdgeInsets.only(top: 8, bottom: 8),
+    this.padding = const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xs),
   });
 
   final String title;

@@ -177,7 +177,7 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                         l10n.prinIncidentDescriptionLabel,
                         style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xxs),
                       Text(item.description, style: theme.textTheme.bodyMedium),
                       if (item.actionTaken.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),
@@ -185,7 +185,7 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                           l10n.prinInitialGateActionLabel,
                           style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(item.actionTaken, style: theme.textTheme.bodyMedium),
                       ],
                       if (item.resolutionNote.isNotEmpty) ...[
@@ -228,7 +228,7 @@ class _PrincipalIncidentDetailContent extends StatelessWidget {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpacing.xxs),
                           Text(note.note, style: theme.textTheme.bodyMedium),
                         ],
                       ),

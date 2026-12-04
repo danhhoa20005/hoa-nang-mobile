@@ -115,7 +115,7 @@ class _HandoverCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
-            runSpacing: 4,
+            runSpacing: AppSpacing.xxs,
             children: [
               AppStatusChip(
                 label: l10n.guardHandoverVisitorsRemainingChip(handover.visitorsRemaining),
@@ -130,22 +130,22 @@ class _HandoverCard extends StatelessWidget {
             ],
           ),
           if (handover.keysAndEquipment.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(l10n.guardHandoverEquipmentPrefix(handover.keysAndEquipment), style: theme.textTheme.bodySmall),
           ],
           if (handover.notes.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(l10n.guardNotePrefix(handover.notes), style: theme.textTheme.bodyMedium),
           ],
           if (handover.acceptanceNote.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.guardHandoverAcceptNotePrefix(handover.acceptanceNote),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
           if (handover.handedOverAt != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               '${l10n.guardHandoverCreatedAt(Formatters.time(handover.handedOverAt))}'
               '${handover.acceptedAt == null ? '' : l10n.guardHandoverAcceptedAtSuffix(Formatters.time(handover.acceptedAt))}',

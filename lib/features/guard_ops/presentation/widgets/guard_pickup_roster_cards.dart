@@ -41,7 +41,7 @@ class GuardScheduledPickupCard extends StatelessWidget {
             ),
           ),
           if (record.picker.vehiclePlate.isNotEmpty || record.picker.identityCardLast4.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               [
                 if (record.picker.identityCardLast4.isNotEmpty)
@@ -101,7 +101,7 @@ class GuardRosterStudentCard extends StatelessWidget {
             trailing: statusChip,
           ),
           if (item.departed) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.guardDepartedShortLine(
                 item.departedPickerName.isEmpty ? l10n.guardParentFallback : item.departedPickerName,

@@ -244,7 +244,7 @@ class _TaskHistoryRow extends StatelessWidget {
                 Container(
                   width: 10,
                   height: 10,
-                  margin: const EdgeInsets.only(top: 4),
+                  margin: const EdgeInsets.only(top: AppSpacing.xxs),
                   decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
                 ),
                 if (!isLast) Expanded(child: Container(width: 2, color: theme.colorScheme.outlineVariant)),
@@ -276,7 +276,7 @@ class _TaskHistoryRow extends StatelessWidget {
                   if (actor.isNotEmpty)
                     Text(actor, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                   if (item.note.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(item.note, style: theme.textTheme.bodySmall),
                   ],
                 ],

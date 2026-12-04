@@ -111,7 +111,7 @@ class _QuickTileCard extends StatelessWidget {
             child: InkWell(
               onTap: item.onTap,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 11),
                 child: Stack(
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
@@ -291,7 +291,7 @@ class HnGroupedRow extends StatelessWidget {
                 ),
                 if (trailing != null) ...[const SizedBox(width: AppSpacing.xs), trailing!],
                 if (showChevron) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xxs),
                   Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
                 ],
               ],

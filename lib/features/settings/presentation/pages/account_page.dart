@@ -245,7 +245,7 @@ class _AccountPageState extends State<AccountPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const AppKitImage(asset: _K.glassBadge, size: 42),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               AppKitImage(asset: isDark ? _K.logoHorizontalDark : _K.glassHorizontal, height: 40),
             ],
           ),

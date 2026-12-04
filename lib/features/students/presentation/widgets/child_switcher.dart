@@ -56,7 +56,7 @@ class ChildSwitcher extends StatelessWidget {
             if (state.hasMultiple) ...[
               const SizedBox(width: AppSpacing.xs),
               Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(AppSpacing.xs),
                 decoration: BoxDecoration(color: theme.colorScheme.primaryContainer, borderRadius: AppRadius.input),
                 child: Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: theme.colorScheme.onPrimaryContainer),
               ),

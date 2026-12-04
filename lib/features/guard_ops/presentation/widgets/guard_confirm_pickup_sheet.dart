@@ -79,7 +79,7 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(l10n.guardConfirmPickupTitle, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             widget.record.className.isEmpty
                 ? l10n.guardChildLabel(widget.record.studentName)
@@ -185,7 +185,7 @@ class _PickerSummaryBox extends StatelessWidget {
         children: [
           Wrap(
             spacing: AppSpacing.xs,
-            runSpacing: 4,
+            runSpacing: AppSpacing.xxs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(picker.fullName, style: theme.textTheme.titleSmall),
@@ -194,7 +194,7 @@ class _PickerSummaryBox extends StatelessWidget {
               if (isOtp) AppStatusChip(label: l10n.guardOtpProxyChip, tone: StatusTone.warning, dense: true),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           if (picker.phone.isNotEmpty) Text(l10n.guardPhonePrefix(picker.phone), style: theme.textTheme.bodySmall),
           if (picker.identityCardLast4.isNotEmpty)
             Text(l10n.guardConfirmIdLast4Line(picker.identityCardLast4), style: theme.textTheme.bodySmall),

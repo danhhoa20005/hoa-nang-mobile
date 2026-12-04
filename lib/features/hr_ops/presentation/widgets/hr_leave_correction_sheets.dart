@@ -171,7 +171,7 @@ class _HrLeaveDetailSheetState extends State<_HrLeaveDetailSheet> {
                     l10n.hrOpsLeaveWorkDatesLabel(req.workDates.length),
                     style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xxs),
                   Wrap(
                     spacing: AppSpacing.xs,
                     runSpacing: AppSpacing.xxs,

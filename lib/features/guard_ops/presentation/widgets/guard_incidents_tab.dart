@@ -204,19 +204,19 @@ class _IncidentCard extends StatelessWidget {
             ),
             trailing: AppStatusChip(label: statusLabel, tone: statusTone, dense: true),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           AppStatusChip(label: sevLabel, tone: sevTone, dense: true),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           Text(incident.description, style: theme.textTheme.bodyMedium),
           if (incident.actionTaken.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.guardIncidentActionTakenPrefix(incident.actionTaken),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
           if (incident.resolutionNote.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(l10n.guardResolutionNotePrefix(incident.resolutionNote), style: theme.textTheme.bodySmall),
           ],
           if (incident.managementNotes.isNotEmpty) ...[

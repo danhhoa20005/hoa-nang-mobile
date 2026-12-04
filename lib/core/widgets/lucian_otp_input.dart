@@ -157,7 +157,7 @@ class _LucianOtpInputState extends State<LucianOtpInput> with TickerProviderStat
                       for (var i = 0; i < 6; i++) ...[
                         if (i == 3)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                             child: Container(
                               width: 10,
                               height: 2.5,
@@ -168,7 +168,7 @@ class _LucianOtpInputState extends State<LucianOtpInput> with TickerProviderStat
                             ),
                           )
                         else if (i > 0)
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.xs),
                         Expanded(
                           child: _OtpCell(
                             index: i,

@@ -71,7 +71,7 @@ class AttendanceReviewSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(l10n.attendanceReviewTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               [
                 if (dateDisplay != null && dateDisplay!.isNotEmpty) l10n.attendanceReviewDate(dateDisplay!),
@@ -189,7 +189,7 @@ class _ReviewCountTile extends StatelessWidget {
           Row(
             children: [
               Icon(icon, size: 16, color: fg),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: AppReadableText(
                   label,
@@ -198,7 +198,7 @@ class _ReviewCountTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             '$count',
             style: theme.textTheme.headlineSmall?.copyWith(
@@ -208,7 +208,7 @@ class _ReviewCountTile extends StatelessWidget {
             ),
           ),
           if (note != null) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             AppReadableText(note!, style: theme.textTheme.labelSmall?.copyWith(color: fg)),
           ],
         ],

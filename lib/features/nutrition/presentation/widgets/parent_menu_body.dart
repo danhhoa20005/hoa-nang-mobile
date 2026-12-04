@@ -33,7 +33,10 @@ class ParentMenuBody extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
       children: [
-        if (state.lastUpdated != null) ...[LastUpdatedLabel(time: state.lastUpdated), const SizedBox(height: 6)],
+        if (state.lastUpdated != null) ...[
+          LastUpdatedLabel(time: state.lastUpdated),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         LucianInlineAlert(
           title: allergens.isNotEmpty
               ? l10n.nutritionAllergyAlertTitle
@@ -114,7 +117,7 @@ class ParentMenuBody extends StatelessWidget {
     return HnGroupedCard(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
           child: Row(
             children: [
               Expanded(

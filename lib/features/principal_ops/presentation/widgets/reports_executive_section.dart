@@ -154,7 +154,7 @@ class ReportsAccountingFinanceSection extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                         onTap: () => _openClassFinanceDetail(context, acc.month, acc.byClass[i]),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                           child: Column(
                             children: [
                               PrincipalKeyValueRow(

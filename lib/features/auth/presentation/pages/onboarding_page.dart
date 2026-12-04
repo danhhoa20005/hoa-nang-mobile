@@ -178,7 +178,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                               AnimatedContainer(
                                 duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
                                 curve: Curves.easeOutCubic,
-                                margin: const EdgeInsets.symmetric(horizontal: 4),
+                                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
                                 width: i == _page ? 26 : 9,
                                 height: 9,
                                 decoration: BoxDecoration(
@@ -294,7 +294,7 @@ class _OnboardingArtworkSlide extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.only(right: 4, bottom: 12),
+                          padding: const EdgeInsets.only(right: AppSpacing.xxs, bottom: AppSpacing.sm),
                           child: StickerSparkleRays(
                             color: sparkleColor,
                             style: StickerSparkleStyle.flankLeft,
@@ -324,7 +324,7 @@ class _OnboardingArtworkSlide extends StatelessWidget {
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.only(left: 4, bottom: 12),
+                          padding: const EdgeInsets.only(left: AppSpacing.xxs, bottom: AppSpacing.sm),
                           child: StickerSparkleRays(
                             color: sparkleColor,
                             style: StickerSparkleStyle.flankRight,

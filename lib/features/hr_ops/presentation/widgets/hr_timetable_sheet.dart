@@ -188,7 +188,7 @@ class _DayPill extends StatelessWidget {
               ),
               Text(shortDate, style: theme.textTheme.bodySmall),
               if (day.hasShortage) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   l10n.hrOpsTriageShortageChip(day.shortages),
                   style: theme.textTheme.labelSmall?.copyWith(color: sem.danger, fontWeight: FontWeight.w800),

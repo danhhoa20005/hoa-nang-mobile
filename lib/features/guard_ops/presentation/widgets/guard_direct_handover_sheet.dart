@@ -106,7 +106,7 @@ class _DirectHandoverSheetBodyState extends State<_DirectHandoverSheetBody> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(l10n.guardDirectHandoverTitle, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             l10n.guardChildWithClass(widget.item.fullName, widget.item.className),
             style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),

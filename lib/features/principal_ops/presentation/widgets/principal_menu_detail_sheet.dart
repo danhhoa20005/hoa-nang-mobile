@@ -227,7 +227,7 @@ class _MenuDetailLoadedView extends StatelessWidget {
                           AppStatusChip(label: '${day.totalCalories} kcal', tone: StatusTone.info, dense: true),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.xs),
                     if (day.breakfast.isNotEmpty)
                       PrincipalKeyValueRow(label: l10n.prinMealBreakfast, value: day.breakfast.join(', ')),
                     if (day.morningSnack.isNotEmpty)

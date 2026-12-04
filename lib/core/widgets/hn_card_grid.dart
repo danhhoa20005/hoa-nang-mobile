@@ -124,7 +124,7 @@ class HnCardActionBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Divider(height: 1, thickness: 1, color: divider),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           Row(
             children: [
               for (final action in actions)
@@ -146,7 +146,7 @@ class HnCardActionBar extends StatelessWidget {
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               mainAxisSize: MainAxisSize.min,
@@ -158,7 +158,7 @@ class HnCardActionBar extends StatelessWidget {
                                       ? scheme.onSurfaceVariant.withValues(alpha: 0.45)
                                       : (action.color ?? scheme.onSurfaceVariant),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: AppSpacing.xs),
                                 Flexible(
                                   child: AppReadableText(
                                     action.label,

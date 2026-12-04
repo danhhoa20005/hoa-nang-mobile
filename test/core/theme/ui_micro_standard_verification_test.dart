@@ -348,5 +348,44 @@ void main() {
         expect(noScalingFiles.length, lessThanOrEqualTo(3));
       },
     );
+
+    test('Không tồn tại số cứng 4/8/12/16/20/24/32/40/48/64 trong SizedBox 1 chiều, EdgeInsets hay spacing', () {
+      final libDir = Directory('lib');
+      final dartFiles = libDir
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where(
+            (f) =>
+                f.path.endsWith('.dart') &&
+                !f.path.contains('l10n/gen') &&
+                !f.path.endsWith('core/theme/app_tokens.dart') &&
+                !f.path.endsWith('app/theme/app_theme.dart'),
+          )
+          .toList(growable: false);
+
+      final spacingExpr = RegExp(
+        r'SizedBox\(\s*(?:width|height):\s*\d+(?:\.\d+)?\s*,?\s*\)'
+        r'|EdgeInsets\.(?:all|symmetric|only|fromLTRB)\([^()]*\)'
+        r'|\b(?:spacing|runSpacing|mainAxisSpacing|crossAxisSpacing):\s*\d+(?:\.\d+)?\b',
+      );
+      final numPattern = RegExp(r'[:(,]\s*(\d+(?:\.\d+)?)\b');
+      const exactSteps = {'4', '8', '12', '16', '20', '24', '32', '40', '48', '64'};
+
+      final violations = <String>[];
+      for (final file in dartFiles) {
+        final normPath = file.path.replaceAll('\\', '/');
+        final content = file.readAsStringSync();
+        for (final match in spacingExpr.allMatches(content)) {
+          final snippet = match.group(0)!;
+          final nums = numPattern.allMatches(snippet).map((m) => m.group(1)!).toList();
+          if (nums.any(exactSteps.contains)) {
+            final lineNo = '\n'.allMatches(content.substring(0, match.start)).length + 1;
+            violations.add('$normPath:$lineNo -> ${snippet.replaceAll(RegExp(r'\s+'), ' ')}');
+          }
+        }
+      }
+
+      expect(violations, isEmpty, reason: 'Còn số cứng khớp AppSpacing:\n${violations.join('\n')}');
+    });
   });
 }

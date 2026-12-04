@@ -62,7 +62,7 @@ class LucianUnsavedBar extends StatelessWidget {
               liveRegion: visible,
               child: Container(
                 margin: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius: AppRadius.buttonRadius,
@@ -72,7 +72,7 @@ class LucianUnsavedBar extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(warned ? Icons.warning_amber_rounded : Icons.edit_notifications_outlined, color: fg, size: 18),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: AppReadableText(
                         label,
@@ -88,7 +88,7 @@ class LucianUnsavedBar extends StatelessWidget {
                           backgroundColor: Colors.white.withValues(alpha: 0.14),
                           minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                           tapTargetSize: MaterialTapTargetSize.padded,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: saving ? null : onDiscard,
@@ -106,7 +106,7 @@ class LucianUnsavedBar extends StatelessWidget {
                           foregroundColor: AppPalette.textPrimary,
                           minimumSize: const Size(56, AppSizes.minTouch),
                           tapTargetSize: MaterialTapTargetSize.padded,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: saving ? null : onSave,

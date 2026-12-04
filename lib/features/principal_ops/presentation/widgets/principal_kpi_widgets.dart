@@ -44,8 +44,8 @@ class PrincipalKpiGrid extends StatelessWidget {
       compactColumns: 1,
       compactWidth: 310,
       compactTextScale: 1.5,
-      spacing: 10,
-      runSpacing: 10,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       expandLastOrphan: true,
       children: [for (final item in items) _KpiTile(item: item)],
     );
@@ -98,7 +98,7 @@ class _KpiTile extends StatelessWidget {
             ),
           ),
           if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             AppReadableText(
               item.subtitle!,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

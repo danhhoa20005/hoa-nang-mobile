@@ -75,7 +75,7 @@ class ConversationTile extends StatelessWidget {
                     ],
                   ),
                   if (subtitle.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     AppReadableText(
                       subtitle,
                       style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
@@ -163,7 +163,7 @@ class _UnreadBadge extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: scheme.primary, borderRadius: AppRadius.chip),
         child: Text(

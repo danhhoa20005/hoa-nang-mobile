@@ -100,7 +100,7 @@ class _FacebookMoreButton extends StatelessWidget {
                       expanded ? context.l10n.commonCollapse : context.l10n.settingsMenuSeeMore(hiddenCount),
                       style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: tactile.linkText),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpacing.xxs),
                     Icon(
                       expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                       size: 20,
@@ -251,11 +251,11 @@ class FacebookExpandableSection extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xxs),
                 child: Row(
                   children: [
                     ExcludeSemantics(child: Icon(icon, size: 22, color: scheme.onSurfaceVariant)),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: AppReadableText(
                         title,

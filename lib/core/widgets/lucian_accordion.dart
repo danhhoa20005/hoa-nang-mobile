@@ -134,7 +134,7 @@ class _AccordionTile extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 56),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                       child: Row(
                         children: [
                           Text(
@@ -145,7 +145,7 @@ class _AccordionTile extends StatelessWidget {
                               fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
-                          const SizedBox(width: 11),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +185,10 @@ class _AccordionTile extends StatelessWidget {
               secondCurve: ease,
               crossFadeState: isOpen ? CrossFadeState.showSecond : CrossFadeState.showFirst,
               firstChild: const SizedBox(width: double.infinity),
-              secondChild: Padding(padding: const EdgeInsets.fromLTRB(40, 0, 16, 14), child: item.body),
+              secondChild: Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.xxxl, 0, AppSpacing.md, AppSpacing.md),
+                child: item.body,
+              ),
             ),
           ],
         ),

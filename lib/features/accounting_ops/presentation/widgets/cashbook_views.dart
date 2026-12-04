@@ -191,7 +191,7 @@ class CashbookLedgerView extends StatelessWidget {
                     ),
                     if (entry.issue.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.xs, left: 48),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs, left: AppSpacing.touch),
                         child: AppStatusChip(dense: true, label: entry.issue, tone: StatusTone.warning),
                       ),
                   ],

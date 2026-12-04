@@ -177,7 +177,10 @@ class _CareBookList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (state.lastUpdated != null) ...[LastUpdatedLabel(time: state.lastUpdated), const SizedBox(height: 6)],
+          if (state.lastUpdated != null) ...[
+            LastUpdatedLabel(time: state.lastUpdated),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           if (child.classroomId == null || child.classroomId!.isEmpty) ...[
             LucianInlineAlert(
               title: l10n.dailyCareParentTitle,

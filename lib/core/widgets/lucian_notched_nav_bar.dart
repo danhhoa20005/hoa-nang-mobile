@@ -252,7 +252,7 @@ class _NavTabSlotState extends State<_NavTabSlot> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: AppSizes.tabBarMinHeight),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 5, 2, 4),
+                  padding: const EdgeInsets.fromLTRB(2, 5, 2, AppSpacing.xxs),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,

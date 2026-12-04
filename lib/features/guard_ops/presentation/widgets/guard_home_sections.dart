@@ -48,7 +48,7 @@ class GuardShiftHeaderBadges extends StatelessWidget {
     final hasPendingHandover = state.pendingHandoversCount > 0;
     return Wrap(
       spacing: AppSpacing.xs,
-      runSpacing: 4,
+      runSpacing: AppSpacing.xxs,
       children: [
         AppStatusChip(
           label: _activeShiftLabel(context),

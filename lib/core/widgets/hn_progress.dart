@@ -198,7 +198,7 @@ class HnSelectionCard extends StatelessWidget {
                             preferSingleLine: true,
                           ),
                           if (subtitle != null && subtitle!.isNotEmpty) ...[
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpacing.xxs),
                             AppReadableText(
                               subtitle!,
                               style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),

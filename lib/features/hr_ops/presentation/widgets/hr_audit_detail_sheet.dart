@@ -175,7 +175,7 @@ class _AuditDiffSection extends StatelessWidget {
                       child: _DiffValueBox(label: l10n.hrOpsAuditBefore, value: diff.beforeValue, accent: sem.danger),
                     ),
                     const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
                       child: Icon(Icons.arrow_forward_rounded, size: 16),
                     ),
                     Expanded(
@@ -217,7 +217,7 @@ class _DiffValueBox extends StatelessWidget {
             label,
             style: theme.textTheme.labelSmall?.copyWith(color: accent, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           Text(value, style: theme.textTheme.bodySmall),
         ],
       ),

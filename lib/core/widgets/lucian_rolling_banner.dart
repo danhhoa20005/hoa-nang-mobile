@@ -163,7 +163,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                   onTap: current.onTap ?? widget.onTapAll,
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 56),
-                    padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, 6, AppSpacing.xs),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,

@@ -167,7 +167,7 @@ class _VerificationPickupItem extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
-              runSpacing: 4,
+              runSpacing: AppSpacing.xxs,
               children: [
                 for (final reason in reasons)
                   AppStatusChip(label: reason, tone: StatusTone.warning, icon: Icons.rule_rounded, dense: true),

@@ -179,7 +179,7 @@ class _OpsSecuritySectionState extends State<OpsSecuritySection> {
                         showChevron: true,
                         onTap: () => _openDetail(item),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.xs),
                       Wrap(
                         spacing: AppSpacing.xs,
                         runSpacing: AppSpacing.xxs,
@@ -199,7 +199,7 @@ class _OpsSecuritySectionState extends State<OpsSecuritySection> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(item.description, style: theme.textTheme.bodyMedium),
                       const SizedBox(height: AppSpacing.xs),
                       Wrap(

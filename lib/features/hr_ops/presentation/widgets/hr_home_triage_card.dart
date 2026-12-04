@@ -309,7 +309,7 @@ class _PresencePill extends StatelessWidget {
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: accent),
             singleLineOnly: true,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           AppReadableText(
             label,
             textAlign: TextAlign.center,

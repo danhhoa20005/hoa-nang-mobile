@@ -67,7 +67,7 @@ class _GuardQrOtpTabState extends State<GuardQrOtpTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.guardQrCardTitle, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xxs),
               Text(
                 l10n.guardQrCardSubtitle,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

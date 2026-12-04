@@ -79,10 +79,10 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
                         user.displayName,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xxs),
                       Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xxs,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           AppStatusChip(label: roleLabel, tone: StatusTone.primary, icon: roleIcon, dense: true),
@@ -125,7 +125,7 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
               decoration: BoxDecoration(
                 color: campusBg,
                 borderRadius: BorderRadius.circular(12),
@@ -138,7 +138,7 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
                     height: 8,
                     decoration: const BoxDecoration(color: AppPalette.featherGreen, shape: BoxShape.circle),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: AppReadableText(
                       schoolValue,

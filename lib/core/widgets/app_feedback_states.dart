@@ -82,7 +82,7 @@ class AppNoticeBanner extends StatelessWidget {
                       title!,
                       style: theme.textTheme.titleSmall?.copyWith(color: fg, fontWeight: FontWeight.w700),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                   ],
                   Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: fg)),
                   if (actionLabel != null && onAction != null) ...[

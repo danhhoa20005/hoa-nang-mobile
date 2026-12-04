@@ -64,7 +64,7 @@ class BrandKitPatternsAndBackgrounds extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.xs),
                       AppReadableText(
                         patterns[i].$1,
                         style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
@@ -104,7 +104,7 @@ class BrandKitPatternsAndBackgrounds extends StatelessWidget {
                       child: AppKitImage(asset: item.$2, fit: BoxFit.contain),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.xs),
                   AppReadableText(
                     item.$1,
                     style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
@@ -176,7 +176,7 @@ class BrandKitColorAndShapes extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: AppSpacing.xs),
                   AppReadableText(
                     s.$1,
                     style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
@@ -202,13 +202,13 @@ class BrandKitColorAndShapes extends StatelessWidget {
             children: [
               for (final tag in tags)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 7),
                   decoration: BoxDecoration(color: tag.$3.container, borderRadius: AppRadius.chip),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       AppKitImage(asset: tag.$2, size: 16),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.xs),
                       Text(
                         tag.$1,
                         style: theme.textTheme.labelMedium?.copyWith(

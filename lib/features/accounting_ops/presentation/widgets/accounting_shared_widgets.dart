@@ -135,8 +135,8 @@ class FinanceKpiGrid extends StatelessWidget {
       compactColumns: 1,
       compactWidth: 340,
       compactTextScale: 1.45,
-      spacing: 10,
-      runSpacing: 10,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
       expandLastOrphan: true,
       children: [for (final item in items) _FinanceKpiCard(item: item)],
     );

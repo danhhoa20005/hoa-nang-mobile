@@ -120,7 +120,7 @@ class _ExportInventoryBodyState extends State<_ExportInventoryBody> {
             onChanged: (v) => setState(() => _ingredientId = v),
           ),
           if (selected != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l10n.kitchExportAvailLine(unitLabel, availText),
               style: theme.textTheme.bodySmall?.copyWith(

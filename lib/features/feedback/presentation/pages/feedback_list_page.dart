@@ -180,7 +180,7 @@ class _FeedbackGroupedRow extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -200,7 +200,7 @@ class _FeedbackGroupedRow extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(item.subject, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 3),
+          const SizedBox(height: AppSpacing.xxs),
           Text(item.message, style: theme.textTheme.bodyMedium),
           const SizedBox(height: AppSpacing.xxs),
           Text(l10n.feedbackSentAt(Formatters.dateTime(item.createdAt)), style: muted),
@@ -217,9 +217,9 @@ class _FeedbackGroupedRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(l10n.feedbackSchoolResponse, style: theme.textTheme.labelLarge),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(item.response, style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(
                     l10n.feedbackResponder(
                       item.responderName.isEmpty ? l10n.commonNotAvailable : item.responderName,

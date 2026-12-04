@@ -276,7 +276,7 @@ class _ChecklistRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,7 +309,7 @@ class _ChecklistRow extends StatelessWidget {
                         opacity: done ? 0.45 : 1.0,
                         duration: dur,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: AppSpacing.xxs),
                           decoration: BoxDecoration(
                             color: tagColor.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(999),

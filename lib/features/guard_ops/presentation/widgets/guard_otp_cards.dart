@@ -123,7 +123,7 @@ class GuardOtpVerifyCard extends StatelessWidget {
             title: Text(l10n.guardOtpStep2Title, style: theme.textTheme.titleSmall),
             trailing: AppStatusChip(label: l10n.guardOtpWaitingChip, tone: StatusTone.warning, dense: true),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             '${l10n.guardOtpPickerPhoneLine(challenge.phoneLast4)}'
             '${challenge.expiresAt == null ? '' : l10n.guardOtpExpiresAtSuffix(Formatters.time(challenge.expiresAt))}',

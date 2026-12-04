@@ -164,10 +164,10 @@ class GuardInsideVisitorsSection extends StatelessWidget {
                     dense: true,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.xs),
                 Text(v.purpose, style: theme.textTheme.bodyMedium),
                 if (v.badgeNumber.isNotEmpty || v.vehiclePlate.isNotEmpty) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(
                     [
                       if (v.badgeNumber.isNotEmpty) l10n.guardBadgePrefix(v.badgeNumber),

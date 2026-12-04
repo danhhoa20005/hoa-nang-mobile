@@ -148,7 +148,7 @@ class TuitionPaymentsSection extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(Formatters.money(state.payments[i].amount, locale), style: theme.textTheme.titleMedium),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(
                           [
                             if (state.payments[i].receiptNumber.isNotEmpty) state.payments[i].receiptNumber,

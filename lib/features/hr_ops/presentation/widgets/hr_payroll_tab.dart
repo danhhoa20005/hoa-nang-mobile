@@ -234,7 +234,7 @@ class _PayrollMonitorCard extends StatelessWidget {
             ),
             style: theme.textTheme.bodySmall,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           Row(
             children: [
               Expanded(

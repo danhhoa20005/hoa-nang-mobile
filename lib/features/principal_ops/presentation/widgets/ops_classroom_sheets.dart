@@ -122,7 +122,7 @@ class _CreateClassroomSheetState extends State<_CreateClassroomSheet> {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(l10n.prinAgeGroupLabel, style: theme.textTheme.labelMedium),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,

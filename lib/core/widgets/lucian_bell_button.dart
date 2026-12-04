@@ -151,7 +151,7 @@ class _LucianBellButtonState extends State<LucianBellButton> with TickerProvider
                             },
                             child: Container(
                               constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: AppPalette.badgeRed,

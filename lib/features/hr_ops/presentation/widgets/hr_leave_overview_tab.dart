@@ -248,18 +248,18 @@ class _LeaveReadOnlyCard extends StatelessWidget {
             style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
           ),
           if (reason.isNotEmpty) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             Text(l10n.hrOpsReasonPrefix(reason), style: theme.textTheme.bodySmall),
           ],
           if (approvedByName.isNotEmpty) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.hrOpsLeaveApproverLine(approvedByName),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
           if (rejectionReason.isNotEmpty) ...[
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpacing.xxs),
             Text(
               l10n.hrOpsLeaveRejectionLine(rejectionReason),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),

@@ -107,7 +107,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(14, AppSpacing.sm, AppSpacing.sm, AppSpacing.sm),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -146,7 +146,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                   ),
                                 ),
                                 if (widget.progress != null) ...[
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: AppSpacing.xs),
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(3),
                                     child: LinearProgressIndicator(
@@ -163,7 +163,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                     onTap: () => setState(() => _expanded = !_expanded),
                                     borderRadius: BorderRadius.circular(8),
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -189,7 +189,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                               minSingleLineScale: 0.76,
                                             ),
                                           ),
-                                          const SizedBox(width: 4),
+                                          const SizedBox(width: AppSpacing.xxs),
                                           AnimatedRotation(
                                             turns: _expanded ? 0.5 : 0.0,
                                             duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 350),

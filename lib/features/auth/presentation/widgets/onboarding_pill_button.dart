@@ -23,7 +23,7 @@ class OnboardingGreenPillButton extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(color: tactile.brandDepth, borderRadius: AppRadius.chip),
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
               child: DecoratedBox(
                 decoration: BoxDecoration(color: tactile.brandFace, borderRadius: AppRadius.chip),
                 child: Material(
@@ -33,7 +33,7 @@ class OnboardingGreenPillButton extends StatelessWidget {
                   child: InkWell(
                     onTap: onPressed,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: 13),
                       child: Center(
                         child: Text(
                           label,

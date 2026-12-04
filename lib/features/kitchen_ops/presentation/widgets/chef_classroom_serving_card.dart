@@ -146,7 +146,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
             ],
           ),
           if (op?.deliveredAt != null || op?.receivedAt != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               [
                 if (op?.deliveredAt != null) l10n.kitchDeliveredAtTime(Formatters.time(op!.deliveredAt)),
@@ -156,7 +156,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
             ),
           ],
           if (op != null && op.history.any((h) => h.note.trim().isNotEmpty)) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xxs),
             for (final item in op.history.where((h) => h.note.trim().isNotEmpty))
               Text(
                 l10n.kitchActionNoteLine(item.actionLabel, item.note.trim()),
@@ -172,7 +172,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
               child: Row(
                 children: [
                   Icon(Icons.error_outline_rounded, size: 16, color: semantic.danger),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.xs),
                   Expanded(
                     child: Text(
                       l10n.kitchClassAllergyFailMsg,
@@ -207,7 +207,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
                     Row(
                       children: [
                         Icon(Icons.no_meals_rounded, size: 16, color: semantic.danger),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.xs),
                         Expanded(
                           child: Text(
                             allergies!.blockedAllergens.isEmpty
@@ -229,7 +229,7 @@ class _ChefClassroomServingCardState extends State<ChefClassroomServingCard> {
                       const SizedBox(height: AppSpacing.xxs),
                       for (final student in allergies.alerts)
                         Padding(
-                          padding: const EdgeInsets.only(top: 4),
+                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
                           child: Text(
                             '• ${student.studentName}: '
                             '${student.allergies.map(_formatAllergyDetail).join(', ')}'

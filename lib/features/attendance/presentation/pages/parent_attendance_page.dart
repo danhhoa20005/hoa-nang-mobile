@@ -290,7 +290,7 @@ class _AttendanceHistoryRow extends StatelessWidget {
     final pres = StatusPresentation.attendance(context, record.rawStatus);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

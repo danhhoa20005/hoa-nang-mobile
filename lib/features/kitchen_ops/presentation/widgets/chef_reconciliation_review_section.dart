@@ -89,7 +89,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
               children: [
                 for (final item in report.stockMovements)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -142,7 +142,7 @@ class _TableHeaderRow extends StatelessWidget {
     final l10n = context.l10n;
     final style = theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
@@ -186,7 +186,7 @@ class _VarianceDataRow extends StatelessWidget {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: hasDiff ? sem.warningContainer.withValues(alpha: 0.55) : null,
         border: Border(top: BorderSide(color: context.tactile.outlineSubtle)),
@@ -261,7 +261,7 @@ class _TableTotalsRow extends StatelessWidget {
     final theme = Theme.of(context);
     final style = theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         border: Border(top: BorderSide(color: context.tactile.outlineSubtle)),

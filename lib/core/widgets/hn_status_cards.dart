@@ -103,7 +103,7 @@ class HnStatusHeroCard extends StatelessWidget {
                                 preferSingleLine: true,
                               ),
                           if (subtitle != null && subtitle!.isNotEmpty) ...[
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xxs),
                             AppReadableText(
                               subtitle!,
                               style: theme.textTheme.bodySmall?.copyWith(
@@ -282,7 +282,7 @@ class _StatTile extends StatelessWidget {
 
     return AppCard(
       onTap: item.onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.sm),
       child: horizontal
           ? Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -295,7 +295,11 @@ class _StatTile extends StatelessWidget {
           : Column(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
-              children: [metric, const SizedBox(height: 4), labelWidget],
+              children: [
+                metric,
+                const SizedBox(height: AppSpacing.xxs),
+                labelWidget,
+              ],
             ),
     );
   }

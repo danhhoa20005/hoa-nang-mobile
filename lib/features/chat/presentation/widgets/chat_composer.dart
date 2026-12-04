@@ -67,7 +67,7 @@ class _ChatComposerState extends State<ChatComposer> {
                       counterText: '',
                       isDense: true,
                       constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                     ),
                   ),
                 ),
