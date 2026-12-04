@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_mobile/app/app.dart';
 import 'package:school_mobile/core/platform/native_privacy_shield.dart';
 import 'package:school_mobile/core/widgets/privacy_mask_widgets.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
@@ -57,6 +58,14 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
       final noPlugin = NativePrivacyShield(channel: channel);
       await expectLater(noPlugin.setProtected(true), completes);
+    });
+
+    test('shouldObscureAppForLifecycle không che ở inactive lúc đăng nhập, chỉ che khi hidden/paused', () {
+      expect(shouldObscureAppForLifecycle(AppLifecycleState.resumed), isFalse);
+      expect(shouldObscureAppForLifecycle(AppLifecycleState.inactive), isFalse);
+      expect(shouldObscureAppForLifecycle(AppLifecycleState.detached), isFalse);
+      expect(shouldObscureAppForLifecycle(AppLifecycleState.hidden), isTrue);
+      expect(shouldObscureAppForLifecycle(AppLifecycleState.paused), isTrue);
     });
   });
 

@@ -22,6 +22,18 @@ import 'shell/session_scope.dart';
 import 'theme/app_theme.dart';
 import 'theme/app_tokens.dart';
 
+/// Xác định có cần dựng lớp che Flutter toàn màn hình theo vòng đời ứng dụng hay không.
+///
+/// UX + SECURITY:
+/// - Trên Android (`FLAG_SECURE`) và iOS (`NativePrivacyShieldManager`), hệ điều hành
+///   đã tự bảo vệ ảnh chụp Recents/App Switcher ở tầng native.
+/// - Không dựng lớp che Flutter ở trạng thái tạm `AppLifecycleState.inactive` vì Android
+///   bắn `inactive` ngay lúc vừa đăng nhập (hộp thoại "Lưu mật khẩu"/Autofill, cập nhật
+///   `FLAG_SECURE`, kéo thanh thông báo), gây nháy màn "Nội dung được ẩn..." rất xấu.
+/// - Chỉ dựng lớp che Flutter khi ứng dụng thực sự rời foreground (`hidden` / `paused`).
+bool shouldObscureAppForLifecycle(AppLifecycleState state) =>
+    state == AppLifecycleState.hidden || state == AppLifecycleState.paused;
+
 /// Widget gốc: theme theo vai trò, bản địa hóa, router theo phiên,
 /// kiểm tra lại phiên khi resume và màn che quyền riêng tư khi vào nền.
 class SchoolApp extends StatefulWidget {
@@ -87,10 +99,10 @@ class _SchoolAppState extends State<SchoolApp> {
     _authBloc.add(const AuthSessionRevalidated());
   }
 
-  /// SECURITY (G4): che dữ liệu học sinh/y tế/lương trên màn hình ứng dụng gần
-  /// đây (Recents / App Switcher) khi ứng dụng rời trạng thái hoạt động.
+  /// SECURITY (G4): che dữ liệu học sinh/y tế/lương khi ứng dụng thực sự đi vào nền
+  /// (`hidden`/`paused`), tránh nháy lớp che ở các trạng thái `inactive` tạm lúc đăng nhập.
   void _onLifecycleChanged(AppLifecycleState state) {
-    final shouldObscure = state != AppLifecycleState.resumed;
+    final shouldObscure = shouldObscureAppForLifecycle(state);
     if (shouldObscure == _obscureForPrivacy || !mounted) return;
     setState(() => _obscureForPrivacy = shouldObscure);
   }
@@ -114,7 +126,16 @@ class _SchoolAppState extends State<SchoolApp> {
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (a, b) => (a.status == AuthStatus.authenticated) != (b.status == AuthStatus.authenticated),
-        listener: (_, state) => unawaited(_privacyShield.setProtected(state.status == AuthStatus.authenticated)),
+        listener: (_, state) {
+          final authed = state.status == AuthStatus.authenticated;
+          unawaited(_privacyShield.setProtected(authed));
+          if (authed && _obscureForPrivacy && mounted) {
+            final current = WidgetsBinding.instance.lifecycleState;
+            if (current == null || !shouldObscureAppForLifecycle(current)) {
+              setState(() => _obscureForPrivacy = false);
+            }
+          }
+        },
         child: BlocBuilder<SettingsBloc, SettingsState>(
           builder: (context, settings) {
             final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
