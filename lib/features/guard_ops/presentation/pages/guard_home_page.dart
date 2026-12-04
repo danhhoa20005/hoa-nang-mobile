@@ -14,6 +14,7 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -283,10 +284,9 @@ class _SecurityHomeBody extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: AppCardHeader(
                       title: Text(inc.location, style: theme.textTheme.titleSmall),
-                      subtitle: Text(
+                      subtitle: AppReadableText(
                         inc.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        preferSingleLine: false,
                         style: theme.textTheme.bodySmall,
                       ),
                       trailing: AppStatusChip(

@@ -8,6 +8,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
@@ -450,7 +451,11 @@ class _DishDropdown extends StatelessWidget {
         for (final d in dishes)
           DropdownMenuItem<String?>(
             value: d.id,
-            child: Text('${d.name} (${d.calories.round()} kcal)', overflow: TextOverflow.ellipsis),
+            child: AppReadableText(
+              '${d.name} (${d.calories.round()} kcal)',
+              preferSingleLine: true,
+              minSingleLineScale: 0.76,
+            ),
           ),
       ],
       onChanged: (id) {

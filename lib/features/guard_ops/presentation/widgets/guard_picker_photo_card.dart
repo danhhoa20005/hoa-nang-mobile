@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 
 /// Khối hiển thị ảnh chân dung người đón đã đăng ký để bảo vệ đối chiếu trực tiếp
 /// trước khi tích xác nhận bàn giao trẻ (đồng bộ với `HandoverPickerPhotoCard` của giáo viên).
@@ -48,11 +49,10 @@ class GuardPickerPhotoCard extends StatelessWidget {
               Icon(Icons.photo_camera_front_outlined, size: AppSizes.iconSm, color: scheme.primary),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text(
+                child: AppReadableText(
                   label,
                   style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: true,
                 ),
               ),
             ],

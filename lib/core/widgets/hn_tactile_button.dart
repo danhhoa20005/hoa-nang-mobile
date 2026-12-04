@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Biến thể nút tactile chuẩn Sunlit Meadow v4.0.
 enum HnButtonKind { primary, strong, secondary, danger }
@@ -113,9 +114,11 @@ class _HnTactileButtonState extends State<HnTactileButton> {
                   const SizedBox(width: AppSpacing.xs),
                 ],
                 Flexible(
-                  child: Text(
+                  child: AppReadableText(
                     widget.label,
                     textAlign: TextAlign.center,
+                    preferSingleLine: true,
+                    minSingleLineScale: 0.78,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: fgColor,
                       fontWeight: FontWeight.w800,

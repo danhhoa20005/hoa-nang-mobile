@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Thanh trượt xác nhận thao tác quan trọng chuẩn **Lucian #462**:
 /// kéo nút tròn sang hết bên phải để xác nhận (khóa kỳ, chi tiền, kích hoạt khẩn cấp);
@@ -156,15 +157,15 @@ class _LucianSlideConfirmState extends State<LucianSlideConfirm> with SingleTick
                         child: AnimatedOpacity(
                           opacity: _confirmed ? 1.0 : (1.0 - _progress * 1.4).clamp(0.0, 1.0),
                           duration: reduced ? Duration.zero : const Duration(milliseconds: 180),
-                          child: Text(
+                          child: AppReadableText(
                             _confirmed ? widget.confirmedLabel : widget.label,
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: _confirmed ? confirmedFg : scheme.onSurfaceVariant,
                               fontWeight: FontWeight.w800,
                               fontSize: 14,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            singleLineOnly: true,
                           ),
                         ),
                       ),

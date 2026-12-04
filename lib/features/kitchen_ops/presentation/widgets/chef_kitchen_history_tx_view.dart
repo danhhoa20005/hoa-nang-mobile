@@ -7,6 +7,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/kitchen_inventory_entities.dart';
@@ -176,7 +177,7 @@ class _HistoryTxCard extends StatelessWidget {
           '${tx.ingredientName} (${tx.quantity} ${KitchenIngredient.unitLabel(tx.unit)})',
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
-        subtitle: Text(
+        subtitle: AppReadableText(
           [
             Formatters.dateTime(tx.createdAt),
             if (tx.batchNumber.isNotEmpty) l10n.kitchLotPrefix(tx.batchNumber),
@@ -184,8 +185,7 @@ class _HistoryTxCard extends StatelessWidget {
             if (tx.reason.isNotEmpty) tx.reason,
           ].join(' · '),
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
+          preferSingleLine: false,
         ),
         trailing: AppStatusChip(label: tx.typeLabel, tone: tone, dense: true),
       ),

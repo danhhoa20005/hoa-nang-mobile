@@ -4,6 +4,7 @@ import '../formatting/formatters.dart';
 import '../localization/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import 'app_readable_text.dart';
 
 /// Thanh tìm kiếm phẳng chuẩn Green & Sunshine (Spec §6: min54, radius12, border2, không shadow mờ).
 class AppSearchBar extends StatelessWidget {
@@ -107,7 +108,11 @@ class AppDateSelector extends StatelessWidget {
                 if (picked != null) onChanged(picked);
               },
               icon: const Icon(Icons.calendar_today_rounded, size: AppSizes.iconSm),
-              label: Text(Formatters.weekdayDate(date, locale), overflow: TextOverflow.ellipsis),
+              label: AppReadableText(
+                Formatters.weekdayDate(date, locale),
+                preferSingleLine: true,
+                minSingleLineScale: 0.76,
+              ),
             ),
           ),
           IconButton(

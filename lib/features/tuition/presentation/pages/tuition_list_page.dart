@@ -12,6 +12,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -324,12 +325,11 @@ class _InvoiceGroupedRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    AppReadableText(
                       '${l10n.tuitionTotalAmount}: ${Formatters.money(invoice.totalAmount, locale)}'
                       '${invoice.dueDate != null ? ' · ${l10n.tuitionDueDate}: ${Formatters.date(invoice.dueDate, locale)}' : ''}',
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      preferSingleLine: false,
                     ),
                   ],
                 ),

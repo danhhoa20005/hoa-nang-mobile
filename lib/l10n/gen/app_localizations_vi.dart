@@ -12721,6 +12721,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsLanguageEn => 'English';
 
   @override
+  String get settingsTextSize => 'Cỡ chữ';
+
+  @override
+  String get settingsTextSizeSmall => 'Nhỏ';
+
+  @override
+  String get settingsTextSizeMedium => 'Trung bình';
+
+  @override
+  String get settingsTextSizeLarge => 'To';
+
+  @override
+  String get settingsTextSizePreview => 'Hoa Nắng đồng hành cùng bé mỗi ngày';
+
+  @override
   String get settingsHaptics => 'Rung phản hồi';
 
   @override
@@ -12755,7 +12770,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsPrivacyStorageBody =>
-      'Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, ngôn ngữ, rung phản hồi).';
+      'Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, cỡ chữ, ngôn ngữ, rung phản hồi).';
 
   @override
   String get settingsPrivacyNoCacheTitle => 'Dữ liệu nhạy cảm không lưu xuống đĩa';

@@ -4,17 +4,39 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_scale.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../../core/widgets/lucian_day_night_toggle.dart';
 import '../../../../core/widgets/lucian_stretchy_switch.dart';
 import '../bloc/settings_bloc.dart';
 
-/// Khối cài đặt giao diện, ngôn ngữ và rung phản hồi trên màn hình Tài khoản.
+/// Khối cài đặt giao diện, cỡ chữ, ngôn ngữ và rung phản hồi trên màn hình Tài khoản.
 class AccountPreferencesCard extends StatelessWidget {
   const AccountPreferencesCard({super.key, required this.settings});
 
   final SettingsState settings;
+
+  String _textScaleLabel(BuildContext context, AppTextScale scale) {
+    final l10n = context.l10n;
+    return switch (scale) {
+      AppTextScale.small => l10n.settingsTextSizeSmall,
+      AppTextScale.medium => l10n.settingsTextSizeMedium,
+      AppTextScale.large => l10n.settingsTextSizeLarge,
+    };
+  }
+
+  void _selectTextScale(BuildContext context, SettingsBloc bloc, AppTextScale next) {
+    final l10n = context.l10n;
+    bloc.add(SettingsTextScaleChanged(next));
+    showLucianPopupToast(
+      context,
+      message: '${l10n.settingsTextSize}: ${_textScaleLabel(context, next)}',
+      tone: LucianToastTone.info,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +48,7 @@ class AccountPreferencesCard extends StatelessWidget {
       ThemeMode.system => l10n.settingsThemeSystem,
     };
     final langLabel = settings.locale.languageCode == 'en' ? l10n.settingsLanguageEn : l10n.settingsLanguageVi;
+    final textScaleLabel = _textScaleLabel(context, settings.textScale);
 
     final theme = Theme.of(context);
     final isDarkEffective =
@@ -50,8 +73,11 @@ class AccountPreferencesCard extends StatelessWidget {
             minTileHeight: AppSizes.minTouch + 8,
             contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
             leading: badge(Icons.palette_outlined, act.learning),
-            title: Text(l10n.settingsTheme, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-            subtitle: Text(themeLabel),
+            title: AppReadableText(
+              l10n.settingsTheme,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            subtitle: AppReadableText(themeLabel),
             trailing: LucianDayNightToggle(
               isDark: isDarkEffective,
               semanticLabel: '${l10n.settingsTheme}: $themeLabel',
@@ -68,12 +94,70 @@ class AccountPreferencesCard extends StatelessWidget {
           ListTile(
             minTileHeight: AppSizes.minTouch + 8,
             contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+            leading: badge(Icons.format_size_rounded, act.meal),
+            title: AppReadableText(
+              l10n.settingsTextSize,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            subtitle: AppReadableText(textScaleLabel),
+            trailing: Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
+            onTap: () => _pickTextSize(context, bloc),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HnSegmentedTabs<AppTextScale>(
+                  selected: settings.textScale,
+                  onChanged: (next) => _selectTextScale(context, bloc, next),
+                  options: [
+                    HnSegmentOption(value: AppTextScale.small, label: l10n.settingsTextSizeSmall),
+                    HnSegmentOption(value: AppTextScale.medium, label: l10n.settingsTextSizeMedium),
+                    HnSegmentOption(value: AppTextScale.large, label: l10n.settingsTextSizeLarge),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerLowest,
+                    borderRadius: AppRadius.input,
+                    border: Border.all(color: context.tactile.outlineSubtle),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Aa',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: AppReadableText(
+                          l10n.settingsTextSizePreview,
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          preferSingleLine: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, indent: 66),
+          ListTile(
+            minTileHeight: AppSizes.minTouch + 8,
+            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
             leading: badge(Icons.language_rounded, act.care),
-            title: Text(
+            title: AppReadableText(
               l10n.settingsLanguage,
               style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
-            subtitle: Text(langLabel),
+            subtitle: AppReadableText(langLabel),
             trailing: Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
             onTap: () => _pickLanguage(context, bloc),
           ),
@@ -82,8 +166,11 @@ class AccountPreferencesCard extends StatelessWidget {
             minTileHeight: AppSizes.minTouch + 8,
             contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
             leading: badge(Icons.vibration_rounded, act.sleep),
-            title: Text(l10n.settingsHaptics, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
-            subtitle: Text(l10n.settingsHapticsSubtitle),
+            title: AppReadableText(
+              l10n.settingsHaptics,
+              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            subtitle: AppReadableText(l10n.settingsHapticsSubtitle),
             trailing: LucianStretchySwitch(
               value: settings.hapticsEnabled,
               semanticLabel: l10n.settingsHaptics,
@@ -92,6 +179,52 @@ class AccountPreferencesCard extends StatelessWidget {
             onTap: () => bloc.add(SettingsHapticsToggled(!settings.hapticsEnabled)),
           ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _pickTextSize(BuildContext context, SettingsBloc bloc) {
+    final l10n = context.l10n;
+    final options = [
+      (AppTextScale.small, l10n.settingsTextSizeSmall),
+      (AppTextScale.medium, l10n.settingsTextSizeMedium),
+      (AppTextScale.large, l10n.settingsTextSizeLarge),
+    ];
+    return showAppBottomSheet<void>(
+      context,
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+              child: AppReadableText(l10n.settingsTextSize, style: Theme.of(sheetCtx).textTheme.titleMedium),
+            ),
+            for (final opt in options)
+              ListTile(
+                minTileHeight: AppSizes.minTouch + 4,
+                leading: Text(
+                  'Aa',
+                  textScaler: TextScaler.linear(opt.$1.factor),
+                  style: Theme.of(sheetCtx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                title: AppReadableText(opt.$2, textScaler: TextScaler.linear(opt.$1.factor)),
+                subtitle: AppReadableText(
+                  l10n.settingsTextSizePreview,
+                  textScaler: TextScaler.linear(opt.$1.factor),
+                  preferSingleLine: false,
+                ),
+                trailing: settings.textScale == opt.$1 ? const Icon(Icons.check_circle_rounded) : null,
+                selected: settings.textScale == opt.$1,
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _selectTextScale(context, bloc, opt.$1);
+                },
+              ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+        ),
       ),
     );
   }

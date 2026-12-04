@@ -8,6 +8,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -135,13 +136,13 @@ class _ChatThreadViewState extends State<ChatThreadView> {
             appBar: AppBar(
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(conv?.otherName ?? l10n.navMessages, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  AppReadableText(conv?.otherName ?? l10n.navMessages, singleLineOnly: true),
                   if (subtitle != null && subtitle.isNotEmpty)
-                    Text(
+                    AppReadableText(
                       subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      singleLineOnly: true,
                       style: Theme.of(
                         context,
                       ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),

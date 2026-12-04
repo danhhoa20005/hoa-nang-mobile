@@ -5,6 +5,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_inventory_entities.dart';
@@ -114,13 +115,14 @@ class _ReturnLotBodyState extends State<_ReturnLotBody> {
                 for (final tx in widget.exportTransactions)
                   DropdownMenuItem(
                     value: tx.id,
-                    child: Text(
+                    child: AppReadableText(
                       l10n.kitchExportTxOption(
                         Formatters.dateTime(tx.createdAt),
                         tx.quantity,
                         KitchenIngredient.unitLabel(tx.unit),
                       ),
-                      overflow: TextOverflow.ellipsis,
+                      preferSingleLine: true,
+                      minSingleLineScale: 0.76,
                     ),
                   ),
               ],

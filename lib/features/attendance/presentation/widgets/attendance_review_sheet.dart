@@ -5,6 +5,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/attendance_entities.dart';
@@ -190,11 +191,9 @@ class _ReviewCountTile extends StatelessWidget {
               Icon(icon, size: 16, color: fg),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(
+                child: AppReadableText(
                   label,
                   style: theme.textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -210,12 +209,7 @@ class _ReviewCountTile extends StatelessWidget {
           ),
           if (note != null) ...[
             const SizedBox(height: 2),
-            Text(
-              note!,
-              style: theme.textTheme.labelSmall?.copyWith(color: fg),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+            AppReadableText(note!, style: theme.textTheme.labelSmall?.copyWith(color: fg)),
           ],
         ],
       ),

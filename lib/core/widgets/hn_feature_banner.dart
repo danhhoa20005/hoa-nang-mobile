@@ -4,6 +4,7 @@ import '../assets/app_kit_image.dart';
 import '../assets/hoa_nang_kit_assets.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import 'app_readable_text.dart';
 import 'hn_icon_pod.dart';
 
 /// Thẻ tiêu đề minh họa Hoa Nắng nhỏ gọn dùng cho các màn nghiệp vụ hằng ngày
@@ -102,21 +103,19 @@ class HnFeatureBanner extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
+                            AppReadableText(
                               title,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w800,
                                 color: scheme.onSurface,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              preferSingleLine: true,
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            AppReadableText(
                               subtitle,
                               style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.25),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              preferSingleLine: false,
                             ),
                           ],
                         ),

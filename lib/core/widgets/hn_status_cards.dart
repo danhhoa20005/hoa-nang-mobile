@@ -5,6 +5,7 @@ import '../assets/app_svg.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_card.dart';
+import 'app_readable_text.dart';
 import 'lucian_rolling_metric.dart';
 
 /// Tông màu dịu cho thẻ tóm tắt trạng thái chính ([HnStatusHeroCard]).
@@ -74,7 +75,7 @@ class HnStatusHeroCard extends StatelessWidget {
                           Row(
                             children: [
                               Flexible(
-                                child: Text(
+                                child: AppReadableText(
                                   eyebrow.toUpperCase(),
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: eyebrowColor,
@@ -82,8 +83,7 @@ class HnStatusHeroCard extends StatelessWidget {
                                     letterSpacing: 0.7,
                                     fontSize: 10.5,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  preferSingleLine: true,
                                 ),
                               ),
                               if (badge != null) ...[const SizedBox(width: AppSpacing.xs), badge!],
@@ -91,7 +91,7 @@ class HnStatusHeroCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           headlineWidget ??
-                              Text(
+                              AppReadableText(
                                 headline,
                                 style: theme.textTheme.headlineSmall?.copyWith(
                                   fontSize: 22,
@@ -100,20 +100,18 @@ class HnStatusHeroCard extends StatelessWidget {
                                   color: titleColor,
                                   letterSpacing: -0.45,
                                 ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                                preferSingleLine: true,
                               ),
                           if (subtitle != null && subtitle!.isNotEmpty) ...[
                             const SizedBox(height: 4),
-                            Text(
+                            AppReadableText(
                               subtitle!,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: bodyColor,
                                 fontWeight: FontWeight.w600,
                                 height: 1.35,
                               ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              preferSingleLine: false,
                             ),
                           ],
                         ],
@@ -271,12 +269,11 @@ class _StatTile extends StatelessWidget {
       letterSpacing: -0.5,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final labelWidget = Text(
+    final labelWidget = AppReadableText(
       item.label,
       style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700),
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
       textAlign: horizontal ? TextAlign.start : TextAlign.center,
+      preferSingleLine: true,
     );
     final metric = FittedBox(
       fit: BoxFit.scaleDown,

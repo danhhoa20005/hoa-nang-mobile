@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -224,12 +225,7 @@ class _ExpectedOrderCard extends StatelessWidget {
             title: Text('${order.orderCode} · ${order.supplierName}', style: theme.textTheme.titleSmall),
             subtitle: order.itemsSummary.isEmpty
                 ? null
-                : Text(
-                    order.itemsSummary,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall,
-                  ),
+                : AppReadableText(order.itemsSummary, preferSingleLine: false, style: theme.textTheme.bodySmall),
             trailing: order.expectedDelivery == null
                 ? null
                 : AppStatusChip(label: Formatters.date(order.expectedDelivery), tone: StatusTone.info, dense: true),

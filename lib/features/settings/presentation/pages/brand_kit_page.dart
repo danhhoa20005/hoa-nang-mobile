@@ -6,6 +6,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/presentation/widgets/brand_mark.dart';
@@ -153,7 +154,7 @@ class _BrandKitPageState extends State<BrandKitPage> {
           children: [
             const BrandMark(size: 30, variant: BrandMarkVariant.appIcon),
             const SizedBox(width: AppSpacing.xs),
-            Flexible(child: Text(l10n.brandKitTitle, overflow: TextOverflow.ellipsis)),
+            Flexible(child: AppReadableText(l10n.brandKitTitle, singleLineOnly: true)),
           ],
         ),
       ),

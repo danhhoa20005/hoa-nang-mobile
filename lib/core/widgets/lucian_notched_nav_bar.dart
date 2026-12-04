@@ -10,6 +10,7 @@ import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Một mục điều hướng cho thanh đáy chuẩn Facebook × Duolingo [LucianNotchedNavBar].
 class LucianNotchedNavItem {
@@ -227,7 +228,6 @@ class _NavTabSlotState extends State<_NavTabSlot> {
         ? (l10n?.navTabBadgeSemantic(widget.item.label, badgeText) ??
               PureL10n.pCoreNavTabBadge(widget.item.label, badgeText))
         : widget.item.label;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
 
     return Semantics(
       button: true,
@@ -319,11 +319,11 @@ class _NavTabSlotState extends State<_NavTabSlot> {
                               color: widget.selected ? widget.activeColor : widget.idleColor,
                             ) ??
                             TextStyle(color: widget.activeColor, fontSize: 11.5),
-                        child: Text(
+                        child: AppReadableText(
                           widget.item.label,
                           textAlign: TextAlign.center,
-                          maxLines: textScale >= 1.35 ? 2 : 1,
-                          overflow: TextOverflow.ellipsis,
+                          preferSingleLine: true,
+                          minSingleLineScale: 0.76,
                         ),
                       ),
                     ],

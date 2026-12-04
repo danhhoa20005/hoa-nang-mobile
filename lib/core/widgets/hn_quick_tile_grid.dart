@@ -4,6 +4,7 @@ import '../assets/app_svg.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_card.dart';
+import 'app_readable_text.dart';
 import 'hn_card_grid.dart';
 import 'hn_icon_pod.dart';
 
@@ -121,7 +122,7 @@ class _QuickTileCard extends StatelessWidget {
                       children: [
                         iconWidget,
                         const SizedBox(height: 6),
-                        Text(
+                        AppReadableText(
                           item.label,
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontSize: 12,
@@ -130,8 +131,7 @@ class _QuickTileCard extends StatelessWidget {
                             height: 1.2,
                           ),
                           textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          preferSingleLine: true,
                         ),
                       ],
                     ),
@@ -273,19 +273,17 @@ class HnGroupedRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      AppReadableText(
                         title,
                         style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.28),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        preferSingleLine: true,
                       ),
                       if (subtitle != null && subtitle!.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(
+                        AppReadableText(
                           subtitle!,
                           style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.3),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          preferSingleLine: false,
                         ),
                       ],
                     ],

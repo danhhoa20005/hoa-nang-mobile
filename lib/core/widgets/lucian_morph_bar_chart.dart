@@ -8,6 +8,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 import 'app_card.dart';
+import 'app_readable_text.dart';
 import 'lucian_rolling_metric.dart';
 
 /// Một cột dữ liệu trong biểu đồ [LucianMorphBarChart] (#095).
@@ -265,15 +266,15 @@ class _BarColumn extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              AppReadableText(
                 bar.shortLabel,
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontSize: 11,
                   fontWeight: isActive ? FontWeight.w800 : FontWeight.w700,
                   color: isActive ? scheme.onSurface : scheme.onSurfaceVariant,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                singleLineOnly: true,
               ),
             ],
           ),

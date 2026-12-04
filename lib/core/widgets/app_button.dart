@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
+import 'app_readable_text.dart';
 import 'hn_tactile_button.dart';
 
 enum AppButtonVariant { primary, tonal, outlined, text, danger }
@@ -38,7 +39,12 @@ class AppButton extends StatelessWidget {
               children: [
                 if (icon != null) ...[Icon(icon, size: AppSizes.iconSm), const SizedBox(width: AppSpacing.xs)],
                 Flexible(
-                  child: Text(label, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+                  child: AppReadableText(
+                    label,
+                    textAlign: TextAlign.center,
+                    preferSingleLine: true,
+                    minSingleLineScale: 0.76,
+                  ),
                 ),
               ],
             );

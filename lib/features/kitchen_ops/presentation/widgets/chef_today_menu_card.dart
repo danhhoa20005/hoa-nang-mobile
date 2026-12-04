@@ -4,6 +4,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/kitchen_menu_entities.dart';
 
@@ -79,11 +80,10 @@ class ChefTodayMenuCard extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: Text(
+                      child: AppReadableText(
                         dishes,
                         style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        preferSingleLine: false,
                       ),
                     ),
                   ],

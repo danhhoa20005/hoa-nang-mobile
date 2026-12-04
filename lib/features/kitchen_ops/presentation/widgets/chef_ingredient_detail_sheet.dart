@@ -6,6 +6,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/kitchen_inventory_entities.dart';
@@ -279,13 +280,12 @@ class _IngredientTxTile extends StatelessWidget {
           '${tx.typeLabel} · ${tx.quantity} ${KitchenIngredient.unitLabel(tx.unit)}',
           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
-        subtitle: Text(
+        subtitle: AppReadableText(
           '${Formatters.dateTime(tx.createdAt)}'
           '${tx.batchNumber.isNotEmpty ? ' · ${l10n.kitchLotPrefix(tx.batchNumber)}' : ''}'
           '${tx.reason.isNotEmpty ? ' · ${tx.reason}' : ''}',
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+          preferSingleLine: false,
         ),
         trailing: AppStatusChip(label: tx.typeLabel, tone: tone, dense: true),
       ),

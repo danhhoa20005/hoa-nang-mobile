@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Trạng thái trực quan của nút biến hình [LucianMorphActionButton] (#438).
 enum LucianActionButtonPhase { idle, busy, done }
@@ -115,11 +116,10 @@ class LucianMorphActionButton extends StatelessWidget {
                                 const SizedBox(width: AppSpacing.xs),
                               ],
                               Flexible(
-                                child: Text(
+                                child: AppReadableText(
                                   label,
                                   style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  singleLineOnly: true,
                                 ),
                               ),
                             ],

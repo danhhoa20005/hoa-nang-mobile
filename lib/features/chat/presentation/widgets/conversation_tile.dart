@@ -4,6 +4,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../domain/entities/chat_entities.dart';
 
 /// Một dòng hội thoại trong danh sách tin nhắn.
@@ -54,10 +55,8 @@ class ConversationTile extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppReadableText(
                           conversation.otherName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: hasUnread ? FontWeight.w800 : FontWeight.w600,
                           ),
@@ -77,10 +76,8 @@ class ConversationTile extends StatelessWidget {
                   ),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(
+                    AppReadableText(
                       subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
                     ),
                   ],
@@ -88,10 +85,9 @@ class ConversationTile extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppReadableText(
                           preview,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          preferSingleLine: false,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: hasUnread ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
                             fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w400,

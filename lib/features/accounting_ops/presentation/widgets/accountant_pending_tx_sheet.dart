@@ -12,6 +12,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/accounting_detail_entities.dart';
@@ -226,14 +227,14 @@ class _PendingTxCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
+                child: AppReadableText(
                   item.issueWarning.isNotEmpty
                       ? item.issueWarning
                       : (item.note.isNotEmpty ? item.note : l10n.acctTapToViewVoucher),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: false,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: item.issueWarning.isNotEmpty ? semantic.warning : semantic.muted,
                   ),

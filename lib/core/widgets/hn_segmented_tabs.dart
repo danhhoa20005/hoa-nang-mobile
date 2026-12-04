@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Một lựa chọn trong thanh phân đoạn trượt viên thuốc [HnSegmentedTabs].
 class HnSegmentOption<T> {
@@ -169,11 +170,11 @@ class _SegmentItem<T> extends StatelessWidget {
                           fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                         ) ??
                         TextStyle(color: fg),
-                    child: Text(
+                    child: AppReadableText(
                       option.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
+                      preferSingleLine: true,
+                      minSingleLineScale: 0.76,
                     ),
                   ),
                 ),

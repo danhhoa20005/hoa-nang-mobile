@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Một mục hành động trong popup menu tài khoản Lucian #408.
 class LucianAccountMenuItem {
@@ -139,19 +140,17 @@ class _LucianAccountMenuSurface extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              AppReadableText(
                                 name,
                                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                preferSingleLine: true,
                               ),
                               if (subtitle.isNotEmpty) ...[
                                 const SizedBox(height: 1),
-                                Text(
+                                AppReadableText(
                                   subtitle,
                                   style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  preferSingleLine: false,
                                 ),
                               ],
                             ],
@@ -189,14 +188,13 @@ class _LucianAccountMenuSurface extends StatelessWidget {
                                         ),
                                         const SizedBox(width: 10),
                                         Expanded(
-                                          child: Text(
+                                          child: AppReadableText(
                                             item.label,
                                             style: theme.textTheme.bodyMedium?.copyWith(
                                               fontWeight: FontWeight.w700,
                                               color: item.destructive ? semantic.danger : scheme.onSurface,
                                             ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                            preferSingleLine: true,
                                           ),
                                         ),
                                       ],

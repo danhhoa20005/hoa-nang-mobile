@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/leave_request.dart';
@@ -241,9 +242,7 @@ class _DateFieldCard extends StatelessWidget {
               children: [
                 Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
                 const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(value, style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
-                ),
+                Expanded(child: AppReadableText(value, style: theme.textTheme.titleSmall)),
               ],
             ),
           ],

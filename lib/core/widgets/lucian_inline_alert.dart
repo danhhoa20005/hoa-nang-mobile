@@ -7,6 +7,7 @@ import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Mức độ ngữ nghĩa của cảnh báo nội tuyến [LucianInlineAlert] (#072).
 enum LucianAlertTone { info, warning, danger, success }
@@ -167,7 +168,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Flexible(
-                                            child: Text(
+                                            child: AppReadableText(
                                               _expanded
                                                   ? (Localizations.of<AppLocalizations>(
                                                           context,
@@ -184,8 +185,8 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                                 color: accent,
                                                 fontWeight: FontWeight.w800,
                                               ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
+                                              preferSingleLine: true,
+                                              minSingleLineScale: 0.76,
                                             ),
                                           ),
                                           const SizedBox(width: 4),

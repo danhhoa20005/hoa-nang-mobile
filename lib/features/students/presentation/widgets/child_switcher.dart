@@ -5,6 +5,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_progress.dart';
 import '../bloc/child_selector_bloc.dart';
 
@@ -34,16 +35,16 @@ class ChildSwitcher extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  AppReadableText(
                     child.fullName,
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                    overflow: TextOverflow.ellipsis,
+                    singleLineOnly: compact,
                   ),
                   if (child.className.isNotEmpty)
-                    Text(
+                    AppReadableText(
                       child.className,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      overflow: TextOverflow.ellipsis,
+                      singleLineOnly: compact,
                     ),
                 ],
               ),

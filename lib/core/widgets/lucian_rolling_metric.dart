@@ -2,6 +2,8 @@
 
 import 'package:flutter/material.dart';
 
+import 'app_readable_text.dart';
+
 /// Hiển thị chỉ số dạng đồng hồ số cuộn từng chữ số (odometer) theo Lucian #098:
 /// mỗi chữ số tự cuộn theo trục dọc với độ trễ nối tiếp `45ms` và đường cong `cubic-bezier(.3,1.25,.5,1)`.
 ///
@@ -67,12 +69,7 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
     final resolvedStyle = (widget.style ?? Theme.of(context).textTheme.titleMedium)?.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final staticText = Text(
-      widget.value,
-      style: resolvedStyle,
-      maxLines: widget.maxLines,
-      overflow: TextOverflow.ellipsis,
-    );
+    final staticText = AppReadableText(widget.value, style: resolvedStyle, singleLineOnly: widget.maxLines == 1);
 
     if (!_hasDigits || MediaQuery.disableAnimationsOf(context)) return staticText;
 
@@ -136,7 +133,7 @@ class _RollingCharSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final targetDigit = int.tryParse(char);
     if (targetDigit == null) {
-      return Text(char, style: style, maxLines: 1);
+      return Text(char, style: style);
     }
     final startDigit = int.tryParse(prevChar) ?? 0;
     final beginInterval = (index * 0.06).clamp(0.0, 0.35);

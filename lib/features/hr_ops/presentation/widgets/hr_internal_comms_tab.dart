@@ -7,6 +7,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
@@ -100,7 +101,7 @@ class HrInternalCommsTab extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xxs),
-                  Text(ann.message, style: theme.textTheme.bodySmall, maxLines: 3, overflow: TextOverflow.ellipsis),
+                  AppReadableText(ann.message, style: theme.textTheme.bodySmall, preferSingleLine: false),
                   if (ann.eventAt != null || ann.location.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xxs),
                     Text(

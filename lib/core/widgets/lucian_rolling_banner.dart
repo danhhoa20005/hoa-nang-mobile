@@ -9,6 +9,7 @@ import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Một thông báo ngắn cuộn trong dải [LucianRollingBanner] (#073).
 class LucianBannerMessage {
@@ -208,25 +209,23 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
+                                  AppReadableText(
                                     current.title,
                                     style: theme.textTheme.bodyMedium?.copyWith(
                                       color: Colors.white,
                                       fontWeight: FontWeight.w800,
                                       height: 1.2,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    singleLineOnly: true,
                                   ),
                                   if (current.subtitle.isNotEmpty)
-                                    Text(
+                                    AppReadableText(
                                       current.subtitle,
                                       style: theme.textTheme.bodySmall?.copyWith(
                                         color: Colors.white.withValues(alpha: 0.86),
                                         height: 1.25,
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                      singleLineOnly: true,
                                     ),
                                 ],
                               ),

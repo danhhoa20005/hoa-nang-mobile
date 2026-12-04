@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Lưới thẻ đồng đều chiều cao chuẩn **Facebook Card Architecture**:
 ///
@@ -159,7 +160,7 @@ class HnCardActionBar extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Flexible(
-                                  child: Text(
+                                  child: AppReadableText(
                                     action.label,
                                     style: theme.textTheme.labelMedium?.copyWith(
                                       fontWeight: FontWeight.w700,
@@ -167,8 +168,8 @@ class HnCardActionBar extends StatelessWidget {
                                           ? scheme.onSurfaceVariant.withValues(alpha: 0.45)
                                           : (action.color ?? scheme.onSurfaceVariant),
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    preferSingleLine: true,
+                                    minSingleLineScale: 0.76,
                                   ),
                                 ),
                               ],

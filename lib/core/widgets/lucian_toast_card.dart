@@ -8,6 +8,7 @@ import '../localization/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 import 'lucian_toast_badge.dart';
 
 /// Sắc độ thông báo popup toast chuẩn Lucian #435 đồng bộ Green & Sunshine v3.0.0.
@@ -222,11 +223,10 @@ class _LucianToastCardState extends State<LucianToastCard> with TickerProviderSt
                           ),
                           const SizedBox(width: 11),
                           Expanded(
-                            child: Text(
+                            child: AppReadableText(
                               displayMessage,
                               style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              preferSingleLine: false,
                             ),
                           ),
                           if (widget.item.actionLabel != null && !widget.item.undone) ...[

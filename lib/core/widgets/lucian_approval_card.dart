@@ -7,6 +7,7 @@ import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Trạng thái xử lý thực tế (lấy từ server, không optimistic) cho [LucianApprovalCard] (#455).
 enum LucianApprovalPhase { pending, processing, approved, rejected }
@@ -103,18 +104,16 @@ class _ExpandedCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppReadableText(
                       card.title,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      preferSingleLine: true,
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    AppReadableText(
                       card.subtitle,
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      preferSingleLine: false,
                     ),
                   ],
                 ),
@@ -250,15 +249,14 @@ class _CollapsedPill extends StatelessWidget {
           leading,
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppReadableText(
               card.title,
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: struck ? scheme.onSurfaceVariant : scheme.onSurface,
                 decoration: struck ? TextDecoration.lineThrough : TextDecoration.none,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              preferSingleLine: true,
             ),
           ),
           const SizedBox(width: 8),

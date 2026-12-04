@@ -25,6 +25,15 @@ final class SettingsLocaleChanged extends SettingsEvent {
   List<Object?> get props => [languageCode];
 }
 
+final class SettingsTextScaleChanged extends SettingsEvent {
+  const SettingsTextScaleChanged(this.textScale);
+
+  final AppTextScale textScale;
+
+  @override
+  List<Object?> get props => [textScale];
+}
+
 final class SettingsHapticsToggled extends SettingsEvent {
   const SettingsHapticsToggled(this.enabled);
 

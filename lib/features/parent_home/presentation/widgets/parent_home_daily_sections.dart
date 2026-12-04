@@ -198,8 +198,6 @@ class _SummaryLine extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
       child: Text.rich(
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
         TextSpan(
           style: theme.textTheme.bodyMedium,
           children: [

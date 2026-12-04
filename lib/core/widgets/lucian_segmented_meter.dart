@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 import 'app_card.dart';
+import 'app_readable_text.dart';
 
 /// Một phân đoạn dữ liệu trong thanh đo [LucianSegmentedMeter] (#472).
 class LucianMeterSegment {
@@ -85,11 +86,10 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AppReadableText(
                   widget.title,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: true,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -99,7 +99,7 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                   switchInCurve: _swellCurve,
                   switchOutCurve: _ease,
                   child: active == null
-                      ? Text(
+                      ? AppReadableText(
                           widget.summaryText,
                           key: const ValueKey('summary'),
                           style: theme.textTheme.labelMedium?.copyWith(
@@ -107,8 +107,8 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                             color: scheme.onSurface,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          preferSingleLine: true,
+                          minSingleLineScale: 0.76,
                         )
                       : Row(
                           key: ValueKey('seg-${active.label}'),
@@ -125,14 +125,14 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                             ),
                             const SizedBox(width: 5),
                             Flexible(
-                              child: Text(
+                              child: AppReadableText(
                                 '${active.label}: ${active.valueText} · $activePct%',
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   color: scheme.onSurface,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                preferSingleLine: true,
+                                minSingleLineScale: 0.76,
                               ),
                             ),
                           ],
@@ -263,14 +263,14 @@ class _LegendChip extends StatelessWidget {
               ),
               const SizedBox(width: 5),
               Flexible(
-                child: Text(
+                child: AppReadableText(
                   '${segment.label} (${segment.valueText})',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: active ? scheme.onSurface : scheme.onSurfaceVariant,
                     fontWeight: active ? FontWeight.w800 : FontWeight.w600,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: true,
+                  minSingleLineScale: 0.76,
                 ),
               ),
             ],

@@ -4,6 +4,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -169,11 +170,11 @@ class _FinanceKpiCard extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text(
+                child: AppReadableText(
                   item.label,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: true,
+                  minSingleLineScale: 0.76,
                 ),
               ),
             ],
@@ -269,11 +270,10 @@ class AccountingShortcutCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: theme.textTheme.titleSmall),
-                Text(
+                AppReadableText(
                   subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.muted),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: false,
                 ),
               ],
             ),

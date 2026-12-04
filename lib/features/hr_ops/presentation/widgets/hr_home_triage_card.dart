@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_feedback_states.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -252,28 +253,31 @@ class _PresenceSummaryRow extends StatelessWidget {
         ? (baseTotal - snapshot.checkedInCount - onLeave).clamp(0, baseTotal)
         : 0;
 
-    return Row(
-      children: [
-        Expanded(
-          child: _PresencePill(
-            label: l10n.hrOpsPresenceCheckedIn,
-            value: snapshot.attendanceLoaded ? '${snapshot.checkedInCount}' : '—',
-            accent: sem.success,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _PresencePill(
+              label: l10n.hrOpsPresenceCheckedIn,
+              value: snapshot.attendanceLoaded ? '${snapshot.checkedInCount}' : '—',
+              accent: sem.success,
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: _PresencePill(label: l10n.hrOpsLeaveTab, value: '$onLeave', accent: sem.warning),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(
-          child: _PresencePill(
-            label: l10n.hrOpsPresenceNoData,
-            value: snapshot.attendanceLoaded ? '$noDataCount' : l10n.hrOpsNotLoadedShort,
-            accent: sem.info,
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: _PresencePill(label: l10n.hrOpsLeaveTab, value: '$onLeave', accent: sem.warning),
           ),
-        ),
-      ],
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: _PresencePill(
+              label: l10n.hrOpsPresenceNoData,
+              value: snapshot.attendanceLoaded ? '$noDataCount' : l10n.hrOpsNotLoadedShort,
+              accent: sem.info,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -297,20 +301,21 @@ class _PresencePill extends StatelessWidget {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          AppReadableText(
             value,
+            textAlign: TextAlign.center,
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: accent),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            singleLineOnly: true,
           ),
           const SizedBox(height: 2),
-          Text(
+          AppReadableText(
             label,
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            preferSingleLine: true,
+            minSingleLineScale: 0.76,
           ),
         ],
       ),

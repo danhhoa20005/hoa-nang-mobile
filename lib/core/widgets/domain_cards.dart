@@ -5,6 +5,7 @@ import '../../l10n/gen/pure_l10n.dart';
 import '../formatting/formatters.dart';
 import '../theme/app_tokens.dart';
 import 'app_card.dart';
+import 'app_readable_text.dart';
 
 /// Thẻ học sinh dùng chung (danh sách lớp, chọn con, roster đón trả).
 class StudentCard extends StatelessWidget {
@@ -25,22 +26,56 @@ class StudentCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // NOTE (P1-15): Ở màn hình hẹp (< 360dp) hoặc chữ lớn (>= 1.35x), xếp
-          // hành động xuống hàng dưới để tên học sinh không bị ép cụt (an toàn trẻ).
-          final stackTrailing = trailing != null && (constraints.maxWidth < 340 || textScale >= 1.35);
-          final infoRow = Row(
+          // NOTE (P1-15): Ở màn hình hẹp (< 340dp) hoặc chữ lớn (>= 1.35x), xếp
+          // mô tả, huy hiệu và hành động toàn chiều ngang để tên học sinh không bị ép cụt (an toàn trẻ).
+          final isCompact = constraints.maxWidth < 340 || textScale >= 1.35;
+          final stackTrailing = trailing != null && isCompact;
+          if (isCompact) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    AppAvatar(name: name, size: AppSizes.avatarSm),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(child: AppReadableText(name, style: theme.textTheme.titleSmall, preferSingleLine: true)),
+                  ],
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: AppSpacing.xxs),
+                  AppReadableText(
+                    subtitle!,
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    preferSingleLine: false,
+                  ),
+                ],
+                if (badges.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.xxs),
+                  Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: badges),
+                ],
+                if (stackTrailing) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Align(alignment: Alignment.centerRight, child: trailing),
+                ],
+              ],
+            );
+          }
+          return Row(
             children: [
               AppAvatar(name: name),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, style: theme.textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    AppReadableText(name, style: theme.textTheme.titleSmall, preferSingleLine: true),
                     if (subtitle != null)
-                      Text(
+                      AppReadableText(
                         subtitle!,
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        preferSingleLine: false,
                       ),
                     if (badges.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xxs),
@@ -49,16 +84,7 @@ class StudentCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailing != null && !stackTrailing) ...[const SizedBox(width: AppSpacing.xs), trailing!],
-            ],
-          );
-          if (!stackTrailing) return infoRow;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              infoRow,
-              const SizedBox(height: AppSpacing.xs),
-              Align(alignment: Alignment.centerRight, child: trailing),
+              if (trailing != null) ...[const SizedBox(width: AppSpacing.xs), trailing!],
             ],
           );
         },
@@ -106,7 +132,7 @@ class NotificationTile extends StatelessWidget {
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: isRead ? FontWeight.w500 : FontWeight.w800),
                 ),
                 const SizedBox(height: 2),
-                Text(message, style: theme.textTheme.bodySmall, maxLines: 3, overflow: TextOverflow.ellipsis),
+                AppReadableText(message, style: theme.textTheme.bodySmall, preferSingleLine: false),
                 const SizedBox(height: 4),
                 Text(
                   Formatters.dateTime(time),

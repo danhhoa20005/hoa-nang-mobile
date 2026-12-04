@@ -6,6 +6,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
@@ -49,11 +50,10 @@ class _InternalDirectiveHistoryViewState extends State<InternalDirectiveHistoryV
                     icon: const Icon(Icons.arrow_back_rounded),
                   ),
                   Expanded(
-                    child: Text(
+                    child: AppReadableText(
                       _selected!.title,
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                      preferSingleLine: true,
                     ),
                   ),
                 ],

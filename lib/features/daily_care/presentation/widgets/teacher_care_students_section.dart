@@ -5,6 +5,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/domain_cards.dart';
@@ -159,7 +160,7 @@ class _StudentCareTile extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
               decoration: BoxDecoration(color: context.semantic.warningContainer, borderRadius: AppRadius.input),
-              child: Text(note.trim(), maxLines: 3, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
+              child: AppReadableText(note.trim(), preferSingleLine: false, style: theme.textTheme.bodySmall),
             ),
           ),
       ],

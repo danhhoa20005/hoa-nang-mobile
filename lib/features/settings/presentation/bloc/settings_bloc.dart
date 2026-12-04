@@ -6,18 +6,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/localization/app_locale.dart';
 import '../../../../core/logging/redacted_logger.dart';
 import '../../../../core/storage/preferences_storage.dart';
+import '../../../../core/theme/app_text_scale.dart';
 import '../../../../core/utils/app_haptics.dart';
 
 part 'settings_event.dart';
 part 'settings_state.dart';
 
-/// Cài đặt giao diện cục bộ (không nhạy cảm): theme, ngôn ngữ, haptic.
+/// Cài đặt giao diện cục bộ (không nhạy cảm): theme, cỡ chữ, ngôn ngữ, haptic.
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   SettingsBloc(this._prefs) : super(SettingsState.fromPrefs(_prefs)) {
     AppHaptics.enabled = state.hapticsEnabled;
     AppLocale.setLanguageCode(state.locale.languageCode);
     on<SettingsThemeModeChanged>(_onTheme, transformer: sequential());
     on<SettingsLocaleChanged>(_onLocale, transformer: sequential());
+    on<SettingsTextScaleChanged>(_onTextScale, transformer: sequential());
     on<SettingsHapticsToggled>(_onHaptics, transformer: sequential());
   }
 
@@ -32,6 +34,11 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     AppLocale.setLanguageCode(event.languageCode);
     emit(state.copyWith(locale: Locale(event.languageCode)));
     await _persist(() => _prefs.setLocaleCode(event.languageCode), 'locale');
+  }
+
+  Future<void> _onTextScale(SettingsTextScaleChanged event, Emitter<SettingsState> emit) async {
+    emit(state.copyWith(textScale: event.textScale));
+    await _persist(() => _prefs.setTextScale(event.textScale.storageCode), 'textScale');
   }
 
   Future<void> _onHaptics(SettingsHapticsToggled event, Emitter<SettingsState> emit) async {

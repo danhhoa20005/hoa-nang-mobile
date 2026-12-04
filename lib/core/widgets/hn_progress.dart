@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Thanh tiến độ gradient lục bảo có chuyển động dâng mượt lúc hiển thị lần đầu (Sunlit Meadow v4.0).
 ///
@@ -191,19 +192,17 @@ class HnSelectionCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
+                          AppReadableText(
                             title,
                             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            preferSingleLine: true,
                           ),
                           if (subtitle != null && subtitle!.isNotEmpty) ...[
                             const SizedBox(height: 2),
-                            Text(
+                            AppReadableText(
                               subtitle!,
                               style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              preferSingleLine: false,
                             ),
                           ],
                         ],

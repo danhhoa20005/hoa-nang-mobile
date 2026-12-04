@@ -5,6 +5,7 @@ import '../../../../core/assets/app_svg.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
 import 'facebook_menu_catalog.dart';
@@ -187,18 +188,14 @@ class _FacebookShortcutCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        AppReadableText(
                           item.title,
                           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.22),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        AppReadableText(
                           item.group,
                           style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -260,11 +257,9 @@ class FacebookExpandableSection extends StatelessWidget {
                     ExcludeSemantics(child: Icon(icon, size: 22, color: scheme.onSurfaceVariant)),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
+                      child: AppReadableText(
                         title,
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     AnimatedRotation(

@@ -5,6 +5,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 
 /// Định dạng khoảng giờ ngủ hợp lệ thành `"HH:mm – HH:mm (X giờ Y phút)"` (hoặc EN tương ứng).
@@ -209,11 +210,9 @@ class _TimeSlotTile extends StatelessWidget {
               Icon(icon, size: 16, color: theme.colorScheme.primary),
               const SizedBox(width: AppSpacing.xxs),
               Expanded(
-                child: Text(
+                child: AppReadableText(
                   label,
                   style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],

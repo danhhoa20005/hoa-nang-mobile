@@ -7,6 +7,7 @@ import '../../l10n/gen/pure_l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Thanh viên thuốc thông báo nổi có thể gấp gọn thành nút ánh sao theo Lucian #414:
 /// huy hiệu sao lấp lánh bên trái, dòng tin mới kèm mũi tên hành động và nút × thu gọn mượt
@@ -110,14 +111,14 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(
+                              child: AppReadableText(
                                 widget.title,
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   fontWeight: FontWeight.w700,
                                   color: scheme.onSurface,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                preferSingleLine: true,
+                                minSingleLineScale: 0.76,
                               ),
                             ),
                             const SizedBox(width: 6),

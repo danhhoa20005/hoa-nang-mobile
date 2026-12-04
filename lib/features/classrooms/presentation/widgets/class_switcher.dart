@@ -5,6 +5,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_progress.dart';
 import '../bloc/class_selector_bloc.dart';
 
@@ -30,10 +31,10 @@ class ClassSwitcher extends StatelessWidget {
             Icon(Icons.groups_rounded, size: AppSizes.iconSm, color: theme.colorScheme.onPrimaryContainer),
             const SizedBox(width: AppSpacing.xs),
             Flexible(
-              child: Text(
+              child: AppReadableText(
                 selected.name,
                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                overflow: TextOverflow.ellipsis,
+                singleLineOnly: true,
               ),
             ),
             if (state.hasMultiple)

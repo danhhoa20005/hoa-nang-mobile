@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 enum StatusTone { success, warning, danger, info, neutral, primary }
 
@@ -39,10 +40,11 @@ class AppStatusChip extends StatelessWidget {
             Icon(resolvedIcon, size: dense ? 14 : 16, color: fg),
             const SizedBox(width: 5),
             Flexible(
-              child: Text(
+              child: AppReadableText(
                 label,
-                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w800),
+                preferSingleLine: true,
+                minSingleLineScale: 0.76,
               ),
             ),
           ],

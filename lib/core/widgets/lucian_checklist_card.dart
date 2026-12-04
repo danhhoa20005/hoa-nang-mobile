@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 import 'app_card.dart';
+import 'app_readable_text.dart';
 import 'lucian_celebration_burst.dart';
 
 /// Một đầu việc trong thẻ [LucianChecklistCard] (#014).
@@ -87,7 +88,7 @@ class LucianChecklistCard extends StatelessWidget {
                       child: Align(
                         key: ValueKey(allDone),
                         alignment: Alignment.centerLeft,
-                        child: Text(
+                        child: AppReadableText(
                           allDone
                               ? (allDoneSubtitle ??
                                     Localizations.of<AppLocalizations>(
@@ -100,8 +101,7 @@ class LucianChecklistCard extends StatelessWidget {
                             color: allDone ? context.semantic.success : scheme.onSurfaceVariant,
                             fontWeight: allDone ? FontWeight.w700 : FontWeight.w500,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          preferSingleLine: false,
                         ),
                       ),
                     ),
@@ -288,15 +288,14 @@ class _ChecklistRow extends StatelessWidget {
                             color: done ? scheme.onSurfaceVariant : scheme.onSurface,
                             decoration: done ? TextDecoration.lineThrough : TextDecoration.none,
                           ),
-                          child: Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          child: AppReadableText(item.title, preferSingleLine: true),
                         ),
                         if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
                           const SizedBox(height: 2),
-                          Text(
+                          AppReadableText(
                             item.subtitle!,
                             style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            preferSingleLine: false,
                           ),
                         ],
                       ],
@@ -315,15 +314,15 @@ class _ChecklistRow extends StatelessWidget {
                             color: tagColor.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: Text(
+                          child: AppReadableText(
                             item.tag!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: tagColor,
                               fontWeight: FontWeight.w800,
                               fontSize: 11.5,
                             ),
+                            preferSingleLine: true,
+                            minSingleLineScale: 0.76,
                           ),
                         ),
                       ),

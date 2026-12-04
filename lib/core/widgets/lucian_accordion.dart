@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 
 /// Một mục có thể mở rộng trong [LucianAccordion] (#044).
 class LucianAccordionItem {
@@ -150,18 +151,16 @@ class _AccordionTile extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                AppReadableText(
                                   item.title,
                                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                                  preferSingleLine: true,
                                 ),
                                 if (item.subtitle != null && item.subtitle!.isNotEmpty)
-                                  Text(
+                                  AppReadableText(
                                     item.subtitle!,
                                     style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    preferSingleLine: false,
                                   ),
                               ],
                             ),

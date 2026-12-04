@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import 'app_readable_text.dart';
 import 'lucian_auth_motion.dart';
 
 /// Thanh nổi cảnh báo "Có thay đổi chưa lưu" trượt xuống theo Lucian #250:
@@ -73,11 +74,10 @@ class LucianUnsavedBar extends StatelessWidget {
                     Icon(warned ? Icons.warning_amber_rounded : Icons.edit_notifications_outlined, color: fg, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: AppReadableText(
                         label,
                         style: theme.textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w800),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        singleLineOnly: true,
                       ),
                     ),
                     if (onDiscard != null && discardLabel != null) ...[

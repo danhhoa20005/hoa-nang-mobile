@@ -11,6 +11,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -135,7 +136,7 @@ class _ParentPickupViewState extends State<ParentPickupView> {
             children: [
               const ExcludeSemantics(child: AppKitImage(asset: HoaNangKitAssets.moduleSchool, size: 24)),
               const SizedBox(width: AppSpacing.xs),
-              Flexible(child: Text(l10n.pickupsParentTitle, overflow: TextOverflow.ellipsis)),
+              Flexible(child: AppReadableText(l10n.pickupsParentTitle, singleLineOnly: true)),
             ],
           ),
           actions: const [

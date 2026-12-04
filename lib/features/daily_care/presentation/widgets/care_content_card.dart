@@ -8,6 +8,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/care_entities.dart';
@@ -84,10 +85,9 @@ class CareContentCard extends StatelessWidget {
               if (subtitle != null && subtitle!.isNotEmpty) ...[
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Text(
+                  child: AppReadableText(
                     subtitle!,
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
                   ),
                 ),

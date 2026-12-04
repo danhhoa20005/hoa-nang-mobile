@@ -7,6 +7,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../auth/presentation/widgets/brand_mark.dart';
 
 export 'brand_kit_media_sections.dart';
@@ -186,12 +187,14 @@ class BrandKitAssetGrid extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    entry.label,
-                    style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 32),
+                    child: AppReadableText(
+                      entry.label,
+                      style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+                      textAlign: TextAlign.center,
+                      minSingleLineScale: 0.74,
+                    ),
                   ),
                 ],
               ),

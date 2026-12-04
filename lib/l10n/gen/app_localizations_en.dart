@@ -12768,6 +12768,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageEn => 'English';
 
   @override
+  String get settingsTextSize => 'Text size';
+
+  @override
+  String get settingsTextSizeSmall => 'Small';
+
+  @override
+  String get settingsTextSizeMedium => 'Medium';
+
+  @override
+  String get settingsTextSizeLarge => 'Large';
+
+  @override
+  String get settingsTextSizePreview => 'Hoa Nang accompanies your child every day';
+
+  @override
   String get settingsHaptics => 'Haptic feedback';
 
   @override
@@ -12802,7 +12817,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyStorageBody =>
-      'Only your sign-in token (in OS secure storage) and non-sensitive display settings (theme, language, haptics) are saved locally.';
+      'Only your sign-in token (in OS secure storage) and non-sensitive display settings (theme, text size, language, haptics) are saved locally.';
 
   @override
   String get settingsPrivacyNoCacheTitle => 'Sensitive records are not cached to disk';

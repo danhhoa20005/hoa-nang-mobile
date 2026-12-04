@@ -9,6 +9,7 @@ import 'package:school_mobile/core/network/api_client.dart';
 import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/core/storage/preferences_storage.dart';
+import 'package:school_mobile/core/theme/app_text_scale.dart';
 import 'package:school_mobile/features/classrooms/data/repositories/classroom_repository_impl.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
 import 'package:school_mobile/features/classrooms/domain/repositories/classroom_repository.dart';
@@ -110,27 +111,37 @@ void main() {
       prefs = _MockPrefs();
       when(() => prefs.themeMode).thenReturn('light');
       when(() => prefs.localeCode).thenReturn('vi');
+      when(() => prefs.textScale).thenReturn('medium');
       when(() => prefs.hapticsEnabled).thenReturn(true);
       when(() => prefs.setThemeMode(any())).thenAnswer((_) async {});
       when(() => prefs.setLocaleCode(any())).thenAnswer((_) async {});
+      when(() => prefs.setTextScale(any())).thenAnswer((_) async {});
       when(() => prefs.setHapticsEnabled(any())).thenAnswer((_) async {});
     });
 
     blocTest<SettingsBloc, SettingsState>(
-      'đổi theme, ngôn ngữ, rung phản hồi và lưu vào PreferencesStorage',
+      'đổi theme, ngôn ngữ, cỡ chữ, rung phản hồi và lưu vào PreferencesStorage',
       build: () => SettingsBloc(prefs),
       act: (b) => b
         ..add(const SettingsThemeModeChanged(ThemeMode.dark))
         ..add(const SettingsLocaleChanged('en'))
+        ..add(const SettingsTextScaleChanged(AppTextScale.large))
         ..add(const SettingsHapticsToggled(false)),
       expect: () => [
         const SettingsState(themeMode: ThemeMode.dark),
         const SettingsState(themeMode: ThemeMode.dark, locale: Locale('en')),
-        const SettingsState(themeMode: ThemeMode.dark, locale: Locale('en'), hapticsEnabled: false),
+        const SettingsState(themeMode: ThemeMode.dark, locale: Locale('en'), textScale: AppTextScale.large),
+        const SettingsState(
+          themeMode: ThemeMode.dark,
+          locale: Locale('en'),
+          textScale: AppTextScale.large,
+          hapticsEnabled: false,
+        ),
       ],
       verify: (_) {
         verify(() => prefs.setThemeMode('dark')).called(1);
         verify(() => prefs.setLocaleCode('en')).called(1);
+        verify(() => prefs.setTextScale('large')).called(1);
         verify(() => prefs.setHapticsEnabled(false)).called(1);
       },
     );

@@ -36,6 +36,9 @@ class _ThrowingPrefs implements PreferencesStorage {
   String? get localeCode => 'vi';
 
   @override
+  String? get textScale => 'medium';
+
+  @override
   bool get hapticsEnabled => true;
 
   @override
@@ -49,6 +52,9 @@ class _ThrowingPrefs implements PreferencesStorage {
 
   @override
   Future<void> setLocaleCode(String value) => Future.error(StateError('disk full'));
+
+  @override
+  Future<void> setTextScale(String value) => Future.error(StateError('disk full'));
 
   @override
   Future<void> setHapticsEnabled(bool value) => Future.error(StateError('disk full'));

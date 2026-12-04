@@ -22370,6 +22370,36 @@ abstract class AppLocalizations {
   /// **'English'**
   String get settingsLanguageEn;
 
+  /// No description provided for @settingsTextSize.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cỡ chữ'**
+  String get settingsTextSize;
+
+  /// No description provided for @settingsTextSizeSmall.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhỏ'**
+  String get settingsTextSizeSmall;
+
+  /// No description provided for @settingsTextSizeMedium.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình'**
+  String get settingsTextSizeMedium;
+
+  /// No description provided for @settingsTextSizeLarge.
+  ///
+  /// In vi, this message translates to:
+  /// **'To'**
+  String get settingsTextSizeLarge;
+
+  /// No description provided for @settingsTextSizePreview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoa Nắng đồng hành cùng bé mỗi ngày'**
+  String get settingsTextSizePreview;
+
   /// No description provided for @settingsHaptics.
   ///
   /// In vi, this message translates to:
@@ -22427,7 +22457,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPrivacyStorageBody.
   ///
   /// In vi, this message translates to:
-  /// **'Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, ngôn ngữ, rung phản hồi).'**
+  /// **'Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, cỡ chữ, ngôn ngữ, rung phản hồi).'**
   String get settingsPrivacyStorageBody;
 
   /// No description provided for @settingsPrivacyNoCacheTitle.

@@ -4,6 +4,7 @@ import '../assets/app_svg.dart';
 import '../localization/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
+import 'app_readable_text.dart';
 import 'app_status_chip.dart';
 import 'lucian_rolling_metric.dart';
 
@@ -165,11 +166,11 @@ class StatTile extends StatelessWidget {
                         value: value,
                         style: theme.textTheme.titleLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                       ),
-                      Text(
+                      AppReadableText(
                         label,
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        preferSingleLine: true,
+                        minSingleLineScale: 0.76,
                       ),
                     ],
                   ),

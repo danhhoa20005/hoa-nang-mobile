@@ -9,6 +9,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -119,11 +120,10 @@ class ParentTodayStatusHero extends StatelessWidget {
       mascotAsset: HoaNangKitAssets.glassFullBody,
       onTap: onTap,
       footer: (data != null && data.note.isNotEmpty && (checkIn != null || checkOut != null))
-          ? Text(
+          ? AppReadableText(
               data.note,
               style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+              preferSingleLine: false,
             )
           : null,
     );

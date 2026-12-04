@@ -7,6 +7,7 @@ import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -123,12 +124,17 @@ class _DeviceMappingsSheetState extends State<_DeviceMappingsSheet> {
           if (filteredCandidates.isNotEmpty)
             DropdownButtonFormField<QuickLinkCandidate?>(
               initialValue: _selectedCandidate,
+              isExpanded: true,
               decoration: InputDecoration(labelText: l10n.hrOpsMapSelectProfileLabel),
               items: [
                 for (final c in filteredCandidates)
                   DropdownMenuItem(
                     value: c,
-                    child: Text('${c.fullName} (${c.personCode})', overflow: TextOverflow.ellipsis),
+                    child: AppReadableText(
+                      '${c.fullName} (${c.personCode})',
+                      preferSingleLine: true,
+                      minSingleLineScale: 0.76,
+                    ),
                   ),
               ],
               onChanged: (v) => setState(() => _selectedCandidate = v),

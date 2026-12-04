@@ -4,6 +4,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../domain/entities/personal_profile_entities.dart';
@@ -57,14 +58,12 @@ class PersonalProfileHeaderCard extends StatelessWidget {
                       Icon(Icons.school_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                       Expanded(
-                        child: Text(
+                        child: AppReadableText(
                           school,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

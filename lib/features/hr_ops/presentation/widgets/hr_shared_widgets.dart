@@ -6,6 +6,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -89,17 +90,16 @@ class _HrKpiTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                AppReadableText(
                   item.value,
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  singleLineOnly: true,
                 ),
-                Text(
+                AppReadableText(
                   item.label,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: true,
+                  minSingleLineScale: 0.76,
                 ),
               ],
             ),

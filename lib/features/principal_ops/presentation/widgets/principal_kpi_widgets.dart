@@ -5,6 +5,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/lucian_rolling_metric.dart';
@@ -76,11 +77,11 @@ class _KpiTile extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text(
+                child: AppReadableText(
                   item.label,
                   style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: true,
+                  minSingleLineScale: 0.76,
                 ),
               ),
               if (item.onTap != null)
@@ -98,11 +99,10 @@ class _KpiTile extends StatelessWidget {
           ),
           if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(
+            AppReadableText(
               item.subtitle!,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+              preferSingleLine: false,
             ),
           ],
         ],
@@ -155,10 +155,11 @@ class PrincipalMonthSelector extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Flexible(
-                  child: Text(
+                  child: AppReadableText(
                     l10n.prinMonthPeriodLabel(Formatters.period(month)),
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                    overflow: TextOverflow.ellipsis,
+                    preferSingleLine: true,
+                    minSingleLineScale: 0.76,
                   ),
                 ),
               ],

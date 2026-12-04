@@ -5,6 +5,7 @@ import '../../../../core/assets/app_svg.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import 'facebook_menu_catalog.dart';
@@ -58,15 +59,13 @@ class FacebookMenuTopBar extends StatelessWidget {
                       Expanded(
                         child: Semantics(
                           header: true,
-                          child: Text(
+                          child: AppReadableText(
                             title,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.4,
                             ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),
@@ -248,12 +247,10 @@ class _QuickRailTile extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    AppReadableText(
                       item.title,
                       style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.2),
                       textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),

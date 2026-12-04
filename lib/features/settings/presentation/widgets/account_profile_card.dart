@@ -6,6 +6,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -74,11 +75,9 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppReadableText(
                         user.displayName,
                         style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Wrap(
@@ -141,11 +140,9 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
                   ),
                   const SizedBox(width: 9),
                   Expanded(
-                    child: Text(
+                    child: AppReadableText(
                       schoolValue,
                       style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800, color: sem.success),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

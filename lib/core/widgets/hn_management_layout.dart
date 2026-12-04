@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 import 'app_card.dart';
+import 'app_readable_text.dart';
 
 export 'hn_status_cards.dart';
 
@@ -133,7 +134,7 @@ class HnManagementTopBar extends StatelessWidget {
                     const SizedBox(width: AppSpacing.xs),
                   ],
                   Expanded(
-                    child: Text(
+                    child: AppReadableText(
                       title,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontSize: showBrandLogo ? 20 : 19,
@@ -141,8 +142,7 @@ class HnManagementTopBar extends StatelessWidget {
                         color: showBrandLogo ? scheme.primary : scheme.onSurface,
                         letterSpacing: -0.45,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      preferSingleLine: true,
                     ),
                   ),
                   for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 2), actions[i]],
@@ -182,7 +182,7 @@ class HnPageHeading extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (eyebrow != null && eyebrow!.trim().isNotEmpty)
-          Text(
+          AppReadableText(
             eyebrow!.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
               color: scheme.primary,
@@ -191,13 +191,12 @@ class HnPageHeading extends StatelessWidget {
               fontSize: 10.5,
               height: 1.2,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            preferSingleLine: true,
           ),
         if (eyebrow != null && eyebrow!.trim().isNotEmpty) const SizedBox(height: 2),
         Semantics(
           header: true,
-          child: Text(
+          child: AppReadableText(
             title,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontSize: 20,
@@ -205,17 +204,15 @@ class HnPageHeading extends StatelessWidget {
               fontWeight: FontWeight.w800,
               letterSpacing: -0.4,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            preferSingleLine: true,
           ),
         ),
         if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
           const SizedBox(height: 2),
-          Text(
+          AppReadableText(
             subtitle!,
             style: theme.textTheme.bodySmall?.copyWith(fontSize: 12.5, color: scheme.onSurfaceVariant, height: 1.28),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            preferSingleLine: false,
           ),
         ],
       ],
@@ -274,19 +271,17 @@ class HnContextSelectorCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                AppReadableText(
                   title,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  preferSingleLine: true,
                 ),
                 if (subtitle != null && subtitle!.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(
+                  AppReadableText(
                     subtitle!,
                     style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    preferSingleLine: false,
                   ),
                 ],
               ],

@@ -11,6 +11,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../domain/entities/care_entities.dart';
@@ -126,7 +127,7 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
                             ],
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          Text(snippet, maxLines: 2, overflow: TextOverflow.ellipsis),
+                          AppReadableText(snippet, preferSingleLine: false),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             l10n.dailyCareSentInfo(Formatters.time(report.sentAt), report.recordedByName),

@@ -11,7 +11,9 @@ import '../core/localization/l10n.dart';
 import '../core/network/network_info.dart';
 import '../core/platform/native_privacy_shield.dart';
 import '../core/storage/preferences_storage.dart';
+import '../core/theme/app_text_scale.dart';
 import '../core/widgets/app_offline_banner.dart';
+import '../core/widgets/app_readable_text.dart';
 import '../features/auth/domain/entities/auth_entities.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/widgets/brand_mark.dart';
@@ -168,24 +170,33 @@ class _SchoolAppState extends State<SchoolApp> {
               // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
               // Navigator để cả màn trong shell và màn toàn màn hình dùng chung;
               // AppOfflineBanner đặt toàn cục để cả ~130 route (gồm màn push) đều hiển thị khi mất mạng.
-              builder: (context, child) => Stack(
-                children: [
-                  Column(
+              builder: (context, child) {
+                final media = MediaQuery.of(context);
+                final effectiveTextScaler = settings.textScale == AppTextScale.medium
+                    ? media.textScaler
+                    : TextScaler.linear((media.textScaler.scale(14) / 14 * settings.textScale.factor).clamp(0.75, 2.6));
+                return MediaQuery(
+                  data: media.copyWith(textScaler: effectiveTextScaler),
+                  child: Stack(
                     children: [
-                      if (sl.isRegistered<NetworkInfo>())
-                        Material(
-                          type: MaterialType.transparency,
-                          child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
-                        ),
-                      Expanded(
-                        child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
+                      Column(
+                        children: [
+                          if (sl.isRegistered<NetworkInfo>())
+                            Material(
+                              type: MaterialType.transparency,
+                              child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
+                            ),
+                          Expanded(
+                            child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
+                          ),
+                        ],
                       ),
+                      if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
+                      if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
                     ],
                   ),
-                  if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
-                  if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
-                ],
-              ),
+                );
+              },
             );
           },
         ),
@@ -222,11 +233,10 @@ class _MaintenanceOverlayBanner extends StatelessWidget {
                 Icon(Icons.engineering_outlined, color: scheme.onErrorContainer, size: AppSizes.icon),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Text(
+                  child: AppReadableText(
                     failureMessage(l10n, failure),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onErrorContainer),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    preferSingleLine: false,
                   ),
                 ),
                 TextButton(

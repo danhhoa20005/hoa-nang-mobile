@@ -5,6 +5,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/guard_gate_entities.dart';
@@ -204,12 +205,7 @@ class _VerificationIncidentItem extends StatelessWidget {
         children: [
           AppCardHeader(
             title: Text('$categoryLabel · ${incident.location}', style: theme.textTheme.titleSmall),
-            subtitle: Text(
-              incident.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall,
-            ),
+            subtitle: AppReadableText(incident.description, preferSingleLine: false, style: theme.textTheme.bodySmall),
             trailing: AppStatusChip(label: l10n.guardAlertChip, tone: StatusTone.danger, dense: true),
           ),
           const SizedBox(height: AppSpacing.xs),

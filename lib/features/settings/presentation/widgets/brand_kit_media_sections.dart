@@ -6,6 +6,7 @@ import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../auth/presentation/widgets/brand_mark.dart';
 
 /// Khối Pattern lặp liền mạch (3 PNG) & Ảnh nền ứng dụng (8 WebP).
@@ -64,12 +65,11 @@ class BrandKitPatternsAndBackgrounds extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      AppReadableText(
                         patterns[i].$1,
                         style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
                         textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        singleLineOnly: true,
                       ),
                     ],
                   ),
@@ -105,12 +105,11 @@ class BrandKitPatternsAndBackgrounds extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  AppReadableText(
                     item.$1,
                     style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
                     textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    singleLineOnly: true,
                   ),
                 ],
               ),
@@ -178,8 +177,18 @@ class BrandKitColorAndShapes extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  Text(s.$1, style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800), maxLines: 1),
-                  Text(s.$2, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                  AppReadableText(
+                    s.$1,
+                    style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+                    textAlign: TextAlign.center,
+                    singleLineOnly: true,
+                  ),
+                  AppReadableText(
+                    s.$2,
+                    style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    textAlign: TextAlign.center,
+                    singleLineOnly: true,
+                  ),
                 ],
               ),
             );

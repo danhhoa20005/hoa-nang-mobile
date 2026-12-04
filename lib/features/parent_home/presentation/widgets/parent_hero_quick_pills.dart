@@ -8,6 +8,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 
 /// Thanh 2 nút thao tác nhanh tactile chuẩn Duolingo ngay dưới thẻ trạng thái đầu trang Phụ huynh:
 /// "Đón trẻ" (`TenantModules.pickups`) và "Xin nghỉ" (`TenantModules.attendance`).
@@ -134,11 +135,10 @@ class _QuickActionPill extends StatelessWidget {
                       Icon(icon, size: 18, color: fg),
                       const SizedBox(width: 6),
                       Flexible(
-                        child: Text(
+                        child: AppReadableText(
                           label,
                           style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          singleLineOnly: true,
                         ),
                       ),
                     ],

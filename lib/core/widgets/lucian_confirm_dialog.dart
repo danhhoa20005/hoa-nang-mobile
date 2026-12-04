@@ -6,6 +6,7 @@ import '../localization/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
+import 'app_readable_text.dart';
 import 'lucian_trash_painter.dart';
 
 /// Đường cong lò xo vào/ra chuẩn Lucian #436 (`cubic-bezier(.3, 1.45, .5, 1)` & `cubic-bezier(.5, 0, .75, 0)`).
@@ -149,7 +150,11 @@ class _LucianConfirmDialogState extends State<LucianConfirmDialog> with SingleTi
             animation: _trashController,
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(widget.title, style: theme.textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
+          AppReadableText(
+            widget.title,
+            style: theme.textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+            preferSingleLine: true,
+          ),
         ],
       ),
       content: SingleChildScrollView(
@@ -178,11 +183,11 @@ class _LucianConfirmDialogState extends State<LucianConfirmDialog> with SingleTi
                     foregroundColor: scheme.onSurface,
                   ),
                   onPressed: _busy ? null : _onCancel,
-                  child: Text(
+                  child: AppReadableText(
                     widget.cancelLabel ?? l10n.commonCancel,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
+                    preferSingleLine: true,
+                    minSingleLineScale: 0.76,
                   ),
                 ),
               ),
@@ -200,11 +205,11 @@ class _LucianConfirmDialogState extends State<LucianConfirmDialog> with SingleTi
                   disabledForegroundColor: confirmFg,
                 ),
                 onPressed: _busy ? null : _onConfirm,
-                child: Text(
+                child: AppReadableText(
                   widget.confirmLabel ?? (widget.showCancel ? l10n.commonConfirm : l10n.commonClose),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
+                  preferSingleLine: true,
+                  minSingleLineScale: 0.76,
                 ),
               ),
             ),
@@ -278,7 +283,11 @@ class _LucianReasonDialogState extends State<LucianReasonDialog> {
             child: Icon(Icons.edit_note_rounded, size: 30, color: semantic.warning),
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(widget.title, style: theme.textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
+          AppReadableText(
+            widget.title,
+            style: theme.textTheme.titleLarge?.copyWith(fontSize: 18, fontWeight: FontWeight.w800),
+            preferSingleLine: true,
+          ),
         ],
       ),
       content: SingleChildScrollView(
@@ -314,7 +323,12 @@ class _LucianReasonDialogState extends State<LucianReasonDialog> {
                   foregroundColor: scheme.onSurface,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.commonCancel, maxLines: 2, overflow: TextOverflow.ellipsis),
+                child: AppReadableText(
+                  l10n.commonCancel,
+                  textAlign: TextAlign.center,
+                  preferSingleLine: true,
+                  minSingleLineScale: 0.76,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
@@ -330,11 +344,11 @@ class _LucianReasonDialogState extends State<LucianReasonDialog> {
                   disabledForegroundColor: tactile.onDisabledFace,
                 ),
                 onPressed: canSubmit ? () => Navigator.of(context).pop(_controller.text.trim()) : null,
-                child: Text(
+                child: AppReadableText(
                   widget.confirmLabel ?? l10n.commonConfirm,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
+                  preferSingleLine: true,
+                  minSingleLineScale: 0.76,
                 ),
               ),
             ),
