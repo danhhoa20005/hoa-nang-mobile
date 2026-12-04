@@ -137,6 +137,14 @@ plutil -lint ios/Runner/PrivacyInfo.xcprivacy ios/Runner/Info.plist
 
 ## Tài liệu chi tiết
 
+### Hồ sơ Kiểm định & Nâng cấp Chuyên sâu V2 (`docs/advanced_quality/` — Cập nhật `2026-12-04`)
+
+- [`docs/advanced_quality/ISSUE_REGISTRY.md`](docs/advanced_quality/ISSUE_REGISTRY.md) — Sổ đăng ký toàn bộ 52 hạng mục kiểm định V2 (`CODE-01`, `STATE`, `DATA`, `NET`, `APP`, `UX`, `PERF`, `QA`)
+- [`docs/advanced_quality/FEATURE_COVERAGE_MATRIX.md`](docs/advanced_quality/FEATURE_COVERAGE_MATRIX.md) — Ma trận kiểm kê thực tế 27 features, 68 pages, 79 BLoCs, 107 sheets & LCOV từng feature
+- [`docs/advanced_quality/IMPLEMENTATION_REPORT.md`](docs/advanced_quality/IMPLEMENTATION_REPORT.md) — Chi tiết từng batch sửa lỗi, call graph before/after (`CODE-02`) & di trú baseline v2
+- [`docs/advanced_quality/VERIFICATION_REPORT.md`](docs/advanced_quality/VERIFICATION_REPORT.md) — Bằng chứng thực thi `993/993` test (`979` non-golden + `14` golden `0.00%`), `51/51` `TZ=Asia/Ho_Chi_Minh`, LCOV `66,53%` & cài bản release lên máy thật
+- [`docs/advanced_quality/BACKEND_DEPENDENCIES.md`](docs/advanced_quality/BACKEND_DEPENDENCIES.md) — Danh mục 8 phụ thuộc backend/web (không sửa backend, đã có fallback fail-closed phía mobile)
+
 ### Hồ sơ Sẵn sàng Phát hành (`docs/release_readiness/` — Cập nhật `2026-12-04`)
 
 - [`docs/release_readiness/00_BASELINE.md`](docs/release_readiness/00_BASELINE.md) — Mốc baseline, cấu trúc mã nguồn & công cụ
