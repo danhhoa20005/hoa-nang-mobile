@@ -60,8 +60,8 @@ class _SchoolAppState extends State<SchoolApp> {
     onOnboardingCompleted: _completeOnboarding,
   );
   late final AppLifecycleListener _lifecycle;
+  final ValueNotifier<int> _resumeTick = ValueNotifier<int>(0);
   DateTime? _lastRevalidateAt;
-  Timer? _splashHoldTimer;
   bool _obscureForPrivacy = false;
 
   void _completeOnboarding() {
@@ -75,19 +75,15 @@ class _SchoolAppState extends State<SchoolApp> {
   @override
   void initState() {
     super.initState();
-    // Chờ khung hình đầu tiên của Flutter vẽ xong màn Splash 1 rồi mới giữ nhịp chào ~450ms
-    // trước khi khôi phục phiên & chuyển sang Onboarding/Đăng nhập (nhanh gọn, không chớp).
+    // Khôi phục phiên ngay sau khung hình đầu tiên, không chèn độ trễ giả (HN-022).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _splashHoldTimer = Timer(const Duration(milliseconds: 450), () {
-        if (mounted) _authBloc.add(const AuthStarted());
-      });
+      if (mounted) _authBloc.add(const AuthStarted());
     });
     unawaited(_privacyShield.setProtected(_authBloc.state.status == AuthStatus.authenticated));
     _lifecycle = AppLifecycleListener(onResume: _onAppResumed, onStateChange: _onLifecycleChanged);
   }
 
-  /// SECURITY: xác thực lại phiên + `enabledModules` sau khi người dùng mở lại
+  /// SECURITY: xác thực lại phiên + `enabledModules` và làm mới số chưa đọc khi mở lại
   /// ứng dụng từ nền (có giới hạn tần suất 30 giây tránh gọi dồn dập).
   void _onAppResumed() {
     if (_authBloc.state.status != AuthStatus.authenticated) return;
@@ -97,6 +93,7 @@ class _SchoolAppState extends State<SchoolApp> {
     }
     _lastRevalidateAt = now;
     _authBloc.add(const AuthSessionRevalidated());
+    _resumeTick.value++;
   }
 
   /// SECURITY (G4): che dữ liệu học sinh/y tế/lương khi ứng dụng thực sự đi vào nền
@@ -109,11 +106,11 @@ class _SchoolAppState extends State<SchoolApp> {
 
   @override
   void dispose() {
-    _splashHoldTimer?.cancel();
     _lifecycle.dispose();
     _router.dispose();
     _authRefresh.dispose();
     _needsOnboarding.dispose();
+    _resumeTick.dispose();
     super.dispose();
   }
 
@@ -129,7 +126,12 @@ class _SchoolAppState extends State<SchoolApp> {
         listener: (_, state) {
           final authed = state.status == AuthStatus.authenticated;
           unawaited(_privacyShield.setProtected(authed));
-          if (authed && _obscureForPrivacy && mounted) {
+          if (!authed) {
+            // SECURITY (HN-010): Xóa sạch cache ảnh trong RAM khi đăng xuất / đổi phiên.
+            PaintingBinding.instance.imageCache
+              ..clear()
+              ..clearLiveImages();
+          } else if (_obscureForPrivacy && mounted) {
             final current = WidgetsBinding.instance.lifecycleState;
             if (current == null || !shouldObscureAppForLifecycle(current)) {
               setState(() => _obscureForPrivacy = false);
@@ -173,7 +175,9 @@ class _SchoolAppState extends State<SchoolApp> {
                           type: MaterialType.transparency,
                           child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
                         ),
-                      Expanded(child: SessionScope(child: child ?? const SizedBox.shrink())),
+                      Expanded(
+                        child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
+                      ),
                     ],
                   ),
                   if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/l10n.dart';
 import '../../core/session/tenant_modules.dart';
+import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/hr_ops/presentation/pages/hr_attendance_biometrics_page.dart';
 import '../../features/hr_ops/presentation/pages/hr_home_page.dart';
 import '../../features/hr_ops/presentation/pages/hr_payroll_comms_page.dart';
 import '../../features/hr_ops/presentation/pages/hr_staffing_page.dart';
 import '../../features/settings/presentation/pages/account_page.dart';
+import '../navigation/role_nav_registry.dart';
 import '../router/app_paths.dart';
 import 'role_shell_scaffold.dart';
 import 'tenant_module_gate.dart';
@@ -15,44 +18,30 @@ import 'tenant_module_gate.dart';
 StatefulShellRoute hrShellRoute() {
   return StatefulShellRoute.indexedStack(
     builder: (context, state, shell) {
+      final session = watchAuthSessionForShell(context);
+      final visible = RoleNavRegistry.visibleDestinations(
+        role: UserRole.hr,
+        user: session?.user,
+        tenant: session?.tenant,
+      );
       return RoleShellScaffold(
         shell: shell,
-        destinations: const [
-          ShellDestination(label: 'Nhân sự', icon: Icons.badge_outlined, selectedIcon: Icons.badge_rounded),
-          ShellDestination(label: 'Phân công', icon: Icons.groups_outlined, selectedIcon: Icons.groups_rounded),
-          ShellDestination(
-            label: 'Chấm công',
-            icon: Icons.fingerprint_outlined,
-            selectedIcon: Icons.fingerprint_rounded,
-          ),
-          ShellDestination(label: 'Lương', icon: Icons.payments_outlined, selectedIcon: Icons.payments_rounded),
-          ShellDestination(label: 'Menu', icon: Icons.menu_rounded, selectedIcon: Icons.menu_open_rounded),
-        ],
+        destinations: RoleNavRegistry.shellDestinations(context.l10n, visible),
+        visibleBranchIndices: [for (final d in visible) d.branchIndex],
       );
     },
     branches: [
-      _branch(
-        AppPaths.hrHome,
-        const TenantModuleGate(anyOf: [TenantModules.hr, TenantModules.accounts], child: HrHomePage()),
-      ),
+      _branch(AppPaths.hrHome, const TenantModuleGate(anyOf: RoleNavRegistry.hrHomeModules, child: HrHomePage())),
       _branch(
         AppPaths.hrStaffing,
-        const TenantModuleGate(
-          anyOf: [TenantModules.hr, TenantModules.classrooms, TenantModules.students],
-          child: HrStaffingPage(),
-        ),
+        const TenantModuleGate(anyOf: RoleNavRegistry.hrStaffingModules, child: HrStaffingPage()),
       ),
       _branch(
         AppPaths.hrAttendance,
-        const TenantModuleGate(
-          anyOf: [TenantModules.timekeeping, TenantModules.hr],
-          child: HrAttendanceBiometricsPage(),
-        ),
+        const TenantModuleGate(anyOf: RoleNavRegistry.hrAttendanceModules, child: HrAttendanceBiometricsPage()),
       ),
-      _branch(
-        AppPaths.hrPayroll,
-        const TenantModuleGate(anyOf: [TenantModules.hr, TenantModules.notifications], child: HrPayrollCommsPage()),
-      ),
+      // HN-027-M3: Tab Lương & Nội bộ HR yêu cầu module `hr` (khớp `/hr/internal` trên backend).
+      _branch(AppPaths.hrPayroll, const TenantModuleGate(module: TenantModules.hr, child: HrPayrollCommsPage())),
       _branch(AppPaths.hrAccount, const AccountPage()),
     ],
   );

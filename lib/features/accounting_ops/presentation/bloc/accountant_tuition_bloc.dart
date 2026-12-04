@@ -21,55 +21,89 @@ part 'accountant_tuition_state.dart';
 class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuitionState> {
   AccountantTuitionBloc(this._repo, {AccountingMonth? initialMonth})
     : super(AccountantTuitionState(month: initialMonth)) {
-    on<AccountantTuitionStarted>(_onStarted, transformer: restartable());
-    on<AccountantTuitionMonthChanged>(_onMonthChanged, transformer: restartable());
+    on<AccountantTuitionStarted>(
+      (e, emit) => _startMonthLoad(emit, e.month ?? state.month, loadClassrooms: true),
+      transformer: restartable(),
+    );
+    on<AccountantTuitionMonthChanged>(
+      (e, emit) => _startMonthLoad(emit, e.month, clearPreview: true),
+      transformer: restartable(),
+    );
     on<AccountantTuitionSegmentChanged>((e, emit) => emit(state.copyWith(segment: e.segment)));
     on<AccountantTuitionRefreshed>(_onRefreshed, transformer: droppable());
     on<AccountantTuitionClassroomChanged>(_onClassroomChanged, transformer: restartable());
     on<AccountantTuitionStatusFilterChanged>(_onStatusFilterChanged, transformer: restartable());
-    on<AccountantTuitionSearchChanged>(_onSearchChanged, transformer: restartable());
-    on<AccountantTuitionPaymentRecorded>(_onPaymentRecorded, transformer: droppable());
-    on<AccountantTuitionAdjusted>(_onAdjusted, transformer: droppable());
+    on<AccountantTuitionSearchChanged>((e, emit) async {
+      emit(state.copyWith(searchQuery: e.query));
+      await _loadInvoicesOnly(emit);
+    }, transformer: restartable());
+    on<AccountantTuitionPaymentRecorded>(
+      (e, emit) => _runOk(emit, () => _repo.recordPayment(e.input), 'Đã ghi nhận thanh toán học phí'),
+      transformer: droppable(),
+    );
+    on<AccountantTuitionAdjusted>(
+      (e, emit) => _runOk(emit, () => _repo.adjustInvoice(e.input), 'Đã điều chỉnh hóa đơn và cập nhật công nợ'),
+      transformer: droppable(),
+    );
     on<AccountantTuitionBulkPreviewed>(_onBulkPreviewed, transformer: restartable());
-    on<AccountantTuitionBulkCreated>(_onBulkCreated, transformer: droppable());
+    on<AccountantTuitionBulkCreated>(
+      (e, emit) => _runMutation(emit, () => _repo.createBulkTuition(e.input), clearPreview: true),
+      transformer: droppable(),
+    );
     on<AccountantTuitionBulkPreviewCleared>((_, emit) => emit(state.copyWith(clearBulkPreview: true)));
     on<AccountantTuitionDebtReminded>(_onDebtReminded, transformer: droppable());
-    on<AccountantTuitionFeeScheduleSaved>(_onFeeScheduleSaved, transformer: droppable());
-    on<AccountantTuitionFeeScheduleDeleted>(_onFeeScheduleDeleted, transformer: droppable());
-    on<AccountantTuitionRefundCreated>(_onRefundCreated, transformer: droppable());
-    on<AccountantTuitionRefundPaid>(_onRefundPaid, transformer: droppable());
+    on<AccountantTuitionFeeScheduleSaved>(
+      (e, emit) => _runOk(emit, () => _repo.saveFeeSchedule(e.input), 'Đã lưu mức thu biểu phí'),
+      transformer: droppable(),
+    );
+    on<AccountantTuitionFeeScheduleDeleted>(
+      (e, emit) => _runOk(emit, () => _repo.deleteFeeSchedule(e.scheduleId), 'Đã xóa biểu phí mẫu'),
+      transformer: droppable(),
+    );
+    on<AccountantTuitionRefundCreated>(
+      (e, emit) => _runOk(emit, () => _repo.createRefundRequest(e.input), 'Đã gửi yêu cầu hoàn học phí chờ duyệt'),
+      transformer: droppable(),
+    );
+    on<AccountantTuitionRefundPaid>(
+      (e, emit) => _runOk(emit, () => _repo.payRefundRequest(e.input), 'Đã ghi chi hoàn học phí vào sổ'),
+      transformer: droppable(),
+    );
     on<AccountantTuitionPaymentsLoaded>(_onPaymentsLoaded, transformer: restartable());
     on<AccountantTuitionReceiptLoaded>(_onReceiptLoaded, transformer: restartable());
   }
 
   final AccountingOpsRepository _repo;
+  Cancellation? _loadCancel;
+  Cancellation? _invoicesCancel;
+  Cancellation? _paymentsCancel;
+  Cancellation? _receiptCancel;
 
-  Future<void> _onStarted(AccountantTuitionStarted event, Emitter<AccountantTuitionState> emit) async {
-    final target = event.month ?? state.month;
-    emit(
-      state.copyWith(
-        month: target,
-        status: LoadStatus.loading,
-        clearFailure: true,
-        clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
-      ),
-    );
-    await _loadAll(emit, month: target, loadClassrooms: true);
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _invoicesCancel?.cancel();
+    _paymentsCancel?.cancel();
+    _receiptCancel?.cancel();
+    return super.close();
   }
 
-  Future<void> _onMonthChanged(AccountantTuitionMonthChanged event, Emitter<AccountantTuitionState> emit) async {
+  Future<void> _startMonthLoad(
+    Emitter<AccountantTuitionState> emit,
+    AccountingMonth month, {
+    bool loadClassrooms = false,
+    bool clearPreview = false,
+  }) async {
     emit(
       state.copyWith(
-        month: event.month,
+        month: month,
         status: LoadStatus.loading,
         clearFailure: true,
         clearSubmitFailure: true,
         clearWriteRecoveryFailure: true,
-        clearBulkPreview: true,
+        clearBulkPreview: clearPreview,
       ),
     );
-    await _loadAll(emit, month: event.month);
+    await _loadAll(emit, month: month, loadClassrooms: loadClassrooms);
   }
 
   Future<void> _onRefreshed(AccountantTuitionRefreshed event, Emitter<AccountantTuitionState> emit) async {
@@ -93,14 +127,11 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     await _loadAll(emit, month: state.month);
   }
 
-  Future<void> _onClassroomChanged(
-    AccountantTuitionClassroomChanged event,
-    Emitter<AccountantTuitionState> emit,
-  ) async {
+  Future<void> _onClassroomChanged(AccountantTuitionClassroomChanged e, Emitter<AccountantTuitionState> emit) async {
     emit(
       state.copyWith(
-        classroomFilter: event.classroomId,
-        clearClassroomFilter: event.classroomId == null,
+        classroomFilter: e.classroomId,
+        clearClassroomFilter: e.classroomId == null,
         status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
       ),
     );
@@ -108,21 +139,16 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   }
 
   Future<void> _onStatusFilterChanged(
-    AccountantTuitionStatusFilterChanged event,
+    AccountantTuitionStatusFilterChanged e,
     Emitter<AccountantTuitionState> emit,
   ) async {
     emit(
       state.copyWith(
-        statusFilter: event.statusFilter,
-        clearStatusFilter: event.statusFilter == null,
+        statusFilter: e.statusFilter,
+        clearStatusFilter: e.statusFilter == null,
         status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
       ),
     );
-    await _loadInvoicesOnly(emit);
-  }
-
-  Future<void> _onSearchChanged(AccountantTuitionSearchChanged event, Emitter<AccountantTuitionState> emit) async {
-    emit(state.copyWith(searchQuery: event.query));
     await _loadInvoicesOnly(emit);
   }
 
@@ -131,7 +157,9 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     required AccountingMonth month,
     bool loadClassrooms = false,
   }) async {
-    final c = Cancellation();
+    _loadCancel?.cancel();
+    _invoicesCancel?.cancel();
+    final c = _loadCancel = Cancellation();
     final apiStatus = state.statusFilter == 'overdue' ? null : state.statusFilter;
     final futures = await (
       _repo.getAccountingPeriod(month.monthKey, cancellation: c),
@@ -185,7 +213,8 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   }
 
   Future<void> _loadInvoicesOnly(Emitter<AccountantTuitionState> emit, {int page = 1, bool append = false}) async {
-    final c = Cancellation();
+    _invoicesCancel?.cancel();
+    final c = _invoicesCancel = Cancellation();
     final apiStatus = state.statusFilter == 'overdue' ? null : state.statusFilter;
     final res = await _repo.getInvoices(
       periodKey: state.month.periodKey,
@@ -233,6 +262,9 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     );
   }
 
+  Future<void> _runOk<T>(Emitter<AccountantTuitionState> emit, Future<Result<T>> Function() action, String msg) =>
+      _runMutation(emit, () async => (await action()).map((_) => msg));
+
   Future<void> _runMutation(
     Emitter<AccountantTuitionState> emit,
     Future<Result<String>> Function() action, {
@@ -269,17 +301,6 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     );
   }
 
-  Future<void> _onPaymentRecorded(AccountantTuitionPaymentRecorded event, Emitter<AccountantTuitionState> emit) =>
-      _runMutation(
-        emit,
-        () async => (await _repo.recordPayment(event.input)).map((_) => 'Đã ghi nhận thanh toán học phí'),
-      );
-
-  Future<void> _onAdjusted(AccountantTuitionAdjusted event, Emitter<AccountantTuitionState> emit) => _runMutation(
-    emit,
-    () async => (await _repo.adjustInvoice(event.input)).map((_) => 'Đã điều chỉnh hóa đơn và cập nhật công nợ'),
-  );
-
   Future<void> _onBulkPreviewed(AccountantTuitionBulkPreviewed event, Emitter<AccountantTuitionState> emit) async {
     emit(state.copyWith(bulkPreviewLoading: true, clearSubmitFailure: true));
     final res = await _repo.previewBulkTuition(event.input);
@@ -289,9 +310,6 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
       (preview) => emit(state.copyWith(bulkPreviewLoading: false, bulkPreview: preview)),
     );
   }
-
-  Future<void> _onBulkCreated(AccountantTuitionBulkCreated event, Emitter<AccountantTuitionState> emit) =>
-      _runMutation(emit, () => _repo.createBulkTuition(event.input), clearPreview: true);
 
   Future<void> _onDebtReminded(AccountantTuitionDebtReminded event, Emitter<AccountantTuitionState> emit) =>
       _runMutation(
@@ -303,30 +321,11 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         )).map((r) => r.message),
       );
 
-  Future<void> _onFeeScheduleSaved(AccountantTuitionFeeScheduleSaved event, Emitter<AccountantTuitionState> emit) =>
-      _runMutation(emit, () async => (await _repo.saveFeeSchedule(event.input)).map((_) => 'Đã lưu mức thu biểu phí'));
-
-  Future<void> _onFeeScheduleDeleted(AccountantTuitionFeeScheduleDeleted event, Emitter<AccountantTuitionState> emit) =>
-      _runMutation(
-        emit,
-        () async => (await _repo.deleteFeeSchedule(event.scheduleId)).map((_) => 'Đã xóa biểu phí mẫu'),
-      );
-
-  Future<void> _onRefundCreated(AccountantTuitionRefundCreated event, Emitter<AccountantTuitionState> emit) =>
-      _runMutation(
-        emit,
-        () async => (await _repo.createRefundRequest(event.input)).map((_) => 'Đã gửi yêu cầu hoàn học phí chờ duyệt'),
-      );
-
-  Future<void> _onRefundPaid(AccountantTuitionRefundPaid event, Emitter<AccountantTuitionState> emit) => _runMutation(
-    emit,
-    () async => (await _repo.payRefundRequest(event.input)).map((_) => 'Đã ghi chi hoàn học phí vào sổ'),
-  );
-
   Future<void> _onPaymentsLoaded(AccountantTuitionPaymentsLoaded event, Emitter<AccountantTuitionState> emit) async {
     emit(state.copyWith(paymentsStatus: LoadStatus.loading, invoicePayments: const [], clearReceipt: true));
-    final res = await _repo.getInvoicePayments(event.invoiceId);
-    if (emit.isDone) return;
+    _paymentsCancel?.cancel();
+    final res = await _repo.getInvoicePayments(event.invoiceId, cancellation: _paymentsCancel = Cancellation());
+    if (emit.isDone || res.failureOrNull is CancelledFailure) return;
     res.fold(
       (f) => emit(state.copyWith(paymentsStatus: LoadStatus.failure, submitFailure: f)),
       (items) => emit(
@@ -337,8 +336,9 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
 
   Future<void> _onReceiptLoaded(AccountantTuitionReceiptLoaded event, Emitter<AccountantTuitionState> emit) async {
     emit(state.copyWith(receiptStatus: LoadStatus.loading, clearReceipt: true));
-    final res = await _repo.getPaymentReceipt(event.paymentId);
-    if (emit.isDone) return;
+    _receiptCancel?.cancel();
+    final res = await _repo.getPaymentReceipt(event.paymentId, cancellation: _receiptCancel = Cancellation());
+    if (emit.isDone || res.failureOrNull is CancelledFailure) return;
     res.fold(
       (f) => emit(state.copyWith(receiptStatus: LoadStatus.failure, submitFailure: f)),
       (receipt) => emit(state.copyWith(receiptStatus: LoadStatus.success, selectedReceipt: receipt)),

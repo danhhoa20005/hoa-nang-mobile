@@ -58,6 +58,9 @@ final class ChatThreadState extends Equatable {
     this.actionStatus = SubmitStatus.idle,
     this.actionFailure,
     this.lastUpdated,
+    this.archiving = false,
+    this.archived = false,
+    this.markReadTick = 0,
   });
 
   final String conversationId;
@@ -77,6 +80,9 @@ final class ChatThreadState extends Equatable {
   final SubmitStatus actionStatus;
   final Failure? actionFailure;
   final DateTime? lastUpdated;
+  final bool archiving;
+  final bool archived;
+  final int markReadTick;
 
   bool get isSending => items.any((i) => i.delivery == DeliveryState.sending);
 
@@ -112,6 +118,9 @@ final class ChatThreadState extends Equatable {
     Failure? actionFailure,
     bool clearActionFailure = false,
     DateTime? lastUpdated,
+    bool? archiving,
+    bool? archived,
+    int? markReadTick,
   }) {
     return ChatThreadState(
       conversationId: conversationId ?? this.conversationId,
@@ -125,6 +134,9 @@ final class ChatThreadState extends Equatable {
       actionStatus: actionStatus ?? this.actionStatus,
       actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
+      archiving: archiving ?? this.archiving,
+      archived: archived ?? this.archived,
+      markReadTick: markReadTick ?? this.markReadTick,
     );
   }
 
@@ -141,5 +153,8 @@ final class ChatThreadState extends Equatable {
     actionStatus,
     actionFailure,
     lastUpdated,
+    archiving,
+    archived,
+    markReadTick,
   ];
 }

@@ -24,12 +24,28 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
     on<ChefSafetyInventoryRefreshed>(_onRefreshed, transformer: droppable());
     on<ChefSafetyStepSubmitted>(_onSafetyStep, transformer: droppable());
     on<ChefFoodSampleCreated>(_onFoodSampleCreated, transformer: droppable());
-    on<ChefFoodSampleDisposed>(_onFoodSampleDisposed, transformer: droppable());
+    on<ChefFoodSampleDisposed>(
+      (e, emit) => _runWrite(
+        emit,
+        () => _repo.disposeFoodSample(sampleId: e.sampleId, status: e.status, notes: e.notes),
+        e.status == 'disposed_normal'
+            ? 'Đã hủy mẫu lưu an toàn sau 24h.'
+            : 'Đã cập nhật trạng thái niêm phong/xét nghiệm mẫu.',
+      ),
+      transformer: droppable(),
+    );
     on<ChefIngredientCreated>(_onIngredientCreated, transformer: droppable());
     on<ChefInventoryImported>(_onInventoryImported, transformer: droppable());
     on<ChefInventoryExported>(_onInventoryExported, transformer: droppable());
     on<ChefInventoryReturned>(_onInventoryReturned, transformer: droppable());
-    on<ChefInventoryDisposed>(_onInventoryDisposed, transformer: droppable());
+    on<ChefInventoryDisposed>(
+      (e, emit) => _runWrite(
+        emit,
+        () => _repo.disposeInventoryLot(lotId: e.lotId, reason: e.reason),
+        'Đã lập biên bản hủy lô hàng.',
+      ),
+      transformer: droppable(),
+    );
     on<ChefKitchenRequestCreated>(_onKitchenRequestCreated, transformer: droppable());
     on<ChefProcurementRequestCreated>(_onProcurementRequestCreated, transformer: droppable());
     on<ChefSupplierCreated>(_onSupplierCreated, transformer: droppable());
@@ -43,6 +59,13 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
   final KitchenOpsRepository _repo;
   final DateTime Function() _clock;
   int _loadEpoch = 0;
+  Cancellation? _loadCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onLoaded(ChefSafetyInventoryLoaded event, Emitter<ChefSafetyInventoryState> emit) async {
     final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
@@ -58,7 +81,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
 
   Future<void> _fetchAll(Emitter<ChefSafetyInventoryState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
-    final data = await _fetchSafetyInventoryBundle(_repo, dateKey, Cancellation());
+    final data = await _fetchSafetyInventoryBundle(_repo, dateKey, _loadCancel = _replaceCancel(_loadCancel));
     if (emit.isDone || epoch != _loadEpoch) return;
 
     final primaryFail = data.safetyRes.failureOrNull ?? data.lotsRes.failureOrNull;
@@ -142,14 +165,6 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
     'Đã lưu mẫu thức ăn ${e.dishName} (24h).',
   );
 
-  Future<void> _onFoodSampleDisposed(ChefFoodSampleDisposed e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.disposeFoodSample(sampleId: e.sampleId, status: e.status, notes: e.notes),
-    e.status == 'disposed_normal'
-        ? 'Đã hủy mẫu lưu an toàn sau 24h.'
-        : 'Đã cập nhật trạng thái niêm phong/xét nghiệm mẫu.',
-  );
-
   Future<void> _onIngredientCreated(ChefIngredientCreated e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
     emit,
     () => _repo.createIngredient(
@@ -199,12 +214,6 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
       reason: e.reason,
     ),
     'Đã hoàn trả nguyên liệu chưa dùng về kho.',
-  );
-
-  Future<void> _onInventoryDisposed(ChefInventoryDisposed e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
-    emit,
-    () => _repo.disposeInventoryLot(lotId: e.lotId, reason: e.reason),
-    'Đã lập biên bản hủy lô hàng.',
   );
 
   Future<void> _onKitchenRequestCreated(ChefKitchenRequestCreated e, Emitter<ChefSafetyInventoryState> emit) =>
@@ -273,6 +282,11 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
   );
 }
 
+Cancellation _replaceCancel(Cancellation? prev) {
+  prev?.cancel();
+  return Cancellation();
+}
+
 typedef _SafetyInventoryBundle = ({
   Result<KitchenSafetyDayReport> safetyRes,
   Result<List<KitchenFoodSample>> samplesRes,
@@ -318,20 +332,17 @@ Future<_SafetyInventoryBundle> _fetchSafetyInventoryBundle(
   );
 }
 
-List<String> _collectInventoryPartialErrors(_SafetyInventoryBundle data) {
-  final checks = <(String, Failure?)>[
-    ('Kiểm thực 3 bước', data.safetyRes.failureOrNull),
-    ('Sổ lưu mẫu 24h', data.samplesRes.failureOrNull),
-    ('Cảnh báo kho FEFO', data.alertsRes.failureOrNull),
-    ('Danh sách lô kho', data.lotsRes.failureOrNull),
-    ('Giao dịch kho', data.txRes.failureOrNull),
-    ('Danh mục nguyên liệu', data.ingRes.failureOrNull),
-    ('Đề xuất bếp', data.reqRes.failureOrNull),
-    ('Nhà cung cấp', data.supRes.failureOrNull),
-    ('Thiết bị bếp', data.eqRes.failureOrNull),
-  ];
-  return [
-    for (final (label, failure) in checks)
-      if (failure != null && failure is! CancelledFailure) label,
-  ];
-}
+List<String> _collectInventoryPartialErrors(_SafetyInventoryBundle d) => [
+  for (final (label, f) in [
+    ('Kiểm thực 3 bước', d.safetyRes.failureOrNull),
+    ('Sổ lưu mẫu 24h', d.samplesRes.failureOrNull),
+    ('Cảnh báo kho FEFO', d.alertsRes.failureOrNull),
+    ('Danh sách lô kho', d.lotsRes.failureOrNull),
+    ('Giao dịch kho', d.txRes.failureOrNull),
+    ('Danh mục nguyên liệu', d.ingRes.failureOrNull),
+    ('Đề xuất bếp', d.reqRes.failureOrNull),
+    ('Nhà cung cấp', d.supRes.failureOrNull),
+    ('Thiết bị bếp', d.eqRes.failureOrNull),
+  ])
+    if (f != null && f is! CancelledFailure) label,
+];

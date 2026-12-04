@@ -7,6 +7,8 @@ abstract final class AppPaths {
   static const onboarding = '/onboarding';
   static const brandKit = '/brand-kit';
   static const login = '/login';
+  static const privacy = '/privacy';
+  static const terms = '/terms';
   static const unsupportedRole = '/unsupported';
   static const moduleUnavailable = '/module-unavailable';
   static const changePassword = '/account/password';

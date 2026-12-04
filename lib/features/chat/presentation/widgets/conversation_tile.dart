@@ -8,10 +8,20 @@ import '../../domain/entities/chat_entities.dart';
 
 /// Một dòng hội thoại trong danh sách tin nhắn.
 class ConversationTile extends StatelessWidget {
-  const ConversationTile({super.key, required this.conversation, required this.onTap});
+  const ConversationTile({
+    super.key,
+    required this.conversation,
+    required this.onTap,
+    this.onArchive,
+    this.onOpenSafety,
+    this.archiving = false,
+  });
 
   final Conversation conversation;
   final VoidCallback onTap;
+  final VoidCallback? onArchive;
+  final VoidCallback? onOpenSafety;
+  final bool archiving;
 
   @override
   Widget build(BuildContext context) {
@@ -23,79 +33,114 @@ class ConversationTile extends StatelessWidget {
         : conversation.studentName;
     final preview = conversation.lastMessageText.isNotEmpty ? conversation.lastMessageText : l10n.chatNoMessagesPreview;
 
-    return AppCard(
-      onTap: onTap,
-      color: hasUnread ? theme.colorScheme.primaryContainer.withValues(alpha: 0.24) : null,
-      padding: const EdgeInsets.all(AppSpacing.sm + 2),
-      semanticLabel: hasUnread
-          ? '${conversation.otherName}, $subtitle, ${l10n.chatUnreadSemantic(conversation.unreadCount)}'
-          : '${conversation.otherName}, $subtitle',
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppAvatar(name: conversation.otherName),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        conversation.otherName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: hasUnread ? FontWeight.w800 : FontWeight.w600,
+    return Opacity(
+      opacity: archiving ? 0.6 : 1,
+      child: AppCard(
+        onTap: archiving ? null : onTap,
+        color: hasUnread ? theme.colorScheme.primaryContainer.withValues(alpha: 0.24) : null,
+        padding: const EdgeInsets.all(AppSpacing.sm + 2),
+        semanticLabel: hasUnread
+            ? '${conversation.otherName}, $subtitle, ${l10n.chatUnreadSemantic(conversation.unreadCount)}'
+            : '${conversation.otherName}, $subtitle',
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppAvatar(name: conversation.otherName),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          conversation.otherName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: hasUnread ? FontWeight.w800 : FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                    if (conversation.lastMessageAt != null) ...[
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        _formatTime(conversation.lastMessageAt!),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: hasUnread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-                          fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w400,
+                      if (conversation.lastMessageAt != null) ...[
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          _formatTime(conversation.lastMessageAt!),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: hasUnread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                            fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w400,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
+                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
+                    ),
                   ],
-                ),
-                if (subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          preview,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: hasUnread ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
+                            fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                      if (hasUnread) ...[
+                        const SizedBox(width: AppSpacing.xs),
+                        _UnreadBadge(count: conversation.unreadCount),
+                      ],
+                    ],
                   ),
                 ],
-                const SizedBox(height: AppSpacing.xxs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        preview,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: hasUnread ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
-                          fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w400,
-                        ),
+              ),
+            ),
+            if (onArchive != null || onOpenSafety != null)
+              PopupMenuButton<String>(
+                tooltip: l10n.chatMoreOptions,
+                enabled: !archiving,
+                icon: Icon(Icons.more_vert_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                onSelected: (choice) {
+                  if (choice == 'archive') onArchive?.call();
+                  if (choice == 'safety') onOpenSafety?.call();
+                },
+                itemBuilder: (_) => [
+                  if (onArchive != null)
+                    PopupMenuItem(
+                      value: 'archive',
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.archive_outlined),
+                        title: Text(l10n.chatArchiveAction),
                       ),
                     ),
-                    if (hasUnread) ...[
-                      const SizedBox(width: AppSpacing.xs),
-                      _UnreadBadge(count: conversation.unreadCount),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+                  if (onOpenSafety != null)
+                    PopupMenuItem(
+                      value: 'safety',
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.shield_outlined),
+                        title: Text(l10n.chatSafetyAction),
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

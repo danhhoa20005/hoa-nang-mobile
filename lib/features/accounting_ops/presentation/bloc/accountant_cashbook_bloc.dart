@@ -27,6 +27,15 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
   }
 
   final AccountingOpsRepository _repo;
+  Cancellation? _loadCancel;
+  Cancellation? _moreCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _moreCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(AccountantCashbookStarted event, Emitter<AccountantCashbookState> emit) async {
     final target = event.month ?? state.month;
@@ -72,7 +81,9 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
   }
 
   Future<void> _load(AccountingMonth month, Emitter<AccountantCashbookState> emit) async {
-    final c = Cancellation();
+    _loadCancel?.cancel();
+    _moreCancel?.cancel();
+    final c = _loadCancel = Cancellation();
     final (cashRes, summaryRes, periodRes, auditRes) = await (
       _repo.getCashbook(fromDateKey: month.fromDateKey, toDateKey: month.toDateKey, cancellation: c),
       _repo.getAccountingSummary(month.monthKey, cancellation: c),
@@ -116,47 +127,56 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
     final current = state.cashbook;
     if (current == null || state.loadingMoreEntries || !state.hasMoreEntries) return;
     emit(state.copyWith(loadingMoreEntries: true, clearSubmitFailure: true));
-    final nextPage = state.cashbookPage + 1;
+    _moreCancel?.cancel();
+    final c = _moreCancel = Cancellation();
     final res = await _repo.getCashbook(
       fromDateKey: state.month.fromDateKey,
       toDateKey: state.month.toDateKey,
-      page: nextPage,
+      page: state.cashbookPage + 1,
+      cancellation: c,
     );
     if (emit.isDone) return;
-    res.fold(
-      (f) => emit(state.copyWith(loadingMoreEntries: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
-      (nextSnap) {
-        final merged = [
-          ...current.entries,
-          ...nextSnap.entries.where((e) => !current.entries.any((old) => old.id == e.id && old.source == e.source)),
-        ];
-        emit(
-          state.copyWith(
-            cashbook: CashbookSnapshot(
-              entries: List.unmodifiable(merged),
-              daily: nextSnap.daily,
-              overall: nextSnap.overall,
-              totalEntries: nextSnap.totalEntries,
-              page: nextSnap.page,
-              totalPages: nextSnap.totalPages,
-            ),
-            cashbookPage: nextSnap.page,
-            cashbookTotalPages: nextSnap.totalPages,
-            loadingMoreEntries: false,
-            lastUpdated: DateTime.now(),
-          ),
-        );
-      },
+    res.fold((f) {
+      if (f is CancelledFailure) return;
+      emit(state.copyWith(loadingMoreEntries: false, submitStatus: SubmitStatus.failure, submitFailure: f));
+    }, (nextSnap) => _emitMergedCashbook(emit, current, nextSnap));
+  }
+
+  void _emitMergedCashbook(Emitter<AccountantCashbookState> emit, CashbookSnapshot current, CashbookSnapshot nextSnap) {
+    final merged = [
+      ...current.entries,
+      ...nextSnap.entries.where((e) => !current.entries.any((old) => old.id == e.id && old.source == e.source)),
+    ];
+    emit(
+      state.copyWith(
+        cashbook: CashbookSnapshot(
+          entries: List.unmodifiable(merged),
+          daily: nextSnap.daily,
+          overall: nextSnap.overall,
+          totalEntries: nextSnap.totalEntries,
+          page: nextSnap.page,
+          totalPages: nextSnap.totalPages,
+        ),
+        cashbookPage: nextSnap.page,
+        cashbookTotalPages: nextSnap.totalPages,
+        loadingMoreEntries: false,
+        lastUpdated: DateTime.now(),
+      ),
     );
   }
 
   Future<void> _onMoreAuditLoaded(AccountantAuditMoreLoaded event, Emitter<AccountantCashbookState> emit) async {
     if (state.loadingMoreAudit || !state.hasMoreAudit) return;
     emit(state.copyWith(loadingMoreAudit: true, clearSubmitFailure: true));
-    final res = await _repo.getPayrollAuditLogs(page: state.auditPage + 1);
+    _moreCancel?.cancel();
+    final c = _moreCancel = Cancellation();
+    final res = await _repo.getPayrollAuditLogs(page: state.auditPage + 1, cancellation: c);
     if (emit.isDone) return;
     res.fold(
-      (f) => emit(state.copyWith(loadingMoreAudit: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(loadingMoreAudit: false, submitStatus: SubmitStatus.failure, submitFailure: f));
+      },
       (pageData) {
         final merged = [
           ...state.auditLogs,

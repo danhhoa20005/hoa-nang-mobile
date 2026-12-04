@@ -31,5 +31,13 @@
   "chatDeleteConfirmMessage": "This message content will be hidden for both participants.",
   "chatRefreshTooltip": "Refresh messages",
   "chatStudentClass": "{student} · {className}",
-  "@chatStudentClass": {"placeholders": {"student": {"type": "String"}, "className": {"type": "String"}}}
+  "@chatStudentClass": {"placeholders": {"student": {"type": "String"}, "className": {"type": "String"}}},
+  "chatMoreOptions": "Conversation options",
+  "chatArchiveAction": "Archive conversation",
+  "chatArchiveConfirmTitle": "Archive conversation?",
+  "chatArchiveConfirmMessage": "This conversation will be hidden from your active inbox. New messages later may restore it according to school policy.",
+  "chatArchivedSuccess": "Conversation archived.",
+  "chatSafetyAction": "Safety & school escalation",
+  "chatSafetyTitle": "School messaging safety",
+  "chatSafetyBody": "Hoa Nang messaging only connects verified parents with their child's homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review."
 }

@@ -60,7 +60,7 @@ class ParentHomeTopBar extends StatelessWidget {
         : l10n.parentHomeNotificationsTooltip;
 
     return HnManagementTopBar(
-      title: 'Hoa Nắng',
+      title: l10n.authBrandShort,
       actions: [
         if (canNotifications)
           LucianBellButton(

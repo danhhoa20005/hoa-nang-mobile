@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -62,12 +63,13 @@ class TeacherHomeView extends StatelessWidget {
             body: const ClassScopeFallback(),
           );
         }
+        final unreadCount = watchNotificationUnreadCount(context, fallback: state.unreadCount);
         return Scaffold(
           body: Column(
             children: [
-              TeacherHomeTopBar(unreadCount: state.unreadCount),
+              TeacherHomeTopBar(unreadCount: unreadCount),
               Expanded(
-                child: _DashboardBody(state: state, now: now),
+                child: _DashboardBody(state: state, unreadCount: unreadCount, now: now),
               ),
             ],
           ),
@@ -78,9 +80,10 @@ class TeacherHomeView extends StatelessWidget {
 }
 
 class _DashboardBody extends StatelessWidget {
-  const _DashboardBody({required this.state, this.now});
+  const _DashboardBody({required this.state, required this.unreadCount, this.now});
 
   final TeacherHomeState state;
+  final int unreadCount;
   final DateTime? now;
 
   @override
@@ -100,6 +103,7 @@ class _DashboardBody extends StatelessWidget {
         } on ProviderNotFoundException {
           // NOTE: widget dựng độc lập trong test.
         }
+        refreshUnreadBadges(context);
         bloc.add(const TeacherHomeRefreshed());
         await awaitBlocIdle(bloc, (s) => s.isBusy);
       },
@@ -112,7 +116,7 @@ class _DashboardBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TeacherHomeHeader(
-                  unreadCount: state.unreadCount,
+                  unreadCount: unreadCount,
                   lastUpdated: state.lastUpdated,
                   now: now,
                   showTopBar: false,

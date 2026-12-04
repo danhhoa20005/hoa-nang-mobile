@@ -109,7 +109,7 @@ class AnnouncementsHomeSection extends StatelessWidget {
             LucianBannerMessage(
               title: item.title,
               subtitle: item.content,
-              tag: item.className.isNotEmpty ? item.className : 'MỚI',
+              tag: item.className.isNotEmpty ? item.className : l10n.commonNewTag,
               onTap: onTap,
             ),
         ],

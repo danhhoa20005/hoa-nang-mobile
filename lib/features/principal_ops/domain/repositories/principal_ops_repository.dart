@@ -93,6 +93,7 @@ abstract interface class PrincipalOpsRepository {
     required String studentId,
     required String toClassroomId,
     required String reason,
+    String? idempotencyKey,
   });
 
   Future<Result<List<StudentLeaveItem>>> getStudentLeaveRequests({String? status});

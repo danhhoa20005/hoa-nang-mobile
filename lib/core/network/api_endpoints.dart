@@ -135,11 +135,13 @@ abstract final class ApiEndpoints {
 
   // ── Chat (parent & teacher ONLY) ────────────────────────────────────────────
   static const chatContacts = '/chat/contacts';
+  static const chatUnread = '/chat/unread';
   static const conversations = '/chat/conversations';
   static String conversation(String id) => '/chat/conversations/$id';
   static String conversationMessages(String id) => '/chat/conversations/$id/messages';
   static String conversationMessage(String id, String messageId) => '/chat/conversations/$id/messages/$messageId';
   static String conversationRead(String id) => '/chat/conversations/$id/read';
+  static String conversationArchive(String id) => '/chat/conversations/$id/archive';
 
   // ── Notifications, Feedback & Profile Requests ──────────────────────────────
   static const notifications = '/notifications';

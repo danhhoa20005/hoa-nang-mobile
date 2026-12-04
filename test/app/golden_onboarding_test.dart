@@ -70,7 +70,9 @@ void main() {
     expect(done, isTrue);
   });
 
-  testWidgets('Golden: OnboardingPage đủ 3 trang chuẩn ảnh png (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: OnboardingPage đủ 3 trang chuẩn ảnh png (390x844 @2x, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);

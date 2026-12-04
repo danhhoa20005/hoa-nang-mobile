@@ -176,6 +176,7 @@ class HrStaffingBloc extends Bloc<HrStaffingEvent, HrStaffingState> {
       toClassroomId: e.toClassroomId,
       reason: e.reason,
       effectiveDate: e.effectiveDate,
+      idempotencyKey: e.idempotencyKey,
     ),
     'Đã chuyển lớp học sinh thành công',
   );

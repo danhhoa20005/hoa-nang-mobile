@@ -277,6 +277,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chatMoreOptions => 'Conversation options';
+
+  @override
+  String get chatArchiveAction => 'Archive conversation';
+
+  @override
+  String get chatArchiveConfirmTitle => 'Archive conversation?';
+
+  @override
+  String get chatArchiveConfirmMessage =>
+      'This conversation will be hidden from your active inbox. New messages later may restore it according to school policy.';
+
+  @override
+  String get chatArchivedSuccess => 'Conversation archived.';
+
+  @override
+  String get chatSafetyAction => 'Safety & school escalation';
+
+  @override
+  String get chatSafetyTitle => 'School messaging safety';
+
+  @override
+  String get chatSafetyBody =>
+      'Hoa Nang messaging only connects verified parents with their child\'s homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.';
+
+  @override
   String get classroomsSwitchClass => 'Choose class';
 
   @override
@@ -435,6 +461,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonStaleData => 'Data may be outdated — pull down to refresh';
 
   @override
+  String get commonStaleShort => 'May be outdated';
+
+  @override
   String get commonOffline => 'You are offline. Displayed data may not be up to date.';
 
   @override
@@ -457,6 +486,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonNotAvailable => '—';
+
+  @override
+  String get commonUnread => 'Unread';
+
+  @override
+  String get commonMessageOptions => 'Message options';
+
+  @override
+  String get commonSheetExpand => 'Expand sheet';
+
+  @override
+  String get commonSheetCollapse => 'Collapse sheet';
+
+  @override
+  String get commonDetails => 'Details';
+
+  @override
+  String get commonCollapse => 'Collapse';
+
+  @override
+  String get commonDismissAlert => 'Dismiss alert';
+
+  @override
+  String get commonNewTag => 'NEW';
+
+  @override
+  String get commonBannerResume => 'Resume ticker';
+
+  @override
+  String get commonBannerPause => 'Pause ticker';
+
+  @override
+  String get commonBannerNext => 'Next announcement';
+
+  @override
+  String get commonBannerClose => 'Close banner';
+
+  @override
+  String get commonApprove => 'Approve';
+
+  @override
+  String get commonReject => 'Reject';
+
+  @override
+  String get commonProcessing => 'Processing…';
+
+  @override
+  String get commonApproved => 'Approved';
+
+  @override
+  String get commonRejected => 'Rejected';
+
+  @override
+  String get commonChecklistAllDone => 'All tasks completed today';
+
+  @override
+  String commonChecklistProgressSemantic(int done, int total) {
+    return 'Completed $done of $total items';
+  }
+
+  @override
+  String get commonCopy => 'Copy';
+
+  @override
+  String get commonCopied => 'Copied';
+
+  @override
+  String get commonOtpHint => 'Enter 6-digit OTP code';
+
+  @override
+  String get commonYesterday => 'Yesterday';
+
+  @override
+  String get commonOther => 'Other';
+
+  @override
+  String get commonModuleDisabledSnack => 'This feature is not enabled for your school';
 
   @override
   String get errorNetwork => 'Cannot reach the server. Check your connection and try again.';
@@ -663,6 +769,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navAccount => 'Account';
 
   @override
+  String get navMenu => 'Menu';
+
+  @override
   String get navToday => 'Today';
 
   @override
@@ -673,6 +782,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navPersonal => 'Me';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String get navApprovals => 'Approvals';
+
+  @override
+  String get navOperations => 'Operations';
+
+  @override
+  String get navReports => 'Reports';
+
+  @override
+  String get navTuition => 'Tuition';
+
+  @override
+  String get navExpenses => 'Expenses';
+
+  @override
+  String get navCashbook => 'Cashbook';
+
+  @override
+  String get navMenus => 'Menus';
+
+  @override
+  String get navKitchenInventory => 'Kitchen';
+
+  @override
+  String get navTasks => 'Tasks';
+
+  @override
+  String get navHr => 'HR';
+
+  @override
+  String get navStaffing => 'Staffing';
+
+  @override
+  String get navTimekeeping => 'Attendance';
+
+  @override
+  String get navPayroll => 'Payroll';
+
+  @override
+  String get navGateDuty => 'Gate';
+
+  @override
+  String get navGatePickup => 'Pickup';
+
+  @override
+  String get navVisitors => 'Visitors';
+
+  @override
+  String get navSecurity => 'Safety';
+
+  @override
+  String get navWorkspace => 'Workspace';
+
+  @override
+  String navTabBadgeSemantic(String label, String count) {
+    return '$label, $count unread';
+  }
+
+  @override
+  String get authBrandShort => 'Hoa Nang';
+
+  @override
+  String get authBrandPillPreschool => 'Preschool';
+
+  @override
+  String get authSplashWelcomePrefix => 'Welcome to';
+
+  @override
+  String get authSplashTagline => 'Where little learners start\na joyful journey.';
+
+  @override
+  String get authOnboardingSlide1Line1 => 'Explore';
+
+  @override
+  String get authOnboardingSlide1Line2 => 'your school';
+
+  @override
+  String get authOnboardingSlide2Line1 => 'Learn';
+
+  @override
+  String get authOnboardingSlide2Line2 => '& play';
+
+  @override
+  String get authOnboardingSlide3Line1 => 'Stay';
+
+  @override
+  String get authOnboardingSlide3Line2 => 'connected';
+
+  @override
+  String get authOnboardingSkip => 'Skip';
+
+  @override
+  String get authOnboardingContinue => 'Continue';
+
+  @override
+  String get authOnboardingStart => 'Get started';
+
+  @override
+  String get authUsernameRequired => 'Please enter your username';
+
+  @override
+  String get authPasswordRequired => 'Please enter your password';
+
+  @override
+  String get authSupportShort => 'Support';
 
   @override
   String get greetingMorning => 'Good morning';
@@ -1601,6 +1820,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parentHomeExploreBannerLine2 => 'together at Hoa Nắng';
 
   @override
+  String get parentHomeUnverifiedBadge => 'Unverified';
+
+  @override
+  String get parentHomeUnverifiedAttendanceTitle => 'Attendance status unverified';
+
+  @override
+  String get parentHomeUnverifiedAttendanceBody => 'Could not load today\'s attendance — please retry';
+
+  @override
+  String get parentHomeUnverifiedCareBody => 'Could not load today\'s care log — please retry';
+
+  @override
+  String get parentHomeLoadErrorBadge => 'Load error';
+
+  @override
+  String get parentHomeQuickProfile => 'Child profile';
+
+  @override
+  String get parentHomeQuickHealthGrowth => 'Health & Growth';
+
+  @override
+  String get parentHomeQuickSchoolFeedback => 'School feedback';
+
+  @override
   String get personalProfileTitle => 'Personal profile';
 
   @override
@@ -2366,7 +2609,280 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPrivacyContactBody =>
-      'To update access permissions, reset your password, or request account changes, please contact the school office directly.';
+      'To update access permissions, reset your password, or request account deletion, please contact the school office directly.';
+
+  @override
+  String get settingsPrivacyDeletionTitle => 'Data rights & account deletion';
+
+  @override
+  String get settingsPrivacyDeletionBody =>
+      'Adult accounts (parents, teachers, staff) are provisioned by the school and may be deactivated or deleted by contacting the school office or using the official deletion link. School-managed student, attendance, and health records are retained per educational and legal obligations and are not automatically erased when a parent account is removed.';
+
+  @override
+  String get settingsOfficialLinksTitle => 'Official school links';
+
+  @override
+  String get settingsOfficialLinksNotConfigured =>
+      'Official public web links (Privacy Policy, Terms, Support, Account Deletion) are not yet configured in this build. Please contact the school office for full documents.';
+
+  @override
+  String get settingsLinkPrivacyPolicy => 'Privacy Policy (Web)';
+
+  @override
+  String get settingsLinkTerms => 'Terms of Use (Web)';
+
+  @override
+  String get settingsLinkSupport => 'Support Center (Web)';
+
+  @override
+  String get settingsLinkAccountDeletion => 'Account deletion request (Web)';
+
+  @override
+  String get settingsTerms => 'Terms of use';
+
+  @override
+  String get settingsTermsIntro => 'Guidelines for using the Hoa Nang School portal for parents and school staff.';
+
+  @override
+  String get settingsTermsAccountsTitle => 'School-provisioned accounts';
+
+  @override
+  String get settingsTermsAccountsBody =>
+      'Each account is issued by the school with a specific role and assigned student or classroom scope. Keep your password confidential and do not share account access.';
+
+  @override
+  String get settingsTermsMessagingTitle => 'Closed-ecosystem messaging conduct';
+
+  @override
+  String get settingsTermsMessagingBody =>
+      'Messaging connects verified parents and homeroom teachers for assigned students only. Keep conversations respectful; if inappropriate content occurs, you can archive the thread and escalate directly to the school office or Principal.';
+
+  @override
+  String get settingsTermsHealthDisclaimerTitle => 'Non-medical disclaimer for health records';
+
+  @override
+  String get settingsTermsHealthDisclaimerBody =>
+      'Health notes, allergy flags, growth logs, and daily care records are informational school records only and do NOT constitute medical diagnosis or clinical advice. Consult a qualified healthcare professional for medical decisions.';
+
+  @override
+  String get settingsTermsSupportTitle => 'Support & school contact';
+
+  @override
+  String get settingsTermsSupportBody =>
+      'All technical support, record corrections, content escalations, and data requests are handled directly by the school administration office.';
+
+  @override
+  String get settingsMenuYourShortcuts => 'Your shortcuts';
+
+  @override
+  String get settingsMenuAllShortcuts => 'All shortcuts';
+
+  @override
+  String settingsMenuSearchResults(int count) {
+    return 'Search results ($count)';
+  }
+
+  @override
+  String settingsMenuSearchEmpty(String query) {
+    return 'No items found for \"$query\".';
+  }
+
+  @override
+  String settingsMenuSeeMore(int count) {
+    return 'See more ($count)';
+  }
+
+  @override
+  String get settingsMenuQuickSettings => 'Quick settings';
+
+  @override
+  String get settingsMenuSearchOpen => 'Search Menu';
+
+  @override
+  String get settingsMenuSearchClose => 'Close search';
+
+  @override
+  String get settingsMenuSearchHint => 'Search features, tools...';
+
+  @override
+  String get settingsMenuClearQuery => 'Clear search';
+
+  @override
+  String get settingsViewPersonalProfile => 'View personal profile';
+
+  @override
+  String get menuGroupDaily => 'Daily';
+
+  @override
+  String get menuGroupAttendance => 'Attendance';
+
+  @override
+  String get menuGroupNutrition => 'Nutrition';
+
+  @override
+  String get menuGroupMyClass => 'My class';
+
+  @override
+  String get menuGroupClassroom => 'Classroom';
+
+  @override
+  String get menuGroupClassAllergies => 'Class allergies';
+
+  @override
+  String get menuGroupOperations => 'Operations';
+
+  @override
+  String get menuGroupQuickAction => 'Quick review';
+
+  @override
+  String get menuGroupSchool => 'School';
+
+  @override
+  String get menuGroupAnalytics => 'Analytics';
+
+  @override
+  String get menuGroupAccounting => 'Accounting';
+
+  @override
+  String get menuGroupTuition => 'Tuition';
+
+  @override
+  String get menuGroupExpenses => 'Expenses';
+
+  @override
+  String get menuGroupReconciliation => 'Reconciliation';
+
+  @override
+  String get menuGroupServings => 'Servings';
+
+  @override
+  String get menuGroupFoodSamples => 'Food safety';
+
+  @override
+  String get menuGroupTasks => 'Tasks';
+
+  @override
+  String get menuGroupRecords => 'Records';
+
+  @override
+  String get menuGroupClassShifts => 'Classes & Shifts';
+
+  @override
+  String get menuGroupSchoolWide => 'School-wide';
+
+  @override
+  String get menuGroupInternal => 'Internal';
+
+  @override
+  String get menuGroupOverview => 'Overview';
+
+  @override
+  String get menuGroupVerification => 'Verification';
+
+  @override
+  String get menuGroupGateLog => 'Gate log';
+
+  @override
+  String get menuGroupSecurity => 'Security';
+
+  @override
+  String get menuGroupChildRecord => 'Child records';
+
+  @override
+  String get menuGroupHealthTracking => 'Health tracking';
+
+  @override
+  String get menuGroupAdmin => 'Administration';
+
+  @override
+  String get menuGroupSchoolContact => 'School contact';
+
+  @override
+  String get menuGroupFinance => 'Finance';
+
+  @override
+  String get menuGroupUpdates => 'New updates';
+
+  @override
+  String get menuGroupClassNews => 'Class news';
+
+  @override
+  String get menuGroupBoarding => 'Boarding';
+
+  @override
+  String get menuGroupTimekeeping => 'Timekeeping';
+
+  @override
+  String get menuGroupSchedule => 'Schedule';
+
+  @override
+  String get menuGroupTimesheets => 'Timesheets';
+
+  @override
+  String get menuGroupMyPayroll => 'My payroll';
+
+  @override
+  String get menuGroupPersonalLeave => 'Personal leave';
+
+  @override
+  String get menuGroupSchoolNews => 'School news';
+
+  @override
+  String get menuGroupInternalWork => 'Internal tasks';
+
+  @override
+  String get menuGroupClassComms => 'Class comms';
+
+  @override
+  String get menuGroupInbox => 'Inbox';
+
+  @override
+  String get menuGroupStudentsClass => 'Students & Class';
+
+  @override
+  String get menuShortcutStudents => 'Students';
+
+  @override
+  String get menuShortcutExpensesPayroll => 'Expenses & Payroll';
+
+  @override
+  String get menuShortcutKitchenToday => 'Kitchen today';
+
+  @override
+  String get menuShortcutKitchenSafety => 'Stock & Safety';
+
+  @override
+  String get menuShortcutPayrollNotices => 'Payroll & News';
+
+  @override
+  String get menuShortcutVisitorsGoods => 'Visitors & Goods';
+
+  @override
+  String get menuShortcutIncidentsShifts => 'Incidents & Shifts';
+
+  @override
+  String get menuShortcutMonthlyAttendance => 'Monthly attendance';
+
+  @override
+  String get menuShortcutMenuNutrition => 'Menu & Nutrition';
+
+  @override
+  String get menuShortcutAssignDeptTasks => 'Assign department tasks';
+
+  @override
+  String get menuShortcutPrincipalTasks => 'Principal tasks';
+
+  @override
+  String get menuShortcutClassAttendance => 'Class attendance';
+
+  @override
+  String get menuShortcutStudentPickups => 'Child pickups';
+
+  @override
+  String get menuShortcutClassMenuAllergies => 'Class menu & allergies';
+
+  @override
+  String get menuShortcutStudentLeaves => 'Student leave requests';
 
   @override
   String get payrollTitle => 'My Payslip';
@@ -2872,6 +3388,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teacherHomeNoTasks => 'No operational action items right now.';
+
+  @override
+  String get teacherHomeRoleLabel => 'Teacher';
+
+  @override
+  String teacherHomeEyebrow(String date) {
+    return '$date · Teacher';
+  }
+
+  @override
+  String get teacherHomeSubtitle => 'Track attendance, daily care, and pickups today';
+
+  @override
+  String get teacherHomeTodayAttendanceEyebrow => 'TODAY\'S ATTENDANCE';
+
+  @override
+  String teacherHomePresentCountLabel(int present, int total) {
+    return '$present/$total present';
+  }
+
+  @override
+  String get teacherHomePresentSuffix => 'present';
+
+  @override
+  String teacherHomeStudentsFraction(int recorded, int total) {
+    return '$recorded/$total students';
+  }
+
+  @override
+  String teacherHomeStudentsCountChip(int count) {
+    return '$count kids';
+  }
+
+  @override
+  String get teacherHomeCompleteBadge => 'Full';
+
+  @override
+  String get teacherHomeAttendanceCompleted => 'Attendance completed for today';
+
+  @override
+  String get teacherHomeNoStudentsYet => 'No students assigned to this class yet';
+
+  @override
+  String get teacherHomeChecklistTitle => 'Today\'s checklist';
+
+  @override
+  String teacherHomeChecklistRemaining(int count) {
+    return '$count tasks remaining';
+  }
+
+  @override
+  String get teacherHomeChecklistAttendanceTitle => 'Morning attendance';
+
+  @override
+  String teacherHomeChecklistAttendanceSubtitle(int recorded, int total) {
+    return '$recorded/$total recorded';
+  }
+
+  @override
+  String get teacherHomeChecklistAttendanceFallback => 'Open class attendance sheet';
+
+  @override
+  String get teacherHomeChecklistCareTitle => 'Log daily care';
+
+  @override
+  String get teacherHomeChecklistCareSubtitle => 'Update meals, naps, and activities for parents';
+
+  @override
+  String get teacherHomeChecklistPickupTitle => 'Confirm pickups';
+
+  @override
+  String get teacherHomeChecklistPickupFallback => 'Verify authorized pickers and hand over safely';
+
+  @override
+  String get teacherHomeTagDone => 'Done';
+
+  @override
+  String teacherHomeTagRemaining(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get teacherHomeTagTodo => 'To do';
+
+  @override
+  String get teacherHomeTagOpen => 'Open';
+
+  @override
+  String teacherHomeTagWaiting(int count) {
+    return '$count waiting';
+  }
+
+  @override
+  String get teacherHomeQuickSectionTitle => 'Quick actions';
+
+  @override
+  String get teacherHomeQuickClassMenu => 'Class menu';
+
+  @override
+  String get teacherHomeQuickLeaveRequests => 'Leave requests';
+
+  @override
+  String get teacherHomeQuickStudentList => 'Students';
+
+  @override
+  String get teacherHomeQuickWorkSchedule => 'Schedule';
+
+  @override
+  String get teacherHomePickupVerifyHint => 'Verify the picker\'s identity before handover';
+
+  @override
+  String get teacherHomePendingLeavesNotice =>
+      'The Principal approves leave requests; view here to plan class attendance.';
+
+  @override
+  String get teacherHomeDietaryLoadFailed => 'Could not load class allergy alerts. Please reload before mealtime.';
+
+  @override
+  String teacherHomeDietaryLoadFailedWithError(String error) {
+    return '$error Please reload before mealtime.';
+  }
+
+  @override
+  String get teacherHomeNoDietaryAlertsSubtitle => 'No active allergy alerts recorded';
+
+  @override
+  String get teacherHomeDietaryCheckPortions => 'Double-check meal portions today.';
+
+  @override
+  String teacherHomeDietaryAvoid(String allergens) {
+    return 'Avoid: $allergens';
+  }
+
+  @override
+  String get teacherHomeDietaryDetailsLabel => 'Affected students';
+
+  @override
+  String get teacherHomeOperationalFallbackTitle => 'Operational reminder';
+
+  @override
+  String get teacherHomeOperationalFallbackBody => 'Review today\'s classroom tasks.';
+
+  @override
+  String get teacherHomeOperationalOpenAction => 'Open';
 
   @override
   String get tuitionTitle => 'Tuition';

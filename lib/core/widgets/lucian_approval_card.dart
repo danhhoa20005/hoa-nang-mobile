@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -20,8 +21,8 @@ class LucianApprovalCard extends StatelessWidget {
     required this.highlightText,
     this.icon = Icons.verified_user_outlined,
     this.phase = LucianApprovalPhase.pending,
-    this.approveLabel = 'Phê duyệt',
-    this.rejectLabel = 'Từ chối',
+    this.approveLabel,
+    this.rejectLabel,
     this.statusLabel,
     this.onApprove,
     this.onReject,
@@ -34,8 +35,8 @@ class LucianApprovalCard extends StatelessWidget {
   final String highlightText;
   final IconData icon;
   final LucianApprovalPhase phase;
-  final String approveLabel;
-  final String rejectLabel;
+  final String? approveLabel;
+  final String? rejectLabel;
   final String? statusLabel;
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
@@ -149,14 +150,18 @@ class _ExpandedCard extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(AppSizes.minTouch, 44),
+                        minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                       ),
                       onPressed: () {
                         AppHaptics.selection();
                         card.onReject!();
                       },
-                      child: Text(card.rejectLabel),
+                      child: Text(
+                        card.rejectLabel ??
+                            Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonReject ??
+                            'Từ chối',
+                      ),
                     ),
                   ),
                 if (card.onReject != null && card.onApprove != null) const SizedBox(width: 8),
@@ -164,14 +169,18 @@ class _ExpandedCard extends StatelessWidget {
                   Expanded(
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size(AppSizes.minTouch, 44),
+                        minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                       ),
                       onPressed: () {
                         AppHaptics.light();
                         card.onApprove!();
                       },
-                      child: Text(card.approveLabel),
+                      child: Text(
+                        card.approveLabel ??
+                            Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonApprove ??
+                            'Phê duyệt',
+                      ),
                     ),
                   ),
               ],
@@ -191,6 +200,7 @@ class _CollapsedPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final scheme = theme.colorScheme;
     final sem = context.semantic;
 
@@ -200,7 +210,7 @@ class _CollapsedPill extends StatelessWidget {
           dimension: 18,
           child: CircularProgressIndicator(strokeWidth: 2.2, valueColor: AlwaysStoppedAnimation(scheme.primary)),
         ),
-        card.statusLabel ?? 'Đang xử lý…',
+        card.statusLabel ?? l10n?.commonProcessing ?? 'Đang xử lý…',
         false,
       ),
       LucianApprovalPhase.approved => (
@@ -216,7 +226,7 @@ class _CollapsedPill extends StatelessWidget {
                 : Colors.white,
           ),
         ),
-        card.statusLabel ?? 'Đã phê duyệt',
+        card.statusLabel ?? l10n?.commonApproved ?? 'Đã phê duyệt',
         false,
       ),
       LucianApprovalPhase.rejected => (
@@ -226,7 +236,7 @@ class _CollapsedPill extends StatelessWidget {
           decoration: BoxDecoration(color: scheme.surfaceContainerHighest, shape: BoxShape.circle),
           child: Icon(Icons.close_rounded, size: 14, color: scheme.onSurfaceVariant),
         ),
-        card.statusLabel ?? 'Đã từ chối',
+        card.statusLabel ?? l10n?.commonRejected ?? 'Đã từ chối',
         true,
       ),
       LucianApprovalPhase.pending => (const SizedBox.shrink(), '', false),

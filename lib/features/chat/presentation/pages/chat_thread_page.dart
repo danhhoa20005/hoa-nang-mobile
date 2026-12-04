@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -13,6 +15,7 @@ import '../bloc/chat_thread_bloc.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_message_actions.dart';
 import '../widgets/chat_message_item.dart';
+import '../widgets/chat_safety_dialog.dart';
 
 /// Màn hình chi tiết cuộc trò chuyện (`/parent/messages/:id`, `/teacher/messages/:id`).
 class ChatThreadPage extends StatelessWidget {
@@ -61,6 +64,20 @@ class _ChatThreadViewState extends State<ChatThreadView> {
     context.read<ChatThreadBloc>().add(ChatThreadVisibilityChanged(visible: visible));
   }
 
+  Future<void> _confirmArchive(BuildContext context, ChatThreadBloc bloc) async {
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.chatArchiveConfirmTitle,
+      message: l10n.chatArchiveConfirmMessage,
+      confirmLabel: l10n.chatArchiveAction,
+      icon: Icons.archive_outlined,
+    );
+    if (confirmed && mounted) {
+      bloc.add(const ChatConversationArchived());
+    }
+  }
+
   @override
   void dispose() {
     _lifecycle.dispose();
@@ -72,6 +89,20 @@ class _ChatThreadViewState extends State<ChatThreadView> {
     final l10n = context.l10n;
     return MultiBlocListener(
       listeners: [
+        BlocListener<ChatThreadBloc, ChatThreadState>(
+          listenWhen: (a, b) => !a.archived && b.archived,
+          listener: (context, _) {
+            refreshUnreadBadges(context);
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(SnackBar(content: Text(l10n.chatArchivedSuccess)));
+            if (Navigator.of(context).canPop()) Navigator.of(context).pop();
+          },
+        ),
+        BlocListener<ChatThreadBloc, ChatThreadState>(
+          listenWhen: (a, b) => a.markReadTick != b.markReadTick,
+          listener: (context, _) => refreshUnreadBadges(context),
+        ),
         BlocListener<ChatThreadBloc, ChatThreadState>(
           listenWhen: (a, b) => b.actionStatus == SubmitStatus.failure && b.actionFailure != a.actionFailure,
           listener: (context, state) {
@@ -122,6 +153,37 @@ class _ChatThreadViewState extends State<ChatThreadView> {
                   tooltip: l10n.chatRefreshTooltip,
                   onPressed: state.status.isBusy ? null : () => bloc.add(const ChatThreadRefreshed()),
                   icon: const Icon(Icons.refresh_rounded),
+                ),
+                PopupMenuButton<String>(
+                  tooltip: l10n.chatMoreOptions,
+                  enabled: !state.archiving,
+                  onSelected: (choice) {
+                    if (choice == 'archive') {
+                      _confirmArchive(context, bloc);
+                    } else if (choice == 'safety') {
+                      showChatSafetyDialog(context);
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'archive',
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.archive_outlined),
+                        title: Text(l10n.chatArchiveAction),
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'safety',
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.shield_outlined),
+                        title: Text(l10n.chatSafetyAction),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -235,8 +297,8 @@ class _ThreadBody extends StatelessWidget {
           );
           if (!showDateChip) return messageWidget;
           final label = currKey == todayKey
-              ? 'Hôm nay'
-              : (currKey == yesterdayKey ? 'Hôm qua' : Formatters.date(currAt));
+              ? l10n.commonToday
+              : (currKey == yesterdayKey ? l10n.commonYesterday : Formatters.date(currAt));
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

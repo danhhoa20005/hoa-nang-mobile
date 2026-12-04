@@ -158,6 +158,7 @@ final class HrStudentTransferred extends HrStaffingEvent {
     required this.toClassroomId,
     required this.reason,
     this.effectiveDate,
+    this.idempotencyKey,
   });
 
   final String studentId;
@@ -165,8 +166,11 @@ final class HrStudentTransferred extends HrStaffingEvent {
   final String reason;
   final String? effectiveDate;
 
+  /// Khóa `Idempotency-Key` ghim theo phiên modal chuyển lớp để retry không tạo giao dịch đúp.
+  final String? idempotencyKey;
+
   @override
-  List<Object?> get props => [studentId, toClassroomId, reason, effectiveDate];
+  List<Object?> get props => [studentId, toClassroomId, reason, effectiveDate, idempotencyKey];
 }
 
 final class HrStaffingFeedbackCleared extends HrStaffingEvent {

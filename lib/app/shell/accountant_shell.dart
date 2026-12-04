@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/l10n.dart';
 import '../../core/session/tenant_modules.dart';
 import '../../features/accounting_ops/presentation/pages/accountant_cashbook_page.dart';
 import '../../features/accounting_ops/presentation/pages/accountant_expenses_payroll_page.dart';
 import '../../features/accounting_ops/presentation/pages/accountant_home_page.dart';
 import '../../features/accounting_ops/presentation/pages/accountant_tuition_page.dart';
+import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/settings/presentation/pages/account_page.dart';
+import '../navigation/role_nav_registry.dart';
 import '../router/app_paths.dart';
 import 'role_shell_scaffold.dart';
 import 'tenant_module_gate.dart';
@@ -15,23 +18,16 @@ import 'tenant_module_gate.dart';
 StatefulShellRoute accountantShellRoute() {
   return StatefulShellRoute.indexedStack(
     builder: (context, state, shell) {
+      final session = watchAuthSessionForShell(context);
+      final visible = RoleNavRegistry.visibleDestinations(
+        role: UserRole.accountant,
+        user: session?.user,
+        tenant: session?.tenant,
+      );
       return RoleShellScaffold(
         shell: shell,
-        destinations: const [
-          ShellDestination(label: 'Tổng quan', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard_rounded),
-          ShellDestination(
-            label: 'Học phí',
-            icon: Icons.receipt_long_outlined,
-            selectedIcon: Icons.receipt_long_rounded,
-          ),
-          ShellDestination(label: 'Chi phí', icon: Icons.payments_outlined, selectedIcon: Icons.payments_rounded),
-          ShellDestination(
-            label: 'Sổ quỹ',
-            icon: Icons.account_balance_wallet_outlined,
-            selectedIcon: Icons.account_balance_wallet_rounded,
-          ),
-          ShellDestination(label: 'Menu', icon: Icons.menu_rounded, selectedIcon: Icons.menu_open_rounded),
-        ],
+        destinations: RoleNavRegistry.shellDestinations(context.l10n, visible),
+        visibleBranchIndices: [for (final d in visible) d.branchIndex],
       );
     },
     branches: [
@@ -46,7 +42,7 @@ StatefulShellRoute accountantShellRoute() {
       _branch(
         AppPaths.accountantExpenses,
         const TenantModuleGate(
-          anyOf: [TenantModules.finance, TenantModules.hr],
+          anyOf: RoleNavRegistry.accountantExpensesModules,
           child: AccountantExpensesPayrollPage(),
         ),
       ),

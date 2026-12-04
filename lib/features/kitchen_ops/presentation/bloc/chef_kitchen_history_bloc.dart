@@ -31,6 +31,19 @@ class ChefKitchenHistoryBloc extends Bloc<ChefKitchenHistoryEvent, ChefKitchenHi
 
   final KitchenOpsRepository _repo;
   final DateTime Function() _clock;
+  Cancellation? _txCancel;
+  Cancellation? _inspectionsCancel;
+  Cancellation? _samplesCancel;
+  Cancellation? _reconciliationCancel;
+
+  @override
+  Future<void> close() {
+    _txCancel?.cancel();
+    _inspectionsCancel?.cancel();
+    _samplesCancel?.cancel();
+    _reconciliationCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onTransactionsLoaded(
     ChefKitchenHistoryTransactionsLoaded event,
@@ -48,11 +61,13 @@ class ChefKitchenHistoryBloc extends Bloc<ChefKitchenHistoryEvent, ChefKitchenHi
         clearTxFailure: true,
       ),
     );
+    _txCancel?.cancel();
+    final cancellation = _txCancel = Cancellation();
     final res = await _repo.getInventoryTransactions(
       type: event.type,
       startDate: event.startDate,
       endDate: event.endDate,
-      cancellation: Cancellation(),
+      cancellation: cancellation,
     );
     if (emit.isDone) return;
     res.fold(
@@ -75,7 +90,9 @@ class ChefKitchenHistoryBloc extends Bloc<ChefKitchenHistoryEvent, ChefKitchenHi
     Emitter<ChefKitchenHistoryState> emit,
   ) async {
     emit(state.copyWith(inspectionsStatus: LoadStatus.loading, clearInspectionsFailure: true));
-    final res = await _repo.getFoodInspections(cancellation: Cancellation());
+    _inspectionsCancel?.cancel();
+    final cancellation = _inspectionsCancel = Cancellation();
+    final res = await _repo.getFoodInspections(cancellation: cancellation);
     if (emit.isDone) return;
     res.fold(
       (f) {
@@ -94,7 +111,9 @@ class ChefKitchenHistoryBloc extends Bloc<ChefKitchenHistoryEvent, ChefKitchenHi
 
   Future<void> _onSamplesLoaded(ChefKitchenHistorySamplesLoaded event, Emitter<ChefKitchenHistoryState> emit) async {
     emit(state.copyWith(samplesStatus: LoadStatus.loading, clearSamplesFailure: true));
-    final res = await _repo.getFoodSamples(cancellation: Cancellation());
+    _samplesCancel?.cancel();
+    final cancellation = _samplesCancel = Cancellation();
+    final res = await _repo.getFoodSamples(cancellation: cancellation);
     if (emit.isDone) return;
     res.fold(
       (f) {
@@ -123,7 +142,9 @@ class ChefKitchenHistoryBloc extends Bloc<ChefKitchenHistoryEvent, ChefKitchenHi
         clearReconciliationFailure: true,
       ),
     );
-    final res = await _repo.getReconciliation(dateKey: targetDate, cancellation: Cancellation());
+    _reconciliationCancel?.cancel();
+    final cancellation = _reconciliationCancel = Cancellation();
+    final res = await _repo.getReconciliation(dateKey: targetDate, cancellation: cancellation);
     if (emit.isDone) return;
     res.fold(
       (f) {

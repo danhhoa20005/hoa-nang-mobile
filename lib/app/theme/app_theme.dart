@@ -6,15 +6,15 @@ import '../../core/widgets/lucian_push_transition.dart';
 import 'app_colors.dart';
 import 'app_tokens.dart';
 
-/// Ngữ cảnh vai trò người dùng. Sunlit Meadow v4.0 giữ thống nhất bảng màu thiên nhiên ấm áp
-/// và tạo sắc thái nhận diện dịu giữa Phụ huynh (xanh lục bảo nắng ấm) và Giáo viên (lục bảo ngọc).
+/// Ngữ cảnh vai trò người dùng. Hệ thống **Duolingo × Hoa Nắng v7.0** giữ thống nhất bảng màu
+/// Snow/Night tương phản cao và tạo sắc thái nhận diện dịu giữa Phụ huynh và Nhân sự nhà trường.
 enum RoleTheme { neutral, parent, teacher }
 
-/// Xây dựng [ThemeData] Material 3 chuẩn **Hoa Nắng Sunlit Meadow v4.0**.
+/// Xây dựng [ThemeData] Material 3 chuẩn **Duolingo × Hoa Nắng v7.0** (`design-system/tokens.json`).
 ///
-/// Nền kem-lá dịu (`#F4F8F2`) tách lớp tự nhiên với thẻ trắng nổi bóng mềm, ô nhập liệu bo tròn
-/// mềm mại (viền mảnh thanh lịch 1.25dp + hào quang focus xanh 2dp), nút tactile lục bảo rạng rỡ
-/// chữ trắng sắc nét (`5.02:1`), Dark Mode Botanical Twilight (`#0B1410`) và font `Nunito`.
+/// Nền Snow (`#FFFFFF`) / Polar (`#F7F7F7`) tách lớp bằng viền Swan (`#E5E5E5`) dày `2dp`,
+/// nút tactile xanh Feather Green (`#357D00` Light / `#58CC02` Dark) đạt chuẩn WCAG 2.2 AA/AAA,
+/// Dark Mode Duolingo Night (`#131F24`) / Slate (`#1B2A32`) và bộ font `Nunito` (400–800).
 abstract final class AppTheme {
   static const String brandFontFamily = 'Nunito';
 
@@ -276,7 +276,7 @@ abstract final class AppTheme {
     );
   }
 
-  /// Thang chữ chuẩn Sunlit Meadow v4.0 với font `Nunito` (400–800) giữ trọn dấu tiếng Việt.
+  /// Thang chữ chuẩn Duolingo × Hoa Nắng v7.0 (`design-system/tokens.json`) với font `Nunito` (400–800).
   static TextTheme _textTheme(Color color) {
     final base = Typography.material2021().black.apply(
       fontFamily: brandFontFamily,
@@ -300,7 +300,7 @@ abstract final class AppTheme {
       titleLarge: base.titleLarge?.copyWith(fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w800),
       titleMedium: base.titleMedium?.copyWith(fontSize: 18, height: 25 / 18, fontWeight: FontWeight.w800),
       titleSmall: base.titleSmall?.copyWith(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w700),
-      bodyLarge: base.bodyLarge?.copyWith(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w500),
+      bodyLarge: base.bodyLarge?.copyWith(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w400),
       bodyMedium: base.bodyMedium?.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w500),
       bodySmall: base.bodySmall?.copyWith(fontSize: 12, height: 18 / 12, fontWeight: FontWeight.w600),
       labelLarge: base.labelLarge?.copyWith(fontSize: 16, height: 22 / 16, fontWeight: FontWeight.w800),

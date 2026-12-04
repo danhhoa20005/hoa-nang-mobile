@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -13,6 +14,7 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/domain_cards.dart';
 import '../../../../core/widgets/hn_motion.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/notification_item.dart';
@@ -64,7 +66,7 @@ class NotificationsView extends StatelessWidget {
     if (target == null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Chức năng này hiện chưa được bật cho trường của bạn')));
+        ..showSnackBar(SnackBar(content: Text(context.l10n.commonModuleDisabledSnack)));
       return;
     }
     if (target.action == NotificationNavAction.go) {
@@ -112,6 +114,12 @@ class NotificationsView extends StatelessWidget {
     final role = user?.role ?? UserRole.parent;
     return MultiBlocListener(
       listeners: [
+        BlocListener<NotificationsBloc, NotificationsState>(
+          listenWhen: (a, b) =>
+              (b.status == LoadStatus.success || b.status == LoadStatus.empty) &&
+              (a.unreadCount != b.unreadCount || a.status != b.status),
+          listener: (context, state) => syncNotificationsUnread(context, state.unreadCount),
+        ),
         BlocListener<NotificationsBloc, NotificationsState>(
           listenWhen: (a, b) => a.openSeq != b.openSeq && b.openedNotification != null,
           listener: (context, state) => _handleOpen(context, state.openedNotification!, role, user: user),
@@ -222,16 +230,22 @@ class _NotificationsList extends StatelessWidget {
     _ => Icons.notifications_none_rounded,
   };
 
-  static String _dateGroupLabel(DateTime? createdAt, {required String todayKey, required String yesterdayKey}) {
-    if (createdAt == null) return 'Khác';
+  static String _dateGroupLabel(
+    AppLocalizations l10n,
+    DateTime? createdAt, {
+    required String todayKey,
+    required String yesterdayKey,
+  }) {
+    if (createdAt == null) return l10n.commonOther;
     final key = SchoolTime.dateKey(createdAt);
-    if (key == todayKey) return 'Hôm nay';
-    if (key == yesterdayKey) return 'Hôm qua';
+    if (key == todayKey) return l10n.commonToday;
+    if (key == yesterdayKey) return l10n.commonYesterday;
     return Formatters.date(createdAt);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final now = SchoolTime.now();
     final todayKey = SchoolTime.dateKey(now);
@@ -296,7 +310,7 @@ class _NotificationsList extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    _dateGroupLabel(item.createdAt, todayKey: todayKey, yesterdayKey: yesterdayKey),
+                    _dateGroupLabel(l10n, item.createdAt, todayKey: todayKey, yesterdayKey: yesterdayKey),
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w800,

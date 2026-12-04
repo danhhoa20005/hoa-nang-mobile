@@ -95,7 +95,7 @@ class ParentHomeQuickAccess extends StatelessWidget {
       (
         TenantModules.students,
         HnQuickTileItem(
-          label: 'Hồ sơ bé',
+          label: l10n.parentHomeQuickProfile,
           icon: Icons.child_care_rounded,
           imageAsset: HoaNangKitAssets.moduleProfile,
           tintContainer: act.learning.container,
@@ -106,7 +106,7 @@ class ParentHomeQuickAccess extends StatelessWidget {
       (
         TenantModules.students,
         HnQuickTileItem(
-          label: 'Y tế & Cân đo',
+          label: l10n.parentHomeQuickHealthGrowth,
           icon: Icons.health_and_safety_rounded,
           imageAsset: HoaNangKitAssets.moduleHealth,
           tintContainer: act.care.container,
@@ -117,7 +117,7 @@ class ParentHomeQuickAccess extends StatelessWidget {
       (
         TenantModules.feedback,
         HnQuickTileItem(
-          label: 'Góp ý trường',
+          label: l10n.parentHomeQuickSchoolFeedback,
           icon: Icons.rate_review_rounded,
           imageAsset: HoaNangKitAssets.moduleMessages,
           tintContainer: act.meal.container,

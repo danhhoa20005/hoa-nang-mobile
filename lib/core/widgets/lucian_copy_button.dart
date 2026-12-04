@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -16,15 +17,15 @@ class LucianCopyButton extends StatefulWidget {
   const LucianCopyButton({
     super.key,
     required this.text,
-    this.tooltip = 'Sao chép',
-    this.copiedTooltip = 'Đã sao chép',
+    this.tooltip,
+    this.copiedTooltip,
     this.onCopied,
     this.resetDelay = const Duration(milliseconds: 1800),
   });
 
   final String text;
-  final String tooltip;
-  final String copiedTooltip;
+  final String? tooltip;
+  final String? copiedTooltip;
   final VoidCallback? onCopied;
   final Duration resetDelay;
 
@@ -85,12 +86,17 @@ class _LucianCopyButtonState extends State<LucianCopyButton> with SingleTickerPr
     final copiedBg = isDark ? AppPalette.darkBrandGreen : AppPalette.brandGreen;
     final copiedFg = isDark ? AppPalette.darkOnBrand : AppPalette.onBrand;
 
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final label = _copied
+        ? (widget.copiedTooltip ?? l10n?.commonCopied ?? 'Đã sao chép')
+        : (widget.tooltip ?? l10n?.commonCopy ?? 'Sao chép');
+
     return Semantics(
       button: true,
       liveRegion: _copied,
-      label: _copied ? widget.copiedTooltip : widget.tooltip,
+      label: label,
       child: Tooltip(
-        message: _copied ? widget.copiedTooltip : widget.tooltip,
+        message: label,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: (_) => setState(() => _pressed = true),

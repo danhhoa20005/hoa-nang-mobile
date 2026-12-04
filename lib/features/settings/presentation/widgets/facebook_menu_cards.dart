@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_svg.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
@@ -95,7 +96,7 @@ class _FacebookMoreButton extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      expanded ? 'Thu gọn' : 'Xem thêm ($hiddenCount)',
+                      expanded ? context.l10n.commonCollapse : context.l10n.settingsMenuSeeMore(hiddenCount),
                       style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, color: tactile.linkText),
                     ),
                     const SizedBox(width: 4),

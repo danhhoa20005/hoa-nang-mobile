@@ -259,7 +259,9 @@ void main() {
     });
   }
 
-  testWidgets('Golden: ParentHome Green & Sunshine Light mode (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: ParentHome Green & Sunshine Light mode (390x844 @2x, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -285,7 +287,9 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/parent_home_light.png'));
   });
 
-  testWidgets('Golden: ParentHome Green & Sunshine Dark mode (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: ParentHome Green & Sunshine Dark mode (390x844 @2x, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -311,7 +315,9 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/parent_home_dark.png'));
   });
 
-  testWidgets('Golden: TeacherHome Green & Sunshine Light mode (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: TeacherHome Green & Sunshine Light mode (390x844 @2x, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -326,7 +332,7 @@ void main() {
           BlocProvider<TeacherHomeBloc>.value(value: teacherHomeBloc),
         ],
         child: _dockedFrame(
-          child: TeacherHomeView(now: DateTime(2026, 12, 1, 8, 30)),
+          child: TeacherHomeView(now: DateTime.utc(2026, 12, 1, 1, 30)),
           role: RoleTheme.teacher,
           brightness: Brightness.light,
           destinations: teacherDestinations,
@@ -338,7 +344,9 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/teacher_home_light.png'));
   });
 
-  testWidgets('Golden: TeacherHome Green & Sunshine Dark mode (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: TeacherHome Green & Sunshine Dark mode (390x844 @2x, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -353,7 +361,7 @@ void main() {
           BlocProvider<TeacherHomeBloc>.value(value: teacherHomeBloc),
         ],
         child: _dockedFrame(
-          child: TeacherHomeView(now: DateTime(2026, 12, 1, 8, 30)),
+          child: TeacherHomeView(now: DateTime.utc(2026, 12, 1, 1, 30)),
           role: RoleTheme.teacher,
           brightness: Brightness.dark,
           destinations: teacherDestinations,

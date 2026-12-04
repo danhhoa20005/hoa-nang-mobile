@@ -5,6 +5,7 @@ import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 
 /// Các biến thể nhận diện chính thức từ bộ **Hoa Nắng App Asset Kit (Mầm Non — PNG)**.
 enum BrandMarkVariant {
@@ -245,14 +246,14 @@ class HoaNangLogoLockup extends StatelessWidget {
     super.key,
     this.title = 'Hoa Nắng School',
     this.titleSize,
-    this.pillLabel = 'Mầm Non',
+    this.pillLabel,
     this.showRays = true,
     this.compact = false,
   });
 
   final String title;
   final double? titleSize;
-  final String pillLabel;
+  final String? pillLabel;
   final bool showRays;
   final bool compact;
 
@@ -264,6 +265,8 @@ class HoaNangLogoLockup extends StatelessWidget {
     final pillBg = isDark ? AppPalette.darkBrandContainer : AppPalette.brandContainer;
     final pillFg = isDark ? AppPalette.darkBrandGreen : AppPalette.onBrandContainer;
     final effectiveSize = titleSize ?? (compact ? 17.0 : 28.0);
+    final effectivePill =
+        pillLabel ?? Localizations.of<AppLocalizations>(context, AppLocalizations)?.authBrandPillPreschool ?? 'Mầm Non';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -307,7 +310,7 @@ class HoaNangLogoLockup extends StatelessWidget {
             border: isDark ? Border.all(color: AppPalette.sproutLime.withValues(alpha: 0.35)) : null,
           ),
           child: Text(
-            pillLabel,
+            effectivePill,
             textAlign: TextAlign.center,
             style: theme.textTheme.labelLarge?.copyWith(
               fontSize: compact ? 11.5 : (effectiveSize * 0.56).clamp(13.0, 17.0),

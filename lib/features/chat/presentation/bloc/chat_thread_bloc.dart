@@ -9,6 +9,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../domain/entities/chat_entities.dart';
+import '../../domain/repositories/chat_repository.dart';
 import '../../domain/usecases/chat_usecases.dart';
 
 part 'chat_thread_event.dart';
@@ -17,7 +18,7 @@ part 'chat_thread_polling_part.dart';
 part 'chat_thread_state.dart';
 
 /// Quản lý một luồng trò chuyện: tải lịch sử theo cursor `before`, gửi tin
-/// (không tự retry khi lỗi), sửa/xóa tin của mình và polling foreground có backoff.
+/// (không tự retry khi lỗi), sửa/xóa tin của mình, lưu trữ hội thoại và polling foreground có backoff.
 class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   ChatThreadBloc({
     required GetConversation getConversation,
@@ -26,6 +27,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     required EditMessage editMessage,
     required DeleteMessage deleteMessage,
     required MarkConversationRead markRead,
+    ChatRepository? chatRepository,
     Duration pollInterval = const Duration(seconds: 10),
     Duration maxPollInterval = const Duration(seconds: 60),
   }) : _getConversation = getConversation,
@@ -34,6 +36,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
        _editMessage = editMessage,
        _deleteMessage = deleteMessage,
        _markRead = markRead,
+       _chatRepository = chatRepository,
        _pollInterval = pollInterval,
        _maxPollInterval = maxPollInterval,
        super(const ChatThreadState()) {
@@ -43,6 +46,8 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     on<ChatOutgoingEvent>(_onOutgoing, transformer: droppable());
     on<ChatFailedMessageDiscarded>(_onDiscardFailed);
     on<ChatMessageActionEvent>(_onMessageAction, transformer: sequential());
+    on<ChatConversationArchived>(_onArchived, transformer: droppable());
+    on<_ChatMarkReadConfirmed>(_onMarkReadConfirmed);
     on<ChatPollTicked>(_onPollTicked, transformer: droppable());
     on<ChatThreadVisibilityChanged>(_onVisibilityChanged);
   }
@@ -53,6 +58,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   final EditMessage _editMessage;
   final DeleteMessage _deleteMessage;
   final MarkConversationRead _markRead;
+  final ChatRepository? _chatRepository;
   final Duration _pollInterval;
   final Duration _maxPollInterval;
 

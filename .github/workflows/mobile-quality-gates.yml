@@ -2,7 +2,9 @@ name: Mobile Engineering Quality Gates
 
 # Cổng kiểm định chất lượng tự động bổ trợ cho mobile-asset-pipeline-ci.yml:
 # kiểm tra chuẩn hóa .agents/, định dạng, phân tích tĩnh VGA 10.3.0 + strict modes,
-# Clean Architecture / Zero-Cubit / BLoC / Bảo mật, Baseline Ratchet, test + coverage và kích thước PR.
+# Clean Architecture / Zero-Cubit / BLoC / Bảo mật, Baseline Ratchet, test + coverage,
+# golden tests trên macOS arm64 (0.00% pixel diff) và kích thước PR.
+# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`hoa-nang-mobile`).
 
 on:
   push:
@@ -10,16 +12,40 @@ on:
       - 'AGENTS.md'
       - '.agents/**'
       - '.githooks/**'
-      - 'tools/install_git_hooks.sh'
-      - '**'
+      - 'tools/**'
+      - 'mobile/**'
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'test_driver/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - 'dart_test.yaml'
+      - 'l10n.yaml'
       - '.github/workflows/mobile-quality-gates.yml'
   pull_request:
     paths:
       - 'AGENTS.md'
       - '.agents/**'
       - '.githooks/**'
-      - 'tools/install_git_hooks.sh'
-      - '**'
+      - 'tools/**'
+      - 'mobile/**'
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'test_driver/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - 'dart_test.yaml'
+      - 'l10n.yaml'
       - '.github/workflows/mobile-quality-gates.yml'
   workflow_dispatch:
 
@@ -33,11 +59,25 @@ concurrency:
 jobs:
   standards-and-static-gates:
     name: Standards, Static Analysis, Architecture & Ratchet
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
       - name: Validate .agents/ rules & skills frontmatter and progressive disclosure
         run: |
@@ -46,17 +86,24 @@ jobs:
 
           errors = []
           root = pathlib.Path('.')
-          for md in sorted((root / '.agents/rules').glob('*.md')):
-              text = md.read_text(encoding='utf-8')
-              if not text.startswith('---\n') or 'trigger:' not in text.split('---', 2)[1]:
-                  errors.append(f'Rule missing trigger frontmatter: {md}')
-          for skill in sorted((root / '.agents/skills').glob('*/SKILL.md')):
-              text = skill.read_text(encoding='utf-8')
-              fm = text.split('---', 2)[1] if text.startswith('---\n') else ''
-              if 'name:' not in fm or 'description:' not in fm:
-                  errors.append(f'Skill missing name/description frontmatter: {skill}')
-          if not (root / 'AGENTS.md').is_file() or not (root / 'mobile/AGENTS.md').is_file():
-              errors.append('Missing root AGENTS.md or mobile/AGENTS.md')
+          rules_dir = root / '.agents/rules'
+          if rules_dir.is_dir():
+              for md in sorted(rules_dir.glob('*.md')):
+                  text = md.read_text(encoding='utf-8')
+                  if not text.startswith('---\n') or 'trigger:' not in text.split('---', 2)[1]:
+                      errors.append(f'Rule missing trigger frontmatter: {md}')
+          skills_dir = root / '.agents/skills'
+          if skills_dir.is_dir():
+              for skill in sorted(skills_dir.glob('*/SKILL.md')):
+                  text = skill.read_text(encoding='utf-8')
+                  fm = text.split('---', 2)[1] if text.startswith('---\n') else ''
+                  if 'name:' not in fm or 'description:' not in fm:
+                      errors.append(f'Skill missing name/description frontmatter: {skill}')
+          if not (root / 'AGENTS.md').is_file():
+              errors.append('Missing root AGENTS.md')
+          if (root / 'mobile').is_dir() and (root / 'mobile/pubspec.yaml').is_file():
+              if not (root / 'mobile/AGENTS.md').is_file():
+                  errors.append('Missing mobile/AGENTS.md')
           if errors:
               print('\n'.join(errors), file=sys.stderr)
               sys.exit(1)
@@ -65,66 +112,83 @@ jobs:
 
       - name: Check bash syntax of hooks and gate scripts
         run: |
-          bash -n .githooks/pre-commit
-          bash -n tools/install_git_hooks.sh
-          bash -n mobile/tools/check_file_length.sh
-          bash -n mobile/tools/run_quality_gates.sh
+          if [ -f .githooks/pre-commit ]; then
+            bash -n .githooks/pre-commit
+          fi
+          if [ -f tools/install_git_hooks.sh ]; then
+            bash -n tools/install_git_hooks.sh
+          fi
+          bash -n "$MOBILE_DIR/tools/check_file_length.sh"
+          bash -n "$MOBILE_DIR/tools/run_quality_gates.sh"
 
       - name: Setup Flutter 3.44.4 (pinned)
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.44.4'
           channel: stable
           cache: true
 
       - name: Install dependencies & verify l10n synchronization
-        working-directory: .
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           dart run tools/merge_arb.dart
           flutter gen-l10n
           git diff --exit-code lib/l10n/arb/app_vi.arb lib/l10n/arb/app_en.arb
 
       - name: Verify Dart formatting (page_width=120)
-        working-directory: .
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
 
       - name: Run Flutter strict static analysis
-        working-directory: .
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: flutter analyze --fatal-infos --fatal-warnings
 
       - name: Run Architecture, Zero-Cubit, BLoC, Security & Metrics Ratchet gates
-        working-directory: .
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           bash tools/check_file_length.sh
           dart run tools/check_architecture.dart --graph
           dart run tools/check_quality_metrics.dart
 
   tests-and-coverage:
-    name: Unit, BLoC, Widget, Gate & Golden Tests
-    runs-on: ubuntu-latest
+    name: Unit, BLoC, Widget & Gate Tests (Linux UTC)
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     needs: [standards-and-static-gates]
-    defaults:
-      run:
-        working-directory: .
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
       - name: Setup Flutter 3.44.4 (pinned)
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.44.4'
           channel: stable
           cache: true
 
-      - name: Run full Flutter test suite with coverage
+      - name: Run Flutter test suite (non-golden) with coverage under TZ=UTC
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
-          flutter pub get
-          flutter test --coverage -r compact
+          flutter pub get --enforce-lockfile
+          TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
 
       - name: Summarize LCOV line coverage
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           python3 - <<'PY'
           import pathlib
@@ -140,30 +204,76 @@ jobs:
           PY
 
       - name: Upload LCOV coverage artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mobile-quality-gates-lcov
-          path: mobile/coverage/lcov.info
+          path: ${{ steps.layout.outputs.mobile_prefix }}coverage/lcov.info
           retention-days: 14
+
+  golden-tests-macos:
+    name: Golden Tests (macOS arm64, 0.00% pixel diff)
+    runs-on: macos-15
+    timeout-minutes: 25
+    needs: [standards-and-static-gates]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
+
+      - name: Setup Flutter 3.44.4 (pinned)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Run canonical golden tests at 0.00% pixel diff tolerance
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: |
+          flutter pub get --enforce-lockfile
+          TZ=UTC flutter test --tags=golden test/app/ -r compact
 
   pr-size-hygiene:
     name: PR Diff Size Advisory (Google Eng Practices)
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Checkout repository with base history
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_PREFIX=""
+          fi
+          echo "MOBILE_PREFIX=${MOBILE_PREFIX}" >> "$GITHUB_ENV"
 
       - name: Measure handwritten diff size (advisory)
         run: |
           BASE_SHA="${{ github.event.pull_request.base.sha }}"
           HEAD_SHA="${{ github.event.pull_request.head.sha }}"
           STATS="$(git diff --numstat "$BASE_SHA" "$HEAD_SHA" -- \
-            'mobile/lib/**' 'mobile/test/**' 'mobile/tools/**' \
-            ':!mobile/lib/l10n/gen/**' ':!*.g.dart' ':!*.png')"
+            "${MOBILE_PREFIX}lib/**" "${MOBILE_PREFIX}test/**" "${MOBILE_PREFIX}tools/**" \
+            ":!${MOBILE_PREFIX}lib/l10n/gen/**" ':!*.g.dart' ':!*.png')"
           TOTAL="$(echo "$STATS" | awk '{a+=$1; d+=$2} END {print a+d+0}')"
           echo "Handwritten Dart diff size: ${TOTAL} lines changed (additions + deletions)."
           if [[ "$TOTAL" -gt 600 ]]; then

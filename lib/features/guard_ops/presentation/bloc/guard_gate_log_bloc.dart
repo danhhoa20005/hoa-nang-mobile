@@ -27,6 +27,13 @@ class GuardGateLogBloc extends Bloc<GuardGateLogEvent, GuardGateLogState> {
   final GuardOpsRepository _repo;
   final DateTime Function() _clock;
   int _loadEpoch = 0;
+  Cancellation? _loadCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onLoaded(GuardGateLogLoaded event, Emitter<GuardGateLogState> emit) async {
     final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
@@ -44,7 +51,8 @@ class GuardGateLogBloc extends Bloc<GuardGateLogEvent, GuardGateLogState> {
 
   Future<void> _fetchEvents(Emitter<GuardGateLogState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
-    final cancellation = Cancellation();
+    _loadCancel?.cancel();
+    final cancellation = _loadCancel = Cancellation();
     final res = await _repo.getGateEvents(dateKey: dateKey, cancellation: cancellation);
     if (emit.isDone || epoch != _loadEpoch) return;
 

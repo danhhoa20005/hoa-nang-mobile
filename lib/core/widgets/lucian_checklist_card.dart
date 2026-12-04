@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -38,14 +39,14 @@ class LucianChecklistCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
-    this.allDoneSubtitle = 'Đã hoàn thành hết hôm nay',
+    this.allDoneSubtitle,
     required this.items,
     this.onToggle,
   });
 
   final String title;
   final String subtitle;
-  final String allDoneSubtitle;
+  final String? allDoneSubtitle;
   final List<LucianChecklistItem> items;
   final ValueChanged<LucianChecklistItem>? onToggle;
 
@@ -86,7 +87,14 @@ class LucianChecklistCard extends StatelessWidget {
                         key: ValueKey(allDone),
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          allDone ? allDoneSubtitle : subtitle,
+                          allDone
+                              ? (allDoneSubtitle ??
+                                    Localizations.of<AppLocalizations>(
+                                      context,
+                                      AppLocalizations,
+                                    )?.commonChecklistAllDone ??
+                                    'Đã hoàn thành hết hôm nay')
+                              : subtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: allDone ? context.semantic.success : scheme.onSurfaceVariant,
                             fontWeight: allDone ? FontWeight.w700 : FontWeight.w500,
@@ -147,7 +155,12 @@ class _ProgressRing extends StatelessWidget {
     final track = scheme.surfaceContainerHighest;
 
     return Semantics(
-      label: 'Hoàn thành $doneCount trên $total việc',
+      label:
+          Localizations.of<AppLocalizations>(
+            context,
+            AppLocalizations,
+          )?.commonChecklistProgressSemantic(doneCount, total) ??
+          'Hoàn thành $doneCount trên $total việc',
       child: SizedBox.square(
         dimension: 48,
         child: Stack(
@@ -290,21 +303,26 @@ class _ChecklistRow extends StatelessWidget {
                   ),
                   if (item.tag != null && item.tag!.isNotEmpty) ...[
                     const SizedBox(width: AppSpacing.xs),
-                    AnimatedOpacity(
-                      opacity: done ? 0.45 : 1.0,
-                      duration: dur,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: tagColor.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          item.tag!,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: tagColor,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11.5,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 116),
+                      child: AnimatedOpacity(
+                        opacity: done ? 0.45 : 1.0,
+                        duration: dur,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: tagColor.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            item.tag!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: tagColor,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11.5,
+                            ),
                           ),
                         ),
                       ),

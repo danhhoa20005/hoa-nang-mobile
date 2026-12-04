@@ -35,10 +35,18 @@ class AccountantPendingQueueBloc extends Bloc<AccountantPendingQueueEvent, Accou
   }
 
   final AccountingOpsRepository _repo;
+  Cancellation? _loadCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onLoaded(AccountantPendingQueueLoaded event, Emitter<AccountantPendingQueueState> emit) async {
     emit(state.copyWith(month: event.month, status: LoadStatus.loading, failedSources: const [], clearFailure: true));
-    final c = Cancellation();
+    _loadCancel?.cancel();
+    final c = _loadCancel = Cancellation();
     final m = event.month;
     final bundle = await (
       _repo.getRefundRequests(cancellation: c),

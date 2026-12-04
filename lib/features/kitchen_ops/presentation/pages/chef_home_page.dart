@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -85,16 +86,20 @@ class ChefHomeView extends StatelessWidget {
             final isToday = state.dateKey == todayKey;
             final canOperateToday = isToday && !state.isClosed;
 
+            final notificationUnread = watchNotificationUnreadCount(context);
             return Column(
               children: [
                 HnManagementTopBar(
                   actions: [
                     if (isTenantModuleEnabled(context, TenantModules.notifications))
                       LucianBellButton(
-                        unreadCount: 0,
+                        unreadCount: notificationUnread,
                         tooltip: 'Thông báo nhà bếp',
                         semanticLabel: 'Thông báo nhà bếp',
-                        onTap: () => context.push(NotificationsPaths.forRole(UserRole.chef)),
+                        onTap: () async {
+                          await context.push(NotificationsPaths.forRole(UserRole.chef));
+                          if (context.mounted) refreshUnreadBadges(context);
+                        },
                       ),
                   ],
                 ),
@@ -103,11 +108,13 @@ class ChefHomeView extends StatelessWidget {
                     status: state.status,
                     failure: state.failure,
                     lastUpdated: state.lastUpdated,
+                    showLastUpdated: true,
                     emptyTitle: 'Chưa có lớp học hoạt động',
                     emptyMessage: 'Không có kế hoạch suất ăn nào cho ngày đã chọn.',
                     emptyIcon: Icons.restaurant_menu_rounded,
                     onRetry: () => context.read<ChefDailyBloc>().add(ChefDailyLoaded(dateKey: state.dateKey)),
                     onRefresh: () async {
+                      refreshUnreadBadges(context);
                       final bloc = context.read<ChefDailyBloc>()..add(const ChefDailyRefreshed());
                       await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                     },

@@ -83,14 +83,19 @@ class HandoverPickerPhotoCard extends StatelessWidget {
 
   final String? photoUrl;
 
+  static bool _isValidHttpsPhotoUrl(String raw) {
+    final uri = Uri.tryParse(raw);
+    return uri != null && uri.scheme.toLowerCase() == 'https' && uri.host.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final url = photoUrl;
+    final url = photoUrl?.trim();
 
-    if (url == null) {
+    if (url == null || url.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
@@ -113,6 +118,7 @@ class HandoverPickerPhotoCard extends StatelessWidget {
       );
     }
 
+    final isSafeHttps = _isValidHttpsPhotoUrl(url);
     return Container(
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
@@ -133,23 +139,26 @@ class HandoverPickerPhotoCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: AppRadius.input,
-            child: Image.network(
-              url,
-              fit: BoxFit.cover,
-              height: 140,
-              width: double.infinity,
-              semanticLabel: l10n.pickupsPickerPhotoLabel,
-              loadingBuilder: (context, child, progress) {
-                if (progress == null) return child;
-                final total = progress.expectedTotalBytes;
-                final value = total != null && total > 0 ? progress.cumulativeBytesLoaded / total : null;
-                return SizedBox(
-                  height: 140,
-                  child: Center(child: CircularProgressIndicator(value: value)),
-                );
-              },
-              errorBuilder: (context, error, stackTrace) => _PhotoErrorFallback(message: l10n.pickupsPickerPhotoFailed),
-            ),
+            child: isSafeHttps
+                ? Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    height: 140,
+                    width: double.infinity,
+                    semanticLabel: l10n.pickupsPickerPhotoLabel,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      final total = progress.expectedTotalBytes;
+                      final value = total != null && total > 0 ? progress.cumulativeBytesLoaded / total : null;
+                      return SizedBox(
+                        height: 140,
+                        child: Center(child: CircularProgressIndicator(value: value)),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) =>
+                        _PhotoErrorFallback(message: l10n.pickupsPickerPhotoFailed),
+                  )
+                : _PhotoErrorFallback(message: l10n.pickupsPickerPhotoFailed),
           ),
         ],
       ),

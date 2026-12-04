@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -49,6 +50,7 @@ class HrHomeView extends StatelessWidget {
     final bloc = context.read<HrDirectoryBloc>();
     final todayOpsBloc = _maybeTodayOpsBloc(context);
     final currentUserId = currentUserIdOverride ?? readCurrentUserId(context);
+    final notificationUnread = watchNotificationUnreadCount(context);
 
     final body = Scaffold(
       body: Column(
@@ -57,10 +59,13 @@ class HrHomeView extends StatelessWidget {
             actions: [
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 LucianBellButton(
-                  unreadCount: 0,
+                  unreadCount: notificationUnread,
                   tooltip: 'Thông báo',
                   semanticLabel: 'Thông báo nhân sự',
-                  onTap: () => context.push(NotificationsPaths.forRole(UserRole.hr)),
+                  onTap: () async {
+                    await context.push(NotificationsPaths.forRole(UserRole.hr));
+                    if (context.mounted) refreshUnreadBadges(context);
+                  },
                 ),
               if (isTenantModuleEnabled(context, TenantModules.timekeeping))
                 HnTopBarIconButton(
@@ -87,6 +92,7 @@ class HrHomeView extends StatelessWidget {
                     todayOpsBloc?.add(const HrTodayOpsStarted());
                   },
                   onRefresh: () async {
+                    refreshUnreadBadges(context);
                     bloc.add(const HrDirectoryRefreshed());
                     todayOpsBloc?.add(const HrTodayOpsRefreshed());
                     await awaitBlocIdle(bloc, (s) => s.status.isBusy);

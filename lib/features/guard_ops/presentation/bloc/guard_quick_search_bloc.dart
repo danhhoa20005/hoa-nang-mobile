@@ -28,6 +28,15 @@ class GuardQuickSearchBloc extends Bloc<GuardQuickSearchEvent, GuardQuickSearchS
 
   final GuardOpsRepository _repo;
   int _loadEpoch = 0;
+  Cancellation? _loadCancel;
+  Cancellation? _nextPageCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _nextPageCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(GuardQuickSearchStarted event, Emitter<GuardQuickSearchState> emit) async {
     await _loadPageOne(emit, query: event.initialQuery);
@@ -39,7 +48,9 @@ class GuardQuickSearchBloc extends Bloc<GuardQuickSearchEvent, GuardQuickSearchS
 
   Future<void> _loadPageOne(Emitter<GuardQuickSearchState> emit, {required String query}) async {
     final epoch = ++_loadEpoch;
-    final cancellation = Cancellation();
+    _loadCancel?.cancel();
+    _nextPageCancel?.cancel();
+    final cancellation = _loadCancel = Cancellation();
     emit(state.copyWith(status: LoadStatus.loading, query: query, page: 1, loadingMore: false, clearFailure: true));
     final res = await _repo.searchGuardStudents(search: query, page: 1, cancellation: cancellation);
     if (emit.isDone || epoch != _loadEpoch) return;
@@ -65,25 +76,31 @@ class GuardQuickSearchBloc extends Bloc<GuardQuickSearchEvent, GuardQuickSearchS
     if (!state.hasMore || state.loadingMore) return;
     final nextPage = state.page + 1;
     final epoch = _loadEpoch;
+    _nextPageCancel?.cancel();
+    final cancellation = _nextPageCancel = Cancellation();
     emit(state.copyWith(loadingMore: true, clearFailure: true));
 
-    final res = await _repo.searchGuardStudents(search: state.query, page: nextPage);
+    final res = await _repo.searchGuardStudents(search: state.query, page: nextPage, cancellation: cancellation);
     if (emit.isDone || epoch != _loadEpoch) return;
 
-    res.fold((f) => emit(state.copyWith(loadingMore: false, submitStatus: SubmitStatus.failure, submitFailure: f)), (
-      nextItems,
-    ) {
-      final seen = <String>{for (final s in state.students) s.id};
-      final merged = [...state.students, ...nextItems.where((s) => seen.add(s.id))];
-      emit(
-        state.copyWith(
-          students: List.unmodifiable(merged),
-          page: nextPage,
-          hasMore: nextItems.length >= _pageSize,
-          loadingMore: false,
-        ),
-      );
-    });
+    res.fold(
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(loadingMore: false, submitStatus: SubmitStatus.failure, submitFailure: f));
+      },
+      (nextItems) {
+        final seen = <String>{for (final s in state.students) s.id};
+        final merged = [...state.students, ...nextItems.where((s) => seen.add(s.id))];
+        emit(
+          state.copyWith(
+            students: List.unmodifiable(merged),
+            page: nextPage,
+            hasMore: nextItems.length >= _pageSize,
+            loadingMore: false,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onArrivalRecorded(GuardQuickSearchArrivalRecorded event, Emitter<GuardQuickSearchState> emit) async {

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/session/tenant_modules.dart';
 import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../navigation/role_nav_registry.dart';
 import 'app_paths.dart';
 
 const _rolePrefixes = <String>[
@@ -15,63 +16,23 @@ const _rolePrefixes = <String>[
   AppPaths.guardPrefix,
 ];
 
-const _guardSecurityOnlyPaths = <String>{AppPaths.guardGate, AppPaths.guardLogs, AppPaths.guardSafety};
-
-/// Các tab gốc trong 7 `StatefulShellRoute` vốn đã bọc `TenantModuleGate` bên trong
-/// để giữ nguyên thanh điều hướng đáy khi phân hệ bị tắt.
-const _shellTabPaths = <String>{
-  AppPaths.parentHome,
-  AppPaths.parentCare,
-  AppPaths.parentPickup,
-  AppPaths.parentMessages,
-  AppPaths.parentAccount,
-  AppPaths.teacherHome,
-  AppPaths.teacherClass,
-  AppPaths.teacherCare,
-  AppPaths.teacherMessages,
-  AppPaths.teacherAccount,
-  AppPaths.principalHome,
-  AppPaths.principalApprovals,
-  AppPaths.principalOperations,
-  AppPaths.principalReports,
-  AppPaths.principalAccount,
-  AppPaths.chefHome,
-  AppPaths.chefMenus,
-  AppPaths.chefInventory,
-  AppPaths.chefTasks,
-  AppPaths.chefAccount,
-  AppPaths.accountantHome,
-  AppPaths.accountantTuition,
-  AppPaths.accountantExpenses,
-  AppPaths.accountantCashbook,
-  AppPaths.accountantAccount,
-  AppPaths.hrHome,
-  AppPaths.hrStaffing,
-  AppPaths.hrAttendance,
-  AppPaths.hrPayroll,
-  AppPaths.hrAccount,
-  AppPaths.guardHome,
-  AppPaths.guardGate,
-  AppPaths.guardLogs,
-  AppPaths.guardSafety,
-  AppPaths.guardAccount,
-};
-
 /// Trả về danh sách khóa `TenantModules` (quy tắc `anyOf`) bắt buộc phải bật cho [path],
 /// hoặc `null` nếu đường dẫn không phụ thuộc phân hệ cụ thể.
 ///
-/// Khớp 100% với cấu hình module trong 7 shell và Facebook Menu để chặn deep link / push
-/// thẳng vào màn hình feature độc lập khi SuperAdmin tắt phân hệ (tránh gọi API 403 thừa).
+/// Khớp 100% với cấu hình module trong `RoleNavRegistry` và Facebook Menu để chặn deep link /
+/// push thẳng vào màn hình thuộc phân hệ đang tắt (tránh gọi API 403 thừa).
 List<String>? requiredModulesForPath(String path) {
   final rawPath = (Uri.tryParse(path)?.path ?? path).trim().toLowerCase();
   if (rawPath.isEmpty) return null;
   final clean = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.substring(0, rawPath.length - 1) : rawPath;
 
-  if (clean.startsWith('/account/')) return null;
-  if (clean == AppPaths.hrAttendance) return const [TenantModules.timekeeping, TenantModules.hr];
-  if (clean == AppPaths.hrPayroll) return TenantModules.hrInternalAnyOf;
+  if (clean.startsWith('/account/') || clean == AppPaths.privacy || clean == AppPaths.terms) return null;
+  if (clean == AppPaths.hrAttendance) return RoleNavRegistry.hrAttendanceModules;
+  // HN-027-M3: `/hr/payroll` & `/hr/internal/*` yêu cầu module `hr` (không cho qua khi chỉ bật `notifications`).
+  if (clean == AppPaths.hrPayroll) return RoleNavRegistry.hrPayrollModules;
 
   final suffix = _stripRolePrefix(clean);
+  if (_matches(suffix, '/privacy') || _matches(suffix, '/terms')) return null;
   if (_matches(suffix, '/attendance') || _matches(suffix, '/leave-requests')) return const [TenantModules.attendance];
   if (_matches(suffix, '/pickups') || suffix == '/pickup') return const [TenantModules.pickups];
   if (_matches(suffix, '/feedback')) return const [TenantModules.feedback];
@@ -88,11 +49,10 @@ List<String>? requiredModulesForPath(String path) {
   if (_matches(suffix, '/schedule') ||
       _matches(suffix, '/payroll') ||
       _matches(suffix, '/my-payroll') ||
-      _matches(suffix, '/staff-leave')) {
+      _matches(suffix, '/staff-leave') ||
+      _matches(suffix, '/timesheets') ||
+      _matches(suffix, '/internal-notices')) {
     return const [TenantModules.hr];
-  }
-  if (_matches(suffix, '/timesheets') || _matches(suffix, '/internal-notices')) {
-    return TenantModules.hrInternalAnyOf;
   }
   if (_matches(suffix, '/tasks')) return const [TenantModules.reports];
   if (_matches(suffix, '/chat') || _matches(suffix, '/contacts') || suffix.startsWith('/messages/')) {
@@ -112,18 +72,22 @@ bool _matches(String path, String segment) => path == segment || path.startsWith
 
 /// Quyết định chuyển hướng dựa trên phiên — hàm thuần để kiểm thử.
 ///
-/// SECURITY: Chặn điều hướng trái vai trò (kể cả deep link), chặn nhân viên hỗ trợ
-/// vào màn an ninh cổng và chặn mở trực tiếp các route feature thuộc phân hệ đang tắt.
-/// Đây chỉ là lớp UI; backend vẫn kiểm quyền từng request.
+/// SECURITY: Chặn điều hướng trái vai trò (kể cả deep link), cho phép `/privacy` & `/terms`
+/// ở cả trạng thái trước và sau đăng nhập (HN-007/HN-008), chuyển hướng tab shell đang ẩn về
+/// tab khả dụng đầu tiên (cuối cùng là `/<role>/account` Menu — HN-019) và chặn route độc lập
+/// thuộc phân hệ tắt sang `/module-unavailable`. Đây chỉ là lớp UI; backend vẫn kiểm quyền từng request.
 String? resolveRedirect(AuthState auth, String location, {bool needsOnboarding = false, bool debugMode = kDebugMode}) {
   final atSplash = location == AppPaths.splash;
   final atLogin = location == AppPaths.login;
   final atOnboarding = location == AppPaths.onboarding;
+  final atPublicLegal = location == AppPaths.privacy || location == AppPaths.terms;
   final atBrandKit = debugMode && location == AppPaths.brandKit;
+
   switch (auth.status) {
     case AuthStatus.unknown:
-      return atSplash ? null : AppPaths.splash;
+      return (atSplash || atPublicLegal) ? null : AppPaths.splash;
     case AuthStatus.unauthenticated:
+      if (atPublicLegal) return null;
       // Lỗi mạng khi khôi phục phiên: ở lại splash để thử lại, không đá về login.
       if (auth.restoreFailure != null) return atSplash ? null : AppPaths.splash;
       if (needsOnboarding && !atBrandKit) return atOnboarding ? null : AppPaths.onboarding;
@@ -131,11 +95,15 @@ String? resolveRedirect(AuthState auth, String location, {bool needsOnboarding =
     case AuthStatus.authenticated:
       final role = auth.role ?? UserRole.unsupported;
       if (role == UserRole.unsupported) {
-        return location == AppPaths.unsupportedRole ? null : AppPaths.unsupportedRole;
+        return (location == AppPaths.unsupportedRole || atPublicLegal) ? null : AppPaths.unsupportedRole;
       }
-      if (atSplash || atLogin || location == AppPaths.unsupportedRole) return AppPaths.homeFor(role);
+      final user = auth.session?.user;
+      final tenant = auth.session?.tenant;
+      final firstVisible = RoleNavRegistry.firstVisiblePath(role: role, user: user, tenant: tenant);
+      if (atSplash || atLogin || location == AppPaths.unsupportedRole) return firstVisible;
       if (atOnboarding ||
           atBrandKit ||
+          atPublicLegal ||
           location == AppPaths.changePassword ||
           location == AppPaths.personalProfile ||
           location == AppPaths.personalProfileEdit ||
@@ -144,16 +112,17 @@ String? resolveRedirect(AuthState auth, String location, {bool needsOnboarding =
       }
       final ownPrefix = AppPaths.prefixFor(role);
       final isOwn = location == ownPrefix || location.startsWith('$ownPrefix/');
-      if (!isOwn) return AppPaths.homeFor(role);
-      if (auth.session?.user.isNonSecuritySupportStaff == true && _guardSecurityOnlyPaths.contains(location)) {
-        return AppPaths.guardHome;
+      if (!isOwn) return firstVisible;
+
+      // HN-019: Tab shell ẩn theo `enabledModules` hoặc chức danh phụ → chuyển về tab hiển thị đầu tiên.
+      final shellDest = RoleNavRegistry.destinationForPath(role, location, user: user);
+      if (shellDest != null) {
+        return shellDest.isVisible(user: user, tenant: tenant) ? null : firstVisible;
       }
-      if (!_shellTabPaths.contains(location)) {
-        final requiredModules = requiredModulesForPath(location);
-        final tenant = auth.session?.tenant;
-        if (requiredModules != null && tenant != null && !tenant.isAnyModuleEnabled(requiredModules)) {
-          return AppPaths.moduleUnavailable;
-        }
+
+      final requiredModules = requiredModulesForPath(location);
+      if (requiredModules != null && tenant != null && !tenant.isAnyModuleEnabled(requiredModules)) {
+        return AppPaths.moduleUnavailable;
       }
       return null;
   }

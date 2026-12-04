@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -78,31 +79,39 @@ class _LucianDetentSheetShellState extends State<_LucianDetentSheetShell> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Tay cầm Lucian #336: vùng chạm >= 48dp kèm Semantics & Tooltip cho TalkBack/VoiceOver.
-                Semantics(
-                  button: true,
-                  toggled: _expanded,
-                  label: _expanded ? 'Thu gọn bảng' : 'Mở rộng bảng',
-                  child: Tooltip(
-                    message: _expanded ? 'Thu gọn bảng' : 'Mở rộng bảng',
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _toggleDetent,
-                      child: SizedBox(
-                        height: AppSizes.minTouch,
-                        child: Center(
-                          child: AnimatedContainer(
-                            duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.fast,
-                            width: _expanded ? 46 : 38,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              color: tactile.outlineInteractive.withValues(alpha: 0.55),
-                              borderRadius: AppRadius.chip,
+                Builder(
+                  builder: (ctx) {
+                    final l10n = Localizations.of<AppLocalizations>(ctx, AppLocalizations);
+                    final handleLabel = _expanded
+                        ? (l10n?.commonSheetCollapse ?? 'Thu gọn bảng')
+                        : (l10n?.commonSheetExpand ?? 'Mở rộng bảng');
+                    return Semantics(
+                      button: true,
+                      toggled: _expanded,
+                      label: handleLabel,
+                      child: Tooltip(
+                        message: handleLabel,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _toggleDetent,
+                          child: SizedBox(
+                            height: AppSizes.minTouch,
+                            child: Center(
+                              child: AnimatedContainer(
+                                duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.fast,
+                                width: _expanded ? 46 : 38,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: tactile.outlineInteractive.withValues(alpha: 0.55),
+                                  borderRadius: AppRadius.chip,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
                 Flexible(child: widget.child),
               ],

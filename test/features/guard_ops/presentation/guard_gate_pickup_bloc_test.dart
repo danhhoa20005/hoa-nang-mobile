@@ -149,7 +149,13 @@ void main() {
     ),
     verify: (_) {
       verify(() => repo.confirmPickup(any())).called(1);
-      verify(() => repo.getPickupRoster(classroomId: 'c1', pickupDate: '2026-12-03')).called(1);
+      verify(
+        () => repo.getPickupRoster(
+          classroomId: 'c1',
+          pickupDate: '2026-12-03',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
     },
   );
 
@@ -207,7 +213,13 @@ void main() {
     verify: (_) {
       verifyNever(() => repo.undoHandover(pickupId: 'rec1', reason: '   '));
       verify(() => repo.undoHandover(pickupId: 'rec1', reason: 'Nhầm người đón')).called(1);
-      verify(() => repo.getPickupRoster(classroomId: 'c1', pickupDate: '2026-12-03')).called(1);
+      verify(
+        () => repo.getPickupRoster(
+          classroomId: 'c1',
+          pickupDate: '2026-12-03',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
     },
   );
 
@@ -341,8 +353,20 @@ void main() {
         GuardStudentSummary(id: 's9', fullName: 'Bé 9', studentCode: 'HS09', className: 'Mầm 1'),
         GuardStudentSummary(id: 's10', fullName: 'Bé 10', studentCode: 'HS10', className: 'Mầm 2'),
       ];
-      when(() => repo.searchGuardStudents(search: 'Bé', page: 1)).thenAnswer((_) async => Result.success(page1));
-      when(() => repo.searchGuardStudents(search: 'Bé', page: 2)).thenAnswer((_) async => const Result.success(page2));
+      when(
+        () => repo.searchGuardStudents(
+          search: 'Bé',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => Result.success(page1));
+      when(
+        () => repo.searchGuardStudents(
+          search: 'Bé',
+          page: 2,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(page2));
     },
     build: () => GuardGatePickupBloc(repo, clock: () => DateTime.utc(2026, 12, 3, 9, 0)),
     act: (bloc) async {
@@ -357,8 +381,20 @@ void main() {
       expect(bloc.state.students.length, 11);
       expect(bloc.state.studentsPage, 2);
       expect(bloc.state.studentsHasMore, isFalse);
-      verify(() => repo.searchGuardStudents(search: 'Bé', page: 1)).called(1);
-      verify(() => repo.searchGuardStudents(search: 'Bé', page: 2)).called(1);
+      verify(
+        () => repo.searchGuardStudents(
+          search: 'Bé',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
+      verify(
+        () => repo.searchGuardStudents(
+          search: 'Bé',
+          page: 2,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
     },
   );
 }

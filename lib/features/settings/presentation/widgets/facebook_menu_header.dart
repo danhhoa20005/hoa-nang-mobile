@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_svg.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/hn_card_grid.dart';
@@ -30,6 +31,7 @@ class FacebookMenuTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final tactile = context.tactile;
     final isDark = theme.brightness == Brightness.dark;
@@ -47,40 +49,43 @@ class FacebookMenuTopBar extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(gutter, 0, gutter, searchOpen ? AppSpacing.xs : 0),
           child: Column(
             children: [
-              SizedBox(
-                height: AppSizes.headerMinHeight,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.4,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSizes.headerMinHeight),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ),
-                    if (onOpenQuickMenu != null) ...[
+                      if (onOpenQuickMenu != null) ...[
+                        HnTopBarIconButton(
+                          icon: Icons.settings_outlined,
+                          tooltip: l10n.settingsMenuQuickSettings,
+                          onTap: onOpenQuickMenu!,
+                        ),
+                        const SizedBox(width: 2),
+                      ],
                       HnTopBarIconButton(
-                        icon: Icons.settings_outlined,
-                        tooltip: 'Cài đặt nhanh',
-                        onTap: onOpenQuickMenu!,
+                        icon: searchOpen ? Icons.close_rounded : Icons.search_rounded,
+                        tooltip: searchOpen ? l10n.settingsMenuSearchClose : l10n.settingsMenuSearchOpen,
+                        active: searchOpen,
+                        onTap: onToggleSearch,
                       ),
-                      const SizedBox(width: 2),
                     ],
-                    HnTopBarIconButton(
-                      icon: searchOpen ? Icons.close_rounded : Icons.search_rounded,
-                      tooltip: searchOpen ? 'Đóng tìm kiếm' : 'Tìm trong Menu',
-                      active: searchOpen,
-                      onTap: onToggleSearch,
-                    ),
-                  ],
+                  ),
                 ),
               ),
               if (searchOpen) ...[
@@ -90,11 +95,11 @@ class FacebookMenuTopBar extends StatelessWidget {
                   onChanged: onQueryChanged,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Tìm chức năng, mục quản lý...',
+                    hintText: l10n.settingsMenuSearchHint,
                     prefixIcon: const Icon(Icons.search_rounded, size: 20),
                     suffixIcon: searchController.text.isNotEmpty
                         ? IconButton(
-                            tooltip: 'Xóa từ khóa',
+                            tooltip: l10n.settingsMenuClearQuery,
                             constraints: const BoxConstraints(
                               minWidth: AppSizes.minTouch,
                               minHeight: AppSizes.minTouch,

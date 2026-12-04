@@ -6,6 +6,9 @@ import 'dart:io';
 /// Ngoại lệ duy nhất được duyệt: `SettingsBloc` quản lý `ThemeMode` của Flutter.
 const _allowedBlocFlutterImports = <String>{'lib/features/settings/presentation/bloc/settings_bloc.dart'};
 
+/// Ngoại lệ duy nhất được phép gọi `developer.log(` trực tiếp (HN-011).
+const _allowedRawDevLogFiles = <String>{'lib/core/logging/redacted_logger.dart'};
+
 const _blocAllowedMethods = <String>{
   'add',
   'addError',
@@ -43,6 +46,7 @@ void main(List<String> args) {
   final cubitRe = RegExp(r'\bextends\s+\w*Cubit\b|\bCubit<');
   final printRe = RegExp(r'(?<![\w.])print\(');
   final debugPrintRe = RegExp(r'(?<![\w.])debugPrint\(');
+  final rawDevLogRe = RegExp(r'\bdeveloper\.log\(');
   final ignoreRe = RegExp(r'//\s*ignore(?:_for_file)?:');
   final emptyCatchRe = RegExp(r'\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}');
   final tlsBypassRe = RegExp(r'\bbadCertificateCallback\b');
@@ -76,6 +80,9 @@ void main(List<String> args) {
       if (cubitRe.hasMatch(line)) violations.add('CUBIT                $path:${i + 1}');
       if (printRe.hasMatch(line)) violations.add('PRINT                $path:${i + 1}');
       if (debugPrintRe.hasMatch(line)) violations.add('DEBUG_PRINT          $path:${i + 1}');
+      if (rawDevLogRe.hasMatch(line) && !_allowedRawDevLogFiles.contains(path)) {
+        violations.add('RAW_DEV_LOG          $path:${i + 1}');
+      }
       if (tlsBypassRe.hasMatch(line)) violations.add('SECURITY_TLS_BYPASS  $path:${i + 1}');
       if (lanIpRe.hasMatch(line)) violations.add('SECURITY_LAN_IP      $path:${i + 1}');
       if (jwtLiteralRe.hasMatch(line)) violations.add('SECURITY_SECRET      $path:${i + 1}');

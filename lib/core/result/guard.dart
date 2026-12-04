@@ -1,7 +1,6 @@
-import 'dart:developer' as developer;
-
 import '../errors/app_exception.dart';
 import '../errors/failure.dart';
+import '../logging/redacted_logger.dart';
 import 'result.dart';
 
 /// Chạy một thao tác tầng data và chuyển mọi ngoại lệ thành [Result].
@@ -14,7 +13,7 @@ Future<Result<T>> guardResult<T>(Future<T> Function() run) async {
   } on AppException catch (e) {
     return Result.failure(e.failure);
   } on TypeError catch (e, st) {
-    developer.log('Malformed response', name: 'data', error: e.runtimeType, stackTrace: st);
+    RedactedLogger.log('Malformed response', name: 'data', error: e.runtimeType, stackTrace: st);
     return const Result.failure(MalformedResponseFailure());
   } on FormatException {
     return const Result.failure(MalformedResponseFailure());

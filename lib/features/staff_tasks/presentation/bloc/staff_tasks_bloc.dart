@@ -22,9 +22,19 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   }
 
   final StaffTasksRepository _repo;
+  Cancellation? _loadCancel;
+  Cancellation? _staffCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _staffCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onLoaded(StaffTasksLoaded event, Emitter<StaffTasksState> emit) async {
-    final cancellation = Cancellation();
+    _loadCancel?.cancel();
+    final cancellation = _loadCancel = Cancellation();
     emit(
       state.copyWith(
         status: LoadStatus.loading,
@@ -39,10 +49,12 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   }
 
   Future<void> _onRefreshed(StaffTasksRefreshed event, Emitter<StaffTasksState> emit) async {
+    _loadCancel?.cancel();
+    final cancellation = _loadCancel = Cancellation();
     if (state.status.hasContent) {
       emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
     }
-    await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter);
+    await _fetch(emit, statusFilter: state.statusFilter, departmentFilter: state.departmentFilter, c: cancellation);
   }
 
   Future<void> _fetch(
@@ -72,7 +84,9 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
   }
 
   Future<void> _onStaffLoaded(StaffTasksDepartmentStaffLoaded event, Emitter<StaffTasksState> emit) async {
-    final res = await _repo.listDepartmentStaff(department: event.department);
+    _staffCancel?.cancel();
+    final cancellation = _staffCancel = Cancellation();
+    final res = await _repo.listDepartmentStaff(department: event.department, cancellation: cancellation);
     if (emit.isDone) return;
     res.fold((_) {}, (staff) => emit(state.copyWith(staffOptions: staff)));
   }

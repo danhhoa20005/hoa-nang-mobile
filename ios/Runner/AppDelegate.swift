@@ -14,14 +14,4 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     NativePrivacyShieldManager.shared.register(messenger: engineBridge.applicationRegistrar.messenger())
   }
-
-  override func applicationWillResignActive(_ application: UIApplication) {
-    super.applicationWillResignActive(application)
-    NativePrivacyShieldManager.shared.showCover(in: window)
-  }
-
-  override func applicationDidBecomeActive(_ application: UIApplication) {
-    super.applicationDidBecomeActive(application)
-    NativePrivacyShieldManager.shared.hideCover(in: window)
-  }
 }

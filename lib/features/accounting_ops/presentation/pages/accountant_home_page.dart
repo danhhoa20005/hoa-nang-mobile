@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -46,6 +47,7 @@ class AccountantHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<AccountantOverviewBloc>();
+    final notificationUnread = watchNotificationUnreadCount(context);
     return Scaffold(
       body: Column(
         children: [
@@ -53,10 +55,13 @@ class AccountantHomeView extends StatelessWidget {
             actions: [
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 LucianBellButton(
-                  unreadCount: 0,
+                  unreadCount: notificationUnread,
                   tooltip: 'Thông báo',
                   semanticLabel: 'Thông báo tài chính',
-                  onTap: () => context.push(NotificationsPaths.forRole(UserRole.accountant)),
+                  onTap: () async {
+                    await context.push(NotificationsPaths.forRole(UserRole.accountant));
+                    if (context.mounted) refreshUnreadBadges(context);
+                  },
                 ),
             ],
           ),
@@ -68,6 +73,7 @@ class AccountantHomeView extends StatelessWidget {
                   failure: state.failure,
                   onRetry: () => bloc.add(AccountantOverviewStarted(month: state.month)),
                   onRefresh: () async {
+                    refreshUnreadBadges(context);
                     bloc.add(const AccountantOverviewRefreshed());
                     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                   },

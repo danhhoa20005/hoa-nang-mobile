@@ -30,4 +30,10 @@ abstract interface class ChatRepository {
 
   /// Đánh dấu đã đọc tới tin [upTo]; trả số tin chưa đọc còn lại.
   Future<Result<int>> markRead(String conversationId, {String? upTo});
+
+  /// Tổng số tin nhắn chưa đọc từ máy chủ (`GET /chat/unread`).
+  Future<Result<int>> getUnreadCount({Cancellation? cancellation});
+
+  /// Lưu trữ hoặc khôi phục cuộc trò chuyện (`PATCH /chat/conversations/:id/archive`).
+  Future<Result<bool>> setArchived(String conversationId, {bool archived = true});
 }

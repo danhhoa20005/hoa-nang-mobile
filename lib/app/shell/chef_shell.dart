@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/l10n.dart';
 import '../../core/session/tenant_modules.dart';
+import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/kitchen_ops/presentation/pages/chef_home_page.dart';
 import '../../features/kitchen_ops/presentation/pages/chef_inventory_safety_page.dart';
 import '../../features/kitchen_ops/presentation/pages/chef_menus_page.dart';
 import '../../features/settings/presentation/pages/account_page.dart';
 import '../../features/staff_tasks/presentation/pages/staff_tasks_page.dart';
+import '../navigation/role_nav_registry.dart';
 import '../router/app_paths.dart';
 import 'role_shell_scaffold.dart';
 import 'tenant_module_gate.dart';
@@ -17,31 +20,16 @@ import 'tenant_module_gate.dart';
 StatefulShellRoute chefShellRoute() {
   return StatefulShellRoute.indexedStack(
     builder: (context, state, shell) {
+      final session = watchAuthSessionForShell(context);
+      final visible = RoleNavRegistry.visibleDestinations(
+        role: UserRole.chef,
+        user: session?.user,
+        tenant: session?.tenant,
+      );
       return RoleShellScaffold(
         shell: shell,
-        destinations: const [
-          ShellDestination(
-            label: 'Hôm nay',
-            icon: Icons.soup_kitchen_outlined,
-            selectedIcon: Icons.soup_kitchen_rounded,
-          ),
-          ShellDestination(
-            label: 'Thực đơn',
-            icon: Icons.restaurant_menu_outlined,
-            selectedIcon: Icons.restaurant_menu_rounded,
-          ),
-          ShellDestination(
-            label: 'Kho bếp',
-            icon: Icons.verified_user_outlined,
-            selectedIcon: Icons.verified_user_rounded,
-          ),
-          ShellDestination(
-            label: 'Nhiệm vụ',
-            icon: Icons.assignment_turned_in_outlined,
-            selectedIcon: Icons.assignment_turned_in_rounded,
-          ),
-          ShellDestination(label: 'Menu', icon: Icons.menu_rounded, selectedIcon: Icons.menu_open_rounded),
-        ],
+        destinations: RoleNavRegistry.shellDestinations(context.l10n, visible),
+        visibleBranchIndices: [for (final d in visible) d.branchIndex],
       );
     },
     branches: [
@@ -49,10 +37,7 @@ StatefulShellRoute chefShellRoute() {
       _branch(AppPaths.chefMenus, const TenantModuleGate(module: TenantModules.nutrition, child: ChefMenusPage())),
       _branch(
         AppPaths.chefInventory,
-        const TenantModuleGate(
-          anyOf: [TenantModules.nutrition, TenantModules.procurement],
-          child: ChefInventorySafetyPage(),
-        ),
+        const TenantModuleGate(anyOf: RoleNavRegistry.chefInventoryModules, child: ChefInventorySafetyPage()),
       ),
       _branch(
         AppPaths.chefTasks,

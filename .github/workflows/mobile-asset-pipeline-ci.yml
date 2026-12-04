@@ -1,17 +1,44 @@
 name: Mobile Production Hardening & Asset Pipeline CI
 
 # CI không sử dụng bất kỳ secret/API key tạo ảnh trả phí hay khóa ký production nào.
-# Mọi toolchain đều được pin rõ phiên bản (HN-R01 & HN-R12), không dùng continue-on-error.
+# Mọi toolchain, runner OS và GitHub Action đều được pin rõ phiên bản/SHA (HN-R01, HN-R12, HN-034).
+# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`hoa-nang-mobile`).
 
 on:
   push:
-    branches:
-      - main
-      - 'feature/**'
-      - 'fix/**'
+    paths:
+      - 'mobile/**'
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'test_driver/**'
+      - 'tools/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - 'dart_test.yaml'
+      - 'l10n.yaml'
+      - '.github/workflows/mobile-asset-pipeline-ci.yml'
   pull_request:
-    branches:
-      - main
+    paths:
+      - 'mobile/**'
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'test_driver/**'
+      - 'tools/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'analysis_options.yaml'
+      - 'dart_test.yaml'
+      - 'l10n.yaml'
+      - '.github/workflows/mobile-asset-pipeline-ci.yml'
   workflow_dispatch:
 
 permissions:
@@ -24,144 +51,252 @@ concurrency:
 jobs:
   asset-pipeline-gate:
     name: Asset Pipeline Security, Lockfile & Registry Gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: tools/asset_pipeline/package-lock.json
+          cache-dependency-path: ${{ steps.layout.outputs.mobile_prefix }}tools/asset_pipeline/package-lock.json
 
       - name: Install pinned portable Python dependencies (HN-R01)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           python -m venv tools/asset_pipeline/.venv
-          tools/asset_pipeline/.venv/bin/python -m pip install --upgrade pip
           tools/asset_pipeline/.venv/bin/python -m pip install -r tools/asset_pipeline/requirements.lock
 
       - name: Install pinned Node SVGO & Resvg dependencies
-        working-directory: tools/asset_pipeline
+        working-directory: ${{ steps.layout.outputs.mobile_prefix }}tools/asset_pipeline
         run: npm ci
 
       - name: Run Python asset pipeline security, lockfile, vector, density & CLI tests
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: tools/asset_pipeline/.venv/bin/python -m pytest tools/asset_pipeline/tests -v
 
       - name: Validate manifest, SHA-256, SVG security & budgets (offline, zero AI keys)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py validate --all
 
       - name: Verify generated AppAssets registry, pubspec hygiene & zero unused/duplicate assets
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py registry --check --strict-unused
 
   flutter-static-and-tests:
-    name: Flutter Static Analysis, Architecture, Tests & Coverage
-    runs-on: ubuntu-latest
+    name: Flutter Static Analysis, Architecture, Tests & Coverage (Linux UTC)
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
       - name: Setup Flutter 3.44.4 (pinned)
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.44.4'
           channel: stable
           cache: true
 
       - name: Install Flutter packages & verify l10n
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           flutter --version
-          flutter pub get
+          flutter pub get --enforce-lockfile
           dart run tools/merge_arb.dart
           flutter gen-l10n
 
       - name: Verify Dart formatting (line length 120)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
 
       - name: Run Flutter static analysis (strict)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: flutter analyze --fatal-infos --fatal-warnings
 
       - name: Enforce architecture, file length & zero-Cubit rules
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           bash tools/check_file_length.sh
           dart run tools/check_architecture.dart
 
-      - name: Run Flutter unit, BLoC, widget, responsive & golden suite with coverage
-        run: flutter test --coverage -r compact
+      - name: Run Flutter unit, BLoC, widget & responsive suite with coverage (TZ=UTC)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
 
       - name: Upload redacted coverage artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: flutter-lcov-coverage
-          path: coverage/lcov.info
+          path: ${{ steps.layout.outputs.mobile_prefix }}coverage/lcov.info
           retention-days: 14
+
+  golden-tests-macos:
+    name: Golden Tests (macOS arm64, 0.00% pixel diff)
+    runs-on: macos-15
+    timeout-minutes: 25
+    needs: [flutter-static-and-tests]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
+
+      - name: Setup Flutter 3.44.4 (pinned)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Run canonical golden tests at 0.00% pixel diff tolerance
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: |
+          flutter pub get --enforce-lockfile
+          TZ=UTC flutter test --tags=golden test/app/ -r compact
 
   flutter-svg-compiler-gate:
     name: Flutter Vector Graphics Compiler Gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: [asset-pipeline-gate, flutter-static-and-tests]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
 
       - name: Setup Flutter 3.44.4 (pinned)
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.44.4'
           channel: stable
           cache: true
 
       - name: Install pinned Python dependencies & Flutter packages
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           python -m venv tools/asset_pipeline/.venv
           tools/asset_pipeline/.venv/bin/python -m pip install -r tools/asset_pipeline/requirements.lock
-          flutter pub get
+          flutter pub get --enforce-lockfile
 
       - name: Compile all approved SVGs via vector_graphics_compiler
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py validate --all --with-flutter-compiler
 
   android-build-smoke:
-    name: Android Debug Build Smoke & Release Fail-Closed Check
-    runs-on: ubuntu-latest
+    name: Android Debug Build Smoke, 16 KB ELF Gate & Release Fail-Closed Check
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     needs: [flutter-static-and-tests]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Setup Flutter 3.44.4 (pinned)
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.44.4'
           channel: stable
           cache: true
 
       - name: Build Android debug APK smoke (test-only)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           flutter build apk --debug --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=https://staging.invalid/api/v1
 
+      - name: Enforce Android 16 KB ELF page-size alignment (HN-004)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: python3 tools/check_16kb_elf.py build/app/outputs/flutter-apk/app-debug.apk
+
       - name: Verify Android release signing is fail-closed without keystore (HN-005 / T-R12-02)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
           if flutter build appbundle --release --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://staging.invalid/api/v1; then
             echo "ERROR: release build unexpectedly succeeded without keystore!"
@@ -172,21 +307,36 @@ jobs:
 
   ios-simulator-smoke:
     name: iOS Simulator Build Smoke (macOS)
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     needs: [flutter-static-and-tests]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Detect mobile root directory
+        id: layout
+        run: |
+          if [ -d mobile ] && [ -f mobile/pubspec.yaml ]; then
+            MOBILE_DIR="mobile"
+            MOBILE_PREFIX="mobile/"
+          else
+            MOBILE_DIR="."
+            MOBILE_PREFIX=""
+          fi
+          echo "mobile_dir=${MOBILE_DIR}" >> "$GITHUB_OUTPUT"
+          echo "mobile_prefix=${MOBILE_PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "MOBILE_DIR=${MOBILE_DIR}" >> "$GITHUB_ENV"
 
       - name: Setup Flutter 3.44.4 (pinned)
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.44.4'
           channel: stable
           cache: true
 
       - name: Build iOS simulator debug smoke (--no-codesign)
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
         run: |
-          flutter pub get
+          flutter pub get --enforce-lockfile
           flutter build ios --simulator --debug --no-codesign --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=https://staging.invalid/api/v1

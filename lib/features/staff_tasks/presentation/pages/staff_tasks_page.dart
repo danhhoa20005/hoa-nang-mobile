@@ -151,6 +151,7 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                   status: state.status,
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
+                  showLastUpdated: true,
                   emptyTitle: 'Chưa có nhiệm vụ nào',
                   emptyMessage: widget.isExecutive
                       ? 'Nhấn "Giao việc" để tạo nhiệm vụ mới cho bộ phận.'

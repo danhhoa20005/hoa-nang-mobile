@@ -172,8 +172,8 @@ void main() {
       expect(requiredModulesForPath('/parent/profile'), const [TenantModules.students]);
       expect(requiredModulesForPath('/teacher/timekeeping'), const [TenantModules.timekeeping]);
       expect(requiredModulesForPath('/chef/schedule'), const [TenantModules.hr]);
-      expect(requiredModulesForPath('/teacher/timesheets'), TenantModules.hrInternalAnyOf);
-      expect(requiredModulesForPath('/teacher/internal-notices'), TenantModules.hrInternalAnyOf);
+      expect(requiredModulesForPath('/teacher/timesheets'), const [TenantModules.hr]);
+      expect(requiredModulesForPath('/teacher/internal-notices'), const [TenantModules.hr]);
       expect(requiredModulesForPath('/teacher/payroll'), const [TenantModules.hr]);
       expect(requiredModulesForPath('/hr/my-payroll'), const [TenantModules.hr]);
       expect(requiredModulesForPath('/accountant/staff-leave/new'), const [TenantModules.hr]);
@@ -188,7 +188,7 @@ void main() {
       expect(requiredModulesForPath(AppPaths.parentHome), isNull);
     });
 
-    test('resolveRedirect chuyển route độc lập thuộc phân hệ tắt sang /module-unavailable nhưng giữ tab shell', () {
+    test('resolveRedirect chuyển route độc lập thuộc phân hệ tắt sang /module-unavailable và ẩn tab shell bị tắt', () {
       const restrictedTenant = Tenant(
         id: 't1',
         code: 'A',
@@ -209,8 +209,8 @@ void main() {
       // Phân hệ `students` đang bật → được vào `/parent/health` & `/parent/profile`.
       expect(resolveRedirect(parent, '/parent/health'), isNull);
       expect(resolveRedirect(parent, '/parent/profile'), isNull);
-      // Tab shell đã có TenantModuleGate riêng bên trong shell để giữ thanh đáy.
-      expect(resolveRedirect(parent, AppPaths.parentPickup), isNull);
+      // HN-019: Deep link vào tab shell bị tắt (`pickups`) chuyển về tab hiển thị đầu tiên thay vì mở tab ẩn.
+      expect(resolveRedirect(parent, AppPaths.parentPickup), AppPaths.parentHome);
 
       final hr = _auth(UserRole.hr, tenant: restrictedTenant);
       expect(resolveRedirect(hr, StaffPayrollPaths.payrollFor(UserRole.hr)), AppPaths.moduleUnavailable);

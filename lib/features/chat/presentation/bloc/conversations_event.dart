@@ -32,3 +32,14 @@ final class ConversationsSearchChanged extends ConversationsEvent {
   @override
   List<Object?> get props => [query];
 }
+
+/// Lưu trữ hoặc bỏ lưu trữ một cuộc trò chuyện trên máy chủ (HN-009).
+final class ConversationArchiveRequested extends ConversationsEvent {
+  const ConversationArchiveRequested(this.conversationId, {this.archived = true});
+
+  final String conversationId;
+  final bool archived;
+
+  @override
+  List<Object?> get props => [conversationId, archived];
+}

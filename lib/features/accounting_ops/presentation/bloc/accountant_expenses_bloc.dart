@@ -37,6 +37,13 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
   }
 
   final AccountingOpsRepository _repo;
+  Cancellation? _loadCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(AccountantExpensesStarted event, Emitter<AccountantExpensesState> emit) async {
     final target = event.month ?? state.month;
@@ -90,7 +97,8 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
   }
 
   Future<void> _load(AccountingMonth month, Emitter<AccountantExpensesState> emit) async {
-    final c = Cancellation();
+    _loadCancel?.cancel();
+    final c = _loadCancel = Cancellation();
     final results = await (
       _repo.getAccountingPeriod(month.monthKey, cancellation: c),
       _repo.getPayrollByMonth(month: month.month, year: month.year, cancellation: c),

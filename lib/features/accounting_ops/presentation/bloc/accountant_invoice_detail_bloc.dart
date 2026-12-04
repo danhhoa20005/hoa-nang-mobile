@@ -22,6 +22,15 @@ class AccountantInvoiceDetailBloc extends Bloc<AccountantInvoiceDetailEvent, Acc
 
   final AccountingOpsRepository _opsRepo;
   final AccountingDetailRepository _detailRepo;
+  Cancellation? _detailCancel;
+  Cancellation? _studentCancel;
+
+  @override
+  Future<void> close() {
+    _detailCancel?.cancel();
+    _studentCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onInvoiceDetailLoaded(
     AccountantInvoiceDetailLoaded event,
@@ -36,7 +45,8 @@ class AccountantInvoiceDetailBloc extends Bloc<AccountantInvoiceDetailEvent, Acc
         clearPaymentsFailure: true,
       ),
     );
-    final c = Cancellation();
+    _detailCancel?.cancel();
+    final c = _detailCancel = Cancellation();
     final (adjRes, payRes) = await (
       _detailRepo.getInvoiceAdjustments(event.invoiceId, cancellation: c),
       _opsRepo.getInvoicePayments(event.invoiceId, cancellation: c),
@@ -63,7 +73,9 @@ class AccountantInvoiceDetailBloc extends Bloc<AccountantInvoiceDetailEvent, Acc
     Emitter<AccountantInvoiceDetailState> emit,
   ) async {
     emit(state.copyWith(studentStatus: LoadStatus.loading, studentInvoices: const [], clearStudentFailure: true));
-    final res = await _detailRepo.getStudentTuition(event.studentId);
+    _studentCancel?.cancel();
+    final c = _studentCancel = Cancellation();
+    final res = await _detailRepo.getStudentTuition(event.studentId, cancellation: c);
     if (emit.isDone) return;
     res.fold(
       (f) {

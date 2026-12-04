@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
@@ -35,6 +36,7 @@ class TeacherHomeTopBar extends StatelessWidget {
   Future<void> _openNotifications(BuildContext context) async {
     await context.push<void>(TeacherHomePaths.notifications);
     if (!context.mounted) return;
+    refreshUnreadBadges(context);
     try {
       context.read<TeacherHomeBloc>().add(const TeacherHomeRefreshed());
     } on ProviderNotFoundException {
@@ -49,10 +51,10 @@ class TeacherHomeTopBar extends StatelessWidget {
     showLucianAccountMenu(
       context,
       name: teacherName.isEmpty ? l10n.teacherHomeTitle : teacherName,
-      subtitle: tenantName.isEmpty ? 'Giáo viên' : tenantName,
+      subtitle: tenantName.isEmpty ? l10n.teacherHomeRoleLabel : tenantName,
       items: [
         LucianAccountMenuItem(
-          label: 'Hồ sơ cá nhân',
+          label: l10n.settingsPersonalProfile,
           icon: Icons.badge_outlined,
           onTap: () => context.push(AppPaths.personalProfile),
         ),
@@ -89,7 +91,7 @@ class TeacherHomeTopBar extends StatelessWidget {
         : l10n.teacherHomeNotificationsTooltip;
 
     return HnManagementTopBar(
-      title: 'Hoa Nắng',
+      title: l10n.authBrandShort,
       actions: [
         if (canNotifications)
           LucianBellButton(
@@ -138,9 +140,9 @@ class TeacherHomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               HnPageHeading(
-                eyebrow: '$dateText · Giáo viên',
+                eyebrow: l10n.teacherHomeEyebrow(dateText),
                 title: headingTitle,
-                subtitle: 'Theo dõi sĩ số, chăm sóc và đón trả lớp hôm nay',
+                subtitle: l10n.teacherHomeSubtitle,
               ),
               HnStaggerReveal(index: 0, slideY: 10, child: _TeacherClassContextCard(dateText: dateText)),
             ],

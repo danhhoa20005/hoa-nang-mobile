@@ -10,6 +10,10 @@ final class ConversationsState extends Equatable {
     this.query = '',
     this.failure,
     this.lastUpdated,
+    this.archivingIds = const {},
+    this.actionFailure,
+    this.actionTick = 0,
+    this.archiveSuccessTick = 0,
   });
 
   final LoadStatus status;
@@ -20,6 +24,10 @@ final class ConversationsState extends Equatable {
   final String query;
   final Failure? failure;
   final DateTime? lastUpdated;
+  final Set<String> archivingIds;
+  final Failure? actionFailure;
+  final int actionTick;
+  final int archiveSuccessTick;
 
   /// Hội thoại khớp từ khóa tìm kiếm (lọc trên dữ liệu đã tải).
   List<Conversation> get visible => query.trim().isEmpty ? items : items.where((c) => c.matches(query)).toList();
@@ -34,6 +42,11 @@ final class ConversationsState extends Equatable {
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
+    Set<String>? archivingIds,
+    Failure? actionFailure,
+    bool clearActionFailure = false,
+    int? actionTick,
+    int? archiveSuccessTick,
   }) {
     return ConversationsState(
       status: status ?? this.status,
@@ -44,9 +57,26 @@ final class ConversationsState extends Equatable {
       query: query ?? this.query,
       failure: clearFailure ? null : (failure ?? this.failure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
+      archivingIds: archivingIds ?? this.archivingIds,
+      actionFailure: clearActionFailure ? null : (actionFailure ?? this.actionFailure),
+      actionTick: actionTick ?? this.actionTick,
+      archiveSuccessTick: archiveSuccessTick ?? this.archiveSuccessTick,
     );
   }
 
   @override
-  List<Object?> get props => [status, items, page, hasMore, loadingMore, query, failure, lastUpdated];
+  List<Object?> get props => [
+    status,
+    items,
+    page,
+    hasMore,
+    loadingMore,
+    query,
+    failure,
+    lastUpdated,
+    archivingIds,
+    actionFailure,
+    actionTick,
+    archiveSuccessTick,
+  ];
 }

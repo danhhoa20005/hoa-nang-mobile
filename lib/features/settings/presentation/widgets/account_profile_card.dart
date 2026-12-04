@@ -88,7 +88,7 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
                         children: [
                           AppStatusChip(label: roleLabel, tone: StatusTone.primary, icon: roleIcon, dense: true),
                           Text(
-                            'Xem hồ sơ cá nhân',
+                            l10n.settingsViewPersonalProfile,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: scheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,

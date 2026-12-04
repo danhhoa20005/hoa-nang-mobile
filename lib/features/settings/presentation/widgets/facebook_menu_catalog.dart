@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/navigation/role_nav_registry.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
@@ -35,8 +37,12 @@ class FacebookMenuShortcut {
 }
 
 /// Dải lối tắt 1 chạm hàng ngang "Lối tắt của bạn" chuẩn Facebook Menu cho toàn bộ 7 vai trò.
+///
+/// Đồng bộ tuyệt đối cổng phân hệ với [RoleNavRegistry] và ẩn hoàn toàn các lối tắt an ninh cổng
+/// đối với nhân viên hỗ trợ (`isNonSecuritySupportStaff`).
 abstract final class FacebookQuickRailCatalog {
-  static List<FacebookMenuShortcut> forRole(BuildContext c, UserRole role) {
+  static List<FacebookMenuShortcut> forRole(BuildContext c, UserRole role, {AuthUser? user}) {
+    final l = c.l10n;
     FacebookMenuShortcut goTab(String t, String g, IconData i, Color col, String path) =>
         FacebookMenuShortcut(title: t, group: g, icon: i, accentColor: col, onTap: () => c.go(path));
     FacebookMenuShortcut push(String t, String g, IconData i, Color col, String path) =>
@@ -47,59 +53,110 @@ abstract final class FacebookQuickRailCatalog {
     return switch (role) {
       UserRole.parent => [
         if (has(TenantModules.dailyCare))
-          goTab('Sổ bé', 'Hằng ngày', Icons.menu_book_rounded, AppPalette.macawBlue, AppPaths.parentCare),
+          goTab(l.navCareBook, l.menuGroupDaily, Icons.menu_book_rounded, AppPalette.macawBlue, AppPaths.parentCare),
         if (has(TenantModules.pickups))
-          goTab('Đón trẻ', 'Hằng ngày', Icons.directions_walk_rounded, AppPalette.orange, AppPaths.parentPickup),
+          goTab(l.navPickup, l.menuGroupDaily, Icons.directions_walk_rounded, AppPalette.orange, AppPaths.parentPickup),
         if (has(TenantModules.attendance))
-          push('Điểm danh', 'Chuyên cần', Icons.fact_check_rounded, AppPalette.brandGreen, AttendancePaths.parent),
+          push(
+            l.parentHomeQuickAttendance,
+            l.menuGroupAttendance,
+            Icons.fact_check_rounded,
+            AppPalette.brandGreen,
+            AttendancePaths.parent,
+          ),
         if (has(TenantModules.nutrition))
-          push('Thực đơn', 'Dinh dưỡng', Icons.restaurant_menu_rounded, AppPalette.beeDepth, '/parent/menu'),
+          push(l.navMenus, l.menuGroupNutrition, Icons.restaurant_menu_rounded, AppPalette.beeDepth, '/parent/menu'),
       ],
       UserRole.teacher => [
         if (has(TenantModules.students))
-          goTab('Học sinh', 'Lớp tôi', Icons.groups_rounded, AppPalette.macawBlue, AppPaths.teacherClass),
+          goTab(
+            l.menuShortcutStudents,
+            l.menuGroupMyClass,
+            Icons.groups_rounded,
+            AppPalette.macawBlue,
+            AppPaths.teacherClass,
+          ),
         if (has(TenantModules.attendance))
-          push('Điểm danh', 'Lớp học', Icons.fact_check_rounded, AppPalette.brandGreen, AttendancePaths.teacher),
+          push(
+            l.teacherHomeQuickAttendance,
+            l.menuGroupClassroom,
+            Icons.fact_check_rounded,
+            AppPalette.brandGreen,
+            AttendancePaths.teacher,
+          ),
         if (has(TenantModules.dailyCare))
-          goTab('Sổ chăm sóc', 'Lớp học', Icons.favorite_rounded, AppPalette.cardinalRed, AppPaths.teacherCare),
+          goTab(
+            l.teacherHomeQuickCare,
+            l.menuGroupClassroom,
+            Icons.favorite_rounded,
+            AppPalette.cardinalRed,
+            AppPaths.teacherCare,
+          ),
         if (has(TenantModules.nutrition))
-          push('Thực đơn', 'Dị ứng lớp', Icons.restaurant_rounded, AppPalette.orange, '/teacher/menu'),
+          push(l.navMenus, l.menuGroupClassAllergies, Icons.restaurant_rounded, AppPalette.orange, '/teacher/menu'),
       ],
       UserRole.principal => [
-        goTab('Tổng quan', 'Điều hành', Icons.dashboard_rounded, AppPalette.brandGreen, AppPaths.principalHome),
-        if (hasAny(const [
-          TenantModules.attendance,
-          TenantModules.hr,
-          TenantModules.nutrition,
-          TenantModules.finance,
-          TenantModules.procurement,
-          TenantModules.timekeeping,
-          TenantModules.pickups,
-        ]))
-          goTab('Phê duyệt', 'Xử lý nhanh', Icons.fact_check_rounded, AppPalette.orange, AppPaths.principalApprovals),
-        if (hasAny(const [
-          TenantModules.attendance,
-          TenantModules.students,
-          TenantModules.classrooms,
-          TenantModules.nutrition,
-          TenantModules.guard,
-          TenantModules.pickups,
-        ]))
-          goTab('Điều hành', 'Trường học', Icons.domain_rounded, AppPalette.macawBlue, AppPaths.principalOperations),
-        if (hasAny(const [TenantModules.reports, TenantModules.finance]))
-          goTab('Báo cáo', 'Thống kê', Icons.assessment_rounded, AppPalette.purple, AppPaths.principalReports),
+        goTab(
+          l.navOverview,
+          l.menuGroupOperations,
+          Icons.dashboard_rounded,
+          AppPalette.brandGreen,
+          AppPaths.principalHome,
+        ),
+        if (hasAny(RoleNavRegistry.principalApprovalsModules))
+          goTab(
+            l.navApprovals,
+            l.menuGroupQuickAction,
+            Icons.fact_check_rounded,
+            AppPalette.orange,
+            AppPaths.principalApprovals,
+          ),
+        if (hasAny(RoleNavRegistry.principalOperationsModules))
+          goTab(
+            l.navOperations,
+            l.menuGroupSchool,
+            Icons.domain_rounded,
+            AppPalette.macawBlue,
+            AppPaths.principalOperations,
+          ),
+        if (hasAny(RoleNavRegistry.principalReportsModules))
+          goTab(
+            l.navReports,
+            l.menuGroupAnalytics,
+            Icons.assessment_rounded,
+            AppPalette.purple,
+            AppPaths.principalReports,
+          ),
       ],
       UserRole.accountant => [
         if (has(TenantModules.finance)) ...[
-          goTab('Tổng quan', 'Kế toán', Icons.dashboard_rounded, AppPalette.brandGreen, AppPaths.accountantHome),
-          goTab('Học phí', 'Thu học phí', Icons.receipt_long_rounded, AppPalette.macawBlue, AppPaths.accountantTuition),
+          goTab(
+            l.navOverview,
+            l.menuGroupAccounting,
+            Icons.dashboard_rounded,
+            AppPalette.brandGreen,
+            AppPaths.accountantHome,
+          ),
+          goTab(
+            l.navTuition,
+            l.menuGroupTuition,
+            Icons.receipt_long_rounded,
+            AppPalette.macawBlue,
+            AppPaths.accountantTuition,
+          ),
         ],
-        if (hasAny(const [TenantModules.finance, TenantModules.hr]))
-          goTab('Chi & Lương', 'Chi phí', Icons.payments_rounded, AppPalette.orange, AppPaths.accountantExpenses),
+        if (hasAny(RoleNavRegistry.accountantExpensesModules))
+          goTab(
+            l.menuShortcutExpensesPayroll,
+            l.menuGroupExpenses,
+            Icons.payments_rounded,
+            AppPalette.orange,
+            AppPaths.accountantExpenses,
+          ),
         if (has(TenantModules.finance))
           goTab(
-            'Sổ quỹ',
-            'Đối soát',
+            l.navCashbook,
+            l.menuGroupReconciliation,
             Icons.account_balance_wallet_rounded,
             AppPalette.purple,
             AppPaths.accountantCashbook,
@@ -107,32 +164,113 @@ abstract final class FacebookQuickRailCatalog {
       ],
       UserRole.chef => [
         if (has(TenantModules.nutrition)) ...[
-          goTab('Bếp hôm nay', 'Suất ăn', Icons.soup_kitchen_rounded, AppPalette.orange, AppPaths.chefHome),
-          goTab('Thực đơn', 'Dinh dưỡng', Icons.restaurant_menu_rounded, AppPalette.brandGreen, AppPaths.chefMenus),
+          goTab(
+            l.menuShortcutKitchenToday,
+            l.menuGroupServings,
+            Icons.soup_kitchen_rounded,
+            AppPalette.orange,
+            AppPaths.chefHome,
+          ),
+          goTab(
+            l.navMenus,
+            l.menuGroupNutrition,
+            Icons.restaurant_menu_rounded,
+            AppPalette.brandGreen,
+            AppPaths.chefMenus,
+          ),
         ],
-        if (hasAny(const [TenantModules.nutrition, TenantModules.procurement]))
-          goTab('Kho & ATTP', 'Lưu mẫu', Icons.verified_user_rounded, AppPalette.macawBlue, AppPaths.chefInventory),
+        if (hasAny(RoleNavRegistry.chefInventoryModules))
+          goTab(
+            l.menuShortcutKitchenSafety,
+            l.menuGroupFoodSamples,
+            Icons.verified_user_rounded,
+            AppPalette.macawBlue,
+            AppPaths.chefInventory,
+          ),
         if (has(TenantModules.reports))
-          goTab('Nhiệm vụ', 'Công việc', Icons.assignment_turned_in_rounded, AppPalette.purple, AppPaths.chefTasks),
+          goTab(
+            l.navTasks,
+            l.menuGroupTasks,
+            Icons.assignment_turned_in_rounded,
+            AppPalette.purple,
+            AppPaths.chefTasks,
+          ),
       ],
       UserRole.hr => [
+        if (hasAny(RoleNavRegistry.hrHomeModules))
+          goTab(l.navHr, l.menuGroupRecords, Icons.badge_rounded, AppPalette.brandGreen, AppPaths.hrHome),
+        if (hasAny(RoleNavRegistry.hrStaffingModules))
+          goTab(l.navStaffing, l.menuGroupClassShifts, Icons.groups_rounded, AppPalette.macawBlue, AppPaths.hrStaffing),
+        if (hasAny(RoleNavRegistry.hrAttendanceModules))
+          goTab(
+            l.navTimekeeping,
+            l.menuGroupSchoolWide,
+            Icons.fingerprint_rounded,
+            AppPalette.orange,
+            AppPaths.hrAttendance,
+          ),
+        if (hasAny(RoleNavRegistry.hrPayrollModules))
+          goTab(
+            l.menuShortcutPayrollNotices,
+            l.menuGroupInternal,
+            Icons.payments_rounded,
+            AppPalette.purple,
+            AppPaths.hrPayroll,
+          ),
+      ],
+      UserRole.guard when user?.isNonSecuritySupportStaff ?? false => [
+        goTab(l.navWorkspace, l.menuGroupOverview, Icons.home_work_rounded, AppPalette.brandGreen, AppPaths.guardHome),
+        if (has(TenantModules.timekeeping))
+          push(
+            l.settingsTimekeeping,
+            l.menuGroupTimekeeping,
+            Icons.fingerprint_rounded,
+            AppPalette.macawBlue,
+            StaffTimekeepingPaths.timekeepingFor(role),
+          ),
         if (has(TenantModules.hr))
-          goTab('Nhân sự', 'Hồ sơ', Icons.badge_rounded, AppPalette.brandGreen, AppPaths.hrHome),
-        if (hasAny(const [TenantModules.hr, TenantModules.classrooms]))
-          goTab('Phân công', 'Lớp & Ca', Icons.groups_rounded, AppPalette.macawBlue, AppPaths.hrStaffing),
-        if (hasAny(const [TenantModules.hr, TenantModules.timekeeping]))
-          goTab('Chấm công', 'Toàn trường', Icons.fingerprint_rounded, AppPalette.orange, AppPaths.hrAttendance),
-        if (has(TenantModules.hr))
-          goTab('Lương & Tin', 'Nội bộ', Icons.payments_rounded, AppPalette.purple, AppPaths.hrPayroll),
+          push(
+            l.settingsSchedule,
+            l.menuGroupSchedule,
+            Icons.calendar_month_rounded,
+            AppPalette.orange,
+            StaffTimekeepingPaths.scheduleFor(role),
+          ),
+        if (has(TenantModules.notifications))
+          push(
+            l.settingsNotifications,
+            l.menuGroupInbox,
+            Icons.notifications_rounded,
+            AppPalette.purple,
+            NotificationsPaths.forRole(role),
+          ),
       ],
       UserRole.guard => [
         if (has(TenantModules.guard))
-          goTab('Trực cổng', 'Tổng quan', Icons.security_rounded, AppPalette.brandGreen, AppPaths.guardHome),
-        if (hasAny(const [TenantModules.guard, TenantModules.pickups]))
-          goTab('Đón trả', 'Xác thực', Icons.how_to_reg_rounded, AppPalette.macawBlue, AppPaths.guardGate),
+          goTab(l.navGateDuty, l.menuGroupOverview, Icons.security_rounded, AppPalette.brandGreen, AppPaths.guardHome),
+        if (hasAny(RoleNavRegistry.guardGateModules))
+          goTab(
+            l.navGatePickup,
+            l.menuGroupVerification,
+            Icons.how_to_reg_rounded,
+            AppPalette.macawBlue,
+            AppPaths.guardGate,
+          ),
         if (has(TenantModules.guard)) ...[
-          goTab('Khách & Hàng', 'Sổ cổng', Icons.local_shipping_rounded, AppPalette.orange, AppPaths.guardLogs),
-          goTab('Sự cố & Ca', 'An ninh', Icons.report_problem_rounded, AppPalette.cardinalRed, AppPaths.guardSafety),
+          goTab(
+            l.menuShortcutVisitorsGoods,
+            l.menuGroupGateLog,
+            Icons.local_shipping_rounded,
+            AppPalette.orange,
+            AppPaths.guardLogs,
+          ),
+          goTab(
+            l.menuShortcutIncidentsShifts,
+            l.menuGroupSecurity,
+            Icons.report_problem_rounded,
+            AppPalette.cardinalRed,
+            AppPaths.guardSafety,
+          ),
         ],
       ],
       UserRole.unsupported => const [],

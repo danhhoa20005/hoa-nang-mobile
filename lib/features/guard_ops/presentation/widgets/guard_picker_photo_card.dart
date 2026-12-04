@@ -11,6 +11,11 @@ class GuardPickerPhotoCard extends StatelessWidget {
   final String? photoUrl;
   final String pickerName;
 
+  static bool _isValidHttpsPhotoUrl(String raw) {
+    final uri = Uri.tryParse(raw);
+    return uri != null && uri.scheme.toLowerCase() == 'https' && uri.host.isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final url = photoUrl?.trim() ?? '';
@@ -19,6 +24,7 @@ class GuardPickerPhotoCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tactile = context.tactile;
+    final isSafeHttps = _isValidHttpsPhotoUrl(url);
     final label = pickerName.trim().isEmpty
         ? 'Ảnh chân dung người đón đã đăng ký'
         : 'Ảnh chân dung người đón · ${pickerName.trim()}';
@@ -52,23 +58,25 @@ class GuardPickerPhotoCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: AppRadius.input,
-            child: Image.network(
-              url,
-              fit: BoxFit.cover,
-              height: 156,
-              width: double.infinity,
-              semanticLabel: label,
-              loadingBuilder: (context, child, progress) {
-                if (progress == null) return child;
-                final total = progress.expectedTotalBytes;
-                final value = total != null && total > 0 ? progress.cumulativeBytesLoaded / total : null;
-                return SizedBox(
-                  height: 156,
-                  child: Center(child: CircularProgressIndicator(value: value)),
-                );
-              },
-              errorBuilder: (context, error, stackTrace) => const _GuardPhotoErrorFallback(),
-            ),
+            child: isSafeHttps
+                ? Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    height: 156,
+                    width: double.infinity,
+                    semanticLabel: label,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      final total = progress.expectedTotalBytes;
+                      final value = total != null && total > 0 ? progress.cumulativeBytesLoaded / total : null;
+                      return SizedBox(
+                        height: 156,
+                        child: Center(child: CircularProgressIndicator(value: value)),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) => const _GuardPhotoErrorFallback(),
+                  )
+                : const _GuardPhotoErrorFallback(),
           ),
         ],
       ),

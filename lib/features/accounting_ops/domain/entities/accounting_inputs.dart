@@ -10,6 +10,7 @@ class RecordPaymentInput extends Equatable {
     required this.method,
     this.txnRef = '',
     this.note = '',
+    this.idempotencyKey,
   });
 
   final String invoiceId;
@@ -18,8 +19,11 @@ class RecordPaymentInput extends Equatable {
   final String txnRef;
   final String note;
 
+  /// Khóa `Idempotency-Key` ghim cố định cho 1 phiên mở modal ghi thu (tái sử dụng khi retry).
+  final String? idempotencyKey;
+
   @override
-  List<Object?> get props => [invoiceId, amount, method, txnRef, note];
+  List<Object?> get props => [invoiceId, amount, method, txnRef, note, idempotencyKey];
 }
 
 /// Đầu vào điều chỉnh miễn giảm / phụ thu hóa đơn (`POST /finance/tuition/:id/adjustments`).
@@ -132,6 +136,7 @@ class PayRefundInput extends Equatable {
     required this.method,
     required this.documentNumber,
     this.transactionRef = '',
+    this.idempotencyKey,
   });
 
   final String refundId;
@@ -140,8 +145,11 @@ class PayRefundInput extends Equatable {
   final String documentNumber;
   final String transactionRef;
 
+  /// Khóa `Idempotency-Key` ghim cố định cho 1 phiên mở modal chi trả hoàn học phí.
+  final String? idempotencyKey;
+
   @override
-  List<Object?> get props => [refundId, paidDate, method, documentNumber, transactionRef];
+  List<Object?> get props => [refundId, paidDate, method, documentNumber, transactionRef, idempotencyKey];
 }
 
 /// Đầu vào ghi nhận chi mua sắm (`POST /finance/expenses`).
@@ -179,6 +187,7 @@ class CreateOperatingRequestInput extends Equatable {
     required this.payee,
     required this.description,
     required this.amount,
+    this.idempotencyKey,
   });
 
   final String category;
@@ -186,8 +195,11 @@ class CreateOperatingRequestInput extends Equatable {
   final String description;
   final int amount;
 
+  /// Khóa `Idempotency-Key` ghim cố định cho 1 phiên mở modal đề xuất chi vận hành.
+  final String? idempotencyKey;
+
   @override
-  List<Object?> get props => [category, payee, description, amount];
+  List<Object?> get props => [category, payee, description, amount, idempotencyKey];
 }
 
 /// Đầu vào ghi nhận chi vận hành đã duyệt (`POST /finance/operating-expenses`).

@@ -279,6 +279,32 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get chatMoreOptions => 'Tùy chọn cuộc trò chuyện';
+
+  @override
+  String get chatArchiveAction => 'Lưu trữ cuộc trò chuyện';
+
+  @override
+  String get chatArchiveConfirmTitle => 'Lưu trữ cuộc trò chuyện?';
+
+  @override
+  String get chatArchiveConfirmMessage =>
+      'Cuộc trò chuyện sẽ được ẩn khỏi danh sách tin nhắn chính. Tin nhắn mới sau này vẫn có thể hiển thị lại theo quy định của nhà trường.';
+
+  @override
+  String get chatArchivedSuccess => 'Đã lưu trữ cuộc trò chuyện.';
+
+  @override
+  String get chatSafetyAction => 'Hướng dẫn an toàn & phản ánh vi phạm';
+
+  @override
+  String get chatSafetyTitle => 'An toàn trao đổi trong nhà trường';
+
+  @override
+  String get chatSafetyBody =>
+      'Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.';
+
+  @override
   String get classroomsSwitchClass => 'Chọn lớp';
 
   @override
@@ -436,6 +462,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonStaleData => 'Dữ liệu có thể đã cũ — kéo xuống để tải lại';
 
   @override
+  String get commonStaleShort => 'Có thể đã cũ';
+
+  @override
   String get commonOffline => 'Mất kết nối mạng. Dữ liệu hiển thị có thể chưa mới nhất.';
 
   @override
@@ -458,6 +487,83 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get commonNotAvailable => '—';
+
+  @override
+  String get commonUnread => 'Chưa đọc';
+
+  @override
+  String get commonMessageOptions => 'Tùy chọn tin nhắn';
+
+  @override
+  String get commonSheetExpand => 'Mở rộng bảng';
+
+  @override
+  String get commonSheetCollapse => 'Thu gọn bảng';
+
+  @override
+  String get commonDetails => 'Chi tiết';
+
+  @override
+  String get commonCollapse => 'Thu gọn';
+
+  @override
+  String get commonDismissAlert => 'Ẩn thông báo';
+
+  @override
+  String get commonNewTag => 'MỚI';
+
+  @override
+  String get commonBannerResume => 'Tiếp tục tin chạy';
+
+  @override
+  String get commonBannerPause => 'Tạm dừng tin chạy';
+
+  @override
+  String get commonBannerNext => 'Tin tiếp theo';
+
+  @override
+  String get commonBannerClose => 'Đóng dải tin';
+
+  @override
+  String get commonApprove => 'Phê duyệt';
+
+  @override
+  String get commonReject => 'Từ chối';
+
+  @override
+  String get commonProcessing => 'Đang xử lý…';
+
+  @override
+  String get commonApproved => 'Đã phê duyệt';
+
+  @override
+  String get commonRejected => 'Đã từ chối';
+
+  @override
+  String get commonChecklistAllDone => 'Đã hoàn thành hết hôm nay';
+
+  @override
+  String commonChecklistProgressSemantic(int done, int total) {
+    return 'Hoàn thành $done trên $total việc';
+  }
+
+  @override
+  String get commonCopy => 'Sao chép';
+
+  @override
+  String get commonCopied => 'Đã sao chép';
+
+  @override
+  String get commonOtpHint => 'Nhập mã OTP 6 chữ số';
+
+  @override
+  String get commonYesterday => 'Hôm qua';
+
+  @override
+  String get commonOther => 'Khác';
+
+  @override
+  String get commonModuleDisabledSnack => 'Chức năng này hiện chưa được bật cho trường của bạn';
 
   @override
   String get errorNetwork => 'Không thể kết nối tới máy chủ. Kiểm tra mạng và thử lại.';
@@ -665,6 +771,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get navAccount => 'Tài khoản';
 
   @override
+  String get navMenu => 'Menu';
+
+  @override
   String get navToday => 'Hôm nay';
 
   @override
@@ -675,6 +784,116 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get navPersonal => 'Cá nhân';
+
+  @override
+  String get navOverview => 'Tổng quan';
+
+  @override
+  String get navApprovals => 'Phê duyệt';
+
+  @override
+  String get navOperations => 'Điều hành';
+
+  @override
+  String get navReports => 'Báo cáo';
+
+  @override
+  String get navTuition => 'Học phí';
+
+  @override
+  String get navExpenses => 'Chi phí';
+
+  @override
+  String get navCashbook => 'Sổ quỹ';
+
+  @override
+  String get navMenus => 'Thực đơn';
+
+  @override
+  String get navKitchenInventory => 'Kho bếp';
+
+  @override
+  String get navTasks => 'Nhiệm vụ';
+
+  @override
+  String get navHr => 'Nhân sự';
+
+  @override
+  String get navStaffing => 'Phân công';
+
+  @override
+  String get navTimekeeping => 'Chấm công';
+
+  @override
+  String get navPayroll => 'Lương';
+
+  @override
+  String get navGateDuty => 'Trực cổng';
+
+  @override
+  String get navGatePickup => 'Đón trả';
+
+  @override
+  String get navVisitors => 'Khách';
+
+  @override
+  String get navSecurity => 'An ninh';
+
+  @override
+  String get navWorkspace => 'Không gian';
+
+  @override
+  String navTabBadgeSemantic(String label, String count) {
+    return '$label, $count mới';
+  }
+
+  @override
+  String get authBrandShort => 'Hoa Nắng';
+
+  @override
+  String get authBrandPillPreschool => 'Mầm Non';
+
+  @override
+  String get authSplashWelcomePrefix => 'Chào mừng đến';
+
+  @override
+  String get authSplashTagline => 'Nơi bé bắt đầu hành trình\nhọc tập vui vẻ.';
+
+  @override
+  String get authOnboardingSlide1Line1 => 'Khám phá';
+
+  @override
+  String get authOnboardingSlide1Line2 => 'ngôi trường';
+
+  @override
+  String get authOnboardingSlide2Line1 => 'Học mà';
+
+  @override
+  String get authOnboardingSlide2Line2 => 'chơi';
+
+  @override
+  String get authOnboardingSlide3Line1 => 'Kết nối';
+
+  @override
+  String get authOnboardingSlide3Line2 => 'yêu thương';
+
+  @override
+  String get authOnboardingSkip => 'Bỏ qua';
+
+  @override
+  String get authOnboardingContinue => 'Tiếp tục';
+
+  @override
+  String get authOnboardingStart => 'Bắt đầu';
+
+  @override
+  String get authUsernameRequired => 'Vui lòng nhập tên đăng nhập';
+
+  @override
+  String get authPasswordRequired => 'Vui lòng nhập mật khẩu';
+
+  @override
+  String get authSupportShort => 'Hỗ trợ';
 
   @override
   String get greetingMorning => 'Chào buổi sáng';
@@ -1602,6 +1821,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentHomeExploreBannerLine2 => 'mỗi ngày tại Hoa Nắng';
 
   @override
+  String get parentHomeUnverifiedBadge => 'Chưa xác minh';
+
+  @override
+  String get parentHomeUnverifiedAttendanceTitle => 'Chưa xác minh trạng thái điểm danh';
+
+  @override
+  String get parentHomeUnverifiedAttendanceBody => 'Không tải được điểm danh hôm nay — vui lòng thử lại';
+
+  @override
+  String get parentHomeUnverifiedCareBody => 'Không tải được nhật ký hôm nay — vui lòng thử lại';
+
+  @override
+  String get parentHomeLoadErrorBadge => 'Lỗi tải dữ liệu';
+
+  @override
+  String get parentHomeQuickProfile => 'Hồ sơ bé';
+
+  @override
+  String get parentHomeQuickHealthGrowth => 'Y tế & Cân đo';
+
+  @override
+  String get parentHomeQuickSchoolFeedback => 'Góp ý trường';
+
+  @override
   String get personalProfileTitle => 'Hồ sơ cá nhân';
 
   @override
@@ -2370,6 +2613,280 @@ class AppLocalizationsVi extends AppLocalizations {
       'Khi cần cập nhật quyền truy cập, cấp lại mật khẩu hoặc xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường.';
 
   @override
+  String get settingsPrivacyDeletionTitle => 'Quyền dữ liệu & xóa tài khoản';
+
+  @override
+  String get settingsPrivacyDeletionBody =>
+      'Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp có thể yêu cầu khóa hoặc xóa qua văn phòng nhà trường hoặc đường dẫn xóa tài khoản chính thức. Hồ sơ học sinh, điểm danh và sức khỏe do nhà trường quản lý theo quy định lưu trữ giáo dục và không tự động bị xóa khi khóa tài khoản phụ huynh.';
+
+  @override
+  String get settingsOfficialLinksTitle => 'Liên kết chính thức của nhà trường';
+
+  @override
+  String get settingsOfficialLinksNotConfigured =>
+      'Các đường dẫn web công khai (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) chưa được cấu hình trong bản dựng này. Vui lòng liên hệ văn phòng nhà trường khi cần bản đầy đủ.';
+
+  @override
+  String get settingsLinkPrivacyPolicy => 'Chính sách quyền riêng tư (Web)';
+
+  @override
+  String get settingsLinkTerms => 'Điều khoản sử dụng (Web)';
+
+  @override
+  String get settingsLinkSupport => 'Trung tâm hỗ trợ (Web)';
+
+  @override
+  String get settingsLinkAccountDeletion => 'Yêu cầu xóa tài khoản (Web)';
+
+  @override
+  String get settingsTerms => 'Điều khoản sử dụng';
+
+  @override
+  String get settingsTermsIntro =>
+      'Quy định sử dụng cổng thông tin Hoa Nắng School dành cho phụ huynh và nhân sự nhà trường.';
+
+  @override
+  String get settingsTermsAccountsTitle => 'Tài khoản do nhà trường cấp';
+
+  @override
+  String get settingsTermsAccountsBody =>
+      'Mỗi tài khoản gắn với một vai trò và phạm vi học sinh/lớp cụ thể do nhà trường phân công. Vui lòng giữ bí mật mật khẩu và không chia sẻ tài khoản cho người khác.';
+
+  @override
+  String get settingsTermsMessagingTitle => 'Chuẩn mực trao đổi nội bộ';
+
+  @override
+  String get settingsTermsMessagingBody =>
+      'Tính năng nhắn tin chỉ kết nối phụ huynh đã xác minh và giáo viên chủ nhiệm liên quan đến học sinh. Hãy trao đổi lịch sự, tôn trọng; khi phát hiện nội dung không phù hợp, bạn có thể lưu trữ cuộc trò chuyện và phản ánh trực tiếp với Ban Giám hiệu hoặc văn phòng nhà trường.';
+
+  @override
+  String get settingsTermsHealthDisclaimerTitle => 'Miễn trừ y tế đối với hồ sơ sức khỏe';
+
+  @override
+  String get settingsTermsHealthDisclaimerBody =>
+      'Thông tin sức khỏe, dị ứng, cân đo và sổ chăm sóc hằng ngày chỉ phục vụ theo dõi sinh hoạt tại trường, KHÔNG phải chẩn đoán hay tư vấn y khoa. Khi trẻ có dấu hiệu bất thường về sức khỏe, vui lòng tham vấn bác sĩ hoặc cơ sở y tế có chuyên môn.';
+
+  @override
+  String get settingsTermsSupportTitle => 'Hỗ trợ & liên hệ';
+
+  @override
+  String get settingsTermsSupportBody =>
+      'Mọi yêu cầu hỗ trợ kỹ thuật, điều chỉnh hồ sơ, khiếu nại nội dung hoặc yêu cầu quyền dữ liệu được tiếp nhận trực tiếp tại văn phòng nhà trường.';
+
+  @override
+  String get settingsMenuYourShortcuts => 'Lối tắt của bạn';
+
+  @override
+  String get settingsMenuAllShortcuts => 'Tất cả lối tắt';
+
+  @override
+  String settingsMenuSearchResults(int count) {
+    return 'Kết quả tìm kiếm ($count)';
+  }
+
+  @override
+  String settingsMenuSearchEmpty(String query) {
+    return 'Không tìm thấy mục phù hợp với \"$query\".';
+  }
+
+  @override
+  String settingsMenuSeeMore(int count) {
+    return 'Xem thêm ($count)';
+  }
+
+  @override
+  String get settingsMenuQuickSettings => 'Cài đặt nhanh';
+
+  @override
+  String get settingsMenuSearchOpen => 'Tìm trong Menu';
+
+  @override
+  String get settingsMenuSearchClose => 'Đóng tìm kiếm';
+
+  @override
+  String get settingsMenuSearchHint => 'Tìm chức năng, mục quản lý...';
+
+  @override
+  String get settingsMenuClearQuery => 'Xóa từ khóa';
+
+  @override
+  String get settingsViewPersonalProfile => 'Xem hồ sơ cá nhân';
+
+  @override
+  String get menuGroupDaily => 'Hằng ngày';
+
+  @override
+  String get menuGroupAttendance => 'Chuyên cần';
+
+  @override
+  String get menuGroupNutrition => 'Dinh dưỡng';
+
+  @override
+  String get menuGroupMyClass => 'Lớp tôi';
+
+  @override
+  String get menuGroupClassroom => 'Lớp học';
+
+  @override
+  String get menuGroupClassAllergies => 'Dị ứng lớp';
+
+  @override
+  String get menuGroupOperations => 'Điều hành';
+
+  @override
+  String get menuGroupQuickAction => 'Xử lý nhanh';
+
+  @override
+  String get menuGroupSchool => 'Trường học';
+
+  @override
+  String get menuGroupAnalytics => 'Thống kê';
+
+  @override
+  String get menuGroupAccounting => 'Kế toán';
+
+  @override
+  String get menuGroupTuition => 'Thu học phí';
+
+  @override
+  String get menuGroupExpenses => 'Chi phí';
+
+  @override
+  String get menuGroupReconciliation => 'Đối soát';
+
+  @override
+  String get menuGroupServings => 'Suất ăn';
+
+  @override
+  String get menuGroupFoodSamples => 'Lưu mẫu';
+
+  @override
+  String get menuGroupTasks => 'Công việc';
+
+  @override
+  String get menuGroupRecords => 'Hồ sơ';
+
+  @override
+  String get menuGroupClassShifts => 'Lớp & Ca';
+
+  @override
+  String get menuGroupSchoolWide => 'Toàn trường';
+
+  @override
+  String get menuGroupInternal => 'Nội bộ';
+
+  @override
+  String get menuGroupOverview => 'Tổng quan';
+
+  @override
+  String get menuGroupVerification => 'Xác thực';
+
+  @override
+  String get menuGroupGateLog => 'Sổ cổng';
+
+  @override
+  String get menuGroupSecurity => 'An ninh';
+
+  @override
+  String get menuGroupChildRecord => 'Hồ sơ của bé';
+
+  @override
+  String get menuGroupHealthTracking => 'Theo dõi y tế';
+
+  @override
+  String get menuGroupAdmin => 'Hành chính';
+
+  @override
+  String get menuGroupSchoolContact => 'Trao đổi trường';
+
+  @override
+  String get menuGroupFinance => 'Tài chính';
+
+  @override
+  String get menuGroupUpdates => 'Cập nhật mới';
+
+  @override
+  String get menuGroupClassNews => 'Bản tin lớp';
+
+  @override
+  String get menuGroupBoarding => 'Bán trú';
+
+  @override
+  String get menuGroupTimekeeping => 'Chấm công & Bù công';
+
+  @override
+  String get menuGroupSchedule => 'Lịch phân công';
+
+  @override
+  String get menuGroupTimesheets => 'Đối chiếu công';
+
+  @override
+  String get menuGroupMyPayroll => 'Lương của tôi';
+
+  @override
+  String get menuGroupPersonalLeave => 'Nghỉ phép cá nhân';
+
+  @override
+  String get menuGroupSchoolNews => 'Bản tin trường';
+
+  @override
+  String get menuGroupInternalWork => 'Công việc nội bộ';
+
+  @override
+  String get menuGroupClassComms => 'Truyền thông lớp';
+
+  @override
+  String get menuGroupInbox => 'Trung tâm tin';
+
+  @override
+  String get menuGroupStudentsClass => 'Học sinh & Lớp học';
+
+  @override
+  String get menuShortcutStudents => 'Học sinh';
+
+  @override
+  String get menuShortcutExpensesPayroll => 'Chi & Lương';
+
+  @override
+  String get menuShortcutKitchenToday => 'Bếp hôm nay';
+
+  @override
+  String get menuShortcutKitchenSafety => 'Kho & ATTP';
+
+  @override
+  String get menuShortcutPayrollNotices => 'Lương & Tin';
+
+  @override
+  String get menuShortcutVisitorsGoods => 'Khách & Hàng';
+
+  @override
+  String get menuShortcutIncidentsShifts => 'Sự cố & Ca';
+
+  @override
+  String get menuShortcutMonthlyAttendance => 'Điểm danh tháng';
+
+  @override
+  String get menuShortcutMenuNutrition => 'Thực đơn & Dinh dưỡng';
+
+  @override
+  String get menuShortcutAssignDeptTasks => 'Giao việc các bộ phận';
+
+  @override
+  String get menuShortcutPrincipalTasks => 'Nhiệm vụ Ban Giám hiệu';
+
+  @override
+  String get menuShortcutClassAttendance => 'Điểm danh lớp';
+
+  @override
+  String get menuShortcutStudentPickups => 'Đón trả trẻ';
+
+  @override
+  String get menuShortcutClassMenuAllergies => 'Thực đơn & Dị ứng lớp';
+
+  @override
+  String get menuShortcutStudentLeaves => 'Đơn xin nghỉ học sinh';
+
+  @override
   String get payrollTitle => 'Phiếu lương của tôi';
 
   @override
@@ -2862,6 +3379,150 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get teacherHomeNoTasks => 'Hiện không có nhắc việc vận hành nào.';
+
+  @override
+  String get teacherHomeRoleLabel => 'Giáo viên';
+
+  @override
+  String teacherHomeEyebrow(String date) {
+    return '$date · Giáo viên';
+  }
+
+  @override
+  String get teacherHomeSubtitle => 'Theo dõi sĩ số, chăm sóc và đón trả lớp hôm nay';
+
+  @override
+  String get teacherHomeTodayAttendanceEyebrow => 'SĨ SỐ HÔM NAY';
+
+  @override
+  String teacherHomePresentCountLabel(int present, int total) {
+    return '$present/$total bé có mặt';
+  }
+
+  @override
+  String get teacherHomePresentSuffix => 'bé có mặt';
+
+  @override
+  String teacherHomeStudentsFraction(int recorded, int total) {
+    return '$recorded/$total bé';
+  }
+
+  @override
+  String teacherHomeStudentsCountChip(int count) {
+    return '$count bé';
+  }
+
+  @override
+  String get teacherHomeCompleteBadge => 'Đủ';
+
+  @override
+  String get teacherHomeAttendanceCompleted => 'Đã hoàn tất điểm danh hôm nay';
+
+  @override
+  String get teacherHomeNoStudentsYet => 'Lớp chưa có danh sách học sinh hôm nay';
+
+  @override
+  String get teacherHomeChecklistTitle => 'Việc cần làm hôm nay';
+
+  @override
+  String teacherHomeChecklistRemaining(int count) {
+    return 'Còn $count đầu việc cần xử lý';
+  }
+
+  @override
+  String get teacherHomeChecklistAttendanceTitle => 'Điểm danh sáng';
+
+  @override
+  String teacherHomeChecklistAttendanceSubtitle(int recorded, int total) {
+    return '$recorded/$total bé đã ghi nhận';
+  }
+
+  @override
+  String get teacherHomeChecklistAttendanceFallback => 'Mở bảng điểm danh lớp';
+
+  @override
+  String get teacherHomeChecklistCareTitle => 'Ghi sổ chăm sóc';
+
+  @override
+  String get teacherHomeChecklistCareSubtitle => 'Cập nhật ăn, ngủ và hoạt động cho phụ huynh';
+
+  @override
+  String get teacherHomeChecklistPickupTitle => 'Xác nhận đón trả';
+
+  @override
+  String get teacherHomeChecklistPickupFallback => 'Đối chiếu người đón và bàn giao trẻ an toàn';
+
+  @override
+  String get teacherHomeTagDone => 'Xong';
+
+  @override
+  String teacherHomeTagRemaining(int count) {
+    return 'Còn $count';
+  }
+
+  @override
+  String get teacherHomeTagTodo => 'Cần làm';
+
+  @override
+  String get teacherHomeTagOpen => 'Mở';
+
+  @override
+  String teacherHomeTagWaiting(int count) {
+    return 'Chờ $count';
+  }
+
+  @override
+  String get teacherHomeQuickSectionTitle => 'Thao tác nhanh';
+
+  @override
+  String get teacherHomeQuickClassMenu => 'Thực đơn lớp';
+
+  @override
+  String get teacherHomeQuickLeaveRequests => 'Đơn xin nghỉ';
+
+  @override
+  String get teacherHomeQuickStudentList => 'Danh sách bé';
+
+  @override
+  String get teacherHomeQuickWorkSchedule => 'Lịch làm việc';
+
+  @override
+  String get teacherHomePickupVerifyHint => 'Đối chiếu danh tính người đón trước khi bàn giao';
+
+  @override
+  String get teacherHomePendingLeavesNotice =>
+      'Ban Giám hiệu phụ trách duyệt đơn; giáo viên xem để chủ động sĩ số lớp.';
+
+  @override
+  String get teacherHomeDietaryLoadFailed => 'Không tải được cảnh báo dị ứng của lớp. Cần tải lại trước giờ ăn của bé.';
+
+  @override
+  String teacherHomeDietaryLoadFailedWithError(String error) {
+    return '$error Cần tải lại trước giờ ăn của bé.';
+  }
+
+  @override
+  String get teacherHomeNoDietaryAlertsSubtitle => 'Không có cảnh báo dị ứng đang ghi nhận';
+
+  @override
+  String get teacherHomeDietaryCheckPortions => 'Kiểm tra kỹ khẩu phần ăn hôm nay.';
+
+  @override
+  String teacherHomeDietaryAvoid(String allergens) {
+    return 'Cần tránh: $allergens';
+  }
+
+  @override
+  String get teacherHomeDietaryDetailsLabel => 'Danh sách bé dị ứng';
+
+  @override
+  String get teacherHomeOperationalFallbackTitle => 'Nhắc việc vận hành';
+
+  @override
+  String get teacherHomeOperationalFallbackBody => 'Kiểm tra tiến độ công việc lớp hôm nay.';
+
+  @override
+  String get teacherHomeOperationalOpenAction => 'Mở xử lý';
 
   @override
   String get tuitionTitle => 'Học phí';

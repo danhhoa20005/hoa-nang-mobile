@@ -74,7 +74,9 @@ void main() {
 
   tearDown(sl.reset);
 
-  testWidgets('Golden (UI-T26): LoginPage Green & Sunshine light mode (390x844, Nunito)', (tester) async {
+  testWidgets('Golden (UI-T26): LoginPage Green & Sunshine light mode (390x844, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -90,7 +92,9 @@ void main() {
     await expectLater(find.byType(LoginPage), matchesGoldenFile('goldens/login_light.png'));
   });
 
-  testWidgets('Golden (UI-T26): LoginPage Green & Sunshine dark mode (390x844, Nunito)', (tester) async {
+  testWidgets('Golden (UI-T26): LoginPage Green & Sunshine dark mode (390x844, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -111,7 +115,9 @@ void main() {
     await expectLater(find.byType(LoginPage), matchesGoldenFile('goldens/login_dark.png'));
   });
 
-  testWidgets('Golden (UI-T26): Design System components (Green & Sunshine light, Nunito)', (tester) async {
+  testWidgets('Golden (UI-T26): Design System components (Green & Sunshine light, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(420, 620);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -170,73 +176,77 @@ void main() {
     await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/components_teacher.png'));
   });
 
-  testWidgets('Golden (UI-T26): Green & Sunshine Dark gallery (tokens, activity chips & tactile buttons)', (
+  testWidgets(
+    'Golden (UI-T26): Green & Sunshine Dark gallery (tokens, activity chips & tactile buttons)',
+    tags: const ['golden'],
+    (tester) async {
+      tester.view.physicalSize = const Size(420, 620);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final gallery = Scaffold(
+        body: Builder(
+          builder: (context) {
+            final act = context.activityColors;
+            Widget pill(String text, ActivityTone tone) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(999)),
+              child: Text(
+                text,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(color: tone.foreground, fontWeight: FontWeight.w700),
+              ),
+            );
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Green & Sunshine — Chế độ tối', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      pill('Bữa ăn', act.meal),
+                      pill('Giấc ngủ', act.sleep),
+                      pill('Chăm sóc', act.care),
+                      pill('Học & chơi', act.learning),
+                      pill('Điểm danh', act.attendance),
+                      pill('Cảm xúc', act.emotion),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  const HnProgressBar(value: 0.72),
+                  const SizedBox(height: 16),
+                  const AppNoticeBanner(
+                    tone: StatusTone.success,
+                    title: 'Đã đến trường · 07:35',
+                    message: 'Cập nhật bởi Cô Lan Phương — Lớp Mầm 1.',
+                  ),
+                  const SizedBox(height: 16),
+                  AppButton(label: 'Xác nhận bàn giao', onPressed: () {}),
+                  const SizedBox(height: 10),
+                  AppButton(label: 'Xem hóa đơn', variant: AppButtonVariant.outlined, onPressed: () {}),
+                  const SizedBox(height: 10),
+                  AppButton(label: 'Hủy yêu cầu', variant: AppButtonVariant.danger, onPressed: () {}),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pumpWidget(_frame(gallery, role: RoleTheme.parent, mode: ThemeMode.dark));
+      await tester.pumpAndSettle();
+      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/sunny_garden_gallery_dark.png'));
+    },
+  );
+
+  testWidgets('Golden (S01): SplashPage xanh da trời Light mode (390x844, Nunito)', tags: const ['golden'], (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(420, 620);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    final gallery = Scaffold(
-      body: Builder(
-        builder: (context) {
-          final act = context.activityColors;
-          Widget pill(String text, ActivityTone tone) => Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: tone.container, borderRadius: BorderRadius.circular(999)),
-            child: Text(
-              text,
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: tone.foreground, fontWeight: FontWeight.w700),
-            ),
-          );
-          return Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Green & Sunshine — Chế độ tối', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    pill('Bữa ăn', act.meal),
-                    pill('Giấc ngủ', act.sleep),
-                    pill('Chăm sóc', act.care),
-                    pill('Học & chơi', act.learning),
-                    pill('Điểm danh', act.attendance),
-                    pill('Cảm xúc', act.emotion),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const HnProgressBar(value: 0.72),
-                const SizedBox(height: 16),
-                const AppNoticeBanner(
-                  tone: StatusTone.success,
-                  title: 'Đã đến trường · 07:35',
-                  message: 'Cập nhật bởi Cô Lan Phương — Lớp Mầm 1.',
-                ),
-                const SizedBox(height: 16),
-                AppButton(label: 'Xác nhận bàn giao', onPressed: () {}),
-                const SizedBox(height: 10),
-                AppButton(label: 'Xem hóa đơn', variant: AppButtonVariant.outlined, onPressed: () {}),
-                const SizedBox(height: 10),
-                AppButton(label: 'Hủy yêu cầu', variant: AppButtonVariant.danger, onPressed: () {}),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-    await tester.pumpWidget(_frame(gallery, role: RoleTheme.parent, mode: ThemeMode.dark));
-    await tester.pumpAndSettle();
-    await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/sunny_garden_gallery_dark.png'));
-  });
-
-  testWidgets('Golden (S01): SplashPage xanh da trời Light mode (390x844, Nunito)', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
@@ -252,7 +262,9 @@ void main() {
     await expectLater(find.byType(SplashPage), matchesGoldenFile('goldens/splash_light.png'));
   });
 
-  testWidgets('Golden (S01): SplashPage xanh da trời Dark mode (390x844, Nunito)', (tester) async {
+  testWidgets('Golden (S01): SplashPage xanh da trời Dark mode (390x844, Nunito)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);

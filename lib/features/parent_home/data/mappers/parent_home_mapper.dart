@@ -13,11 +13,14 @@ abstract final class ParentHomeMapper {
   }
 
   static TodayAttendance? todayAttendance(List<JsonMap> items, String todayKey) {
-    if (items.isEmpty) return null;
-    final match = items.cast<JsonMap?>().firstWhere(
-      (item) => item?.str('attendanceDateKey') == todayKey,
-      orElse: () => items.first,
-    );
+    if (items.isEmpty || todayKey.trim().isEmpty) return null;
+    JsonMap? match;
+    for (final item in items) {
+      if (_attendanceDateKeyOf(item) == todayKey) {
+        match = item;
+        break;
+      }
+    }
     if (match == null) return null;
     return TodayAttendance(
       status: match.str('status'),
@@ -26,6 +29,15 @@ abstract final class ParentHomeMapper {
       note: match.strOr('note').trim(),
       recordedByName: match.strOr('recordedByName').trim(),
     );
+  }
+
+  static String? _attendanceDateKeyOf(JsonMap item) {
+    final explicitKey = item.str('attendanceDateKey')?.trim();
+    if (explicitKey != null && explicitKey.isNotEmpty) {
+      return explicitKey.length >= 10 ? explicitKey.substring(0, 10) : explicitKey;
+    }
+    final parsedDate = item.dateTime('date') ?? item.dateTime('attendanceDate');
+    return parsedDate == null ? null : SchoolTime.dateKey(parsedDate);
   }
 
   static TodayCareSummary? todayCareReport(List<JsonMap> items, {required String studentId, required String todayKey}) {

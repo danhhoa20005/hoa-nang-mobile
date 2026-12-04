@@ -8,13 +8,17 @@ import '../../domain/entities/auth_entities.dart';
 /// NOTE: `/auth/login` trả `token, tenant, user` ở top-level (không nằm trong
 /// `data`), còn `/auth/me` trả `{data: user, tenant}`. Đã kiểm chứng runtime.
 abstract final class AuthMapper {
-  static const _blockedTenantStatuses = {'suspended', 'locked', 'inactive', 'disabled'};
+  static const _blockedTenantStatuses = {'suspended', 'locked', 'inactive', 'disabled', 'terminated'};
 
   static AuthUser user(JsonMap json) {
     final profile = json.obj('profile') ?? const <String, Object?>{};
     final parentInfo = json.obj('parentInfo') ?? const <String, Object?>{};
     final employee = json.obj('employeeInfo') ?? const <String, Object?>{};
     final rawRole = json.strOr('role');
+    final rawEmployeeId = employee.str('employeeId');
+    final employeeCode = (rawEmployeeId != null && rawEmployeeId.isNotEmpty)
+        ? rawEmployeeId
+        : employee.strOr('employeeCode');
     return AuthUser(
       id: (json.id('_id') ?? json.strOr('id')).trim(),
       username: json.strOr('username'),
@@ -25,7 +29,7 @@ abstract final class AuthMapper {
       email: profile.strOr('email'),
       linkedStudentIds: parentInfo.strList('studentIds'),
       campus: employee.strOr('campus'),
-      employeeCode: employee.strOr('employeeCode'),
+      employeeCode: employeeCode,
       position: employee.strOr('position'),
       departmentName: employee.strOr('departmentName'),
     );

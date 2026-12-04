@@ -41,6 +41,17 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   final KitchenOpsRepository _repo;
+  Cancellation? _loadCancel;
+  Cancellation? _classroomCancel;
+  Cancellation? _dishesCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _classroomCancel?.cancel();
+    _dishesCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onStarted(ChefMenusStarted event, Emitter<ChefMenusState> emit) async {
     emit(state.copyWith(status: LoadStatus.loading, clearFailure: true));
@@ -66,7 +77,9 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   Future<void> _loadAll(Emitter<ChefMenusState> emit, {String? requestedClassroomId}) async {
-    final c = Cancellation();
+    _loadCancel?.cancel();
+    _classroomCancel?.cancel();
+    final c = _loadCancel = Cancellation();
     final classesFuture = _repo.getKitchenClassrooms(cancellation: c);
     final dishesFuture = _repo.getDishes(
       search: state.dishSearch.isEmpty ? null : state.dishSearch,
@@ -114,7 +127,8 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
   }
 
   Future<void> _loadClassroomData(Emitter<ChefMenusState> emit, String classroomId) async {
-    final c = Cancellation();
+    _classroomCancel?.cancel();
+    final c = _classroomCancel = Cancellation();
     final menusFuture = _repo.getMenus(classroomId: classroomId, cancellation: c);
     final alertsFuture = _repo.getClassroomDietaryAlerts(classroomId: classroomId, cancellation: c);
     final menusRes = await menusFuture;
@@ -149,9 +163,12 @@ class ChefMenusBloc extends Bloc<ChefMenusEvent, ChefMenusState> {
     emit(
       state.copyWith(dishSearch: event.search, dishCategory: event.category, clearDishCategory: event.category == null),
     );
+    _dishesCancel?.cancel();
+    final c = _dishesCancel = Cancellation();
     final res = await _repo.getDishes(
       search: event.search.trim().isEmpty ? null : event.search.trim(),
       category: event.category,
+      cancellation: c,
     );
     if (emit.isDone) return;
     res.fold((_) {}, (dishes) => emit(state.copyWith(dishes: dishes, lastUpdated: DateTime.now())));

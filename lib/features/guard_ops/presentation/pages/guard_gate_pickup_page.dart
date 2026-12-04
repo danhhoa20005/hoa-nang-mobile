@@ -101,6 +101,7 @@ class GuardGatePickupView extends StatelessWidget {
                     status: state.status,
                     failure: state.failure,
                     lastUpdated: state.lastUpdated,
+                    showLastUpdated: true,
                     onRetry: () => context.read<GuardGatePickupBloc>().add(const GuardGateStarted()),
                     onRefresh: () async {
                       final bloc = context.read<GuardGatePickupBloc>()..add(const GuardGateRefreshed());

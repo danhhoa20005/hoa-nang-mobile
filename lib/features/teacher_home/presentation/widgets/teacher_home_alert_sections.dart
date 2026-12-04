@@ -37,7 +37,7 @@ class PendingLeavesSection extends StatelessWidget {
               tone: LucianAlertTone.info,
               icon: Icons.event_busy_outlined,
               title: l10n.teacherHomePendingLeavesCount(items.length),
-              message: 'Ban Giám hiệu phụ trách duyệt đơn; giáo viên xem để chủ động sĩ số lớp.',
+              message: l10n.teacherHomePendingLeavesNotice,
             ),
             const SizedBox(height: AppSpacing.xs),
             HnGroupedCard(
@@ -77,8 +77,8 @@ class DietaryAlertsSection extends StatelessWidget {
     // ngay đầu trang để giáo viên không nhầm lẫn rằng lớp "không có dị ứng".
     if (slice.status == LoadStatus.failure && !slice.hasData) {
       final errText = slice.failure != null
-          ? '${failureMessage(l10n, slice.failure!)} Cần tải lại trước giờ ăn của bé.'
-          : 'Không tải được cảnh báo dị ứng của lớp. Cần tải lại trước giờ ăn của bé.';
+          ? l10n.teacherHomeDietaryLoadFailedWithError(failureMessage(l10n, slice.failure!))
+          : l10n.teacherHomeDietaryLoadFailed;
       return LucianInlineAlert(
         tone: LucianAlertTone.danger,
         icon: Icons.warning_amber_rounded,
@@ -108,7 +108,8 @@ class DietaryAlertsSection extends StatelessWidget {
                 tintContainer: semantic.successContainer,
                 tintForeground: semantic.success,
                 title: l10n.teacherHomeNoDietaryAlerts,
-                subtitle: 'Thực đơn lớp hôm nay an toàn cho các bé',
+                // HN-024: Diễn đạt trung thực theo dữ liệu ghi nhận, không khẳng định tuyệt đối "an toàn".
+                subtitle: l10n.teacherHomeNoDietaryAlertsSubtitle,
                 showChevron: true,
                 onTap: () => context.push(TeacherHomePaths.menu),
               ),
@@ -117,8 +118,8 @@ class DietaryAlertsSection extends StatelessWidget {
         }
 
         final allergensText = data.blockedAllergens.isEmpty
-            ? 'Kiểm tra kỹ khẩu phần ăn hôm nay.'
-            : 'Cần tránh: ${data.blockedAllergens.join(', ')}';
+            ? l10n.teacherHomeDietaryCheckPortions
+            : l10n.teacherHomeDietaryAvoid(data.blockedAllergens.join(', '));
         final detailsLines = [
           for (final student in data.alerts)
             '• ${student.studentName}: ${[...student.allergens, if (student.medicalNote.isNotEmpty) student.medicalNote].join(', ')}',
@@ -130,14 +131,13 @@ class DietaryAlertsSection extends StatelessWidget {
           title: l10n.teacherHomeDietaryAlertsCount(data.count),
           message: allergensText,
           details: detailsLines.isEmpty ? null : detailsLines.join('\n'),
-          detailsLabel: 'Danh sách bé dị ứng',
+          detailsLabel: l10n.teacherHomeDietaryDetailsLabel,
           action: Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                minimumSize: const Size(0, 36),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
               ),
               onPressed: () => context.push(TeacherHomePaths.menu),
               icon: const Icon(Icons.restaurant_menu_rounded, size: 16),
@@ -186,6 +186,7 @@ class _OperationalAlertBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final (tone, icon) = switch (alert.severity) {
       'critical' => (LucianAlertTone.danger, Icons.error_outline_rounded),
       'warning' => (LucianAlertTone.warning, Icons.warning_amber_rounded),
@@ -201,21 +202,20 @@ class _OperationalAlertBanner extends StatelessWidget {
     return LucianInlineAlert(
       tone: tone,
       icon: icon,
-      title: alert.title.isNotEmpty ? alert.title : 'Nhắc việc vận hành',
-      message: alert.message.isNotEmpty ? alert.message : 'Kiểm tra tiến độ công việc lớp hôm nay.',
+      title: alert.title.isNotEmpty ? alert.title : l10n.teacherHomeOperationalFallbackTitle,
+      message: alert.message.isNotEmpty ? alert.message : l10n.teacherHomeOperationalFallbackBody,
       action: destination == null
           ? null
           : Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  minimumSize: const Size(0, 36),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                  minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                 ),
                 onPressed: () => context.push(destination),
                 icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                label: const Text('Mở xử lý'),
+                label: Text(l10n.teacherHomeOperationalOpenAction),
               ),
             ),
     );

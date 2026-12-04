@@ -77,7 +77,14 @@ class PickupOverviewSection extends StatelessWidget {
               tintForeground: semantic.success,
               title: l10n.teacherHomePickupDeparted,
               subtitle: l10n.teacherHomePickupPresentSummary(data.presentCount, data.totalStudents),
-              trailing: AppStatusChip(label: '${data.departedCount} bé', tone: StatusTone.success, dense: true),
+              trailing: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 112),
+                child: AppStatusChip(
+                  label: l10n.teacherHomeStudentsCountChip(data.departedCount),
+                  tone: StatusTone.success,
+                  dense: true,
+                ),
+              ),
               showChevron: true,
               onTap: openPickups,
             ),
@@ -86,11 +93,14 @@ class PickupOverviewSection extends StatelessWidget {
               tintContainer: semantic.warningContainer,
               tintForeground: semantic.warning,
               title: l10n.teacherHomePickupWaiting,
-              subtitle: 'Đối chiếu danh tính người đón trước khi bàn giao',
-              trailing: AppStatusChip(
-                label: '${data.waitingCount} bé',
-                tone: data.waitingCount > 0 ? StatusTone.warning : StatusTone.neutral,
-                dense: true,
+              subtitle: l10n.teacherHomePickupVerifyHint,
+              trailing: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 112),
+                child: AppStatusChip(
+                  label: l10n.teacherHomeStudentsCountChip(data.waitingCount),
+                  tone: data.waitingCount > 0 ? StatusTone.warning : StatusTone.neutral,
+                  dense: true,
+                ),
               ),
               showChevron: true,
               onTap: openPickups,

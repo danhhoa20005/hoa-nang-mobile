@@ -110,6 +110,7 @@ class GuardIncidentsHandoverView extends StatelessWidget {
                     status: state.status,
                     failure: state.failure,
                     lastUpdated: state.lastUpdated,
+                    showLastUpdated: true,
                     onRetry: () => context.read<GuardSafetyBloc>().add(const GuardSafetyLoaded()),
                     onRefresh: () async {
                       final bloc = context.read<GuardSafetyBloc>()..add(const GuardSafetyRefreshed());

@@ -6,20 +6,25 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../domain/entities/chat_entities.dart';
+import '../../domain/repositories/chat_repository.dart';
 import '../../domain/usecases/chat_usecases.dart';
 
 part 'conversations_event.dart';
 part 'conversations_state.dart';
 
-/// Danh sách hội thoại (phân trang) + tìm kiếm phía client.
+/// Danh sách hội thoại (phân trang), tìm kiếm phía client và lưu trữ hội thoại thật (HN-009).
 class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
-  ConversationsBloc(this._getConversations) : super(const ConversationsState()) {
+  ConversationsBloc(this._getConversations, {ChatRepository? chatRepository})
+    : _chatRepository = chatRepository,
+      super(const ConversationsState()) {
     on<ConversationsLoadEvent>(_load, transformer: restartable());
     on<ConversationsMoreRequested>(_loadMore, transformer: droppable());
     on<ConversationsSearchChanged>(_onSearch);
+    on<ConversationArchiveRequested>(_onArchive, transformer: sequential());
   }
 
   final GetConversations _getConversations;
+  final ChatRepository? _chatRepository;
   Cancellation? _cancellation;
   Cancellation? _loadMoreCancellation;
 
@@ -87,6 +92,33 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
 
   void _onSearch(ConversationsSearchChanged event, Emitter<ConversationsState> emit) {
     emit(state.copyWith(query: event.query));
+  }
+
+  Future<void> _onArchive(ConversationArchiveRequested event, Emitter<ConversationsState> emit) async {
+    final repo = _chatRepository;
+    if (repo == null || state.archivingIds.contains(event.conversationId)) return;
+    emit(state.copyWith(archivingIds: {...state.archivingIds, event.conversationId}, clearActionFailure: true));
+    final result = await repo.setArchived(event.conversationId, archived: event.archived);
+    if (emit.isDone) return;
+    final nextArchiving = Set<String>.of(state.archivingIds)..remove(event.conversationId);
+    result.fold(
+      (failure) =>
+          emit(state.copyWith(archivingIds: nextArchiving, actionFailure: failure, actionTick: state.actionTick + 1)),
+      (_) {
+        final nextItems = event.archived
+            ? state.items.where((c) => c.id != event.conversationId).toList(growable: false)
+            : state.items;
+        emit(
+          state.copyWith(
+            status: nextItems.isEmpty ? LoadStatus.empty : LoadStatus.success,
+            items: nextItems,
+            archivingIds: nextArchiving,
+            archiveSuccessTick: state.archiveSuccessTick + 1,
+            clearActionFailure: true,
+          ),
+        );
+      },
+    );
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../formatting/formatters.dart';
 import '../theme/app_tokens.dart';
 import 'app_card.dart';
@@ -115,7 +116,7 @@ class NotificationTile extends StatelessWidget {
           ),
           if (!isRead)
             Semantics(
-              label: 'Chưa đọc',
+              label: Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonUnread ?? 'Chưa đọc',
               child: Container(
                 width: 10,
                 height: 10,
@@ -166,7 +167,10 @@ class MessageBubble extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
         child: Semantics(
-          onLongPressHint: onLongPress != null ? 'Tùy chọn tin nhắn' : null,
+          onLongPressHint: onLongPress != null
+              ? (Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonMessageOptions ??
+                    'Tùy chọn tin nhắn')
+              : null,
           child: GestureDetector(
             onLongPress: onLongPress,
             child: Container(

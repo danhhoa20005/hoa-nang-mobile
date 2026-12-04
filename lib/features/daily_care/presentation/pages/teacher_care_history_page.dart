@@ -98,6 +98,7 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
               emptyMessage: l10n.dailyCareHistoryEmpty,
               emptyIcon: Icons.history_rounded,
               lastUpdated: state.lastUpdated,
+              showLastUpdated: true,
               builder: (ctx) => ListView.separated(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: AppSpacing.page,

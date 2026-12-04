@@ -87,14 +87,22 @@ final class StudentStatusChanged extends PrincipalOperationsEvent {
 }
 
 final class StudentTransferred extends PrincipalOperationsEvent {
-  const StudentTransferred({required this.studentId, required this.toClassroomId, required this.reason});
+  const StudentTransferred({
+    required this.studentId,
+    required this.toClassroomId,
+    required this.reason,
+    this.idempotencyKey,
+  });
 
   final String studentId;
   final String toClassroomId;
   final String reason;
 
+  /// Khóa `Idempotency-Key` ghim theo phiên modal chuyển lớp để retry không tạo giao dịch đúp.
+  final String? idempotencyKey;
+
   @override
-  List<Object?> get props => [studentId, toClassroomId, reason];
+  List<Object?> get props => [studentId, toClassroomId, reason, idempotencyKey];
 }
 
 final class OpsStudentLeaveReviewed extends PrincipalOperationsEvent {

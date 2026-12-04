@@ -590,6 +590,54 @@ abstract class AppLocalizations {
   /// **'{student} · {className}'**
   String chatStudentClass(String student, String className);
 
+  /// No description provided for @chatMoreOptions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chọn cuộc trò chuyện'**
+  String get chatMoreOptions;
+
+  /// No description provided for @chatArchiveAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ cuộc trò chuyện'**
+  String get chatArchiveAction;
+
+  /// No description provided for @chatArchiveConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu trữ cuộc trò chuyện?'**
+  String get chatArchiveConfirmTitle;
+
+  /// No description provided for @chatArchiveConfirmMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện sẽ được ẩn khỏi danh sách tin nhắn chính. Tin nhắn mới sau này vẫn có thể hiển thị lại theo quy định của nhà trường.'**
+  String get chatArchiveConfirmMessage;
+
+  /// No description provided for @chatArchivedSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu trữ cuộc trò chuyện.'**
+  String get chatArchivedSuccess;
+
+  /// No description provided for @chatSafetyAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hướng dẫn an toàn & phản ánh vi phạm'**
+  String get chatSafetyAction;
+
+  /// No description provided for @chatSafetyTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'An toàn trao đổi trong nhà trường'**
+  String get chatSafetyTitle;
+
+  /// No description provided for @chatSafetyBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.'**
+  String get chatSafetyBody;
+
   /// No description provided for @classroomsSwitchClass.
   ///
   /// In vi, this message translates to:
@@ -896,6 +944,12 @@ abstract class AppLocalizations {
   /// **'Dữ liệu có thể đã cũ — kéo xuống để tải lại'**
   String get commonStaleData;
 
+  /// No description provided for @commonStaleShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có thể đã cũ'**
+  String get commonStaleShort;
+
   /// No description provided for @commonOffline.
   ///
   /// In vi, this message translates to:
@@ -943,6 +997,156 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'—'**
   String get commonNotAvailable;
+
+  /// No description provided for @commonUnread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc'**
+  String get commonUnread;
+
+  /// No description provided for @commonMessageOptions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chọn tin nhắn'**
+  String get commonMessageOptions;
+
+  /// No description provided for @commonSheetExpand.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở rộng bảng'**
+  String get commonSheetExpand;
+
+  /// No description provided for @commonSheetCollapse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn bảng'**
+  String get commonSheetCollapse;
+
+  /// No description provided for @commonDetails.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết'**
+  String get commonDetails;
+
+  /// No description provided for @commonCollapse.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu gọn'**
+  String get commonCollapse;
+
+  /// No description provided for @commonDismissAlert.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn thông báo'**
+  String get commonDismissAlert;
+
+  /// No description provided for @commonNewTag.
+  ///
+  /// In vi, this message translates to:
+  /// **'MỚI'**
+  String get commonNewTag;
+
+  /// No description provided for @commonBannerResume.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục tin chạy'**
+  String get commonBannerResume;
+
+  /// No description provided for @commonBannerPause.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạm dừng tin chạy'**
+  String get commonBannerPause;
+
+  /// No description provided for @commonBannerNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin tiếp theo'**
+  String get commonBannerNext;
+
+  /// No description provided for @commonBannerClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng dải tin'**
+  String get commonBannerClose;
+
+  /// No description provided for @commonApprove.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phê duyệt'**
+  String get commonApprove;
+
+  /// No description provided for @commonReject.
+  ///
+  /// In vi, this message translates to:
+  /// **'Từ chối'**
+  String get commonReject;
+
+  /// No description provided for @commonProcessing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xử lý…'**
+  String get commonProcessing;
+
+  /// No description provided for @commonApproved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã phê duyệt'**
+  String get commonApproved;
+
+  /// No description provided for @commonRejected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã từ chối'**
+  String get commonRejected;
+
+  /// No description provided for @commonChecklistAllDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn thành hết hôm nay'**
+  String get commonChecklistAllDone;
+
+  /// No description provided for @commonChecklistProgressSemantic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn thành {done} trên {total} việc'**
+  String commonChecklistProgressSemantic(int done, int total);
+
+  /// No description provided for @commonCopy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép'**
+  String get commonCopy;
+
+  /// No description provided for @commonCopied.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép'**
+  String get commonCopied;
+
+  /// No description provided for @commonOtpHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập mã OTP 6 chữ số'**
+  String get commonOtpHint;
+
+  /// No description provided for @commonYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get commonYesterday;
+
+  /// No description provided for @commonOther.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khác'**
+  String get commonOther;
+
+  /// No description provided for @commonModuleDisabledSnack.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chức năng này hiện chưa được bật cho trường của bạn'**
+  String get commonModuleDisabledSnack;
 
   /// No description provided for @errorNetwork.
   ///
@@ -1340,6 +1544,12 @@ abstract class AppLocalizations {
   /// **'Tài khoản'**
   String get navAccount;
 
+  /// No description provided for @navMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Menu'**
+  String get navMenu;
+
   /// No description provided for @navToday.
   ///
   /// In vi, this message translates to:
@@ -1363,6 +1573,222 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Cá nhân'**
   String get navPersonal;
+
+  /// No description provided for @navOverview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quan'**
+  String get navOverview;
+
+  /// No description provided for @navApprovals.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phê duyệt'**
+  String get navApprovals;
+
+  /// No description provided for @navOperations.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều hành'**
+  String get navOperations;
+
+  /// No description provided for @navReports.
+  ///
+  /// In vi, this message translates to:
+  /// **'Báo cáo'**
+  String get navReports;
+
+  /// No description provided for @navTuition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học phí'**
+  String get navTuition;
+
+  /// No description provided for @navExpenses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi phí'**
+  String get navExpenses;
+
+  /// No description provided for @navCashbook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sổ quỹ'**
+  String get navCashbook;
+
+  /// No description provided for @navMenus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực đơn'**
+  String get navMenus;
+
+  /// No description provided for @navKitchenInventory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho bếp'**
+  String get navKitchenInventory;
+
+  /// No description provided for @navTasks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiệm vụ'**
+  String get navTasks;
+
+  /// No description provided for @navHr.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân sự'**
+  String get navHr;
+
+  /// No description provided for @navStaffing.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân công'**
+  String get navStaffing;
+
+  /// No description provided for @navTimekeeping.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công'**
+  String get navTimekeeping;
+
+  /// No description provided for @navPayroll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương'**
+  String get navPayroll;
+
+  /// No description provided for @navGateDuty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trực cổng'**
+  String get navGateDuty;
+
+  /// No description provided for @navGatePickup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đón trả'**
+  String get navGatePickup;
+
+  /// No description provided for @navVisitors.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách'**
+  String get navVisitors;
+
+  /// No description provided for @navSecurity.
+  ///
+  /// In vi, this message translates to:
+  /// **'An ninh'**
+  String get navSecurity;
+
+  /// No description provided for @navWorkspace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không gian'**
+  String get navWorkspace;
+
+  /// No description provided for @navTabBadgeSemantic.
+  ///
+  /// In vi, this message translates to:
+  /// **'{label}, {count} mới'**
+  String navTabBadgeSemantic(String label, String count);
+
+  /// No description provided for @authBrandShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoa Nắng'**
+  String get authBrandShort;
+
+  /// No description provided for @authBrandPillPreschool.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mầm Non'**
+  String get authBrandPillPreschool;
+
+  /// No description provided for @authSplashWelcomePrefix.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chào mừng đến'**
+  String get authSplashWelcomePrefix;
+
+  /// No description provided for @authSplashTagline.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi bé bắt đầu hành trình\nhọc tập vui vẻ.'**
+  String get authSplashTagline;
+
+  /// No description provided for @authOnboardingSlide1Line1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khám phá'**
+  String get authOnboardingSlide1Line1;
+
+  /// No description provided for @authOnboardingSlide1Line2.
+  ///
+  /// In vi, this message translates to:
+  /// **'ngôi trường'**
+  String get authOnboardingSlide1Line2;
+
+  /// No description provided for @authOnboardingSlide2Line1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học mà'**
+  String get authOnboardingSlide2Line1;
+
+  /// No description provided for @authOnboardingSlide2Line2.
+  ///
+  /// In vi, this message translates to:
+  /// **'chơi'**
+  String get authOnboardingSlide2Line2;
+
+  /// No description provided for @authOnboardingSlide3Line1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết nối'**
+  String get authOnboardingSlide3Line1;
+
+  /// No description provided for @authOnboardingSlide3Line2.
+  ///
+  /// In vi, this message translates to:
+  /// **'yêu thương'**
+  String get authOnboardingSlide3Line2;
+
+  /// No description provided for @authOnboardingSkip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get authOnboardingSkip;
+
+  /// No description provided for @authOnboardingContinue.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tiếp tục'**
+  String get authOnboardingContinue;
+
+  /// No description provided for @authOnboardingStart.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu'**
+  String get authOnboardingStart;
+
+  /// No description provided for @authUsernameRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tên đăng nhập'**
+  String get authUsernameRequired;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập mật khẩu'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authSupportShort.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỗ trợ'**
+  String get authSupportShort;
 
   /// No description provided for @greetingMorning.
   ///
@@ -3062,6 +3488,54 @@ abstract class AppLocalizations {
   /// **'mỗi ngày tại Hoa Nắng'**
   String get parentHomeExploreBannerLine2;
 
+  /// No description provided for @parentHomeUnverifiedBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh'**
+  String get parentHomeUnverifiedBadge;
+
+  /// No description provided for @parentHomeUnverifiedAttendanceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh trạng thái điểm danh'**
+  String get parentHomeUnverifiedAttendanceTitle;
+
+  /// No description provided for @parentHomeUnverifiedAttendanceBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được điểm danh hôm nay — vui lòng thử lại'**
+  String get parentHomeUnverifiedAttendanceBody;
+
+  /// No description provided for @parentHomeUnverifiedCareBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được nhật ký hôm nay — vui lòng thử lại'**
+  String get parentHomeUnverifiedCareBody;
+
+  /// No description provided for @parentHomeLoadErrorBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lỗi tải dữ liệu'**
+  String get parentHomeLoadErrorBadge;
+
+  /// No description provided for @parentHomeQuickProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ bé'**
+  String get parentHomeQuickProfile;
+
+  /// No description provided for @parentHomeQuickHealthGrowth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Y tế & Cân đo'**
+  String get parentHomeQuickHealthGrowth;
+
+  /// No description provided for @parentHomeQuickSchoolFeedback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Góp ý trường'**
+  String get parentHomeQuickSchoolFeedback;
+
   /// No description provided for @personalProfileTitle.
   ///
   /// In vi, this message translates to:
@@ -4532,6 +5006,528 @@ abstract class AppLocalizations {
   /// **'Khi cần cập nhật quyền truy cập, cấp lại mật khẩu hoặc xóa tài khoản, vui lòng liên hệ trực tiếp văn phòng nhà trường.'**
   String get settingsPrivacyContactBody;
 
+  /// No description provided for @settingsPrivacyDeletionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quyền dữ liệu & xóa tài khoản'**
+  String get settingsPrivacyDeletionTitle;
+
+  /// No description provided for @settingsPrivacyDeletionBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp có thể yêu cầu khóa hoặc xóa qua văn phòng nhà trường hoặc đường dẫn xóa tài khoản chính thức. Hồ sơ học sinh, điểm danh và sức khỏe do nhà trường quản lý theo quy định lưu trữ giáo dục và không tự động bị xóa khi khóa tài khoản phụ huynh.'**
+  String get settingsPrivacyDeletionBody;
+
+  /// No description provided for @settingsOfficialLinksTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết chính thức của nhà trường'**
+  String get settingsOfficialLinksTitle;
+
+  /// No description provided for @settingsOfficialLinksNotConfigured.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các đường dẫn web công khai (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) chưa được cấu hình trong bản dựng này. Vui lòng liên hệ văn phòng nhà trường khi cần bản đầy đủ.'**
+  String get settingsOfficialLinksNotConfigured;
+
+  /// No description provided for @settingsLinkPrivacyPolicy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chính sách quyền riêng tư (Web)'**
+  String get settingsLinkPrivacyPolicy;
+
+  /// No description provided for @settingsLinkTerms.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều khoản sử dụng (Web)'**
+  String get settingsLinkTerms;
+
+  /// No description provided for @settingsLinkSupport.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung tâm hỗ trợ (Web)'**
+  String get settingsLinkSupport;
+
+  /// No description provided for @settingsLinkAccountDeletion.
+  ///
+  /// In vi, this message translates to:
+  /// **'Yêu cầu xóa tài khoản (Web)'**
+  String get settingsLinkAccountDeletion;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều khoản sử dụng'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsTermsIntro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quy định sử dụng cổng thông tin Hoa Nắng School dành cho phụ huynh và nhân sự nhà trường.'**
+  String get settingsTermsIntro;
+
+  /// No description provided for @settingsTermsAccountsTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản do nhà trường cấp'**
+  String get settingsTermsAccountsTitle;
+
+  /// No description provided for @settingsTermsAccountsBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi tài khoản gắn với một vai trò và phạm vi học sinh/lớp cụ thể do nhà trường phân công. Vui lòng giữ bí mật mật khẩu và không chia sẻ tài khoản cho người khác.'**
+  String get settingsTermsAccountsBody;
+
+  /// No description provided for @settingsTermsMessagingTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuẩn mực trao đổi nội bộ'**
+  String get settingsTermsMessagingTitle;
+
+  /// No description provided for @settingsTermsMessagingBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính năng nhắn tin chỉ kết nối phụ huynh đã xác minh và giáo viên chủ nhiệm liên quan đến học sinh. Hãy trao đổi lịch sự, tôn trọng; khi phát hiện nội dung không phù hợp, bạn có thể lưu trữ cuộc trò chuyện và phản ánh trực tiếp với Ban Giám hiệu hoặc văn phòng nhà trường.'**
+  String get settingsTermsMessagingBody;
+
+  /// No description provided for @settingsTermsHealthDisclaimerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Miễn trừ y tế đối với hồ sơ sức khỏe'**
+  String get settingsTermsHealthDisclaimerTitle;
+
+  /// No description provided for @settingsTermsHealthDisclaimerBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin sức khỏe, dị ứng, cân đo và sổ chăm sóc hằng ngày chỉ phục vụ theo dõi sinh hoạt tại trường, KHÔNG phải chẩn đoán hay tư vấn y khoa. Khi trẻ có dấu hiệu bất thường về sức khỏe, vui lòng tham vấn bác sĩ hoặc cơ sở y tế có chuyên môn.'**
+  String get settingsTermsHealthDisclaimerBody;
+
+  /// No description provided for @settingsTermsSupportTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỗ trợ & liên hệ'**
+  String get settingsTermsSupportTitle;
+
+  /// No description provided for @settingsTermsSupportBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi yêu cầu hỗ trợ kỹ thuật, điều chỉnh hồ sơ, khiếu nại nội dung hoặc yêu cầu quyền dữ liệu được tiếp nhận trực tiếp tại văn phòng nhà trường.'**
+  String get settingsTermsSupportBody;
+
+  /// No description provided for @settingsMenuYourShortcuts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lối tắt của bạn'**
+  String get settingsMenuYourShortcuts;
+
+  /// No description provided for @settingsMenuAllShortcuts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả lối tắt'**
+  String get settingsMenuAllShortcuts;
+
+  /// No description provided for @settingsMenuSearchResults.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kết quả tìm kiếm ({count})'**
+  String settingsMenuSearchResults(int count);
+
+  /// No description provided for @settingsMenuSearchEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tìm thấy mục phù hợp với \"{query}\".'**
+  String settingsMenuSearchEmpty(String query);
+
+  /// No description provided for @settingsMenuSeeMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm ({count})'**
+  String settingsMenuSeeMore(int count);
+
+  /// No description provided for @settingsMenuQuickSettings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt nhanh'**
+  String get settingsMenuQuickSettings;
+
+  /// No description provided for @settingsMenuSearchOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm trong Menu'**
+  String get settingsMenuSearchOpen;
+
+  /// No description provided for @settingsMenuSearchClose.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đóng tìm kiếm'**
+  String get settingsMenuSearchClose;
+
+  /// No description provided for @settingsMenuSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm chức năng, mục quản lý...'**
+  String get settingsMenuSearchHint;
+
+  /// No description provided for @settingsMenuClearQuery.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa từ khóa'**
+  String get settingsMenuClearQuery;
+
+  /// No description provided for @settingsViewPersonalProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem hồ sơ cá nhân'**
+  String get settingsViewPersonalProfile;
+
+  /// No description provided for @menuGroupDaily.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hằng ngày'**
+  String get menuGroupDaily;
+
+  /// No description provided for @menuGroupAttendance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyên cần'**
+  String get menuGroupAttendance;
+
+  /// No description provided for @menuGroupNutrition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dinh dưỡng'**
+  String get menuGroupNutrition;
+
+  /// No description provided for @menuGroupMyClass.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp tôi'**
+  String get menuGroupMyClass;
+
+  /// No description provided for @menuGroupClassroom.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp học'**
+  String get menuGroupClassroom;
+
+  /// No description provided for @menuGroupClassAllergies.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dị ứng lớp'**
+  String get menuGroupClassAllergies;
+
+  /// No description provided for @menuGroupOperations.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều hành'**
+  String get menuGroupOperations;
+
+  /// No description provided for @menuGroupQuickAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xử lý nhanh'**
+  String get menuGroupQuickAction;
+
+  /// No description provided for @menuGroupSchool.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trường học'**
+  String get menuGroupSchool;
+
+  /// No description provided for @menuGroupAnalytics.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thống kê'**
+  String get menuGroupAnalytics;
+
+  /// No description provided for @menuGroupAccounting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kế toán'**
+  String get menuGroupAccounting;
+
+  /// No description provided for @menuGroupTuition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thu học phí'**
+  String get menuGroupTuition;
+
+  /// No description provided for @menuGroupExpenses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi phí'**
+  String get menuGroupExpenses;
+
+  /// No description provided for @menuGroupReconciliation.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối soát'**
+  String get menuGroupReconciliation;
+
+  /// No description provided for @menuGroupServings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Suất ăn'**
+  String get menuGroupServings;
+
+  /// No description provided for @menuGroupFoodSamples.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu mẫu'**
+  String get menuGroupFoodSamples;
+
+  /// No description provided for @menuGroupTasks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công việc'**
+  String get menuGroupTasks;
+
+  /// No description provided for @menuGroupRecords.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ'**
+  String get menuGroupRecords;
+
+  /// No description provided for @menuGroupClassShifts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp & Ca'**
+  String get menuGroupClassShifts;
+
+  /// No description provided for @menuGroupSchoolWide.
+  ///
+  /// In vi, this message translates to:
+  /// **'Toàn trường'**
+  String get menuGroupSchoolWide;
+
+  /// No description provided for @menuGroupInternal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội bộ'**
+  String get menuGroupInternal;
+
+  /// No description provided for @menuGroupOverview.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng quan'**
+  String get menuGroupOverview;
+
+  /// No description provided for @menuGroupVerification.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực'**
+  String get menuGroupVerification;
+
+  /// No description provided for @menuGroupGateLog.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sổ cổng'**
+  String get menuGroupGateLog;
+
+  /// No description provided for @menuGroupSecurity.
+  ///
+  /// In vi, this message translates to:
+  /// **'An ninh'**
+  String get menuGroupSecurity;
+
+  /// No description provided for @menuGroupChildRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ của bé'**
+  String get menuGroupChildRecord;
+
+  /// No description provided for @menuGroupHealthTracking.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo dõi y tế'**
+  String get menuGroupHealthTracking;
+
+  /// No description provided for @menuGroupAdmin.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hành chính'**
+  String get menuGroupAdmin;
+
+  /// No description provided for @menuGroupSchoolContact.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trao đổi trường'**
+  String get menuGroupSchoolContact;
+
+  /// No description provided for @menuGroupFinance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài chính'**
+  String get menuGroupFinance;
+
+  /// No description provided for @menuGroupUpdates.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật mới'**
+  String get menuGroupUpdates;
+
+  /// No description provided for @menuGroupClassNews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản tin lớp'**
+  String get menuGroupClassNews;
+
+  /// No description provided for @menuGroupBoarding.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bán trú'**
+  String get menuGroupBoarding;
+
+  /// No description provided for @menuGroupTimekeeping.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công & Bù công'**
+  String get menuGroupTimekeeping;
+
+  /// No description provided for @menuGroupSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch phân công'**
+  String get menuGroupSchedule;
+
+  /// No description provided for @menuGroupTimesheets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối chiếu công'**
+  String get menuGroupTimesheets;
+
+  /// No description provided for @menuGroupMyPayroll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương của tôi'**
+  String get menuGroupMyPayroll;
+
+  /// No description provided for @menuGroupPersonalLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghỉ phép cá nhân'**
+  String get menuGroupPersonalLeave;
+
+  /// No description provided for @menuGroupSchoolNews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản tin trường'**
+  String get menuGroupSchoolNews;
+
+  /// No description provided for @menuGroupInternalWork.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công việc nội bộ'**
+  String get menuGroupInternalWork;
+
+  /// No description provided for @menuGroupClassComms.
+  ///
+  /// In vi, this message translates to:
+  /// **'Truyền thông lớp'**
+  String get menuGroupClassComms;
+
+  /// No description provided for @menuGroupInbox.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung tâm tin'**
+  String get menuGroupInbox;
+
+  /// No description provided for @menuGroupStudentsClass.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học sinh & Lớp học'**
+  String get menuGroupStudentsClass;
+
+  /// No description provided for @menuShortcutStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học sinh'**
+  String get menuShortcutStudents;
+
+  /// No description provided for @menuShortcutExpensesPayroll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi & Lương'**
+  String get menuShortcutExpensesPayroll;
+
+  /// No description provided for @menuShortcutKitchenToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bếp hôm nay'**
+  String get menuShortcutKitchenToday;
+
+  /// No description provided for @menuShortcutKitchenSafety.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho & ATTP'**
+  String get menuShortcutKitchenSafety;
+
+  /// No description provided for @menuShortcutPayrollNotices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lương & Tin'**
+  String get menuShortcutPayrollNotices;
+
+  /// No description provided for @menuShortcutVisitorsGoods.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khách & Hàng'**
+  String get menuShortcutVisitorsGoods;
+
+  /// No description provided for @menuShortcutIncidentsShifts.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sự cố & Ca'**
+  String get menuShortcutIncidentsShifts;
+
+  /// No description provided for @menuShortcutMonthlyAttendance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm danh tháng'**
+  String get menuShortcutMonthlyAttendance;
+
+  /// No description provided for @menuShortcutMenuNutrition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực đơn & Dinh dưỡng'**
+  String get menuShortcutMenuNutrition;
+
+  /// No description provided for @menuShortcutAssignDeptTasks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giao việc các bộ phận'**
+  String get menuShortcutAssignDeptTasks;
+
+  /// No description provided for @menuShortcutPrincipalTasks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiệm vụ Ban Giám hiệu'**
+  String get menuShortcutPrincipalTasks;
+
+  /// No description provided for @menuShortcutClassAttendance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm danh lớp'**
+  String get menuShortcutClassAttendance;
+
+  /// No description provided for @menuShortcutStudentPickups.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đón trả trẻ'**
+  String get menuShortcutStudentPickups;
+
+  /// No description provided for @menuShortcutClassMenuAllergies.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực đơn & Dị ứng lớp'**
+  String get menuShortcutClassMenuAllergies;
+
+  /// No description provided for @menuShortcutStudentLeaves.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn xin nghỉ học sinh'**
+  String get menuShortcutStudentLeaves;
+
   /// No description provided for @payrollTitle.
   ///
   /// In vi, this message translates to:
@@ -5437,6 +6433,252 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hiện không có nhắc việc vận hành nào.'**
   String get teacherHomeNoTasks;
+
+  /// No description provided for @teacherHomeRoleLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo viên'**
+  String get teacherHomeRoleLabel;
+
+  /// No description provided for @teacherHomeEyebrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'{date} · Giáo viên'**
+  String teacherHomeEyebrow(String date);
+
+  /// No description provided for @teacherHomeSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo dõi sĩ số, chăm sóc và đón trả lớp hôm nay'**
+  String get teacherHomeSubtitle;
+
+  /// No description provided for @teacherHomeTodayAttendanceEyebrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'SĨ SỐ HÔM NAY'**
+  String get teacherHomeTodayAttendanceEyebrow;
+
+  /// No description provided for @teacherHomePresentCountLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'{present}/{total} bé có mặt'**
+  String teacherHomePresentCountLabel(int present, int total);
+
+  /// No description provided for @teacherHomePresentSuffix.
+  ///
+  /// In vi, this message translates to:
+  /// **'bé có mặt'**
+  String get teacherHomePresentSuffix;
+
+  /// No description provided for @teacherHomeStudentsFraction.
+  ///
+  /// In vi, this message translates to:
+  /// **'{recorded}/{total} bé'**
+  String teacherHomeStudentsFraction(int recorded, int total);
+
+  /// No description provided for @teacherHomeStudentsCountChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} bé'**
+  String teacherHomeStudentsCountChip(int count);
+
+  /// No description provided for @teacherHomeCompleteBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đủ'**
+  String get teacherHomeCompleteBadge;
+
+  /// No description provided for @teacherHomeAttendanceCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hoàn tất điểm danh hôm nay'**
+  String get teacherHomeAttendanceCompleted;
+
+  /// No description provided for @teacherHomeNoStudentsYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp chưa có danh sách học sinh hôm nay'**
+  String get teacherHomeNoStudentsYet;
+
+  /// No description provided for @teacherHomeChecklistTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Việc cần làm hôm nay'**
+  String get teacherHomeChecklistTitle;
+
+  /// No description provided for @teacherHomeChecklistRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} đầu việc cần xử lý'**
+  String teacherHomeChecklistRemaining(int count);
+
+  /// No description provided for @teacherHomeChecklistAttendanceTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm danh sáng'**
+  String get teacherHomeChecklistAttendanceTitle;
+
+  /// No description provided for @teacherHomeChecklistAttendanceSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'{recorded}/{total} bé đã ghi nhận'**
+  String teacherHomeChecklistAttendanceSubtitle(int recorded, int total);
+
+  /// No description provided for @teacherHomeChecklistAttendanceFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở bảng điểm danh lớp'**
+  String get teacherHomeChecklistAttendanceFallback;
+
+  /// No description provided for @teacherHomeChecklistCareTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi sổ chăm sóc'**
+  String get teacherHomeChecklistCareTitle;
+
+  /// No description provided for @teacherHomeChecklistCareSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật ăn, ngủ và hoạt động cho phụ huynh'**
+  String get teacherHomeChecklistCareSubtitle;
+
+  /// No description provided for @teacherHomeChecklistPickupTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận đón trả'**
+  String get teacherHomeChecklistPickupTitle;
+
+  /// No description provided for @teacherHomeChecklistPickupFallback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối chiếu người đón và bàn giao trẻ an toàn'**
+  String get teacherHomeChecklistPickupFallback;
+
+  /// No description provided for @teacherHomeTagDone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get teacherHomeTagDone;
+
+  /// No description provided for @teacherHomeTagRemaining.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count}'**
+  String teacherHomeTagRemaining(int count);
+
+  /// No description provided for @teacherHomeTagTodo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần làm'**
+  String get teacherHomeTagTodo;
+
+  /// No description provided for @teacherHomeTagOpen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở'**
+  String get teacherHomeTagOpen;
+
+  /// No description provided for @teacherHomeTagWaiting.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chờ {count}'**
+  String teacherHomeTagWaiting(int count);
+
+  /// No description provided for @teacherHomeQuickSectionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác nhanh'**
+  String get teacherHomeQuickSectionTitle;
+
+  /// No description provided for @teacherHomeQuickClassMenu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực đơn lớp'**
+  String get teacherHomeQuickClassMenu;
+
+  /// No description provided for @teacherHomeQuickLeaveRequests.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn xin nghỉ'**
+  String get teacherHomeQuickLeaveRequests;
+
+  /// No description provided for @teacherHomeQuickStudentList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách bé'**
+  String get teacherHomeQuickStudentList;
+
+  /// No description provided for @teacherHomeQuickWorkSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch làm việc'**
+  String get teacherHomeQuickWorkSchedule;
+
+  /// No description provided for @teacherHomePickupVerifyHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối chiếu danh tính người đón trước khi bàn giao'**
+  String get teacherHomePickupVerifyHint;
+
+  /// No description provided for @teacherHomePendingLeavesNotice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ban Giám hiệu phụ trách duyệt đơn; giáo viên xem để chủ động sĩ số lớp.'**
+  String get teacherHomePendingLeavesNotice;
+
+  /// No description provided for @teacherHomeDietaryLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được cảnh báo dị ứng của lớp. Cần tải lại trước giờ ăn của bé.'**
+  String get teacherHomeDietaryLoadFailed;
+
+  /// No description provided for @teacherHomeDietaryLoadFailedWithError.
+  ///
+  /// In vi, this message translates to:
+  /// **'{error} Cần tải lại trước giờ ăn của bé.'**
+  String teacherHomeDietaryLoadFailedWithError(String error);
+
+  /// No description provided for @teacherHomeNoDietaryAlertsSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có cảnh báo dị ứng đang ghi nhận'**
+  String get teacherHomeNoDietaryAlertsSubtitle;
+
+  /// No description provided for @teacherHomeDietaryCheckPortions.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra kỹ khẩu phần ăn hôm nay.'**
+  String get teacherHomeDietaryCheckPortions;
+
+  /// No description provided for @teacherHomeDietaryAvoid.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần tránh: {allergens}'**
+  String teacherHomeDietaryAvoid(String allergens);
+
+  /// No description provided for @teacherHomeDietaryDetailsLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Danh sách bé dị ứng'**
+  String get teacherHomeDietaryDetailsLabel;
+
+  /// No description provided for @teacherHomeOperationalFallbackTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc việc vận hành'**
+  String get teacherHomeOperationalFallbackTitle;
+
+  /// No description provided for @teacherHomeOperationalFallbackBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra tiến độ công việc lớp hôm nay.'**
+  String get teacherHomeOperationalFallbackBody;
+
+  /// No description provided for @teacherHomeOperationalOpenAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở xử lý'**
+  String get teacherHomeOperationalOpenAction;
 
   /// No description provided for @tuitionTitle.
   ///

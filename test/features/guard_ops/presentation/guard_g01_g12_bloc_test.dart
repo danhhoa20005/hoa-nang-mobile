@@ -312,7 +312,13 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => Result.success(p1));
-        when(() => repo.searchGuardStudents(search: '', page: 2)).thenAnswer((_) async => const Result.success(p2));
+        when(
+          () => repo.searchGuardStudents(
+            search: '',
+            page: 2,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success(p2));
         when(() => repo.recordStudentArrival(studentId: 's10')).thenAnswer(
           (_) async => const Result.success(
             GuardGateEvent(

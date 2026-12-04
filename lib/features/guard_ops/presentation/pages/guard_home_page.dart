@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -75,6 +76,7 @@ class GuardHomeView extends StatelessWidget {
           user: currentUser,
           activeEmergency: state.activeEmergency,
           onRefresh: () async {
+            refreshUnreadBadges(context);
             final bloc = context.read<GuardDashboardBloc>()..add(const GuardDashboardRefreshed());
             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
           },
@@ -98,16 +100,20 @@ class GuardHomeView extends StatelessWidget {
       child: Scaffold(
         body: BlocBuilder<GuardDashboardBloc, GuardDashboardState>(
           builder: (context, state) {
+            final notificationUnread = watchNotificationUnreadCount(context);
             return Column(
               children: [
                 HnManagementTopBar(
                   actions: [
                     if (isTenantModuleEnabled(context, TenantModules.notifications))
                       LucianBellButton(
-                        unreadCount: 0,
+                        unreadCount: notificationUnread,
                         tooltip: 'Thông báo',
                         semanticLabel: 'Thông báo',
-                        onTap: () => context.push(NotificationsPaths.forRole(UserRole.guard)),
+                        onTap: () async {
+                          await context.push(NotificationsPaths.forRole(UserRole.guard));
+                          if (context.mounted) refreshUnreadBadges(context);
+                        },
                       ),
                   ],
                 ),
@@ -116,8 +122,10 @@ class GuardHomeView extends StatelessWidget {
                     status: state.status,
                     failure: state.failure,
                     lastUpdated: state.lastUpdated,
+                    showLastUpdated: true,
                     onRetry: () => context.read<GuardDashboardBloc>().add(const GuardDashboardLoaded()),
                     onRefresh: () async {
+                      refreshUnreadBadges(context);
                       final bloc = context.read<GuardDashboardBloc>()..add(const GuardDashboardRefreshed());
                       await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                     },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
@@ -115,6 +116,7 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
       ),
     );
 
+    final notificationUnread = watchNotificationUnreadCount(context);
     return Scaffold(
       body: Column(
         children: [
@@ -122,10 +124,13 @@ class _GuardSupportHomeViewState extends State<GuardSupportHomeView> {
             actions: [
               if (isTenantModuleEnabled(context, TenantModules.notifications))
                 LucianBellButton(
-                  unreadCount: 0,
+                  unreadCount: notificationUnread,
                   tooltip: 'Thông báo',
                   semanticLabel: 'Thông báo',
-                  onTap: () => context.push(NotificationsPaths.forRole(UserRole.guard)),
+                  onTap: () async {
+                    await context.push(NotificationsPaths.forRole(UserRole.guard));
+                    if (context.mounted) refreshUnreadBadges(context);
+                  },
                 ),
             ],
           ),

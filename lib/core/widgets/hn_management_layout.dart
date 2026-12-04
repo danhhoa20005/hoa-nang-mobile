@@ -111,40 +111,43 @@ class HnManagementTopBar extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: padding ?? EdgeInsets.symmetric(horizontal: gutter),
-          child: SizedBox(
-            height: AppSizes.headerMinHeight,
-            child: Row(
-              children: [
-                if (leading != null) ...[leading!, const SizedBox(width: AppSpacing.xs)],
-                if (showBrandLogo) ...[
-                  ExcludeSemantics(
-                    child: ClipOval(
-                      child: SizedBox.square(
-                        dimension: 28,
-                        child: Transform.scale(
-                          scale: 1.38,
-                          child: const AppKitImage(asset: HoaNangKitAssets.glassAppIconTransparent, size: 28),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.headerMinHeight),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  if (leading != null) ...[leading!, const SizedBox(width: AppSpacing.xs)],
+                  if (showBrandLogo) ...[
+                    ExcludeSemantics(
+                      child: ClipOval(
+                        child: SizedBox.square(
+                          dimension: 28,
+                          child: Transform.scale(
+                            scale: 1.38,
+                            child: const AppKitImage(asset: HoaNangKitAssets.glassAppIconTransparent, size: 28),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontSize: showBrandLogo ? 20 : 19,
-                      fontWeight: FontWeight.w800,
-                      color: showBrandLogo ? scheme.primary : scheme.onSurface,
-                      letterSpacing: -0.45,
+                    const SizedBox(width: AppSpacing.xs),
+                  ],
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: showBrandLogo ? 20 : 19,
+                        fontWeight: FontWeight.w800,
+                        color: showBrandLogo ? scheme.primary : scheme.onSurface,
+                        letterSpacing: -0.45,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 2), actions[i]],
-              ],
+                  for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 2), actions[i]],
+                ],
+              ),
             ),
           ),
         ),

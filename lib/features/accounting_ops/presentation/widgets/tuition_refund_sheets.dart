@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -10,6 +14,7 @@ import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_slide_confirm.dart';
 import '../../domain/entities/accounting_inputs.dart';
 import '../../domain/entities/tuition_ops_entities.dart';
+import '../bloc/accountant_tuition_bloc.dart';
 import 'accounting_status_helpers.dart';
 
 /// Bottom sheet tạo đề nghị hoàn học phí (`POST /finance/refund-requests`).
@@ -114,21 +119,41 @@ class _CreateRefundFormState extends State<_CreateRefundForm> {
   }
 }
 
-/// Bottom sheet chi trả yêu cầu hoàn học phí đã duyệt (`POST /finance/refund-requests/:id/pay` kèm `Idempotency-Key` & **Lucian #462**).
-Future<PayRefundInput?> showPayRefundSheet(BuildContext context, {required TuitionRefundEntry refund}) {
-  return showAppBottomSheet<PayRefundInput>(context, builder: (_) => _PayRefundForm(refund: refund));
+AccountantTuitionBloc? _tryReadTuitionBloc(BuildContext context) {
+  try {
+    return context.read<AccountantTuitionBloc>();
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+/// Bottom sheet chi trả yêu cầu hoàn học phí đã duyệt (`POST /finance/refund-requests/:id/pay` kèm `Idempotency-Key` ghim phiên & **Lucian #462**).
+Future<PayRefundInput?> showPayRefundSheet(
+  BuildContext context, {
+  required TuitionRefundEntry refund,
+  AccountantTuitionBloc? bloc,
+  String? pinnedIdempotencyKey,
+}) {
+  final resolvedBloc = bloc ?? _tryReadTuitionBloc(context);
+  return showAppBottomSheet<PayRefundInput>(
+    context,
+    builder: (_) => _PayRefundForm(refund: refund, bloc: resolvedBloc, pinnedIdempotencyKey: pinnedIdempotencyKey),
+  );
 }
 
 class _PayRefundForm extends StatefulWidget {
-  const _PayRefundForm({required this.refund});
+  const _PayRefundForm({required this.refund, this.bloc, this.pinnedIdempotencyKey});
 
   final TuitionRefundEntry refund;
+  final AccountantTuitionBloc? bloc;
+  final String? pinnedIdempotencyKey;
 
   @override
   State<_PayRefundForm> createState() => _PayRefundFormState();
 }
 
 class _PayRefundFormState extends State<_PayRefundForm> {
+  late final String _idempotencyKey;
   final _dateCtrl = TextEditingController(text: SchoolTime.todayKey());
   final _docCtrl = TextEditingController();
   final _refCtrl = TextEditingController();
@@ -139,13 +164,14 @@ class _PayRefundFormState extends State<_PayRefundForm> {
   bool get _canConfirm {
     if (SchoolTime.parseDateKey(_dateCtrl.text.trim()) == null) return false;
     if (_docCtrl.text.trim().isEmpty) return false;
-    if (_method == 'bank_transfer' && _refCtrl.text.trim().isEmpty) return false;
-    return true;
+    return _method != 'bank_transfer' || _refCtrl.text.trim().isNotEmpty;
   }
 
   @override
   void initState() {
     super.initState();
+    // SECURITY: Tạo và ghim DUY NHẤT 1 Idempotency-Key cho cả phiên modal; KHÔNG tạo mới khi retry.
+    _idempotencyKey = widget.pinnedIdempotencyKey ?? generateIdempotencyKey();
     _dateCtrl.addListener(_refresh);
     _docCtrl.addListener(_refresh);
     _refCtrl.addListener(_refresh);
@@ -155,55 +181,47 @@ class _PayRefundFormState extends State<_PayRefundForm> {
     if (mounted) setState(() => _error = null);
   }
 
+  void _failValidation(String message) => setState(() {
+    _error = message;
+    _slideReset++;
+  });
+
   @override
   void dispose() {
-    _dateCtrl
-      ..removeListener(_refresh)
-      ..dispose();
-    _docCtrl
-      ..removeListener(_refresh)
-      ..dispose();
-    _refCtrl
-      ..removeListener(_refresh)
-      ..dispose();
+    _dateCtrl.removeListener(_refresh);
+    _docCtrl.removeListener(_refresh);
+    _refCtrl.removeListener(_refresh);
+    _dateCtrl.dispose();
+    _docCtrl.dispose();
+    _refCtrl.dispose();
     super.dispose();
   }
 
   void _submit() {
     if (SchoolTime.parseDateKey(_dateCtrl.text.trim()) == null) {
-      setState(() {
-        _error = 'Ngày chi phải có định dạng YYYY-MM-DD';
-        _slideReset++;
-      });
-      return;
+      return _failValidation('Ngày chi phải có định dạng YYYY-MM-DD');
     }
-    if (_docCtrl.text.trim().isEmpty) {
-      setState(() {
-        _error = 'Cần nhập số chứng từ chi hoàn tiền';
-        _slideReset++;
-      });
-      return;
-    }
+    if (_docCtrl.text.trim().isEmpty) return _failValidation('Cần nhập số chứng từ chi hoàn tiền');
     if (_method == 'bank_transfer' && _refCtrl.text.trim().isEmpty) {
-      setState(() {
-        _error = 'Chuyển khoản bắt buộc nhập mã giao dịch';
-        _slideReset++;
-      });
-      return;
+      return _failValidation('Chuyển khoản bắt buộc nhập mã giao dịch');
     }
-    Navigator.of(context).pop(
-      PayRefundInput(
-        refundId: widget.refund.id,
-        paidDate: _dateCtrl.text.trim(),
-        method: _method,
-        documentNumber: _docCtrl.text.trim(),
-        transactionRef: _method == 'cash' ? '' : _refCtrl.text.trim(),
-      ),
+    final input = PayRefundInput(
+      refundId: widget.refund.id,
+      paidDate: _dateCtrl.text.trim(),
+      method: _method,
+      documentNumber: _docCtrl.text.trim(),
+      transactionRef: _method == 'cash' ? '' : _refCtrl.text.trim(),
+      idempotencyKey: _idempotencyKey,
     );
+    final bloc = widget.bloc;
+    if (bloc != null) {
+      bloc.add(AccountantTuitionRefundPaid(input));
+    } else {
+      Navigator.of(context).pop(input);
+    }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildBody(BuildContext context, {bool submitting = false}) {
     final theme = Theme.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -227,7 +245,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
               tone: LucianAlertTone.warning,
               icon: Icons.currency_exchange_rounded,
               title: 'Xác nhận chi hoàn tiền',
-              message: 'Giao dịch ghi trực tiếp vào sổ quỹ kèm mã chống trùng. Kiểm tra kỹ chứng từ trước khi trượt.',
+              message: 'Khóa chống trùng được giữ nguyên khi thử lại trong cùng hộp thoại này.',
             ),
             const SizedBox(height: AppSpacing.sm),
             AppTextField(label: 'Ngày chi thực tế (YYYY-MM-DD)', controller: _dateCtrl),
@@ -268,12 +286,36 @@ class _PayRefundFormState extends State<_PayRefundForm> {
               label: 'Trượt để xác nhận chi hoàn phí',
               confirmedLabel: 'Đang gửi lệnh chi hoàn',
               destructive: true,
-              enabled: _canConfirm,
+              enabled: _canConfirm && !submitting,
               onConfirmed: _submit,
             ),
           ],
         ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = widget.bloc;
+    if (bloc == null) return _buildBody(context);
+    return BlocConsumer<AccountantTuitionBloc, AccountantTuitionState>(
+      bloc: bloc,
+      listenWhen: (a, b) =>
+          a.submitStatus != b.submitStatus ||
+          (b.submitStatus == SubmitStatus.failure && a.submitFailure != b.submitFailure),
+      listener: (context, state) {
+        if (state.submitStatus == SubmitStatus.success && mounted) {
+          Navigator.of(context).pop();
+        } else if (state.submitStatus == SubmitStatus.failure && mounted) {
+          _failValidation(
+            state.submitFailure != null
+                ? failureMessage(context.l10n, state.submitFailure!)
+                : 'Không thể ghi nhận chi hoàn học phí',
+          );
+        }
+      },
+      builder: (context, state) => _buildBody(context, submitting: state.submitStatus == SubmitStatus.submitting),
     );
   }
 }

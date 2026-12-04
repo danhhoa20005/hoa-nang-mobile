@@ -301,7 +301,8 @@ void main() {
 
   group('AsyncContent showLastUpdated', () {
     testWidgets('mặc định không tự vẽ trùng LastUpdatedLabel, bật showLastUpdated=true sẽ hiển thị', (tester) async {
-      final updatedAt = DateTime(2026, 12, 3, 9, 30);
+      // Mốc 02:30 UTC tương ứng 09:30 giờ trường (UTC+7), ổn định trên cả CI TZ=UTC lẫn máy UTC+7.
+      final updatedAt = DateTime.utc(2026, 12, 3, 2, 30);
 
       await tester.pumpWidget(
         MaterialApp(

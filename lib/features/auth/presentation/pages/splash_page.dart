@@ -195,14 +195,14 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                               const StickerSparkleRays(width: 58, height: 22),
                               const SizedBox(height: 2),
                               StickerText(
-                                'Chào mừng đến',
+                                l10n.authSplashWelcomePrefix,
                                 color: const Color(0xFF1C8E3A),
                                 topColor: const Color(0xFF39C152),
                                 fontSize: compact ? 27 : 30,
                                 strokeWidth: 9.5,
                               ),
                               StickerText(
-                                'Hoa Nắng',
+                                l10n.authBrandShort,
                                 color: const Color(0xFFF37000),
                                 topColor: const Color(0xFFFFB41F),
                                 fontSize: compact ? 44 : 50,
@@ -213,7 +213,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                               const StickerSmileArc(width: 118, height: 11),
                               const SizedBox(height: 8),
                               Text(
-                                'Nơi bé bắt đầu hành trình\nhọc tập vui vẻ.',
+                                l10n.authSplashTagline,
                                 textAlign: TextAlign.center,
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   fontSize: compact ? 14.5 : 15.5,

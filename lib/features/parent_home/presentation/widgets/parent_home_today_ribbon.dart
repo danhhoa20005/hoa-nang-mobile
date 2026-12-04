@@ -83,17 +83,14 @@ class ParentTodayRibbonSection extends StatelessWidget {
         else ...[
           if (showAttendance && showAttendanceBadge) ...[
             if (attLoadFailed)
-              _UnverifiedErrorCard(
-                message: 'Không tải được điểm danh hôm nay — vui lòng thử lại',
-                onRetry: onRetryAttendance,
-              )
+              _UnverifiedErrorCard(message: l10n.parentHomeUnverifiedAttendanceBody, onRetry: onRetryAttendance)
             else
               _AttendanceStatusRow(data: attData, locale: locale, onTap: onAttendanceTap),
             const SizedBox(height: AppSpacing.sm),
           ],
           if (showCare)
             if (careLoadFailed)
-              _UnverifiedErrorCard(message: 'Không tải được nhật ký hôm nay — vui lòng thử lại', onRetry: onRetryCare)
+              _UnverifiedErrorCard(message: l10n.parentHomeUnverifiedCareBody, onRetry: onRetryCare)
             else
               HnGroupedCard(
                 children: [
@@ -190,14 +187,14 @@ class _UnverifiedErrorCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    'Chưa xác minh',
+                    l10n.parentHomeUnverifiedBadge,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: theme.colorScheme.error,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
-                const AppStatusChip(label: 'Lỗi tải dữ liệu', tone: StatusTone.danger, dense: true),
+                AppStatusChip(label: l10n.parentHomeLoadErrorBadge, tone: StatusTone.danger, dense: true),
               ],
             ),
             const SizedBox(height: AppSpacing.xs),

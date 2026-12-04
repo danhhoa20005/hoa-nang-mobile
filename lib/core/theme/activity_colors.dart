@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Cặp màu nền – chữ/icon cho 6 nhóm hoạt động mầm non Sunlit Meadow v4.0.
+/// Cặp màu nền – chữ/icon cho 6 nhóm hoạt động mầm non **Duolingo × Hoa Nắng v7.0**.
 ///
 /// NOTE: Màu hoạt động không đồng nhất với trạng thái nghiệp vụ; mọi cảnh báo an toàn
 /// (dị ứng, bàn giao, mất quyền) BẮT BUỘC dùng `SemanticColors` từ `app_colors.dart`.
@@ -18,7 +18,7 @@ class ActivityTone {
 }
 
 /// ThemeExtension chứa 6 cặp màu hoạt động mầm non đạt chuẩn WCAG 2.2 AA trên Light/Dark
-/// (đối soát 1:1 với `design-system/tokens.json` v4.0.0).
+/// (đối soát 1:1 với `design-system/tokens.json` v7.0.0).
 @immutable
 class ActivityColors extends ThemeExtension<ActivityColors> {
   const ActivityColors({

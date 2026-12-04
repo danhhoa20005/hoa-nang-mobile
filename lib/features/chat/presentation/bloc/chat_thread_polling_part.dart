@@ -104,6 +104,7 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
       if (isClosed || generation != _generation || convId != state.conversationId) return;
       if (res.isSuccess) {
         _confirmedMarkReadId = messageId;
+        if (!isClosed) add(const _ChatMarkReadConfirmed());
       }
     } on Object {
       // NOTE: Đánh dấu đã đọc là thao tác phụ trợ — không ném unhandled async error,
@@ -122,5 +123,25 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
         unawaited(_dispatchMarkRead(convId, nextId, generation));
       }
     }
+  }
+
+  void _onMarkReadConfirmed(_ChatMarkReadConfirmed event, Emitter<ChatThreadState> emit) {
+    emit(state.copyWith(markReadTick: state.markReadTick + 1));
+  }
+
+  Future<void> _onArchived(ChatConversationArchived event, Emitter<ChatThreadState> emit) async {
+    final repo = _chatRepository;
+    if (repo == null || state.conversationId.isEmpty || state.archiving) return;
+    final convId = state.conversationId;
+    emit(state.copyWith(archiving: true, actionStatus: SubmitStatus.submitting, clearActionFailure: true));
+    final result = await repo.setArchived(convId, archived: true);
+    if (convId != state.conversationId || emit.isDone) return;
+    result.fold(
+      (failure) => emit(state.copyWith(archiving: false, actionStatus: SubmitStatus.failure, actionFailure: failure)),
+      (_) {
+        _stopPolling();
+        emit(state.copyWith(archiving: false, archived: true, actionStatus: SubmitStatus.success));
+      },
+    );
   }
 }

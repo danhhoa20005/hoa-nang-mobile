@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -13,6 +15,25 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/hr_staffing_entities.dart';
 import '../bloc/hr_staffing_bloc.dart';
+
+/// Bottom sheet chuyển lớp học sinh HR (`POST /students/:id/transfer` kèm `Idempotency-Key` ghim suốt phiên modal).
+Future<void> showHrTransferStudentSheet(
+  BuildContext context, {
+  required HrStaffingBloc bloc,
+  required HrStudentItem student,
+  required List<ClassroomOption> classrooms,
+  String? pinnedIdempotencyKey,
+}) {
+  return showAppBottomSheet<void>(
+    context,
+    builder: (_) => _TransferStudentSheet(
+      bloc: bloc,
+      student: student,
+      classrooms: classrooms,
+      pinnedIdempotencyKey: pinnedIdempotencyKey,
+    ),
+  );
+}
 
 /// Phân đoạn 3 của Tab 2 — Tìm học sinh, xem lịch sử chuyển lớp và chuyển lớp (`Idempotency-Key`).
 class HrStudentTransferTab extends StatelessWidget {
@@ -62,13 +83,7 @@ class HrStudentTransferTab extends StatelessWidget {
       showLucianPopupToast(context, message: 'Chưa có lớp học khác để chuyển đến.', tone: LucianToastTone.warning);
       return;
     }
-    final res = await showAppBottomSheet<({String toClassroomId, String reason})>(
-      context,
-      builder: (_) => _TransferStudentSheet(student: student, classrooms: targetOptions),
-    );
-    if (res != null && context.mounted) {
-      bloc.add(HrStudentTransferred(studentId: student.id, toClassroomId: res.toClassroomId, reason: res.reason));
-    }
+    await showHrTransferStudentSheet(context, bloc: bloc, student: student, classrooms: targetOptions);
   }
 
   void _openHistorySheet(BuildContext context, HrStaffingBloc bloc, HrStudentItem student) {
@@ -132,19 +147,35 @@ class _StudentTransferCard extends StatelessWidget {
 }
 
 class _TransferStudentSheet extends StatefulWidget {
-  const _TransferStudentSheet({required this.student, required this.classrooms});
+  const _TransferStudentSheet({
+    required this.bloc,
+    required this.student,
+    required this.classrooms,
+    this.pinnedIdempotencyKey,
+  });
 
+  final HrStaffingBloc bloc;
   final HrStudentItem student;
   final List<ClassroomOption> classrooms;
+  final String? pinnedIdempotencyKey;
 
   @override
   State<_TransferStudentSheet> createState() => _TransferStudentSheetState();
 }
 
 class _TransferStudentSheetState extends State<_TransferStudentSheet> {
+  late final String _idempotencyKey;
   late String _toClassroomId = widget.classrooms.first.id;
   final _reasonCtrl = TextEditingController();
   String? _error;
+  bool _submitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // SECURITY: Tạo và ghim DUY NHẤT 1 Idempotency-Key cho cả phiên modal chuyển lớp; KHÔNG tạo mới khi retry.
+    _idempotencyKey = widget.pinnedIdempotencyKey ?? generateIdempotencyKey();
+  }
 
   @override
   void dispose() {
@@ -152,64 +183,98 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
     super.dispose();
   }
 
+  void _submit() {
+    final reason = _reasonCtrl.text.trim();
+    if (reason.isEmpty) {
+      setState(() => _error = 'Vui lòng nhập lý do chuyển lớp.');
+      return;
+    }
+    setState(() {
+      _error = null;
+      _submitted = true;
+    });
+    widget.bloc.add(
+      HrStudentTransferred(
+        studentId: widget.student.id,
+        toClassroomId: _toClassroomId,
+        reason: reason,
+        idempotencyKey: _idempotencyKey,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.xs,
-        AppSpacing.md,
-        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Chuyển lớp — ${widget.student.fullName}',
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+    return BlocConsumer<HrStaffingBloc, HrStaffingState>(
+      bloc: widget.bloc,
+      listenWhen: (a, b) =>
+          a.submitStatus != b.submitStatus ||
+          (b.submitStatus == SubmitStatus.failure && a.actionFailure != b.actionFailure),
+      listener: (context, state) {
+        if (!_submitted || !mounted) return;
+        if (state.submitStatus == SubmitStatus.success) {
+          Navigator.of(context).pop();
+        } else if (state.submitStatus == SubmitStatus.failure) {
+          setState(() {
+            _error = state.actionFailure != null
+                ? failureMessage(context.l10n, state.actionFailure!)
+                : 'Không thể chuyển lớp học sinh.';
+          });
+        }
+      },
+      builder: (context, state) {
+        final submitting = _submitted && state.submitStatus == SubmitStatus.submitting;
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.xs,
+            AppSpacing.md,
+            MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
           ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Lớp hiện tại: ${widget.student.className}',
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          if (_error != null) ...[
-            Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-          DropdownButtonFormField<String>(
-            initialValue: _toClassroomId,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Lớp chuyển đến *'),
-            items: [
-              for (final cls in widget.classrooms)
-                DropdownMenuItem(
-                  value: cls.id,
-                  child: Text('${cls.name} (${cls.currentStudents}/${cls.maxSize} HS · ${cls.schoolYear})'),
-                ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Chuyển lớp — ${widget.student.fullName}',
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Lớp hiện tại: ${widget.student.className}',
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              if (_error != null) ...[
+                Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+                const SizedBox(height: AppSpacing.xs),
+              ],
+              DropdownButtonFormField<String>(
+                initialValue: _toClassroomId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Lớp chuyển đến *'),
+                items: [
+                  for (final cls in widget.classrooms)
+                    DropdownMenuItem(
+                      value: cls.id,
+                      child: Text('${cls.name} (${cls.currentStudents}/${cls.maxSize} HS · ${cls.schoolYear})'),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _toClassroomId = v ?? widget.classrooms.first.id),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              AppTextField(label: 'Lý do chuyển lớp *', controller: _reasonCtrl, maxLines: 2),
+              const SizedBox(height: AppSpacing.md),
+              AppButton(
+                label: submitting ? 'Đang chuyển lớp...' : 'Xác nhận chuyển lớp',
+                icon: Icons.compare_arrows_rounded,
+                onPressed: submitting ? null : _submit,
+              ),
             ],
-            onChanged: (v) => setState(() => _toClassroomId = v ?? widget.classrooms.first.id),
           ),
-          const SizedBox(height: AppSpacing.xs),
-          AppTextField(label: 'Lý do chuyển lớp *', controller: _reasonCtrl, maxLines: 2),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: 'Xác nhận chuyển lớp',
-            icon: Icons.compare_arrows_rounded,
-            onPressed: () {
-              final reason = _reasonCtrl.text.trim();
-              if (reason.isEmpty) {
-                setState(() => _error = 'Vui lòng nhập lý do chuyển lớp.');
-                return;
-              }
-              Navigator.of(context).pop((toClassroomId: _toClassroomId, reason: reason));
-            },
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

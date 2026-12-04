@@ -3,6 +3,7 @@ import UIKit
 
 /// Quản lý lớp phủ quyền riêng tư cấp hệ điều hành (iOS App Switcher — HN-R11).
 /// Gắn đồng bộ lên UIWindow trước khi iOS chụp snapshot khi rời trạng thái hoạt động.
+@MainActor
 final class NativePrivacyShieldManager {
   static let shared = NativePrivacyShieldManager()
   private static let coverTag = 90421
@@ -10,9 +11,7 @@ final class NativePrivacyShieldManager {
   var isProtected: Bool = false {
     didSet {
       if !isProtected {
-        DispatchQueue.main.async { [weak self] in
-          self?.hideCoverOnAllWindows()
-        }
+        hideCoverOnAllWindows()
       }
     }
   }
@@ -26,7 +25,15 @@ final class NativePrivacyShieldManager {
       if call.method == "setProtected" {
         let args = call.arguments as? [String: Any]
         let enabled = args?["protected"] as? Bool ?? false
-        self?.isProtected = enabled
+        if Thread.isMainThread {
+          MainActor.assumeIsolated {
+            self?.isProtected = enabled
+          }
+        } else {
+          Task { @MainActor [weak self] in
+            self?.isProtected = enabled
+          }
+        }
         result(nil)
       } else {
         result(FlutterMethodNotImplemented)

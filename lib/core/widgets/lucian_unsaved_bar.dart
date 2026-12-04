@@ -86,7 +86,7 @@ class LucianUnsavedBar extends StatelessWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: fg,
                           backgroundColor: Colors.white.withValues(alpha: 0.14),
-                          minimumSize: const Size(AppSizes.minTouch, 44),
+                          minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                           tapTargetSize: MaterialTapTargetSize.padded,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -101,7 +101,7 @@ class LucianUnsavedBar extends StatelessWidget {
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppPalette.textPrimary,
-                          minimumSize: const Size(56, 44),
+                          minimumSize: const Size(56, AppSizes.minTouch),
                           tapTargetSize: MaterialTapTargetSize.padded,
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

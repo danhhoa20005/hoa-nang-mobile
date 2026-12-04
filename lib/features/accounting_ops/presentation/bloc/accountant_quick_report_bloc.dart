@@ -33,6 +33,15 @@ class AccountantQuickReportBloc extends Bloc<AccountantQuickReportEvent, Account
 
   final AccountingOpsRepository _opsRepo;
   final AccountingDetailRepository _detailRepo;
+  Cancellation? _loadCancel;
+  Cancellation? _detailCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _detailCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onLoaded(AccountantQuickReportLoaded event, Emitter<AccountantQuickReportState> emit) async {
     final m0 = event.month;
@@ -49,7 +58,8 @@ class AccountantQuickReportBloc extends Bloc<AccountantQuickReportEvent, Account
       ),
     );
 
-    final c = Cancellation();
+    _loadCancel?.cancel();
+    final c = _loadCancel = Cancellation();
     final bundle = await (
       _opsRepo.getAccountingSummary(m0.monthKey, cancellation: c),
       _opsRepo.getAccountingSummary(m1.monthKey, cancellation: c),
@@ -102,7 +112,9 @@ class AccountantQuickReportBloc extends Bloc<AccountantQuickReportEvent, Account
     Emitter<AccountantQuickReportState> emit,
   ) async {
     emit(state.copyWith(detailStatus: LoadStatus.loading, clearSelectedReport: true, clearDetailFailure: true));
-    final res = await _detailRepo.getSavedReportDetail(event.reportId);
+    _detailCancel?.cancel();
+    final c = _detailCancel = Cancellation();
+    final res = await _detailRepo.getSavedReportDetail(event.reportId, cancellation: c);
     if (emit.isDone) return;
     res.fold((f) {
       if (f is CancelledFailure) return;

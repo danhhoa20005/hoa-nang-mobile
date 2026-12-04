@@ -205,7 +205,12 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
   );
 
   Future<void> _onTransferStudent(StudentTransferred e, Emitter<PrincipalOperationsState> emit) => _runMutation(
-    () => _repository.transferStudent(studentId: e.studentId, toClassroomId: e.toClassroomId, reason: e.reason),
+    () => _repository.transferStudent(
+      studentId: e.studentId,
+      toClassroomId: e.toClassroomId,
+      reason: e.reason,
+      idempotencyKey: e.idempotencyKey,
+    ),
     emit,
   );
 

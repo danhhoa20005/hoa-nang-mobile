@@ -24,16 +24,20 @@ abstract final class PersonalProfileMapper {
 
     final children = data
         .objList('linkedChildren')
-        .map(
-          (s) => ProfileLinkItem(
+        .map((s) {
+          final cls = s.obj('classroomId');
+          final className = _firstNonEmpty([
+            s.str('currentClassName'),
+            s.str('className'),
+            cls?.str('fullName'),
+            cls?.str('name'),
+          ]);
+          return ProfileLinkItem(
             id: s.id('_id') ?? s.strOr('id'),
             title: s.strOr('fullName'),
-            subtitle: [
-              s.str('currentClassName') ?? s.strOr('className'),
-              s.strOr('studentCode'),
-            ].where((v) => v.isNotEmpty).join(' · '),
-          ),
-        )
+            subtitle: [className, s.strOr('studentCode')].where((v) => v.isNotEmpty).join(' · '),
+          );
+        })
         .where((e) => e.title.isNotEmpty)
         .toList(growable: false);
 
@@ -69,6 +73,14 @@ abstract final class PersonalProfileMapper {
       linkedChildren: children,
       canSelfEditLegalHrFields: permissions.boolOr('canSelfEditLegalHrFields'),
     );
+  }
+
+  static String _firstNonEmpty(List<String?> candidates) {
+    for (final value in candidates) {
+      final trimmed = value?.trim();
+      if (trimmed != null && trimmed.isNotEmpty) return trimmed;
+    }
+    return '';
   }
 
   static PersonalEmployeeInfo _employee(JsonMap json) {

@@ -81,10 +81,13 @@ class PrincipalModulesRemoteSource {
     required String studentId,
     required String toClassroomId,
     required String reason,
+    String? idempotencyKey,
   }) => guardResult(() async {
+    final trimmedKey = idempotencyKey?.trim();
+    final key = (trimmedKey != null && trimmedKey.length >= 16) ? trimmedKey : generateIdempotencyKey();
     final body = await _client.post(
       ApiEndpoints.studentTransfer(studentId),
-      headers: {'Idempotency-Key': generateIdempotencyKey()},
+      headers: {'Idempotency-Key': key},
       body: {'toClassroomId': toClassroomId, 'reason': reason},
     );
     return PrincipalCoreRemoteSource.extractMsg(body, 'Đã chuyển lớp học sinh');

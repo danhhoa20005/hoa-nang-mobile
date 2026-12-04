@@ -104,6 +104,7 @@ class _ChefInventorySafetyViewState extends State<ChefInventorySafetyView> {
                   status: state.status,
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
+                  showLastUpdated: true,
                   onRetry: () =>
                       context.read<ChefSafetyInventoryBloc>().add(ChefSafetyInventoryLoaded(dateKey: state.dateKey)),
                   onRefresh: () async {

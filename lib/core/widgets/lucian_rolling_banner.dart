@@ -4,17 +4,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 
 /// Một thông báo ngắn cuộn trong dải [LucianRollingBanner] (#073).
 class LucianBannerMessage {
-  const LucianBannerMessage({required this.title, required this.subtitle, this.tag = 'MỚI', this.onTap});
+  const LucianBannerMessage({required this.title, required this.subtitle, this.tag, this.onTap});
 
   final String title;
   final String subtitle;
-  final String tag;
+  final String? tag;
   final VoidCallback? onTap;
 }
 
@@ -113,9 +114,11 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
   Widget build(BuildContext context) {
     if (widget.messages.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
     final tactile = context.tactile;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final current = widget.messages[_index.clamp(0, widget.messages.length - 1)];
+    final resolvedTag = current.tag ?? l10n?.commonNewTag ?? 'MỚI';
 
     final body = _closed
         ? const SizedBox.shrink()
@@ -148,7 +151,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                             borderRadius: BorderRadius.circular(7),
                           ),
                           child: Text(
-                            current.tag,
+                            resolvedTag,
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w800,
@@ -221,7 +224,9 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                           ),
                           if (widget.autoRotate)
                             IconButton(
-                              tooltip: _paused ? 'Tiếp tục tin chạy' : 'Tạm dừng tin chạy',
+                              tooltip: _paused
+                                  ? (l10n?.commonBannerResume ?? 'Tiếp tục tin chạy')
+                                  : (l10n?.commonBannerPause ?? 'Tạm dừng tin chạy'),
                               constraints: const BoxConstraints(
                                 minWidth: AppSizes.minTouch,
                                 minHeight: AppSizes.minTouch,
@@ -235,7 +240,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                               ),
                             ),
                           IconButton(
-                            tooltip: 'Tin tiếp theo',
+                            tooltip: l10n?.commonBannerNext ?? 'Tin tiếp theo',
                             constraints: const BoxConstraints(
                               minWidth: AppSizes.minTouch,
                               minHeight: AppSizes.minTouch,
@@ -247,7 +252,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                         ],
                         if (widget.dismissible)
                           IconButton(
-                            tooltip: 'Đóng dải tin',
+                            tooltip: l10n?.commonBannerClose ?? 'Đóng dải tin',
                             constraints: const BoxConstraints(
                               minWidth: AppSizes.minTouch,
                               minHeight: AppSizes.minTouch,

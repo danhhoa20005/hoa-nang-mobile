@@ -51,8 +51,8 @@ class ParentTodayStatusHero extends StatelessWidget {
                       style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ),
-                  const AppStatusChip(
-                    label: 'Chưa xác minh',
+                  AppStatusChip(
+                    label: l10n.parentHomeUnverifiedBadge,
                     tone: StatusTone.danger,
                     icon: Icons.error_outline_rounded,
                     dense: true,
@@ -61,7 +61,7 @@ class ParentTodayStatusHero extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Chưa xác minh trạng thái điểm danh',
+                l10n.parentHomeUnverifiedAttendanceTitle,
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: theme.colorScheme.error,
                   fontWeight: FontWeight.w800,
@@ -72,7 +72,7 @@ class ParentTodayStatusHero extends StatelessWidget {
                 AppErrorState(failure: failure, onRetry: onRetry ?? onTap, compact: true)
               else ...[
                 Text(
-                  'Không tải được điểm danh hôm nay — vui lòng thử lại',
+                  l10n.parentHomeUnverifiedAttendanceBody,
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -102,11 +102,12 @@ class ParentTodayStatusHero extends StatelessWidget {
       (null, null) => data != null && data.note.isNotEmpty ? data.note : l10n.parentHomeAttendanceEmpty,
     };
 
+    // HN-024: Chỉ 'present' dùng màu xanh tích cực; null/rỗng/lạ fallback về thông tin trung tính.
     final heroTone = switch (data?.status) {
+      'present' => HnHeroTone.mint,
       'absent' => HnHeroTone.danger,
       'late' || 'absent_permission' => HnHeroTone.warm,
-      null => HnHeroTone.info,
-      _ => HnHeroTone.mint,
+      _ => HnHeroTone.info,
     };
 
     return HnStatusHeroCard(

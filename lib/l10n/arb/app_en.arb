@@ -148,6 +148,14 @@
       }
     }
   },
+  "chatMoreOptions": "Conversation options",
+  "chatArchiveAction": "Archive conversation",
+  "chatArchiveConfirmTitle": "Archive conversation?",
+  "chatArchiveConfirmMessage": "This conversation will be hidden from your active inbox. New messages later may restore it according to school policy.",
+  "chatArchivedSuccess": "Conversation archived.",
+  "chatSafetyAction": "Safety & school escalation",
+  "chatSafetyTitle": "School messaging safety",
+  "chatSafetyBody": "Hoa Nang messaging only connects verified parents with their child's homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.",
   "classroomsSwitchClass": "Choose class",
   "classroomsStudentCount": "{count, plural, =1{1 student} other{{count} students}}",
   "@classroomsStudentCount": {
@@ -213,6 +221,7 @@
     }
   },
   "commonStaleData": "Data may be outdated — pull down to refresh",
+  "commonStaleShort": "May be outdated",
   "commonOffline": "You are offline. Displayed data may not be up to date.",
   "commonDiscardTitle": "Discard unsaved changes?",
   "commonDiscardMessage": "The changes you entered will be lost.",
@@ -221,6 +230,41 @@
   "commonEmptyTitle": "Nothing here yet",
   "commonRequiredField": "This field is required",
   "commonNotAvailable": "—",
+  "commonUnread": "Unread",
+  "commonMessageOptions": "Message options",
+  "commonSheetExpand": "Expand sheet",
+  "commonSheetCollapse": "Collapse sheet",
+  "commonDetails": "Details",
+  "commonCollapse": "Collapse",
+  "commonDismissAlert": "Dismiss alert",
+  "commonNewTag": "NEW",
+  "commonBannerResume": "Resume ticker",
+  "commonBannerPause": "Pause ticker",
+  "commonBannerNext": "Next announcement",
+  "commonBannerClose": "Close banner",
+  "commonApprove": "Approve",
+  "commonReject": "Reject",
+  "commonProcessing": "Processing…",
+  "commonApproved": "Approved",
+  "commonRejected": "Rejected",
+  "commonChecklistAllDone": "All tasks completed today",
+  "commonChecklistProgressSemantic": "Completed {done} of {total} items",
+  "@commonChecklistProgressSemantic": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "commonCopy": "Copy",
+  "commonCopied": "Copied",
+  "commonOtpHint": "Enter 6-digit OTP code",
+  "commonYesterday": "Yesterday",
+  "commonOther": "Other",
+  "commonModuleDisabledSnack": "This feature is not enabled for your school",
   "errorNetwork": "Cannot reach the server. Check your connection and try again.",
   "errorTimeout": "The server took too long to respond. Please retry.",
   "errorTimeoutMutation": "Result unknown. Refresh to verify before sending again.",
@@ -294,10 +338,57 @@
   "navPickup": "Pickup",
   "navMessages": "Messages",
   "navAccount": "Account",
+  "navMenu": "Menu",
   "navToday": "Today",
   "navClass": "Class",
   "navCare": "Care",
   "navPersonal": "Me",
+  "navOverview": "Overview",
+  "navApprovals": "Approvals",
+  "navOperations": "Operations",
+  "navReports": "Reports",
+  "navTuition": "Tuition",
+  "navExpenses": "Expenses",
+  "navCashbook": "Cashbook",
+  "navMenus": "Menus",
+  "navKitchenInventory": "Kitchen",
+  "navTasks": "Tasks",
+  "navHr": "HR",
+  "navStaffing": "Staffing",
+  "navTimekeeping": "Attendance",
+  "navPayroll": "Payroll",
+  "navGateDuty": "Gate",
+  "navGatePickup": "Pickup",
+  "navVisitors": "Visitors",
+  "navSecurity": "Safety",
+  "navWorkspace": "Workspace",
+  "navTabBadgeSemantic": "{label}, {count} unread",
+  "@navTabBadgeSemantic": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "authBrandShort": "Hoa Nang",
+  "authBrandPillPreschool": "Preschool",
+  "authSplashWelcomePrefix": "Welcome to",
+  "authSplashTagline": "Where little learners start\na joyful journey.",
+  "authOnboardingSlide1Line1": "Explore",
+  "authOnboardingSlide1Line2": "your school",
+  "authOnboardingSlide2Line1": "Learn",
+  "authOnboardingSlide2Line2": "& play",
+  "authOnboardingSlide3Line1": "Stay",
+  "authOnboardingSlide3Line2": "connected",
+  "authOnboardingSkip": "Skip",
+  "authOnboardingContinue": "Continue",
+  "authOnboardingStart": "Get started",
+  "authUsernameRequired": "Please enter your username",
+  "authPasswordRequired": "Please enter your password",
+  "authSupportShort": "Support",
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
@@ -830,6 +921,14 @@
   "parentHomeNotYetShort": "Pending",
   "parentHomeExploreBannerLine1": "Explore every day",
   "parentHomeExploreBannerLine2": "together at Hoa Nắng",
+  "parentHomeUnverifiedBadge": "Unverified",
+  "parentHomeUnverifiedAttendanceTitle": "Attendance status unverified",
+  "parentHomeUnverifiedAttendanceBody": "Could not load today's attendance — please retry",
+  "parentHomeUnverifiedCareBody": "Could not load today's care log — please retry",
+  "parentHomeLoadErrorBadge": "Load error",
+  "parentHomeQuickProfile": "Child profile",
+  "parentHomeQuickHealthGrowth": "Health & Growth",
+  "parentHomeQuickSchoolFeedback": "School feedback",
   "personalProfileTitle": "Personal profile",
   "personalProfileEditAction": "Edit profile",
   "personalProfileEditTitle": "Update personal profile",
@@ -1143,7 +1242,115 @@
   "settingsPrivacyAccessTitle": "Server-enforced access control",
   "settingsPrivacyAccessBody": "Every request is verified by the school server against your role and assigned students or classrooms. The app does not include ad tracking or online payment processing.",
   "settingsPrivacyContactTitle": "Account and data requests",
-  "settingsPrivacyContactBody": "To update access permissions, reset your password, or request account changes, please contact the school office directly.",
+  "settingsPrivacyContactBody": "To update access permissions, reset your password, or request account deletion, please contact the school office directly.",
+  "settingsPrivacyDeletionTitle": "Data rights & account deletion",
+  "settingsPrivacyDeletionBody": "Adult accounts (parents, teachers, staff) are provisioned by the school and may be deactivated or deleted by contacting the school office or using the official deletion link. School-managed student, attendance, and health records are retained per educational and legal obligations and are not automatically erased when a parent account is removed.",
+  "settingsOfficialLinksTitle": "Official school links",
+  "settingsOfficialLinksNotConfigured": "Official public web links (Privacy Policy, Terms, Support, Account Deletion) are not yet configured in this build. Please contact the school office for full documents.",
+  "settingsLinkPrivacyPolicy": "Privacy Policy (Web)",
+  "settingsLinkTerms": "Terms of Use (Web)",
+  "settingsLinkSupport": "Support Center (Web)",
+  "settingsLinkAccountDeletion": "Account deletion request (Web)",
+  "settingsTerms": "Terms of use",
+  "settingsTermsIntro": "Guidelines for using the Hoa Nang School portal for parents and school staff.",
+  "settingsTermsAccountsTitle": "School-provisioned accounts",
+  "settingsTermsAccountsBody": "Each account is issued by the school with a specific role and assigned student or classroom scope. Keep your password confidential and do not share account access.",
+  "settingsTermsMessagingTitle": "Closed-ecosystem messaging conduct",
+  "settingsTermsMessagingBody": "Messaging connects verified parents and homeroom teachers for assigned students only. Keep conversations respectful; if inappropriate content occurs, you can archive the thread and escalate directly to the school office or Principal.",
+  "settingsTermsHealthDisclaimerTitle": "Non-medical disclaimer for health records",
+  "settingsTermsHealthDisclaimerBody": "Health notes, allergy flags, growth logs, and daily care records are informational school records only and do NOT constitute medical diagnosis or clinical advice. Consult a qualified healthcare professional for medical decisions.",
+  "settingsTermsSupportTitle": "Support & school contact",
+  "settingsTermsSupportBody": "All technical support, record corrections, content escalations, and data requests are handled directly by the school administration office.",
+  "settingsMenuYourShortcuts": "Your shortcuts",
+  "settingsMenuAllShortcuts": "All shortcuts",
+  "settingsMenuSearchResults": "Search results ({count})",
+  "@settingsMenuSearchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMenuSearchEmpty": "No items found for \"{query}\".",
+  "@settingsMenuSearchEmpty": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMenuSeeMore": "See more ({count})",
+  "@settingsMenuSeeMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsMenuQuickSettings": "Quick settings",
+  "settingsMenuSearchOpen": "Search Menu",
+  "settingsMenuSearchClose": "Close search",
+  "settingsMenuSearchHint": "Search features, tools...",
+  "settingsMenuClearQuery": "Clear search",
+  "settingsViewPersonalProfile": "View personal profile",
+  "menuGroupDaily": "Daily",
+  "menuGroupAttendance": "Attendance",
+  "menuGroupNutrition": "Nutrition",
+  "menuGroupMyClass": "My class",
+  "menuGroupClassroom": "Classroom",
+  "menuGroupClassAllergies": "Class allergies",
+  "menuGroupOperations": "Operations",
+  "menuGroupQuickAction": "Quick review",
+  "menuGroupSchool": "School",
+  "menuGroupAnalytics": "Analytics",
+  "menuGroupAccounting": "Accounting",
+  "menuGroupTuition": "Tuition",
+  "menuGroupExpenses": "Expenses",
+  "menuGroupReconciliation": "Reconciliation",
+  "menuGroupServings": "Servings",
+  "menuGroupFoodSamples": "Food safety",
+  "menuGroupTasks": "Tasks",
+  "menuGroupRecords": "Records",
+  "menuGroupClassShifts": "Classes & Shifts",
+  "menuGroupSchoolWide": "School-wide",
+  "menuGroupInternal": "Internal",
+  "menuGroupOverview": "Overview",
+  "menuGroupVerification": "Verification",
+  "menuGroupGateLog": "Gate log",
+  "menuGroupSecurity": "Security",
+  "menuGroupChildRecord": "Child records",
+  "menuGroupHealthTracking": "Health tracking",
+  "menuGroupAdmin": "Administration",
+  "menuGroupSchoolContact": "School contact",
+  "menuGroupFinance": "Finance",
+  "menuGroupUpdates": "New updates",
+  "menuGroupClassNews": "Class news",
+  "menuGroupBoarding": "Boarding",
+  "menuGroupTimekeeping": "Timekeeping",
+  "menuGroupSchedule": "Schedule",
+  "menuGroupTimesheets": "Timesheets",
+  "menuGroupMyPayroll": "My payroll",
+  "menuGroupPersonalLeave": "Personal leave",
+  "menuGroupSchoolNews": "School news",
+  "menuGroupInternalWork": "Internal tasks",
+  "menuGroupClassComms": "Class comms",
+  "menuGroupInbox": "Inbox",
+  "menuGroupStudentsClass": "Students & Class",
+  "menuShortcutStudents": "Students",
+  "menuShortcutExpensesPayroll": "Expenses & Payroll",
+  "menuShortcutKitchenToday": "Kitchen today",
+  "menuShortcutKitchenSafety": "Stock & Safety",
+  "menuShortcutPayrollNotices": "Payroll & News",
+  "menuShortcutVisitorsGoods": "Visitors & Goods",
+  "menuShortcutIncidentsShifts": "Incidents & Shifts",
+  "menuShortcutMonthlyAttendance": "Monthly attendance",
+  "menuShortcutMenuNutrition": "Menu & Nutrition",
+  "menuShortcutAssignDeptTasks": "Assign department tasks",
+  "menuShortcutPrincipalTasks": "Principal tasks",
+  "menuShortcutClassAttendance": "Class attendance",
+  "menuShortcutStudentPickups": "Child pickups",
+  "menuShortcutClassMenuAllergies": "Class menu & allergies",
+  "menuShortcutStudentLeaves": "Student leave requests",
   "payrollTitle": "My Payslip",
   "payrollPeriodLabel": "{month}/{year}",
   "@payrollPeriodLabel": {
@@ -1444,6 +1651,126 @@
   "teacherHomeNoDietaryAlerts": "No dietary alerts in this class.",
   "teacherHomeTasksTitle": "Action items",
   "teacherHomeNoTasks": "No operational action items right now.",
+  "teacherHomeRoleLabel": "Teacher",
+  "teacherHomeEyebrow": "{date} · Teacher",
+  "@teacherHomeEyebrow": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherHomeSubtitle": "Track attendance, daily care, and pickups today",
+  "teacherHomeTodayAttendanceEyebrow": "TODAY'S ATTENDANCE",
+  "teacherHomePresentCountLabel": "{present}/{total} present",
+  "@teacherHomePresentCountLabel": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomePresentSuffix": "present",
+  "teacherHomeStudentsFraction": "{recorded}/{total} students",
+  "@teacherHomeStudentsFraction": {
+    "placeholders": {
+      "recorded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeStudentsCountChip": "{count} kids",
+  "@teacherHomeStudentsCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeCompleteBadge": "Full",
+  "teacherHomeAttendanceCompleted": "Attendance completed for today",
+  "teacherHomeNoStudentsYet": "No students assigned to this class yet",
+  "teacherHomeChecklistTitle": "Today's checklist",
+  "teacherHomeChecklistRemaining": "{count} tasks remaining",
+  "@teacherHomeChecklistRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeChecklistAttendanceTitle": "Morning attendance",
+  "teacherHomeChecklistAttendanceSubtitle": "{recorded}/{total} recorded",
+  "@teacherHomeChecklistAttendanceSubtitle": {
+    "placeholders": {
+      "recorded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeChecklistAttendanceFallback": "Open class attendance sheet",
+  "teacherHomeChecklistCareTitle": "Log daily care",
+  "teacherHomeChecklistCareSubtitle": "Update meals, naps, and activities for parents",
+  "teacherHomeChecklistPickupTitle": "Confirm pickups",
+  "teacherHomeChecklistPickupFallback": "Verify authorized pickers and hand over safely",
+  "teacherHomeTagDone": "Done",
+  "teacherHomeTagRemaining": "{count} left",
+  "@teacherHomeTagRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeTagTodo": "To do",
+  "teacherHomeTagOpen": "Open",
+  "teacherHomeTagWaiting": "{count} waiting",
+  "@teacherHomeTagWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherHomeQuickSectionTitle": "Quick actions",
+  "teacherHomeQuickClassMenu": "Class menu",
+  "teacherHomeQuickLeaveRequests": "Leave requests",
+  "teacherHomeQuickStudentList": "Students",
+  "teacherHomeQuickWorkSchedule": "Schedule",
+  "teacherHomePickupVerifyHint": "Verify the picker's identity before handover",
+  "teacherHomePendingLeavesNotice": "The Principal approves leave requests; view here to plan class attendance.",
+  "teacherHomeDietaryLoadFailed": "Could not load class allergy alerts. Please reload before mealtime.",
+  "teacherHomeDietaryLoadFailedWithError": "{error} Please reload before mealtime.",
+  "@teacherHomeDietaryLoadFailedWithError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherHomeNoDietaryAlertsSubtitle": "No active allergy alerts recorded",
+  "teacherHomeDietaryCheckPortions": "Double-check meal portions today.",
+  "teacherHomeDietaryAvoid": "Avoid: {allergens}",
+  "@teacherHomeDietaryAvoid": {
+    "placeholders": {
+      "allergens": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherHomeDietaryDetailsLabel": "Affected students",
+  "teacherHomeOperationalFallbackTitle": "Operational reminder",
+  "teacherHomeOperationalFallbackBody": "Review today's classroom tasks.",
+  "teacherHomeOperationalOpenAction": "Open",
   "tuitionTitle": "Tuition",
   "tuitionDetailTitle": "Invoice details",
   "tuitionSummaryDueLabel": "Total remaining balance",

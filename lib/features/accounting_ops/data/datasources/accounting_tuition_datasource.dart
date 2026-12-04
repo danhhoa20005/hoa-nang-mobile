@@ -15,7 +15,10 @@ class AccountingTuitionDatasource {
   final ApiClient _client;
   final String Function() _nextKey;
 
-  Map<String, String> _idempotencyHeader() => {'Idempotency-Key': _nextKey()};
+  Map<String, String> _idempotencyHeader([String? pinnedKey]) {
+    final trimmed = pinnedKey?.trim();
+    return {'Idempotency-Key': (trimmed != null && trimmed.isNotEmpty) ? trimmed : _nextKey()};
+  }
 
   Future<InvoicePageData> getInvoices({
     required String periodKey,
@@ -42,11 +45,11 @@ class AccountingTuitionDatasource {
     return TuitionOpsMapper.invoicePageFromJson(requireMap(body));
   }
 
-  /// SECURITY: Luôn gửi header `Idempotency-Key` trên `POST /finance/payment`.
+  /// SECURITY: Luôn gửi header `Idempotency-Key` (ghim cố định theo phiên modal) trên `POST /finance/payment`.
   Future<void> recordPayment(RecordPaymentInput input) async {
     await _client.post(
       ApiEndpoints.financePayment,
-      headers: _idempotencyHeader(),
+      headers: _idempotencyHeader(input.idempotencyKey),
       body: {
         'invoiceId': input.invoiceId,
         'amount': input.amount,
@@ -173,11 +176,11 @@ class AccountingTuitionDatasource {
     );
   }
 
-  /// SECURITY: Luôn gửi header `Idempotency-Key` trên `POST /finance/refund-requests/:id/pay`.
+  /// SECURITY: Luôn gửi header `Idempotency-Key` (ghim cố định theo phiên modal) trên `POST /finance/refund-requests/:id/pay`.
   Future<void> payRefundRequest(PayRefundInput input) async {
     await _client.post(
       ApiEndpoints.refundRequestPay(input.refundId),
-      headers: _idempotencyHeader(),
+      headers: _idempotencyHeader(input.idempotencyKey),
       body: {
         'paidDate': input.paidDate,
         'method': input.method,

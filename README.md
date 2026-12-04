@@ -1,86 +1,160 @@
 # Hoa Nắng School — Mobile App (Flutter)
 
-Ứng dụng di động dành cho **Phụ huynh (`parent`)** và **Giáo viên (`teacher`)**, tích hợp trực tiếp với backend SaaS Multi-Tenant của `school-management-api` (`/api/v1`).
+Ứng dụng di động đa người thuê (multi-tenant) dành cho **Phụ huynh và Cán bộ, Giáo viên, Nhân viên nhà trường** được cấp tài khoản trên hệ thống quản lý trường mầm non Hoa Nắng (`/api/v1`), hỗ trợ đầy đủ **7 vai trò** (`parent`, `teacher`, `principal`, `accountant`, `chef`, `hr`, `guard` kèm phân loại nhân viên hỗ trợ).
+
+> Hỗ trợ đồng thời cả bố cục **monorepo** (`mobile/`) và **kho độc lập** (`hoa-nang-mobile`, gốc tại `.`). Nếu chạy từ monorepo, thực hiện `cd mobile` trước các lệnh bên dưới; nếu ở kho độc lập, chạy trực tiếp tại thư mục gốc.
+
+---
 
 ## Kiến trúc & Công nghệ
 
-- **Flutter Stable `3.44+` / Dart `3.12+`**, Material Design 3, Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh.
-- **Feature-first Clean Architecture**: `domain` (Dart thuần) · `data` (DTO/mapper/repository) · `presentation` (BLoC Event/State, pages, widgets).
-- **State Management**: `bloc`, `flutter_bloc`, `bloc_concurrency` (**cấm Cubit**).
-- **DI & Routing**: `get_it`, `go_router` (`StatefulShellRoute.indexedStack` + route guard theo vai trò).
-- **Mạng & Bảo mật**: `dio`, `flutter_secure_storage` (JWT lưu Keychain/Keystore), `connectivity_plus`, HTTPS bắt buộc ở staging/production, không lưu offline hồ sơ trẻ em/sức khỏe/tài chính.
+- **Toolchain đã xác minh:** Flutter `3.44.4` (stable), Dart `3.12.2`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / NDK `28.2.13676358` (AGP `9.0.1`, Gradle `9.1.0`, hỗ trợ trang nhớ 16 KB ELF & edge-to-edge Android 15/16), Xcode `26.6` / iOS SDK `26.5` (`IPHONEOS_DEPLOYMENT_TARGET=13.0`, kèm `PrivacyInfo.xcprivacy`).
+- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh (`1,139` khóa `vi`/`en` đồng bộ qua ARB fragments).
+- **Feature-first Clean Architecture:** `domain` (Dart thuần) · `data` (DTO / mapper / datasource / repository) · `presentation` (Full BLoC Event/State, pages, widgets).
+- **Quy mô hiện tại:** **27 features**, **79 BLoCs / 0 Cubits** (cấm `Cubit` bằng cổng tĩnh), **68 pages**.
+- **DI & Điều hướng:** `get_it`, `go_router` (`StatefulShellRoute.indexedStack`), phân quyền & ẩn tab phân hệ tắt tập trung qua `RoleNavRegistry` + `RouteGuard` + `UnreadBadgesBloc` cô lập theo `SessionScope`.
+- **Mạng & Bảo mật:** `dio`, `flutter_secure_storage` (JWT lưu Keychain/Keystore theo hàng đợi tuần tự fail-closed), `connectivity_plus`, bắt buộc HTTPS trên `staging`/`prod`, cấm cleartext & Auto Backup Android, lá chắn riêng tư native (`FLAG_SECURE` Android & blur cover iOS), `RedactedLogger` che PII/secrets (`RAW_DEV_LOG` gate), chỉ retry `GET`, ghim `Idempotency-Key` theo phiên modal cho giao dịch trọng yếu, không lưu cục bộ hồ sơ trẻ em/sức khỏe/tài chính.
+
+---
 
 ## Cấu trúc thư mục
 
 ```text
-mobile/
+<mobile-root>/          # `mobile/` trong monorepo hoặc `.` trong kho độc lập hoa-nang-mobile
 ├── lib/
 │   ├── main.dart / bootstrap.dart
-│   ├── app/        # config, di, router, shell (ParentShell/TeacherShell), theme
-│   ├── core/       # bloc, errors, formatting, localization, network, result, session, storage, widgets
-│   ├── features/   # 21 feature độc lập (auth, parent_home, teacher_home, students, classrooms,
-│   │               # attendance, daily_care, leave_requests, pickups, nutrition, tuition, health,
-│   │               # chat, notifications, announcements, feedback, profile_requests,
-│   │               # personal_profile, staff_timekeeping, staff_payroll, settings)
-│   └── l10n/       # ARB fragments theo feature + code gen
-├── test/           # Unit, Mapper, Repository, BLoC, Widget, Golden, DI/Router, Live API Contract
-├── integration_test/ # E2E hành trình Phụ huynh & Giáo viên
-├── docs/           # Bộ tài liệu phân tích, kiến trúc, API contract, kiểm thử, bảo mật, phát hành
-├── tools/          # merge_arb.dart, check_file_length.sh
-└── AGENTS.md       # Quy chuẩn bắt buộc cho Developer & Agent
+│   ├── app/            # config, di, navigation (RoleNavRegistry), router, 7 role shells, theme
+│   ├── core/           # bloc, errors, formatting (SchoolTime UTC+7), l10n, logging (RedactedLogger),
+│   │                   # network, platform (NativePrivacyShield), result, session, storage, widgets
+│   ├── features/       # 27 features: accounting_ops, announcements, attendance, auth, chat,
+│   │                   # classrooms, daily_care, feedback, guard_ops, health, hr_ops, kitchen_ops,
+│   │                   # leave_requests, notifications, nutrition, parent_home, personal_profile,
+│   │                   # pickups, principal_ops, profile_requests, settings, staff_payroll,
+│   │                   # staff_tasks, staff_timekeeping, students, teacher_home, tuition
+│   └── l10n/           # ARB fragments theo feature (`arb/fragments/`) + code gen (`gen/`)
+├── android/            # targetSdk 36, 16 KB ELF, edge-to-edge (v35), fail-closed release signing
+├── ios/                # iOS 13+, Xcode 26 / SDK 26, PrivacyInfo.xcprivacy, SceneDelegate blur cover
+├── test/               # Unit, Mapper, Repository, BLoC, Widget, Architecture/Security & Golden tests
+├── integration_test/   # E2E theo vai trò
+├── tools/              # merge_arb.dart, check_file_length.sh, check_architecture.dart,
+│                       # check_quality_metrics.dart, check_16kb_elf.py, asset_pipeline/
+├── docs/               # Tài liệu kiến trúc, hợp đồng API, kiểm thử & Release Readiness Pack
+├── dart_test.yaml      # Khai báo tag `golden` cho bộ test ảnh chuẩn macOS arm64
+└── AGENTS.md           # Quy chuẩn kỹ thuật bắt buộc cho Developer & Agent
 ```
 
-## Cài đặt & Chạy ứng dụng
+---
+
+## Cài đặt & Chạy phát triển
 
 ```bash
-cd mobile
-flutter pub get
+# Nếu đang ở thư mục gốc monorepo, mở thư mục mobile trước:
+# cd mobile
+
+flutter pub get --enforce-lockfile
 dart run tools/merge_arb.dart && flutter gen-l10n
 ```
 
-Chạy phát triển (truyền base URL qua `--dart-define`, không hard-code IP):
+Truyền cấu hình môi trường qua `--dart-define` (**không hard-code IP LAN, domain production hay secret trong mã nguồn**):
 
 ```bash
-# Máy thật cùng mạng Wi-Fi LAN:
-flutter run --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://192.168.1.150:5001/api/v1
-
-# Android Emulator trỏ về backend chạy trên máy host:
+# Android Emulator kết nối backend cục bộ trên máy host:
 flutter run --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://10.0.2.2:5001/api/v1
 
-# iOS Simulator trỏ về backend cục bộ:
+# iOS Simulator kết nối backend cục bộ:
 flutter run --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:5001/api/v1
+
+# Môi trường staging (bắt buộc HTTPS; tùy chọn truyền URL pháp lý HTTPS công khai):
+flutter run \
+  --dart-define=APP_ENV=staging \
+  --dart-define=API_BASE_URL=https://staging.invalid/api/v1 \
+  --dart-define=PRIVACY_POLICY_URL=https://api.example.edu.vn/privacy \
+  --dart-define=TERMS_URL=https://api.example.edu.vn/terms \
+  --dart-define=SUPPORT_URL=https://api.example.edu.vn/support \
+  --dart-define=ACCOUNT_DELETION_URL=https://api.example.edu.vn/account-deletion
 ```
 
-> **Lưu ý**: `APP_ENV=staging` hoặc `prod` bắt buộc `API_BASE_URL` dùng `https://`.
+> **Lưu ý bảo mật:** Khi `APP_ENV=staging`, `APP_ENV=prod` hoặc bản build `--release`, `AppConfig` bắt buộc `API_BASE_URL` và mọi URL pháp lý phải dùng `https://`.
 
-## Kiểm thử & Chất lượng mã
+---
+
+## Kiểm thử & Cổng chất lượng
+
+Chạy trọn bộ cổng kiểm định chuẩn (khớp 100% với GitHub Actions CI):
 
 ```bash
-dart format --output=none --set-exit-if-changed lib test integration_test tools
-flutter analyze
-./tools/check_file_length.sh
-flutter test --coverage
-# E2E trên iOS Simulator / Android Emulator:
-flutter test integration_test/app_test.dart -d <device_id>
-# Kiểm thử hợp đồng API thật trên backend local dữ liệu giả (KHÔNG chạy lên production):
-flutter test test/integration/live_api_contract_test.dart --dart-define=LIVE_API_URL=http://127.0.0.1:5055/api/v1
+# 1. Đồng bộ l10n & định dạng chuẩn (page_width=120)
+dart run tools/merge_arb.dart && flutter gen-l10n
+dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
+
+# 2. Phân tích tĩnh nghiêm ngặt, giới hạn 350 dòng, kiến trúc (0 Cubit / 0 cycle / RAW_DEV_LOG) & ratchet
+flutter analyze --fatal-infos --fatal-warnings
+bash tools/check_file_length.sh
+dart run tools/check_architecture.dart --graph
+dart run tools/check_quality_metrics.dart
+
+# 3. Bộ test Unit / BLoC / Widget (non-golden) dưới TZ=UTC kèm LCOV coverage
+TZ=UTC flutter test --exclude-tags=golden --coverage -r compact
+
+# 4. Bộ test Golden chuẩn (chạy trên macOS arm64, ngưỡng 0.00% pixel diff)
+TZ=UTC flutter test --tags=golden -r compact
+
+# 5. Kiểm thử bất biến múi giờ (UTC / Asia/Ho_Chi_Minh / America/Los_Angeles)
+TZ=Asia/Ho_Chi_Minh flutter test test/core/formatting/formatters_timezone_test.dart -r compact
+TZ=America/Los_Angeles flutter test test/core/formatting/formatters_timezone_test.dart -r compact
+
+# 6. Cổng Asset Pipeline (offline, 0 API key ngoài)
+tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py validate --all
+tools/asset_pipeline/.venv/bin/python tools/asset_pipeline/cli.py registry --check --strict-unused
 ```
 
-## Build
+---
+
+## Build & Kiểm tra Native (Android 16 KB ELF / iOS)
 
 ```bash
-# Debug APK:
-flutter build apk --debug --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://10.0.2.2:5001/api/v1
-# Release APK (HTTPS bắt buộc):
-flutter build apk --release --dart-define=APP_ENV=prod --dart-define=API_BASE_URL=https://chaosin3d.io.vn/api/v1
-# iOS Simulator:
-flutter build ios --simulator --debug --dart-define=APP_ENV=dev --dart-define=API_BASE_URL=http://127.0.0.1:5001/api/v1
+# Android Debug APK smoke + kiểm tra căn chỉnh 16 KB ELF cho thư viện 64-bit:
+flutter build apk --debug \
+  --dart-define=APP_ENV=dev \
+  --dart-define=API_BASE_URL=https://staging.invalid/api/v1
+python3 tools/check_16kb_elf.py build/app/outputs/flutter-apk/app-debug.apk
+
+# Android Release AAB (fail-closed — yêu cầu android/key.properties hoặc biến KEYSTORE_*):
+flutter build appbundle --release \
+  --dart-define=APP_ENV=prod \
+  --dart-define=API_BASE_URL=https://api.example.edu.vn/api/v1
+python3 tools/check_16kb_elf.py build/app/outputs/bundle/release/app-release.aab
+
+# iOS Simulator smoke (không cần chứng chỉ ký):
+flutter build ios --simulator --debug --no-codesign \
+  --dart-define=APP_ENV=dev \
+  --dart-define=API_BASE_URL=https://staging.invalid/api/v1
+plutil -lint ios/Runner/PrivacyInfo.xcprivacy ios/Runner/Info.plist
 ```
+
+> **Fail-closed Release Signing:** Bản build Android `--release` sẽ chủ động thất bại (`SECURITY (HN-005)`) nếu thiếu keystore production thật. Chỉ truyền `-PallowDebugReleaseSigning=true` khi đo kích thước / kiểm tra R8 & 16 KB cục bộ; tuyệt đối không phân phối artifact ký debug.
+
+---
 
 ## Tài liệu chi tiết
 
-Xem đầy đủ trong thư mục [`docs/`](docs/):
-- Phân tích & hợp đồng: `01_PROJECT_ANALYSIS.md`, `02_API_CONTRACT.md`, `03_ROLE_PERMISSION_MATRIX.md`, `04_IMPLEMENTATION_PLAN.md`, `05_TASK_CHECKLIST.md`, `SYSTEM_ARCHITECTURE.md`
-- Thiết kế & quy chuẩn: [`design-system/HOA_NANG_UI_UX_MANIFESTO.md`](design-system/HOA_NANG_UI_UX_MANIFESTO.md), [`design-system/tokens.json`](design-system/tokens.json), [`docs/ui-ux/`](docs/ui-ux/), `DESIGN_SYSTEM.md`, `UI_UX_GUIDELINE.md`, `SCREEN_INVENTORY.md`, `BLOC_GUIDELINE.md`, `CODING_STANDARD.md`
-- Kiểm thử, bảo mật, hiệu năng & phát hành: `SECURITY_REPORT.md`, `TEST_PLAN.md`, `TEST_REPORT.md`, `PERFORMANCE_REPORT.md`, `KNOWN_ISSUES.md`, `RELEASE_GUIDE.md`, `RESEARCH_REFERENCES.md`
-- Hồ sơ kiểm định cuối & Production Hardening: [`docs/final_audit/`](docs/final_audit/), [`docs/ui-ux/`](docs/ui-ux/), [`docs/production_hardening/`](docs/production_hardening/) (`00_BASELINE.md` .. `09_FINAL_SCORECARD.md`)
+### Hồ sơ Sẵn sàng Phát hành (`docs/release_readiness/` — Cập nhật `2026-12-04`)
+
+- [`docs/release_readiness/00_BASELINE.md`](docs/release_readiness/00_BASELINE.md) — Mốc baseline, cấu trúc mã nguồn & công cụ
+- [`docs/release_readiness/01_ISSUE_REGISTRY.md`](docs/release_readiness/01_ISSUE_REGISTRY.md) — Sổ đăng ký đầy đủ 35 issue (`HN-001`–`HN-035`)
+- [`docs/release_readiness/02_POLICY_MATRIX.md`](docs/release_readiness/02_POLICY_MATRIX.md) — Ma trận tuân thủ Apple App Store, Google Play & Pháp lý Việt Nam
+- [`docs/release_readiness/03_DATA_INVENTORY.md`](docs/release_readiness/03_DATA_INVENTORY.md) — Kiểm kê dữ liệu phục vụ App Privacy / Data Safety / DPIA
+- [`docs/release_readiness/04_ROLE_SCREEN_MATRIX.md`](docs/release_readiness/04_ROLE_SCREEN_MATRIX.md) — Ma trận 7 vai trò, 68 màn hình & 92 sheet
+- [`docs/release_readiness/05_API_CONTRACT_MATRIX.md`](docs/release_readiness/05_API_CONTRACT_MATRIX.md) — Ma trận đối soát hợp đồng API với SaaS backend
+- [`docs/release_readiness/06_SECURITY_REPORT.md`](docs/release_readiness/06_SECURITY_REPORT.md) — Báo cáo bảo mật OWASP MASVS v2 & Supply Chain
+- [`docs/release_readiness/07_TEST_REPORT.md`](docs/release_readiness/07_TEST_REPORT.md) — Báo cáo kiểm thử (`884/884` PASS) & độ phủ LCOV thực đo
+- [`docs/release_readiness/08_PERFORMANCE_REPORT.md`](docs/release_readiness/08_PERFORMANCE_REPORT.md) — Kích thước per-ABI, 16 KB ELF, tối ưu hóa & khoảng trống đo máy thật
+- [`docs/release_readiness/09_STORE_SUBMISSION_PACK.md`](docs/release_readiness/09_STORE_SUBMISSION_PACK.md) — Bản nháp Store Listing VI/EN, Screenshot Checklist, Review Notes & Ledger
+- [`docs/release_readiness/10_FINAL_SCORECARD.md`](docs/release_readiness/10_FINAL_SCORECARD.md) — Bảng điểm cuối, 7 Hard Gates & quyết định phát hành (`NO_GO` Production)
+- [`docs/release_readiness/11_EXTERNAL_BLOCKERS.md`](docs/release_readiness/11_EXTERNAL_BLOCKERS.md) — Kế hoạch bàn giao chặn ngoài theo từng Owner
+- [`docs/release_readiness/evidence/local_gates_log.md`](docs/release_readiness/evidence/local_gates_log.md) — Nhật ký lệnh, SHA-256 & mã thoát các cổng cục bộ
+
+### Tài liệu Kiến trúc & Hệ thiết kế
+
+- Quy chuẩn kỹ thuật: [`AGENTS.md`](AGENTS.md), [`design-system/HOA_NANG_UI_UX_MANIFESTO.md`](design-system/HOA_NANG_UI_UX_MANIFESTO.md), [`design-system/tokens.json`](design-system/tokens.json)
+- Tài liệu lịch sử (lưu trữ tham khảo, không thay thế `docs/release_readiness/`): [`docs/final_audit/`](docs/final_audit/), [`docs/production_hardening/`](docs/production_hardening/)

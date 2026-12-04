@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_haptics.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/onboarding_typography.dart';
 
@@ -38,32 +40,38 @@ class _OnboardingPageState extends State<OnboardingPage> {
     super.didChangeDependencies();
     if (_precached) return;
     _precached = true;
-    for (final slide in _slides) {
-      unawaited(precacheImage(AssetImage(slide.imageAsset), context).catchError((Object _) {}));
+    for (final asset in const [
+      HoaNangBrandAssets.onboardingArt1,
+      HoaNangBrandAssets.onboardingArt2,
+      HoaNangBrandAssets.onboardingArt3,
+    ]) {
+      unawaited(precacheImage(AssetImage(asset), context).catchError((Object _) {}));
     }
   }
 
-  static const _slides = <_OnboardingSlide>[
+  List<_OnboardingSlide> _buildSlides(AppLocalizations l10n) => <_OnboardingSlide>[
     _OnboardingSlide(
       imageAsset: HoaNangBrandAssets.onboardingArt1,
-      line1: 'Khám phá',
-      line2: 'ngôi trường',
+      line1: l10n.authOnboardingSlide1Line1,
+      line2: l10n.authOnboardingSlide1Line2,
       sparkleKind: _SlideSparkleKind.flankGold,
     ),
     _OnboardingSlide(
       imageAsset: HoaNangBrandAssets.onboardingArt2,
-      line1: 'Học mà',
-      line2: 'chơi',
+      line1: l10n.authOnboardingSlide2Line1,
+      line2: l10n.authOnboardingSlide2Line2,
       singleLineMixed: true,
       sparkleKind: _SlideSparkleKind.topRightGold,
     ),
     _OnboardingSlide(
       imageAsset: HoaNangBrandAssets.onboardingArt3,
-      line1: 'Kết nối',
-      line2: 'yêu thương',
+      line1: l10n.authOnboardingSlide3Line1,
+      line2: l10n.authOnboardingSlide3Line2,
       sparkleKind: _SlideSparkleKind.flankPink,
     ),
   ];
+
+  static const int _slideCount = 3;
 
   @override
   void dispose() {
@@ -86,7 +94,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   void _next() {
     AppHaptics.selection();
-    if (_page >= _slides.length - 1) {
+    if (_page >= _slideCount - 1) {
       _finish();
       return;
     }
@@ -99,6 +107,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final slides = _buildSlides(l10n);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
@@ -111,9 +121,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
           children: [
             PageView.builder(
               controller: _pageController,
-              itemCount: _slides.length,
+              itemCount: slides.length,
               onPageChanged: (index) => setState(() => _page = index),
-              itemBuilder: (context, index) => _OnboardingArtworkSlide(slide: _slides[index], isDark: isDark),
+              itemBuilder: (context, index) => _OnboardingArtworkSlide(slide: slides[index], isDark: isDark),
             ),
             // Nút "Bỏ qua" góc trên phải (C02) đạt vùng chạm >= 48dp, tương phản rõ trên nền trời.
             SafeArea(
@@ -133,7 +143,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       shape: const StadiumBorder(),
                     ),
                     onPressed: _finish,
-                    child: const Text('Bỏ qua', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(l10n.authOnboardingSkip, style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
                 ),
               ),
@@ -164,7 +174,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            for (var i = 0; i < _slides.length; i++)
+                            for (var i = 0; i < slides.length; i++)
                               AnimatedContainer(
                                 duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.standard,
                                 curve: Curves.easeOutCubic,
@@ -188,7 +198,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         ),
                         const SizedBox(height: AppSpacing.md),
                         OnboardingGreenPillButton(
-                          label: _page >= _slides.length - 1 ? 'Bắt đầu' : 'Tiếp tục',
+                          label: _page >= slides.length - 1 ? l10n.authOnboardingStart : l10n.authOnboardingContinue,
                           onPressed: _next,
                         ),
                       ],

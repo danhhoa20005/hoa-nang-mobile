@@ -159,7 +159,13 @@ class PrincipalOpsRepositoryImpl implements PrincipalOpsRepository {
     required String studentId,
     required String toClassroomId,
     required String reason,
-  }) => _modules.transferStudent(studentId: studentId, toClassroomId: toClassroomId, reason: reason);
+    String? idempotencyKey,
+  }) => _modules.transferStudent(
+    studentId: studentId,
+    toClassroomId: toClassroomId,
+    reason: reason,
+    idempotencyKey: idempotencyKey,
+  );
   @override
   Future<Result<List<StudentLeaveItem>>> getStudentLeaveRequests({String? status}) =>
       _modules.getStudentLeaveRequests(status: status);

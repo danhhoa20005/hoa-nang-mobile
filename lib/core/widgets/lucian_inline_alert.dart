@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -20,7 +21,7 @@ class LucianInlineAlert extends StatefulWidget {
     this.tone = LucianAlertTone.warning,
     this.icon,
     this.details,
-    this.detailsLabel = 'Chi tiết',
+    this.detailsLabel,
     this.progress,
     this.dismissible = false,
     this.onDismissed,
@@ -32,7 +33,7 @@ class LucianInlineAlert extends StatefulWidget {
   final LucianAlertTone tone;
   final IconData? icon;
   final String? details;
-  final String detailsLabel;
+  final String? detailsLabel;
   final double? progress;
   final bool dismissible;
   final VoidCallback? onDismissed;
@@ -166,7 +167,18 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                         children: [
                                           Flexible(
                                             child: Text(
-                                              _expanded ? 'Thu gọn' : widget.detailsLabel,
+                                              _expanded
+                                                  ? (Localizations.of<AppLocalizations>(
+                                                          context,
+                                                          AppLocalizations,
+                                                        )?.commonCollapse ??
+                                                        'Thu gọn')
+                                                  : (widget.detailsLabel ??
+                                                        Localizations.of<AppLocalizations>(
+                                                          context,
+                                                          AppLocalizations,
+                                                        )?.commonDetails ??
+                                                        'Chi tiết'),
                                               style: theme.textTheme.labelSmall?.copyWith(
                                                 color: accent,
                                                 fontWeight: FontWeight.w800,
@@ -215,7 +227,9 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                           ),
                           if (widget.dismissible)
                             IconButton(
-                              tooltip: 'Ẩn thông báo',
+                              tooltip:
+                                  Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonDismissAlert ??
+                                  'Ẩn thông báo',
                               constraints: const BoxConstraints(
                                 minWidth: AppSizes.minTouch,
                                 minHeight: AppSizes.minTouch,

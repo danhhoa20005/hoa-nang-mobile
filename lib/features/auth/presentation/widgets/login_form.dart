@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
@@ -7,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_haptics.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -48,15 +48,14 @@ class _LoginFormState extends State<LoginForm> {
 
   void _submit() {
     FocusScope.of(context).unfocus();
+    final l10n = context.l10n;
     final bloc = context.read<AuthBloc>();
     final requiresCode = bloc.state.requiresSchoolCode;
-    final usernameErr = _username.text.trim().isEmpty ? 'Vui lòng nhập tên đăng nhập' : null;
-    final passwordErr = _password.text.trim().isEmpty ? 'Vui lòng nhập mật khẩu' : null;
-    final schoolCodeErr = (requiresCode && _schoolCode.text.trim().isEmpty)
-        ? context.l10n.authSchoolCodeRequired
-        : null;
+    final usernameErr = _username.text.trim().isEmpty ? l10n.authUsernameRequired : null;
+    final passwordErr = _password.text.trim().isEmpty ? l10n.authPasswordRequired : null;
+    final schoolCodeErr = (requiresCode && _schoolCode.text.trim().isEmpty) ? l10n.authSchoolCodeRequired : null;
     if (usernameErr != null || passwordErr != null || schoolCodeErr != null) {
-      HapticFeedback.lightImpact();
+      AppHaptics.light();
       setState(() {
         _usernameError = usernameErr;
         _passwordError = passwordErr;
@@ -88,7 +87,7 @@ class _LoginFormState extends State<LoginForm> {
     return BlocConsumer<AuthBloc, AuthState>(
       listenWhen: (a, b) => a.loginStatus != b.loginStatus && b.loginStatus == SubmitStatus.failure,
       listener: (context, state) {
-        HapticFeedback.lightImpact();
+        AppHaptics.light();
         setState(() => _shakeTick++);
       },
       buildWhen: (a, b) =>

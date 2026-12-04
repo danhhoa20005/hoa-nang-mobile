@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -108,7 +109,8 @@ class PrincipalHomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final user = _readUser(context);
-    final hrInternalEnabled = isAnyTenantModuleEnabled(context, TenantModules.hrInternalAnyOf);
+    final hrInternalEnabled = isTenantModuleEnabled(context, TenantModules.hr);
+    final notificationUnread = watchNotificationUnreadCount(context);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return BlocConsumer<PrincipalDashboardBloc, PrincipalDashboardState>(
@@ -131,7 +133,6 @@ class PrincipalHomeView extends StatelessWidget {
             ? state.summary!.actorName
             : (user?.displayName ?? 'Ban Giám hiệu');
         final pendingTotal = _pendingApprovalsCount(state, isVp);
-        final unreadAlerts = (state.alerts?.openSecurityIncidents ?? 0) + (state.alerts?.overdueItems.length ?? 0);
         final summary = state.summary;
         final headingSubtitle = isVp
             ? 'Không gian Phó Hiệu trưởng — Chuyên môn & Bán trú'
@@ -150,10 +151,13 @@ class PrincipalHomeView extends StatelessWidget {
                 actions: [
                   if (isTenantModuleEnabled(context, TenantModules.notifications))
                     LucianBellButton(
-                      unreadCount: unreadAlerts,
+                      unreadCount: notificationUnread,
                       tooltip: 'Thông báo hệ thống',
                       semanticLabel: 'Thông báo hệ thống',
-                      onTap: () => context.push(NotificationsPaths.forRole(UserRole.principal)),
+                      onTap: () async {
+                        await context.push(NotificationsPaths.forRole(UserRole.principal));
+                        if (context.mounted) refreshUnreadBadges(context);
+                      },
                     ),
                   if (hrInternalEnabled)
                     HnTopBarIconButton(
@@ -170,6 +174,7 @@ class PrincipalHomeView extends StatelessWidget {
                   lastUpdated: state.lastUpdated,
                   onRetry: () => bloc.add(const PrincipalDashboardLoaded()),
                   onRefresh: () async {
+                    refreshUnreadBadges(context);
                     bloc.add(const PrincipalDashboardRefreshed());
                     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                   },

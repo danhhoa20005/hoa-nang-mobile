@@ -39,6 +39,13 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
   final GuardOpsRepository _repo;
   final DateTime Function() _clock;
   int _loadEpoch = 0;
+  Cancellation? _loadCancel;
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    return super.close();
+  }
 
   String _effectiveDateKey() => state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
 
@@ -73,8 +80,10 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
   }
 
   Future<void> _fetchSupportStaff(Emitter<GuardDashboardState> emit, String dateKey, int epoch) async {
-    final emergencyRes = await _repo.getEmergencyMode(cancellation: Cancellation());
-    if (emit.isDone || epoch != _loadEpoch) return;
+    _loadCancel?.cancel();
+    final cancellation = _loadCancel = Cancellation();
+    final emergencyRes = await _repo.getEmergencyMode(cancellation: cancellation);
+    if (emit.isDone || epoch != _loadEpoch || emergencyRes.failureOrNull is CancelledFailure) return;
     final active = emergencyRes.valueOrNull;
     emit(
       state.copyWith(
@@ -90,7 +99,8 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
   }
 
   Future<void> _fetchSecurityDashboard(Emitter<GuardDashboardState> emit, String dateKey, int epoch) async {
-    final cancellation = Cancellation();
+    _loadCancel?.cancel();
+    final cancellation = _loadCancel = Cancellation();
     final coreFuture = (
       _repo.getEmergencyMode(cancellation: cancellation),
       _repo.getDashboard(dateKey: dateKey, cancellation: cancellation),

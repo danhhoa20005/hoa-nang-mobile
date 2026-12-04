@@ -65,6 +65,13 @@ android {
         versionName = flutter.versionName
     }
 
+    // Android 15/16 (HN-004): đóng gói thư viện native không nén & căn chỉnh 16 KB trang nhớ.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+
     signingConfigs {
         if (hasReleaseKeystore) {
             create("release") {

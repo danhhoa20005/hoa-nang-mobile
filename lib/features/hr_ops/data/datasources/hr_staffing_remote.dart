@@ -125,7 +125,8 @@ class HrStaffingRemote {
     String? idempotencyKey,
   }) => guardResult(() async {
     // SECURITY/CONTRACT: POST /students/:id/transfer bắt buộc gửi Idempotency-Key (16-128 ký tự).
-    final key = (idempotencyKey != null && idempotencyKey.length >= 16) ? idempotencyKey : generateIdempotencyKey();
+    final trimmedKey = idempotencyKey?.trim();
+    final key = (trimmedKey != null && trimmedKey.length >= 16) ? trimmedKey : generateIdempotencyKey();
     await _client.post(
       ApiEndpoints.studentTransfer(studentId),
       headers: {'Idempotency-Key': key},

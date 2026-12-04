@@ -2,10 +2,12 @@
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../bloc/load_status.dart';
 import '../errors/failure.dart';
 import '../formatting/formatters.dart';
 import '../localization/l10n.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_skeleton.dart';
 import 'app_states.dart';
@@ -112,21 +114,51 @@ class AsyncContent extends StatelessWidget {
   );
 }
 
-/// Nhãn "Cập nhật lúc HH:mm" giúp phân biệt dữ liệu cũ/mới.
+/// Nhãn "Cập nhật lúc HH:mm" kèm dấu hiệu dữ liệu có thể đã cũ khi vượt ngưỡng [staleThreshold] (HN-025).
 class LastUpdatedLabel extends StatelessWidget {
-  const LastUpdatedLabel({super.key, required this.time, this.color});
+  const LastUpdatedLabel({
+    super.key,
+    required this.time,
+    this.color,
+    this.now,
+    this.staleThreshold = const Duration(minutes: 15),
+    this.showStaleHint = true,
+  });
 
   final DateTime? time;
   final Color? color;
+  final DateTime? now;
+  final Duration staleThreshold;
+  final bool showStaleHint;
 
   @override
   Widget build(BuildContext context) {
-    if (time == null) return const SizedBox.shrink();
-    return Text(
-      context.l10n.commonUpdatedAt(Formatters.time(time)),
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: color ?? Theme.of(context).colorScheme.onSurfaceVariant),
+    final timestamp = time;
+    if (timestamp == null) return const SizedBox.shrink();
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final formattedTime = Formatters.time(timestamp);
+    final baseText = l10n?.commonUpdatedAt(formattedTime) ?? 'Cập nhật lúc $formattedTime';
+    final current = now ?? DateTime.now();
+    final isStale = showStaleHint && current.difference(timestamp) > staleThreshold;
+    final theme = Theme.of(context);
+    final textColor = color ?? (isStale ? context.semantic.warning : theme.colorScheme.onSurfaceVariant);
+
+    if (!isStale) {
+      return Text(baseText, style: theme.textTheme.bodySmall?.copyWith(color: textColor));
+    }
+    final staleHint = l10n?.commonStaleShort ?? 'Có thể đã cũ';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(child: Icon(Icons.schedule_outlined, size: 14, color: textColor)),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            '$baseText · $staleHint',
+            style: theme.textTheme.bodySmall?.copyWith(color: textColor, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
     );
   }
 }

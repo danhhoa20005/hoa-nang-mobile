@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Design tokens dùng chung chuẩn **Hoa Nắng Green & Sunshine v3.0.0** (`design-system/tokens.json`).
+/// Design tokens dùng chung chuẩn **Duolingo × Hoa Nắng v7.0** (`design-system/tokens.json`).
 /// Lưới cơ sở 4dp; mọi kích thước là logical minimum thích ứng font scaling & bàn phím.
 abstract final class AppSpacing {
   static const double xxs = 4;
@@ -71,8 +71,8 @@ abstract final class AppSizes {
   static const double mascotWelcome = 192;
   static const double maxFormWidth = 560;
   static const double maxContentWidth = 640;
-  static const double tabBarMinHeight = 54;
-  static const double headerMinHeight = 50;
+  static const double tabBarMinHeight = 56;
+  static const double headerMinHeight = 56;
   static const double progressHeight = 16;
 }
 

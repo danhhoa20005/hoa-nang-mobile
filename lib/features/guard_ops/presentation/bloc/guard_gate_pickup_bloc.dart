@@ -49,6 +49,33 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   final GuardOpsRepository _repo;
   final DateTime Function() _clock;
   int _loadEpoch = 0;
+  Cancellation? _loadCancel;
+  Cancellation? _rosterCancel;
+  Cancellation? _searchCancel;
+
+  Cancellation _resetLoadCancel() {
+    _loadCancel?.cancel();
+    _rosterCancel?.cancel();
+    return _loadCancel = Cancellation();
+  }
+
+  Cancellation _resetRosterCancel() {
+    _rosterCancel?.cancel();
+    return _rosterCancel = Cancellation();
+  }
+
+  Cancellation _resetSearchCancel() {
+    _searchCancel?.cancel();
+    return _searchCancel = Cancellation();
+  }
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _rosterCancel?.cancel();
+    _searchCancel?.cancel();
+    return super.close();
+  }
 
   String _effectiveDateKey() => state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
 
@@ -66,7 +93,7 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
 
   Future<void> _loadInitial(Emitter<GuardGatePickupState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
-    final cancellation = Cancellation();
+    final cancellation = _resetLoadCancel();
     final (classroomsRes, gateEventsRes, studentsRes) = await (
       _repo.getPickupClassrooms(cancellation: cancellation),
       _repo.getGateEvents(dateKey: dateKey, cancellation: cancellation),
@@ -129,11 +156,13 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
 
   Future<void> _reloadRosterAndPickups(Emitter<GuardGatePickupState> emit, String classroomId, String dateKey) async {
     if (classroomId.isEmpty) return;
+    final cancellation = _resetRosterCancel();
     final (rosterRes, pickupsRes) = await (
-      _repo.getPickupRoster(classroomId: classroomId, pickupDate: dateKey),
-      _repo.getScheduledPickups(pickupDate: dateKey, classroomId: classroomId),
+      _repo.getPickupRoster(classroomId: classroomId, pickupDate: dateKey, cancellation: cancellation),
+      _repo.getScheduledPickups(pickupDate: dateKey, classroomId: classroomId, cancellation: cancellation),
     ).wait;
     if (emit.isDone) return;
+    if (rosterRes.failureOrNull is CancelledFailure && pickupsRes.failureOrNull is CancelledFailure) return;
     emit(
       state.copyWith(
         roster: rosterRes.valueOrNull ?? state.roster,
@@ -149,11 +178,15 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
       await _loadMoreStudents(emit);
       return;
     }
+    final cancellation = _resetSearchCancel();
     emit(state.copyWith(searchQuery: event.query, studentsLoading: true, studentsPage: 1, studentsLoadingMore: false));
-    final res = await _repo.searchGuardStudents(search: event.query, page: 1);
+    final res = await _repo.searchGuardStudents(search: event.query, page: 1, cancellation: cancellation);
     if (emit.isDone) return;
     res.fold(
-      (_) => emit(state.copyWith(studentsLoading: false)),
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(studentsLoading: false));
+      },
       (items) => emit(
         state.copyWith(
           students: List.unmodifiable(items),
@@ -168,21 +201,28 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   Future<void> _loadMoreStudents(Emitter<GuardGatePickupState> emit) async {
     if (!state.studentsHasMore || state.studentsLoadingMore) return;
     final nextPage = state.studentsPage + 1;
+    final cancellation = _resetSearchCancel();
     emit(state.copyWith(studentsLoadingMore: true));
-    final res = await _repo.searchGuardStudents(search: state.searchQuery, page: nextPage);
+    final res = await _repo.searchGuardStudents(search: state.searchQuery, page: nextPage, cancellation: cancellation);
     if (emit.isDone) return;
-    res.fold((_) => emit(state.copyWith(studentsLoadingMore: false)), (nextItems) {
-      final seen = <String>{for (final s in state.students) s.id};
-      final merged = [...state.students, ...nextItems.where((s) => seen.add(s.id))];
-      emit(
-        state.copyWith(
-          students: List.unmodifiable(merged),
-          studentsPage: nextPage,
-          studentsHasMore: nextItems.length >= _studentsPageSize,
-          studentsLoadingMore: false,
-        ),
-      );
-    });
+    res.fold(
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(studentsLoadingMore: false));
+      },
+      (nextItems) {
+        final seen = <String>{for (final s in state.students) s.id};
+        final merged = [...state.students, ...nextItems.where((s) => seen.add(s.id))];
+        emit(
+          state.copyWith(
+            students: List.unmodifiable(merged),
+            studentsPage: nextPage,
+            studentsHasMore: nextItems.length >= _studentsPageSize,
+            studentsLoadingMore: false,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onArrivalRecorded(GuardGateArrivalRecorded event, Emitter<GuardGatePickupState> emit) async {

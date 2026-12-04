@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/bloc/load_status.dart';
+import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/idempotency.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -11,24 +15,51 @@ import '../bloc/accountant_expenses_bloc.dart';
 import 'accounting_disburse_sheets.dart';
 import 'accounting_status_helpers.dart';
 
-/// Bottom sheet tạo đề xuất chi vận hành (`POST /finance/operating-expense-requests` kèm `Idempotency-Key`).
-Future<CreateOperatingRequestInput?> showCreateOperatingRequestSheet(BuildContext context) {
-  return showAppBottomSheet<CreateOperatingRequestInput>(context, builder: (_) => const _CreateOperatingRequestForm());
+AccountantExpensesBloc? _tryReadExpensesBloc(BuildContext context) {
+  try {
+    return context.read<AccountantExpensesBloc>();
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+/// Bottom sheet tạo đề xuất chi vận hành (`POST /finance/operating-expense-requests` kèm `Idempotency-Key` ghim phiên).
+Future<CreateOperatingRequestInput?> showCreateOperatingRequestSheet(
+  BuildContext context, {
+  AccountantExpensesBloc? bloc,
+  String? pinnedIdempotencyKey,
+}) {
+  final resolvedBloc = bloc ?? _tryReadExpensesBloc(context);
+  return showAppBottomSheet<CreateOperatingRequestInput>(
+    context,
+    builder: (_) => _CreateOperatingRequestForm(bloc: resolvedBloc, pinnedIdempotencyKey: pinnedIdempotencyKey),
+  );
 }
 
 class _CreateOperatingRequestForm extends StatefulWidget {
-  const _CreateOperatingRequestForm();
+  const _CreateOperatingRequestForm({this.bloc, this.pinnedIdempotencyKey});
+
+  final AccountantExpensesBloc? bloc;
+  final String? pinnedIdempotencyKey;
 
   @override
   State<_CreateOperatingRequestForm> createState() => _CreateOperatingRequestFormState();
 }
 
 class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm> {
+  late final String _idempotencyKey;
   String _category = 'utilities';
   final _payeeCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _amountCtrl = TextEditingController();
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    // SECURITY: Tạo và ghim DUY NHẤT 1 Idempotency-Key cho cả phiên modal; KHÔNG tạo mới khi retry.
+    _idempotencyKey = widget.pinnedIdempotencyKey ?? generateIdempotencyKey();
+  }
 
   @override
   void dispose() {
@@ -52,18 +83,23 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
       setState(() => _error = 'Số tiền đề xuất phải là số nguyên dương');
       return;
     }
-    Navigator.of(context).pop(
-      CreateOperatingRequestInput(
-        category: _category,
-        payee: _payeeCtrl.text.trim(),
-        description: _descCtrl.text.trim(),
-        amount: amount,
-      ),
+    final input = CreateOperatingRequestInput(
+      category: _category,
+      payee: _payeeCtrl.text.trim(),
+      description: _descCtrl.text.trim(),
+      amount: amount,
+      idempotencyKey: _idempotencyKey,
     );
+    final bloc = widget.bloc;
+    if (bloc != null) {
+      setState(() => _error = null);
+      bloc.add(AccountantOperatingRequestCreated(input));
+    } else {
+      Navigator.of(context).pop(input);
+    }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildBody(BuildContext context, {bool submitting = false}) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -101,10 +137,38 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
               Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ],
             const SizedBox(height: AppSpacing.md),
-            AppButton(label: 'Gửi đề xuất chờ duyệt', icon: Icons.send_outlined, onPressed: _submit),
+            AppButton(
+              label: submitting ? 'Đang gửi đề xuất...' : 'Gửi đề xuất chờ duyệt',
+              icon: Icons.send_outlined,
+              onPressed: submitting ? null : _submit,
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bloc = widget.bloc;
+    if (bloc == null) return _buildBody(context);
+    return BlocConsumer<AccountantExpensesBloc, AccountantExpensesState>(
+      bloc: bloc,
+      listenWhen: (a, b) =>
+          a.submitStatus != b.submitStatus ||
+          (b.submitStatus == SubmitStatus.failure && a.submitFailure != b.submitFailure),
+      listener: (context, state) {
+        if (state.submitStatus == SubmitStatus.success && mounted) {
+          Navigator.of(context).pop();
+        } else if (state.submitStatus == SubmitStatus.failure && mounted) {
+          setState(() {
+            _error = state.submitFailure != null
+                ? failureMessage(context.l10n, state.submitFailure!)
+                : 'Không thể gửi đề xuất chi vận hành';
+          });
+        }
+      },
+      builder: (context, state) => _buildBody(context, submitting: state.submitStatus == SubmitStatus.submitting),
     );
   }
 }

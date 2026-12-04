@@ -120,11 +120,11 @@ class AccountingExpensesDatasource {
     return requireDataList(body).map(ExpensePayrollMapper.operatingRequestFromJson).toList(growable: false);
   }
 
-  /// SECURITY: Luôn gửi header `Idempotency-Key` trên `POST /finance/operating-expense-requests`.
+  /// SECURITY: Luôn gửi header `Idempotency-Key` (ghim cố định theo phiên modal) trên `POST /finance/operating-expense-requests`.
   Future<void> createOperatingExpenseRequest(CreateOperatingRequestInput input) async {
     await _client.post(
       ApiEndpoints.operatingExpenseRequests,
-      headers: _idempotencyHeader(),
+      headers: _idempotencyHeader(input.idempotencyKey),
       body: {
         'category': input.category,
         'payee': input.payee.trim(),

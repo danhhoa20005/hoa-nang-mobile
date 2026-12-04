@@ -51,9 +51,37 @@ abstract final class RedactedLogger {
     return uri.replace(queryParameters: cleanQuery).toString();
   }
 
+  /// Hook chẩn đoán chỉ dùng trong test để xác minh dữ liệu đã được che PII/secrets trước khi ghi log.
+  @visibleForTesting
+  static void Function({required String message, required String name, String? error, StackTrace? stackTrace})?
+  debugSink;
+
   /// Ghi log chẩn đoán đã được che PII/secrets (chỉ chạy ở debug/profile, không in ở release).
-  static void log(String message, {String name = 'app', Object? error}) {
+  static void log(String message, {String name = 'app', Object? error, StackTrace? stackTrace}) {
     if (kReleaseMode) return;
-    developer.log(redact(message), name: name, error: error == null ? null : redact(error.toString()));
+    final safeMessage = redact(message);
+    final safeError = error == null ? null : redact(error.toString());
+    final sink = debugSink;
+    if (sink != null) {
+      sink(message: safeMessage, name: name, error: safeError, stackTrace: stackTrace);
+      return;
+    }
+    developer.log(safeMessage, name: name, error: safeError, stackTrace: stackTrace);
+  }
+
+  /// Gắn bộ bắt lỗi toàn cục ([FlutterError.onError] & [PlatformDispatcher.onError]) đi qua [RedactedLogger] (HN-011).
+  static void installGlobalErrorHandlers() {
+    FlutterError.onError = (details) {
+      log(
+        'FlutterError: ${details.exceptionAsString()}',
+        name: 'app',
+        error: details.exception,
+        stackTrace: details.stack,
+      );
+    };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      log('PlatformError: ${error.runtimeType}', name: 'app', error: error, stackTrace: stack);
+      return true;
+    };
   }
 }

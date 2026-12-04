@@ -60,7 +60,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
       ),
       (
         HnQuickTileItem(
-          label: 'Thực đơn lớp',
+          label: l10n.teacherHomeQuickClassMenu,
           icon: Icons.restaurant_menu_rounded,
           imageAsset: HoaNangKitAssets.moduleMeal,
           tintContainer: act.meal.container,
@@ -71,7 +71,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
       ),
       (
         HnQuickTileItem(
-          label: 'Đơn xin nghỉ',
+          label: l10n.teacherHomeQuickLeaveRequests,
           icon: Icons.event_busy_rounded,
           imageAsset: HoaNangKitAssets.moduleCalendar,
           tintContainer: act.sleep.container,
@@ -93,7 +93,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
       ),
       (
         HnQuickTileItem(
-          label: 'Danh sách bé',
+          label: l10n.teacherHomeQuickStudentList,
           icon: Icons.groups_rounded,
           imageAsset: AppAssets.careActivity,
           tintContainer: act.attendance.container,
@@ -115,7 +115,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
       ),
       (
         HnQuickTileItem(
-          label: 'Lịch làm việc',
+          label: l10n.teacherHomeQuickWorkSchedule,
           icon: Icons.calendar_month_rounded,
           imageAsset: HoaNangKitAssets.moduleSchool,
           tintContainer: act.care.container,
@@ -135,7 +135,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const AppSectionHeader(title: 'Thao tác nhanh', topPadding: AppSpacing.md),
+        AppSectionHeader(title: l10n.teacherHomeQuickSectionTitle, topPadding: AppSpacing.md),
         HnQuickTileGrid(items: enabledItems, columns: 3),
       ],
     );

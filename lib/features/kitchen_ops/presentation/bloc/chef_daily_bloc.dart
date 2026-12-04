@@ -44,6 +44,21 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
   final KitchenOpsRepository _repo;
   final DateTime Function() _clock;
   int _loadEpoch = 0;
+  Cancellation? _loadCancel;
+  Cancellation? _allergyCancel;
+
+  Cancellation _resetLoadCancel() {
+    _loadCancel?.cancel();
+    _allergyCancel?.cancel();
+    return _loadCancel = Cancellation();
+  }
+
+  @override
+  Future<void> close() {
+    _loadCancel?.cancel();
+    _allergyCancel?.cancel();
+    return super.close();
+  }
 
   Future<void> _onLoaded(ChefDailyLoaded event, Emitter<ChefDailyState> emit) async {
     final targetDate = event.dateKey?.isNotEmpty == true ? event.dateKey! : SchoolTime.todayKey(_clock());
@@ -66,8 +81,10 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       return;
     }
     final epoch = _loadEpoch;
-    final allergyResult = await _loadAllergyMap(plan, Cancellation());
-    if (emit.isDone || epoch != _loadEpoch) return;
+    _allergyCancel?.cancel();
+    final cancellation = _allergyCancel = Cancellation();
+    final allergyResult = await _loadAllergyMap(plan, cancellation);
+    if (emit.isDone || epoch != _loadEpoch || cancellation.isCancelled) return;
     emit(
       state.copyWith(
         allergyByClass: Map.unmodifiable(allergyResult.loaded),
@@ -80,7 +97,7 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
 
   Future<void> _fetchAll(Emitter<ChefDailyState> emit, String dateKey) async {
     final epoch = ++_loadEpoch;
-    final cancellation = Cancellation();
+    final cancellation = _resetLoadCancel();
     final (planRes, opsRes, recRes, menuPair) = await (
       _repo.getDailyServingPlan(dateKey: dateKey, cancellation: cancellation),
       _repo.getServingOperations(dateKey: dateKey, cancellation: cancellation),

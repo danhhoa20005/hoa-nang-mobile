@@ -13,6 +13,7 @@ import '../../domain/entities/auth_entities.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/login_form.dart';
+import '../widgets/login_legal_footer.dart';
 
 /// Màn đăng nhập Hoa Nắng School chuẩn **Hoa Nắng Mầm Non v6.0** (`Hoa_Nang_App_Asset_Kit`):
 /// nền đồng cỏ minh họa dịu (`light_soft` / `dark_soft`), logo 3D vòng tròn hoàn chỉnh tương tác,
@@ -177,6 +178,8 @@ class LoginPage extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              const SizedBox(height: AppSpacing.xs),
+                              const HnStaggerReveal(index: 4, slideY: 8, child: LoginLegalFooter()),
                             ],
                           ),
                         ),

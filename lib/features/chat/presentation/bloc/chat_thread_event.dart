@@ -98,3 +98,13 @@ final class ChatThreadVisibilityChanged extends ChatThreadEvent {
   @override
   List<Object?> get props => [visible];
 }
+
+/// Lưu trữ cuộc trò chuyện hiện tại qua API thật (HN-009).
+final class ChatConversationArchived extends ChatThreadEvent {
+  const ChatConversationArchived();
+}
+
+/// Nội bộ: xác nhận đánh dấu đã đọc thành công để đồng bộ badge chưa đọc (HN-021).
+final class _ChatMarkReadConfirmed extends ChatThreadEvent {
+  const _ChatMarkReadConfirmed();
+}

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -52,13 +53,16 @@ class _ParentHomeView extends StatelessWidget {
 
   Future<void> _refresh(BuildContext context) async {
     context.read<ChildSelectorBloc>().add(const ChildSelectorRefreshed());
+    refreshUnreadBadges(context);
     final bloc = context.read<ParentHomeBloc>()..add(const ParentHomeRefreshed());
     await awaitBlocIdle(bloc, (s) => s.isRefreshing);
   }
 
   Future<void> _openNotifications(BuildContext context) async {
     await context.push<void>('/parent/notifications');
-    if (context.mounted) context.read<ParentHomeBloc>().add(const ParentHomeRefreshed());
+    if (!context.mounted) return;
+    refreshUnreadBadges(context);
+    context.read<ParentHomeBloc>().add(const ParentHomeRefreshed());
   }
 
   @override
@@ -66,7 +70,8 @@ class _ParentHomeView extends StatelessWidget {
     final session = context.select<AuthBloc, ({String parentName, String schoolName})>(
       (b) => (parentName: b.state.session?.user.displayName ?? '', schoolName: b.state.session?.tenant.name ?? ''),
     );
-    final unreadCount = context.select<ParentHomeBloc, int>((b) => b.state.unreadCount);
+    final blocUnread = context.select<ParentHomeBloc, int>((b) => b.state.unreadCount);
+    final unreadCount = watchNotificationUnreadCount(context, fallback: blocUnread);
 
     return Scaffold(
       body: Column(

@@ -49,5 +49,13 @@
   "parentHomeActivityShort": "Activities",
   "parentHomeNotYetShort": "Pending",
   "parentHomeExploreBannerLine1": "Explore every day",
-  "parentHomeExploreBannerLine2": "together at Hoa Nắng"
+  "parentHomeExploreBannerLine2": "together at Hoa Nắng",
+  "parentHomeUnverifiedBadge": "Unverified",
+  "parentHomeUnverifiedAttendanceTitle": "Attendance status unverified",
+  "parentHomeUnverifiedAttendanceBody": "Could not load today's attendance — please retry",
+  "parentHomeUnverifiedCareBody": "Could not load today's care log — please retry",
+  "parentHomeLoadErrorBadge": "Load error",
+  "parentHomeQuickProfile": "Child profile",
+  "parentHomeQuickHealthGrowth": "Health & Growth",
+  "parentHomeQuickSchoolFeedback": "School feedback"
 }

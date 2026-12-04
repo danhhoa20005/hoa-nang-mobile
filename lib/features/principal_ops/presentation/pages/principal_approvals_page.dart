@@ -139,6 +139,7 @@ class _PrincipalApprovalsViewState extends State<PrincipalApprovalsView> {
                   status: state.status,
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
+                  showLastUpdated: true,
                   onRetry: () => bloc.add(ApprovalsStarted(isVicePrincipal: isVp, month: state.month)),
                   onRefresh: () async {
                     bloc.add(const ApprovalsRefreshed());

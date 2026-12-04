@@ -113,6 +113,7 @@ class GuardVisitorsDeliveriesView extends StatelessWidget {
                     status: state.status,
                     failure: state.failure,
                     lastUpdated: state.lastUpdated,
+                    showLastUpdated: true,
                     onRetry: () => context.read<GuardLogsBloc>().add(GuardLogsLoaded(dateKey: state.dateKey)),
                     onRefresh: () async {
                       final bloc = context.read<GuardLogsBloc>()..add(const GuardLogsRefreshed());

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/theme/app_colors.dart';
 import 'package:school_mobile/core/widgets/lucian_notched_nav_bar.dart';
+import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 Future<void> _loadFonts() async {
   final loader = FontLoader('Nunito');
@@ -41,7 +42,9 @@ void main() {
     await _loadFonts();
   });
 
-  testWidgets('Golden: LucianNotchedNavBar 3 vị trí Trái - Giữa - Phải (Light & Dark)', (tester) async {
+  testWidgets('Golden: LucianNotchedNavBar 3 vị trí Trái - Giữa - Phải (Light & Dark)', tags: const ['golden'], (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 720 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -51,6 +54,9 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           backgroundColor: AppPalette.background,
           body: Column(

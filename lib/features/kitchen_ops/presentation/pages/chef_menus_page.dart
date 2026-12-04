@@ -97,6 +97,7 @@ class _ChefMenusViewState extends State<ChefMenusView> {
                   status: state.status,
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
+                  showLastUpdated: true,
                   onRetry: () => context.read<ChefMenusBloc>().add(const ChefMenusStarted()),
                   onRefresh: () async {
                     final bloc = context.read<ChefMenusBloc>()..add(const ChefMenusRefreshed());

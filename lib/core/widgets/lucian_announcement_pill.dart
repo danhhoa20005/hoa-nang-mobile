@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/gen/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
@@ -135,14 +136,17 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
                 const SizedBox(width: 4),
                 Semantics(
                   button: true,
-                  label: widget.dismissTooltip ?? 'Thu gọn',
+                  label:
+                      widget.dismissTooltip ??
+                      Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonCollapse ??
+                      'Thu gọn',
                   child: InkWell(
                     borderRadius: AppRadius.chip,
                     onTap: () => _setMinimized(true),
-                    child: SizedBox(
-                      width: 32,
-                      height: 32,
-                      child: Icon(Icons.close_rounded, size: 16, color: scheme.onSurfaceVariant),
+                    child: const SizedBox(
+                      width: AppSizes.minTouch,
+                      height: AppSizes.minTouch,
+                      child: Icon(Icons.close_rounded, size: 16),
                     ),
                   ),
                 ),

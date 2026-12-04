@@ -181,6 +181,7 @@ class _PrincipalOperationsViewState extends State<PrincipalOperationsView> {
                   status: state.status,
                   failure: state.failure,
                   lastUpdated: state.lastUpdated,
+                  showLastUpdated: true,
                   onRetry: () => bloc.add(const OperationsStarted()),
                   onRefresh: () async {
                     bloc.add(const OperationsRefreshed());

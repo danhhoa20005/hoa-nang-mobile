@@ -3,41 +3,33 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/localization/l10n.dart';
 import '../../core/session/tenant_modules.dart';
+import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/chat/presentation/pages/conversations_page.dart';
 import '../../features/daily_care/presentation/pages/parent_care_book_page.dart';
 import '../../features/parent_home/presentation/pages/parent_home_page.dart';
 import '../../features/pickups/presentation/pages/parent_pickup_page.dart';
 import '../../features/settings/presentation/pages/account_page.dart';
+import '../navigation/role_nav_registry.dart';
 import '../router/app_paths.dart';
 import 'role_shell_scaffold.dart';
+import 'session_scope.dart';
 import 'tenant_module_gate.dart';
 
 /// Shell phụ huynh: Trang chủ / Sổ bé / Đón trẻ / Tin nhắn / Menu.
 StatefulShellRoute parentShellRoute() {
   return StatefulShellRoute.indexedStack(
     builder: (context, state, shell) {
-      final l10n = context.l10n;
+      final session = watchAuthSessionForShell(context);
+      final chatUnread = watchChatUnreadCount(context);
+      final visible = RoleNavRegistry.visibleDestinations(
+        role: UserRole.parent,
+        user: session?.user,
+        tenant: session?.tenant,
+      );
       return RoleShellScaffold(
         shell: shell,
-        destinations: [
-          ShellDestination(label: l10n.navHome, icon: Icons.home_outlined, selectedIcon: Icons.home_rounded),
-          ShellDestination(
-            label: l10n.navCareBook,
-            icon: Icons.menu_book_outlined,
-            selectedIcon: Icons.menu_book_rounded,
-          ),
-          ShellDestination(
-            label: l10n.navPickup,
-            icon: Icons.directions_walk_outlined,
-            selectedIcon: Icons.directions_walk_rounded,
-          ),
-          ShellDestination(
-            label: l10n.navMessages,
-            icon: Icons.chat_bubble_outline_rounded,
-            selectedIcon: Icons.chat_bubble_rounded,
-          ),
-          const ShellDestination(label: 'Menu', icon: Icons.menu_rounded, selectedIcon: Icons.menu_open_rounded),
-        ],
+        destinations: RoleNavRegistry.shellDestinations(context.l10n, visible, chatUnreadCount: chatUnread),
+        visibleBranchIndices: [for (final d in visible) d.branchIndex],
       );
     },
     branches: [

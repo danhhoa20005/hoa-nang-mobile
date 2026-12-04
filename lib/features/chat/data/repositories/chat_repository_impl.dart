@@ -117,4 +117,20 @@ class ChatRepositoryImpl implements ChatRepository {
       return requireMap(res).intOr('unreadCount');
     });
   }
+
+  @override
+  Future<Result<int>> getUnreadCount({Cancellation? cancellation}) {
+    return guardResult(() async {
+      final res = await _client.get(ApiEndpoints.chatUnread, cancellation: cancellation);
+      return requireMap(res).intOr('total');
+    });
+  }
+
+  @override
+  Future<Result<bool>> setArchived(String conversationId, {bool archived = true}) {
+    return guardResult(() async {
+      final res = await _client.patch(ApiEndpoints.conversationArchive(conversationId), body: {'archived': archived});
+      return requireMap(res).boolOr('archived', archived);
+    });
+  }
 }

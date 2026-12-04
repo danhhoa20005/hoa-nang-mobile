@@ -121,7 +121,7 @@ void main() {
     );
   }
 
-  testWidgets('Golden: Facebook Menu Teacher Light mode (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: Facebook Menu Teacher Light mode (390x844 @2x, Nunito)', tags: const ['golden'], (tester) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);
@@ -133,7 +133,7 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/menu_teacher_light.png'));
   });
 
-  testWidgets('Golden: Facebook Menu Teacher Dark mode (390x844 @2x, Nunito)', (tester) async {
+  testWidgets('Golden: Facebook Menu Teacher Dark mode (390x844 @2x, Nunito)', tags: const ['golden'], (tester) async {
     tester.view.devicePixelRatio = 2.0;
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     addTearDown(tester.view.resetPhysicalSize);

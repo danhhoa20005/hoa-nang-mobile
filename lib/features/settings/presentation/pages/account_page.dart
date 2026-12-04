@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/config/app_config.dart';
+import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
@@ -11,6 +13,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../core/widgets/lucian_copy_button.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../settings_routes.dart';
@@ -84,7 +87,7 @@ class _AccountPageState extends State<AccountPage> {
     final role = session?.user.role ?? UserRole.parent;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
-    final quickItems = FacebookQuickRailCatalog.forRole(context, role);
+    final quickItems = FacebookQuickRailCatalog.forRole(context, role, user: session?.user);
     final allShortcuts = FacebookAllShortcutsCatalog.forRole(context, role);
     final normalizedQuery = _query.trim().toLowerCase();
     final filteredShortcuts = normalizedQuery.isEmpty
@@ -95,7 +98,7 @@ class _AccountPageState extends State<AccountPage> {
       body: Column(
         children: [
           FacebookMenuTopBar(
-            title: 'Menu',
+            title: l10n.navMenu,
             searchOpen: _searchOpen,
             searchController: _searchController,
             onToggleSearch: _toggleSearch,
@@ -115,20 +118,20 @@ class _AccountPageState extends State<AccountPage> {
                       const SizedBox(height: AppSpacing.xs),
                     ],
                     if (quickItems.isNotEmpty && normalizedQuery.isEmpty) ...[
-                      const AppSectionHeader(title: 'Lối tắt của bạn', topPadding: AppSpacing.sm),
+                      AppSectionHeader(title: l10n.settingsMenuYourShortcuts, topPadding: AppSpacing.sm),
                       FacebookQuickShortcutRail(items: quickItems),
                     ],
                     AppSectionHeader(
                       title: normalizedQuery.isNotEmpty
-                          ? 'Kết quả tìm kiếm (${filteredShortcuts.length})'
-                          : 'Tất cả lối tắt',
+                          ? l10n.settingsMenuSearchResults(filteredShortcuts.length)
+                          : l10n.settingsMenuAllShortcuts,
                       topPadding: AppSpacing.sm,
                     ),
                     if (filteredShortcuts.isEmpty)
                       AppCard(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         child: Text(
-                          'Không tìm thấy mục phù hợp với "$_query".',
+                          l10n.settingsMenuSearchEmpty(_query),
                           style: Theme.of(
                             context,
                           ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -222,6 +225,7 @@ class _AccountPageState extends State<AccountPage> {
       nav(Icons.key_outlined, _K.moduleSettings, l.passwordTitle, AppPaths.changePassword),
       _act(Icons.devices_other_outlined, null, l.authLogoutAllDevices, () => _confirmLogout(c, allDevices: true)),
       nav(Icons.privacy_tip_outlined, _K.mascotSearching, l.settingsPrivacy, SettingsPaths.privacyFor(role)),
+      nav(Icons.gavel_outlined, _K.stickerBook, l.settingsTerms, SettingsPaths.termsFor(role)),
       _act(
         Icons.support_agent_outlined,
         _K.moduleMessages,
@@ -258,16 +262,57 @@ class _AccountPageState extends State<AccountPage> {
 
   Future<void> _showSupportDialog(BuildContext context, Tenant? tenant) {
     final l = context.l10n;
-    return showLucianDialog<void>(
+    final supportUrl = sl.isRegistered<AppConfig>() ? sl<AppConfig>().supportUrl?.trim() : null;
+    if (supportUrl == null || supportUrl.isEmpty) {
+      return showLucianDialog<void>(
+        context: context,
+        builder: (_) => LucianConfirmDialog(
+          title: l.settingsSupport,
+          subtitle: tenant != null ? l.settingsSupportSchool(tenant.name, tenant.code) : null,
+          // SECURITY/HONESTY: Không bịa số điện thoại hoặc email nhà trường khi backend chưa cung cấp.
+          message: l.settingsSupportMessage,
+          confirmLabel: l.commonClose,
+          showCancel: false,
+          icon: Icons.support_agent_rounded,
+        ),
+      );
+    }
+    return showDialog<void>(
       context: context,
-      builder: (_) => LucianConfirmDialog(
-        title: l.settingsSupport,
-        subtitle: tenant != null ? l.settingsSupportSchool(tenant.name, tenant.code) : null,
-        // SECURITY/HONESTY: Không bịa số điện thoại hoặc email nhà trường khi backend chưa cung cấp.
-        message: l.settingsSupportMessage,
-        confirmLabel: l.commonClose,
-        showCancel: false,
-        icon: Icons.support_agent_rounded,
+      builder: (dialogCtx) => AlertDialog(
+        icon: Icon(Icons.support_agent_rounded, color: Theme.of(dialogCtx).colorScheme.primary),
+        title: Text(l.settingsSupport),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (tenant != null) ...[
+              Text(
+                l.settingsSupportSchool(tenant.name, tenant.code),
+                style: Theme.of(dialogCtx).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+            ],
+            Text(l.settingsSupportMessage, style: Theme.of(dialogCtx).textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: SelectableText(
+                    supportUrl,
+                    style: Theme.of(dialogCtx).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(dialogCtx).colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                LucianCopyButton(text: supportUrl),
+              ],
+            ),
+          ],
+        ),
+        actions: [TextButton(onPressed: () => Navigator.of(dialogCtx).pop(), child: Text(l.commonClose))],
       ),
     );
   }

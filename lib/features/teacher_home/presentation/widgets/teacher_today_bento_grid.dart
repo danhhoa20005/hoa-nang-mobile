@@ -63,17 +63,20 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
         final attended = data.present + data.late;
         final absentTotal = data.absent + data.absentPermission;
         final allDone = data.totalStudents > 0 && data.notRecordedCount == 0;
-        final heroSubtitle = data.notRecordedCount > 0
-            ? l10n.teacherHomeNotRecordedCount(data.notRecordedCount)
-            : 'Đã hoàn tất điểm danh hôm nay';
+        // HN-024: Không bao giờ hiển thị "Đã hoàn tất điểm danh" khi lớp chưa có học sinh nào (totalStudents == 0).
+        final heroSubtitle = data.totalStudents <= 0
+            ? l10n.teacherHomeNoStudentsYet
+            : (data.notRecordedCount > 0
+                  ? l10n.teacherHomeNotRecordedCount(data.notRecordedCount)
+                  : l10n.teacherHomeAttendanceCompleted);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             HnStatusHeroCard(
-              tone: HnHeroTone.mint,
-              eyebrow: 'SĨ SỐ HÔM NAY',
-              headline: '$attended/${data.totalStudents} bé có mặt',
+              tone: data.totalStudents <= 0 ? HnHeroTone.info : HnHeroTone.mint,
+              eyebrow: l10n.teacherHomeTodayAttendanceEyebrow,
+              headline: l10n.teacherHomePresentCountLabel(attended, data.totalStudents),
               headlineWidget: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 6,
@@ -90,7 +93,7 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'bé có mặt',
+                    l10n.teacherHomePresentSuffix,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: heroTitleColor.withValues(alpha: 0.85),
@@ -107,7 +110,7 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        'Đủ',
+                        l10n.teacherHomeCompleteBadge,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: heroTitleColor,
                           fontWeight: FontWeight.w800,
@@ -122,7 +125,7 @@ class _AttendanceHeroAndMeter extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs + 2),
             LucianSegmentedMeter(
               title: l10n.teacherHomeClassOverviewTitle,
-              summaryText: '${data.recordedCount}/${data.totalStudents} bé',
+              summaryText: l10n.teacherHomeStudentsFraction(data.recordedCount, data.totalStudents),
               segments: [
                 LucianMeterSegment(
                   label: l10n.statusPresent,
@@ -178,36 +181,40 @@ class _TeacherDailyChecklist extends StatelessWidget {
       if (isTenantModuleEnabled(context, TenantModules.attendance))
         LucianChecklistItem(
           id: 'attendance',
-          title: 'Điểm danh sáng',
+          title: l10n.teacherHomeChecklistAttendanceTitle,
           subtitle: overview != null
-              ? '${overview.recordedCount}/${overview.totalStudents} bé đã ghi nhận'
-              : 'Mở bảng điểm danh lớp',
+              ? l10n.teacherHomeChecklistAttendanceSubtitle(overview.recordedCount, overview.totalStudents)
+              : l10n.teacherHomeChecklistAttendanceFallback,
           completed: attendanceDone,
           tag: attendanceDone
-              ? 'Xong'
-              : (overview != null && overview.notRecordedCount > 0 ? 'Còn ${overview.notRecordedCount}' : 'Cần làm'),
+              ? l10n.teacherHomeTagDone
+              : (overview != null && overview.notRecordedCount > 0
+                    ? l10n.teacherHomeTagRemaining(overview.notRecordedCount)
+                    : l10n.teacherHomeTagTodo),
           tagColor: attendanceDone ? semantic.success : semantic.warning,
           onTap: () => context.push(TeacherHomePaths.attendance),
         ),
       if (isTenantModuleEnabled(context, TenantModules.dailyCare))
         LucianChecklistItem(
           id: 'care',
-          title: 'Ghi sổ chăm sóc',
-          subtitle: 'Cập nhật ăn, ngủ và hoạt động cho phụ huynh',
+          title: l10n.teacherHomeChecklistCareTitle,
+          subtitle: l10n.teacherHomeChecklistCareSubtitle,
           completed: false,
-          tag: 'Hôm nay',
+          tag: l10n.commonToday,
           tagColor: semantic.info,
           onTap: () => context.go(TeacherHomePaths.careTab),
         ),
       if (isTenantModuleEnabled(context, TenantModules.pickups))
         LucianChecklistItem(
           id: 'pickup',
-          title: 'Xác nhận đón trả',
+          title: l10n.teacherHomeChecklistPickupTitle,
           subtitle: pickup != null
               ? l10n.teacherHomePickupPresentSummary(pickup.presentCount, pickup.totalStudents)
-              : 'Đối chiếu người đón và bàn giao trẻ an toàn',
+              : l10n.teacherHomeChecklistPickupFallback,
           completed: pickupDone,
-          tag: pickup == null ? 'Mở' : (pickupDone ? 'Xong' : 'Chờ ${pickup.waitingCount}'),
+          tag: pickup == null
+              ? l10n.teacherHomeTagOpen
+              : (pickupDone ? l10n.teacherHomeTagDone : l10n.teacherHomeTagWaiting(pickup.waitingCount)),
           tagColor: pickupDone ? semantic.success : semantic.warning,
           onTap: () => context.push(TeacherHomePaths.pickups),
         ),
@@ -217,8 +224,8 @@ class _TeacherDailyChecklist extends StatelessWidget {
     final remaining = items.where((i) => !i.completed).length;
 
     return LucianChecklistCard(
-      title: 'Việc cần làm hôm nay',
-      subtitle: remaining == 0 ? 'Đã hoàn thành hết hôm nay' : 'Còn $remaining đầu việc cần xử lý',
+      title: l10n.teacherHomeChecklistTitle,
+      subtitle: remaining == 0 ? l10n.commonChecklistAllDone : l10n.teacherHomeChecklistRemaining(remaining),
       items: items,
     );
   }

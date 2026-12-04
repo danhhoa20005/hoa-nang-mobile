@@ -31,5 +31,13 @@
   "chatDeleteConfirmMessage": "Nội dung tin nhắn sẽ bị ẩn với cả hai bên.",
   "chatRefreshTooltip": "Tải lại tin nhắn",
   "chatStudentClass": "{student} · {className}",
-  "@chatStudentClass": {"placeholders": {"student": {"type": "String"}, "className": {"type": "String"}}}
+  "@chatStudentClass": {"placeholders": {"student": {"type": "String"}, "className": {"type": "String"}}},
+  "chatMoreOptions": "Tùy chọn cuộc trò chuyện",
+  "chatArchiveAction": "Lưu trữ cuộc trò chuyện",
+  "chatArchiveConfirmTitle": "Lưu trữ cuộc trò chuyện?",
+  "chatArchiveConfirmMessage": "Cuộc trò chuyện sẽ được ẩn khỏi danh sách tin nhắn chính. Tin nhắn mới sau này vẫn có thể hiển thị lại theo quy định của nhà trường.",
+  "chatArchivedSuccess": "Đã lưu trữ cuộc trò chuyện.",
+  "chatSafetyAction": "Hướng dẫn an toàn & phản ánh vi phạm",
+  "chatSafetyTitle": "An toàn trao đổi trong nhà trường",
+  "chatSafetyBody": "Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức."
 }
