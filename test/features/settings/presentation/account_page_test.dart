@@ -269,7 +269,9 @@ void main() {
             ),
           ),
         );
-        await tester.pumpWidget(wrap(const AccountPage(), theme: AppTheme.build(RoleTheme.teacher, Brightness.light)));
+        await tester.pumpWidget(
+          wrap(AccountPage(key: ValueKey(rawRole)), theme: AppTheme.build(RoleTheme.teacher, Brightness.light)),
+        );
         await tester.pumpAndSettle();
         expect(find.text(quickA), findsOneWidget);
         expect(find.text(expectedB), findsOneWidget);

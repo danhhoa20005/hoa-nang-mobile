@@ -82,17 +82,16 @@ class _HnStaggerRevealState extends State<HnStaggerReveal> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
+    if (MediaQuery.disableAnimationsOf(context) || _controller.isCompleted) return widget.child;
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
         if (_controller.isCompleted) return child!;
-        return Opacity(
-          opacity: _opacity.value.clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(0, _slide.value),
-            child: Transform.scale(scale: _scale.value, alignment: Alignment.center, child: child),
-          ),
+        final matrix = Matrix4.translationValues(0, _slide.value, 0)
+          ..multiply(Matrix4.diagonal3Values(_scale.value, _scale.value, 1.0));
+        return FadeTransition(
+          opacity: _opacity,
+          child: Transform(transform: matrix, alignment: Alignment.center, child: child),
         );
       },
       child: widget.child,
@@ -114,14 +113,17 @@ class HnSunlitBackdrop extends StatefulWidget {
 
 class _HnSunlitBackdropState extends State<HnSunlitBackdrop> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _bloom;
+  late final Animation<double> _bloomOpacity;
   bool _started = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
-    _bloom = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+    _bloomOpacity = Tween<double>(
+      begin: 0.45,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
   }
 
   @override
@@ -168,9 +170,8 @@ class _HnSunlitBackdropState extends State<HnSunlitBackdrop> with SingleTickerPr
         child: SizedBox(
           height: widget.height,
           width: double.infinity,
-          child: AnimatedBuilder(
-            animation: _bloom,
-            builder: (context, child) => Opacity(opacity: 0.45 + 0.55 * _bloom.value, child: child),
+          child: FadeTransition(
+            opacity: _bloomOpacity,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -185,16 +186,16 @@ class _HnSunlitBackdropState extends State<HnSunlitBackdrop> with SingleTickerPr
                   ),
                 ),
                 // Ảnh minh họa tán cây xanh & mặt trời cười góc trên từ 05_Backgrounds/
-                Opacity(
-                  opacity: isDark ? 0.50 : 0.44,
-                  child: Image.asset(
-                    sceneAsset,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                    filterQuality: FilterQuality.medium,
-                    gaplessPlayback: true,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
+                Image.asset(
+                  sceneAsset,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  opacity: isDark
+                      ? const AlwaysStoppedAnimation<double>(0.50)
+                      : const AlwaysStoppedAnimation<double>(0.44),
+                  filterQuality: FilterQuality.medium,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
                 AppPatternOverlay(patternAsset: patternAsset, opacity: 0.16, scale: 3.6),
                 // Lớp màn hòa chuyển xuống nền trang để giữ độ tương phản chữ tiêu đề >= 9:1.

@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -86,6 +87,14 @@ class AppAvatar extends StatelessWidget {
 
   static final RegExp _dataUriImagePrefix = RegExp(r'^data:image/(?:jpeg|jpg|png|webp);base64,', caseSensitive: false);
   static const int _maxDecodedBytes = 2 * 1024 * 1024;
+  static const int _maxDataUriCacheEntries = 64;
+  static final LinkedHashMap<String, Uint8List> _dataUriCache = LinkedHashMap<String, Uint8List>();
+
+  /// Xóa bộ đệm ảnh data-URI trong RAM khi đăng xuất / đổi phiên (SECURITY + giải phóng bộ nhớ).
+  static void clearMemoryCache() => _dataUriCache.clear();
+
+  /// Số ảnh data-URI hiện lưu trong LRU RAM (chỉ dùng kiểm thử & giám sát bộ nhớ).
+  static int get memoryCacheLength => _dataUriCache.length;
 
   final String name;
   final double size;
@@ -101,11 +110,20 @@ class AppAvatar extends StatelessWidget {
   final String? semanticLabel;
 
   static Uint8List? _decodeDataUri(String url) {
+    final cached = _dataUriCache.remove(url);
+    if (cached != null) {
+      _dataUriCache[url] = cached;
+      return cached;
+    }
     final match = _dataUriImagePrefix.firstMatch(url);
     if (match == null) return null;
     try {
       final bytes = base64Decode(url.substring(match.end));
       if (bytes.isEmpty || bytes.length > _maxDecodedBytes) return null;
+      if (_dataUriCache.length >= _maxDataUriCacheEntries) {
+        _dataUriCache.remove(_dataUriCache.keys.first);
+      }
+      _dataUriCache[url] = bytes;
       return bytes;
     } catch (_) {
       return null;

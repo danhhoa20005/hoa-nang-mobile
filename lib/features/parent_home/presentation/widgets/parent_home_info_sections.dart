@@ -86,9 +86,9 @@ class AnnouncementsHomeSection extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
-    final mq = MediaQuery.of(context);
-    final layoutKey =
-        '${mq.size.width.round()}-${mq.textScaler.scale(1).toStringAsFixed(1)}-${Localizations.localeOf(context).languageCode}';
+    final width = MediaQuery.sizeOf(context).width.round();
+    final textScale = MediaQuery.textScalerOf(context).scale(1).toStringAsFixed(1);
+    final layoutKey = '$width-$textScale-${Localizations.localeOf(context).languageCode}';
 
     final Widget body = switch (section.status) {
       LoadStatus.initial || LoadStatus.loading => const AppCard(child: AppSkeleton(lines: 2, showAvatar: false)),

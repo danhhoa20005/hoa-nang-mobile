@@ -144,11 +144,15 @@ class _RenderReadableText extends RenderProxyBox {
   static final RegExp _whitespace = RegExp(r'\s+');
 
   _ReadableTextConfig _config;
-  bool _metricsDirty = true;
+  bool _fullWidthDirty = true;
+  bool _wordMetricsDirty = true;
   double _fullWidth = 0;
   double _maxWordWidth = 0;
   int _wordCount = 0;
   bool _hasExplicitNewline = false;
+
+  double? _cachedIntrinsicWidth;
+  double? _cachedIntrinsicHeight;
 
   double _scale = 1.0;
   Offset _paintOffset = Offset.zero;
@@ -156,41 +160,56 @@ class _RenderReadableText extends RenderProxyBox {
 
   void updateConfig(_ReadableTextConfig next) {
     if (_config.sameLayoutAs(next)) return;
-    if (!_config.sameMetricsAs(next)) _metricsDirty = true;
+    if (!_config.sameMetricsAs(next)) {
+      _fullWidthDirty = true;
+      _wordMetricsDirty = true;
+    }
+    _cachedIntrinsicWidth = null;
+    _cachedIntrinsicHeight = null;
     _config = next;
     markNeedsLayout();
   }
 
-  void _ensureMetrics() {
-    if (!_metricsDirty) return;
-    _metricsDirty = false;
+  double _measureSingleLine(String sample) {
+    final painter = TextPainter(
+      text: TextSpan(text: sample, style: _config.effectiveStyle),
+      maxLines: 1,
+      textDirection: _config.textDirection,
+      textScaler: _config.textScaler,
+    )..layout();
+    final w = painter.width;
+    painter.dispose();
+    return w;
+  }
+
+  /// Fast path: chỉ đo tổng chiều rộng 1 dòng; bỏ qua tách từ khi văn bản đã vừa khít 1 dòng.
+  void _ensureFullWidth() {
+    if (!_fullWidthDirty) return;
+    _fullWidthDirty = false;
     final text = _config.data;
     _hasExplicitNewline = text.contains('\n');
     if (text.isEmpty) {
       _fullWidth = 0;
       _maxWordWidth = 0;
       _wordCount = 0;
+      _wordMetricsDirty = false;
       return;
     }
+    _fullWidth = _hasExplicitNewline ? double.infinity : _measureSingleLine(text);
+  }
 
-    double measureSingleLine(String sample) {
-      final painter = TextPainter(
-        text: TextSpan(text: sample, style: _config.effectiveStyle),
-        maxLines: 1,
-        textDirection: _config.textDirection,
-        textScaler: _config.textScaler,
-      )..layout();
-      final w = painter.width;
-      painter.dispose();
-      return w;
-    }
-
-    _fullWidth = _hasExplicitNewline ? double.infinity : measureSingleLine(text);
+  /// Lazy path: chỉ tách từ và đo từ dài nhất khi thực sự cần xuống dòng hoặc tính minIntrinsicWidth.
+  void _ensureWordMetrics() {
+    _ensureFullWidth();
+    if (!_wordMetricsDirty) return;
+    _wordMetricsDirty = false;
+    final text = _config.data;
+    if (text.isEmpty) return;
 
     final words = text.trim().split(_whitespace).where((w) => w.isNotEmpty).toList(growable: false);
     _wordCount = words.length;
     if (_wordCount <= 1) {
-      _maxWordWidth = _hasExplicitNewline ? measureSingleLine(text.trim()) : _fullWidth;
+      _maxWordWidth = _hasExplicitNewline ? _measureSingleLine(text.trim()) : _fullWidth;
       return;
     }
 
@@ -198,31 +217,30 @@ class _RenderReadableText extends RenderProxyBox {
     final seen = <String>{};
     for (final word in words) {
       if (!seen.add(word)) continue;
-      final w = measureSingleLine(word);
+      final w = _measureSingleLine(word);
       if (w > widest) widest = w;
     }
     _maxWordWidth = widest;
   }
 
   _LayoutPlan _planForWidth(double maxWidth) {
-    _ensureMetrics();
+    _ensureFullWidth();
     if (_config.data.isEmpty || maxWidth.isInfinite || maxWidth <= 0) {
       return _LayoutPlan(layoutWidth: maxWidth, scale: 1.0, forceSingleLine: false);
     }
 
-    // 1. Vừa khít 1 dòng ở cỡ chữ chuẩn -> giữ nguyên 100%, không biến đổi.
+    // 1. Vừa khít 1 dòng ở cỡ chữ chuẩn -> giữ nguyên 100%, không tách từ / không biến đổi.
     if (!_hasExplicitNewline && _fullWidth <= maxWidth + 0.5) {
       return _LayoutPlan(layoutWidth: maxWidth, scale: 1.0, forceSingleLine: false);
     }
 
-    // 2. Bắt buộc 1 dòng hoặc chỉ có 1 từ đơn (không có dấu cách -> cấm gãy từng chữ).
-    final hasSpaces = _wordCount > 1;
-    if (_config.singleLineOnly || (!hasSpaces && !_hasExplicitNewline)) {
-      final fitScale = _fullWidth > 0 ? (maxWidth / _fullWidth).clamp(0.1, 1.0) : 1.0;
+    // 2. Bắt buộc 1 dòng -> thu nhỏ trực tiếp trên 1 dòng, không cần đo từng từ.
+    if (_config.singleLineOnly) {
+      final fitScale = _fullWidth > 0 && _fullWidth.isFinite ? (maxWidth / _fullWidth).clamp(0.1, 1.0) : 1.0;
       return _LayoutPlan(layoutWidth: double.infinity, scale: fitScale, forceSingleLine: true);
     }
 
-    // 3. Ưu tiên 1 dòng nếu chỉ tràn nhẹ trong ngưỡng cho phép (minSingleLineScale).
+    // 3. Ưu tiên 1 dòng nếu chỉ tràn nhẹ trong ngưỡng cho phép (minSingleLineScale) -> không cần đo từng từ.
     if (_config.preferSingleLine && !_hasExplicitNewline && _fullWidth > 0) {
       final singleLineRatio = maxWidth / _fullWidth;
       if (singleLineRatio >= _config.minSingleLineScale) {
@@ -230,19 +248,29 @@ class _RenderReadableText extends RenderProxyBox {
       }
     }
 
-    // 4. Xuống dòng theo dấu cách: nếu mọi từ đều lọt khung -> xuống dòng chuẩn ở scale 1.0.
+    // 4. Cần xuống dòng -> lúc này mới đo từng từ (lazy) để chặn gãy giữa từ.
+    _ensureWordMetrics();
+    final hasSpaces = _wordCount > 1;
+    if (!hasSpaces && !_hasExplicitNewline) {
+      final fitScale = _fullWidth > 0 ? (maxWidth / _fullWidth).clamp(0.1, 1.0) : 1.0;
+      return _LayoutPlan(layoutWidth: double.infinity, scale: fitScale, forceSingleLine: true);
+    }
+
+    // 5. Xuống dòng theo dấu cách: nếu mọi từ đều lọt khung -> xuống dòng chuẩn ở scale 1.0.
     if (_maxWordWidth <= maxWidth + 0.5) {
       return _LayoutPlan(layoutWidth: maxWidth, scale: 1.0, forceSingleLine: false);
     }
 
-    // 5. Có từ đơn dài hơn khung -> mở rộng khung đo vừa bằng từ dài nhất rồi thu nhỏ đồng đều
-    //    để không bao giờ gãy giữa chữ mà vẫn xuống dòng tự nhiên tại các dấu cách.
+    // 6. Có từ đơn dài hơn khung -> mở rộng khung đo vừa bằng từ dài nhất rồi thu nhỏ đồng đều.
     final safeLayoutWidth = _maxWordWidth + 1.0;
     final wordScale = (maxWidth / safeLayoutWidth).clamp(_config.minWordFitScale, 1.0);
     return _LayoutPlan(layoutWidth: safeLayoutWidth, scale: wordScale, forceSingleLine: false);
   }
 
   double _measureHeight(double width) {
+    if (_cachedIntrinsicHeight != null && _cachedIntrinsicWidth == width) {
+      return _cachedIntrinsicHeight!;
+    }
     if (_config.data.isEmpty) {
       final painter = TextPainter(
         text: TextSpan(text: '', style: _config.effectiveStyle),
@@ -251,6 +279,8 @@ class _RenderReadableText extends RenderProxyBox {
       )..layout();
       final h = painter.height;
       painter.dispose();
+      _cachedIntrinsicWidth = width;
+      _cachedIntrinsicHeight = h;
       return h;
     }
     final plan = _planForWidth(width);
@@ -263,6 +293,8 @@ class _RenderReadableText extends RenderProxyBox {
     )..layout(maxWidth: plan.layoutWidth);
     final h = painter.height * plan.scale;
     painter.dispose();
+    _cachedIntrinsicWidth = width;
+    _cachedIntrinsicHeight = h;
     return h;
   }
 
@@ -282,15 +314,20 @@ class _RenderReadableText extends RenderProxyBox {
 
   @override
   double computeMinIntrinsicWidth(double height) {
-    _ensureMetrics();
-    if (_config.singleLineOnly) return _fullWidth.isFinite ? _fullWidth : _maxWordWidth;
+    if (_config.singleLineOnly) {
+      _ensureFullWidth();
+      if (_fullWidth.isFinite) return _fullWidth;
+    }
+    _ensureWordMetrics();
     return _maxWordWidth;
   }
 
   @override
   double computeMaxIntrinsicWidth(double height) {
-    _ensureMetrics();
-    return _fullWidth.isFinite ? _fullWidth : _maxWordWidth;
+    _ensureFullWidth();
+    if (_fullWidth.isFinite) return _fullWidth;
+    _ensureWordMetrics();
+    return _maxWordWidth;
   }
 
   @override

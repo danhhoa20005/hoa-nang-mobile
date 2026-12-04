@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/create_pickup_bloc.dart';
@@ -127,7 +128,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final child = context.watch<ChildSelectorBloc>().state.selected;
+    final child = context.select<ChildSelectorBloc, StudentSummary?>((b) => b.state.selected);
 
     return BlocConsumer<CreatePickupBloc, CreatePickupState>(
       listenWhen: (a, b) => a.submitStatus != b.submitStatus,

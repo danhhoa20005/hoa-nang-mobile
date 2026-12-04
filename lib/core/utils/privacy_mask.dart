@@ -6,6 +6,8 @@ import '../formatting/formatters.dart';
 /// - Mặc định ẩn (`revealed: false`), người dùng chủ động bấm nút mắt để xem tạm thời.
 /// - Không thay thế phân quyền server; chỉ tăng lớp riêng tư trên thiết bị.
 abstract final class PrivacyMask {
+  static final RegExp _nonDigits = RegExp(r'\D');
+
   /// Che số tiền khác 0 thành `***.***.*** ₫`; khi [revealed] = true hiển thị đầy đủ.
   static String money(int? amount, {required bool revealed, String locale = 'vi', String emptyText = '—'}) {
     if (amount == null) return emptyText;
@@ -18,7 +20,7 @@ abstract final class PrivacyMask {
     final value = (raw ?? '').trim();
     if (value.isEmpty) return emptyText;
     if (revealed) return value;
-    final digits = value.replaceAll(RegExp(r'\D'), '');
+    final digits = value.replaceAll(_nonDigits, '');
     if (digits.length <= 4) return '****';
     if (digits.length <= 7) {
       return '${digits.substring(0, 2)}***${digits.substring(digits.length - 2)}';

@@ -85,7 +85,9 @@ class _LucianOtpInputState extends State<LucianOtpInput> with TickerProviderStat
     super.dispose();
   }
 
-  String _digits(String raw) => raw.replaceAll(RegExp(r'\D'), '');
+  static final RegExp _nonDigits = RegExp(r'\D');
+
+  String _digits(String raw) => raw.replaceAll(_nonDigits, '');
 
   void _onFocusChanged() {
     if (mounted) setState(() {});

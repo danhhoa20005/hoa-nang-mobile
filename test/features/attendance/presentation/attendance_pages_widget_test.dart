@@ -334,7 +334,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ngày sinh: 15/03/2023'), findsOneWidget);
-    expect(find.text('Chưa có ngày sinh'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
     final initialErr = tester.takeException();
     expect(initialErr, isNull, reason: initialErr is FlutterError ? initialErr.toStringDeep() : '$initialErr');
@@ -354,5 +353,8 @@ void main() {
     await tester.tap(find.text('Đóng'));
     await tester.pumpAndSettle();
     expect(find.text('Nhận diện học sinh'), findsNothing);
+
+    await tester.scrollUntilVisible(find.text('Bé Minh Khôi'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Chưa có ngày sinh'), findsOneWidget);
   });
 }

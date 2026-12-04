@@ -202,7 +202,7 @@ class MessageBubble extends StatelessWidget {
     return Align(
       alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
         child: Semantics(
           onLongPressHint: onLongPress != null
               ? (Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonMessageOptions ??

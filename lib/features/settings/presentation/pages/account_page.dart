@@ -83,7 +83,6 @@ class _AccountPageState extends State<AccountPage> {
     final l10n = context.l10n;
     final session = context.select<AuthBloc, AuthSession?>((b) => b.state.session);
     final isSigningOut = context.select<AuthBloc, bool>((b) => b.state.isSigningOut);
-    final settings = context.watch<SettingsBloc>().state;
     final role = session?.user.role ?? UserRole.unsupported;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
@@ -152,7 +151,9 @@ class _AccountPageState extends State<AccountPage> {
                       title: l10n.settingsSectionPreferences,
                       expanded: _prefsExpanded,
                       onToggle: () => setState(() => _prefsExpanded = !_prefsExpanded),
-                      child: AccountPreferencesCard(settings: settings),
+                      child: BlocBuilder<SettingsBloc, SettingsState>(
+                        builder: (_, settings) => AccountPreferencesCard(settings: settings),
+                      ),
                     ),
                     FacebookExpandableSection(
                       icon: Icons.shield_outlined,

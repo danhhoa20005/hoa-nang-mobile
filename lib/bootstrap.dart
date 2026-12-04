@@ -17,7 +17,10 @@ Future<void> bootstrap() async {
   await runZonedGuarded(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      // PERFORMANCE: Giới hạn bộ đệm ảnh giải mã (64MB / 120 ảnh) tránh phình RAM trên máy Android tầm trung.
+      PaintingBinding.instance.imageCache
+        ..maximumSize = 120
+        ..maximumSizeBytes = 64 << 20;
       SystemChrome.setSystemUIOverlayStyle(
         const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
@@ -26,9 +29,13 @@ Future<void> bootstrap() async {
         ),
       );
       final config = AppConfig.fromEnvironment();
-      await initializeDateFormatting('vi');
-      await initializeDateFormatting('en');
-      await configureDependencies(config);
+      // PERFORMANCE: Chạy song song các tác vụ khởi tạo độc lập để rút ngắn cold-start tới khung hình đầu.
+      await (
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
+        initializeDateFormatting('vi'),
+        initializeDateFormatting('en'),
+        configureDependencies(config),
+      ).wait;
       RedactedLogger.installGlobalErrorHandlers();
       runApp(const SchoolApp());
     },

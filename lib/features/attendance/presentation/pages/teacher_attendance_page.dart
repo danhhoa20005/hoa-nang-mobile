@@ -152,43 +152,47 @@ class TeacherAttendanceView extends StatelessWidget {
 
     return RefreshIndicator(
       onRefresh: () => _onRefresh(context, state),
-      child: ListView(
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-        children: [
-          headingAndDate,
-          if (state.lastOutcome?.hasUnknown ?? false)
-            AppUnknownWriteState(
-              title: l10n.attendanceUnknownSaveTitle,
-              message: l10n.attendanceSaveUnknown,
-              reconcileLabel: l10n.attendanceReloadStatus,
-              onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
-            ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter),
-            child: TeacherAttendanceOverview(
-              state: state,
-              onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
-            ),
-          ),
-          if (state.isDirty)
-            LucianUnsavedBar(
-              visible: true,
-              label: l10n.attendanceUnsavedCount(state.dirtyCount),
-              saveLabel: l10n.commonSave,
-              saving: state.isSubmitting,
-              onSave: () => _confirmAndSubmit(context, bloc, state),
-            ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+        slivers: [
+          SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = 0; i < state.rows.length; i++) ...[
-                  if (i > 0) const SizedBox(height: AppSpacing.xs),
-                  _buildRowCard(context, bloc, state, state.rows[i]),
-                ],
+                headingAndDate,
+                if (state.lastOutcome?.hasUnknown ?? false)
+                  AppUnknownWriteState(
+                    title: l10n.attendanceUnknownSaveTitle,
+                    message: l10n.attendanceSaveUnknown,
+                    reconcileLabel: l10n.attendanceReloadStatus,
+                    onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
+                  ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: gutter),
+                  child: TeacherAttendanceOverview(
+                    state: state,
+                    onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
+                  ),
+                ),
+                if (state.isDirty)
+                  LucianUnsavedBar(
+                    visible: true,
+                    label: l10n.attendanceUnsavedCount(state.dirtyCount),
+                    saveLabel: l10n.commonSave,
+                    saving: state.isSubmitting,
+                    onSave: () => _confirmAndSubmit(context, bloc, state),
+                  ),
               ],
+            ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.lg),
+            sliver: SliverList.builder(
+              itemCount: state.rows.length,
+              itemBuilder: (context, index) => Padding(
+                padding: EdgeInsets.only(top: index > 0 ? AppSpacing.xs : 0),
+                child: RepaintBoundary(child: _buildRowCard(context, bloc, state, state.rows[index])),
+              ),
             ),
           ),
         ],

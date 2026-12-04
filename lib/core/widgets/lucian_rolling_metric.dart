@@ -21,11 +21,13 @@ class LucianRollingMetric extends StatefulWidget {
 }
 
 class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTickerProviderStateMixin {
+  static final RegExp _digitRe = RegExp(r'\d');
+
   late final AnimationController _controller;
   String _prev = '';
   bool _started = false;
 
-  bool get _hasDigits => RegExp(r'\d').hasMatch(widget.value);
+  bool get _hasDigits => _digitRe.hasMatch(widget.value);
 
   @override
   void initState() {
@@ -41,7 +43,7 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
     if (!_hasDigits || MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1.0;
     } else {
-      _prev = widget.value.replaceAll(RegExp(r'\d'), '0');
+      _prev = widget.value.replaceAll(_digitRe, '0');
       _controller.forward();
     }
   }

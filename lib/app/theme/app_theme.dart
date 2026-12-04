@@ -17,8 +17,12 @@ enum RoleTheme { neutral, parent, teacher }
 /// Dark Mode Duolingo Night (`#131F24`) / Slate (`#1B2A32`) và bộ font `Nunito` (400–800).
 abstract final class AppTheme {
   static const String brandFontFamily = 'Nunito';
+  static final Map<(RoleTheme, Brightness), ThemeData> _themeCache = <(RoleTheme, Brightness), ThemeData>{};
 
-  static ThemeData build(RoleTheme role, Brightness brightness) {
+  static ThemeData build(RoleTheme role, Brightness brightness) =>
+      _themeCache.putIfAbsent((role, brightness), () => _buildUncached(role, brightness));
+
+  static ThemeData _buildUncached(RoleTheme role, Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final scheme = isDark ? _darkScheme(role) : _lightScheme(role);
     final tactile = isDark ? TactileTheme.dark : TactileTheme.light;

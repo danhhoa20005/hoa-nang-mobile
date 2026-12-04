@@ -97,146 +97,177 @@ class _GuardPickupRosterTabState extends State<GuardPickupRosterTab> {
         .where((p) => p.isScheduled && _matchesScheduled(p, needle))
         .toList(growable: false);
     final items = roster?.items ?? const <GuardPickupRosterItem>[];
-    final filteredItems = items.where((item) => _matchesRosterItem(item, needle)).toList(growable: false);
+    final filteredItems = <GuardPickupRosterItem>[];
+    var waitingCount = 0;
+    var scheduledCount = 0;
+    var departedCount = 0;
+    var absentCount = 0;
+    for (final item in items) {
+      if (item.departed) {
+        departedCount++;
+      } else {
+        if (item.isAbsent) {
+          absentCount++;
+        } else {
+          waitingCount++;
+        }
+        if (item.hasScheduledPickup) scheduledCount++;
+      }
+      if (_matchesRosterItem(item, needle)) filteredItems.add(item);
+    }
 
-    final waitingCount = items.where((i) => !i.departed && !i.isAbsent).length;
-    final scheduledCount = items.where((i) => !i.departed && i.hasScheduledPickup).length;
-    final departedCount = items.where((i) => i.departed).length;
-    final absentCount = items.where((i) => !i.departed && i.isAbsent).length;
-
-    return ListView(
+    return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xl),
-      children: [
-        if (state.classrooms.isEmpty)
-          AppCard(child: Text(l10n.guardNoActiveClassrooms))
-        else ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final cls in state.classrooms) ...[
-                  AppFilterChip(
-                    label: cls.name,
-                    selected: cls.id == state.selectedClassroomId,
-                    onSelected: (_) => bloc.add(GuardGateClassroomSelected(cls.id)),
+                if (state.classrooms.isEmpty)
+                  AppCard(child: Text(l10n.guardNoActiveClassrooms))
+                else ...[
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final cls in state.classrooms) ...[
+                          AppFilterChip(
+                            label: cls.name,
+                            selected: cls.id == state.selectedClassroomId,
+                            onSelected: (_) => bloc.add(GuardGateClassroomSelected(cls.id)),
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                        ],
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (state.rosterLoading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else ...[
+                    if (state.rosterFailure != null) ...[
+                      LucianInlineAlert(
+                        tone: LucianAlertTone.warning,
+                        title: l10n.commonStaleData,
+                        message: failureMessage(l10n, state.rosterFailure!),
+                        action: state.selectedClassroomId.isEmpty
+                            ? null
+                            : AppButton(
+                                label: l10n.commonRetry,
+                                variant: AppButtonVariant.outlined,
+                                expand: false,
+                                onPressed: () => bloc.add(GuardGateClassroomSelected(state.selectedClassroomId)),
+                              ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                    if (roster != null) ...[
+                      _RosterSummaryCard(roster: roster),
+                      if (roster.items.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        AppSearchBar(
+                          controller: _searchCtrl,
+                          hint: l10n.guardRosterSearchHint,
+                          onChanged: (value) => setState(() => _query = value),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              AppFilterChip(
+                                label: l10n.guardFilterAll,
+                                count: items.length,
+                                selected: _statusFilter == _RosterStatusFilter.all,
+                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.all),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              AppFilterChip(
+                                label: l10n.guardStatusWaitingPickup,
+                                count: waitingCount,
+                                selected: _statusFilter == _RosterStatusFilter.waiting,
+                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.waiting),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              AppFilterChip(
+                                label: l10n.statusScheduled,
+                                count: scheduledCount,
+                                selected: _statusFilter == _RosterStatusFilter.scheduled,
+                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.scheduled),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              AppFilterChip(
+                                label: l10n.statusConfirmed,
+                                count: departedCount,
+                                selected: _statusFilter == _RosterStatusFilter.departed,
+                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.departed),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              AppFilterChip(
+                                label: l10n.guardStatusAbsent,
+                                count: absentCount,
+                                selected: _statusFilter == _RosterStatusFilter.absent,
+                                onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.absent),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (scheduledOnly.isNotEmpty) ...[
+                        AppSectionHeader(title: l10n.guardScheduledPickupsHeader),
+                        for (final rec in scheduledOnly) ...[
+                          GuardScheduledPickupCard(
+                            record: rec,
+                            busy: state.isSubmitting,
+                            onOpenDetail: () => showGuardPickupDetailSheet(
+                              context,
+                              bloc: bloc,
+                              item: _findRosterItem(roster, rec.studentId),
+                              scheduledRecord: rec,
+                              busy: state.isSubmitting,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                        ],
+                      ],
+                      AppSectionHeader(title: l10n.guardStudentListHeader(filteredItems.length)),
+                      if (roster.items.isEmpty)
+                        AppCard(child: Text(l10n.guardClassroomNoStudents))
+                      else if (filteredItems.isEmpty)
+                        AppFilterEmptyState(
+                          title: l10n.guardNoMatchingStudentsTitle,
+                          message: l10n.guardRosterFilterEmptyMsg,
+                          clearLabel: l10n.commonClearFilter,
+                          onClearFilter: _clearFilters,
+                        ),
+                    ] else if (state.rosterFailure == null)
+                      AppCard(child: Text(l10n.guardSelectClassroomPrompt, style: theme.textTheme.bodyMedium)),
+                  ],
                 ],
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          if (state.rosterLoading)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else ...[
-            if (state.rosterFailure != null) ...[
-              LucianInlineAlert(
-                tone: LucianAlertTone.warning,
-                title: l10n.commonStaleData,
-                message: failureMessage(l10n, state.rosterFailure!),
-                action: state.selectedClassroomId.isEmpty
-                    ? null
-                    : AppButton(
-                        label: l10n.commonRetry,
-                        variant: AppButtonVariant.outlined,
-                        expand: false,
-                        onPressed: () => bloc.add(GuardGateClassroomSelected(state.selectedClassroomId)),
-                      ),
+        ),
+        if (state.classrooms.isNotEmpty && !state.rosterLoading && roster != null && filteredItems.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xl),
+            sliver: SliverList.builder(
+              itemCount: filteredItems.length,
+              itemBuilder: (context, index) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: RepaintBoundary(
+                  child: GuardRosterStudentCard(item: filteredItems[index], busy: state.isSubmitting, bloc: bloc),
+                ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            if (roster != null) ...[
-              _RosterSummaryCard(roster: roster),
-              if (roster.items.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
-                AppSearchBar(
-                  controller: _searchCtrl,
-                  hint: l10n.guardRosterSearchHint,
-                  onChanged: (value) => setState(() => _query = value),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      AppFilterChip(
-                        label: l10n.guardFilterAll,
-                        count: items.length,
-                        selected: _statusFilter == _RosterStatusFilter.all,
-                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.all),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      AppFilterChip(
-                        label: l10n.guardStatusWaitingPickup,
-                        count: waitingCount,
-                        selected: _statusFilter == _RosterStatusFilter.waiting,
-                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.waiting),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      AppFilterChip(
-                        label: l10n.statusScheduled,
-                        count: scheduledCount,
-                        selected: _statusFilter == _RosterStatusFilter.scheduled,
-                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.scheduled),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      AppFilterChip(
-                        label: l10n.statusConfirmed,
-                        count: departedCount,
-                        selected: _statusFilter == _RosterStatusFilter.departed,
-                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.departed),
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      AppFilterChip(
-                        label: l10n.guardStatusAbsent,
-                        count: absentCount,
-                        selected: _statusFilter == _RosterStatusFilter.absent,
-                        onSelected: (_) => setState(() => _statusFilter = _RosterStatusFilter.absent),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              if (scheduledOnly.isNotEmpty) ...[
-                AppSectionHeader(title: l10n.guardScheduledPickupsHeader),
-                for (final rec in scheduledOnly) ...[
-                  GuardScheduledPickupCard(
-                    record: rec,
-                    busy: state.isSubmitting,
-                    onOpenDetail: () => showGuardPickupDetailSheet(
-                      context,
-                      bloc: bloc,
-                      item: _findRosterItem(roster, rec.studentId),
-                      scheduledRecord: rec,
-                      busy: state.isSubmitting,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                ],
-              ],
-              AppSectionHeader(title: l10n.guardStudentListHeader(filteredItems.length)),
-              if (roster.items.isEmpty)
-                AppCard(child: Text(l10n.guardClassroomNoStudents))
-              else if (filteredItems.isEmpty)
-                AppFilterEmptyState(
-                  title: l10n.guardNoMatchingStudentsTitle,
-                  message: l10n.guardRosterFilterEmptyMsg,
-                  clearLabel: l10n.commonClearFilter,
-                  onClearFilter: _clearFilters,
-                )
-              else
-                for (final item in filteredItems) ...[
-                  GuardRosterStudentCard(item: item, busy: state.isSubmitting, bloc: bloc),
-                  const SizedBox(height: AppSpacing.xs),
-                ],
-            ] else if (state.rosterFailure == null)
-              AppCard(child: Text(l10n.guardSelectClassroomPrompt, style: theme.textTheme.bodyMedium)),
-          ],
-        ],
+            ),
+          )
+        else
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
       ],
     );
   }

@@ -76,16 +76,14 @@ class AppPatternOverlay extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: Opacity(
-                opacity: effectiveOpacity,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage(patternAsset),
-                      repeat: ImageRepeat.repeat,
-                      scale: scale,
-                      filterQuality: FilterQuality.low,
-                    ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage(patternAsset),
+                    opacity: effectiveOpacity,
+                    repeat: ImageRepeat.repeat,
+                    scale: scale,
+                    filterQuality: FilterQuality.low,
                   ),
                 ),
               ),

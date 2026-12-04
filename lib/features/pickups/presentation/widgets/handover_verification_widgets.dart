@@ -145,6 +145,7 @@ class HandoverPickerPhotoCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     height: 140,
                     width: double.infinity,
+                    cacheHeight: (140 * MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0)).round().clamp(160, 600),
                     semanticLabel: l10n.pickupsPickerPhotoLabel,
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;

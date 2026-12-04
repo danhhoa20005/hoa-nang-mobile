@@ -53,31 +53,50 @@ abstract final class SchoolTime {
   static final DateFormat _key = DateFormat('yyyy-MM-dd');
 }
 
-/// Hiển thị ngày/giờ/tiền cho người dùng.
+/// Hiển thị ngày/giờ/tiền cho người dùng (cache [DateFormat]/[NumberFormat] theo locale để tránh cấp phát lặp).
 abstract final class Formatters {
+  static final Map<String, DateFormat> _dateFmt = <String, DateFormat>{};
+  static final Map<String, DateFormat> _timeFmt = <String, DateFormat>{};
+  static final Map<String, DateFormat> _dateTimeFmt = <String, DateFormat>{};
+  static final Map<String, DateFormat> _weekdayFmt = <String, DateFormat>{};
+  static final Map<String, NumberFormat> _moneyFmt = <String, NumberFormat>{};
+  static final RegExp _parensRe = RegExp(r'\(.*?\)');
+  static final RegExp _spacesRe = RegExp(r'\s+');
+
+  static DateFormat _cachedDate(String locale) => _dateFmt.putIfAbsent(locale, () => DateFormat('dd/MM/yyyy', locale));
+  static DateFormat _cachedTime(String locale) => _timeFmt.putIfAbsent(locale, () => DateFormat('HH:mm', locale));
+  static DateFormat _cachedDateTime(String locale) =>
+      _dateTimeFmt.putIfAbsent(locale, () => DateFormat('HH:mm dd/MM/yyyy', locale));
+  static DateFormat _cachedWeekday(String locale) =>
+      _weekdayFmt.putIfAbsent(locale, () => DateFormat('EEEE, dd/MM', locale));
+  static NumberFormat _cachedMoney(String locale) {
+    final key = locale.startsWith('vi') ? 'vi_VN' : 'en_US';
+    return _moneyFmt.putIfAbsent(key, () => NumberFormat.currency(locale: key, symbol: '₫', decimalDigits: 0));
+  }
+
   static String date(DateTime? value, [String? locale]) {
     if (value == null) return '—';
     final loc = locale ?? AppLocale.languageCode;
     final d = value.isUtc ? SchoolTime.toSchool(value) : value;
-    return DateFormat('dd/MM/yyyy', loc).format(d);
+    return _cachedDate(loc).format(d);
   }
 
   static String time(DateTime? value, [String? locale]) {
     if (value == null) return '—';
     final loc = locale ?? AppLocale.languageCode;
-    return DateFormat('HH:mm', loc).format(SchoolTime.toSchool(value));
+    return _cachedTime(loc).format(SchoolTime.toSchool(value));
   }
 
   static String dateTime(DateTime? value, [String? locale]) {
     if (value == null) return '—';
     final loc = locale ?? AppLocale.languageCode;
-    return DateFormat('HH:mm dd/MM/yyyy', loc).format(SchoolTime.toSchool(value));
+    return _cachedDateTime(loc).format(SchoolTime.toSchool(value));
   }
 
   static String weekdayDate(DateTime value, [String? locale]) {
     final loc = locale ?? AppLocale.languageCode;
     final d = value.isUtc ? SchoolTime.toSchool(value) : value;
-    return DateFormat('EEEE, dd/MM', loc).format(d);
+    return _cachedWeekday(loc).format(d);
   }
 
   /// Hiển thị chuỗi ngày `yyyy-MM-dd` (hoặc ISO) sang `dd/MM/yyyy` thống nhất.
@@ -86,7 +105,7 @@ abstract final class Formatters {
     final parsed = SchoolTime.parseDateKey(key.trim());
     if (parsed == null) return key;
     final loc = locale ?? AppLocale.languageCode;
-    return DateFormat('dd/MM/yyyy', loc).format(parsed);
+    return _cachedDate(loc).format(parsed);
   }
 
   /// Định dạng kỳ `YYYY-MM` thành `MM/YYYY` (trả nguyên bản nếu không khớp).
@@ -103,19 +122,15 @@ abstract final class Formatters {
   static String money(int? amount, [String? locale]) {
     if (amount == null) return '—';
     final loc = locale ?? AppLocale.languageCode;
-    return NumberFormat.currency(
-      locale: loc.startsWith('vi') ? 'vi_VN' : 'en_US',
-      symbol: '₫',
-      decimalDigits: 0,
-    ).format(amount);
+    return _cachedMoney(loc).format(amount);
   }
 
   /// Ký tự viết tắt cho avatar (không dùng ảnh thật trong mock).
   static String initials(String name) {
     final parts = name
-        .replaceAll(RegExp(r'\(.*?\)'), '')
+        .replaceAll(_parensRe, '')
         .trim()
-        .split(RegExp(r'\s+'))
+        .split(_spacesRe)
         .where((p) => p.isNotEmpty && p.toLowerCase() != 'bé' && p.toLowerCase() != 'cô')
         .toList();
     if (parts.isEmpty) return '?';

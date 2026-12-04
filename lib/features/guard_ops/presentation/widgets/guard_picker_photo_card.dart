@@ -66,6 +66,7 @@ class GuardPickerPhotoCard extends StatelessWidget {
                     fit: BoxFit.cover,
                     height: 156,
                     width: double.infinity,
+                    cacheHeight: (156 * MediaQuery.devicePixelRatioOf(context).clamp(1.0, 3.0)).round().clamp(180, 640),
                     semanticLabel: label,
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;

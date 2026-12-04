@@ -12,6 +12,7 @@ import '../core/network/network_info.dart';
 import '../core/platform/native_privacy_shield.dart';
 import '../core/storage/preferences_storage.dart';
 import '../core/theme/app_text_scale.dart';
+import '../core/widgets/app_card.dart';
 import '../core/widgets/app_offline_banner.dart';
 import '../core/widgets/app_readable_text.dart';
 import '../features/auth/domain/entities/auth_entities.dart';
@@ -134,6 +135,7 @@ class _SchoolAppState extends State<SchoolApp> {
             PaintingBinding.instance.imageCache
               ..clear()
               ..clearLiveImages();
+            AppAvatar.clearMemoryCache();
           } else if (_obscureForPrivacy && mounted) {
             final current = WidgetsBinding.instance.lifecycleState;
             if (current == null || !shouldObscureAppForLifecycle(current)) {
@@ -171,36 +173,48 @@ class _SchoolAppState extends State<SchoolApp> {
               // Navigator để cả màn trong shell và màn toàn màn hình dùng chung;
               // AppOfflineBanner đặt toàn cục để cả ~130 route (gồm màn push) đều hiển thị khi mất mạng.
               builder: (context, child) {
-                final media = MediaQuery.of(context);
-                final effectiveTextScaler = settings.textScale == AppTextScale.medium
-                    ? media.textScaler
-                    : TextScaler.linear((media.textScaler.scale(14) / 14 * settings.textScale.factor).clamp(0.75, 2.6));
-                return MediaQuery(
-                  data: media.copyWith(textScaler: effectiveTextScaler),
-                  child: Stack(
-                    children: [
-                      Column(
-                        children: [
-                          if (sl.isRegistered<NetworkInfo>())
-                            Material(
-                              type: MaterialType.transparency,
-                              child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
-                            ),
-                          Expanded(
-                            child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
+                final shell = Stack(
+                  children: [
+                    Column(
+                      children: [
+                        if (sl.isRegistered<NetworkInfo>())
+                          Material(
+                            type: MaterialType.transparency,
+                            child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
                           ),
-                        ],
-                      ),
-                      if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
-                      if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
-                    ],
-                  ),
+                        Expanded(
+                          child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
+                        ),
+                      ],
+                    ),
+                    if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
+                    if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
+                  ],
                 );
+                if (settings.textScale == AppTextScale.medium) return shell;
+                return _AppTextScaleScope(factor: settings.textScale.factor, child: shell);
               },
             );
           },
         ),
       ),
+    );
+  }
+}
+
+class _AppTextScaleScope extends StatelessWidget {
+  const _AppTextScaleScope({required this.factor, required this.child});
+
+  final double factor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final effective = TextScaler.linear((media.textScaler.scale(14) / 14 * factor).clamp(0.75, 2.6));
+    return MediaQuery(
+      data: media.copyWith(textScaler: effective),
+      child: child,
     );
   }
 }
