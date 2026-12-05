@@ -1,0 +1,289 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
+import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
+import 'package:school_mobile/features/pickups/domain/entities/pickup_entities.dart';
+import 'package:school_mobile/features/pickups/domain/repositories/pickup_repository.dart';
+import 'package:school_mobile/features/pickups/domain/usecases/pickup_usecases.dart';
+import 'package:school_mobile/features/pickups/presentation/bloc/create_pickup_bloc.dart';
+import 'package:school_mobile/features/pickups/presentation/bloc/parent_pickup_bloc.dart';
+import 'package:school_mobile/features/pickups/presentation/bloc/teacher_pickup_bloc.dart';
+import 'package:school_mobile/features/pickups/presentation/pages/create_pickup_page.dart';
+import 'package:school_mobile/features/pickups/presentation/pages/parent_pickup_page.dart';
+import 'package:school_mobile/features/pickups/presentation/pages/teacher_pickup_page.dart';
+import 'package:school_mobile/features/pickups/presentation/widgets/handover_verification_sheet.dart';
+import 'package:school_mobile/features/pickups/presentation/widgets/pickup_record_card.dart';
+import 'package:school_mobile/features/students/domain/entities/student.dart';
+import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
+import 'package:school_mobile/l10n/gen/app_localizations.dart';
+
+class _MockPickupRepo extends Mock implements PickupRepository {}
+
+class _MockChildBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
+
+class _MockParentPickupBloc extends MockBloc<ParentPickupEvent, ParentPickupState> implements ParentPickupBloc {}
+
+class _MockCreatePickupBloc extends MockBloc<CreatePickupEvent, CreatePickupState> implements CreatePickupBloc {}
+
+class _MockClassBloc extends MockBloc<ClassSelectorEvent, ClassSelectorState> implements ClassSelectorBloc {}
+
+class _MockTeacherPickupBloc extends MockBloc<TeacherPickupEvent, TeacherPickupState> implements TeacherPickupBloc {}
+
+const _child = StudentSummary(id: 's1', fullName: 'Bé Gia Hân', classroomId: 'c1', className: 'Lớp Mầm 1');
+const _classroom = Classroom(id: 'c1', name: 'Lớp Mầm 1', studentCount: 20);
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(const DirectHandoverParams(studentId: 's1', pickupDate: '2026-12-05', pickerId: 'pk1'));
+  });
+
+  group('STT 28, 29, 33, 68, 69 — Enum translation & TeacherPickupBloc date history', () {
+    test('formatPickerRelationLabel và formatPickerVehicleLabel dịch đúng mã tiếng Anh sang vi/en', () {
+      expect(formatPickerRelationLabel('father', 'vi'), 'Bố');
+      expect(formatPickerRelationLabel('mother', 'vi'), 'Mẹ');
+      expect(formatPickerRelationLabel('father', 'en'), 'Father');
+      expect(formatPickerRelationLabel('paternal_grandfather', 'vi'), 'Ông nội');
+      expect(formatPickerVehicleLabel('motorbike', 'vi'), 'Xe máy');
+      expect(formatPickerVehicleLabel('car', 'en'), 'Car');
+    });
+
+    blocTest<TeacherPickupBloc, TeacherPickupState>(
+      'TeacherPickupDateChanged tải roster ngày quá khứ và khóa mọi thao tác bàn giao/hoàn tác',
+      build: () {
+        final repo = _MockPickupRepo();
+        when(
+          () => repo.getClassRoster(
+            classroomId: 'c1',
+            pickupDate: '2026-12-04',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(
+            PickupClassRoster(
+              classroomId: 'c1',
+              classroomName: 'Lớp Mầm 1',
+              pickupDate: '2026-12-04',
+              summary: PickupRosterSummary(totalStudents: 1, presentCount: 1, departedCount: 0, waitingCount: 1),
+              roster: [PickupRosterItem(studentId: 's1', fullName: 'Bé Gia Hân', attendanceStatus: 'present')],
+            ),
+          ),
+        );
+        return TeacherPickupBloc(
+          getRoster: GetPickupClassRoster(repo),
+          confirmPickup: ConfirmPickup(repo),
+          directHandover: DirectHandover(repo),
+          undoHandover: UndoHandover(repo),
+          today: () => '2026-12-05',
+          now: () => DateTime(2026, 12, 5, 16),
+        );
+      },
+      seed: () => const TeacherPickupState(classroomId: 'c1', status: LoadStatus.success),
+      act: (b) async {
+        b.add(const TeacherPickupDateChanged('2026-12-04'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        b.add(
+          const TeacherPickupHandoverSubmitted(
+            TeacherHandoverRequest(studentId: 's1', studentName: 'Bé Gia Hân', identityVerified: true, pickerId: 'pk1'),
+          ),
+        );
+      },
+      verify: (b) {
+        expect(b.state.selectedDate, '2026-12-04');
+        expect(b.state.isReadOnlyDate('2026-12-05'), isTrue);
+        expect(b.state.actionStatus, SubmitStatus.idle);
+      },
+    );
+  });
+
+  group('STT 28, 29, 33, 68, 69 — Widget flows', () {
+    testWidgets('ParentPickupView dịch quan hệ father/mother, hiện huy hiệu xác minh, xe và tên học sinh', (
+      tester,
+    ) async {
+      final childBloc = _MockChildBloc();
+      final pickupBloc = _MockParentPickupBloc();
+      when(
+        () => childBloc.state,
+      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 's1'));
+      when(() => pickupBloc.state).thenReturn(
+        const ParentPickupState(
+          studentId: 's1',
+          todayKey: '2026-12-05',
+          status: LoadStatus.success,
+          authorizedPickers: [
+            AuthorizedPicker(
+              id: 'pk1',
+              fullName: 'Anh Trần Văn Hùng',
+              relationship: 'father',
+              phone: '0909111222',
+              vehicleType: 'car',
+              vehiclePlate: '51A-123.45',
+            ),
+          ],
+          records: [
+            PickupRecord(
+              id: 'rec-1',
+              studentId: 's1',
+              studentName: 'Bé Gia Hân',
+              pickupDate: '2026-12-05',
+              picker: PickerInfo(pickerId: 'pk1', fullName: 'Anh Trần Văn Hùng', relationship: 'father'),
+              status: 'scheduled',
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            BlocProvider<ParentPickupBloc>.value(value: pickupBloc),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ParentPickupView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đã trường xác minh'), findsOneWidget);
+      expect(find.text('Bố · 0909111222'), findsOneWidget);
+      expect(find.text('Phương tiện: Ô tô - 51A-123.45'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Học sinh: Bé Gia Hân'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Học sinh: Bé Gia Hân'), findsOneWidget);
+      expect(find.text('Anh Trần Văn Hùng (Bố)'), findsOneWidget);
+    });
+
+    testWidgets('CreatePickupView hiển thị thẻ hướng dẫn đăng ký người đón mới và dịch relationship', (tester) async {
+      final childBloc = _MockChildBloc();
+      final createBloc = _MockCreatePickupBloc();
+      when(
+        () => childBloc.state,
+      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 's1'));
+      when(() => createBloc.state).thenReturn(
+        const CreatePickupState(studentId: 's1', loadStatus: LoadStatus.empty, pickers: [], pickupDate: '2026-12-05'),
+      );
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            BlocProvider<CreatePickupBloc>.value(value: createBloc),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const CreatePickupView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chưa có người đón trong danh sách?'), findsOneWidget);
+      expect(find.text('Gửi yêu cầu đăng ký người đón mới'), findsOneWidget);
+    });
+
+    testWidgets('TeacherPickupView ở ngày quá khứ hiện banner chỉ đọc và ẩn nút bàn giao/hoàn tác', (tester) async {
+      final classBloc = _MockClassBloc();
+      final pickupBloc = _MockTeacherPickupBloc();
+      when(
+        () => classBloc.state,
+      ).thenReturn(const ClassSelectorState(status: LoadStatus.success, classrooms: [_classroom], selectedId: 'c1'));
+      when(() => pickupBloc.state).thenReturn(
+        const TeacherPickupState(
+          classroomId: 'c1',
+          selectedDate: '2020-01-15',
+          status: LoadStatus.success,
+          classRoster: PickupClassRoster(
+            classroomId: 'c1',
+            classroomName: 'Lớp Mầm 1',
+            pickupDate: '2020-01-15',
+            summary: PickupRosterSummary(totalStudents: 1, presentCount: 1, departedCount: 0, waitingCount: 1),
+            roster: [
+              PickupRosterItem(
+                studentId: 's1',
+                fullName: 'Bé Gia Hân',
+                attendanceStatus: 'present',
+                isPresentToday: true,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+            BlocProvider<TeacherPickupBloc>.value(value: pickupBloc),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const TeacherPickupView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.'), findsOneWidget);
+      expect(find.text('Bàn giao'), findsNothing);
+      expect(find.text('Hoàn tác'), findsNothing);
+    });
+
+    testWidgets('HandoverVerificationSheet có nút Xác minh mã OTP đón bé gọi callback chọn sẵn học sinh', (
+      tester,
+    ) async {
+      var otpTriggered = false;
+      const item = PickupRosterItem(
+        studentId: 's1',
+        fullName: 'Bé Gia Hân',
+        attendanceStatus: 'present',
+        isPresentToday: true,
+        pickerOptions: [PickupOption(key: 'pk1', pickerId: 'pk1', fullName: 'Chị Ngọc', relationship: 'mother')],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: HandoverVerificationSheet(item: item, onVerifyOtp: () => otpTriggered = true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mẹ'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Xác minh mã OTP đón bé'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Xác minh mã OTP đón bé'));
+      await tester.pumpAndSettle();
+
+      expect(otpTriggered, isTrue);
+    });
+  });
+}

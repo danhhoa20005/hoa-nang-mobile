@@ -82,6 +82,8 @@ abstract final class ParentHomeMapper {
     final todayKey = SchoolTime.dateKey(today);
 
     final matching = menus.where((menu) {
+      final rawStatus = menu.str('status')?.trim() ?? '';
+      if (rawStatus.isNotEmpty && rawStatus.toLowerCase() != 'published') return false;
       final start = menu.dateTime('startDate');
       final end = menu.dateTime('endDate');
       if (start == null || end == null) return false;
@@ -174,7 +176,7 @@ abstract final class ParentHomeMapper {
   static int _menuPriority(JsonMap menu, String? classroomId) {
     var score = 0;
     if (classroomId != null && classroomId.isNotEmpty && menu.id('classroomId') == classroomId) score += 2;
-    if (menu.str('status') == 'published') score += 1;
+    if (menu.str('status')?.toLowerCase() == 'published') score += 1;
     return score;
   }
 

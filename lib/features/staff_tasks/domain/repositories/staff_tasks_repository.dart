@@ -7,6 +7,7 @@ abstract interface class StaffTasksRepository {
   Future<Result<List<PrincipalTask>>> listTasks({
     String? department,
     PrincipalTaskStatus? status,
+    String? priority,
     Cancellation? cancellation,
   });
 
@@ -27,4 +28,13 @@ abstract interface class StaffTasksRepository {
     String note = '',
     String resultNote = '',
   });
+}
+
+extension StaffTasksRepositoryX on StaffTasksRepository {
+  Future<Result<List<PrincipalTask>>> getMyTasks({
+    String? department,
+    PrincipalTaskStatus? status,
+    String? priority,
+    Cancellation? cancellation,
+  }) => listTasks(department: department, status: status, priority: priority, cancellation: cancellation);
 }

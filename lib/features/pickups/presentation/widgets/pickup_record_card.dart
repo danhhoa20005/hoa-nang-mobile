@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -8,7 +9,47 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/pickup_entities.dart';
+
+/// Chuẩn hóa mã quan hệ người đón (`'father'`, `'mother'`, ...) sang nhãn bản địa hóa qua [PreschoolEnums.pickerRelationLabel].
+String formatPickerRelationLabel(String raw, [String? locale]) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return '';
+  final canonicalVi = switch (trimmed.toLowerCase()) {
+    'father' => PureL10n.pEnumPickerFather('vi'),
+    'mother' => PureL10n.pEnumPickerMother('vi'),
+    'paternal_grandfather' => PureL10n.pEnumPickerPaternalGrandfather('vi'),
+    'paternal_grandmother' => PureL10n.pEnumPickerPaternalGrandmother('vi'),
+    'maternal_grandfather' => PureL10n.pEnumPickerMaternalGrandfather('vi'),
+    'maternal_grandmother' => PureL10n.pEnumPickerMaternalGrandmother('vi'),
+    'grandfather' || 'grandparent' => PureL10n.pEnumPickerGrandfather('vi'),
+    'grandmother' => PureL10n.pEnumPickerGrandmother('vi'),
+    'sibling' || 'brother' || 'sister' => PureL10n.pEnumPickerSibling('vi'),
+    'aunt_uncle' || 'aunt' || 'uncle' => PureL10n.pEnumPickerAuntUncle('vi'),
+    'guardian' => PureL10n.pEnumPickerGuardian('vi'),
+    'relative' => PureL10n.pEnumPickerRelative('vi'),
+    'parent' => PureL10n.pEnumPickerParent('vi'),
+    'other' => PureL10n.pEnumOther('vi'),
+    _ => trimmed,
+  };
+  return PreschoolEnums.pickerRelationLabel(canonicalVi, locale);
+}
+
+/// Chuẩn hóa mã phương tiện đón trả sang nhãn bản địa hóa qua [PreschoolEnums.vehicleTypeLabel].
+String formatPickerVehicleLabel(String raw, [String? locale]) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) return '';
+  final canonicalVi = switch (trimmed.toLowerCase()) {
+    'motorbike' || 'motorcycle' => PureL10n.pEnumVehicleMotorbike('vi'),
+    'car' || 'auto' => PureL10n.pEnumVehicleCar('vi'),
+    'bike' || 'bicycle' || 'electric_bike' || 'ebike' => PureL10n.pEnumVehicleBikeElectric('vi'),
+    'walking' || 'walk' => PureL10n.pEnumVehicleWalking('vi'),
+    'other' => PureL10n.pEnumOther('vi'),
+    _ => trimmed,
+  };
+  return PreschoolEnums.vehicleTypeLabel(canonicalVi, locale);
+}
 
 /// Quy đổi mã lỗi cục bộ của phân hệ đón trả trẻ sang thông điệp bản địa hóa.
 String pickupFailureMessage(AppLocalizations l10n, Failure failure) {
@@ -44,22 +85,46 @@ class PickupRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final date = SchoolTime.parseDateKey(record.pickupDate);
     final status = StatusPresentation.request(context, record.status);
+    final relationLabel = PreschoolEnums.pickerRelationLabel(
+      formatPickerRelationLabel(record.picker.relationship, 'vi'),
+      locale,
+    );
     final pickerTitle = [
-      record.picker.fullName,
-      if (record.picker.relationship.isNotEmpty) '(${record.picker.relationship})',
+      if (record.picker.fullName.isNotEmpty) record.picker.fullName,
+      if (relationLabel.isNotEmpty) '($relationLabel)',
     ].join(' ');
     final dateTimeLabel = [
-      Formatters.date(date),
+      Formatters.date(date, locale),
       if (record.expectedPickupTime.isNotEmpty) record.expectedPickupTime,
     ].join(' · ');
+    final studentName = record.studentName.trim();
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (studentName.isNotEmpty) ...[
+            Row(
+              children: [
+                Icon(Icons.child_care_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    l10n.rdPickupStudentHeader(studentName),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           Row(
             children: [
               Expanded(
@@ -84,7 +149,7 @@ class PickupRecordCard extends StatelessWidget {
             InfoRow(
               icon: Icons.schedule_outlined,
               label: l10n.pickupsConfirmedAt,
-              value: Formatters.dateTime(record.confirmedAt),
+              value: Formatters.dateTime(record.confirmedAt, locale),
             ),
           if (record.cancellationReason.trim().isNotEmpty)
             InfoRow(

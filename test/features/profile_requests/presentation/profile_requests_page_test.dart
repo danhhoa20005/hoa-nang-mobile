@@ -63,9 +63,67 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Dị ứng'), findsOneWidget);
-    expect(find.text('Tôm'), findsOneWidget);
+    expect(find.text('Chưa cập nhật → Tôm'), findsOneWidget);
     expect(find.text('Chờ duyệt'), findsOneWidget);
     expect(find.text('Đang kiểm tra hồ sơ'), findsOneWidget);
+  });
+
+  testWidgets('STT 19.2: ProfileRequestsView đối chiếu giá trị cũ từ currentStudent và giá trị đề nghị mới', (
+    tester,
+  ) async {
+    final childBloc = _MockChildSelectorBloc();
+    final reqBloc = _MockProfileRequestsBloc();
+    when(() => childBloc.state).thenReturn(
+      const ChildSelectorState(
+        status: LoadStatus.success,
+        children: [StudentSummary(id: 's1', fullName: 'Bé Mẫu', className: 'Mầm 1')],
+        selectedId: 's1',
+      ),
+    );
+    when(() => reqBloc.state).thenReturn(
+      const ProfileRequestsState(
+        status: LoadStatus.success,
+        studentId: 's1',
+        currentStudent: StudentDetail(
+          summary: StudentSummary(id: 's1', fullName: 'Bé Mẫu', gender: 'female'),
+          address: 'Số 10 Cũ',
+          ethnicity: 'Kinh',
+        ),
+        requests: [
+          ProfileChangeRequest(
+            id: 'r2',
+            studentId: 's1',
+            studentName: 'Bé Mẫu',
+            changes: [
+              ProfileChangeEntry(field: 'address', displayValue: 'Số 20 Mới'),
+              ProfileChangeEntry(field: 'ethnicity', displayValue: 'Tày'),
+              ProfileChangeEntry(field: 'gender', displayValue: 'male'),
+            ],
+            status: 'pending',
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            BlocProvider<ProfileRequestsBloc>.value(value: reqBloc),
+          ],
+          child: const ProfileRequestsView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Số 10 Cũ → Số 20 Mới'), findsOneWidget);
+    expect(find.text('Kinh → Tày'), findsOneWidget);
+    expect(find.text('Nữ → Nam'), findsOneWidget);
   });
 
   testWidgets('P1-09: kéo làm mới an toàn qua awaitBlocIdle khi BLoC đóng giữa chừng', (tester) async {

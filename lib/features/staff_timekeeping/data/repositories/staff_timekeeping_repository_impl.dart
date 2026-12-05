@@ -8,7 +8,7 @@ import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../../domain/repositories/staff_timekeeping_repository.dart';
 import '../mappers/staff_timekeeping_mapper.dart';
 
-/// Triển khai [StaffTimekeepingRepository] cho nhóm màn hình công việc cá nhân giáo viên.
+/// Triển khai [StaffTimekeepingRepository] cho nhóm màn hình công việc cá nhân nhân sự.
 class StaffTimekeepingRepositoryImpl implements StaffTimekeepingRepository {
   const StaffTimekeepingRepositoryImpl(this._client);
 
@@ -36,6 +36,104 @@ class StaffTimekeepingRepositoryImpl implements StaffTimekeepingRepository {
         cancellation: cancellation,
       );
       return StaffTimekeepingMapper.correction(requireDataMap(body));
+    });
+  }
+
+  @override
+  Future<Result<List<AttendanceAdjustmentItem>>> getAdjustments({int limit = 50, Cancellation? cancellation}) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.timekeepingAdjustments,
+        query: {'limit': limit},
+        cancellation: cancellation,
+      );
+      return requireDataList(body).map(StaffTimekeepingMapper.adjustment).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<AttendanceAdjustmentItem>> createAdjustmentDraft({
+    required String workDate,
+    required String adjustmentType,
+    required String requestedTime,
+    int requestedDayOffset = 0,
+    required String reason,
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.post(
+        ApiEndpoints.timekeepingAdjustments,
+        body: {
+          'workDate': workDate,
+          'adjustmentType': adjustmentType,
+          'requestedTime': requestedTime,
+          'requestedDayOffset': requestedDayOffset,
+          'reason': reason.trim(),
+        },
+        cancellation: cancellation,
+      );
+      return StaffTimekeepingMapper.adjustment(requireDataMap(body));
+    });
+  }
+
+  @override
+  Future<Result<AttendanceAdjustmentItem>> updateAdjustment(
+    String id, {
+    required int version,
+    String? workDate,
+    String? adjustmentType,
+    String? requestedTime,
+    int? requestedDayOffset,
+    String? reason,
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.patch(
+        ApiEndpoints.timekeepingAdjustmentById(id),
+        body: {
+          'version': version,
+          if (workDate != null && workDate.isNotEmpty) 'workDate': workDate,
+          if (adjustmentType != null && adjustmentType.isNotEmpty) 'adjustmentType': adjustmentType,
+          if (requestedTime != null && requestedTime.isNotEmpty) 'requestedTime': requestedTime,
+          'requestedDayOffset': ?requestedDayOffset,
+          if (reason != null) 'reason': reason.trim(),
+        },
+        cancellation: cancellation,
+      );
+      return StaffTimekeepingMapper.adjustment(requireDataMap(body));
+    });
+  }
+
+  @override
+  Future<Result<AttendanceAdjustmentItem>> submitAdjustment(
+    String id, {
+    required int version,
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.post(
+        ApiEndpoints.timekeepingAdjustmentSubmit(id),
+        body: {'version': version},
+        cancellation: cancellation,
+      );
+      return StaffTimekeepingMapper.adjustment(requireDataMap(body));
+    });
+  }
+
+  @override
+  Future<Result<AttendanceAdjustmentItem>> cancelAdjustment(
+    String id, {
+    required int version,
+    String cancelReason = '',
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.post(
+        ApiEndpoints.timekeepingAdjustmentCancel(id),
+        body: {'version': version, 'cancelReason': cancelReason.trim()},
+        cancellation: cancellation,
+      );
+      return StaffTimekeepingMapper.adjustment(requireDataMap(body));
     });
   }
 

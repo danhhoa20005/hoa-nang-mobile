@@ -102,6 +102,78 @@ class TimekeepingCorrection extends Equatable {
   ];
 }
 
+/// Đơn điều chỉnh / bù công theo máy trạng thái `/timekeeping/adjustments*` (STT 78).
+class AttendanceAdjustmentItem extends Equatable {
+  const AttendanceAdjustmentItem({
+    required this.id,
+    this.workDate,
+    required this.adjustmentType,
+    required this.requestedTime,
+    this.requestedDayOffset = 0,
+    required this.reason,
+    required this.status,
+    this.version = 1,
+    this.reviewNote = '',
+    this.cancelReason = '',
+    this.submittedAt,
+  });
+
+  factory AttendanceAdjustmentItem.fromCorrection(TimekeepingCorrection item) {
+    return AttendanceAdjustmentItem(
+      id: item.id,
+      workDate: item.workDate,
+      adjustmentType: item.adjustmentType,
+      requestedTime: item.requestedTime,
+      reason: item.reason,
+      status: item.status.trim().toUpperCase(),
+      version: item.version,
+      reviewNote: item.reviewNote,
+      submittedAt: item.createdAt,
+    );
+  }
+
+  final String id;
+  final DateTime? workDate;
+  final String adjustmentType;
+  final String requestedTime;
+  final int requestedDayOffset;
+  final String reason;
+  final String status;
+  final int version;
+  final String reviewNote;
+  final String cancelReason;
+  final DateTime? submittedAt;
+
+  String get normalizedStatus => status.trim().toUpperCase();
+
+  bool get isDraft => normalizedStatus == 'DRAFT';
+
+  bool get isPending => normalizedStatus == 'PENDING';
+
+  bool get canEdit => isDraft || isPending;
+
+  bool get canSubmit => isDraft;
+
+  bool get canCancel => isDraft || isPending;
+
+  bool get isTerminal => const {'APPROVED', 'REJECTED', 'CANCELLED', 'EXPIRED', 'REVOKED'}.contains(normalizedStatus);
+
+  @override
+  List<Object?> get props => [
+    id,
+    workDate,
+    adjustmentType,
+    requestedTime,
+    requestedDayOffset,
+    reason,
+    status,
+    version,
+    reviewNote,
+    cancelReason,
+    submittedAt,
+  ];
+}
+
 /// Dữ liệu tổng hợp của `/timekeeping/me`.
 class MyTimekeepingData extends Equatable {
   const MyTimekeepingData({this.records = const [], this.corrections = const []});

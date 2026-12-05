@@ -40,8 +40,11 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     final loadGen = ++_loadGen;
 
     switch (event) {
-      case StaffTasksLoaded(:final statusFilter, :final departmentFilter):
-        final filterChanged = statusFilter != state.statusFilter || departmentFilter != state.departmentFilter;
+      case StaffTasksLoaded(:final statusFilter, :final departmentFilter, :final priorityFilter):
+        final filterChanged =
+            statusFilter != state.statusFilter ||
+            departmentFilter != state.departmentFilter ||
+            priorityFilter != state.priorityFilter;
         emit(
           state.copyWith(
             status: LoadStatus.loading,
@@ -50,6 +53,8 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
             clearStatusFilter: statusFilter == null,
             departmentFilter: departmentFilter,
             clearDepartmentFilter: departmentFilter == null,
+            priorityFilter: priorityFilter,
+            clearPriorityFilter: priorityFilter == null,
             clearFailure: true,
           ),
         );
@@ -58,6 +63,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
           loadGen: loadGen,
           statusFilter: statusFilter,
           departmentFilter: departmentFilter,
+          priorityFilter: priorityFilter,
           c: cancellation,
         );
       case StaffTasksRefreshed():
@@ -72,6 +78,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
           loadGen: loadGen,
           statusFilter: state.statusFilter,
           departmentFilter: state.departmentFilter,
+          priorityFilter: state.priorityFilter,
           c: cancellation,
         );
     }
@@ -82,14 +89,23 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
     required int loadGen,
     PrincipalTaskStatus? statusFilter,
     String? departmentFilter,
+    String? priorityFilter,
     Cancellation? c,
   }) async {
-    final res = await _repo.listTasks(status: statusFilter, department: departmentFilter, cancellation: c);
+    final res = priorityFilter == null
+        ? await _repo.listTasks(status: statusFilter, department: departmentFilter, cancellation: c)
+        : await _repo.listTasks(
+            status: statusFilter,
+            department: departmentFilter,
+            priority: priorityFilter,
+            cancellation: c,
+          );
     if (emit.isDone ||
         (c?.isCancelled ?? false) ||
         loadGen != _loadGen ||
         state.statusFilter != statusFilter ||
-        state.departmentFilter != departmentFilter) {
+        state.departmentFilter != departmentFilter ||
+        state.priorityFilter != priorityFilter) {
       return;
     }
     res.fold(
@@ -145,6 +161,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
         loadGen: reloadGen,
         statusFilter: state.statusFilter,
         departmentFilter: state.departmentFilter,
+        priorityFilter: state.priorityFilter,
         c: reloadCancel,
       );
       if (emit.isDone) return;
@@ -172,6 +189,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
         loadGen: reloadGen,
         statusFilter: state.statusFilter,
         departmentFilter: state.departmentFilter,
+        priorityFilter: state.priorityFilter,
         c: reloadCancel,
       );
       if (emit.isDone) return;

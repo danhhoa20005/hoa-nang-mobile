@@ -1,7 +1,8 @@
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/nutrition_entities.dart';
 
-/// Mapper phòng thủ cho `/nutrition/menus` và `/nutrition/classrooms/:id/dietary-alerts`.
+/// Mapper phòng thủ cho `/nutrition/menus`, `/nutrition/classrooms/:id/dietary-alerts`,
+/// `/nutrition/servings/operations` và `/nutrition/servings/daily`.
 ///
 /// NOTE: Backend `Menu.js` đồng thời lưu cả trường đơn cũ (`dishName`, `mainDish`)
 /// lẫn mảng mới (`items[]`, `mainDishes[]`). Mapper ưu tiên mảng và fallback về
@@ -19,6 +20,7 @@ abstract final class NutritionMapper {
   static WeeklyMenu weeklyMenu(JsonMap json) {
     final days = json.objList('days').map(_dayMenu).toList(growable: false)
       ..sort((a, b) => (_dayOrder[a.dayOfWeek] ?? 99).compareTo(_dayOrder[b.dayOfWeek] ?? 99));
+    final warnings = json.objList('allergyWarnings').map(_menuAllergyWarning).toList(growable: false);
     return WeeklyMenu(
       id: json.id('_id') ?? '',
       classroomId: json.id('classroomId'),
@@ -32,6 +34,7 @@ abstract final class NutritionMapper {
       approvalNote: json.strOr('approvalNote'),
       medicalNotes: json.strOr('medicalNotes'),
       allergensExcluded: json.strList('allergensExcluded'),
+      allergyWarnings: warnings,
       days: days,
     );
   }
@@ -51,8 +54,9 @@ abstract final class NutritionMapper {
     return requireDataList(body).map(mealServing).toList(growable: false);
   }
 
-  /// Đọc một bản ghi vận hành suất ăn của lớp.
+  /// Đọc một bản ghi vận hành suất ăn của lớp kèm lịch sử `history[]`.
   static MealServingRecord mealServing(JsonMap json) {
+    final history = json.objList('history').map(_servingHistoryEntry).toList(growable: false);
     return MealServingRecord(
       id: json.id('_id') ?? '',
       dateKey: json.strOr('dateKey'),
@@ -63,6 +67,40 @@ abstract final class NutritionMapper {
       deliveredAt: json.dateTime('deliveredAt'),
       receivedCount: json.integer('receivedCount'),
       receivedAt: json.dateTime('receivedAt'),
+      history: history,
+    );
+  }
+
+  /// Trích `recommendedServings` của [classroomId] từ `GET /nutrition/servings/daily`.
+  static int? plannedClassServings(Object? body, {required String classroomId}) {
+    final data = requireDataMap(body);
+    for (final row in data.objList('classBreakdown')) {
+      if (row.id('classroomId') == classroomId) {
+        return row.integer('recommendedServings') ?? row.intOr('recommendedServings');
+      }
+    }
+    return null;
+  }
+
+  static MealServingHistoryEntry _servingHistoryEntry(JsonMap json) {
+    return MealServingHistoryEntry(
+      action: json.strOr('action').trim().toLowerCase(),
+      count: json.intOr('count'),
+      note: json.strOr('note').trim(),
+      at: json.dateTime('at'),
+    );
+  }
+
+  static MenuAllergyWarning _menuAllergyWarning(JsonMap json) {
+    return MenuAllergyWarning(
+      studentId: json.id('studentId') ?? '',
+      studentName: json.strOr('studentName').trim(),
+      allergenMatched: json.strOr('allergenMatched').trim(),
+      diseaseMatched: json.strOr('diseaseMatched').trim(),
+      dishName: json.strOr('dishName').trim(),
+      dayOfWeek: json.strOr('dayOfWeek').trim().toLowerCase(),
+      mealType: json.strOr('mealType').trim(),
+      resolved: json.boolOr('resolved'),
     );
   }
 
@@ -161,21 +199,8 @@ abstract final class NutritionMapper {
     final allergies = <StudentAllergyItem>[];
     if (rawAllergies is List<Object?>) {
       for (final entry in rawAllergies) {
-        if (entry is String) {
-          final allergen = entry.trim();
-          if (allergen.isNotEmpty) allergies.add(StudentAllergyItem(allergen: allergen));
-        } else if (entry is Map<String, Object?>) {
-          final allergen = (entry.str('allergen') ?? entry.str('name') ?? '').trim();
-          final note = entry.strOr('note').trim();
-          if (allergen.isEmpty && note.isEmpty) continue;
-          allergies.add(
-            StudentAllergyItem(
-              allergen: allergen.isEmpty ? note : allergen,
-              severity: StudentAllergyItem.normalizeSeverity(entry.str('severity')),
-              note: allergen.isEmpty ? '' : note,
-            ),
-          );
-        }
+        final parsed = _parseAllergyEntry(entry);
+        if (parsed != null) allergies.add(parsed);
       }
     }
     return StudentDietaryAlert(
@@ -185,5 +210,23 @@ abstract final class NutritionMapper {
       medicalReviewRequired: json.boolOr('medicalReviewRequired'),
       medicalNote: json.strOr('medicalNote'),
     );
+  }
+
+  static StudentAllergyItem? _parseAllergyEntry(Object? entry) {
+    if (entry is String) {
+      final allergen = entry.trim();
+      return allergen.isEmpty ? null : StudentAllergyItem(allergen: allergen);
+    }
+    if (entry is Map<String, Object?>) {
+      final allergen = (entry.str('allergen') ?? entry.str('name') ?? '').trim();
+      final note = entry.strOr('note').trim();
+      if (allergen.isEmpty && note.isEmpty) return null;
+      return StudentAllergyItem(
+        allergen: allergen.isEmpty ? note : allergen,
+        severity: StudentAllergyItem.normalizeSeverity(entry.str('severity')),
+        note: allergen.isEmpty ? '' : note,
+      );
+    }
+    return null;
   }
 }

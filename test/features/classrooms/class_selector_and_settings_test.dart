@@ -1,7 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/app_exception.dart';
 import 'package:school_mobile/core/errors/failure.dart';
@@ -10,17 +12,23 @@ import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/core/storage/preferences_storage.dart';
 import 'package:school_mobile/core/theme/app_text_scale.dart';
+import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
+import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/classrooms/data/repositories/classroom_repository_impl.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
 import 'package:school_mobile/features/classrooms/domain/repositories/classroom_repository.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
 import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_all_shortcuts.dart';
+import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockClassroomRepo extends Mock implements ClassroomRepository {}
 
 class _MockApiClient extends Mock implements ApiClient {}
 
 class _MockPrefs extends Mock implements PreferencesStorage {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 const _c1 = Classroom(id: 'c1', name: 'Lớp Mầm 1', studentCount: 18);
 const _c2 = Classroom(id: 'c2', name: 'Lớp Chồi 1', studentCount: 20);
@@ -72,7 +80,7 @@ void main() {
     );
   });
 
-  test('ClassroomRepositoryImpl đọc danh sách lớp và trả lỗi khi 403', () async {
+  test('ClassroomRepositoryImpl đọc danh sách lớp, map cảnh báo dị ứng lớp và trả lỗi khi 403', () async {
     final client = _MockApiClient();
     final repo = ClassroomRepositoryImpl(client);
     when(() => client.get(ApiEndpoints.classrooms, cancellation: any(named: 'cancellation'))).thenAnswer(
@@ -92,6 +100,27 @@ void main() {
     );
     final ok = await repo.getMyClassrooms();
     expect(ok.valueOrNull?.single.studentCount, 12);
+
+    when(() => client.get(ApiEndpoints.dietaryAlerts('c1'), cancellation: any(named: 'cancellation'))).thenAnswer(
+      (_) async => {
+        'data': [
+          {
+            'studentId': 's1',
+            'allergies': [
+              {'allergen': 'Hải sản', 'severity': 'severe'},
+              'Đậu phộng',
+            ],
+            'medicalNote': 'Hen phế quản',
+          },
+          {'studentId': 's2', 'allergies': <Object?>[], 'medicalNote': ''},
+        ],
+      },
+    );
+    final dietRes = await repo.getClassroomDietaryAlertMap('c1');
+    final s1Flag = dietRes.valueOrNull?['s1'];
+    expect(s1Flag?.allergensSummary, 'Hải sản, Đậu phộng');
+    expect(s1Flag?.hasMedicalNote, isTrue);
+    expect(dietRes.valueOrNull?.containsKey('s2'), isFalse);
 
     when(
       () => client.get(ApiEndpoints.classrooms, cancellation: any(named: 'cancellation')),
@@ -145,5 +174,49 @@ void main() {
         verify(() => prefs.setHapticsEnabled(false)).called(1);
       },
     );
+  });
+
+  testWidgets('FacebookAllShortcutsView chia 3 nhóm công việc rõ ràng cho Giáo viên và ẩn mục khi tắt module', (
+    tester,
+  ) async {
+    final authBloc = _MockAuthBloc();
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(
+          user: AuthUser(
+            id: 't1',
+            username: 'teacher',
+            role: UserRole.teacher,
+            rawRole: 'teacher',
+            fullName: 'Cô Nguyễn Thị Mai',
+          ),
+          tenant: Tenant(id: 'tn1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<AuthBloc>.value(
+          value: authBloc,
+          child: const Scaffold(
+            body: SingleChildScrollView(child: FacebookAllShortcutsView(role: UserRole.teacher)),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Công việc lớp học'), findsWidgets);
+    expect(find.text('Chăm sóc & bữa ăn'), findsWidgets);
+    expect(find.text('Công việc & hồ sơ cá nhân'), findsWidgets);
+    expect(find.text('Lịch sử chăm sóc'), findsOneWidget);
+    expect(find.text('Xem lại sổ lớp theo ngày'), findsOneWidget);
+    expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
   });
 }

@@ -11,7 +11,9 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../domain/entities/care_entities.dart';
@@ -24,18 +26,21 @@ class TeacherCareHistoryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(create: (_) => sl<TeacherCareBloc>(), child: const _TeacherCareHistoryView());
+    return BlocProvider(create: (_) => sl<TeacherCareBloc>(), child: const TeacherCareHistoryView());
   }
 }
 
-class _TeacherCareHistoryView extends StatefulWidget {
-  const _TeacherCareHistoryView();
+/// Nội dung màn lịch sử chăm sóc lớp (hỗ trợ chọn ngày lọc + nút xem tất cả ngày).
+class TeacherCareHistoryView extends StatefulWidget {
+  const TeacherCareHistoryView({super.key});
 
   @override
-  State<_TeacherCareHistoryView> createState() => _TeacherCareHistoryViewState();
+  State<TeacherCareHistoryView> createState() => _TeacherCareHistoryViewState();
 }
 
-class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
+class _TeacherCareHistoryViewState extends State<TeacherCareHistoryView> {
+  String? _selectedDateKey;
+
   @override
   void initState() {
     super.initState();
@@ -63,6 +68,9 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
+    final now = SchoolTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
     return BlocListener<TeacherCareBloc, TeacherCareState>(
       listenWhen: (a, b) => a.status == LoadStatus.refreshing && b.status == LoadStatus.success && b.failure != null,
       listener: (ctx, state) {
@@ -76,70 +84,122 @@ class _TeacherCareHistoryViewState extends State<_TeacherCareHistoryView> {
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.dailyCareHistoryTitle), actions: const [ClassSwitcher()]),
         body: ClassScope(
-          onChanged: (room) =>
-              context.read<TeacherCareBloc>().add(TeacherCareClassChanged(room.id, loadDietaryAlerts: false)),
+          onChanged: (room) {
+            setState(() => _selectedDateKey = null);
+            context.read<TeacherCareBloc>().add(TeacherCareClassChanged(room.id, loadDietaryAlerts: false));
+          },
           builder: (context, _) => BlocBuilder<TeacherCareBloc, TeacherCareState>(
             builder: (context, state) {
-              final status = state.status == LoadStatus.success && state.reports.isEmpty
-                  ? LoadStatus.empty
-                  : state.status;
-              return AsyncContent(
-                status: status,
-                failure: state.failure,
-                onRetry: () => context.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
-                onRefresh: _refresh,
-                emptyTitle: l10n.dailyCareEmptyTitle,
-                emptyMessage: l10n.dailyCareHistoryEmpty,
-                emptyIcon: Icons.history_rounded,
-                lastUpdated: state.lastUpdated,
-                showLastUpdated: true,
-                builder: (ctx) => ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: AppSpacing.page,
-                  itemCount: state.reports.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (ctx, index) {
-                    final report = state.reports[index];
-                    final date = SchoolTime.parseDateKey(report.dateKey);
-                    final title = date == null
-                        ? report.dateKey
-                        : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
-                    final snippet = [
-                      report.content.activities,
-                      report.content.meals,
-                      report.content.sleep,
-                      report.content.health,
-                    ].firstWhere((v) => v.trim().isNotEmpty, orElse: () => l10n.dailyCareNotRecorded);
-                    return AppCard(
-                      onTap: () => _openReportDetail(report),
+              final isAllEmpty =
+                  _selectedDateKey == null && state.status == LoadStatus.success && state.reports.isEmpty;
+              final status = isAllEmpty ? LoadStatus.empty : state.status;
+              final filteredReports = _selectedDateKey == null
+                  ? state.reports
+                  : state.reports.where((r) => r.dateKey == _selectedDateKey).toList(growable: false);
+              final selectedDate = SchoolTime.parseDateKey(_selectedDateKey) ?? today;
+              final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (state.status.hasContent || _selectedDateKey != null)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(child: Text(title, style: Theme.of(ctx).textTheme.titleSmall)),
-                              if (report.studentNotes.isNotEmpty)
-                                AppStatusChip(
-                                  label: l10n.dailyCareNotesCount(report.studentNotes.length),
-                                  tone: StatusTone.warning,
-                                  dense: true,
-                                ),
-                            ],
+                          AppDateSelector(
+                            date: selectedDate,
+                            first: DateTime(today.year - 1),
+                            last: today,
+                            onChanged: (picked) => setState(() => _selectedDateKey = SchoolTime.dateKey(picked)),
                           ),
-                          const SizedBox(height: AppSpacing.xs),
-                          AppReadableText(snippet, preferSingleLine: false),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            l10n.dailyCareSentInfo(Formatters.time(report.sentAt), report.recordedByName),
-                            style: Theme.of(
-                              ctx,
-                            ).textTheme.bodySmall?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
-                          ),
+                          if (_selectedDateKey != null) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: AppButton(
+                                label: l10n.rdCareHistoryAllDatesBtn,
+                                icon: Icons.calendar_view_month_rounded,
+                                variant: AppButtonVariant.tonal,
+                                expand: false,
+                                onPressed: () => setState(() => _selectedDateKey = null),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  Expanded(
+                    child: AsyncContent(
+                      status: status,
+                      failure: state.failure,
+                      onRetry: () => context.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+                      onRefresh: _refresh,
+                      emptyTitle: l10n.dailyCareEmptyTitle,
+                      emptyMessage: l10n.dailyCareHistoryEmpty,
+                      emptyIcon: Icons.history_rounded,
+                      lastUpdated: state.lastUpdated,
+                      showLastUpdated: true,
+                      builder: (ctx) {
+                        if (_selectedDateKey != null && filteredReports.isEmpty) {
+                          return AppFilterEmptyState(
+                            title: l10n.rdCareHistoryEmptyForDate,
+                            clearLabel: l10n.rdCareHistoryAllDatesBtn,
+                            onClearFilter: () => setState(() => _selectedDateKey = null),
+                          );
+                        }
+                        return ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: AppSpacing.page,
+                          itemCount: filteredReports.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                          itemBuilder: (ctx, index) {
+                            final report = filteredReports[index];
+                            final date = SchoolTime.parseDateKey(report.dateKey);
+                            final title = date == null
+                                ? report.dateKey
+                                : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
+                            final snippet = [
+                              report.content.activities,
+                              report.content.meals,
+                              report.content.sleep,
+                              report.content.health,
+                            ].firstWhere((v) => v.trim().isNotEmpty, orElse: () => l10n.dailyCareNotRecorded);
+                            return AppCard(
+                              onTap: () => _openReportDetail(report),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(child: Text(title, style: Theme.of(ctx).textTheme.titleSmall)),
+                                      if (report.studentNotes.isNotEmpty)
+                                        AppStatusChip(
+                                          label: l10n.dailyCareNotesCount(report.studentNotes.length),
+                                          tone: StatusTone.warning,
+                                          dense: true,
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  AppReadableText(snippet, preferSingleLine: false),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    l10n.dailyCareSentInfo(Formatters.time(report.sentAt), report.recordedByName),
+                                    style: Theme.of(
+                                      ctx,
+                                    ).textTheme.bodySmall?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
               );
             },
           ),

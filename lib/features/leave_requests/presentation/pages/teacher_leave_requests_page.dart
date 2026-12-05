@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/status_presentation.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../bloc/leave_request_list_bloc.dart';
 import '../widgets/leave_request_card.dart';
 
-/// `/teacher/leave-requests` — giáo viên xem (chỉ đọc) đơn xin nghỉ của lớp đang chọn.
+/// `/teacher/leave-requests` — giáo viên xem (chỉ đọc) đơn xin nghỉ của lớp đang chọn
+/// và đối chiếu nhanh với trạng thái điểm danh hôm nay.
 ///
-/// SECURITY: TUYỆT ĐỐI KHÔNG có nút duyệt/từ chối (quyền chỉ thuộc admin/principal).
+/// SECURITY: TUYỆT ĐỐI KHÔNG có nút duyệt/từ chối (quyền chỉ thuộc admin/principal — 59.4).
 class TeacherLeaveRequestsPage extends StatelessWidget {
   const TeacherLeaveRequestsPage({super.key});
 
@@ -100,6 +105,7 @@ class _StatusFilterBar extends StatelessWidget {
       ('pending', l10n.statusPending),
       ('approved', l10n.statusApproved),
       ('rejected', l10n.statusRejected),
+      ('cancelled', l10n.rdLeaveFilterCancelled),
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -126,10 +132,17 @@ class _TeacherLeaveList extends StatelessWidget {
 
   final LeaveRequestListState state;
 
+  void _openAttendance(BuildContext context) {
+    if (GoRouter.maybeOf(context) != null) {
+      context.push(AttendancePaths.teacher);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = state.visibleItems;
     final theme = Theme.of(context);
+    final todayKey = state.attendanceDateKey.isNotEmpty ? state.attendanceDateKey : SchoolTime.todayKey();
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
@@ -149,7 +162,18 @@ class _TeacherLeaveList extends StatelessWidget {
             ],
           );
         }
-        return LeaveRequestCard(item: items[index - 1], showStudent: true, showRequester: true);
+        final item = items[index - 1];
+        final coversToday = item.coversDateKey(todayKey);
+        final attLabel = coversToday
+            ? StatusPresentation.attendance(context, state.attendanceByStudent[item.studentId]).label
+            : null;
+        return LeaveRequestCard(
+          item: item,
+          showStudent: true,
+          showRequester: true,
+          todayAttendanceStatusLabel: attLabel,
+          onOpenAttendance: coversToday ? () => _openAttendance(context) : null,
+        );
       },
     );
   }

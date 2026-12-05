@@ -46,6 +46,8 @@ class LunchMeal extends Equatable {
       extraDishes.isEmpty &&
       notes.isEmpty;
 
+  List<String> get allDishes => [...mainDishes, ...stirFryDishes, ...soupDishes, ...desserts, ...extraDishes];
+
   @override
   List<Object?> get props => [mainDishes, stirFryDishes, soupDishes, desserts, extraDishes, calories, notes];
 }
@@ -76,6 +78,41 @@ class DayMenu extends Equatable {
   List<Object?> get props => [dayOfWeek, date, breakfast, morningSnack, lunch, afternoonSnack, totalCalories];
 }
 
+/// Cảnh báo xung đột dị ứng cụ thể trên thực đơn tuần trả về cho giáo viên.
+class MenuAllergyWarning extends Equatable {
+  const MenuAllergyWarning({
+    this.studentId = '',
+    required this.studentName,
+    this.allergenMatched = '',
+    this.diseaseMatched = '',
+    required this.dishName,
+    this.dayOfWeek = '',
+    this.mealType = '',
+    this.resolved = false,
+  });
+
+  final String studentId;
+  final String studentName;
+  final String allergenMatched;
+  final String diseaseMatched;
+  final String dishName;
+  final String dayOfWeek;
+  final String mealType;
+  final bool resolved;
+
+  @override
+  List<Object?> get props => [
+    studentId,
+    studentName,
+    allergenMatched,
+    diseaseMatched,
+    dishName,
+    dayOfWeek,
+    mealType,
+    resolved,
+  ];
+}
+
 /// Thực đơn tuần của một lớp học.
 class WeeklyMenu extends Equatable {
   const WeeklyMenu({
@@ -91,6 +128,7 @@ class WeeklyMenu extends Equatable {
     this.approvalNote = '',
     this.medicalNotes = '',
     this.allergensExcluded = const [],
+    this.allergyWarnings = const [],
     this.days = const [],
   });
 
@@ -106,7 +144,10 @@ class WeeklyMenu extends Equatable {
   final String approvalNote;
   final String medicalNotes;
   final List<String> allergensExcluded;
+  final List<MenuAllergyWarning> allergyWarnings;
   final List<DayMenu> days;
+
+  bool get isPublished => status.trim().isEmpty || status.trim().toLowerCase() == 'published';
 
   @override
   List<Object?> get props => [
@@ -122,6 +163,7 @@ class WeeklyMenu extends Equatable {
     approvalNote,
     medicalNotes,
     allergensExcluded,
+    allergyWarnings,
     days,
   ];
 }
@@ -164,6 +206,19 @@ class ClassroomDietaryAlerts extends Equatable {
   List<Object?> get props => [classroomName, count, blockedAllergens, alerts];
 }
 
+/// Một mốc nhật ký vận hành suất ăn (`cooked` | `delivered` | `received`).
+class MealServingHistoryEntry extends Equatable {
+  const MealServingHistoryEntry({required this.action, required this.count, this.note = '', this.at});
+
+  final String action;
+  final int count;
+  final String note;
+  final DateTime? at;
+
+  @override
+  List<Object?> get props => [action, count, note, at];
+}
+
 /// Bản ghi vận hành suất ăn trong ngày của một lớp (`GET /nutrition/servings/operations`).
 ///
 /// NOTE: Giáo viên chỉ được xác nhận nhận suất khi bếp đã giao (`deliveredAt != null`),
@@ -179,6 +234,7 @@ class MealServingRecord extends Equatable {
     this.deliveredAt,
     this.receivedCount,
     this.receivedAt,
+    this.history = const [],
   });
 
   static const int noteMaxLength = 500;
@@ -192,6 +248,7 @@ class MealServingRecord extends Equatable {
   final DateTime? deliveredAt;
   final int? receivedCount;
   final DateTime? receivedAt;
+  final List<MealServingHistoryEntry> history;
 
   bool get isDelivered => deliveredAt != null;
 
@@ -210,5 +267,82 @@ class MealServingRecord extends Equatable {
     deliveredAt,
     receivedCount,
     receivedAt,
+    history,
   ];
+}
+
+/// Bộ đối chiếu dị nguyên song ngữ VI/EN thuần Dart (không chứa chuỗi tiếng Việt có dấu).
+abstract final class AllergenMatcher {
+  static const Map<String, List<String>> _aliasGroups = {
+    'crustacean': ['crustacean', 'seafood', 'shrimp', 'crab', 'prawn', 'tom', 'cua', 'hai san', 'giap xac'],
+    'peanut': ['peanut', 'peanuts', 'dau phong', 'lac'],
+    'milk': ['milk', 'dairy', 'lactose', 'cheese', 'yogurt', 'sua', 'sua bo', 'pho mai'],
+    'egg': ['egg', 'eggs', 'trung'],
+    'fish': ['fish', 'salmon', 'ca'],
+    'soy': ['soy', 'soybean', 'dau nanh'],
+    'sesame': ['sesame', 'me', 'vung'],
+    'tree_nut': ['tree_nut', 'almond', 'walnut', 'cashew', 'hat cay', 'hanh nhan', 'oc cho', 'hat dieu'],
+    'gluten': ['gluten', 'wheat', 'lua mi', 'bot mi'],
+    'mollusc': ['mollusc', 'squid', 'clam', 'snail', 'nhuyen the', 'muc', 'ngheu', 'so', 'oc'],
+  };
+
+  /// Trả về danh sách nhãn dị nguyên của bé khớp với tên món ăn [dishName].
+  static List<String> matchedAllergens(String dishName, List<StudentAllergyItem> allergies) {
+    final cleanDish = dishName.trim();
+    if (cleanDish.isEmpty || allergies.isEmpty) return const [];
+    final matched = <String>[];
+    for (final item in allergies) {
+      final raw = item.allergen.trim();
+      if (raw.isEmpty) continue;
+      if (dishMatchesAllergen(cleanDish, raw) && !matched.contains(raw)) {
+        matched.add(raw);
+      }
+    }
+    return matched;
+  }
+
+  /// Kiểm tra một món ăn có khớp với từ khóa dị nguyên [allergen] hay không.
+  static bool dishMatchesAllergen(String dishName, String allergen) {
+    final dishLower = dishName.trim().toLowerCase();
+    final allergenLower = allergen.trim().toLowerCase();
+    if (dishLower.isEmpty || allergenLower.isEmpty) return false;
+    if (allergenLower.length >= 3 && dishLower.contains(allergenLower)) return true;
+
+    final dishFolded = _foldAscii(dishLower);
+    final allergenFolded = _foldAscii(allergenLower);
+    if (_containsWholePhrase(dishFolded, allergenFolded)) return true;
+
+    for (final aliases in _aliasGroups.values) {
+      final matchesGroup = aliases.any((a) => _containsWholePhrase(allergenFolded, a));
+      if (matchesGroup && aliases.any((a) => _containsWholePhrase(dishFolded, a))) return true;
+    }
+    return false;
+  }
+
+  static bool _containsWholePhrase(String haystack, String needle) {
+    if (needle.isEmpty) return false;
+    final pattern = RegExp('(^|[^a-z0-9])${RegExp.escape(needle)}(\$|[^a-z0-9])');
+    return pattern.hasMatch(haystack);
+  }
+
+  static String _foldAscii(String lower) {
+    final buf = StringBuffer();
+    for (final rune in lower.runes) {
+      final mapped = _foldRune(rune);
+      if (mapped != null) buf.writeCharCode(mapped);
+    }
+    return buf.toString();
+  }
+
+  static int? _foldRune(int r) {
+    if (r >= 0x0300 && r <= 0x036F) return null;
+    if ((r >= 0x00E0 && r <= 0x00E3) || r == 0x0103 || (r >= 0x1EA0 && r <= 0x1EB7)) return 0x61;
+    if ((r >= 0x00E8 && r <= 0x00EA) || (r >= 0x1EB8 && r <= 0x1EC7)) return 0x65;
+    if (r == 0x00EC || r == 0x00ED || r == 0x0129 || (r >= 0x1EC8 && r <= 0x1ECB)) return 0x69;
+    if ((r >= 0x00F2 && r <= 0x00F5) || r == 0x01A1 || (r >= 0x1ECC && r <= 0x1EE3)) return 0x6F;
+    if (r == 0x00F9 || r == 0x00FA || r == 0x0169 || r == 0x01B0 || (r >= 0x1EE4 && r <= 0x1EF1)) return 0x75;
+    if (r == 0x00FD || (r >= 0x1EF2 && r <= 0x1EF9)) return 0x79;
+    if (r == 0x0110 || r == 0x0111) return 0x64;
+    return r;
+  }
 }

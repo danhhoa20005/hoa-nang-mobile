@@ -7,11 +7,26 @@
   "leaveRequestsEmptyParentMessage": "Khi bé cần nghỉ học, bạn có thể gửi đơn trực tiếp tới nhà trường.",
   "leaveRequestsEmptyTeacherMessage": "Chưa có đơn xin nghỉ phù hợp trong lớp này.",
   "leaveRequestsForChild": "Xin nghỉ cho bé {name}",
-  "@leaveRequestsForChild": {"placeholders": {"name": {"type": "String"}}},
+  "@leaveRequestsForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "leaveRequestsStartDate": "Từ ngày",
   "leaveRequestsEndDate": "Đến ngày",
   "leaveRequestsDateRange": "{start} – {end}",
-  "@leaveRequestsDateRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@leaveRequestsDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "leaveRequestsReason": "Lý do xin nghỉ",
   "leaveRequestsReasonHint": "Ví dụ: Bé bị sốt nhẹ, gia đình xin phép cho bé nghỉ ở nhà theo dõi.",
   "leaveRequestsReasonError": "Lý do cần từ 5 đến 500 ký tự",
@@ -20,10 +35,22 @@
   "leaveRequestsSubmit": "Gửi đơn xin nghỉ",
   "leaveRequestsSubmitted": "Đã gửi đơn xin nghỉ tới nhà trường.",
   "leaveRequestsRequester": "Người gửi: {name}",
-  "@leaveRequestsRequester": {"placeholders": {"name": {"type": "String"}}},
+  "@leaveRequestsRequester": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "leaveRequestsReviewSection": "Phản hồi duyệt đơn",
   "leaveRequestsReviewer": "Người duyệt: {name}",
-  "@leaveRequestsReviewer": {"placeholders": {"name": {"type": "String"}}},
+  "@leaveRequestsReviewer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "leaveRequestsFilterAll": "Tất cả",
   "leaveRequestsTeacherReadOnlyHint": "Giáo viên xem để nắm lịch nghỉ của lớp; việc duyệt đơn do Ban giám hiệu thực hiện.",
   "leaveRequestsMaxDaysError": "Đơn xin nghỉ tối đa 60 ngày học.",
@@ -35,5 +62,36 @@
   "leaveRequestsStatTotal": "Tổng đơn",
   "leaveRequestsSubmittedHeader": "Danh sách đơn đã gửi",
   "leaveRequestsEmptyFilterTitle": "Không có đơn phù hợp bộ lọc",
-  "leaveRequestsEmptyFilterMessage": "Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi."
+  "leaveRequestsEmptyFilterMessage": "Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi.",
+  "rdLeaveFilterCancelled": "Đã hủy",
+  "rdLeaveStatusCancelled": "Đã hủy",
+  "rdLeaveFilterAllMonths": "Tất cả tháng",
+  "rdLeaveCancelBtn": "Hủy đơn nghỉ",
+  "rdLeaveCancelConfirmTitle": "Xác nhận hủy đơn xin nghỉ",
+  "rdLeaveCancelConfirmBody": "Hủy đơn xin nghỉ của bé {studentName} ({dateRange})?\nLý do: {reason}",
+  "@rdLeaveCancelConfirmBody": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeaveCancelSuccess": "Đã hủy đơn xin nghỉ học.",
+  "rdLeaveCancelNotOpenYet": "Chức năng hủy đơn trực tiếp trên ứng dụng chưa được nhà trường mở; vui lòng liên hệ giáo viên lớp.",
+  "rdLeaveCancelNoLongerAllowed": "Đơn nghỉ này đã được xử lý và không còn được phép hủy.",
+  "rdLeaveTeacherAttStatus": "Điểm danh trong ngày: {status}",
+  "@rdLeaveTeacherAttStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeaveTeacherOpenAttBtn": "Mở điểm danh lớp"
 }

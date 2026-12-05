@@ -3,6 +3,7 @@ part of 'teacher_pickup_bloc.dart';
 final class TeacherPickupState extends Equatable {
   const TeacherPickupState({
     this.classroomId,
+    this.selectedDate = '',
     this.status = LoadStatus.initial,
     this.classRoster,
     this.filter = PickupRosterFilter.waiting,
@@ -19,6 +20,9 @@ final class TeacherPickupState extends Equatable {
   });
 
   final String? classroomId;
+
+  /// Ngày đang xem `yyyy-MM-dd` (rỗng = mặc định ngày hôm nay).
+  final String selectedDate;
   final LoadStatus status;
   final PickupClassRoster? classRoster;
   final PickupRosterFilter filter;
@@ -38,6 +42,20 @@ final class TeacherPickupState extends Equatable {
 
   /// `true` khi 409 không phải ngoại lệ vắng (vd: đã bàn giao trên thiết bị khác) và roster tự tải lại.
   final bool conflictReloaded;
+
+  /// Khóa ngày hiệu lực `yyyy-MM-dd` đang xem.
+  String effectiveDateKey([String? fallbackToday]) {
+    if (selectedDate.isNotEmpty) return selectedDate;
+    final rosterDate = classRoster?.pickupDate ?? '';
+    if (rosterDate.isNotEmpty) return rosterDate;
+    return fallbackToday ?? SchoolTime.todayKey();
+  }
+
+  /// `true` khi giáo viên chủ động chọn ngày khác hôm nay (chỉ xem lịch sử, khóa bàn giao/hoàn tác).
+  bool isReadOnlyDate([String? todayKey]) {
+    final today = todayKey ?? SchoolTime.todayKey();
+    return selectedDate.isNotEmpty && selectedDate != today;
+  }
 
   List<PickupRosterItem> get roster => classRoster?.roster ?? const [];
   PickupRosterSummary get summary => classRoster?.summary ?? const PickupRosterSummary();
@@ -79,6 +97,7 @@ final class TeacherPickupState extends Equatable {
   };
 
   TeacherPickupState copyWith({
+    String? selectedDate,
     LoadStatus? status,
     PickupClassRoster? Function()? classRoster,
     PickupRosterFilter? filter,
@@ -95,6 +114,7 @@ final class TeacherPickupState extends Equatable {
   }) {
     return TeacherPickupState(
       classroomId: classroomId,
+      selectedDate: selectedDate ?? this.selectedDate,
       status: status ?? this.status,
       classRoster: classRoster == null ? this.classRoster : classRoster(),
       filter: filter ?? this.filter,
@@ -114,6 +134,7 @@ final class TeacherPickupState extends Equatable {
   @override
   List<Object?> get props => [
     classroomId,
+    selectedDate,
     status,
     classRoster,
     filter,

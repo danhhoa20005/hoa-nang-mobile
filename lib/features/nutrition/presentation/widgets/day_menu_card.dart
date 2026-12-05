@@ -6,20 +6,22 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../domain/entities/nutrition_entities.dart';
+import 'menu_weekday_bar.dart';
 
 /// Thẻ thực đơn một ngày (`monday`..`saturday`), làm nổi bật ngày hôm nay.
 class DayMenuCard extends StatelessWidget {
-  const DayMenuCard({super.key, required this.day, required this.isToday});
+  const DayMenuCard({super.key, required this.day, required this.isToday, this.onTap});
 
   final DayMenu day;
   final bool isToday;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    final dayLabel = _dayLabel(context, day.dayOfWeek);
+    final dayLabel = NutritionDayHelpers.dayLabel(context, day.dayOfWeek);
     final dateText = day.date == null ? '' : Formatters.date(day.date, locale);
 
     return DecoratedBox(
@@ -28,6 +30,7 @@ class DayMenuCard extends StatelessWidget {
         border: isToday ? Border.all(color: theme.colorScheme.primary, width: 1.8) : null,
       ),
       child: AppCard(
+        onTap: onTap,
         color: isToday ? theme.colorScheme.primaryContainer.withValues(alpha: 0.25) : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +52,7 @@ class DayMenuCard extends StatelessWidget {
                 ),
                 if (isToday)
                   AppStatusChip(
-                    label: l10n.commonToday,
+                    label: l10n.rdNutrTodayBadge,
                     tone: StatusTone.primary,
                     icon: Icons.today_rounded,
                     dense: true,
@@ -63,12 +66,16 @@ class DayMenuCard extends StatelessWidget {
                     dense: true,
                   ),
                 ],
+                if (onTap != null) ...[
+                  const SizedBox(width: AppSpacing.xxs),
+                  Icon(Icons.chevron_right_rounded, size: AppSizes.iconSm, color: theme.colorScheme.onSurfaceVariant),
+                ],
               ],
             ),
             const Divider(height: AppSpacing.md),
             if (!day.hasAnyMeal)
               Text(
-                l10n.nutritionEmptyDays,
+                l10n.rdNutrDayNoDishes,
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               )
             else ...[
@@ -88,19 +95,6 @@ class DayMenuCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static String _dayLabel(BuildContext context, String dayOfWeek) {
-    final l10n = context.l10n;
-    return switch (dayOfWeek) {
-      'monday' => l10n.nutritionDayMonday,
-      'tuesday' => l10n.nutritionDayTuesday,
-      'wednesday' => l10n.nutritionDayWednesday,
-      'thursday' => l10n.nutritionDayThursday,
-      'friday' => l10n.nutritionDayFriday,
-      'saturday' => l10n.nutritionDaySaturday,
-      _ => dayOfWeek,
-    };
   }
 }
 

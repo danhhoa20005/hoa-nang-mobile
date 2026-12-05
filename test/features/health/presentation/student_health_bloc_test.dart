@@ -129,5 +129,87 @@ void main() {
         ),
       ],
     );
+
+    blocTest<StudentHealthBloc, StudentHealthState>(
+      'STT 17: tải song song chi tiết học sinh và lịch sử chuyển lớp',
+      setUp: () {
+        when(
+          () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
+        when(() => repo.getStudentTransferHistory('s1', cancellation: any(named: 'cancellation'))).thenAnswer(
+          (_) async => Result.success([
+            StudentTransferRecord(
+              id: 'tr-1',
+              fromClassName: 'Lớp Mầm 1',
+              toClassName: 'Lớp Chồi 1',
+              schoolYear: '2026-2027',
+              effectiveDate: DateTime(2026, 9, 5),
+            ),
+          ]),
+        );
+      },
+      build: () => StudentHealthBloc(
+        GetStudentDetail(repo),
+        getTransferHistory: GetStudentTransferHistory(repo),
+        clock: () => _now,
+      ),
+      act: (b) => b.add(const StudentHealthRequested('s1')),
+      expect: () => [
+        const StudentHealthState(
+          status: LoadStatus.loading,
+          transferHistoryStatus: LoadStatus.loading,
+          studentId: 's1',
+        ),
+        StudentHealthState(
+          status: LoadStatus.success,
+          studentId: 's1',
+          detail: _detail('s1', 'Bé A'),
+          transferHistory: [
+            StudentTransferRecord(
+              id: 'tr-1',
+              fromClassName: 'Lớp Mầm 1',
+              toClassName: 'Lớp Chồi 1',
+              schoolYear: '2026-2027',
+              effectiveDate: DateTime(2026, 9, 5),
+            ),
+          ],
+          transferHistoryStatus: LoadStatus.success,
+          lastUpdated: _now,
+        ),
+      ],
+    );
+
+    blocTest<StudentHealthBloc, StudentHealthState>(
+      'STT 17: lỗi 403/mạng ở API transfer-history không làm hỏng trang hồ sơ học sinh',
+      setUp: () {
+        when(
+          () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
+        when(
+          () => repo.getStudentTransferHistory('s1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.failure(ForbiddenFailure()));
+      },
+      build: () => StudentHealthBloc(
+        GetStudentDetail(repo),
+        getTransferHistory: GetStudentTransferHistory(repo),
+        clock: () => _now,
+      ),
+      act: (b) => b.add(const StudentHealthRequested('s1')),
+      expect: () => [
+        const StudentHealthState(
+          status: LoadStatus.loading,
+          transferHistoryStatus: LoadStatus.loading,
+          studentId: 's1',
+        ),
+        StudentHealthState(
+          status: LoadStatus.success,
+          studentId: 's1',
+          detail: _detail('s1', 'Bé A'),
+          transferHistoryStatus: LoadStatus.failure,
+          transferHistoryFailure: const ForbiddenFailure(),
+          lastUpdated: _now,
+        ),
+      ],
+    );
   });
 }

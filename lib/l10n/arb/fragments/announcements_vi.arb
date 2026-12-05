@@ -14,9 +14,29 @@
   "announcementsSubmit": "Gửi tới phụ huynh lớp",
   "announcementsConfirmTitle": "Xác nhận gửi thông báo?",
   "announcementsConfirmMessage": "Thông báo này sẽ được gửi tới toàn bộ phụ huynh của lớp {className} và không thể thu hồi.",
-  "@announcementsConfirmMessage": {"placeholders": {"className": {"type": "String"}}},
+  "@announcementsConfirmMessage": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
   "announcementsCreatedSuccess": "Đã gửi thông báo tới phụ huynh lớp.",
   "announcementsByAuthor": "{author} · {time}",
-  "@announcementsByAuthor": {"placeholders": {"author": {"type": "String"}, "time": {"type": "String"}}},
-  "announcementsAllClasses": "Tất cả lớp"
+  "@announcementsByAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "announcementsAllClasses": "Tất cả lớp",
+  "rdAnnOpenCareSameDay": "Xem Sổ bé ngày này",
+  "rdAnnMessageTeacher": "Trao đổi với giáo viên",
+  "rdAnnLoadMore": "Xem thêm hoạt động cũ hơn",
+  "rdAnnFilterMyChildClass": "Theo lớp của bé",
+  "rdAnnFilterAllAnnouncements": "Tất cả thông báo"
 }

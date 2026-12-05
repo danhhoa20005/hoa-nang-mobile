@@ -17,16 +17,40 @@
   "staffTasksHeroExecutiveSubtitle": "Theo dõi tiến độ xử lý, giao việc mới và yêu cầu xem lại khi cần.",
   "staffTasksHeroStaffSubtitle": "Tiếp nhận công việc được giao và cập nhật báo cáo kết quả thực hiện.",
   "staffTasksFilterAllCount": "Tất cả ({count})",
-  "@staffTasksFilterAllCount": {"placeholders": {"count": {"type": "int"}}},
+  "@staffTasksFilterAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksFilterTodayCount": "Hôm nay ({count})",
-  "@staffTasksFilterTodayCount": {"placeholders": {"count": {"type": "int"}}},
+  "@staffTasksFilterTodayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksFilterOverdueCount": "Quá hạn ({count})",
-  "@staffTasksFilterOverdueCount": {"placeholders": {"count": {"type": "int"}}},
+  "@staffTasksFilterOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksFilterAllStatuses": "Mọi trạng thái",
   "staffTasksFilterEmptyTitle": "Không có nhiệm vụ phù hợp bộ lọc",
   "staffTasksFilterEmptyMessage": "Thử chọn mốc thời gian khác hoặc xóa bộ lọc để xem toàn bộ nhiệm vụ.",
   "staffTasksDetailListHeader": "Chi tiết công việc ({count})",
-  "@staffTasksDetailListHeader": {"placeholders": {"count": {"type": "int"}}},
+  "@staffTasksDetailListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksCreateTitle": "Giao nhiệm vụ cho bộ phận",
   "staffTasksCreateTitleLabel": "Tiêu đề công việc *",
   "staffTasksCreateTitleHint": "Ví dụ: Hoàn tất hồ sơ đầu tháng",
@@ -36,7 +60,13 @@
   "staffTasksCreatePriorityLabel": "Mức độ ưu tiên",
   "staffTasksCreatePickDueDate": "Chọn hạn xử lý (tuỳ chọn)",
   "staffTasksCreateDueDateValue": "Hạn xử lý: {date}",
-  "@staffTasksCreateDueDateValue": {"placeholders": {"date": {"type": "String"}}},
+  "@staffTasksCreateDueDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksCreateDescriptionLabel": "Nội dung chi tiết",
   "staffTasksCreateDescriptionHint": "Yêu cầu, mốc bàn giao hoặc lưu ý...",
   "staffTasksCreateSubmitAction": "Giao việc ngay",
@@ -45,7 +75,16 @@
   "staffTasksStatCompleted": "Hoàn thành",
   "staffTasksProgressTitle": "Tiến độ hoàn thành công việc",
   "staffTasksProgressSummary": "{done}/{total} xong",
-  "@staffTasksProgressSummary": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@staffTasksProgressSummary": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksMeterReview": "Xem lại",
   "staffTasksMeterPending": "Chờ nhận",
   "staffTasksChecklistTitle": "Danh sách đầu việc ưu tiên",
@@ -54,15 +93,45 @@
   "staffTasksChecklistStaffSubtitle": "Chạm đầu việc đang xử lý để tiếp nhận hoặc báo cáo hoàn tất",
   "staffTasksChecklistAllDone": "Tất cả đầu việc trong danh sách đã hoàn thành",
   "staffTasksDueShort": "Hạn {date}",
-  "@staffTasksDueShort": {"placeholders": {"date": {"type": "String"}}},
+  "@staffTasksDueShort": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksDepartmentMeta": "Bộ phận: {department}",
-  "@staffTasksDepartmentMeta": {"placeholders": {"department": {"type": "String"}}},
+  "@staffTasksDepartmentMeta": {
+    "placeholders": {
+      "department": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksAssignedByMeta": "Người giao: {name}",
-  "@staffTasksAssignedByMeta": {"placeholders": {"name": {"type": "String"}}},
+  "@staffTasksAssignedByMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksDueColon": "Hạn: {date}",
-  "@staffTasksDueColon": {"placeholders": {"date": {"type": "String"}}},
+  "@staffTasksDueColon": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksResultReportMeta": "Kết quả báo cáo: {note}",
-  "@staffTasksResultReportMeta": {"placeholders": {"note": {"type": "String"}}},
+  "@staffTasksResultReportMeta": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksActionAccept": "Tiếp nhận",
   "staffTasksActionReportComplete": "Báo cáo hoàn tất",
   "staffTasksActionRequestReview": "Yêu cầu xem lại",
@@ -73,7 +142,18 @@
   "staffTasksFieldCreatedAt": "Ngày tạo",
   "staffTasksFieldDueDate": "Hạn hoàn thành",
   "staffTasksDueDateOverdue": "{date} (Quá hạn)",
-  "@staffTasksDueDateOverdue": {"placeholders": {"date": {"type": "String"}}},
+  "@staffTasksDueDateOverdue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksResultReportTitle": "Kết quả báo cáo",
-  "staffTasksHistoryTitle": "Lịch sử cập nhật"
+  "staffTasksHistoryTitle": "Lịch sử cập nhật",
+  "rdTaskAllPriorities": "Mọi mức ưu tiên",
+  "rdTaskPriorityNormal": "Bình thường",
+  "rdTaskPriorityHigh": "Ưu tiên cao",
+  "rdTaskPriorityUrgent": "Khẩn cấp",
+  "rdTaskOpenInternalNotices": "Thông báo nội bộ"
 }

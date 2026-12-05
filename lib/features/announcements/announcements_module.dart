@@ -13,6 +13,6 @@ void registerAnnouncementsModule(GetIt sl) {
     ..registerLazySingleton<AnnouncementsRepository>(() => AnnouncementsRepositoryImpl(sl<ApiClient>()))
     ..registerLazySingleton(() => GetAnnouncements(sl()))
     ..registerLazySingleton(() => CreateAnnouncement(sl()))
-    ..registerFactory(() => AnnouncementsBloc(sl()))
+    ..registerFactory(() => AnnouncementsBloc(sl(), repository: sl<AnnouncementsRepository>()))
     ..registerFactory(() => AnnouncementFormBloc(sl()));
 }

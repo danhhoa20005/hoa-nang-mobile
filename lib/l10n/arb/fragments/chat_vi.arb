@@ -6,7 +6,13 @@
   "chatSearchEmptyTitle": "Không tìm thấy cuộc trò chuyện phù hợp",
   "chatNoMessagesPreview": "Chưa có tin nhắn",
   "chatUnreadSemantic": "{count} tin nhắn chưa đọc",
-  "@chatUnreadSemantic": {"placeholders": {"count": {"type": "int"}}},
+  "@chatUnreadSemantic": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatContactsTitle": "Tin nhắn mới",
   "chatContactsSearchHint": "Tìm theo tên, tên bé hoặc lớp",
   "chatContactsEmptyTitle": "Chưa có liên hệ khả dụng",
@@ -31,7 +37,16 @@
   "chatDeleteConfirmMessage": "Nội dung tin nhắn sẽ bị ẩn với cả hai bên.",
   "chatRefreshTooltip": "Tải lại tin nhắn",
   "chatStudentClass": "{student} · {className}",
-  "@chatStudentClass": {"placeholders": {"student": {"type": "String"}, "className": {"type": "String"}}},
+  "@chatStudentClass": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
   "chatMoreOptions": "Tùy chọn cuộc trò chuyện",
   "chatArchiveAction": "Lưu trữ cuộc trò chuyện",
   "chatArchiveConfirmTitle": "Lưu trữ cuộc trò chuyện?",
@@ -39,5 +54,12 @@
   "chatArchivedSuccess": "Đã lưu trữ cuộc trò chuyện.",
   "chatSafetyAction": "Hướng dẫn an toàn & phản ánh vi phạm",
   "chatSafetyTitle": "An toàn trao đổi trong nhà trường",
-  "chatSafetyBody": "Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức."
+  "chatSafetyBody": "Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.",
+  "rdChatFilterInbox": "Hộp thư",
+  "rdChatFilterArchived": "Đã lưu trữ",
+  "rdChatUnarchiveAction": "Bỏ lưu trữ",
+  "rdChatUnarchivedNotice": "Đã khôi phục hội thoại về hộp thư.",
+  "rdChatFilterAllChildren": "Tất cả các bé",
+  "rdChatFilterAllClasses": "Tất cả các lớp",
+  "rdChatEmptyArchivedTitle": "Chưa có hội thoại lưu trữ"
 }

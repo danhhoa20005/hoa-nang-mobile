@@ -1529,6 +1529,11 @@
     }
   },
   "announcementsAllClasses": "Tất cả lớp",
+  "rdAnnOpenCareSameDay": "Xem Sổ bé ngày này",
+  "rdAnnMessageTeacher": "Trao đổi với giáo viên",
+  "rdAnnLoadMore": "Xem thêm hoạt động cũ hơn",
+  "rdAnnFilterMyChildClass": "Theo lớp của bé",
+  "rdAnnFilterAllAnnouncements": "Tất cả thông báo",
   "attendanceParentTitle": "Chuyên cần",
   "attendanceTeacherTitle": "Điểm danh lớp",
   "attendanceNoChild": "Chưa có học sinh nào được liên kết với tài khoản.",
@@ -1765,6 +1770,13 @@
   "chatSafetyAction": "Hướng dẫn an toàn & phản ánh vi phạm",
   "chatSafetyTitle": "An toàn trao đổi trong nhà trường",
   "chatSafetyBody": "Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.",
+  "rdChatFilterInbox": "Hộp thư",
+  "rdChatFilterArchived": "Đã lưu trữ",
+  "rdChatUnarchiveAction": "Bỏ lưu trữ",
+  "rdChatUnarchivedNotice": "Đã khôi phục hội thoại về hộp thư.",
+  "rdChatFilterAllChildren": "Tất cả các bé",
+  "rdChatFilterAllClasses": "Tất cả các lớp",
+  "rdChatEmptyArchivedTitle": "Chưa có hội thoại lưu trữ",
   "classroomsSwitchClass": "Chọn lớp",
   "classroomsStudentCount": "{count} học sinh",
   "@classroomsStudentCount": {
@@ -1812,6 +1824,76 @@
   "classroomsAttendanceLoadFailedTitle": "Chưa tải được điểm danh hôm nay",
   "classroomsAllergyReminderTitle": "Lưu ý dị ứng & hồ sơ sức khỏe",
   "classroomsAllergyReminderMessage": "Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón.",
+  "rdClsQuickAttendance": "Điểm danh lớp",
+  "rdClsStudentAllergyChip": "Dị ứng: {summary}",
+  "@rdClsStudentAllergyChip": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsStudentMedicalChip": "Lưu ý y tế",
+  "rdClsOpenPersonalCareBtn": "Sổ chăm sóc riêng của bé",
+  "rdClsOpenMonthlyAttBtn": "Xem lịch điểm danh theo tháng",
+  "rdClsAddStudentBtn": "Thêm học sinh",
+  "rdClsEditStudentBtn": "Cập nhật hồ sơ",
+  "rdClsStudentFormAddTitle": "Thêm học sinh vào lớp",
+  "rdClsStudentFormEditTitle": "Cập nhật thông tin học sinh",
+  "rdClsStudentFormPreviewTitle": "Xem trước thông tin học sinh",
+  "rdClsStudentFormSaved": "Đã lưu thông tin học sinh thành công.",
+  "rdClsParentContactsSection": "Phụ huynh liên hệ",
+  "rdClsParentPrimaryBadge": "Liên hệ chính",
+  "rdClsHealthInsuranceLabel": "Mã BHYT",
+  "rdClsBloodTypeLabel": "Nhóm máu",
+  "rdClsGrowthAddBtn": "Ghi cân đo",
+  "rdClsGrowthSheetTitle": "Ghi nhận cân nặng & chiều cao",
+  "rdClsGrowthMonthLabel": "Tháng đo (YYYY-MM)",
+  "rdClsGrowthWeightLabel": "Cân nặng (kg, 1–120)",
+  "rdClsGrowthHeightLabel": "Chiều cao (cm, 30–200)",
+  "rdClsGrowthNoteLabel": "Nhận xét thể trạng",
+  "rdClsGrowthInvalidInput": "Vui lòng nhập tháng YYYY-MM, cân nặng 1–120 kg, chiều cao 30–200 cm và tỷ lệ BMI hợp lệ.",
+  "rdClsGrowthPreviewTitle": "Xác nhận lưu chỉ số cân đo",
+  "rdClsGrowthDeleteTitle": "Xóa bản ghi cân đo?",
+  "rdClsGrowthDeleteBody": "Xóa chỉ số cân đo tháng {month} của bé {studentName}?",
+  "@rdClsGrowthDeleteBody": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsVaxAddBtn": "Thêm mũi tiêm",
+  "rdClsVaxSheetTitle": "Ghi nhận mũi tiêm chủng",
+  "rdClsVaxNameLabel": "Tên vắc-xin",
+  "rdClsVaxDoseLabel": "Mũi số (1–20)",
+  "rdClsVaxDateLabel": "Ngày tiêm",
+  "rdClsVaxFacilityLabel": "Cơ sở tiêm chủng",
+  "rdClsVaxStatusLabel": "Trạng thái mũi tiêm",
+  "rdClsVaxInvalidInput": "Vui lòng nhập tên vắc-xin, số mũi (1–20) và ngày tiêm không trước ngày sinh của bé.",
+  "rdClsVaxPreviewTitle": "Xác nhận lưu mũi tiêm cho bé {studentName}",
+  "@rdClsVaxPreviewTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsVaxDeleteTitle": "Xóa mũi tiêm chủng?",
+  "rdClsVaxDeleteBody": "Xóa mũi tiêm {vaccineName} của bé {studentName}?",
+  "@rdClsVaxDeleteBody": {
+    "placeholders": {
+      "vaccineName": {
+        "type": "String"
+      },
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
   "appName": "Hoa Nắng School",
   "commonRetry": "Thử lại",
   "commonCancel": "Hủy",
@@ -2221,6 +2303,17 @@
     }
   },
   "dailyCareAllergyReminderMessage": "Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ.",
+  "rdCareStudentPreviewTitle": "Xem trước nội dung gửi phụ huynh",
+  "rdCareStudentPreviewSub": "Nội dung này sẽ hiển thị trực tiếp trong Sổ bé của phụ huynh bé {studentName}.",
+  "@rdCareStudentPreviewSub": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdCareHistoryEmptyForDate": "Chưa có báo cáo chăm sóc nào được lưu cho ngày đã chọn.",
+  "rdCareHistoryAllDatesBtn": "Xem tất cả ngày",
   "feedbackTitle": "Góp ý nhà trường",
   "feedbackNewTitle": "Gửi góp ý",
   "feedbackNewAction": "Gửi góp ý mới",
@@ -3390,6 +3483,38 @@
   "@healthLatestMeasuredDate": {
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rdHealthParentContactSection": "Phụ huynh liên kết",
+  "rdHealthEmergencyContactSection": "Liên hệ khẩn cấp",
+  "rdHealthSchoolVerifiedSection": "Thông tin nhà trường xác nhận",
+  "rdHealthAdmissionDateLabel": "Ngày nhập học",
+  "rdHealthSchoolYearLabel": "Năm học",
+  "rdHealthSummarySection": "Tóm tắt sức khỏe & lưu ý",
+  "rdHealthOpenFullBtn": "Xem chi tiết sức khỏe & biểu đồ",
+  "rdHealthViewProfileRequestsBtn": "Xem các yêu cầu sửa hồ sơ đã gửi",
+  "rdHealthTransferHistorySection": "Lịch sử chuyển lớp",
+  "rdHealthTransferHistoryEmpty": "Bé chưa phát sinh lịch sử chuyển lớp.",
+  "rdHealthTransferArrow": "{fromClass} → {toClass}",
+  "@rdHealthTransferArrow": {
+    "placeholders": {
+      "fromClass": {
+        "type": "String"
+      },
+      "toClass": {
+        "type": "String"
+      }
+    }
+  },
+  "rdHealthVaxStatusCompleted": "Đã tiêm",
+  "rdHealthVaxStatusScheduled": "Đã hẹn lịch",
+  "rdHealthVaxStatusMissed": "Chưa tiêm / Hoãn",
+  "rdHealthVaxFacility": "Cơ sở tiêm: {facility}",
+  "@rdHealthVaxFacility": {
+    "placeholders": {
+      "facility": {
         "type": "String"
       }
     }
@@ -6791,6 +6916,37 @@
   "leaveRequestsSubmittedHeader": "Danh sách đơn đã gửi",
   "leaveRequestsEmptyFilterTitle": "Không có đơn phù hợp bộ lọc",
   "leaveRequestsEmptyFilterMessage": "Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi.",
+  "rdLeaveFilterCancelled": "Đã hủy",
+  "rdLeaveStatusCancelled": "Đã hủy",
+  "rdLeaveFilterAllMonths": "Tất cả tháng",
+  "rdLeaveCancelBtn": "Hủy đơn nghỉ",
+  "rdLeaveCancelConfirmTitle": "Xác nhận hủy đơn xin nghỉ",
+  "rdLeaveCancelConfirmBody": "Hủy đơn xin nghỉ của bé {studentName} ({dateRange})?\nLý do: {reason}",
+  "@rdLeaveCancelConfirmBody": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeaveCancelSuccess": "Đã hủy đơn xin nghỉ học.",
+  "rdLeaveCancelNotOpenYet": "Chức năng hủy đơn trực tiếp trên ứng dụng chưa được nhà trường mở; vui lòng liên hệ giáo viên lớp.",
+  "rdLeaveCancelNoLongerAllowed": "Đơn nghỉ này đã được xử lý và không còn được phép hủy.",
+  "rdLeaveTeacherAttStatus": "Điểm danh trong ngày: {status}",
+  "@rdLeaveTeacherAttStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeaveTeacherOpenAttBtn": "Mở điểm danh lớp",
   "notificationsTitle": "Thông báo",
   "notificationsFilterAll": "Tất cả",
   "notificationsFilterUnread": "Chưa đọc",
@@ -6940,6 +7096,89 @@
   },
   "nutritionSpecialDietMessage": "Thực đơn đã được điều chỉnh phù hợp chế độ dinh dưỡng/dị ứng của lớp.",
   "nutritionNewAllergyHint": "Nếu bé có dị ứng món ăn mới, phụ huynh hãy cập nhật mục Sức khỏe hoặc nhắn cô giáo.",
+  "rdNutrAllDays": "Cả tuần",
+  "rdNutrTodayBadge": "Hôm nay",
+  "rdNutrDayNoDishes": "Ngày này không có món ăn trong thực đơn.",
+  "rdNutrMenuUnpublishedTitle": "Thực đơn tuần chưa được công bố",
+  "rdNutrMenuUnpublishedSub": "Nhà trường đang hoàn thiện và duyệt thực đơn cho tuần này.",
+  "rdNutrChildAllergyChip": "Lưu ý dị ứng của bé: {allergens}",
+  "@rdNutrChildAllergyChip": {
+    "placeholders": {
+      "allergens": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrClassDayDetailBtn": "Chi tiết bữa ăn & suất lớp",
+  "rdNutrClassDayDetailTitle": "Chi tiết bữa ăn lớp — {dayLabel}",
+  "@rdNutrClassDayDetailTitle": {
+    "placeholders": {
+      "dayLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrPlannedServings": "Suất dự kiến theo sĩ số: {count}",
+  "@rdNutrPlannedServings": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrAffectedStudents": "Bé cần lưu ý dị ứng: {names}",
+  "@rdNutrAffectedStudents": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrServingStatusNone": "Bếp chưa cập nhật số suất giao cho ngày này.",
+  "rdNutrReceiptPreviewTitle": "Xem lại xác nhận nhận suất ăn",
+  "rdNutrReceiptPreviewBody": "Lớp: {className}\nNgày: {dateLabel}\nSuất bếp giao: {delivered}\nSuất lớp xác nhận nhận: {received}",
+  "@rdNutrReceiptPreviewBody": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "dateLabel": {
+        "type": "String"
+      },
+      "delivered": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrServingHistoryTitle": "Lịch sử giao nhận suất ăn",
+  "rdNutrServingHistoryEmpty": "Chưa có nhật ký giao nhận suất ăn cho ngày đã chọn.",
+  "rdNutrHistoryCooked": "Bếp đã nấu: {count} suất",
+  "@rdNutrHistoryCooked": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrHistoryDelivered": "Bếp đã giao: {count} suất",
+  "@rdNutrHistoryDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrHistoryReceived": "Lớp đã nhận: {count} suất",
+  "@rdNutrHistoryReceived": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "parentHomeNotificationsTooltip": "Thông báo",
   "parentHomeUnreadCount": "{count} thông báo chưa đọc",
   "@parentHomeUnreadCount": {
@@ -7035,6 +7274,7 @@
   "parentHomeQuickProfile": "Hồ sơ bé",
   "parentHomeQuickHealthGrowth": "Y tế & Cân đo",
   "parentHomeQuickSchoolFeedback": "Góp ý trường",
+  "rdParentQuickMessages": "Tin nhắn",
   "personalProfileTitle": "Hồ sơ cá nhân",
   "personalProfileEditAction": "Chỉnh sửa hồ sơ",
   "personalProfileEditTitle": "Cập nhật hồ sơ cá nhân",
@@ -7253,6 +7493,19 @@
   "pickupsReviewStudentLabel": "Học sinh",
   "pickupsReviewPhoneLabel": "Điện thoại",
   "pickupsReviewTimeUnspecified": "Chưa chỉ định",
+  "rdPickupSchoolVerified": "Đã trường xác minh",
+  "rdPickupNewPickerHint": "Chưa có người đón trong danh sách?",
+  "rdPickupNewPickerBtn": "Gửi yêu cầu đăng ký người đón mới",
+  "rdPickupStudentHeader": "Học sinh: {studentName}",
+  "@rdPickupStudentHeader": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdPickupVerifyOtpBtn": "Xác minh mã OTP đón bé",
+  "rdPickupPastDateReadOnly": "Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.",
   "prinClearFilters": "Xóa bộ lọc",
   "prinFilterAll": "Tất cả",
   "prinViewDetails": "Xem chi tiết",
@@ -9717,6 +9970,27 @@
   "profileReqFieldAuthorizedPickers": "Người được phép đón",
   "profileReqPickerVehicleType": "Loại phương tiện",
   "profileReqPickerVehiclePlate": "Biển số xe",
+  "rdProfReqCompare": "{oldVal} → {newVal}",
+  "@rdProfReqCompare": {
+    "placeholders": {
+      "oldVal": {
+        "type": "String"
+      },
+      "newVal": {
+        "type": "String"
+      }
+    }
+  },
+  "rdProfReqCurrentEmpty": "Chưa cập nhật",
+  "rdProfReqPreviewTitle": "Xem lại thông tin đề nghị sửa",
+  "rdProfReqPreviewSubtitle": "Kiểm tra đối chiếu thông tin hiện tại và nội dung đề nghị trước khi gửi nhà trường duyệt.",
+  "rdProfReqConfirmSubmit": "Xác nhận gửi yêu cầu",
+  "rdProfReqFieldFullName": "Họ và tên bé",
+  "rdProfReqFieldBirthDate": "Ngày sinh",
+  "rdProfReqFieldGender": "Giới tính",
+  "rdProfReqFieldNationality": "Quốc tịch",
+  "rdProfReqFieldEthnicity": "Dân tộc",
+  "rdProfReqFieldBirthPlace": "Nơi sinh",
   "settingsRoleParent": "Phụ huynh",
   "settingsRoleTeacher": "Giáo viên",
   "settingsUsernameLabel": "Tên đăng nhập",
@@ -10007,6 +10281,11 @@
   "brandKitTagNurturing": "Nuôi dưỡng",
   "brandKitTagSafety": "An toàn",
   "brandKitTagPlayful": "Vui nhộn",
+  "rdMenuTeacherGroupClass": "Công việc lớp học",
+  "rdMenuTeacherGroupCare": "Chăm sóc & bữa ăn",
+  "rdMenuTeacherGroupPersonal": "Công việc & hồ sơ cá nhân",
+  "rdMenuShortcutCareHistory": "Lịch sử chăm sóc",
+  "rdMenuShortcutCareHistorySub": "Xem lại sổ lớp theo ngày",
   "payrollTitle": "Phiếu lương của tôi",
   "payrollPeriodLabel": "Tháng {month}/{year}",
   "@payrollPeriodLabel": {
@@ -10252,6 +10531,11 @@
   },
   "staffTasksResultReportTitle": "Kết quả báo cáo",
   "staffTasksHistoryTitle": "Lịch sử cập nhật",
+  "rdTaskAllPriorities": "Mọi mức ưu tiên",
+  "rdTaskPriorityNormal": "Bình thường",
+  "rdTaskPriorityHigh": "Ưu tiên cao",
+  "rdTaskPriorityUrgent": "Khẩn cấp",
+  "rdTaskOpenInternalNotices": "Thông báo nội bộ",
   "timekeepingTitle": "Chấm công của tôi",
   "timekeepingRecordsTab": "Lịch sử công",
   "timekeepingCorrectionsTab": "Điều chỉnh",
@@ -10409,6 +10693,42 @@
   "timekeepingSourceManual": "Thủ công",
   "timekeepingSourceCorrection": "Điều chỉnh",
   "timekeepingSourceMerged": "Tổng hợp",
+  "rdTkDayDetailTitle": "Chi tiết ngày công — {dateLabel}",
+  "@rdTkDayDetailTitle": {
+    "placeholders": {
+      "dateLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTkDayNoRecord": "Chưa có dữ liệu chấm công cho ngày này.",
+  "rdTkDayOffOrLeave": "Ngày nghỉ / Không phát sinh ca trực.",
+  "rdTkDayIncompleteHint": "Phát hiện thiếu giờ vào/ra hoặc sai lệch công — có thể gửi giải trình bù công.",
+  "rdTkQuickExplainBtn": "Giải trình / Bù công ngày này",
+  "rdTkAdjSectionTitle": "Đơn điều chỉnh / bù công",
+  "rdTkAdjSaveDraftBtn": "Lưu nháp",
+  "rdTkAdjSubmitBtn": "Gửi duyệt",
+  "rdTkAdjEditBtn": "Sửa đơn",
+  "rdTkAdjCancelBtn": "Hủy đơn",
+  "rdTkAdjCancelReasonLabel": "Lý do hủy đơn",
+  "rdTkAdjCompare": "Giờ ghi nhận cũ: {oldTime} → Đề nghị sửa: {newTime}",
+  "@rdTkAdjCompare": {
+    "placeholders": {
+      "oldTime": {
+        "type": "String"
+      },
+      "newTime": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTkAdjStatusDraft": "Bản nháp",
+  "rdTkScheduleWeekPrev": "Tuần trước",
+  "rdTkScheduleWeekNext": "Tuần sau",
+  "rdTkScheduleMainBadge": "Lịch dạy chính",
+  "rdTkScheduleSubBadge": "Lịch dạy thay",
+  "rdTkScheduleShiftDetailTitle": "Chi tiết ca làm & phân công",
+  "rdTkScheduleSchoolNotices": "Thông báo nội bộ nhà trường",
   "studentsSwitchChild": "Chọn bé",
   "studentsNoChildren": "Tài khoản chưa được liên kết với học sinh nào. Vui lòng liên hệ nhà trường.",
   "studentsLoadChildrenError": "Không tải được danh sách con",
@@ -10717,5 +11037,7 @@
   "tuitionDueDateNoteSubtitle": "Tự động cập nhật sau khi nhà trường xác nhận thu",
   "tuitionDueDateNoteBody": "Chạm vào từng hóa đơn trong danh sách để xem đầy đủ lịch sử giao dịch, khoản điều chỉnh và biên lai thu tiền chính thức.",
   "tuitionCopyReceiptNumber": "Sao chép số biên lai",
-  "tuitionCopyTxnRef": "Sao chép mã giao dịch"
+  "tuitionCopyTxnRef": "Sao chép mã giao dịch",
+  "rdTuitionAllPeriods": "Tất cả kỳ",
+  "rdTuitionPaidAmount": "Đã đóng"
 }

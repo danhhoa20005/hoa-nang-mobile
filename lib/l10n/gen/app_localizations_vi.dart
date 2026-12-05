@@ -1984,6 +1984,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get announcementsAllClasses => 'Tất cả lớp';
 
   @override
+  String get rdAnnOpenCareSameDay => 'Xem Sổ bé ngày này';
+
+  @override
+  String get rdAnnMessageTeacher => 'Trao đổi với giáo viên';
+
+  @override
+  String get rdAnnLoadMore => 'Xem thêm hoạt động cũ hơn';
+
+  @override
+  String get rdAnnFilterMyChildClass => 'Theo lớp của bé';
+
+  @override
+  String get rdAnnFilterAllAnnouncements => 'Tất cả thông báo';
+
+  @override
   String get attendanceParentTitle => 'Chuyên cần';
 
   @override
@@ -2322,6 +2337,27 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.';
 
   @override
+  String get rdChatFilterInbox => 'Hộp thư';
+
+  @override
+  String get rdChatFilterArchived => 'Đã lưu trữ';
+
+  @override
+  String get rdChatUnarchiveAction => 'Bỏ lưu trữ';
+
+  @override
+  String get rdChatUnarchivedNotice => 'Đã khôi phục hội thoại về hộp thư.';
+
+  @override
+  String get rdChatFilterAllChildren => 'Tất cả các bé';
+
+  @override
+  String get rdChatFilterAllClasses => 'Tất cả các lớp';
+
+  @override
+  String get rdChatEmptyArchivedTitle => 'Chưa có hội thoại lưu trữ';
+
+  @override
   String get classroomsSwitchClass => 'Chọn lớp';
 
   @override
@@ -2442,6 +2478,124 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get classroomsAllergyReminderMessage => 'Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón.';
+
+  @override
+  String get rdClsQuickAttendance => 'Điểm danh lớp';
+
+  @override
+  String rdClsStudentAllergyChip(String summary) {
+    return 'Dị ứng: $summary';
+  }
+
+  @override
+  String get rdClsStudentMedicalChip => 'Lưu ý y tế';
+
+  @override
+  String get rdClsOpenPersonalCareBtn => 'Sổ chăm sóc riêng của bé';
+
+  @override
+  String get rdClsOpenMonthlyAttBtn => 'Xem lịch điểm danh theo tháng';
+
+  @override
+  String get rdClsAddStudentBtn => 'Thêm học sinh';
+
+  @override
+  String get rdClsEditStudentBtn => 'Cập nhật hồ sơ';
+
+  @override
+  String get rdClsStudentFormAddTitle => 'Thêm học sinh vào lớp';
+
+  @override
+  String get rdClsStudentFormEditTitle => 'Cập nhật thông tin học sinh';
+
+  @override
+  String get rdClsStudentFormPreviewTitle => 'Xem trước thông tin học sinh';
+
+  @override
+  String get rdClsStudentFormSaved => 'Đã lưu thông tin học sinh thành công.';
+
+  @override
+  String get rdClsParentContactsSection => 'Phụ huynh liên hệ';
+
+  @override
+  String get rdClsParentPrimaryBadge => 'Liên hệ chính';
+
+  @override
+  String get rdClsHealthInsuranceLabel => 'Mã BHYT';
+
+  @override
+  String get rdClsBloodTypeLabel => 'Nhóm máu';
+
+  @override
+  String get rdClsGrowthAddBtn => 'Ghi cân đo';
+
+  @override
+  String get rdClsGrowthSheetTitle => 'Ghi nhận cân nặng & chiều cao';
+
+  @override
+  String get rdClsGrowthMonthLabel => 'Tháng đo (YYYY-MM)';
+
+  @override
+  String get rdClsGrowthWeightLabel => 'Cân nặng (kg, 1–120)';
+
+  @override
+  String get rdClsGrowthHeightLabel => 'Chiều cao (cm, 30–200)';
+
+  @override
+  String get rdClsGrowthNoteLabel => 'Nhận xét thể trạng';
+
+  @override
+  String get rdClsGrowthInvalidInput =>
+      'Vui lòng nhập tháng YYYY-MM, cân nặng 1–120 kg, chiều cao 30–200 cm và tỷ lệ BMI hợp lệ.';
+
+  @override
+  String get rdClsGrowthPreviewTitle => 'Xác nhận lưu chỉ số cân đo';
+
+  @override
+  String get rdClsGrowthDeleteTitle => 'Xóa bản ghi cân đo?';
+
+  @override
+  String rdClsGrowthDeleteBody(String month, String studentName) {
+    return 'Xóa chỉ số cân đo tháng $month của bé $studentName?';
+  }
+
+  @override
+  String get rdClsVaxAddBtn => 'Thêm mũi tiêm';
+
+  @override
+  String get rdClsVaxSheetTitle => 'Ghi nhận mũi tiêm chủng';
+
+  @override
+  String get rdClsVaxNameLabel => 'Tên vắc-xin';
+
+  @override
+  String get rdClsVaxDoseLabel => 'Mũi số (1–20)';
+
+  @override
+  String get rdClsVaxDateLabel => 'Ngày tiêm';
+
+  @override
+  String get rdClsVaxFacilityLabel => 'Cơ sở tiêm chủng';
+
+  @override
+  String get rdClsVaxStatusLabel => 'Trạng thái mũi tiêm';
+
+  @override
+  String get rdClsVaxInvalidInput =>
+      'Vui lòng nhập tên vắc-xin, số mũi (1–20) và ngày tiêm không trước ngày sinh của bé.';
+
+  @override
+  String rdClsVaxPreviewTitle(String studentName) {
+    return 'Xác nhận lưu mũi tiêm cho bé $studentName';
+  }
+
+  @override
+  String get rdClsVaxDeleteTitle => 'Xóa mũi tiêm chủng?';
+
+  @override
+  String rdClsVaxDeleteBody(String vaccineName, String studentName) {
+    return 'Xóa mũi tiêm $vaccineName của bé $studentName?';
+  }
 
   @override
   String get appName => 'Hoa Nắng School';
@@ -3325,6 +3479,20 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get dailyCareAllergyReminderMessage =>
       'Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ.';
+
+  @override
+  String get rdCareStudentPreviewTitle => 'Xem trước nội dung gửi phụ huynh';
+
+  @override
+  String rdCareStudentPreviewSub(String studentName) {
+    return 'Nội dung này sẽ hiển thị trực tiếp trong Sổ bé của phụ huynh bé $studentName.';
+  }
+
+  @override
+  String get rdCareHistoryEmptyForDate => 'Chưa có báo cáo chăm sóc nào được lưu cho ngày đã chọn.';
+
+  @override
+  String get rdCareHistoryAllDatesBtn => 'Xem tất cả ngày';
 
   @override
   String get feedbackTitle => 'Góp ý nhà trường';
@@ -4985,6 +5153,55 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String healthLatestMeasuredDate(String date) {
     return 'Ngày đo gần nhất: $date';
+  }
+
+  @override
+  String get rdHealthParentContactSection => 'Phụ huynh liên kết';
+
+  @override
+  String get rdHealthEmergencyContactSection => 'Liên hệ khẩn cấp';
+
+  @override
+  String get rdHealthSchoolVerifiedSection => 'Thông tin nhà trường xác nhận';
+
+  @override
+  String get rdHealthAdmissionDateLabel => 'Ngày nhập học';
+
+  @override
+  String get rdHealthSchoolYearLabel => 'Năm học';
+
+  @override
+  String get rdHealthSummarySection => 'Tóm tắt sức khỏe & lưu ý';
+
+  @override
+  String get rdHealthOpenFullBtn => 'Xem chi tiết sức khỏe & biểu đồ';
+
+  @override
+  String get rdHealthViewProfileRequestsBtn => 'Xem các yêu cầu sửa hồ sơ đã gửi';
+
+  @override
+  String get rdHealthTransferHistorySection => 'Lịch sử chuyển lớp';
+
+  @override
+  String get rdHealthTransferHistoryEmpty => 'Bé chưa phát sinh lịch sử chuyển lớp.';
+
+  @override
+  String rdHealthTransferArrow(String fromClass, String toClass) {
+    return '$fromClass → $toClass';
+  }
+
+  @override
+  String get rdHealthVaxStatusCompleted => 'Đã tiêm';
+
+  @override
+  String get rdHealthVaxStatusScheduled => 'Đã hẹn lịch';
+
+  @override
+  String get rdHealthVaxStatusMissed => 'Chưa tiêm / Hoãn';
+
+  @override
+  String rdHealthVaxFacility(String facility) {
+    return 'Cơ sở tiêm: $facility';
   }
 
   @override
@@ -9021,6 +9238,44 @@ class AppLocalizationsVi extends AppLocalizations {
   String get leaveRequestsEmptyFilterMessage => 'Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi.';
 
   @override
+  String get rdLeaveFilterCancelled => 'Đã hủy';
+
+  @override
+  String get rdLeaveStatusCancelled => 'Đã hủy';
+
+  @override
+  String get rdLeaveFilterAllMonths => 'Tất cả tháng';
+
+  @override
+  String get rdLeaveCancelBtn => 'Hủy đơn nghỉ';
+
+  @override
+  String get rdLeaveCancelConfirmTitle => 'Xác nhận hủy đơn xin nghỉ';
+
+  @override
+  String rdLeaveCancelConfirmBody(String studentName, String dateRange, String reason) {
+    return 'Hủy đơn xin nghỉ của bé $studentName ($dateRange)?\nLý do: $reason';
+  }
+
+  @override
+  String get rdLeaveCancelSuccess => 'Đã hủy đơn xin nghỉ học.';
+
+  @override
+  String get rdLeaveCancelNotOpenYet =>
+      'Chức năng hủy đơn trực tiếp trên ứng dụng chưa được nhà trường mở; vui lòng liên hệ giáo viên lớp.';
+
+  @override
+  String get rdLeaveCancelNoLongerAllowed => 'Đơn nghỉ này đã được xử lý và không còn được phép hủy.';
+
+  @override
+  String rdLeaveTeacherAttStatus(String status) {
+    return 'Điểm danh trong ngày: $status';
+  }
+
+  @override
+  String get rdLeaveTeacherOpenAttBtn => 'Mở điểm danh lớp';
+
+  @override
   String get notificationsTitle => 'Thông báo';
 
   @override
@@ -9251,6 +9506,76 @@ class AppLocalizationsVi extends AppLocalizations {
       'Nếu bé có dị ứng món ăn mới, phụ huynh hãy cập nhật mục Sức khỏe hoặc nhắn cô giáo.';
 
   @override
+  String get rdNutrAllDays => 'Cả tuần';
+
+  @override
+  String get rdNutrTodayBadge => 'Hôm nay';
+
+  @override
+  String get rdNutrDayNoDishes => 'Ngày này không có món ăn trong thực đơn.';
+
+  @override
+  String get rdNutrMenuUnpublishedTitle => 'Thực đơn tuần chưa được công bố';
+
+  @override
+  String get rdNutrMenuUnpublishedSub => 'Nhà trường đang hoàn thiện và duyệt thực đơn cho tuần này.';
+
+  @override
+  String rdNutrChildAllergyChip(String allergens) {
+    return 'Lưu ý dị ứng của bé: $allergens';
+  }
+
+  @override
+  String get rdNutrClassDayDetailBtn => 'Chi tiết bữa ăn & suất lớp';
+
+  @override
+  String rdNutrClassDayDetailTitle(String dayLabel) {
+    return 'Chi tiết bữa ăn lớp — $dayLabel';
+  }
+
+  @override
+  String rdNutrPlannedServings(String count) {
+    return 'Suất dự kiến theo sĩ số: $count';
+  }
+
+  @override
+  String rdNutrAffectedStudents(String names) {
+    return 'Bé cần lưu ý dị ứng: $names';
+  }
+
+  @override
+  String get rdNutrServingStatusNone => 'Bếp chưa cập nhật số suất giao cho ngày này.';
+
+  @override
+  String get rdNutrReceiptPreviewTitle => 'Xem lại xác nhận nhận suất ăn';
+
+  @override
+  String rdNutrReceiptPreviewBody(String className, String dateLabel, String delivered, String received) {
+    return 'Lớp: $className\nNgày: $dateLabel\nSuất bếp giao: $delivered\nSuất lớp xác nhận nhận: $received';
+  }
+
+  @override
+  String get rdNutrServingHistoryTitle => 'Lịch sử giao nhận suất ăn';
+
+  @override
+  String get rdNutrServingHistoryEmpty => 'Chưa có nhật ký giao nhận suất ăn cho ngày đã chọn.';
+
+  @override
+  String rdNutrHistoryCooked(String count) {
+    return 'Bếp đã nấu: $count suất';
+  }
+
+  @override
+  String rdNutrHistoryDelivered(String count) {
+    return 'Bếp đã giao: $count suất';
+  }
+
+  @override
+  String rdNutrHistoryReceived(String count) {
+    return 'Lớp đã nhận: $count suất';
+  }
+
+  @override
   String get parentHomeNotificationsTooltip => 'Thông báo';
 
   @override
@@ -9420,6 +9745,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get parentHomeQuickSchoolFeedback => 'Góp ý trường';
+
+  @override
+  String get rdParentQuickMessages => 'Tin nhắn';
 
   @override
   String get personalProfileTitle => 'Hồ sơ cá nhân';
@@ -9940,6 +10268,26 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pickupsReviewTimeUnspecified => 'Chưa chỉ định';
+
+  @override
+  String get rdPickupSchoolVerified => 'Đã trường xác minh';
+
+  @override
+  String get rdPickupNewPickerHint => 'Chưa có người đón trong danh sách?';
+
+  @override
+  String get rdPickupNewPickerBtn => 'Gửi yêu cầu đăng ký người đón mới';
+
+  @override
+  String rdPickupStudentHeader(String studentName) {
+    return 'Học sinh: $studentName';
+  }
+
+  @override
+  String get rdPickupVerifyOtpBtn => 'Xác minh mã OTP đón bé';
+
+  @override
+  String get rdPickupPastDateReadOnly => 'Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.';
 
   @override
   String get prinClearFilters => 'Xóa bộ lọc';
@@ -12647,6 +12995,42 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileReqPickerVehiclePlate => 'Biển số xe';
 
   @override
+  String rdProfReqCompare(String oldVal, String newVal) {
+    return '$oldVal → $newVal';
+  }
+
+  @override
+  String get rdProfReqCurrentEmpty => 'Chưa cập nhật';
+
+  @override
+  String get rdProfReqPreviewTitle => 'Xem lại thông tin đề nghị sửa';
+
+  @override
+  String get rdProfReqPreviewSubtitle =>
+      'Kiểm tra đối chiếu thông tin hiện tại và nội dung đề nghị trước khi gửi nhà trường duyệt.';
+
+  @override
+  String get rdProfReqConfirmSubmit => 'Xác nhận gửi yêu cầu';
+
+  @override
+  String get rdProfReqFieldFullName => 'Họ và tên bé';
+
+  @override
+  String get rdProfReqFieldBirthDate => 'Ngày sinh';
+
+  @override
+  String get rdProfReqFieldGender => 'Giới tính';
+
+  @override
+  String get rdProfReqFieldNationality => 'Quốc tịch';
+
+  @override
+  String get rdProfReqFieldEthnicity => 'Dân tộc';
+
+  @override
+  String get rdProfReqFieldBirthPlace => 'Nơi sinh';
+
+  @override
   String get settingsRoleParent => 'Phụ huynh';
 
   @override
@@ -13426,6 +13810,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get brandKitTagPlayful => 'Vui nhộn';
 
   @override
+  String get rdMenuTeacherGroupClass => 'Công việc lớp học';
+
+  @override
+  String get rdMenuTeacherGroupCare => 'Chăm sóc & bữa ăn';
+
+  @override
+  String get rdMenuTeacherGroupPersonal => 'Công việc & hồ sơ cá nhân';
+
+  @override
+  String get rdMenuShortcutCareHistory => 'Lịch sử chăm sóc';
+
+  @override
+  String get rdMenuShortcutCareHistorySub => 'Xem lại sổ lớp theo ngày';
+
+  @override
   String get payrollTitle => 'Phiếu lương của tôi';
 
   @override
@@ -13832,6 +14231,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffTasksHistoryTitle => 'Lịch sử cập nhật';
 
   @override
+  String get rdTaskAllPriorities => 'Mọi mức ưu tiên';
+
+  @override
+  String get rdTaskPriorityNormal => 'Bình thường';
+
+  @override
+  String get rdTaskPriorityHigh => 'Ưu tiên cao';
+
+  @override
+  String get rdTaskPriorityUrgent => 'Khẩn cấp';
+
+  @override
+  String get rdTaskOpenInternalNotices => 'Thông báo nội bộ';
+
+  @override
   String get timekeepingTitle => 'Chấm công của tôi';
 
   @override
@@ -14092,6 +14506,67 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get timekeepingSourceMerged => 'Tổng hợp';
+
+  @override
+  String rdTkDayDetailTitle(String dateLabel) {
+    return 'Chi tiết ngày công — $dateLabel';
+  }
+
+  @override
+  String get rdTkDayNoRecord => 'Chưa có dữ liệu chấm công cho ngày này.';
+
+  @override
+  String get rdTkDayOffOrLeave => 'Ngày nghỉ / Không phát sinh ca trực.';
+
+  @override
+  String get rdTkDayIncompleteHint => 'Phát hiện thiếu giờ vào/ra hoặc sai lệch công — có thể gửi giải trình bù công.';
+
+  @override
+  String get rdTkQuickExplainBtn => 'Giải trình / Bù công ngày này';
+
+  @override
+  String get rdTkAdjSectionTitle => 'Đơn điều chỉnh / bù công';
+
+  @override
+  String get rdTkAdjSaveDraftBtn => 'Lưu nháp';
+
+  @override
+  String get rdTkAdjSubmitBtn => 'Gửi duyệt';
+
+  @override
+  String get rdTkAdjEditBtn => 'Sửa đơn';
+
+  @override
+  String get rdTkAdjCancelBtn => 'Hủy đơn';
+
+  @override
+  String get rdTkAdjCancelReasonLabel => 'Lý do hủy đơn';
+
+  @override
+  String rdTkAdjCompare(String oldTime, String newTime) {
+    return 'Giờ ghi nhận cũ: $oldTime → Đề nghị sửa: $newTime';
+  }
+
+  @override
+  String get rdTkAdjStatusDraft => 'Bản nháp';
+
+  @override
+  String get rdTkScheduleWeekPrev => 'Tuần trước';
+
+  @override
+  String get rdTkScheduleWeekNext => 'Tuần sau';
+
+  @override
+  String get rdTkScheduleMainBadge => 'Lịch dạy chính';
+
+  @override
+  String get rdTkScheduleSubBadge => 'Lịch dạy thay';
+
+  @override
+  String get rdTkScheduleShiftDetailTitle => 'Chi tiết ca làm & phân công';
+
+  @override
+  String get rdTkScheduleSchoolNotices => 'Thông báo nội bộ nhà trường';
 
   @override
   String get studentsSwitchChild => 'Chọn bé';
@@ -14549,4 +15024,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tuitionCopyTxnRef => 'Sao chép mã giao dịch';
+
+  @override
+  String get rdTuitionAllPeriods => 'Tất cả kỳ';
+
+  @override
+  String get rdTuitionPaidAmount => 'Đã đóng';
 }

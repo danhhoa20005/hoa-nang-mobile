@@ -6,11 +6,16 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/privacy_mask.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../../../core/widgets/status_presentation.dart';
+import '../../../../l10n/gen/app_localizations.dart';
 import '../../../attendance/presentation/widgets/attendance_record_tile.dart';
 import '../../../attendance/presentation/widgets/attendance_tally_grid.dart';
 import '../../../students/domain/entities/student.dart';
@@ -89,20 +94,39 @@ class StudentHealthAlertCard extends StatelessWidget {
   }
 }
 
-/// Thông tin hồ sơ cơ bản & liên hệ khẩn cấp của học sinh.
-class StudentBasicInfoCard extends StatelessWidget {
+/// Thông tin hồ sơ cơ bản, nhóm máu, mã BHYT (che mặc định kèm [PrivacyRevealButton]) & liên hệ khẩn cấp.
+class StudentBasicInfoCard extends StatefulWidget {
   const StudentBasicInfoCard({super.key, required this.detail});
 
   final StudentDetail detail;
 
   @override
+  State<StudentBasicInfoCard> createState() => _StudentBasicInfoCardState();
+}
+
+class _StudentBasicInfoCardState extends State<StudentBasicInfoCard> {
+  bool _bhytRevealed = false;
+
+  @override
+  void didUpdateWidget(covariant StudentBasicInfoCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.detail.summary.id != widget.detail.summary.id) {
+      _bhytRevealed = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final detail = widget.detail;
     final s = detail.summary;
+    final bhyt = detail.healthInsuranceCode.trim();
     final emergency = [
       if (detail.emergencyContactName.isNotEmpty) detail.emergencyContactName,
       if (detail.emergencyContactPhone.isNotEmpty) detail.emergencyContactPhone,
     ].join(' · ');
+
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
@@ -114,8 +138,44 @@ class StudentBasicInfoCard extends StatelessWidget {
           InfoRow(icon: Icons.cake_outlined, label: l10n.classroomsBirthDate, value: Formatters.date(s.birthDate)),
           if (s.gender.isNotEmpty)
             InfoRow(icon: Icons.wc_outlined, label: l10n.classroomsGender, value: _genderLabel(context, s.gender)),
-          if (detail.bloodType.isNotEmpty)
-            InfoRow(icon: Icons.bloodtype_outlined, label: l10n.classroomsBloodType, value: detail.bloodType),
+          InfoRow(
+            icon: Icons.bloodtype_outlined,
+            label: l10n.rdClsBloodTypeLabel,
+            value: detail.bloodType.trim().isEmpty ? l10n.commonNotAvailable : detail.bloodType.trim(),
+          ),
+          if (bhyt.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
+              child: Row(
+                children: [
+                  Icon(Icons.medical_information_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.rdClsHealthInsuranceLabel,
+                          style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                        Text(
+                          PrivacyMask.code(bhyt, revealed: _bhytRevealed, emptyText: l10n.commonNotAvailable),
+                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PrivacyRevealButton(
+                    revealed: _bhytRevealed,
+                    onToggle: () => setState(() => _bhytRevealed = !_bhytRevealed),
+                    onAutoHide: () => setState(() => _bhytRevealed = false),
+                    showLabel: l10n.privacyShowSensitive,
+                    hideLabel: l10n.privacyHideSensitive,
+                    compact: true,
+                  ),
+                ],
+              ),
+            ),
           if (detail.address.isNotEmpty)
             InfoRow(icon: Icons.home_outlined, label: l10n.classroomsAddress, value: detail.address),
           if (emergency.isNotEmpty)
@@ -137,6 +197,71 @@ class StudentBasicInfoCard extends StatelessWidget {
   }
 }
 
+/// Danh sách phụ huynh liên hệ của học sinh (đánh dấu liên hệ chính và dịch mối quan hệ theo locale).
+class StudentParentsSection extends StatelessWidget {
+  const StudentParentsSection({super.key, required this.parents});
+
+  final List<StudentParentContact> parents;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    return Column(
+      children: [
+        for (final parent in parents)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: AppCard(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppAvatar(name: parent.fullName, size: AppSizes.avatarSm),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xxs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(parent.fullName, style: theme.textTheme.titleSmall),
+                            if (parent.isPrimary)
+                              AppStatusChip(
+                                label: l10n.rdClsParentPrimaryBadge,
+                                tone: StatusTone.primary,
+                                icon: Icons.star_rounded,
+                                dense: true,
+                              ),
+                          ],
+                        ),
+                        if (parent.relationship.isNotEmpty)
+                          Text(
+                            PreschoolEnums.pickerRelationLabel(parent.relationship, locale),
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                        if (parent.phone.isNotEmpty) Text(parent.phone, style: theme.textTheme.bodyMedium),
+                        if (parent.email.isNotEmpty)
+                          Text(
+                            parent.email,
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Danh sách người được phép đón trẻ và số điện thoại liên hệ.
 class StudentPickersSection extends StatelessWidget {
   const StudentPickersSection({super.key, required this.pickers});
@@ -146,6 +271,7 @@ class StudentPickersSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
     if (pickers.isEmpty) {
       return AppCard(
         padding: const EdgeInsets.all(AppSpacing.sm),
@@ -170,7 +296,7 @@ class StudentPickersSection extends StatelessWidget {
                         Text(picker.fullName, style: Theme.of(context).textTheme.titleSmall),
                         if (picker.relationship.isNotEmpty)
                           Text(
-                            PreschoolEnums.pickerRelationLabel(picker.relationship),
+                            PreschoolEnums.pickerRelationLabel(picker.relationship, locale),
                             style: Theme.of(
                               context,
                             ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -189,38 +315,136 @@ class StudentPickersSection extends StatelessWidget {
   }
 }
 
-/// Tăng trưởng (chiều cao/cân nặng) và lịch sử tiêm chủng.
-class StudentHealthRecordsSection extends StatelessWidget {
-  const StudentHealthRecordsSection({super.key, required this.detail});
+/// Khối lịch sử chuyển lớp của học sinh (xử lý lỗi độc lập với hồ sơ chính).
+class StudentTransferHistorySection extends StatelessWidget {
+  const StudentTransferHistorySection({super.key, required this.state, required this.onRetry});
 
-  final StudentDetail detail;
+  final StudentDetailState state;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final na = l10n.commonNotAvailable;
+    return switch (state.transferStatus) {
+      LoadStatus.loading => const AppSkeleton(itemCount: 1, lines: 2, showAvatar: false),
+      LoadStatus.failure when state.transferFailure != null => AppCard(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: AppErrorState(failure: state.transferFailure!, compact: true, onRetry: onRetry),
+      ),
+      _ when state.transferHistory.isEmpty => AppCard(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Text(l10n.rdHealthTransferHistoryEmpty, style: theme.textTheme.bodyMedium),
+      ),
+      _ => AppCard(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < state.transferHistory.length; i++) ...[
+              if (i > 0) const Divider(height: AppSpacing.md),
+              _buildTransferItem(context, state.transferHistory[i], na),
+            ],
+          ],
+        ),
+      ),
+    };
+  }
+
+  Widget _buildTransferItem(BuildContext context, StudentTransferRecord record, String na) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final from = record.fromClassName.isEmpty ? na : record.fromClassName;
+    final to = record.toClassName.isEmpty ? na : record.toClassName;
+    final meta = [
+      if (record.effectiveDate != null) Formatters.date(record.effectiveDate),
+      if (record.schoolYear.isNotEmpty) '${l10n.rdHealthSchoolYearLabel}: ${record.schoolYear}',
+    ].join(' · ');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.swap_horiz_rounded, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: AppReadableText(
+                l10n.rdHealthTransferArrow(from, to),
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        if (meta.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xxs),
+          Text(meta, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ],
+        if (record.reason.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xxs),
+          Text(record.reason, style: theme.textTheme.bodyMedium),
+        ],
+      ],
+    );
+  }
+}
+
+/// Tăng trưởng (chiều cao/cân nặng/BMI/tình trạng dinh dưỡng) và sổ tiêm chủng (trạng thái/cơ sở tiêm).
+class StudentHealthRecordsSection extends StatelessWidget {
+  const StudentHealthRecordsSection({
+    super.key,
+    required this.detail,
+    this.canMutate = false,
+    this.onAddGrowth,
+    this.onDeleteGrowth,
+    this.onAddVaccination,
+    this.onDeleteVaccination,
+  });
+
+  final StudentDetail detail;
+  final bool canMutate;
+  final VoidCallback? onAddGrowth;
+  final ValueChanged<GrowthRecord>? onDeleteGrowth;
+  final VoidCallback? onAddVaccination;
+  final ValueChanged<VaccinationRecord>? onDeleteVaccination;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final growthNewest = detail.growthRecords.reversed.toList(growable: false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: l10n.classroomsGrowthTitle),
+        _buildHeaderWithAction(
+          context,
+          title: l10n.classroomsGrowthTitle,
+          actionLabel: canMutate && onAddGrowth != null ? l10n.rdClsGrowthAddBtn : null,
+          actionIcon: Icons.add_chart_rounded,
+          onAction: onAddGrowth,
+        ),
         if (growthNewest.isEmpty)
           AppCard(padding: const EdgeInsets.all(AppSpacing.sm), child: Text(l10n.classroomsNoGrowth))
         else
           AppCard(
             padding: const EdgeInsets.all(AppSpacing.sm),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final g in growthNewest.take(6))
-                  InfoRow(
-                    icon: Icons.monitor_weight_outlined,
-                    label: Formatters.date(g.date),
-                    value: _formatGrowth(context, g),
-                  ),
+                for (var i = 0; i < growthNewest.length && i < 8; i++) ...[
+                  if (i > 0) const Divider(height: AppSpacing.md),
+                  _buildGrowthItem(context, growthNewest[i]),
+                ],
               ],
             ),
           ),
-        AppSectionHeader(title: l10n.classroomsVaccinationsTitle),
+        _buildHeaderWithAction(
+          context,
+          title: l10n.classroomsVaccinationsTitle,
+          actionLabel: canMutate && onAddVaccination != null ? l10n.rdClsVaxAddBtn : null,
+          actionIcon: Icons.vaccines_outlined,
+          onAction: onAddVaccination,
+        ),
         if (detail.vaccinations.isEmpty)
           AppCard(padding: const EdgeInsets.all(AppSpacing.sm), child: Text(l10n.classroomsNoVaccinations))
         else
@@ -229,16 +453,9 @@ class StudentHealthRecordsSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final v in detail.vaccinations) ...[
-                  InfoRow(icon: Icons.vaccines_outlined, label: v.name, value: Formatters.date(v.date)),
-                  if (v.note.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.xl, bottom: AppSpacing.xs),
-                      child: Text(
-                        v.note,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      ),
-                    ),
+                for (var i = 0; i < detail.vaccinations.length; i++) ...[
+                  if (i > 0) const Divider(height: AppSpacing.md),
+                  _buildVaccinationItem(context, detail.vaccinations[i]),
                 ],
               ],
             ),
@@ -247,13 +464,156 @@ class StudentHealthRecordsSection extends StatelessWidget {
     );
   }
 
-  String _formatGrowth(BuildContext context, GrowthRecord g) {
-    final parts = [
-      if (g.heightCm != null) '${g.heightCm!.toStringAsFixed(1)} cm',
+  Widget _buildHeaderWithAction(
+    BuildContext context, {
+    required String title,
+    String? actionLabel,
+    required IconData actionIcon,
+    VoidCallback? onAction,
+  }) {
+    if (actionLabel == null || onAction == null) {
+      return AppSectionHeader(title: title);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xxs,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          AppButton(
+            label: actionLabel,
+            icon: actionIcon,
+            variant: AppButtonVariant.tonal,
+            expand: false,
+            onPressed: onAction,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGrowthItem(BuildContext context, GrowthRecord g) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final periodLabel = g.month.isNotEmpty ? g.month : Formatters.date(g.date);
+    final metrics = [
       if (g.weightKg != null) '${g.weightKg!.toStringAsFixed(1)} kg',
-      if (g.note.isNotEmpty) g.note,
+      if (g.heightCm != null) '${g.heightCm!.toStringAsFixed(1)} cm',
+      if (g.bmi != null) 'BMI ${g.bmi!.toStringAsFixed(1)}',
     ];
-    return parts.isEmpty ? context.l10n.commonNotAvailable : parts.join(' · ');
+    final canDelete = canMutate && onDeleteGrowth != null && (g.id?.isNotEmpty ?? false);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(Icons.monitor_weight_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(periodLabel, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  if (g.nutritionStatus.isNotEmpty)
+                    AppStatusChip(label: g.nutritionStatus, tone: StatusTone.info, dense: true),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(metrics.isEmpty ? l10n.commonNotAvailable : metrics.join(' · '), style: theme.textTheme.bodyMedium),
+              if (g.note.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(g.note, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ],
+            ],
+          ),
+        ),
+        if (canDelete)
+          IconButton(
+            tooltip: l10n.rdClsGrowthDeleteTitle,
+            constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+            onPressed: () => onDeleteGrowth!(g),
+            icon: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.error),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildVaccinationItem(BuildContext context, VaccinationRecord v) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final (statusText, statusTone) = _vaxStatusPresentation(l10n, v.status);
+    final meta = [
+      if (v.doseNumber != null) l10n.healthVaccinationDose(v.doseNumber!),
+      if (v.date != null) Formatters.date(v.date),
+    ].join(' · ');
+    final canDelete = canMutate && onDeleteVaccination != null && (v.id?.isNotEmpty ?? false);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(Icons.vaccines_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(v.name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  AppStatusChip(label: statusText, tone: statusTone, dense: true),
+                ],
+              ),
+              if (meta.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(meta, style: theme.textTheme.bodyMedium),
+              ],
+              if (v.facility.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  l10n.rdHealthVaxFacility(v.facility),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+              if (v.note.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(v.note, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ],
+            ],
+          ),
+        ),
+        if (canDelete)
+          IconButton(
+            tooltip: l10n.rdClsVaxDeleteTitle,
+            constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+            onPressed: () => onDeleteVaccination!(v),
+            icon: Icon(Icons.delete_outline_rounded, color: theme.colorScheme.error),
+          ),
+      ],
+    );
+  }
+
+  (String, StatusTone) _vaxStatusPresentation(AppLocalizations l10n, String raw) {
+    return switch (raw.trim().toLowerCase()) {
+      'scheduled' => (l10n.rdHealthVaxStatusScheduled, StatusTone.info),
+      'missed' => (l10n.rdHealthVaxStatusMissed, StatusTone.warning),
+      _ => (l10n.rdHealthVaxStatusCompleted, StatusTone.success),
+    };
   }
 }
 

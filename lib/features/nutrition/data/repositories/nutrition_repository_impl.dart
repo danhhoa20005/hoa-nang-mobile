@@ -8,7 +8,8 @@ import '../../domain/entities/nutrition_entities.dart';
 import '../../domain/repositories/nutrition_repository.dart';
 import '../mappers/nutrition_mapper.dart';
 
-/// Triển khai [NutritionRepository] gọi `/nutrition/menus` và `/nutrition/classrooms/:id/dietary-alerts`.
+/// Triển khai [NutritionRepository] gọi `/nutrition/menus`, `/nutrition/classrooms/:id/dietary-alerts`,
+/// `/nutrition/servings/operations` và `/nutrition/servings/daily`.
 class NutritionRepositoryImpl implements NutritionRepository {
   const NutritionRepositoryImpl(this._client);
 
@@ -39,6 +40,22 @@ class NutritionRepositoryImpl implements NutritionRepository {
         cancellation: cancellation,
       );
       return NutritionMapper.mealServings(body);
+    });
+  }
+
+  @override
+  Future<Result<int?>> getPlannedClassServings({
+    required String classroomId,
+    required String dateKey,
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.mealServingsDaily,
+        query: {'date': dateKey},
+        cancellation: cancellation,
+      );
+      return NutritionMapper.plannedClassServings(body, classroomId: classroomId);
     });
   }
 

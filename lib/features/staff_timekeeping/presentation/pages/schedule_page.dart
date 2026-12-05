@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -8,12 +9,14 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../bloc/my_staffing_bloc.dart';
+import '../widgets/schedule_shift_detail_sheet.dart';
 
-/// Màn hình lịch phân công cá nhân (`/teacher/schedule`).
+/// Màn hình lịch phân công cá nhân theo tuần (`/<role>/schedule` — STT 80, 81).
 class SchedulePage extends StatelessWidget {
   const SchedulePage({super.key});
 
@@ -43,29 +46,50 @@ class ScheduleView extends StatelessWidget {
         body: SafeArea(
           child: BlocBuilder<MyStaffingBloc, MyStaffingState>(
             builder: (context, state) {
+              final showEmptyWithNotices = state.status == LoadStatus.empty && state.notices.isNotEmpty;
               return Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                    child: AppDateSelector(
-                      date: state.selectedDate,
-                      onChanged: (d) => context.read<MyStaffingBloc>().add(MyStaffingLoaded(d)),
-                    ),
+                  _ScheduleWeekHeader(
+                    selectedDate: state.selectedDate,
+                    onDateSelected: (d) => context.read<MyStaffingBloc>().add(MyStaffingLoaded(d)),
                   ),
                   Expanded(
-                    child: AsyncContent(
-                      status: state.status,
-                      failure: state.failure,
-                      lastUpdated: state.lastUpdated,
-                      emptyTitle: l10n.timekeepingScheduleEmpty,
-                      emptyIcon: Icons.calendar_month_outlined,
-                      onRetry: () => context.read<MyStaffingBloc>().add(MyStaffingLoaded(state.selectedDate)),
-                      onRefresh: () async {
-                        final bloc = context.read<MyStaffingBloc>()..add(const MyStaffingRefreshed());
-                        await awaitBlocIdle(bloc, (s) => s.status.isBusy);
-                      },
-                      builder: (context) => _ScheduleBody(data: state.data!, lastUpdated: state.lastUpdated),
-                    ),
+                    child: showEmptyWithNotices
+                        ? RefreshIndicator(
+                            onRefresh: () async {
+                              final bloc = context.read<MyStaffingBloc>()..add(const MyStaffingRefreshed());
+                              await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                            },
+                            child: ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: AppSpacing.page,
+                              children: [
+                                AppEmptyState(
+                                  title: l10n.timekeepingScheduleEmpty,
+                                  icon: Icons.calendar_month_outlined,
+                                ),
+                                _SchoolNoticesSection(notices: state.notices),
+                              ],
+                            ),
+                          )
+                        : AsyncContent(
+                            status: state.status,
+                            failure: state.failure,
+                            lastUpdated: state.lastUpdated,
+                            emptyTitle: l10n.timekeepingScheduleEmpty,
+                            emptyIcon: Icons.calendar_month_outlined,
+                            onRetry: () => context.read<MyStaffingBloc>().add(MyStaffingLoaded(state.selectedDate)),
+                            onRefresh: () async {
+                              final bloc = context.read<MyStaffingBloc>()..add(const MyStaffingRefreshed());
+                              await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                            },
+                            builder: (context) => _ScheduleBody(
+                              selectedDate: state.selectedDate,
+                              data: state.data!,
+                              notices: state.notices,
+                              lastUpdated: state.lastUpdated,
+                            ),
+                          ),
                   ),
                 ],
               );
@@ -77,10 +101,95 @@ class ScheduleView extends StatelessWidget {
   }
 }
 
-class _ScheduleBody extends StatelessWidget {
-  const _ScheduleBody({required this.data, required this.lastUpdated});
+class _ScheduleWeekHeader extends StatelessWidget {
+  const _ScheduleWeekHeader({required this.selectedDate, required this.onDateSelected});
 
+  final DateTime selectedDate;
+  final ValueChanged<DateTime> onDateSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
+    final normalized = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+    final monday = normalized.subtract(Duration(days: normalized.weekday - DateTime.monday));
+    final sunday = monday.add(const Duration(days: 6));
+    final selectedKey = SchoolTime.dateKey(normalized);
+    final shortDayFmt = DateFormat('EEE', locale);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm, AppSpacing.xs),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+                onPressed: () => onDateSelected(normalized.subtract(const Duration(days: 7))),
+                icon: const Icon(Icons.chevron_left_rounded, size: AppSizes.iconSm),
+                label: Text(l10n.rdTkScheduleWeekPrev),
+              ),
+              Expanded(
+                child: TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+                  onPressed: () async {
+                    final picked = await pickAppDate(context, initial: normalized);
+                    if (picked != null) onDateSelected(picked);
+                  },
+                  child: Text(
+                    '${Formatters.date(monday, locale)} – ${Formatters.date(sunday, locale)}',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+                onPressed: () => onDateSelected(normalized.add(const Duration(days: 7))),
+                icon: const Icon(Icons.chevron_right_rounded, size: AppSizes.iconSm),
+                label: Text(l10n.rdTkScheduleWeekNext),
+              ),
+            ],
+          ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var offset = 0; offset < 7; offset++)
+                  Builder(
+                    builder: (context) {
+                      final day = monday.add(Duration(days: offset));
+                      final dayKey = SchoolTime.dateKey(day);
+                      final dayLabel = '${shortDayFmt.format(day)} ${day.day}';
+                      return Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: AppFilterChip(
+                          label: dayLabel,
+                          selected: dayKey == selectedKey,
+                          onSelected: (_) => onDateSelected(day),
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScheduleBody extends StatelessWidget {
+  const _ScheduleBody({
+    required this.selectedDate,
+    required this.data,
+    required this.notices,
+    required this.lastUpdated,
+  });
+
+  final DateTime selectedDate;
   final MyStaffingData data;
+  final List<InternalNotice> notices;
   final DateTime? lastUpdated;
 
   @override
@@ -97,7 +206,10 @@ class _ScheduleBody extends StatelessWidget {
           for (final item in data.classrooms)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: _ClassroomCard(item: item),
+              child: _ClassroomCard(
+                item: item,
+                onTap: () => showScheduleShiftDetailSheet(context, date: selectedDate, classroom: item),
+              ),
             ),
         ],
         if (data.shifts.isNotEmpty) ...[
@@ -106,6 +218,7 @@ class _ScheduleBody extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: AppCard(
+                onTap: () => showScheduleShiftDetailSheet(context, date: selectedDate, shift: shift),
                 child: Row(
                   children: [
                     Icon(Icons.schedule_rounded, color: theme.colorScheme.primary),
@@ -124,6 +237,7 @@ class _ScheduleBody extends StatelessWidget {
                         ],
                       ),
                     ),
+                    AppStatusChip(label: l10n.rdTkScheduleMainBadge, tone: StatusTone.primary, dense: true),
                   ],
                 ),
               ),
@@ -135,6 +249,7 @@ class _ScheduleBody extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: AppCard(
+                onTap: () => showScheduleShiftDetailSheet(context, date: selectedDate, replacement: rep),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -146,7 +261,12 @@ class _ScheduleBody extends StatelessWidget {
                             style: theme.textTheme.titleSmall,
                           ),
                         ),
-                        AppStatusChip(label: l10n.timekeepingCoveringBadge, tone: StatusTone.info, dense: true),
+                        AppStatusChip(
+                          label: l10n.rdTkScheduleSubBadge,
+                          tone: StatusTone.info,
+                          icon: Icons.swap_horiz_rounded,
+                          dense: true,
+                        ),
                       ],
                     ),
                     if (rep.absentEmployeeName.isNotEmpty) ...[
@@ -171,6 +291,7 @@ class _ScheduleBody extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: AppCard(
+                onTap: () => showScheduleShiftDetailSheet(context, date: selectedDate, duty: duty),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -187,15 +308,17 @@ class _ScheduleBody extends StatelessWidget {
               ),
             ),
         ],
+        _SchoolNoticesSection(notices: notices),
       ],
     );
   }
 }
 
 class _ClassroomCard extends StatelessWidget {
-  const _ClassroomCard({required this.item});
+  const _ClassroomCard({required this.item, required this.onTap});
 
   final StaffingClassroom item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -209,16 +332,20 @@ class _ClassroomCard extends StatelessWidget {
     };
 
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(child: Text(item.name, style: theme.textTheme.titleSmall)),
-              if (item.isCovering) ...[
-                AppStatusChip(label: l10n.timekeepingCoveringBadge, tone: StatusTone.info, dense: true),
-                const SizedBox(width: AppSpacing.xs),
-              ],
+              AppStatusChip(
+                label: item.isCovering ? l10n.rdTkScheduleSubBadge : l10n.rdTkScheduleMainBadge,
+                tone: item.isCovering ? StatusTone.info : StatusTone.primary,
+                icon: item.isCovering ? Icons.swap_horiz_rounded : Icons.school_outlined,
+                dense: true,
+              ),
+              const SizedBox(width: AppSpacing.xs),
               AppStatusChip(label: quotaLabel, tone: quotaTone, dense: true),
             ],
           ),
@@ -231,6 +358,73 @@ class _ClassroomCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _SchoolNoticesSection extends StatelessWidget {
+  const _SchoolNoticesSection({required this.notices});
+
+  final List<InternalNotice> notices;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppSectionHeader(title: l10n.rdTkScheduleSchoolNotices),
+        if (notices.isEmpty)
+          AppCard(
+            child: Text(
+              l10n.timekeepingNoticesEmpty,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          )
+        else
+          for (final notice in notices.take(3))
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: Text(notice.title, style: theme.textTheme.titleSmall)),
+                        if (notice.priority == 'urgent')
+                          AppStatusChip(
+                            label: l10n.timekeepingNoticePriorityUrgent,
+                            tone: StatusTone.danger,
+                            dense: true,
+                          )
+                        else if (notice.priority == 'high')
+                          AppStatusChip(
+                            label: l10n.timekeepingNoticePriorityHigh,
+                            tone: StatusTone.warning,
+                            dense: true,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(notice.message, style: theme.textTheme.bodySmall),
+                    if (notice.eventAt != null || notice.location.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        [
+                          if (notice.eventAt != null) Formatters.dateTime(notice.eventAt, locale),
+                          if (notice.location.isNotEmpty) notice.location,
+                        ].join(' · '),
+                        style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+      ],
     );
   }
 }

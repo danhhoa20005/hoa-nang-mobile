@@ -7,11 +7,13 @@ import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../../classrooms/domain/entities/classroom.dart';
@@ -194,7 +196,9 @@ class _TeacherCareViewState extends State<TeacherCareView> {
           listener: (ctx, s) {
             if (s.submitStatus == SubmitStatus.success) {
               _snack(ctx, s.submitMessage ?? ctx.l10n.dailyCareSubmitSuccess);
-            } else if (s.submitStatus == SubmitStatus.failure && s.submitFailure != null) {
+            } else if (s.submitStatus == SubmitStatus.failure &&
+                s.submitFailure != null &&
+                s.submitFailure is! TimeoutFailure) {
               _snack(ctx, careFailureMessage(ctx.l10n, s.submitFailure!), error: true);
             }
           },
@@ -237,6 +241,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     final now = SchoolTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final busy = state.submitStatus == SubmitStatus.submitting;
+    final hasUnknownWrite = state.submitStatus == SubmitStatus.failure && state.submitFailure is TimeoutFailure;
     final phase = busy
         ? LucianActionButtonPhase.busy
         : (!state.isDirty && state.submitStatus == SubmitStatus.success)
@@ -262,12 +267,12 @@ class _TeacherCareViewState extends State<TeacherCareView> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
               child: SizedBox(
-                height: 48,
+                height: AppSpacing.touch,
                 child: LucianMorphActionButton(
                   label: l10n.dailyCarePreview,
                   icon: Icons.visibility_outlined,
                   phase: phase,
-                  onPressed: () => _previewAndSubmit(room.name, state),
+                  onPressed: hasUnknownWrite ? null : () => _previewAndSubmit(room.name, state),
                 ),
               ),
             ),
@@ -277,12 +282,23 @@ class _TeacherCareViewState extends State<TeacherCareView> {
   }
 
   Widget _buildScroll(BuildContext ctx, TeacherCareState state, DateTime today, bool submitting) {
+    final l10n = ctx.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
+    final hasUnknownWrite = state.submitStatus == SubmitStatus.failure && state.submitFailure is TimeoutFailure;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.lg),
       children: [
+        if (hasUnknownWrite) ...[
+          AppUnknownWriteState(
+            title: l10n.attendanceUnknownSaveTitle,
+            message: l10n.errorTimeoutMutation,
+            reconcileLabel: l10n.attendanceReloadStatus,
+            onReconcile: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         if (state.lastUpdated != null) LastUpdatedLabel(time: state.lastUpdated),
         AppDateSelector(
           date: SchoolTime.parseDateKey(state.dateKey) ?? today,

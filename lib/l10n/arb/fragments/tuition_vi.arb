@@ -4,12 +4,24 @@
   "tuitionSummaryDueLabel": "Tổng số tiền còn phải đóng",
   "tuitionSummaryAllPaid": "Đã hoàn tất các khoản học phí",
   "tuitionSummaryUnpaidCount": "{count} hóa đơn chưa đóng đủ",
-  "@tuitionSummaryUnpaidCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tuitionSummaryUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tuitionReadOnlyNotice": "Thông tin học phí chỉ để theo dõi. Vui lòng liên hệ văn phòng nhà trường khi cần đóng phí.",
   "tuitionEmptyTitle": "Chưa có hóa đơn học phí",
   "tuitionEmptyMessage": "Hóa đơn học phí của bé sẽ hiển thị tại đây khi nhà trường phát hành.",
   "tuitionPeriod": "Kỳ {period}",
-  "@tuitionPeriod": {"placeholders": {"period": {"type": "String"}}},
+  "@tuitionPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "tuitionPeriodLabel": "Kỳ học phí",
   "tuitionTotalAmount": "Tổng phải đóng",
   "tuitionPaidAmount": "Đã đóng",
@@ -51,24 +63,56 @@
   "tuitionStatUnpaid": "Chưa đóng đủ",
   "tuitionStatPaid": "Đã hoàn tất",
   "tuitionFilterAllCount": "Tất cả ({count})",
-  "@tuitionFilterAllCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tuitionFilterAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tuitionFilterUnpaidCount": "Chưa đóng ({count})",
-  "@tuitionFilterUnpaidCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tuitionFilterUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tuitionFilterPaidCount": "Đã đóng ({count})",
-  "@tuitionFilterPaidCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tuitionFilterPaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tuitionInvoiceListHeader": "Danh sách hóa đơn",
   "tuitionEmptyFilterTitle": "Không có hóa đơn phù hợp bộ lọc",
   "tuitionEmptyFilterMessage": "Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ hóa đơn.",
   "tuitionGuideSectionHeader": "Hướng dẫn & cơ cấu phí",
   "tuitionBreakdownAccordionTitle": "Cơ cấu khoản thu ({period})",
-  "@tuitionBreakdownAccordionTitle": {"placeholders": {"period": {"type": "String"}}},
+  "@tuitionBreakdownAccordionTitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "tuitionBreakdownTotalSubtitle": "Tổng {amount}",
-  "@tuitionBreakdownTotalSubtitle": {"placeholders": {"amount": {"type": "String"}}},
+  "@tuitionBreakdownTotalSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "tuitionPaymentGuideTitle": "Hướng dẫn thanh toán & biên lai",
   "tuitionPaymentGuideSubtitle": "Tra cứu chỉ đọc, đối soát trực tiếp với kế toán",
   "tuitionDueDateNoteTitle": "Lưu ý hạn đóng & biên lai điện tử",
   "tuitionDueDateNoteSubtitle": "Tự động cập nhật sau khi nhà trường xác nhận thu",
   "tuitionDueDateNoteBody": "Chạm vào từng hóa đơn trong danh sách để xem đầy đủ lịch sử giao dịch, khoản điều chỉnh và biên lai thu tiền chính thức.",
   "tuitionCopyReceiptNumber": "Sao chép số biên lai",
-  "tuitionCopyTxnRef": "Sao chép mã giao dịch"
+  "tuitionCopyTxnRef": "Sao chép mã giao dịch",
+  "rdTuitionAllPeriods": "Tất cả kỳ",
+  "rdTuitionPaidAmount": "Đã đóng"
 }

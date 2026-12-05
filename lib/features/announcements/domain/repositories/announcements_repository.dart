@@ -11,4 +11,7 @@ abstract interface class AnnouncementsRepository {
     required String title,
     required String content,
   });
+
+  /// Tải tập hợp các ngày `yyyy-MM-dd` đã có báo cáo Sổ bé trong lớp (`GET /class-communication/care-reports`).
+  Future<Result<Set<String>>> getCareReportDateKeys({required String classroomId, Cancellation? cancellation});
 }

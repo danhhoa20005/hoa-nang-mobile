@@ -4,12 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/care_entities.dart';
 import '../bloc/student_daily_report_bloc.dart';
@@ -17,18 +19,20 @@ import 'care_content_card.dart';
 
 /// Mở bottom sheet soạn & lưu nhật ký riêng của một trẻ (`PUT /students/:id/daily-reports`).
 ///
-/// Trả thông điệp thành công từ server nếu đã lưu, hoặc `null` nếu đóng.
+/// Có `PopScope` chống mất nháp, bước Xem trước gửi phụ huynh và đối soát `AppUnknownWriteState`.
 Future<String?> showStudentDailyReportSheet(
   BuildContext context, {
   required String studentId,
   required String studentName,
   required String dateKey,
+  StudentDailyReportBloc? bloc,
 }) {
   return showAppBottomSheet<String>(
     context,
-    builder: (_) => BlocProvider(
+    builder: (_) => BlocProvider<StudentDailyReportBloc>(
       create: (_) =>
-          sl<StudentDailyReportBloc>()..add(StudentDailyReportStarted(studentId: studentId, dateKey: dateKey)),
+          (bloc ?? sl<StudentDailyReportBloc>())
+            ..add(StudentDailyReportStarted(studentId: studentId, dateKey: dateKey)),
       child: _StudentDailyReportSheet(studentId: studentId, studentName: studentName, dateKey: dateKey),
     ),
   );
@@ -50,14 +54,35 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
   final _meals = TextEditingController();
   final _sleep = TextEditingController();
   final _health = TextEditingController();
+  CareContent _baseline = const CareContent();
   bool _prefilled = false;
+  bool _reconciling = false;
+  bool _previewing = false;
+  String? _localError;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final c in [_activities, _meals, _sleep, _health]) {
+      c.addListener(_onFieldChanged);
+    }
+  }
+
+  void _onFieldChanged() {
+    if (mounted) {
+      setState(() {
+        if (_localError != null) _localError = null;
+      });
+    }
+  }
 
   @override
   void dispose() {
-    _activities.dispose();
-    _meals.dispose();
-    _sleep.dispose();
-    _health.dispose();
+    for (final c in [_activities, _meals, _sleep, _health]) {
+      c
+        ..removeListener(_onFieldChanged)
+        ..dispose();
+    }
     super.dispose();
   }
 
@@ -68,17 +93,72 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
     CareField.health => _health,
   };
 
-  void _prefill(CareContent content) {
-    if (_prefilled) return;
-    _prefilled = true;
+  void _applyContent(CareContent content) {
+    _baseline = content;
     _activities.text = content.activities;
     _meals.text = content.meals;
     _sleep.text = content.sleep;
     _health.text = content.health;
   }
 
+  void _onLoaded(StudentDailyReport? existing) {
+    if (!_prefilled) {
+      _prefilled = true;
+      if (existing != null) _applyContent(existing.content);
+      return;
+    }
+    if (_reconciling) {
+      _reconciling = false;
+      if (existing != null && existing.content.trimmed != _baseline.trimmed) {
+        _applyContent(existing.content);
+      }
+    }
+  }
+
   CareContent _currentContent() =>
       CareContent(activities: _activities.text, meals: _meals.text, sleep: _sleep.text, health: _health.text);
+
+  bool get _isDirty => _currentContent().trimmed != _baseline.trimmed;
+
+  Future<void> _handleClose(BuildContext context, bool submitting) async {
+    if (submitting) return;
+    if (_isDirty) {
+      final l10n = context.l10n;
+      final discard = await showAppConfirmDialog(
+        context,
+        title: l10n.commonDiscardTitle,
+        message: l10n.commonDiscardMessage,
+        confirmLabel: l10n.commonDiscard,
+        destructive: true,
+      );
+      if (!discard || !context.mounted) return;
+    }
+    Navigator.of(context).pop();
+  }
+
+  void _openPreview(BuildContext context) {
+    final l10n = context.l10n;
+    final content = _currentContent();
+    if (content.isEmpty) {
+      setState(() => _localError = l10n.dailyCareErrorEmpty);
+      return;
+    }
+    if (content.exceedsLimit) {
+      setState(() => _localError = l10n.dailyCareErrorTooLong);
+      return;
+    }
+    setState(() {
+      _localError = null;
+      _previewing = true;
+    });
+  }
+
+  void _reconcileReload(BuildContext context) {
+    setState(() => _reconciling = true);
+    context.read<StudentDailyReportBloc>().add(
+      StudentDailyReportStarted(studentId: widget.studentId, dateKey: widget.dateKey),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,8 +169,8 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
     return BlocConsumer<StudentDailyReportBloc, StudentDailyReportState>(
       listenWhen: (a, b) => a.status != b.status || a.submitStatus != b.submitStatus,
       listener: (context, state) {
-        if (state.status == LoadStatus.success && state.existing != null) {
-          _prefill(state.existing!.content);
+        if (state.status == LoadStatus.success) {
+          _onLoaded(state.existing);
         }
         if (state.submitStatus == SubmitStatus.success) {
           Navigator.of(context).pop(state.submitMessage ?? l10n.dailyCarePersonalSaved);
@@ -98,107 +178,158 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
       },
       builder: (context, state) {
         final submitting = state.submitStatus == SubmitStatus.submitting;
-        final submitError = state.submitStatus == SubmitStatus.failure && state.submitFailure != null
+        final hasUnknownWrite = state.submitStatus == SubmitStatus.failure && state.submitFailure is TimeoutFailure;
+        final submitError =
+            !hasUnknownWrite && state.submitStatus == SubmitStatus.failure && state.submitFailure != null
             ? careFailureMessage(l10n, state.submitFailure!)
             : null;
-        return Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-          child: DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.82,
-            minChildSize: 0.5,
-            maxChildSize: 0.94,
-            builder: (context, scrollController) => SafeArea(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l10n.dailyCarePersonalTitle(widget.studentName), style: theme.textTheme.titleMedium),
-                              Text(
-                                Formatters.date(date),
-                                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: l10n.commonClose,
-                          onPressed: submitting ? null : () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  Expanded(
-                    child: switch (state.status) {
-                      LoadStatus.initial || LoadStatus.loading => const Padding(
-                        padding: AppSpacing.page,
-                        child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 3),
-                      ),
-                      LoadStatus.failure when state.failure != null => AppErrorState(
-                        failure: state.failure!,
-                        onRetry: () => context.read<StudentDailyReportBloc>().add(
-                          StudentDailyReportStarted(studentId: widget.studentId, dateKey: widget.dateKey),
-                        ),
-                      ),
-                      _ => ListView(
-                        controller: scrollController,
-                        padding: AppSpacing.page,
+        final inlineError = _localError ?? submitError;
+
+        return PopScope(
+          canPop: !_isDirty && !submitting,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !submitting) _handleClose(context, submitting);
+          },
+          child: Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+            child: DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: 0.82,
+              minChildSize: 0.5,
+              maxChildSize: 0.94,
+              builder: (context, scrollController) => SafeArea(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+                      child: Row(
                         children: [
-                          if (submitError != null) ...[
-                            Container(
-                              padding: const EdgeInsets.all(AppSpacing.sm),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.errorContainer,
-                                borderRadius: AppRadius.input,
-                              ),
-                              child: Text(
-                                submitError,
-                                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onErrorContainer),
-                              ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _previewing
+                                      ? l10n.rdCareStudentPreviewTitle
+                                      : l10n.dailyCarePersonalTitle(widget.studentName),
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                Text(
+                                  Formatters.date(date),
+                                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
-                          for (final field in CareField.values) ...[
-                            Builder(
-                              builder: (ctx) {
-                                final (icon, label) = careFieldMeta(l10n, field);
-                                return AppTextField(
-                                  label: label,
-                                  hint: l10n.dailyCareFieldHint,
-                                  controller: _controllerOf(field),
-                                  prefixIcon: icon,
-                                  maxLines: 3,
-                                  maxLength: kCareFieldMaxLength,
-                                  enabled: !submitting,
-                                );
-                              },
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                          ],
+                          ),
+                          IconButton(
+                            tooltip: l10n.commonClose,
+                            onPressed: submitting ? null : () => _handleClose(context, submitting),
+                            icon: const Icon(Icons.close),
+                          ),
                         ],
                       ),
-                    },
-                  ),
-                  if (state.status == LoadStatus.success)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-                      child: AppButton(
-                        label: l10n.commonSave,
-                        icon: Icons.check_rounded,
-                        loading: submitting,
-                        onPressed: () =>
-                            context.read<StudentDailyReportBloc>().add(StudentDailyReportSubmitted(_currentContent())),
-                      ),
                     ),
-                ],
+                    const Divider(height: 1),
+                    Expanded(
+                      child: switch (state.status) {
+                        LoadStatus.initial || LoadStatus.loading => const Padding(
+                          padding: AppSpacing.page,
+                          child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 3),
+                        ),
+                        LoadStatus.failure when state.failure != null => AppErrorState(
+                          failure: state.failure!,
+                          onRetry: () => context.read<StudentDailyReportBloc>().add(
+                            StudentDailyReportStarted(studentId: widget.studentId, dateKey: widget.dateKey),
+                          ),
+                        ),
+                        _ => ListView(
+                          controller: scrollController,
+                          padding: AppSpacing.page,
+                          children: [
+                            if (hasUnknownWrite) ...[
+                              AppUnknownWriteState(
+                                title: l10n.attendanceUnknownSaveTitle,
+                                message: l10n.errorTimeoutMutation,
+                                reconcileLabel: l10n.attendanceReloadStatus,
+                                onReconcile: () => _reconcileReload(context),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                            if (inlineError != null) ...[
+                              AppInlineErrorText(message: inlineError),
+                              const SizedBox(height: AppSpacing.sm),
+                            ],
+                            if (_previewing) ...[
+                              AppNoticeBanner(
+                                tone: StatusTone.info,
+                                icon: Icons.visibility_outlined,
+                                message: l10n.rdCareStudentPreviewSub(widget.studentName),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              CareContentCard(
+                                title: l10n.dailyCarePersonalReport,
+                                subtitle: widget.studentName,
+                                content: _currentContent().trimmed,
+                                tone: StatusTone.primary,
+                                headerIcon: Icons.child_care_rounded,
+                              ),
+                            ] else
+                              for (final field in CareField.values) ...[
+                                Builder(
+                                  builder: (ctx) {
+                                    final (icon, label) = careFieldMeta(l10n, field);
+                                    return AppTextField(
+                                      label: label,
+                                      hint: l10n.dailyCareFieldHint,
+                                      controller: _controllerOf(field),
+                                      prefixIcon: icon,
+                                      maxLines: 3,
+                                      maxLength: kCareFieldMaxLength,
+                                      enabled: !submitting,
+                                    );
+                                  },
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                              ],
+                          ],
+                        ),
+                      },
+                    ),
+                    if (state.status == LoadStatus.success)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+                        child: _previewing
+                            ? Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  AppButton(
+                                    label: l10n.commonSave,
+                                    icon: Icons.check_rounded,
+                                    loading: submitting,
+                                    onPressed: submitting || hasUnknownWrite
+                                        ? null
+                                        : () => context.read<StudentDailyReportBloc>().add(
+                                            StudentDailyReportSubmitted(_currentContent()),
+                                          ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  AppButton(
+                                    label: l10n.commonBack,
+                                    icon: Icons.arrow_back_rounded,
+                                    variant: AppButtonVariant.outlined,
+                                    onPressed: submitting ? null : () => setState(() => _previewing = false),
+                                  ),
+                                ],
+                              )
+                            : AppButton(
+                                label: l10n.dailyCarePreview,
+                                icon: Icons.visibility_outlined,
+                                onPressed: submitting || hasUnknownWrite ? null : () => _openPreview(context),
+                              ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

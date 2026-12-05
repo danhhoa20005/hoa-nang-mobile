@@ -1,7 +1,13 @@
 {
   "classroomsSwitchClass": "Chọn lớp",
   "classroomsStudentCount": "{count} học sinh",
-  "@classroomsStudentCount": {"placeholders": {"count": {"type": "int"}}},
+  "@classroomsStudentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "classroomsNoClasses": "Bạn chưa được phân công lớp nào.",
   "classroomsTitle": "Danh sách lớp",
   "classroomsSearchHint": "Tìm theo tên hoặc mã học sinh",
@@ -39,5 +45,75 @@
   "classroomsNotRecordedShort": "Chưa ĐD",
   "classroomsAttendanceLoadFailedTitle": "Chưa tải được điểm danh hôm nay",
   "classroomsAllergyReminderTitle": "Lưu ý dị ứng & hồ sơ sức khỏe",
-  "classroomsAllergyReminderMessage": "Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón."
+  "classroomsAllergyReminderMessage": "Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón.",
+  "rdClsQuickAttendance": "Điểm danh lớp",
+  "rdClsStudentAllergyChip": "Dị ứng: {summary}",
+  "@rdClsStudentAllergyChip": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsStudentMedicalChip": "Lưu ý y tế",
+  "rdClsOpenPersonalCareBtn": "Sổ chăm sóc riêng của bé",
+  "rdClsOpenMonthlyAttBtn": "Xem lịch điểm danh theo tháng",
+  "rdClsAddStudentBtn": "Thêm học sinh",
+  "rdClsEditStudentBtn": "Cập nhật hồ sơ",
+  "rdClsStudentFormAddTitle": "Thêm học sinh vào lớp",
+  "rdClsStudentFormEditTitle": "Cập nhật thông tin học sinh",
+  "rdClsStudentFormPreviewTitle": "Xem trước thông tin học sinh",
+  "rdClsStudentFormSaved": "Đã lưu thông tin học sinh thành công.",
+  "rdClsParentContactsSection": "Phụ huynh liên hệ",
+  "rdClsParentPrimaryBadge": "Liên hệ chính",
+  "rdClsHealthInsuranceLabel": "Mã BHYT",
+  "rdClsBloodTypeLabel": "Nhóm máu",
+  "rdClsGrowthAddBtn": "Ghi cân đo",
+  "rdClsGrowthSheetTitle": "Ghi nhận cân nặng & chiều cao",
+  "rdClsGrowthMonthLabel": "Tháng đo (YYYY-MM)",
+  "rdClsGrowthWeightLabel": "Cân nặng (kg, 1–120)",
+  "rdClsGrowthHeightLabel": "Chiều cao (cm, 30–200)",
+  "rdClsGrowthNoteLabel": "Nhận xét thể trạng",
+  "rdClsGrowthInvalidInput": "Vui lòng nhập tháng YYYY-MM, cân nặng 1–120 kg, chiều cao 30–200 cm và tỷ lệ BMI hợp lệ.",
+  "rdClsGrowthPreviewTitle": "Xác nhận lưu chỉ số cân đo",
+  "rdClsGrowthDeleteTitle": "Xóa bản ghi cân đo?",
+  "rdClsGrowthDeleteBody": "Xóa chỉ số cân đo tháng {month} của bé {studentName}?",
+  "@rdClsGrowthDeleteBody": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsVaxAddBtn": "Thêm mũi tiêm",
+  "rdClsVaxSheetTitle": "Ghi nhận mũi tiêm chủng",
+  "rdClsVaxNameLabel": "Tên vắc-xin",
+  "rdClsVaxDoseLabel": "Mũi số (1–20)",
+  "rdClsVaxDateLabel": "Ngày tiêm",
+  "rdClsVaxFacilityLabel": "Cơ sở tiêm chủng",
+  "rdClsVaxStatusLabel": "Trạng thái mũi tiêm",
+  "rdClsVaxInvalidInput": "Vui lòng nhập tên vắc-xin, số mũi (1–20) và ngày tiêm không trước ngày sinh của bé.",
+  "rdClsVaxPreviewTitle": "Xác nhận lưu mũi tiêm cho bé {studentName}",
+  "@rdClsVaxPreviewTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsVaxDeleteTitle": "Xóa mũi tiêm chủng?",
+  "rdClsVaxDeleteBody": "Xóa mũi tiêm {vaccineName} của bé {studentName}?",
+  "@rdClsVaxDeleteBody": {
+    "placeholders": {
+      "vaccineName": {
+        "type": "String"
+      },
+      "studentName": {
+        "type": "String"
+      }
+    }
+  }
 }

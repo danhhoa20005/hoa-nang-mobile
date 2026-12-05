@@ -80,7 +80,10 @@ void main() {
     expect(find.text('Chờ duyệt (1)'), findsOneWidget);
     expect(find.text('Từ chối (0)'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Xóa bộ lọc'), 200, scrollable: find.byType(Scrollable).first);
+    final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Xóa bộ lọc'), 200, scrollable: listScrollable);
+    await tester.ensureVisible(find.text('Xóa bộ lọc'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa bộ lọc'));
     verify(() => listBloc.add(const LeaveRequestStatusFilterChanged(null))).called(1);
   });

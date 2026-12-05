@@ -35,7 +35,11 @@ class TeacherRosterList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final items = state.visibleRoster;
-    final isToday = (state.classRoster?.pickupDate ?? '') == SchoolTime.todayKey();
+    final todayKey = SchoolTime.todayKey();
+    final activeDateKey = state.effectiveDateKey(todayKey);
+    final isToday = activeDateKey == todayKey;
+    final activeDate = SchoolTime.parseDateKey(activeDateKey) ?? SchoolTime.now();
+    final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now();
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -46,6 +50,18 @@ class TeacherRosterList extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: LastUpdatedLabel(time: state.lastUpdated),
           ),
+        AppDateSelector(
+          date: activeDate,
+          first: DateTime(todayDate.year - 1),
+          last: todayDate.add(const Duration(days: 30)),
+          onChanged: (picked) =>
+              context.read<TeacherPickupBloc>().add(TeacherPickupDateChanged(SchoolTime.dateKey(picked))),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (!isToday) ...[
+          AppNoticeBanner(message: l10n.rdPickupPastDateReadOnly, tone: StatusTone.info, icon: Icons.history_rounded),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (state.needsVerificationReload) ...[
           AppCard(
             color: context.semantic.warningContainer,
@@ -171,6 +187,7 @@ class TeacherRosterList extends StatelessWidget {
             TeacherRosterTile(
               item: item,
               busy: busy,
+              readOnly: !isToday,
               allowUndo: isToday && item.canUndo,
               onHandover: () => onHandover(item),
               onUndo: () => onUndo(item),

@@ -10,6 +10,8 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/domain/entities/student.dart';
 
+import 'pickup_record_card.dart';
+
 /// Mở bottom sheet rà soát thông tin đón trả trước khi gửi đăng ký (P06).
 ///
 /// Trả `true` chỉ khi phụ huynh xác nhận gửi sau khi kiểm tra tên bé, người đón và thời gian.
@@ -54,11 +56,10 @@ class _PickupReviewSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
     final date = SchoolTime.parseDateKey(pickupDate);
-    final pickerDetail = [
-      picker.fullName,
-      if (picker.relationship.isNotEmpty) PreschoolEnums.pickerRelationLabel(picker.relationship),
-    ].join(' · ');
+    final relation = PreschoolEnums.pickerRelationLabel(formatPickerRelationLabel(picker.relationship, 'vi'), locale);
+    final pickerDetail = [picker.fullName, if (relation.isNotEmpty) relation].join(' · ');
 
     return SafeArea(
       child: SingleChildScrollView(

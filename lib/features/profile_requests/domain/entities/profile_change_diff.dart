@@ -48,10 +48,34 @@ List<StudentAllergyItem> mergeAllergyInputs({
 Map<String, Object?> buildProfileChangesDiff({required ProfileChangeFormInput input, StudentDetail? baseline}) {
   final changes = <String, Object?>{};
 
+  final fullName = input.fullName.trim();
+  final baseFullName = baseline?.summary.fullName.trim() ?? '';
+  if (baseline != null ? (fullName.isNotEmpty && fullName != baseFullName) : fullName.isNotEmpty) {
+    changes['fullName'] = fullName;
+  }
+
+  final birthDate = input.birthDate.trim();
+  final baseBirthDate = baseline?.summary.birthDate != null ? _studentDateIso(baseline!.summary.birthDate!) : '';
+  if (baseline != null ? (birthDate.isNotEmpty && birthDate != baseBirthDate) : birthDate.isNotEmpty) {
+    changes['birthDate'] = birthDate;
+  }
+
+  final gender = input.gender.trim().toLowerCase();
+  final baseGender = baseline?.summary.gender.trim().toLowerCase() ?? '';
+  if ((gender == 'male' || gender == 'female') && (baseline == null || gender != baseGender)) {
+    changes['gender'] = gender;
+  }
+
   final address = input.address.trim();
   final baseAddress = baseline?.address.trim() ?? '';
   if (baseline != null ? address != baseAddress : address.isNotEmpty) {
     changes['address'] = address;
+  }
+
+  final nationality = input.nationality.trim();
+  final baseNationality = baseline?.nationality.trim() ?? '';
+  if (baseline != null ? (nationality.isNotEmpty && nationality != baseNationality) : nationality.isNotEmpty) {
+    changes['nationality'] = nationality;
   }
 
   final healthInsuranceCode = input.healthInsuranceCode.trim().toUpperCase();
@@ -204,4 +228,12 @@ bool _listEquals<T>(List<T> a, List<T> b) {
     if (a[i] != b[i]) return false;
   }
   return true;
+}
+
+String _studentDateIso(DateTime dt) {
+  final d = dt.isUtc ? dt.add(const Duration(hours: 7)) : dt;
+  final y = d.year.toString().padLeft(4, '0');
+  final m = d.month.toString().padLeft(2, '0');
+  final day = d.day.toString().padLeft(2, '0');
+  return '$y-$m-$day';
 }

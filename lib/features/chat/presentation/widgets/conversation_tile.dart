@@ -14,14 +14,18 @@ class ConversationTile extends StatelessWidget {
     required this.conversation,
     required this.onTap,
     this.onArchive,
+    this.onUnarchive,
     this.onOpenSafety,
+    this.isArchived = false,
     this.archiving = false,
   });
 
   final Conversation conversation;
   final VoidCallback onTap;
   final VoidCallback? onArchive;
+  final VoidCallback? onUnarchive;
   final VoidCallback? onOpenSafety;
+  final bool isArchived;
   final bool archiving;
 
   @override
@@ -100,20 +104,32 @@ class ConversationTile extends StatelessWidget {
                       ],
                     ],
                   ),
+                  if (isArchived && onUnarchive != null) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: archiving ? null : onUnarchive,
+                        icon: const Icon(Icons.unarchive_outlined, size: AppSizes.iconSm),
+                        label: Text(l10n.rdChatUnarchiveAction),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-            if (onArchive != null || onOpenSafety != null)
+            if ((isArchived ? onUnarchive != null : onArchive != null) || onOpenSafety != null)
               PopupMenuButton<String>(
                 tooltip: l10n.chatMoreOptions,
                 enabled: !archiving,
                 icon: Icon(Icons.more_vert_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
                 onSelected: (choice) {
                   if (choice == 'archive') onArchive?.call();
+                  if (choice == 'unarchive') onUnarchive?.call();
                   if (choice == 'safety') onOpenSafety?.call();
                 },
                 itemBuilder: (_) => [
-                  if (onArchive != null)
+                  if (!isArchived && onArchive != null)
                     PopupMenuItem(
                       value: 'archive',
                       child: ListTile(
@@ -121,6 +137,16 @@ class ConversationTile extends StatelessWidget {
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.archive_outlined),
                         title: Text(l10n.chatArchiveAction),
+                      ),
+                    ),
+                  if (isArchived && onUnarchive != null)
+                    PopupMenuItem(
+                      value: 'unarchive',
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.unarchive_outlined),
+                        title: Text(l10n.rdChatUnarchiveAction),
                       ),
                     ),
                   if (onOpenSafety != null)

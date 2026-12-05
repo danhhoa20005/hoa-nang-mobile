@@ -3,32 +3,37 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_feedback_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/nutrition_entities.dart';
 import '../bloc/nutrition_bloc.dart';
 
 /// Mở bottom sheet xác nhận nhận suất ăn trong ngày của lớp (giáo viên).
 ///
-/// NOTE: Sheet giữ nguyên trạng thái nhập liệu khi server trả lỗi để giáo viên
-/// chỉnh sửa/thử lại và chỉ tự đóng khi `submitStatus == SubmitStatus.success`.
-Future<void> showMealReceiptSheet(BuildContext context, {required MealServingRecord record}) {
+/// NOTE: Hỗ trợ bước Xem lại trước khi gửi `PUT .../received` và hiển thị
+/// [AppUnknownWriteState] khi gặp lỗi timeout/unknown write để tránh ghi trùng.
+Future<void> showMealReceiptSheet(BuildContext context, {required MealServingRecord record, String className = ''}) {
   final bloc = context.read<NutritionBloc>()..add(const NutritionMealReceiptStatusCleared());
   return showAppBottomSheet<void>(
     context,
     builder: (_) => BlocProvider.value(
       value: bloc,
-      child: _MealReceiptSheet(record: record),
+      child: _MealReceiptSheet(record: record, className: className),
     ),
   );
 }
 
 class _MealReceiptSheet extends StatefulWidget {
-  const _MealReceiptSheet({required this.record});
+  const _MealReceiptSheet({required this.record, this.className = ''});
 
   final MealServingRecord record;
+  final String className;
 
   @override
   State<_MealReceiptSheet> createState() => _MealReceiptSheetState();
@@ -41,6 +46,9 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
   final TextEditingController _noteController = TextEditingController();
   String? _countError;
   String? _noteError;
+  bool _isPreviewing = false;
+  int _previewCount = 0;
+  String _previewNote = '';
 
   @override
   void dispose() {
@@ -49,7 +57,7 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
     super.dispose();
   }
 
-  void _submit() {
+  void _proceedToPreview() {
     FocusScope.of(context).unfocus();
     final l10n = context.l10n;
     final max = widget.record.deliveredCount ?? 0;
@@ -75,8 +83,23 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
     setState(() {
       _countError = null;
       _noteError = null;
+      _previewCount = parsed!;
+      _previewNote = note;
+      _isPreviewing = true;
     });
-    context.read<NutritionBloc>().add(NutritionMealReceiptSubmitted(count: parsed!, note: note));
+  }
+
+  void _confirmSubmit() {
+    context.read<NutritionBloc>().add(NutritionMealReceiptSubmitted(count: _previewCount, note: _previewNote));
+  }
+
+  String _resolveClassName(NutritionState state, String fallback) {
+    if (widget.className.trim().isNotEmpty) return widget.className.trim();
+    final fromAlerts = state.dietaryAlerts?.classroomName.trim() ?? '';
+    if (fromAlerts.isNotEmpty) return fromAlerts;
+    final fromMenu = state.selectedMenu?.className.trim() ?? '';
+    if (fromMenu.isNotEmpty) return fromMenu;
+    return fallback;
   }
 
   @override
@@ -86,17 +109,20 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
     final delivered = widget.record.deliveredCount ?? 0;
 
     return BlocConsumer<NutritionBloc, NutritionState>(
-      listenWhen: (a, b) => a.submitStatus != b.submitStatus,
+      listenWhen: (a, b) => a.submitStatus != b.submitStatus || a.mealServing != b.mealServing,
       listener: (context, state) {
-        if (state.submitStatus == SubmitStatus.success && Navigator.of(context).canPop()) {
+        final alreadyReceived = state.mealServing?.isReceived ?? false;
+        if ((state.submitStatus == SubmitStatus.success || alreadyReceived) && Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         }
       },
       builder: (context, state) {
         final isSubmitting = state.submitStatus == SubmitStatus.submitting;
-        final serverError = state.submitStatus == SubmitStatus.failure && state.submitFailure != null
-            ? failureMessage(l10n, state.submitFailure!)
-            : null;
+        final failure = state.submitStatus == SubmitStatus.failure ? state.submitFailure : null;
+        final isUnknownWrite = failure is TimeoutFailure || failure is UnknownFailure;
+        final serverError = failure != null && !isUnknownWrite ? failureMessage(l10n, failure) : null;
+        final classNameLabel = _resolveClassName(state, l10n.commonNotAvailable);
+        final dateLabel = Formatters.dateKeyDisplay(widget.record.dateKey);
 
         return SafeArea(
           child: SingleChildScrollView(
@@ -105,13 +131,28 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.nutritionServingConfirmAction, style: theme.textTheme.titleLarge),
+                Text(
+                  _isPreviewing ? l10n.rdNutrReceiptPreviewTitle : l10n.nutritionServingConfirmAction,
+                  style: theme.textTheme.titleLarge,
+                ),
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
                   l10n.nutritionServingDelivered(delivered),
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
-                if (serverError != null && serverError.isNotEmpty) ...[
+                if (isUnknownWrite) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  AppUnknownWriteState(
+                    title: l10n.acctUnknownWriteTitle,
+                    message: failureMessage(l10n, failure!),
+                    reconcileLabel: l10n.commonRetry,
+                    onReconcile: () {
+                      context.read<NutritionBloc>()
+                        ..add(const NutritionMealReceiptStatusCleared())
+                        ..add(NutritionMealServingRefreshed(dateKey: widget.record.dateKey));
+                    },
+                  ),
+                ] else if (serverError != null && serverError.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Container(
                     width: double.infinity,
@@ -136,50 +177,100 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
-                AppTextField(
-                  label: l10n.nutritionServingCountLabel,
-                  controller: _countController,
-                  keyboardType: TextInputType.number,
-                  enabled: !isSubmitting,
-                  errorText: _countError,
-                  onChanged: (_) {
-                    if (_countError != null || _noteError != null) {
-                      setState(() {
-                        _countError = null;
-                        _noteError = null;
-                      });
-                    }
-                  },
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(
-                  label: l10n.nutritionServingNoteLabel,
-                  controller: _noteController,
-                  maxLines: 3,
-                  maxLength: MealServingRecord.noteMaxLength,
-                  enabled: !isSubmitting,
-                  errorText: _noteError,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) {
-                    if (_noteError != null) setState(() => _noteError = null);
-                  },
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppButton(
-                        label: l10n.commonCancel,
-                        variant: AppButtonVariant.outlined,
-                        onPressed: isSubmitting ? null : () => Navigator.of(context).pop(),
+                if (_isPreviewing) ...[
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.rdNutrReceiptPreviewBody(classNameLabel, dateLabel, '$delivered', '$_previewCount'),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        if (_previewNote.isNotEmpty) ...[
+                          const Divider(height: AppSpacing.md),
+                          Text(
+                            '${l10n.commonNote}: $_previewNote',
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.commonBack,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: isSubmitting
+                              ? null
+                              : () {
+                                  context.read<NutritionBloc>().add(const NutritionMealReceiptStatusCleared());
+                                  setState(() => _isPreviewing = false);
+                                },
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: AppButton(label: l10n.commonConfirm, loading: isSubmitting, onPressed: _submit),
-                    ),
-                  ],
-                ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.commonConfirmSend,
+                          loading: isSubmitting,
+                          onPressed: isUnknownWrite ? null : _confirmSubmit,
+                        ),
+                      ),
+                    ],
+                  ),
+                ] else ...[
+                  AppTextField(
+                    label: l10n.nutritionServingCountLabel,
+                    controller: _countController,
+                    keyboardType: TextInputType.number,
+                    enabled: !isSubmitting,
+                    errorText: _countError,
+                    onChanged: (_) {
+                      if (_countError != null || _noteError != null) {
+                        setState(() {
+                          _countError = null;
+                          _noteError = null;
+                        });
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppTextField(
+                    label: l10n.nutritionServingNoteLabel,
+                    controller: _noteController,
+                    maxLines: 3,
+                    maxLength: MealServingRecord.noteMaxLength,
+                    enabled: !isSubmitting,
+                    errorText: _noteError,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) {
+                      if (_noteError != null) setState(() => _noteError = null);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.commonCancel,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: isSubmitting ? null : () => Navigator.of(context).pop(),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.commonConfirm,
+                          loading: isSubmitting,
+                          onPressed: _proceedToPreview,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

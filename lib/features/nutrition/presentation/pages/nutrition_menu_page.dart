@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -14,6 +15,7 @@ import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../bloc/nutrition_bloc.dart';
+import '../widgets/class_day_meal_detail_sheet.dart';
 import '../widgets/dietary_alerts_card.dart';
 import '../widgets/meal_serving_card.dart';
 import '../widgets/menu_content_view.dart';
@@ -25,13 +27,16 @@ class ParentMenuPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cid = context.read<ChildSelectorBloc>().state.selected?.classroomId;
+    final selected = context.read<ChildSelectorBloc>().state.selected;
     return BlocProvider(
-      create: (_) => sl<NutritionBloc>()..add(NutritionRequested(classroomId: cid, isTeacher: false)),
+      create: (_) =>
+          sl<NutritionBloc>()
+            ..add(NutritionRequested(classroomId: selected?.classroomId, studentId: selected?.id, isTeacher: false)),
       child: BlocListener<ChildSelectorBloc, ChildSelectorState>(
         listenWhen: (a, b) => a.selectedId != b.selectedId,
-        listener: (c, s) =>
-            c.read<NutritionBloc>().add(NutritionRequested(classroomId: s.selected?.classroomId, isTeacher: false)),
+        listener: (c, s) => c.read<NutritionBloc>().add(
+          NutritionRequested(classroomId: s.selected?.classroomId, studentId: s.selected?.id, isTeacher: false),
+        ),
         child: const NutritionMenuView(isTeacher: false),
       ),
     );
@@ -128,17 +133,17 @@ class NutritionMenuView extends StatelessWidget {
                       status: state.status,
                       failure: state.failure,
                       lastUpdated: state.lastUpdated,
-                      emptyTitle: l10n.nutritionEmptyTitle,
-                      emptyMessage: l10n.nutritionEmptyMessage,
+                      emptyTitle: isTeacher ? l10n.nutritionEmptyTitle : l10n.rdNutrMenuUnpublishedTitle,
+                      emptyMessage: isTeacher ? l10n.nutritionEmptyMessage : l10n.rdNutrMenuUnpublishedSub,
                       emptyIcon: Icons.restaurant_menu_outlined,
-                      onRetry: () => _retry(context, state.classroomId),
-                      onRefresh: () => _refresh(context, state.classroomId),
+                      onRetry: () => _retry(context, state),
+                      onRefresh: () => _refresh(context, state),
                       builder: (_) => isTeacher
                           ? NutritionMenuContent(
                               state: state,
                               isTeacher: true,
-                              onRetryAlerts: () => _retry(context, state.classroomId),
-                              onRetryServing: () => _retryServing(context),
+                              onRetryAlerts: () => _retry(context, state),
+                              onRetryServing: () => _retryServing(context, state),
                             )
                           : ParentMenuBody(state: state),
                     );
@@ -152,56 +157,63 @@ class NutritionMenuView extends StatelessWidget {
     );
   }
 
-  Widget _buildTeacherFallback(BuildContext context, NutritionState state) => RefreshIndicator(
-    onRefresh: () => _refresh(context, state.classroomId),
-    child: ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
-      children: [
-        // SECURITY: Luôn ưu tiên hiển thị cảnh báo dị ứng TRƯỚC thẻ nhận suất ăn và lỗi thực đơn.
-        if (state.dietaryAlerts != null || state.dietaryAlertsFailure != null) ...[
-          DietaryAlertsCard(
-            alerts: state.dietaryAlerts,
-            failure: state.dietaryAlertsFailure,
-            onRetry: () => _retry(context, state.classroomId),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
-        if (state.servingStatus != LoadStatus.initial || state.mealServing != null) ...[
-          MealServingCard(
-            servingStatus: state.servingStatus,
-            record: state.mealServing,
-            failure: state.servingFailure,
-            todayKey: state.servingDateKey,
-            onRetry: () => _retryServing(context),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        if (state.status == LoadStatus.failure && state.failure != null)
-          AppCard(
-            child: AppErrorState(
-              failure: state.failure!,
-              onRetry: () => _retry(context, state.classroomId),
-              compact: true,
+  Widget _buildTeacherFallback(BuildContext context, NutritionState state) {
+    final todayKey = SchoolTime.todayKey();
+    return RefreshIndicator(
+      onRefresh: () => _refresh(context, state),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: AppSpacing.page,
+        children: [
+          // SECURITY: Luôn ưu tiên hiển thị cảnh báo dị ứng TRƯỚC thẻ nhận suất ăn và lỗi thực đơn.
+          if (state.dietaryAlerts != null || state.dietaryAlertsFailure != null) ...[
+            DietaryAlertsCard(
+              alerts: state.dietaryAlerts,
+              failure: state.dietaryAlertsFailure,
+              onRetry: () => _retry(context, state),
             ),
-          )
-        else
-          AppEmptyState(
-            title: context.l10n.nutritionEmptyTitle,
-            message: context.l10n.nutritionEmptyMessage,
-            icon: Icons.restaurant_menu_outlined,
-          ),
-      ],
-    ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (state.servingStatus != LoadStatus.initial || state.mealServing != null) ...[
+            MealServingCard(
+              servingStatus: state.servingStatus,
+              record: state.mealServing,
+              plannedServings: state.plannedServings,
+              failure: state.servingFailure,
+              todayKey: todayKey,
+              selectedDateKey: state.selectedServingDateKey ?? todayKey,
+              className: state.dietaryAlerts?.classroomName ?? '',
+              onDateChanged: (dateKey) => context.read<NutritionBloc>().add(NutritionServingDateSelected(dateKey)),
+              onOpenDayDetail: () => showClassDayMealDetailSheet(context),
+              onRetry: () => _retryServing(context, state),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (state.status == LoadStatus.failure && state.failure != null)
+            AppCard(
+              child: AppErrorState(failure: state.failure!, onRetry: () => _retry(context, state), compact: true),
+            )
+          else
+            AppEmptyState(
+              title: context.l10n.nutritionEmptyTitle,
+              message: context.l10n.nutritionEmptyMessage,
+              icon: Icons.restaurant_menu_outlined,
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _retry(BuildContext c, NutritionState state) => c.read<NutritionBloc>().add(
+    NutritionRequested(classroomId: state.classroomId, studentId: state.studentId, isTeacher: isTeacher),
   );
 
-  void _retry(BuildContext c, String? cid) =>
-      c.read<NutritionBloc>().add(NutritionRequested(classroomId: cid, isTeacher: isTeacher));
+  void _retryServing(BuildContext c, NutritionState state) =>
+      c.read<NutritionBloc>().add(NutritionMealServingRefreshed(dateKey: state.selectedServingDateKey));
 
-  void _retryServing(BuildContext c) => c.read<NutritionBloc>().add(const NutritionMealServingRefreshed());
-
-  Future<void> _refresh(BuildContext c, String? cid) async {
-    final bloc = c.read<NutritionBloc>()..add(NutritionRefreshed(classroomId: cid, isTeacher: isTeacher));
+  Future<void> _refresh(BuildContext c, NutritionState state) async {
+    final bloc = c.read<NutritionBloc>()
+      ..add(NutritionRefreshed(classroomId: state.classroomId, studentId: state.studentId, isTeacher: isTeacher));
     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 }

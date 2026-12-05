@@ -10,12 +10,14 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../domain/entities/nutrition_entities.dart';
 import '../bloc/nutrition_bloc.dart';
+import 'class_day_meal_detail_sheet.dart';
 import 'day_menu_card.dart';
 import 'dietary_alerts_card.dart';
 import 'meal_serving_card.dart';
+import 'menu_weekday_bar.dart';
 
 /// Nội dung danh sách thực đơn tuần, nhận suất ăn và cảnh báo dị ứng của lớp.
-class NutritionMenuContent extends StatelessWidget {
+class NutritionMenuContent extends StatefulWidget {
   const NutritionMenuContent({
     super.key,
     required this.state,
@@ -30,7 +32,25 @@ class NutritionMenuContent extends StatelessWidget {
   final VoidCallback onRetryServing;
 
   @override
+  State<NutritionMenuContent> createState() => _NutritionMenuContentState();
+}
+
+class _NutritionMenuContentState extends State<NutritionMenuContent> {
+  String? _selectedDayOfWeek;
+
+  @override
+  void didUpdateWidget(covariant NutritionMenuContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state.selectedMenuId != widget.state.selectedMenuId ||
+        oldWidget.state.classroomId != widget.state.classroomId) {
+      _selectedDayOfWeek = null;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
+    final isTeacher = widget.isTeacher;
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
@@ -38,8 +58,9 @@ class NutritionMenuContent extends StatelessWidget {
     if (menu == null) return const SizedBox.shrink();
 
     final todayKey = SchoolTime.todayKey();
-    final todayWeekdayKey = _weekdayKey(SchoolTime.now().weekday);
+    final todayWeekdayKey = NutritionDayHelpers.weekdayKey(SchoolTime.now().weekday);
     final showServing = isTeacher && (state.servingStatus != LoadStatus.initial || state.mealServing != null);
+    final visibleDays = NutritionDayHelpers.resolveVisibleDays(menu, _selectedDayOfWeek);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -51,16 +72,25 @@ class NutritionMenuContent extends StatelessWidget {
             child: LastUpdatedLabel(time: state.lastUpdated),
           ),
         if (isTeacher && (state.dietaryAlerts != null || state.dietaryAlertsFailure != null)) ...[
-          DietaryAlertsCard(alerts: state.dietaryAlerts, failure: state.dietaryAlertsFailure, onRetry: onRetryAlerts),
+          DietaryAlertsCard(
+            alerts: state.dietaryAlerts,
+            failure: state.dietaryAlertsFailure,
+            onRetry: widget.onRetryAlerts,
+          ),
           const SizedBox(height: AppSpacing.sm),
         ],
         if (showServing) ...[
           MealServingCard(
             servingStatus: state.servingStatus,
             record: state.mealServing,
+            plannedServings: state.plannedServings,
             failure: state.servingFailure,
-            todayKey: state.servingDateKey ?? todayKey,
-            onRetry: onRetryServing,
+            todayKey: todayKey,
+            selectedDateKey: state.selectedServingDateKey ?? todayKey,
+            className: menu.className,
+            onDateChanged: (dateKey) => context.read<NutritionBloc>().add(NutritionServingDateSelected(dateKey)),
+            onOpenDayDetail: () => showClassDayMealDetailSheet(context, initialDayOfWeek: _selectedDayOfWeek),
+            onRetry: widget.onRetryServing,
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
@@ -87,7 +117,13 @@ class NutritionMenuContent extends StatelessWidget {
         ],
         _MenuHeaderCard(menu: menu, isTeacher: isTeacher, locale: locale),
         const SizedBox(height: AppSpacing.sm),
-        if (menu.days.isEmpty)
+        MenuWeekdayBar(
+          menu: menu,
+          selectedDayOfWeek: _selectedDayOfWeek,
+          onSelected: (day) => setState(() => _selectedDayOfWeek = day),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (visibleDays.isEmpty)
           AppCard(
             child: Text(
               l10n.nutritionEmptyDays,
@@ -95,34 +131,24 @@ class NutritionMenuContent extends StatelessWidget {
             ),
           )
         else
-          for (final day in menu.days)
+          for (final day in visibleDays)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: DayMenuCard(day: day, isToday: _isToday(menu, day, todayKey, todayWeekdayKey)),
+              child: DayMenuCard(
+                day: day,
+                isToday: NutritionDayHelpers.isDayToday(menu, day, todayKey, todayWeekdayKey),
+                onTap: isTeacher
+                    ? () => showClassDayMealDetailSheet(
+                        context,
+                        initialDate: day.date == null ? null : SchoolTime.toSchool(day.date!),
+                        initialDayOfWeek: day.dayOfWeek,
+                      )
+                    : null,
+              ),
             ),
       ],
     );
   }
-
-  static bool _isToday(WeeklyMenu menu, DayMenu day, String todayKey, String todayWeekdayKey) {
-    if (day.date != null) return SchoolTime.dateKey(day.date!) == todayKey;
-    if (menu.startDate != null && menu.endDate != null) {
-      final start = SchoolTime.dateKey(menu.startDate!);
-      final end = SchoolTime.dateKey(menu.endDate!);
-      return todayKey.compareTo(start) >= 0 && todayKey.compareTo(end) <= 0 && day.dayOfWeek == todayWeekdayKey;
-    }
-    return false;
-  }
-
-  static String _weekdayKey(int weekday) => switch (weekday) {
-    DateTime.monday => 'monday',
-    DateTime.tuesday => 'tuesday',
-    DateTime.wednesday => 'wednesday',
-    DateTime.thursday => 'thursday',
-    DateTime.friday => 'friday',
-    DateTime.saturday => 'saturday',
-    _ => '',
-  };
 }
 
 class _MenuHeaderCard extends StatelessWidget {

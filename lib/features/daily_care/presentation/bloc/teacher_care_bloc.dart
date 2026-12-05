@@ -129,6 +129,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
         ),
       ),
       (list) {
+        final wasUnknownWrite = state.submitFailure is TimeoutFailure;
         final next = state.copyWith(
           status: LoadStatus.success,
           reports: list,
@@ -137,9 +138,12 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
           studentsFailure: () => studentsState.$2,
           dietaryAlerts: () => alertsState.$1,
           dietaryAlertsFailure: () => alertsState.$2,
+          submitStatus: wasUnknownWrite ? SubmitStatus.idle : state.submitStatus,
+          submitFailure: wasUnknownWrite ? () => null : null,
           lastUpdated: _now(),
         );
-        emit(next.withDraftFor(next.dateKey!, keepDirty: true));
+        final reconciledFromServer = wasUnknownWrite && next.reportFor(next.dateKey) != null;
+        emit(next.withDraftFor(next.dateKey!, keepDirty: !reconciledFromServer));
       },
     );
   }

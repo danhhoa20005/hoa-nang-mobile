@@ -39,6 +39,36 @@ void main() {
       expect(data.corrections.single.version, 2);
     });
 
+    test('STT 78: map AttendanceAdjustmentItem đầy đủ trường vòng đời DRAFT/PENDING/CANCELLED', () {
+      final adj = StaffTimekeepingMapper.adjustment({
+        '_id': 'adj-1',
+        'workDate': '2026-11-28T00:00:00.000Z',
+        'adjustmentType': 'MISSING_CHECK_IN',
+        'requestedTime': '07:35',
+        'requestedDayOffset': 0,
+        'reason': 'Quên quẹt thẻ sáng',
+        'status': 'draft',
+        'version': 3,
+        'reviewNote': '',
+        'cancelReason': 'Tự hủy',
+        'submittedAt': '2026-11-28T01:00:00.000Z',
+      });
+
+      expect(adj.id, 'adj-1');
+      expect(adj.adjustmentType, 'MISSING_CHECK_IN');
+      expect(adj.requestedTime, '07:35');
+      expect(adj.requestedDayOffset, 0);
+      expect(adj.status, 'DRAFT');
+      expect(adj.isDraft, isTrue);
+      expect(adj.canEdit, isTrue);
+      expect(adj.canSubmit, isTrue);
+      expect(adj.canCancel, isTrue);
+      expect(adj.isTerminal, isFalse);
+      expect(adj.version, 3);
+      expect(adj.cancelReason, 'Tự hủy');
+      expect(adj.submittedAt, isNotNull);
+    });
+
     test('map staffing gồm classrooms, shifts, replacements (populated) và duties', () {
       final data = StaffTimekeepingMapper.myStaffing({
         'date': '2026-11-30',

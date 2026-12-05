@@ -8,11 +8,156 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/domain_cards.dart';
 import '../../../../core/widgets/status_presentation.dart';
+import '../../../students/domain/entities/student.dart';
+import '../../domain/entities/classroom.dart';
 import '../bloc/class_students_bloc.dart';
+
+/// Tạo danh sách chip cảnh báo dị ứng / lưu ý y tế (luôn kèm icon + chữ) cho một học sinh.
+List<Widget> buildStudentDietChips(BuildContext context, ClassroomStudentDietFlag? flag) {
+  if (flag == null || !flag.hasAlert) return const [];
+  final l10n = context.l10n;
+  return [
+    if (flag.hasAllergens)
+      AppStatusChip(
+        label: l10n.rdClsStudentAllergyChip(flag.allergensSummary.trim()),
+        tone: StatusTone.danger,
+        icon: Icons.no_food_outlined,
+        dense: true,
+      ),
+    if (flag.hasMedicalNote)
+      AppStatusChip(
+        label: l10n.rdClsStudentMedicalChip,
+        tone: StatusTone.warning,
+        icon: Icons.medical_information_outlined,
+        dense: true,
+      ),
+  ];
+}
+
+/// Dòng học sinh trong khung thẻ nhóm của màn danh sách lớp, hỗ trợ hiển thị chip điểm danh + dị ứng/y tế
+/// và tự xếp chồng gọn gàng ở màn hẹp 320dp hoặc phóng chữ 200%.
+class ClassStudentRosterRow extends StatelessWidget {
+  const ClassStudentRosterRow({
+    super.key,
+    required this.student,
+    required this.attendanceChip,
+    this.dietChips = const [],
+    this.onTap,
+  });
+
+  final StudentSummary student;
+  final Widget attendanceChip;
+  final List<Widget> dietChips;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final subtitleParts = [
+      if (student.studentCode.isNotEmpty) student.studentCode,
+      if (student.birthDate != null) Formatters.date(student.birthDate),
+    ];
+    final subtitle = subtitleParts.join(' · ');
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.input,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.rowOneLineMinHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2, horizontal: 2),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isCompact = constraints.maxWidth < 330 || textScale >= 1.35;
+                if (isCompact) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          AppAvatar(name: student.fullName, photoUrl: student.avatarUrl, size: AppSizes.avatarSm),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: AppReadableText(
+                              student.fullName,
+                              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                              preferSingleLine: true,
+                            ),
+                          ),
+                          Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
+                        ],
+                      ),
+                      if (subtitle.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        AppReadableText(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                          preferSingleLine: false,
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.xxs),
+                      Wrap(
+                        spacing: AppSpacing.xxs,
+                        runSpacing: AppSpacing.xxs,
+                        children: [attendanceChip, ...dietChips],
+                      ),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    AppAvatar(name: student.fullName, photoUrl: student.avatarUrl, size: AppSizes.avatarSm),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppReadableText(
+                            student.fullName,
+                            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                            preferSingleLine: true,
+                          ),
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            AppReadableText(
+                              subtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                              preferSingleLine: false,
+                            ),
+                          ],
+                          if (dietChips.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xxs),
+                            Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: dietChips),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    attendanceChip,
+                    const SizedBox(width: AppSpacing.xxs),
+                    Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// Thanh lọc trạng thái điểm danh hôm nay cho màn hình lớp học.
 class ClassStudentsFilterBar extends StatelessWidget {
@@ -100,6 +245,7 @@ class ClassStudentsList extends StatelessWidget {
         final student = visible[index];
         final record = state.attendanceFor(student.id);
         final presentation = StatusPresentation.attendance(context, record?.rawStatus);
+        final dietChips = buildStudentDietChips(context, state.dietFlagFor(student.id));
         final subtitleParts = [
           if (student.studentCode.isNotEmpty) student.studentCode,
           if (student.birthDate != null) Formatters.date(student.birthDate),
@@ -108,7 +254,7 @@ class ClassStudentsList extends StatelessWidget {
           name: student.fullName,
           photoUrl: student.avatarUrl,
           subtitle: subtitleParts.isEmpty ? null : subtitleParts.join(' · '),
-          badges: [presentation.chip(dense: true)],
+          badges: [presentation.chip(dense: true), ...dietChips],
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.push(ClassroomsPaths.studentDetail(student.id)),
         );

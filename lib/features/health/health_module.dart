@@ -5,5 +5,7 @@ import 'presentation/bloc/student_health_bloc.dart';
 
 /// Đăng ký phụ thuộc của feature `health`.
 void registerHealthModule(GetIt sl) {
-  sl.registerFactory(() => StudentHealthBloc(sl<GetStudentDetail>()));
+  sl.registerFactory(
+    () => StudentHealthBloc(sl<GetStudentDetail>(), getTransferHistory: sl<GetStudentTransferHistory>()),
+  );
 }

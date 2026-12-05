@@ -7,15 +7,39 @@
   "timekeepingCheckIn": "Check-in",
   "timekeepingCheckOut": "Check-out",
   "timekeepingWorkdayValue": "{days} day(s)",
-  "@timekeepingWorkdayValue": {"placeholders": {"days": {"type": "String"}}},
+  "@timekeepingWorkdayValue": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingFinalized": "Finalized",
   "timekeepingIncomplete": "Incomplete",
   "timekeepingLateMinutes": "Late {minutes}m",
-  "@timekeepingLateMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@timekeepingLateMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingEarlyMinutes": "Left early {minutes}m",
-  "@timekeepingEarlyMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@timekeepingEarlyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingOvertimeMinutes": "OT {minutes}m",
-  "@timekeepingOvertimeMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@timekeepingOvertimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingAddCorrection": "Request adjustment",
   "timekeepingCorrectionTitle": "Timekeeping Adjustment",
   "timekeepingCorrectionDate": "Work date",
@@ -41,30 +65,72 @@
   "timekeepingQuotaShortage": "Shortage",
   "timekeepingQuotaSurplus": "Surplus",
   "timekeepingReplacingLabel": "Covering for {name}",
-  "@timekeepingReplacingLabel": {"placeholders": {"name": {"type": "String"}}},
+  "@timekeepingReplacingLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetsTitle": "Monthly Timesheets",
   "timekeepingTimesheetsEmpty": "No timesheets published yet.",
   "timekeepingTimesheetPeriod": "Period {period}",
-  "@timekeepingTimesheetPeriod": {"placeholders": {"period": {"type": "String"}}},
+  "@timekeepingTimesheetPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetTotalDays": "Total: {days} workdays",
-  "@timekeepingTimesheetTotalDays": {"placeholders": {"days": {"type": "String"}}},
+  "@timekeepingTimesheetTotalDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetRevision": "Revision #{revision}",
-  "@timekeepingTimesheetRevision": {"placeholders": {"revision": {"type": "int"}}},
+  "@timekeepingTimesheetRevision": {
+    "placeholders": {
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingTimesheetDisputed": "Disputed",
   "timekeepingTimesheetConfirmed": "Confirmed",
   "timekeepingTimesheetConfirmAction": "Confirm",
   "timekeepingTimesheetDisputeAction": "Report issue",
   "timekeepingTimesheetConfirmTitle": "Confirm timesheet?",
   "timekeepingTimesheetConfirmMessage": "Confirm that your recorded workdays for {period} are accurate?",
-  "@timekeepingTimesheetConfirmMessage": {"placeholders": {"period": {"type": "String"}}},
+  "@timekeepingTimesheetConfirmMessage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetDisputeTitle": "Report timesheet issue",
   "timekeepingTimesheetDisputeLabel": "Details for HR to review",
   "timekeepingTimesheetDisputeConfirmTitle": "Send feedback to HR?",
   "timekeepingTimesheetDisputeConfirmMessage": "Your feedback for period {period} will be sent to HR for review.",
-  "@timekeepingTimesheetDisputeConfirmMessage": {"placeholders": {"period": {"type": "String"}}},
+  "@timekeepingTimesheetDisputeConfirmMessage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetResponded": "Timesheet response submitted.",
   "timekeepingTimesheetShowDays": "View {count} days",
-  "@timekeepingTimesheetShowDays": {"placeholders": {"count": {"type": "int"}}},
+  "@timekeepingTimesheetShowDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingTimesheetYourNote": "Your feedback",
   "timekeepingNoticesTitle": "Internal Notices",
   "timekeepingNoticesEmpty": "No internal notices yet.",
@@ -89,5 +155,41 @@
   "timekeepingSourceBiometric": "Biometric device",
   "timekeepingSourceManual": "Manual",
   "timekeepingSourceCorrection": "Correction",
-  "timekeepingSourceMerged": "Merged"
+  "timekeepingSourceMerged": "Merged",
+  "rdTkDayDetailTitle": "Workday detail — {dateLabel}",
+  "@rdTkDayDetailTitle": {
+    "placeholders": {
+      "dateLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTkDayNoRecord": "No timekeeping record for this date yet.",
+  "rdTkDayOffOrLeave": "Day off / No scheduled shift.",
+  "rdTkDayIncompleteHint": "Missing check-in/out or discrepancy detected — you can submit an adjustment request.",
+  "rdTkQuickExplainBtn": "Request adjustment for this day",
+  "rdTkAdjSectionTitle": "Attendance adjustment requests",
+  "rdTkAdjSaveDraftBtn": "Save draft",
+  "rdTkAdjSubmitBtn": "Submit for approval",
+  "rdTkAdjEditBtn": "Edit request",
+  "rdTkAdjCancelBtn": "Cancel request",
+  "rdTkAdjCancelReasonLabel": "Cancellation reason",
+  "rdTkAdjCompare": "Recorded: {oldTime} → Proposed: {newTime}",
+  "@rdTkAdjCompare": {
+    "placeholders": {
+      "oldTime": {
+        "type": "String"
+      },
+      "newTime": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTkAdjStatusDraft": "Draft",
+  "rdTkScheduleWeekPrev": "Previous week",
+  "rdTkScheduleWeekNext": "Next week",
+  "rdTkScheduleMainBadge": "Primary schedule",
+  "rdTkScheduleSubBadge": "Substitute duty",
+  "rdTkScheduleShiftDetailTitle": "Shift & assignment detail",
+  "rdTkScheduleSchoolNotices": "School internal notices"
 }

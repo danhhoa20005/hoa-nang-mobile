@@ -29,6 +29,7 @@ class StudentSummary extends Equatable {
     this.classroomId,
     this.className = '',
     this.birthDate,
+    this.admissionDate,
     this.gender = '',
     this.status = '',
     this.avatarUrl = '',
@@ -40,6 +41,7 @@ class StudentSummary extends Equatable {
   final String? classroomId;
   final String className;
   final DateTime? birthDate;
+  final DateTime? admissionDate;
   final String gender;
 
   /// enrolled | temporarily_absent | ... (giá trị từ backend).
@@ -49,7 +51,18 @@ class StudentSummary extends Equatable {
   final String avatarUrl;
 
   @override
-  List<Object?> get props => [id, fullName, studentCode, classroomId, className, birthDate, gender, status, avatarUrl];
+  List<Object?> get props => [
+    id,
+    fullName,
+    studentCode,
+    classroomId,
+    className,
+    birthDate,
+    admissionDate,
+    gender,
+    status,
+    avatarUrl,
+  ];
 }
 
 /// Chuẩn hóa mã mức độ dị ứng hợp lệ theo enum backend (`mild` | `moderate` | `severe`).
@@ -116,6 +129,34 @@ class StudentDiseaseInfo extends Equatable {
   List<Object?> get props => [name, description, medication, note];
 }
 
+/// Thông tin phụ huynh liên kết trong hồ sơ học sinh (dành cho giáo viên xem liên hệ).
+class StudentParentContact extends Equatable {
+  const StudentParentContact({
+    required this.fullName,
+    this.phone = '',
+    this.email = '',
+    this.relationship = '',
+    this.isPrimary = false,
+  });
+
+  final String fullName;
+  final String phone;
+  final String email;
+  final String relationship;
+  final bool isPrimary;
+
+  Map<String, Object?> toJson() => {
+    'fullName': fullName.trim(),
+    if (phone.trim().isNotEmpty) 'phone': phone.trim(),
+    if (email.trim().isNotEmpty) 'email': email.trim(),
+    if (relationship.trim().isNotEmpty) 'relationship': relationship.trim(),
+    'isPrimary': isPrimary,
+  };
+
+  @override
+  List<Object?> get props => [fullName, phone, email, relationship, isPrimary];
+}
+
 /// Người được ủy quyền đón trẻ.
 ///
 /// SECURITY: Không lưu số CCCD thô trong entity client; chỉ giữ cờ [hasIdentityCard]
@@ -159,16 +200,30 @@ class AuthorizedPicker extends Equatable {
 
 /// Bản ghi tăng trưởng (chiều cao/cân nặng).
 class GrowthRecord extends Equatable {
-  const GrowthRecord({required this.date, this.heightCm, this.weightKg, this.note = '', this.id});
+  const GrowthRecord({
+    required this.date,
+    this.heightCm,
+    this.weightKg,
+    this.note = '',
+    this.id,
+    this.month = '',
+    this.bmi,
+    this.nutritionStatus = '',
+    this.recordedByName = '',
+  });
 
   final String? id;
   final DateTime? date;
+  final String month;
   final double? heightCm;
   final double? weightKg;
+  final double? bmi;
+  final String nutritionStatus;
   final String note;
+  final String recordedByName;
 
   @override
-  List<Object?> get props => [id, date, heightCm, weightKg, note];
+  List<Object?> get props => [id, date, month, heightCm, weightKg, bmi, nutritionStatus, note, recordedByName];
 }
 
 /// Bản ghi tiêm chủng.
@@ -176,16 +231,52 @@ class GrowthRecord extends Equatable {
 /// NOTE: [doseNumber] lưu riêng dạng số để tầng UI định dạng theo locale hiện tại
 /// thay vì ghép chuỗi tiếng Việt cứng trong mapper.
 class VaccinationRecord extends Equatable {
-  const VaccinationRecord({required this.name, this.doseNumber, this.date, this.note = '', this.id});
+  const VaccinationRecord({
+    required this.name,
+    this.doseNumber,
+    this.date,
+    this.note = '',
+    this.id,
+    this.status = 'completed',
+    this.facility = '',
+    this.recordedByName = '',
+  });
 
   final String? id;
   final String name;
   final int? doseNumber;
   final DateTime? date;
+  final String status;
+  final String facility;
   final String note;
+  final String recordedByName;
 
   @override
-  List<Object?> get props => [id, name, doseNumber, date, note];
+  List<Object?> get props => [id, name, doseNumber, date, status, facility, note, recordedByName];
+}
+
+/// Một mốc lịch sử chuyển lớp của học sinh (`GET /students/:id/transfer-history`).
+class StudentTransferRecord extends Equatable {
+  const StudentTransferRecord({
+    required this.id,
+    this.fromClassName = '',
+    this.toClassName = '',
+    this.schoolYear = '',
+    this.reason = '',
+    this.effectiveDate,
+    this.transferredByName = '',
+  });
+
+  final String id;
+  final String fromClassName;
+  final String toClassName;
+  final String schoolYear;
+  final String reason;
+  final DateTime? effectiveDate;
+  final String transferredByName;
+
+  @override
+  List<Object?> get props => [id, fromClassName, toClassName, schoolYear, reason, effectiveDate, transferredByName];
 }
 
 /// Hồ sơ chi tiết học sinh trong phạm vi được backend cho phép trả về.
@@ -194,6 +285,7 @@ class VaccinationRecord extends Equatable {
 class StudentDetail extends Equatable {
   const StudentDetail({
     required this.summary,
+    this.schoolYear = '',
     this.address = '',
     this.nationality = '',
     this.ethnicity = '',
@@ -209,12 +301,14 @@ class StudentDetail extends Equatable {
     this.growthRecords = const [],
     this.vaccinations = const [],
     this.authorizedPickers = const [],
+    this.parents = const [],
     this.emergencyContactName = '',
     this.emergencyContactPhone = '',
     this.emergencyContactRelationship = '',
   });
 
   final StudentSummary summary;
+  final String schoolYear;
   final String address;
   final String nationality;
   final String ethnicity;
@@ -230,6 +324,7 @@ class StudentDetail extends Equatable {
   final List<GrowthRecord> growthRecords;
   final List<VaccinationRecord> vaccinations;
   final List<AuthorizedPicker> authorizedPickers;
+  final List<StudentParentContact> parents;
   final String emergencyContactName;
   final String emergencyContactPhone;
   final String emergencyContactRelationship;
@@ -249,11 +344,13 @@ class StudentDetail extends Equatable {
     final trimmed = diseaseNote.trim();
     if (trimmed.isNotEmpty) return StudentDiseaseInfo(name: trimmed);
     if (conditions.isNotEmpty) {
-      final joined = conditions.map((c) => c.trim()).where((c) => c.isNotEmpty).join(' · ');
+      final joined = conditions.map((c) => c.trim()).where(sIsNotEmpty).join(' · ');
       if (joined.isNotEmpty) return StudentDiseaseInfo(name: joined);
     }
     return null;
   }
+
+  static bool sIsNotEmpty(String s) => s.isNotEmpty;
 
   bool get hasHealthAlert =>
       allergies.isNotEmpty ||
@@ -265,6 +362,7 @@ class StudentDetail extends Equatable {
   @override
   List<Object?> get props => [
     summary,
+    schoolYear,
     address,
     nationality,
     ethnicity,
@@ -280,6 +378,7 @@ class StudentDetail extends Equatable {
     growthRecords,
     vaccinations,
     authorizedPickers,
+    parents,
     emergencyContactName,
     emergencyContactPhone,
     emergencyContactRelationship,
@@ -297,4 +396,147 @@ class StudentPage extends Equatable {
 
   @override
   List<Object?> get props => [items, page, hasMore, total];
+}
+
+/// Dữ liệu đầu vào khi giáo viên thêm học sinh vào lớp phụ trách (`POST /students`).
+///
+/// SECURITY: Tuân thủ chặt `TEACHER_CREATE_FIELDS` trên backend — tuyệt đối không gửi
+/// các trường ngoài danh mục cho phép để tránh bị từ chối `403`.
+class CreateStudentInput extends Equatable {
+  const CreateStudentInput({
+    required this.classroomId,
+    required this.fullName,
+    required this.birthDateIso,
+    required this.gender,
+    this.studentCode = '',
+    this.healthInsuranceCode = '',
+    this.bloodType = '',
+    this.address = '',
+    this.nationality = '',
+    this.ethnicity = '',
+    this.birthPlace = '',
+    this.notes = '',
+    this.parents = const [],
+  });
+
+  final String classroomId;
+  final String fullName;
+  final String birthDateIso;
+  final String gender;
+  final String studentCode;
+  final String healthInsuranceCode;
+  final String bloodType;
+  final String address;
+  final String nationality;
+  final String ethnicity;
+  final String birthPlace;
+  final String notes;
+  final List<StudentParentContact> parents;
+
+  Map<String, Object?> toJson() => {
+    'classroomId': classroomId.trim(),
+    'fullName': fullName.trim(),
+    'birthDate': birthDateIso.trim(),
+    'gender': gender.trim(),
+    if (studentCode.trim().isNotEmpty) 'studentCode': studentCode.trim(),
+    if (healthInsuranceCode.trim().isNotEmpty) 'healthInsuranceCode': healthInsuranceCode.trim(),
+    if (bloodType.trim().isNotEmpty) 'bloodType': bloodType.trim(),
+    if (address.trim().isNotEmpty) 'address': address.trim(),
+    if (nationality.trim().isNotEmpty) 'nationality': nationality.trim(),
+    if (ethnicity.trim().isNotEmpty) 'ethnicity': ethnicity.trim(),
+    if (birthPlace.trim().isNotEmpty) 'birthPlace': birthPlace.trim(),
+    if (notes.trim().isNotEmpty) 'notes': notes.trim(),
+    if (parents.isNotEmpty) 'parents': parents.map((p) => p.toJson()).toList(growable: false),
+  };
+
+  @override
+  List<Object?> get props => [
+    classroomId,
+    fullName,
+    birthDateIso,
+    gender,
+    studentCode,
+    healthInsuranceCode,
+    bloodType,
+    address,
+    nationality,
+    ethnicity,
+    birthPlace,
+    notes,
+    parents,
+  ];
+}
+
+/// Dữ liệu đầu vào khi giáo viên cập nhật hồ sơ học sinh (`PUT /students/:id`).
+///
+/// SECURITY: Tuân thủ chặt `TEACHER_MUTABLE` (`healthInsuranceCode`, `bloodType`, `notes`, `avatar`).
+class UpdateStudentTeacherInput extends Equatable {
+  const UpdateStudentTeacherInput({this.healthInsuranceCode, this.bloodType, this.notes, this.avatar});
+
+  final String? healthInsuranceCode;
+  final String? bloodType;
+  final String? notes;
+  final String? avatar;
+
+  Map<String, Object?> toJson() => {
+    if (healthInsuranceCode != null) 'healthInsuranceCode': healthInsuranceCode!.trim(),
+    if (bloodType != null) 'bloodType': bloodType!.trim(),
+    if (notes != null) 'notes': notes!.trim(),
+    if (avatar != null) 'avatar': avatar!.trim(),
+  };
+
+  @override
+  List<Object?> get props => [healthInsuranceCode, bloodType, notes, avatar];
+}
+
+/// Dữ liệu đầu vào khi ghi nhận/cập nhật cân đo theo tháng (`POST /students/:id/growth-records`).
+class UpsertGrowthRecordInput extends Equatable {
+  const UpsertGrowthRecordInput({required this.month, required this.weightKg, required this.heightCm, this.note = ''});
+
+  /// Định dạng `YYYY-MM` (ví dụ `2026-12`).
+  final String month;
+  final double weightKg;
+  final double heightCm;
+  final String note;
+
+  Map<String, Object?> toJson() => {
+    'month': month.trim(),
+    'weightKg': weightKg,
+    'heightCm': heightCm,
+    if (note.trim().isNotEmpty) 'note': note.trim(),
+  };
+
+  @override
+  List<Object?> get props => [month, weightKg, heightCm, note];
+}
+
+/// Dữ liệu đầu vào khi thêm mũi tiêm vào sổ tiêm chủng (`POST /students/:id/vaccinations`).
+class CreateVaccinationInput extends Equatable {
+  const CreateVaccinationInput({
+    required this.vaccineName,
+    this.doseNumber = 1,
+    this.vaccinatedDateIso,
+    this.status = 'completed',
+    this.facility = '',
+    this.note = '',
+  });
+
+  final String vaccineName;
+  final int doseNumber;
+  final String? vaccinatedDateIso;
+  final String status;
+  final String facility;
+  final String note;
+
+  Map<String, Object?> toJson() => {
+    'vaccineName': vaccineName.trim(),
+    'doseNumber': doseNumber,
+    if (vaccinatedDateIso != null && vaccinatedDateIso!.trim().isNotEmpty) 'vaccinatedDate': vaccinatedDateIso!.trim(),
+    'status': status.trim(),
+    if (facility.trim().isNotEmpty) 'facility': facility.trim(),
+    if (note.trim().isNotEmpty) 'note': note.trim(),
+  };
+
+  @override
+  List<Object?> get props => [vaccineName, doseNumber, vaccinatedDateIso, status, facility, note];
 }

@@ -7,15 +7,39 @@
   "timekeepingCheckIn": "Giờ vào",
   "timekeepingCheckOut": "Giờ ra",
   "timekeepingWorkdayValue": "{days} công",
-  "@timekeepingWorkdayValue": {"placeholders": {"days": {"type": "String"}}},
+  "@timekeepingWorkdayValue": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingFinalized": "Đã chốt",
   "timekeepingIncomplete": "Thiếu lượt",
   "timekeepingLateMinutes": "Muộn {minutes} phút",
-  "@timekeepingLateMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@timekeepingLateMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingEarlyMinutes": "Về sớm {minutes} phút",
-  "@timekeepingEarlyMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@timekeepingEarlyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingOvertimeMinutes": "Tăng ca {minutes} phút",
-  "@timekeepingOvertimeMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@timekeepingOvertimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingAddCorrection": "Gửi điều chỉnh công",
   "timekeepingCorrectionTitle": "Đề nghị chấm công bù",
   "timekeepingCorrectionDate": "Ngày công",
@@ -41,30 +65,72 @@
   "timekeepingQuotaShortage": "Thiếu nhân sự",
   "timekeepingQuotaSurplus": "Dư nhân sự",
   "timekeepingReplacingLabel": "Thay cho {name}",
-  "@timekeepingReplacingLabel": {"placeholders": {"name": {"type": "String"}}},
+  "@timekeepingReplacingLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetsTitle": "Bảng công tháng",
   "timekeepingTimesheetsEmpty": "Chưa có bảng công nào được gửi xác nhận.",
   "timekeepingTimesheetPeriod": "Kỳ công {period}",
-  "@timekeepingTimesheetPeriod": {"placeholders": {"period": {"type": "String"}}},
+  "@timekeepingTimesheetPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetTotalDays": "Tổng cộng: {days} công",
-  "@timekeepingTimesheetTotalDays": {"placeholders": {"days": {"type": "String"}}},
+  "@timekeepingTimesheetTotalDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetRevision": "Lần gửi #{revision}",
-  "@timekeepingTimesheetRevision": {"placeholders": {"revision": {"type": "int"}}},
+  "@timekeepingTimesheetRevision": {
+    "placeholders": {
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingTimesheetDisputed": "Có phản hồi",
   "timekeepingTimesheetConfirmed": "Đã xác nhận",
   "timekeepingTimesheetConfirmAction": "Xác nhận đúng",
   "timekeepingTimesheetDisputeAction": "Phản hồi sai lệch",
   "timekeepingTimesheetConfirmTitle": "Xác nhận bảng công?",
   "timekeepingTimesheetConfirmMessage": "Bạn xác nhận số ngày công của kỳ {period} là chính xác?",
-  "@timekeepingTimesheetConfirmMessage": {"placeholders": {"period": {"type": "String"}}},
+  "@timekeepingTimesheetConfirmMessage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetDisputeTitle": "Phản hồi bảng công",
   "timekeepingTimesheetDisputeLabel": "Nội dung cần HR kiểm tra",
   "timekeepingTimesheetDisputeConfirmTitle": "Gửi phản hồi tới HR?",
   "timekeepingTimesheetDisputeConfirmMessage": "Phản hồi của bạn sẽ được chuyển cho bộ phận nhân sự rà soát lại bảng công kỳ {period}.",
-  "@timekeepingTimesheetDisputeConfirmMessage": {"placeholders": {"period": {"type": "String"}}},
+  "@timekeepingTimesheetDisputeConfirmMessage": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "timekeepingTimesheetResponded": "Đã ghi nhận phản hồi bảng công.",
   "timekeepingTimesheetShowDays": "Xem chi tiết {count} ngày",
-  "@timekeepingTimesheetShowDays": {"placeholders": {"count": {"type": "int"}}},
+  "@timekeepingTimesheetShowDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "timekeepingTimesheetYourNote": "Phản hồi của bạn",
   "timekeepingNoticesTitle": "Thông báo nội bộ",
   "timekeepingNoticesEmpty": "Chưa có thông báo nội bộ nào.",
@@ -89,5 +155,41 @@
   "timekeepingSourceBiometric": "Máy chấm công",
   "timekeepingSourceManual": "Thủ công",
   "timekeepingSourceCorrection": "Điều chỉnh",
-  "timekeepingSourceMerged": "Tổng hợp"
+  "timekeepingSourceMerged": "Tổng hợp",
+  "rdTkDayDetailTitle": "Chi tiết ngày công — {dateLabel}",
+  "@rdTkDayDetailTitle": {
+    "placeholders": {
+      "dateLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTkDayNoRecord": "Chưa có dữ liệu chấm công cho ngày này.",
+  "rdTkDayOffOrLeave": "Ngày nghỉ / Không phát sinh ca trực.",
+  "rdTkDayIncompleteHint": "Phát hiện thiếu giờ vào/ra hoặc sai lệch công — có thể gửi giải trình bù công.",
+  "rdTkQuickExplainBtn": "Giải trình / Bù công ngày này",
+  "rdTkAdjSectionTitle": "Đơn điều chỉnh / bù công",
+  "rdTkAdjSaveDraftBtn": "Lưu nháp",
+  "rdTkAdjSubmitBtn": "Gửi duyệt",
+  "rdTkAdjEditBtn": "Sửa đơn",
+  "rdTkAdjCancelBtn": "Hủy đơn",
+  "rdTkAdjCancelReasonLabel": "Lý do hủy đơn",
+  "rdTkAdjCompare": "Giờ ghi nhận cũ: {oldTime} → Đề nghị sửa: {newTime}",
+  "@rdTkAdjCompare": {
+    "placeholders": {
+      "oldTime": {
+        "type": "String"
+      },
+      "newTime": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTkAdjStatusDraft": "Bản nháp",
+  "rdTkScheduleWeekPrev": "Tuần trước",
+  "rdTkScheduleWeekNext": "Tuần sau",
+  "rdTkScheduleMainBadge": "Lịch dạy chính",
+  "rdTkScheduleSubBadge": "Lịch dạy thay",
+  "rdTkScheduleShiftDetailTitle": "Chi tiết ca làm & phân công",
+  "rdTkScheduleSchoolNotices": "Thông báo nội bộ nhà trường"
 }

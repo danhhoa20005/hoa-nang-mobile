@@ -58,4 +58,63 @@ class StudentRepositoryImpl implements StudentRepository {
       return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
     });
   }
+
+  @override
+  Future<Result<List<StudentTransferRecord>>> getStudentTransferHistory(
+    String studentId, {
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.studentTransferHistory(studentId), cancellation: cancellation);
+      return requireDataList(body).map(StudentMapper.transferRecord).toList(growable: false);
+    });
+  }
+
+  @override
+  Future<Result<StudentDetail>> createStudent(CreateStudentInput input) {
+    return guardResult(() async {
+      final body = await _client.post(ApiEndpoints.students, body: input.toJson());
+      return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
+    });
+  }
+
+  @override
+  Future<Result<StudentDetail>> updateStudentByTeacher(String studentId, UpdateStudentTeacherInput input) {
+    return guardResult(() async {
+      final body = await _client.put(ApiEndpoints.student(studentId), body: input.toJson());
+      return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
+    });
+  }
+
+  @override
+  Future<Result<StudentDetail>> upsertGrowthRecord(String studentId, UpsertGrowthRecordInput input) {
+    return guardResult(() async {
+      final body = await _client.post(ApiEndpoints.studentGrowthRecords(studentId), body: input.toJson());
+      return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
+    });
+  }
+
+  @override
+  Future<Result<StudentDetail>> deleteGrowthRecord(String studentId, String recordId) {
+    return guardResult(() async {
+      final body = await _client.delete(ApiEndpoints.studentGrowthRecordById(studentId, recordId));
+      return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
+    });
+  }
+
+  @override
+  Future<Result<StudentDetail>> addVaccination(String studentId, CreateVaccinationInput input) {
+    return guardResult(() async {
+      final body = await _client.post(ApiEndpoints.studentVaccinations(studentId), body: input.toJson());
+      return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
+    });
+  }
+
+  @override
+  Future<Result<StudentDetail>> deleteVaccination(String studentId, String vaxId) {
+    return guardResult(() async {
+      final body = await _client.delete(ApiEndpoints.studentVaccinationById(studentId, vaxId));
+      return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
+    });
+  }
 }

@@ -6,22 +6,25 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../../domain/usecases/staff_timekeeping_usecases.dart';
 
 part 'my_staffing_event.dart';
 part 'my_staffing_state.dart';
 
-/// BLoC lịch phân công cá nhân (`GET /hr/my-staffing?date=YYYY-MM-DD`).
+/// BLoC lịch phân công cá nhân (`GET /hr/my-staffing?date=YYYY-MM-DD`) kèm thông báo nội bộ.
 class MyStaffingBloc extends Bloc<MyStaffingEvent, MyStaffingState> {
-  MyStaffingBloc(this._getMyStaffing, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now,
+  MyStaffingBloc(this._getMyStaffing, {GetMyInternalNotices? getInternalNotices, DateTime Function()? clock})
+    : _getInternalNotices = getInternalNotices,
+      _clock = clock ?? DateTime.now,
       super(MyStaffingState(selectedDate: SchoolTime.now((clock ?? DateTime.now)()))) {
     on<MyStaffingLoaded>(_onLoad, transformer: restartable());
     on<MyStaffingRefreshed>(_onRefresh, transformer: restartable());
   }
 
   final GetMyStaffing _getMyStaffing;
+  final GetMyInternalNotices? _getInternalNotices;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
 
@@ -50,16 +53,23 @@ class MyStaffingBloc extends Bloc<MyStaffingEvent, MyStaffingState> {
       ),
     );
 
-    final result = await _getMyStaffing(date: dateKey, cancellation: cancellation);
+    final shouldFetchNotices = _getInternalNotices != null && (state.notices.isEmpty || isRefresh);
+    final staffingFuture = _getMyStaffing(date: dateKey, cancellation: cancellation);
+    final noticesFuture = shouldFetchNotices ? _getInternalNotices(page: 1, cancellation: cancellation) : null;
+
+    final result = await staffingFuture;
+    final noticesResult = noticesFuture == null ? null : await noticesFuture;
     if (emit.isDone || cancellation.isCancelled || SchoolTime.dateKey(state.selectedDate) != dateKey) return;
+
+    final resolvedNotices = _resolveNotices(noticesResult, fallback: state.notices);
 
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
         if (isRefresh && hasContent) {
-          emit(state.copyWith(status: LoadStatus.success, failure: failure));
+          emit(state.copyWith(status: LoadStatus.success, notices: resolvedNotices, failure: failure));
         } else {
-          emit(state.copyWith(status: LoadStatus.failure, failure: failure));
+          emit(state.copyWith(status: LoadStatus.failure, notices: resolvedNotices, failure: failure));
         }
       },
       (data) {
@@ -67,12 +77,21 @@ class MyStaffingBloc extends Bloc<MyStaffingEvent, MyStaffingState> {
           state.copyWith(
             status: data.isEmpty ? LoadStatus.empty : LoadStatus.success,
             data: data,
+            notices: resolvedNotices,
             clearFailure: true,
             lastUpdated: _clock(),
           ),
         );
       },
     );
+  }
+
+  List<InternalNotice> _resolveNotices(
+    Result<InternalNoticesPage>? noticesResult, {
+    required List<InternalNotice> fallback,
+  }) {
+    if (noticesResult == null) return fallback;
+    return noticesResult.fold((_) => fallback, (page) => page.items);
   }
 
   @override

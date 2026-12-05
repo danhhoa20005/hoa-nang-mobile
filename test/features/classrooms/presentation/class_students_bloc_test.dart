@@ -10,6 +10,8 @@ import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
 import 'package:school_mobile/features/attendance/domain/repositories/attendance_repository.dart';
 import 'package:school_mobile/features/attendance/domain/usecases/attendance_usecases.dart';
+import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
+import 'package:school_mobile/features/classrooms/domain/repositories/classroom_repository.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_students_bloc.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/domain/repositories/student_repository.dart';
@@ -18,6 +20,8 @@ import 'package:school_mobile/features/students/domain/usecases/student_usecases
 class _MockStudentRepo extends Mock implements StudentRepository {}
 
 class _MockAttendanceRepo extends Mock implements AttendanceRepository {}
+
+class _MockClassroomRepo extends Mock implements ClassroomRepository {}
 
 final _now = DateTime(2026, 11, 30, 8);
 const _s1 = StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01');
@@ -29,18 +33,22 @@ const _att2 = AttendanceRecord(id: 'a2', studentId: 's2', dateKey: '2026-11-30',
 void main() {
   late _MockStudentRepo studentRepo;
   late _MockAttendanceRepo attRepo;
+  late _MockClassroomRepo classroomRepo;
 
   setUp(() {
     studentRepo = _MockStudentRepo();
     attRepo = _MockAttendanceRepo();
+    classroomRepo = _MockClassroomRepo();
   });
 
-  ClassStudentsBloc build({Duration debounce = const Duration(milliseconds: 25)}) => ClassStudentsBloc(
-    getClassStudents: GetClassStudents(studentRepo),
-    getClassAttendance: GetClassAttendance(attRepo),
-    clock: () => _now,
-    debounceDuration: debounce,
-  );
+  ClassStudentsBloc build({Duration debounce = const Duration(milliseconds: 25), bool withDietary = false}) =>
+      ClassStudentsBloc(
+        getClassStudents: GetClassStudents(studentRepo),
+        getClassAttendance: GetClassAttendance(attRepo),
+        getDietaryAlerts: withDietary ? GetClassroomDietaryAlertMap(classroomRepo) : null,
+        clock: () => _now,
+        debounceDuration: debounce,
+      );
 
   blocTest<ClassStudentsBloc, ClassStudentsState>(
     'tải danh sách lớp kết hợp điểm danh hôm nay và lọc theo chip trạng thái',
@@ -73,6 +81,46 @@ void main() {
       expect(b.state.countFor(AttendanceStatusFilter.present), 1);
       expect(b.state.countFor(AttendanceStatusFilter.absent), 1);
       expect(b.state.visibleStudents, const [_s2]);
+    },
+  );
+
+  blocTest<ClassStudentsBloc, ClassStudentsState>(
+    'tải kèm map cảnh báo dị ứng/y tế của lớp và đánh dấu createForbidden khi 403',
+    setUp: () {
+      when(
+        () => studentRepo.getClassStudents(
+          classroomId: 'c1',
+          search: '',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => const Result.success(StudentPage(items: [_s1, _s2], page: 1, hasMore: false, total: 2)),
+      );
+      when(
+        () => attRepo.getClassAttendance(
+          'c1',
+          dateKey: '2026-11-30',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([_att1]));
+      when(() => classroomRepo.getClassroomDietaryAlertMap('c1', cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async => const Result.success({
+          's1': ClassroomStudentDietFlag(allergensSummary: 'Tôm, Sữa bò', hasMedicalNote: true),
+        }),
+      );
+    },
+    build: () => build(withDietary: true),
+    act: (b) async {
+      b.add(const ClassStudentsScopeChanged('c1'));
+      await Future<void>.delayed(Duration.zero);
+      b.add(const ClassStudentsCreateForbiddenMarked());
+    },
+    verify: (b) {
+      expect(b.state.dietFlagFor('s1')?.allergensSummary, 'Tôm, Sữa bò');
+      expect(b.state.dietFlagFor('s1')?.hasMedicalNote, isTrue);
+      expect(b.state.dietFlagFor('s2'), isNull);
+      expect(b.state.createForbidden, isTrue);
     },
   );
 

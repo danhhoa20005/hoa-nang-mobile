@@ -10,9 +10,21 @@
   "dailyCarePersonalReport": "Personal daily log",
   "dailyCarePrivateNote": "Private note for your child",
   "dailyCareRecordedBy": "Recorded by: {name}",
-  "@dailyCareRecordedBy": {"placeholders": {"name": {"type": "String"}}},
+  "@dailyCareRecordedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareSentAt": "Sent at {time}",
-  "@dailyCareSentAt": {"placeholders": {"time": {"type": "String"}}},
+  "@dailyCareSentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareNotRecorded": "Not recorded",
   "dailyCareEmptyTitle": "No care reports yet",
   "dailyCareEmptyMessage": "When the teacher sends the daily report, it will appear here.",
@@ -28,22 +40,49 @@
   "dailyCareAddNote": "Add note",
   "dailyCareEditNote": "Edit note",
   "dailyCareNoteFor": "Private note for {name}",
-  "@dailyCareNoteFor": {"placeholders": {"name": {"type": "String"}}},
+  "@dailyCareNoteFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareRemoveNote": "Remove note",
   "dailyCarePersonalLog": "Personal log",
   "dailyCarePersonalTitle": "Personal log · {name}",
-  "@dailyCarePersonalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@dailyCarePersonalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCarePersonalSaved": "Personal log saved",
   "dailyCarePreview": "Review before sending",
   "dailyCarePreviewTitle": "Review care report",
   "dailyCareSubmit": "Send report",
   "dailyCareConfirmTitle": "Send care report?",
   "dailyCareConfirmMessage": "The class report will be sent to parents of {className}. Private notes go only to that child's parents.",
-  "@dailyCareConfirmMessage": {"placeholders": {"className": {"type": "String"}}},
+  "@dailyCareConfirmMessage": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareSubmitSuccess": "Care report sent",
   "dailyCareUnsaved": "Unsent changes",
   "dailyCareSentInfo": "Sent at {time} · {name}",
-  "@dailyCareSentInfo": {"placeholders": {"time": {"type": "String"}, "name": {"type": "String"}}},
+  "@dailyCareSentInfo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareNotSentYet": "No report sent for this day",
   "dailyCareDiscardChanges": "Undo changes",
   "dailyCareErrorEmpty": "Enter a general comment or at least one private note.",
@@ -53,7 +92,13 @@
   "dailyCareStudentsError": "Could not load the class student list",
   "dailyCareNoStudents": "This class has no students.",
   "dailyCareNotesCount": "{count, plural, =0{No private notes} =1{1 private note} other{{count} private notes}}",
-  "@dailyCareNotesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@dailyCareNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCareNoClassAssigned": "You are not assigned to any class.",
   "dailyCareChangeDateTitle": "Change date before sending?",
   "dailyCareChangeDateMessage": "The current draft is kept for this session but has NOT been sent to parents.",
@@ -72,21 +117,51 @@
   "dailyCareDiscardBody": "Your unsaved edits for this date will revert to the last sent version.",
   "dailyCareTodayProgressTitle": "Today's care book progress",
   "dailyCareSectionsFraction": "{done}/4 sections",
-  "@dailyCareSectionsFraction": {"placeholders": {"done": {"type": "int"}}},
+  "@dailyCareSectionsFraction": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCareSectionsRemaining": "{count, plural, =1{1 section} other{{count} sections}}",
-  "@dailyCareSectionsRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@dailyCareSectionsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCareAllergyLoadFailedTitle": "Could not load class allergy alerts",
   "dailyCareAllergyLoadFailedMessage": "{reason} — Allergy list unverified. Please check student profiles before serving meals.",
-  "@dailyCareAllergyLoadFailedMessage": {"placeholders": {"reason": {"type": "String"}}},
+  "@dailyCareAllergyLoadFailedMessage": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareMealSafetyTitle": "Class meal safety",
   "dailyCareAllergyListStale": "Allergy list (outdated data)",
   "dailyCareAllergyClassTitle": "Class allergy & medical alerts",
   "dailyCareChildrenCount": "{count, plural, =1{1 child} other{{count} children}}",
-  "@dailyCareChildrenCount": {"placeholders": {"count": {"type": "int"}}},
+  "@dailyCareChildrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCarePreviewAllergyUnverifiedTitle": "Class allergy alerts unverified",
   "dailyCarePreviewAllergyUnverifiedMessage": "Could not load allergy data — please review student profiles before sending the report.",
   "dailyCarePreviewAllergyCountTitle": "Class has {count, plural, =1{1 child} other{{count} children}} with allergy/medical notes",
-  "@dailyCarePreviewAllergyCountTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@dailyCarePreviewAllergyCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCareSleepPickStartHelp": "Select nap start time",
   "dailyCareSleepPickEndHelp": "Select wake-up time",
   "dailyCareSleepEndBeforeStartError": "Wake-up time must be after sleep start time",
@@ -99,6 +174,26 @@
   "dailyCareSleepPickAction": "Pick sleep time",
   "dailyCareTeacherProgressTitle": "Today's progress",
   "dailyCareTeacherProgressSummary": "{filled}/4 sections · {notesCount, plural, =1{1 note} other{{notesCount} notes}}",
-  "@dailyCareTeacherProgressSummary": {"placeholders": {"filled": {"type": "int"}, "notesCount": {"type": "int"}}},
-  "dailyCareAllergyReminderMessage": "Check food allergies and each child's health status before sending the report."
+  "@dailyCareTeacherProgressSummary": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "notesCount": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyCareAllergyReminderMessage": "Check food allergies and each child's health status before sending the report.",
+  "rdCareStudentPreviewTitle": "Preview report sent to parent",
+  "rdCareStudentPreviewSub": "This note will be visible directly in {studentName}'s Parent Care Book.",
+  "@rdCareStudentPreviewSub": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdCareHistoryEmptyForDate": "No daily care report saved for the selected date.",
+  "rdCareHistoryAllDatesBtn": "Show all dates"
 }

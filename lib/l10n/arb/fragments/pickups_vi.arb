@@ -42,12 +42,30 @@
   "pickupsFilterDeparted": "Đã về",
   "pickupsFilterAbsent": "Vắng",
   "pickupsUnmarkedNotice": "Có {count} học sinh chưa điểm danh hôm nay — xem mục \"Chưa điểm danh\" để đối chiếu trước khi bàn giao.",
-  "@pickupsUnmarkedNotice": {"placeholders": {"count": {"type": "int"}}},
+  "@pickupsUnmarkedNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pickupsSearchHint": "Tìm tên hoặc mã học sinh",
   "pickupsScheduledBadge": "Đã đặt lịch: {name}",
-  "@pickupsScheduledBadge": {"placeholders": {"name": {"type": "String"}}},
+  "@pickupsScheduledBadge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsDepartedBy": "Người đón: {name}",
-  "@pickupsDepartedBy": {"placeholders": {"name": {"type": "String"}}},
+  "@pickupsDepartedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsHandoverAction": "Bàn giao",
   "pickupsHandoverSheetTitle": "Xác nhận bàn giao trẻ",
   "pickupsScheduledOptionLabel": "Lịch phụ huynh đã đăng ký",
@@ -58,14 +76,26 @@
   "pickupsPhotoComparedLabel": "Đã đối chiếu ảnh người đón",
   "pickupsVehicleComparedLabel": "Đã đối chiếu phương tiện / biển số",
   "pickupsVehicleInfo": "Phương tiện: {info}",
-  "@pickupsVehicleInfo": {"placeholders": {"info": {"type": "String"}}},
+  "@pickupsVehicleInfo": {
+    "placeholders": {
+      "info": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsRequiredByProfile": "Bắt buộc theo hồ sơ người đón",
   "pickupsConfirmHandoverButton": "Xác nhận bàn giao",
   "pickupsHandoverSuccess": "Đã xác nhận bàn giao trẻ.",
   "pickupsAbsentWarningBanner": "Học sinh đang được điểm danh vắng hôm nay. Hãy kiểm tra kỹ trước khi bàn giao.",
   "pickupsAbsentConfirmTitle": "Học sinh đang điểm danh vắng",
   "pickupsAbsentConfirmMessage": "{name} đang được điểm danh vắng mặt hôm nay. Bạn có chắc chắn bé có đến lớp và muốn xác nhận bàn giao ngoại lệ không?",
-  "@pickupsAbsentConfirmMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@pickupsAbsentConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsAbsentConfirmAction": "Xác nhận bàn giao ngoại lệ",
   "pickupsUndoAction": "Hoàn tác",
   "pickupsUndoTitle": "Hoàn tác bàn giao trẻ?",
@@ -96,7 +126,16 @@
   "pickupsOtpIdLast4": "4 số cuối CCCD (không bắt buộc)",
   "pickupsOtpSendAction": "Gửi mã OTP tới phụ huynh",
   "pickupsOtpSentHint": "Đã gửi mã OTP tới phụ huynh (SĐT đuôi {last4}, hiệu lực tới {expiry}). Nhập 6 số phụ huynh cung cấp.",
-  "@pickupsOtpSentHint": {"placeholders": {"last4": {"type": "String"}, "expiry": {"type": "String"}}},
+  "@pickupsOtpSentHint": {
+    "placeholders": {
+      "last4": {
+        "type": "String"
+      },
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsOtpCodeLabel": "Mã OTP 6 chữ số",
   "pickupsOtpVerifyAction": "Xác minh OTP",
   "pickupsOtpVerifiedSuccess": "Đã xác minh OTP đón hộ. Chọn học sinh để hoàn tất bàn giao.",
@@ -108,7 +147,13 @@
   "pickupsOtpSearchEmpty": "Không tìm thấy học sinh phù hợp.",
   "pickupsOtpLoadMore": "Tải thêm học sinh",
   "pickupsOtpCountdown": "Còn hiệu lực: {remaining}",
-  "@pickupsOtpCountdown": {"placeholders": {"remaining": {"type": "String"}}},
+  "@pickupsOtpCountdown": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsOtpExpired": "Mã OTP đã hết hạn. Vui lòng quay lại để gửi mã mới.",
   "pickupsOtpHandoverSeparationNotice": "Lưu ý: Xác minh OTP chỉ tạo lịch đón hộ (Đã đăng ký). Sau khi xác minh, giáo viên vẫn cần xác nhận bàn giao trẻ trên danh sách lớp.",
   "pickupsOtpUnknownOutcome": "Chưa rõ kết quả gửi/xác minh OTP do lỗi kết nối. Hãy kiểm tra với phụ huynh hoặc tải lại danh sách lớp trước khi gửi lại.",
@@ -122,5 +167,18 @@
   "pickupsReviewSubtitle": "Vui lòng xác nhận đúng bé, người đón và ngày giờ trước khi gửi cho nhà trường.",
   "pickupsReviewStudentLabel": "Học sinh",
   "pickupsReviewPhoneLabel": "Điện thoại",
-  "pickupsReviewTimeUnspecified": "Chưa chỉ định"
+  "pickupsReviewTimeUnspecified": "Chưa chỉ định",
+  "rdPickupSchoolVerified": "Đã trường xác minh",
+  "rdPickupNewPickerHint": "Chưa có người đón trong danh sách?",
+  "rdPickupNewPickerBtn": "Gửi yêu cầu đăng ký người đón mới",
+  "rdPickupStudentHeader": "Học sinh: {studentName}",
+  "@rdPickupStudentHeader": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdPickupVerifyOtpBtn": "Xác minh mã OTP đón bé",
+  "rdPickupPastDateReadOnly": "Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay."
 }

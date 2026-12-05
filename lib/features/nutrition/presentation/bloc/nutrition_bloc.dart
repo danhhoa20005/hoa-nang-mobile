@@ -7,6 +7,8 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../students/domain/entities/student.dart' show StudentDetail;
+import '../../../students/domain/usecases/student_usecases.dart' show GetStudentDetail;
 import '../../domain/entities/nutrition_entities.dart';
 import '../../domain/usecases/nutrition_usecases.dart';
 
@@ -17,26 +19,30 @@ part 'nutrition_state.dart';
 /// BLoC thực đơn tuần (dùng chung cho phụ huynh & giáo viên), cảnh báo dị ứng
 /// và xác nhận nhận suất ăn trong ngày (giáo viên).
 ///
-/// NOTE: Giáo viên lọc thực đơn theo lớp đang chọn, tải thêm `dietary-alerts` và
-/// `servings/operations` độc lập (lỗi suất ăn không xóa thực đơn); phụ huynh ưu tiên
-/// thực đơn khớp lớp của con đang chọn, hoặc hiển thị tất cả thực đơn công bố nếu
-/// không có thực đơn nào khớp trực tiếp `classroomId`.
+/// NOTE: Phụ huynh chỉ xem thực đơn ở trạng thái `published`, đồng thời tự nạp
+/// dị ứng thực tế của bé đang chọn (`GetStudentDetail`). Giáo viên tải thêm
+/// `dietary-alerts`, `servings/operations` và `servings/daily` độc lập.
 class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
   NutritionBloc({
     required GetWeeklyMenus getWeeklyMenus,
     required GetClassroomDietaryAlerts getDietaryAlerts,
     GetMealServings? getMealServings,
+    GetPlannedClassServings? getPlannedClassServings,
     ConfirmMealReceived? confirmMealReceived,
+    GetStudentDetail? getStudentDetail,
     DateTime Function()? clock,
   }) : _getWeeklyMenus = getWeeklyMenus,
        _getDietaryAlerts = getDietaryAlerts,
        _getMealServings = getMealServings,
+       _getPlannedClassServings = getPlannedClassServings,
        _confirmMealReceived = confirmMealReceived,
+       _getStudentDetail = getStudentDetail,
        _clock = clock ?? DateTime.now,
        super(const NutritionState()) {
     on<NutritionRequested>(_onLoad, transformer: restartable());
     on<NutritionRefreshed>(_onRefresh, transformer: restartable());
     on<NutritionMenuSelected>(_onMenuSelected);
+    on<NutritionServingDateSelected>(_onServingDateSelected, transformer: restartable());
     on<NutritionMealServingRefreshed>(_onMealServingRefreshed, transformer: restartable());
     on<NutritionMealReceiptSubmitted>(_onMealReceiptSubmitted, transformer: droppable());
     on<NutritionMealReceiptStatusCleared>(_onMealReceiptStatusCleared);
@@ -45,18 +51,32 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
   final GetWeeklyMenus _getWeeklyMenus;
   final GetClassroomDietaryAlerts _getDietaryAlerts;
   final GetMealServings? _getMealServings;
+  final GetPlannedClassServings? _getPlannedClassServings;
   final ConfirmMealReceived? _confirmMealReceived;
+  final GetStudentDetail? _getStudentDetail;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
   Cancellation? _servingCancellation;
   int _generation = 0;
 
   Future<void> _onLoad(NutritionRequested event, Emitter<NutritionState> emit) {
-    return _fetch(classroomId: event.classroomId, isTeacher: event.isTeacher, isRefresh: false, emit: emit);
+    return _fetch(
+      classroomId: event.classroomId,
+      studentId: event.studentId,
+      isTeacher: event.isTeacher,
+      isRefresh: false,
+      emit: emit,
+    );
   }
 
   Future<void> _onRefresh(NutritionRefreshed event, Emitter<NutritionState> emit) {
-    return _fetch(classroomId: event.classroomId, isTeacher: event.isTeacher, isRefresh: true, emit: emit);
+    return _fetch(
+      classroomId: event.classroomId,
+      studentId: event.studentId,
+      isTeacher: event.isTeacher,
+      isRefresh: true,
+      emit: emit,
+    );
   }
 
   void _onMenuSelected(NutritionMenuSelected event, Emitter<NutritionState> emit) {
@@ -70,6 +90,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
 
   Future<void> _fetch({
     required String? classroomId,
+    required String? studentId,
     required bool isTeacher,
     required bool isRefresh,
     required Emitter<NutritionState> emit,
@@ -79,11 +100,12 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
     final cancellation = _activeCancellation = Cancellation();
     final generation = ++_generation;
 
-    final sameScope = state.classroomId == classroomId && state.isTeacher == isTeacher;
+    final sameScope = state.classroomId == classroomId && state.studentId == studentId && state.isTeacher == isTeacher;
     final hasContent =
         sameScope && (state.menus.isNotEmpty || state.dietaryAlerts != null || state.mealServing != null);
     final shouldFetchServing = isTeacher && classroomId != null && classroomId.isNotEmpty && _getMealServings != null;
     final todayKey = SchoolTime.todayKey(_clock());
+    final activeDateKey = (isRefresh && sameScope && state.servingDateKey != null) ? state.servingDateKey! : todayKey;
 
     if (isRefresh && hasContent) {
       emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
@@ -92,132 +114,81 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         NutritionState(
           status: LoadStatus.loading,
           classroomId: classroomId,
+          studentId: studentId,
           isTeacher: isTeacher,
           servingStatus: shouldFetchServing ? LoadStatus.loading : LoadStatus.initial,
-          servingDateKey: shouldFetchServing ? todayKey : null,
+          servingDateKey: shouldFetchServing ? activeDateKey : null,
         ),
       );
     }
 
     final menusFuture = _getWeeklyMenus(cancellation: cancellation);
-    final Future<Result<ClassroomDietaryAlerts>>? alertsFuture =
-        (isTeacher && classroomId != null && classroomId.isNotEmpty)
+    final alertsFuture = (isTeacher && classroomId != null && classroomId.isNotEmpty)
         ? _getDietaryAlerts(classroomId, cancellation: cancellation)
         : null;
-    final Future<Result<List<MealServingRecord>>>? servingsFuture = shouldFetchServing
-        ? _getMealServings(dateKey: todayKey, cancellation: cancellation)
+    final servingsFuture = shouldFetchServing
+        ? _getMealServings(dateKey: activeDateKey, cancellation: cancellation)
+        : null;
+    final plannedFuture = (shouldFetchServing && _getPlannedClassServings != null)
+        ? _getPlannedClassServings(classroomId: classroomId, dateKey: activeDateKey, cancellation: cancellation)
+        : null;
+    final Future<Result<StudentDetail>>? detailFuture =
+        (!isTeacher && studentId != null && studentId.isNotEmpty && _getStudentDetail != null)
+        ? _getStudentDetail(studentId, cancellation: cancellation)
         : null;
 
     final menusResult = await menusFuture;
     final alertsResult = alertsFuture == null ? null : await alertsFuture;
     final servingsResult = servingsFuture == null ? null : await servingsFuture;
+    final plannedResult = plannedFuture == null ? null : await plannedFuture;
+    final detailResult = detailFuture == null ? null : await detailFuture;
     if (emit.isDone || cancellation.isCancelled || generation != _generation) return;
 
-    ClassroomDietaryAlerts? alerts;
-    Failure? alertsFailure;
-    if (alertsResult != null) {
-      alertsResult.fold((f) {
-        if (f is! CancelledFailure) alertsFailure = f;
-      }, (data) => alerts = data);
-    }
-
-    var servingStatus = LoadStatus.initial;
-    MealServingRecord? serving;
-    Failure? servingFailure;
-    if (servingsResult != null) {
-      servingsResult.fold(
-        (f) {
-          if (f is! CancelledFailure) {
-            servingFailure = f;
-            if (isRefresh && sameScope && state.mealServing != null) {
-              serving = state.mealServing;
-              servingStatus = LoadStatus.success;
-            } else {
-              servingStatus = LoadStatus.failure;
-            }
-          }
-        },
-        (records) {
-          serving = records.where((r) => r.classroomId == classroomId).firstOrNull;
-          servingStatus = serving == null ? LoadStatus.empty : LoadStatus.success;
-        },
-      );
-    }
+    final (alerts, alertsFailure) = _resolveAlertsResult(alertsResult);
+    final (servingStatus, serving, servingFailure) = _resolveServingResult(
+      servingsResult,
+      classroomId: classroomId,
+      preserveOnFailure: isRefresh && sameScope,
+    );
+    final plannedServings = _resolvePlannedResult(plannedResult, fallback: sameScope ? state.plannedServings : null);
+    final childAllergies = _resolveChildAllergies(detailResult, fallback: sameScope ? state.childAllergies : const []);
 
     menusResult.fold(
-      (failure) {
-        if (failure is CancelledFailure) return;
-        if (isRefresh && hasContent) {
-          emit(
-            state.copyWith(
-              status: LoadStatus.success,
-              failure: failure,
-              dietaryAlerts: alerts ?? state.dietaryAlerts,
-              dietaryAlertsFailure: alertsFailure,
-              servingStatus: shouldFetchServing ? servingStatus : state.servingStatus,
-              mealServing: shouldFetchServing ? serving : state.mealServing,
-              clearMealServing: shouldFetchServing && serving == null,
-              servingFailure: shouldFetchServing ? servingFailure : state.servingFailure,
-              clearServingFailure: shouldFetchServing && servingFailure == null,
-              servingDateKey: shouldFetchServing ? todayKey : state.servingDateKey,
-            ),
-          );
-        } else {
-          emit(
-            NutritionState(
-              status: LoadStatus.failure,
-              classroomId: classroomId,
-              isTeacher: isTeacher,
-              dietaryAlerts: alerts,
-              dietaryAlertsFailure: alertsFailure,
-              servingStatus: servingStatus,
-              mealServing: serving,
-              servingFailure: servingFailure,
-              servingDateKey: shouldFetchServing ? todayKey : null,
-              failure: failure,
-            ),
-          );
-        }
-      },
-      (allMenus) {
-        final filtered = _filterMenus(allMenus, classroomId: classroomId, isTeacher: isTeacher);
-        if (filtered.isEmpty) {
-          // NOTE: Với giáo viên, vẫn giữ dietaryAlerts và mealServing ngay cả khi lớp chưa có thực đơn.
-          emit(
-            NutritionState(
-              status: LoadStatus.empty,
-              classroomId: classroomId,
-              isTeacher: isTeacher,
-              menus: const [],
-              dietaryAlerts: alerts,
-              dietaryAlertsFailure: alertsFailure,
-              servingStatus: servingStatus,
-              mealServing: serving,
-              servingFailure: servingFailure,
-              servingDateKey: shouldFetchServing ? todayKey : null,
-              lastUpdated: _clock(),
-            ),
-          );
-          return;
-        }
-        final selectedId = _pickInitialMenuId(filtered, previousId: sameScope ? state.selectedMenuId : null);
-        emit(
-          NutritionState(
-            status: LoadStatus.success,
-            classroomId: classroomId,
-            isTeacher: isTeacher,
-            menus: filtered,
-            selectedMenuId: selectedId,
-            dietaryAlerts: alerts,
-            dietaryAlertsFailure: alertsFailure,
-            servingStatus: servingStatus,
-            mealServing: serving,
-            servingFailure: servingFailure,
-            servingDateKey: shouldFetchServing ? todayKey : null,
-            lastUpdated: _clock(),
-          ),
-        );
-      },
+      (failure) => _emitMenusFailure(
+        emit: emit,
+        failure: failure,
+        isRefresh: isRefresh,
+        hasContent: hasContent,
+        classroomId: classroomId,
+        studentId: studentId,
+        isTeacher: isTeacher,
+        childAllergies: childAllergies,
+        alerts: alerts,
+        alertsFailure: alertsFailure,
+        shouldFetchServing: shouldFetchServing,
+        servingStatus: servingStatus,
+        serving: serving,
+        plannedServings: plannedServings,
+        servingFailure: servingFailure,
+        activeDateKey: activeDateKey,
+      ),
+      (allMenus) => _emitMenusSuccess(
+        emit: emit,
+        allMenus: allMenus,
+        sameScope: sameScope,
+        classroomId: classroomId,
+        studentId: studentId,
+        isTeacher: isTeacher,
+        childAllergies: childAllergies,
+        alerts: alerts,
+        alertsFailure: alertsFailure,
+        shouldFetchServing: shouldFetchServing,
+        servingStatus: servingStatus,
+        serving: serving,
+        plannedServings: plannedServings,
+        servingFailure: servingFailure,
+        activeDateKey: activeDateKey,
+      ),
     );
   }
 

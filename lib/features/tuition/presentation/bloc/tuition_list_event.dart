@@ -1,5 +1,7 @@
 part of 'tuition_list_bloc.dart';
 
+enum TuitionStatusFilter { all, unpaid, paid }
+
 sealed class TuitionListEvent extends Equatable {
   const TuitionListEvent();
 
@@ -18,4 +20,22 @@ final class TuitionListStarted extends TuitionListEvent {
 
 final class TuitionListRefreshed extends TuitionListEvent {
   const TuitionListRefreshed();
+}
+
+final class TuitionPeriodSelected extends TuitionListEvent {
+  const TuitionPeriodSelected(this.period);
+
+  final String? period;
+
+  @override
+  List<Object?> get props => [period];
+}
+
+final class TuitionStatusFilterChanged extends TuitionListEvent {
+  const TuitionStatusFilterChanged(this.filter);
+
+  final TuitionStatusFilter filter;
+
+  @override
+  List<Object?> get props => [filter];
 }

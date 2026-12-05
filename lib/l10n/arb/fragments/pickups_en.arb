@@ -42,12 +42,30 @@
   "pickupsFilterDeparted": "Departed",
   "pickupsFilterAbsent": "Absent",
   "pickupsUnmarkedNotice": "{count} students have not been marked present or absent today — check the \"Unmarked\" tab before handover.",
-  "@pickupsUnmarkedNotice": {"placeholders": {"count": {"type": "int"}}},
+  "@pickupsUnmarkedNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pickupsSearchHint": "Search student name or code",
   "pickupsScheduledBadge": "Scheduled: {name}",
-  "@pickupsScheduledBadge": {"placeholders": {"name": {"type": "String"}}},
+  "@pickupsScheduledBadge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsDepartedBy": "Picked up by: {name}",
-  "@pickupsDepartedBy": {"placeholders": {"name": {"type": "String"}}},
+  "@pickupsDepartedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsHandoverAction": "Handover",
   "pickupsHandoverSheetTitle": "Verify child handover",
   "pickupsScheduledOptionLabel": "Parent-scheduled pickup",
@@ -58,14 +76,26 @@
   "pickupsPhotoComparedLabel": "Compared picker photo",
   "pickupsVehicleComparedLabel": "Compared vehicle / plate",
   "pickupsVehicleInfo": "Vehicle: {info}",
-  "@pickupsVehicleInfo": {"placeholders": {"info": {"type": "String"}}},
+  "@pickupsVehicleInfo": {
+    "placeholders": {
+      "info": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsRequiredByProfile": "Required by picker profile",
   "pickupsConfirmHandoverButton": "Confirm handover",
   "pickupsHandoverSuccess": "Child handover confirmed.",
   "pickupsAbsentWarningBanner": "This student is marked absent today. Please verify carefully before handing over.",
   "pickupsAbsentConfirmTitle": "Student marked absent today",
   "pickupsAbsentConfirmMessage": "{name} is marked absent today. Are you sure the child attended class and you want to force handover?",
-  "@pickupsAbsentConfirmMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@pickupsAbsentConfirmMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsAbsentConfirmAction": "Confirm exception handover",
   "pickupsUndoAction": "Undo",
   "pickupsUndoTitle": "Undo child handover?",
@@ -96,7 +126,16 @@
   "pickupsOtpIdLast4": "Last 4 ID digits (optional)",
   "pickupsOtpSendAction": "Send OTP to parent",
   "pickupsOtpSentHint": "OTP sent to parent (phone ending {last4}, expires at {expiry}). Enter the 6-digit code.",
-  "@pickupsOtpSentHint": {"placeholders": {"last4": {"type": "String"}, "expiry": {"type": "String"}}},
+  "@pickupsOtpSentHint": {
+    "placeholders": {
+      "last4": {
+        "type": "String"
+      },
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsOtpCodeLabel": "6-digit OTP code",
   "pickupsOtpVerifyAction": "Verify OTP",
   "pickupsOtpVerifiedSuccess": "Pickup OTP verified. Select the student to complete handover.",
@@ -108,7 +147,13 @@
   "pickupsOtpSearchEmpty": "No matching students found.",
   "pickupsOtpLoadMore": "Load more students",
   "pickupsOtpCountdown": "Expires in: {remaining}",
-  "@pickupsOtpCountdown": {"placeholders": {"remaining": {"type": "String"}}},
+  "@pickupsOtpCountdown": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
   "pickupsOtpExpired": "OTP code has expired. Please go back and request a new code.",
   "pickupsOtpHandoverSeparationNotice": "Note: Verifying OTP only creates a scheduled pickup. You must still confirm physical child handover on the class roster.",
   "pickupsOtpUnknownOutcome": "OTP request or verification result is unknown due to a connection error. Confirm with the parent or reload the roster before retrying.",
@@ -122,5 +167,18 @@
   "pickupsReviewSubtitle": "Please confirm the child, picker, and date/time before submitting to the school.",
   "pickupsReviewStudentLabel": "Student",
   "pickupsReviewPhoneLabel": "Phone",
-  "pickupsReviewTimeUnspecified": "Not specified"
+  "pickupsReviewTimeUnspecified": "Not specified",
+  "rdPickupSchoolVerified": "School verified",
+  "rdPickupNewPickerHint": "Picker not in the authorized list?",
+  "rdPickupNewPickerBtn": "Request to add a new authorized picker",
+  "rdPickupStudentHeader": "Student: {studentName}",
+  "@rdPickupStudentHeader": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdPickupVerifyOtpBtn": "Verify pickup OTP",
+  "rdPickupPastDateReadOnly": "Viewing historical pickup roster — handover/undo is only available for today."
 }

@@ -66,6 +66,30 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
 
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
 
+    final fullName = event.input.fullName.trim();
+    if (fullName.isNotEmpty && (fullName.length < 2 || fullName.length > ProfileChangeWhitelist.maxFullNameLength)) {
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.failure,
+          submitFailure: const ValidationFailure(code: 'INVALID_FULL_NAME'),
+        ),
+      );
+      return;
+    }
+
+    final gender = event.input.gender.trim().toLowerCase();
+    if (gender.isNotEmpty &&
+        gender != (state.baseline?.summary.gender.trim().toLowerCase() ?? '') &&
+        !ProfileChangeWhitelist.validGenders.contains(gender)) {
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.failure,
+          submitFailure: const ValidationFailure(code: 'INVALID_GENDER'),
+        ),
+      );
+      return;
+    }
+
     final bloodType = event.input.bloodType.trim().toUpperCase();
     if (!ProfileChangeWhitelist.validBloodTypes.contains(bloodType)) {
       emit(

@@ -28,7 +28,7 @@ final class LeaveRequestListRefreshed extends LeaveRequestLoadEvent {
   const LeaveRequestListRefreshed();
 }
 
-/// Lọc danh sách theo trạng thái (`null` = tất cả, `pending`/`approved`/`rejected`).
+/// Lọc danh sách theo trạng thái (`null` = tất cả, `pending`/`approved`/`rejected`/`cancelled`).
 final class LeaveRequestStatusFilterChanged extends LeaveRequestListEvent {
   const LeaveRequestStatusFilterChanged(this.statusFilter);
 
@@ -36,4 +36,24 @@ final class LeaveRequestStatusFilterChanged extends LeaveRequestListEvent {
 
   @override
   List<Object?> get props => [statusFilter];
+}
+
+/// Lọc danh sách theo tháng `yyyy-MM` (`null` = tất cả tháng).
+final class LeaveRequestMonthFilterChanged extends LeaveRequestListEvent {
+  const LeaveRequestMonthFilterChanged(this.monthFilter);
+
+  final String? monthFilter;
+
+  @override
+  List<Object?> get props => [monthFilter];
+}
+
+/// Hủy đơn xin nghỉ đang chờ duyệt của phụ huynh (`droppable()`).
+final class LeaveRequestCancelRequested extends LeaveRequestListEvent {
+  const LeaveRequestCancelRequested(this.id);
+
+  final String id;
+
+  @override
+  List<Object?> get props => [id];
 }

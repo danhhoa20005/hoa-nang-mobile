@@ -103,6 +103,30 @@ void main() {
       expect(bad.failureOrNull, isA<MalformedResponseFailure>());
     });
 
+    test('getPlannedClassServings gọi GET /nutrition/servings/daily và trích recommendedServings', () async {
+      when(
+        () => client.get(
+          ApiEndpoints.mealServingsDaily,
+          query: {'date': '2026-11-30'},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'success': true,
+          'data': {
+            'dateKey': '2026-11-30',
+            'classBreakdown': [
+              {'classroomId': 'c1', 'recommendedServings': 23},
+            ],
+          },
+        },
+      );
+
+      final planned = await repo.getPlannedClassServings(classroomId: 'c1', dateKey: '2026-11-30');
+      expect(planned.isSuccess, isTrue);
+      expect(planned.valueOrNull, 23);
+    });
+
     test('confirmMealReceived gửi PUT đúng endpoint, trim note và đọc data map', () async {
       when(
         () => client.put(

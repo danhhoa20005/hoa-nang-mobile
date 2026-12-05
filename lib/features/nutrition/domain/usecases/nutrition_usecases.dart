@@ -30,6 +30,15 @@ class GetMealServings {
       _repository.getMealServings(dateKey: dateKey, cancellation: cancellation);
 }
 
+class GetPlannedClassServings {
+  const GetPlannedClassServings(this._repository);
+
+  final NutritionRepository _repository;
+
+  Future<Result<int?>> call({required String classroomId, required String dateKey, Cancellation? cancellation}) =>
+      _repository.getPlannedClassServings(classroomId: classroomId, dateKey: dateKey, cancellation: cancellation);
+}
+
 class ConfirmMealReceived {
   const ConfirmMealReceived(this._repository);
 

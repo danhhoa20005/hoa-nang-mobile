@@ -76,6 +76,15 @@ final class TeacherPickupClassChanged extends TeacherPickupEvent {
   List<Object?> get props => [classroomId];
 }
 
+final class TeacherPickupDateChanged extends TeacherPickupEvent {
+  const TeacherPickupDateChanged(this.dateKey);
+
+  final String dateKey;
+
+  @override
+  List<Object?> get props => [dateKey];
+}
+
 final class TeacherPickupRefreshed extends TeacherPickupEvent {
   const TeacherPickupRefreshed();
 }

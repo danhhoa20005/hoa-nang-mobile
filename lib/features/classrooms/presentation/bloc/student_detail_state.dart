@@ -9,6 +9,12 @@ final class StudentDetailState extends Equatable {
     this.attendanceStatus = LoadStatus.initial,
     this.attendanceRecords = const [],
     this.attendanceFailure,
+    this.transferStatus = LoadStatus.initial,
+    this.transferHistory = const [],
+    this.transferFailure,
+    this.mutationStatus = SubmitStatus.idle,
+    this.mutationFailure,
+    this.mutationForbidden = false,
     this.lastUpdated,
   });
 
@@ -19,6 +25,12 @@ final class StudentDetailState extends Equatable {
   final LoadStatus attendanceStatus;
   final List<AttendanceRecord> attendanceRecords;
   final Failure? attendanceFailure;
+  final LoadStatus transferStatus;
+  final List<StudentTransferRecord> transferHistory;
+  final Failure? transferFailure;
+  final SubmitStatus mutationStatus;
+  final Failure? mutationFailure;
+  final bool mutationForbidden;
   final DateTime? lastUpdated;
 
   AttendanceTally get attendanceTally => AttendanceTally.from(attendanceRecords);
@@ -32,6 +44,14 @@ final class StudentDetailState extends Equatable {
     List<AttendanceRecord>? attendanceRecords,
     Failure? attendanceFailure,
     bool clearAttendanceFailure = false,
+    LoadStatus? transferStatus,
+    List<StudentTransferRecord>? transferHistory,
+    Failure? transferFailure,
+    bool clearTransferFailure = false,
+    SubmitStatus? mutationStatus,
+    Failure? mutationFailure,
+    bool clearMutationFailure = false,
+    bool? mutationForbidden,
     DateTime? lastUpdated,
   }) {
     return StudentDetailState(
@@ -42,6 +62,12 @@ final class StudentDetailState extends Equatable {
       attendanceStatus: attendanceStatus ?? this.attendanceStatus,
       attendanceRecords: attendanceRecords ?? this.attendanceRecords,
       attendanceFailure: clearAttendanceFailure ? null : (attendanceFailure ?? this.attendanceFailure),
+      transferStatus: transferStatus ?? this.transferStatus,
+      transferHistory: transferHistory ?? this.transferHistory,
+      transferFailure: clearTransferFailure ? null : (transferFailure ?? this.transferFailure),
+      mutationStatus: mutationStatus ?? this.mutationStatus,
+      mutationFailure: clearMutationFailure ? null : (mutationFailure ?? this.mutationFailure),
+      mutationForbidden: mutationForbidden ?? this.mutationForbidden,
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
   }
@@ -55,6 +81,12 @@ final class StudentDetailState extends Equatable {
     attendanceStatus,
     attendanceRecords,
     attendanceFailure,
+    transferStatus,
+    transferHistory,
+    transferFailure,
+    mutationStatus,
+    mutationFailure,
+    mutationForbidden,
     lastUpdated,
   ];
 }

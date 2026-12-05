@@ -4,23 +4,36 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../domain/entities/leave_request.dart';
+import '../../domain/repositories/leave_request_repository.dart';
 import '../../domain/usecases/leave_request_usecases.dart';
 
 part 'leave_request_list_event.dart';
 part 'leave_request_list_state.dart';
 
-/// Quản lý danh sách đơn xin nghỉ cho cả phụ huynh (lọc theo bé) và giáo viên (lọc theo lớp).
+/// Quản lý danh sách đơn xin nghỉ cho cả phụ huynh (lọc theo bé/tháng, hủy đơn)
+/// và giáo viên (lọc theo lớp, đối chiếu điểm danh trong ngày).
 class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListState> {
-  LeaveRequestListBloc(this._getLeaveRequests, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now,
-      super(const LeaveRequestListState()) {
+  LeaveRequestListBloc(
+    this._getLeaveRequests, {
+    CancelLeaveRequest? cancelLeaveRequest,
+    LeaveRequestRepository? repository,
+    DateTime Function()? clock,
+  }) : _cancelLeaveRequest = cancelLeaveRequest,
+       _repository = repository,
+       _clock = clock ?? DateTime.now,
+       super(const LeaveRequestListState()) {
     on<LeaveRequestLoadEvent>(_onLoad, transformer: restartable());
     on<LeaveRequestStatusFilterChanged>(_onFilterChanged);
+    on<LeaveRequestMonthFilterChanged>(_onMonthFilterChanged);
+    on<LeaveRequestCancelRequested>(_onCancelRequested, transformer: droppable());
   }
 
   final GetLeaveRequests _getLeaveRequests;
+  final CancelLeaveRequest? _cancelLeaveRequest;
+  final LeaveRequestRepository? _repository;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
   int _generation = 0;
@@ -37,7 +50,8 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
     final generation = ++_generation;
     final sameScope = studentId == state.studentId && classroomId == state.classroomId;
     final keepContent = isRefresh && sameScope && state.status.hasContent;
-    final initialFilter = sameScope ? state.statusFilter : null;
+    final initialStatusFilter = sameScope ? state.statusFilter : null;
+    final initialMonthFilter = sameScope ? state.monthFilter : null;
 
     emit(
       keepContent
@@ -46,15 +60,28 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
               status: LoadStatus.loading,
               studentId: studentId,
               classroomId: classroomId,
-              statusFilter: initialFilter,
+              statusFilter: initialStatusFilter,
+              monthFilter: initialMonthFilter,
+              cancelTick: state.cancelTick,
+              cancelSuccessTick: state.cancelSuccessTick,
             ),
     );
 
-    final result = await _getLeaveRequests(studentId: studentId, classroomId: classroomId, cancellation: cancellation);
+    final todayKey = (_repository != null && classroomId != null && classroomId.isNotEmpty)
+        ? SchoolTime.todayKey(_clock())
+        : '';
+    final listFuture = _getLeaveRequests(studentId: studentId, classroomId: classroomId, cancellation: cancellation);
+    final attFuture = todayKey.isNotEmpty
+        ? _fetchAttendanceStatuses(classroomId: classroomId!, dateKey: todayKey, cancellation: cancellation)
+        : Future.value(const <String, String>{});
+
+    final result = await listFuture;
+    final attendanceMap = await attFuture;
     if (emit.isDone || cancellation.isCancelled || generation != _generation) return;
 
-    // NOTE: Đọc `state.statusFilter` SAU `await` để không ghi đè lựa chọn lọc mà người dùng vừa chạm trong lúc tải.
-    final currentFilter = state.statusFilter;
+    // NOTE: Đọc bộ lọc SAU `await` để không ghi đè lựa chọn mà người dùng vừa chạm trong lúc tải.
+    final currentStatusFilter = state.statusFilter;
+    final currentMonthFilter = state.monthFilter;
 
     result.fold(
       (failure) {
@@ -65,32 +92,78 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
         emit(state.copyWith(status: fallbackStatus, failure: failure));
       },
       (items) {
-        final visible = currentFilter == null
-            ? items
-            : items.where((item) => item.status == currentFilter).toList(growable: false);
-        emit(
-          LeaveRequestListState(
-            status: visible.isEmpty ? LoadStatus.empty : LoadStatus.success,
-            studentId: studentId,
-            classroomId: classroomId,
-            allItems: items,
-            statusFilter: currentFilter,
-            lastUpdated: _clock(),
-          ),
+        final nextState = LeaveRequestListState(
+          status: LoadStatus.success,
+          studentId: studentId,
+          classroomId: classroomId,
+          allItems: items,
+          statusFilter: currentStatusFilter,
+          monthFilter: currentMonthFilter,
+          lastUpdated: _clock(),
+          cancellingId: state.cancellingId,
+          cancelFailure: state.cancelFailure,
+          cancelTick: state.cancelTick,
+          cancelSuccessTick: state.cancelSuccessTick,
+          attendanceByStudent: attendanceMap,
+          attendanceDateKey: todayKey,
         );
+        emit(nextState.copyWith(status: nextState.visibleItems.isEmpty ? LoadStatus.empty : LoadStatus.success));
       },
     );
   }
 
+  Future<Map<String, String>> _fetchAttendanceStatuses({
+    required String classroomId,
+    required String dateKey,
+    required Cancellation cancellation,
+  }) async {
+    final repo = _repository;
+    if (repo == null) return const <String, String>{};
+    final res = await repo.getClassAttendanceStatuses(
+      classroomId: classroomId,
+      dateKey: dateKey,
+      cancellation: cancellation,
+    );
+    return res.valueOrNull ?? const <String, String>{};
+  }
+
   void _onFilterChanged(LeaveRequestStatusFilterChanged event, Emitter<LeaveRequestListState> emit) {
-    final nextFilter = event.statusFilter;
-    final nextVisible = nextFilter == null
-        ? state.allItems
-        : state.allItems.where((item) => item.status == nextFilter).toList(growable: false);
-    final nextStatus = (state.status == LoadStatus.success || state.status == LoadStatus.empty)
-        ? (nextVisible.isEmpty ? LoadStatus.empty : LoadStatus.success)
-        : state.status;
-    emit(state.copyWith(status: nextStatus, statusFilter: nextFilter, clearStatusFilter: nextFilter == null));
+    final draft = state.copyWith(statusFilter: event.statusFilter, clearStatusFilter: event.statusFilter == null);
+    emit(_recomputeStatus(draft));
+  }
+
+  void _onMonthFilterChanged(LeaveRequestMonthFilterChanged event, Emitter<LeaveRequestListState> emit) {
+    final draft = state.copyWith(monthFilter: event.monthFilter, clearMonthFilter: event.monthFilter == null);
+    emit(_recomputeStatus(draft));
+  }
+
+  LeaveRequestListState _recomputeStatus(LeaveRequestListState next) {
+    if (next.status != LoadStatus.success && next.status != LoadStatus.empty) return next;
+    return next.copyWith(status: next.visibleItems.isEmpty ? LoadStatus.empty : LoadStatus.success);
+  }
+
+  Future<void> _onCancelRequested(LeaveRequestCancelRequested event, Emitter<LeaveRequestListState> emit) async {
+    final cancelUseCase = _cancelLeaveRequest;
+    if (cancelUseCase == null || state.cancellingId != null) return;
+
+    emit(state.copyWith(cancellingId: event.id, clearCancelFailure: true));
+    final result = await cancelUseCase(event.id);
+    if (emit.isDone || isClosed) return;
+
+    result.fold(
+      (failure) =>
+          emit(state.copyWith(clearCancellingId: true, cancelFailure: failure, cancelTick: state.cancelTick + 1)),
+      (_) {
+        emit(
+          state.copyWith(
+            clearCancellingId: true,
+            clearCancelFailure: true,
+            cancelSuccessTick: state.cancelSuccessTick + 1,
+          ),
+        );
+        if (!isClosed) add(const LeaveRequestListRefreshed());
+      },
+    );
   }
 
   @override

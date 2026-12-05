@@ -38,6 +38,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
        _now = now ?? DateTime.now,
        super(const TeacherPickupState()) {
     on<TeacherPickupClassChanged>(_onClassChanged, transformer: restartable());
+    on<TeacherPickupDateChanged>(_onDateChanged, transformer: restartable());
     on<TeacherPickupRefreshed>(_onRefreshed, transformer: restartable());
     on<TeacherPickupFilterChanged>(_onFilterChanged);
     on<TeacherPickupSearchChanged>(_onSearchChanged);
@@ -60,7 +61,35 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
     if (event.classroomId == state.classroomId && state.status.hasContent) return;
     _generation++;
     _cancellation?.cancel();
-    emit(TeacherPickupState(classroomId: event.classroomId, status: LoadStatus.loading, filter: state.filter));
+    emit(
+      TeacherPickupState(
+        classroomId: event.classroomId,
+        selectedDate: state.selectedDate,
+        status: LoadStatus.loading,
+        filter: state.filter,
+      ),
+    );
+    await _load(emit);
+  }
+
+  Future<void> _onDateChanged(TeacherPickupDateChanged event, Emitter<TeacherPickupState> emit) async {
+    final nextDate = event.dateKey.trim();
+    if (nextDate.isEmpty) return;
+    if (nextDate == state.effectiveDateKey(_today()) && state.status != LoadStatus.initial) return;
+    _generation++;
+    _cancellation?.cancel();
+    emit(
+      state.copyWith(
+        selectedDate: nextDate,
+        status: LoadStatus.loading,
+        classRoster: () => null,
+        failure: () => null,
+        pendingAbsentRequest: () => null,
+        absentConflictMessage: () => null,
+        needsVerificationReload: false,
+        conflictReloaded: false,
+      ),
+    );
     await _load(emit);
   }
 
@@ -77,8 +106,9 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
     if (classroomId == null) return;
     final scopeGen = _generation;
     final loadGen = ++_loadGeneration;
-    final result = await _getRoster(classroomId: classroomId, pickupDate: _today(), cancellation: cancellation);
-    // NOTE: bỏ response cũ khi giáo viên đã đổi lớp, có request mới hơn hoặc BLoC đã đóng.
+    final targetDate = state.selectedDate.isNotEmpty ? state.selectedDate : _today();
+    final result = await _getRoster(classroomId: classroomId, pickupDate: targetDate, cancellation: cancellation);
+    // NOTE: bỏ response cũ khi giáo viên đã đổi lớp/ngày, có request mới hơn hoặc BLoC đã đóng.
     final scopeChanged = state.classroomId != classroomId || _generation != scopeGen || _loadGeneration != loadGen;
     if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
     if (result.failureOrNull is CancelledFailure) return;
@@ -118,7 +148,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   }
 
   Future<void> _onHandoverSubmitted(TeacherPickupHandoverSubmitted event, Emitter<TeacherPickupState> emit) async {
-    if (state.actionStatus == SubmitStatus.submitting) return;
+    if (state.actionStatus == SubmitStatus.submitting || state.isReadOnlyDate(_today())) return;
     final req = event.request;
     // SECURITY: chặn ở cả tầng BLoC nếu chưa tích xác nhận đã đối chiếu danh tính.
     if (!req.identityVerified) {
@@ -230,7 +260,7 @@ class TeacherPickupBloc extends Bloc<TeacherPickupEvent, TeacherPickupState> {
   }
 
   Future<void> _onUndoRequested(TeacherPickupUndoRequested event, Emitter<TeacherPickupState> emit) async {
-    if (state.actionStatus == SubmitStatus.submitting) return;
+    if (state.actionStatus == SubmitStatus.submitting || state.isReadOnlyDate(_today())) return;
     final classroomId = state.classroomId;
     final scopeGen = _generation;
 

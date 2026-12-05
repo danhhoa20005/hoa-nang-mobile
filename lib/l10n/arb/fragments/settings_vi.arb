@@ -41,9 +41,24 @@
   "settingsSupport": "Hỗ trợ & liên hệ nhà trường",
   "settingsSupportMessage": "Vui lòng liên hệ trực tiếp văn phòng hoặc ban quản lý nhà trường khi cần hỗ trợ tài khoản, hồ sơ học sinh hoặc học phí.",
   "settingsSupportSchool": "Đơn vị: {name} ({code})",
-  "@settingsSupportSchool": {"placeholders": {"name": {"type": "String"}, "code": {"type": "String"}}},
+  "@settingsSupportSchool": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAppVersion": "Phiên bản {version}",
-  "@settingsAppVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@settingsAppVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "settingsPrivacyIntro": "Ứng dụng chỉ hiển thị dữ liệu thuộc phạm vi tài khoản và trường của bạn do hệ thống nhà trường quản lý.",
   "settingsPrivacyStorageTitle": "Dữ liệu lưu trên thiết bị",
   "settingsPrivacyStorageBody": "Thiết bị chỉ lưu phiên đăng nhập trong kho bảo mật của hệ điều hành và các tùy chọn hiển thị (giao diện, cỡ chữ, ngôn ngữ, rung phản hồi).",
@@ -74,11 +89,29 @@
   "settingsMenuYourShortcuts": "Lối tắt của bạn",
   "settingsMenuAllShortcuts": "Tất cả lối tắt",
   "settingsMenuSearchResults": "Kết quả tìm kiếm ({count})",
-  "@settingsMenuSearchResults": {"placeholders": {"count": {"type": "int"}}},
+  "@settingsMenuSearchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsMenuSearchEmpty": "Không tìm thấy mục phù hợp với \"{query}\".",
-  "@settingsMenuSearchEmpty": {"placeholders": {"query": {"type": "String"}}},
+  "@settingsMenuSearchEmpty": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "settingsMenuSeeMore": "Xem thêm ({count})",
-  "@settingsMenuSeeMore": {"placeholders": {"count": {"type": "int"}}},
+  "@settingsMenuSeeMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsMenuQuickSettings": "Cài đặt nhanh",
   "settingsMenuSearchOpen": "Tìm trong Menu",
   "settingsMenuSearchClose": "Đóng tìm kiếm",
@@ -143,7 +176,6 @@
   "menuShortcutStudentPickups": "Đón trả trẻ",
   "menuShortcutClassMenuAllergies": "Thực đơn & Dị ứng lớp",
   "menuShortcutStudentLeaves": "Đơn xin nghỉ học sinh",
-
   "brandKitTitle": "Bộ nhận diện Hoa Nắng",
   "brandKitTabLogo": "Logo",
   "brandKitTabMascot": "Linh vật",
@@ -162,7 +194,6 @@
   "brandKitSectionBackgrounds": "Ảnh nền & Màn chào (8 ảnh)",
   "brandKitSectionPalette": "Bảng màu thương hiệu",
   "brandKitSectionPillLanguage": "Ngôn ngữ nhãn & thẻ pill",
-
   "brandKitLogoAppIconRounded": "App Icon Bo góc",
   "brandKitLogoAppIconFullBleed": "App Icon Đầy khung",
   "brandKitLogoGlass3d": "Glass 3D",
@@ -182,7 +213,6 @@
   "brandKitLogoWordmarkDark": "Chữ Tối",
   "brandKitLogoWordmarkBlack": "Chữ Đen",
   "brandKitLogoWordmarkWhite": "Chữ Trắng",
-
   "brandKitGlassFullBody": "Mầm Non 3D Toàn thân",
   "brandKitGlassBadge": "Huy hiệu Hoa Nắng",
   "brandKitGlassAppIconTransparent": "App Icon 3D Trong suốt",
@@ -193,7 +223,6 @@
   "brandKitRefFace": "Tham chiếu Khuôn mặt",
   "brandKitRefFullBody": "Tham chiếu Toàn thân",
   "brandKitRefHalfBody": "Tham chiếu Nửa thân",
-
   "brandKitPoseFace": "Khuôn mặt",
   "brandKitPoseHalfBody": "Nửa thân",
   "brandKitPoseFullBody": "Toàn thân",
@@ -202,7 +231,6 @@
   "brandKitPoseCelebrate": "Ăn mừng",
   "brandKitPoseHoldingHeart": "Ôm trái tim",
   "brandKitPoseSearching": "Khám phá",
-
   "brandKitExpHappy": "Vui vẻ",
   "brandKitExpExcited": "Phấn khởi",
   "brandKitExpCurious": "Tò mò",
@@ -212,7 +240,6 @@
   "brandKitExpLove": "Yêu thương",
   "brandKitExpSad": "Buồn nhẹ",
   "brandKitExpWink": "Nháy mắt",
-
   "brandKitStateEmpty": "Trống dữ liệu",
   "brandKitStateError": "Báo lỗi",
   "brandKitStateLoading": "Đang tải",
@@ -225,7 +252,6 @@
   "brandKitLogoSquare": "Logo Vuông",
   "brandKitLogoMonoGreen2d": "Đơn sắc Xanh 2D",
   "brandKitLogoMonoNavy2d": "Đơn sắc Navy 2D",
-
   "brandKitModAttendance": "Điểm danh",
   "brandKitModCalendar": "Lịch / Xin nghỉ",
   "brandKitModFees": "Học phí",
@@ -240,7 +266,6 @@
   "brandKitModProfile": "Hồ sơ",
   "brandKitModSchool": "Ngôi trường",
   "brandKitModSettings": "Cài đặt",
-
   "brandKitStickerBook": "Sách học",
   "brandKitStickerCloud": "Đám mây",
   "brandKitStickerFlower": "Hoa cúc",
@@ -249,7 +274,6 @@
   "brandKitStickerLeafPair": "Cặp lá mầm",
   "brandKitStickerStar": "Ngôi sao",
   "brandKitStickerSun": "Mặt trời",
-
   "brandKitPatternSprout": "Mầm lá",
   "brandKitPatternFlower": "Hoa nắng",
   "brandKitPatternCloud": "Mây trời",
@@ -264,5 +288,10 @@
   "brandKitTagGrowth": "Phát triển",
   "brandKitTagNurturing": "Nuôi dưỡng",
   "brandKitTagSafety": "An toàn",
-  "brandKitTagPlayful": "Vui nhộn"
+  "brandKitTagPlayful": "Vui nhộn",
+  "rdMenuTeacherGroupClass": "Công việc lớp học",
+  "rdMenuTeacherGroupCare": "Chăm sóc & bữa ăn",
+  "rdMenuTeacherGroupPersonal": "Công việc & hồ sơ cá nhân",
+  "rdMenuShortcutCareHistory": "Lịch sử chăm sóc",
+  "rdMenuShortcutCareHistorySub": "Xem lại sổ lớp theo ngày"
 }

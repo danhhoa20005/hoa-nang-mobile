@@ -6,6 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/widgets/app_card.dart';
+import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
+import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/health/presentation/bloc/student_health_bloc.dart';
 import 'package:school_mobile/features/health/presentation/pages/student_health_page.dart';
 import 'package:school_mobile/features/health/presentation/pages/student_profile_page.dart';
@@ -16,6 +19,8 @@ import 'package:school_mobile/l10n/gen/app_localizations.dart';
 class _MockChildSelectorBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
 
 class _MockStudentHealthBloc extends MockBloc<StudentHealthEvent, StudentHealthState> implements StudentHealthBloc {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 void main() {
   const summary = StudentSummary(
@@ -185,4 +190,148 @@ void main() {
     await controller.close();
     await expectLater(future, completes);
   });
+
+  testWidgets(
+    'STT 16-18: StudentProfileView & StudentHealthView hiển thị đủ khối xác nhận, liên hệ, chuyển lớp và trạng thái tiêm',
+    (tester) async {
+      final childBloc = _MockChildSelectorBloc();
+      final healthBloc = _MockStudentHealthBloc();
+      final authBloc = _MockAuthBloc();
+      final richSummary = StudentSummary(
+        id: 's10',
+        fullName: 'Bé Minh An',
+        studentCode: 'HS10',
+        classroomId: 'c2',
+        className: 'Lớp Chồi 1',
+        gender: 'male',
+        status: 'enrolled',
+        admissionDate: DateTime(2025, 9, 5),
+        avatarUrl:
+            'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      );
+      final richDetail = StudentDetail(
+        summary: richSummary,
+        schoolYear: '2026-2027',
+        address: '88 Nguyễn Trãi',
+        bloodType: 'B+',
+        allergyItems: const [StudentAllergyItem(allergen: 'Hải sản', severity: 'severe')],
+        diseaseNote: 'Viêm mũi dị ứng',
+        notes: 'Bé ngủ trưa cần gối thấp',
+        vaccinations: [
+          VaccinationRecord(
+            name: 'Viêm não Nhật Bản',
+            doseNumber: 1,
+            date: DateTime(2026, 8, 15),
+            status: 'scheduled',
+            facility: 'VNVC Cầu Giấy',
+          ),
+          const VaccinationRecord(name: 'Cúm mùa', doseNumber: 1, status: 'missed'),
+        ],
+        authorizedPickers: const [
+          AuthorizedPicker(
+            id: 'pk-1',
+            fullName: 'Ông Nội Bé An',
+            phone: '0912345678',
+            relationship: 'Ông nội',
+            photoUrl:
+                'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+          ),
+        ],
+        emergencyContactName: 'Bố Minh',
+        emergencyContactPhone: '0987654321',
+        emergencyContactRelationship: 'Bố',
+      );
+      final transfers = [
+        StudentTransferRecord(
+          id: 'tr-1',
+          fromClassName: 'Lớp Mầm 1',
+          toClassName: 'Lớp Chồi 1',
+          schoolYear: '2026-2027',
+          effectiveDate: DateTime(2026, 9, 1),
+        ),
+      ];
+
+      when(
+        () => childBloc.state,
+      ).thenReturn(ChildSelectorState(status: LoadStatus.success, children: [richSummary], selectedId: 's10'));
+      when(() => healthBloc.state).thenReturn(
+        StudentHealthState(
+          status: LoadStatus.success,
+          studentId: 's10',
+          detail: richDetail,
+          transferHistory: transfers,
+          transferHistoryStatus: LoadStatus.success,
+        ),
+      );
+      when(() => authBloc.state).thenReturn(
+        const AuthState(
+          status: AuthStatus.authenticated,
+          session: AuthSession(
+            user: AuthUser(
+              id: 'u1',
+              username: 'phuhuynh01',
+              role: UserRole.parent,
+              rawRole: 'parent',
+              fullName: 'Mẹ Thu Hà',
+              phone: '0909112233',
+              email: 'thuha@example.com',
+            ),
+            tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+              BlocProvider<StudentHealthBloc>.value(value: healthBloc),
+            ],
+            child: const StudentProfileView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final avatars = tester.widgetList<AppAvatar>(find.byType(AppAvatar)).toList();
+      expect(avatars.first.photoUrl, isNotEmpty);
+
+      final profileScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(find.text('05/09/2025'), 200, scrollable: profileScrollable);
+      expect(find.text('05/09/2025'), findsOneWidget);
+      expect(find.text('2026-2027'), findsWidgets);
+
+      await tester.scrollUntilVisible(find.text('thuha@example.com'), 200, scrollable: profileScrollable);
+      expect(find.text('Mẹ Thu Hà'), findsOneWidget);
+      expect(find.text('0909112233'), findsOneWidget);
+      expect(find.text('thuha@example.com'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Bố Minh'), 200, scrollable: profileScrollable);
+      expect(find.text('Bố Minh'), findsOneWidget);
+      expect(find.text('Bố'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Xem chi tiết sức khỏe & biểu đồ'), 200, scrollable: profileScrollable);
+      expect(find.text('Xem chi tiết sức khỏe & biểu đồ'), findsOneWidget);
+      expect(find.text('Bé ngủ trưa cần gối thấp'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Lớp Mầm 1 → Lớp Chồi 1'), 200);
+      expect(find.text('Lớp Mầm 1 → Lớp Chồi 1'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Xem các yêu cầu sửa hồ sơ đã gửi'), 200);
+      expect(find.text('Xem các yêu cầu sửa hồ sơ đã gửi'), findsOneWidget);
+
+      // Kiểm tra trạng thái mũi tiêm & cơ sở tiêm trên StudentHealthView
+      await tester.pumpWidget(wrap(const StudentHealthView(), childBloc: childBloc, healthBloc: healthBloc));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Viêm não Nhật Bản (Mũi 1)'), 200);
+      expect(find.text('Đã hẹn lịch'), findsOneWidget);
+      expect(find.text('Cơ sở tiêm: VNVC Cầu Giấy'), findsOneWidget);
+      expect(find.text('Chưa tiêm / Hoãn'), findsOneWidget);
+    },
+  );
 }

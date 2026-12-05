@@ -2,10 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/core/errors/app_exception.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/features/nutrition/data/mappers/nutrition_mapper.dart';
+import 'package:school_mobile/features/nutrition/domain/entities/nutrition_entities.dart';
+import 'package:school_mobile/features/parent_home/data/mappers/parent_home_mapper.dart';
 
 void main() {
   group('NutritionMapper', () {
-    test('map thực đơn đầy đủ hỗ trợ cả items[] và dishName đơn, sắp xếp thứ tự ngày', () {
+    test('map thực đơn đầy đủ hỗ trợ cả items[] và dishName đơn, sắp xếp thứ tự ngày và allergyWarnings', () {
       final menu = NutritionMapper.weeklyMenu({
         '_id': 'm1',
         'classroomId': {'_id': 'c1', 'name': 'Mầm 1'},
@@ -15,6 +17,17 @@ void main() {
         'endDate': '2026-11-22T00:00:00.000Z',
         'status': 'published',
         'dietaryType': 'allergy_adjusted',
+        'allergyWarnings': [
+          {
+            'studentId': 's1',
+            'studentName': 'Bé An',
+            'allergenMatched': 'fish',
+            'dishName': 'Cá hồi sốt cam',
+            'dayOfWeek': 'monday',
+            'mealType': 'lunch',
+            'resolved': false,
+          },
+        ],
         'days': [
           {
             'dayOfWeek': 'wednesday',
@@ -62,6 +75,12 @@ void main() {
 
       expect(menu.id, 'm1');
       expect(menu.classroomId, 'c1');
+      expect(menu.allergyWarnings, hasLength(1));
+      expect(menu.allergyWarnings.single.studentName, 'Bé An');
+      expect(menu.allergyWarnings.single.allergenMatched, 'fish');
+      expect(menu.allergyWarnings.single.dishName, 'Cá hồi sốt cam');
+      expect(menu.allergyWarnings.single.dayOfWeek, 'monday');
+      expect(menu.allergyWarnings.single.mealType, 'lunch');
       expect(menu.days.length, 2);
       expect(menu.days.first.dayOfWeek, 'monday');
       expect(menu.days.first.breakfast.dishes, ['Cháo thịt bằm', 'Sữa hạt']);
@@ -116,7 +135,7 @@ void main() {
       expect(alerts.alerts.single.medicalReviewRequired, isTrue);
     });
 
-    test('map danh sách và bản ghi nhận suất ăn trong ngày (MealServingRecord)', () {
+    test('map danh sách nhận suất ăn trong ngày kèm mảng history[] và plannedClassServings', () {
       final records = NutritionMapper.mealServings({
         'success': true,
         'data': [
@@ -130,6 +149,10 @@ void main() {
             'deliveredAt': '2026-11-30T04:00:00.000Z',
             'receivedCount': null,
             'receivedAt': null,
+            'history': [
+              {'action': 'cooked', 'count': 25, 'note': '', 'at': '2026-11-30T03:30:00.000Z'},
+              {'action': 'delivered', 'count': 24, 'note': 'Vắng 1 bé', 'at': '2026-11-30T04:00:00.000Z'},
+            ],
           },
           {
             '_id': 'ms-2',
@@ -150,11 +173,60 @@ void main() {
       expect(records.first.isDelivered, isTrue);
       expect(records.first.isReceived, isFalse);
       expect(records.first.canConfirmReceived, isTrue);
+      expect(records.first.history, hasLength(2));
+      expect(records.first.history.first.action, 'cooked');
+      expect(records.first.history.last.action, 'delivered');
+      expect(records.first.history.last.note, 'Vắng 1 bé');
       expect(records.last.classroomId, 'c2');
       expect(records.last.isDelivered, isTrue);
       expect(records.last.isReceived, isTrue);
       expect(records.last.canConfirmReceived, isFalse);
       expect(records.last.receivedCount, 20);
+
+      final planned = NutritionMapper.plannedClassServings({
+        'success': true,
+        'data': {
+          'dateKey': '2026-11-30',
+          'classBreakdown': [
+            {'classroomId': 'c1', 'recommendedServings': 24},
+            {'classroomId': 'c2', 'recommendedServings': 19},
+          ],
+        },
+      }, classroomId: 'c2');
+      expect(planned, 19);
+    });
+
+    test('STT 32.4 & 94: ParentHomeMapper.todayMenu chặn cứng thực đơn chưa published', () {
+      final monday = DateTime(2026, 11, 30);
+      for (final unpublished in const ['draft', 'pending_approval', 'returned', 'archived']) {
+        final result = ParentHomeMapper.todayMenu(
+          [
+            {
+              '_id': 'm-$unpublished',
+              'classroomId': 'c1',
+              'startDate': '2026-11-30T00:00:00.000Z',
+              'endDate': '2026-12-06T00:00:00.000Z',
+              'status': unpublished,
+              'days': [
+                {
+                  'dayOfWeek': 'monday',
+                  'breakfast': {'dishName': 'Cháo gà'},
+                },
+              ],
+            },
+          ],
+          classroomId: 'c1',
+          today: monday,
+        );
+        expect(result, isNull, reason: 'Phụ huynh không được thấy thực đơn status=$unpublished');
+      }
+    });
+
+    test('AllergenMatcher khớp song ngữ VI/EN và không báo nhầm từ con (Cam tươi != Cá)', () {
+      const childAllergies = [StudentAllergyItem(allergen: 'shrimp'), StudentAllergyItem(allergen: 'Cá')];
+      expect(AllergenMatcher.matchedAllergens('Cháo tôm thịt bằm', childAllergies), ['shrimp']);
+      expect(AllergenMatcher.matchedAllergens('Cá hồi áp chảo', childAllergies), ['Cá']);
+      expect(AllergenMatcher.matchedAllergens('Cam tươi tráng miệng', childAllergies), isEmpty);
     });
 
     test('DATA-02: _studentAlert đọc cả allergen dạng String legacy và Map', () {

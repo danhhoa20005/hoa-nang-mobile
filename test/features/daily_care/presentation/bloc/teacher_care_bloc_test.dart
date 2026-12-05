@@ -252,5 +252,53 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       await bloc.close();
     });
+
+    blocTest<TeacherCareBloc, TeacherCareState>(
+      '63.4: đối soát sau TimeoutFailure(isMutation: true) xóa submitFailure và đồng bộ lại dữ liệu server',
+      setUp: () {
+        var loadCalls = 0;
+        when(() => careRepo.getClassCareReports('c1', cancellation: any(named: 'cancellation'))).thenAnswer((_) async {
+          loadCalls++;
+          if (loadCalls == 1) return const Result.success([]);
+          return const Result.success([
+            ClassCareReport(
+              id: 'r1',
+              classroomId: 'c1',
+              dateKey: _today,
+              content: CareContent(meals: 'Đã lưu trên máy chủ'),
+            ),
+          ]);
+        });
+        when(
+          () => studentRepo.getClassStudents(
+            classroomId: 'c1',
+            search: any(named: 'search'),
+            page: any(named: 'page'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success(_studentPage));
+        when(
+          () => careRepo.saveClassCareReport(any()),
+        ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
+      },
+      build: build,
+      act: (b) async {
+        b.add(const TeacherCareClassChanged('c1'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        b
+          ..add(const TeacherCareFieldChanged(CareField.meals, 'Đã lưu trên máy chủ'))
+          ..add(const TeacherCareSubmitted());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(b.state.submitFailure, isA<TimeoutFailure>());
+        b.add(const TeacherCareRefreshed());
+      },
+      wait: const Duration(milliseconds: 40),
+      verify: (b) {
+        expect(b.state.submitStatus, SubmitStatus.idle);
+        expect(b.state.submitFailure, isNull);
+        expect(b.state.isDirty, isFalse);
+        expect(b.state.draft?.content.meals, 'Đã lưu trên máy chủ');
+      },
+    );
   });
 }

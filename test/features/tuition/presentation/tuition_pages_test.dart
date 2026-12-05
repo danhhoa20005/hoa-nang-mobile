@@ -122,6 +122,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Tổng số tiền còn phải đóng'), findsOneWidget);
+    final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Kỳ 11-2026'), 180, scrollable: listScrollable);
     expect(find.text('Kỳ 11-2026'), findsOneWidget);
     expect(find.text('Thanh toán một phần'), findsOneWidget);
     expect(find.text('Quá hạn'), findsOneWidget);

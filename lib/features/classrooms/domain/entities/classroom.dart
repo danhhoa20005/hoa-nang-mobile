@@ -23,3 +23,18 @@ class Classroom extends Equatable {
   @override
   List<Object?> get props => [id, name, fullName, ageGroup, campus, schoolYear, studentCount];
 }
+
+/// Cờ cảnh báo dị ứng / lưu ý y tế tóm tắt của học sinh trong lớp (`GET /nutrition/classrooms/:id/dietary-alerts`).
+class ClassroomStudentDietFlag extends Equatable {
+  const ClassroomStudentDietFlag({this.allergensSummary = '', this.hasMedicalNote = false});
+
+  final String allergensSummary;
+  final bool hasMedicalNote;
+
+  bool get hasAllergens => allergensSummary.trim().isNotEmpty;
+
+  bool get hasAlert => hasAllergens || hasMedicalNote;
+
+  @override
+  List<Object?> get props => [allergensSummary, hasMedicalNote];
+}

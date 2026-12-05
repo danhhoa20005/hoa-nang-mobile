@@ -6,7 +6,13 @@
   "chatSearchEmptyTitle": "No matching conversations",
   "chatNoMessagesPreview": "No messages yet",
   "chatUnreadSemantic": "{count} unread messages",
-  "@chatUnreadSemantic": {"placeholders": {"count": {"type": "int"}}},
+  "@chatUnreadSemantic": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatContactsTitle": "New message",
   "chatContactsSearchHint": "Search by name, child, or class",
   "chatContactsEmptyTitle": "No available contacts",
@@ -31,7 +37,16 @@
   "chatDeleteConfirmMessage": "This message content will be hidden for both participants.",
   "chatRefreshTooltip": "Refresh messages",
   "chatStudentClass": "{student} · {className}",
-  "@chatStudentClass": {"placeholders": {"student": {"type": "String"}, "className": {"type": "String"}}},
+  "@chatStudentClass": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      },
+      "className": {
+        "type": "String"
+      }
+    }
+  },
   "chatMoreOptions": "Conversation options",
   "chatArchiveAction": "Archive conversation",
   "chatArchiveConfirmTitle": "Archive conversation?",
@@ -39,5 +54,12 @@
   "chatArchivedSuccess": "Conversation archived.",
   "chatSafetyAction": "Safety & school escalation",
   "chatSafetyTitle": "School messaging safety",
-  "chatSafetyBody": "Hoa Nang messaging only connects verified parents with their child's homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review."
+  "chatSafetyBody": "Hoa Nang messaging only connects verified parents with their child's homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.",
+  "rdChatFilterInbox": "Inbox",
+  "rdChatFilterArchived": "Archived",
+  "rdChatUnarchiveAction": "Unarchive",
+  "rdChatUnarchivedNotice": "Conversation restored to inbox.",
+  "rdChatFilterAllChildren": "All children",
+  "rdChatFilterAllClasses": "All classes",
+  "rdChatEmptyArchivedTitle": "No archived conversations"
 }

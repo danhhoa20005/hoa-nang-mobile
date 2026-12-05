@@ -3,8 +3,8 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/student.dart';
 
-/// Mapper DTO học sinh — đối chiếu response `/students` và `/students/:id`
-/// đã kiểm chứng runtime (xem docs/02_API_CONTRACT.md).
+/// Mapper DTO học sinh — đối chiếu response `/students`, `/students/:id`
+/// và `/students/:id/transfer-history` đã kiểm chứng runtime.
 abstract final class StudentMapper {
   static const int _maxDataUriLength = 2800000;
   static final RegExp _dataUriImagePrefix = RegExp(r'^data:image/(?:jpeg|jpg|png|webp);base64,', caseSensitive: false);
@@ -51,6 +51,7 @@ abstract final class StudentMapper {
       classroomId: json.id('currentClassroomId') ?? json.id('classroomId'),
       className: json.str('currentClassName') ?? json.strOr('className'),
       birthDate: json.dateTime('birthDate'),
+      admissionDate: json.dateTime('admissionDate') ?? json.dateTime('enrollmentDate'),
       gender: _normalizeGender(json.strOr('gender')),
       status: json.strOr('status'),
       avatarUrl: resolveAvatarUrl(rawAvatar, baseOrigin: baseOrigin),
@@ -64,6 +65,7 @@ abstract final class StudentMapper {
     final conditions = _conditions(json, diseaseInfo);
     return StudentDetail(
       summary: summary(json, baseOrigin: baseOrigin),
+      schoolYear: json.strOr('schoolYear'),
       address: json.strOr('address'),
       nationality: json.strOr('nationality'),
       ethnicity: json.strOr('ethnicity'),
@@ -79,23 +81,46 @@ abstract final class StudentMapper {
       growthRecords: json.objList('growthRecords').map(_growth).toList(growable: false)
         ..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0))),
       vaccinations: json.objList('vaccinations').map(_vaccination).toList(growable: false),
-      authorizedPickers: json.objList('authorizedPickers').map(picker).where((p) => p.isActive).toList(growable: false),
+      authorizedPickers: json
+          .objList('authorizedPickers')
+          .map((item) => picker(item, baseOrigin: baseOrigin))
+          .where((p) => p.isActive)
+          .toList(growable: false),
+      parents: json.objList('parents').map(_parentContact).where((p) => p.fullName.isNotEmpty).toList(growable: false),
       emergencyContactName: emergency.strOr('name'),
       emergencyContactPhone: emergency.strOr('phone'),
       emergencyContactRelationship: emergency.strOr('relationship'),
     );
   }
 
-  static AuthorizedPicker picker(JsonMap json) => AuthorizedPicker(
+  static StudentParentContact _parentContact(JsonMap json) => StudentParentContact(
+    fullName: json.strOr('fullName').trim(),
+    phone: json.strOr('phone').trim(),
+    email: json.strOr('email').trim(),
+    relationship: json.strOr('relationship').trim(),
+    isPrimary: json.boolOr('isPrimary'),
+  );
+
+  static AuthorizedPicker picker(JsonMap json, {Uri? baseOrigin}) => AuthorizedPicker(
     id: json.id('_id') ?? json.strOr('pickerId'),
     fullName: json.strOr('fullName'),
     phone: json.strOr('phone'),
     relationship: json.strOr('relationship'),
     hasIdentityCard: json.boolOr('hasIdentityCard') || json.strOr('identityCard').trim().isNotEmpty,
-    photoUrl: json.str('photoURL') ?? json.strOr('photoUrl'),
+    photoUrl: resolveAvatarUrl(json.str('photoURL') ?? json.str('photoUrl'), baseOrigin: baseOrigin),
     vehicleType: json.strOr('vehicleType'),
     vehiclePlate: json.strOr('vehiclePlate'),
     isActive: json.boolOr('isActive', true),
+  );
+
+  static StudentTransferRecord transferRecord(JsonMap json) => StudentTransferRecord(
+    id: json.id('_id') ?? json.strOr('id'),
+    fromClassName: json.strOr('fromClassName').trim(),
+    toClassName: json.strOr('toClassName').trim(),
+    schoolYear: json.strOr('schoolYear').trim(),
+    reason: json.strOr('reason').trim(),
+    effectiveDate: json.dateTime('effectiveDate') ?? json.dateTime('createdAt'),
+    transferredByName: json.strOr('transferredByName').trim(),
   );
 
   /// Chuẩn hóa giới tính về mã chuẩn (`male` | `female` | `other`) để UI dịch theo locale.
@@ -182,21 +207,34 @@ abstract final class StudentMapper {
     return GrowthRecord(
       id: json.id('_id'),
       date: measured,
+      month: month?.trim() ?? '',
       heightCm: toPositiveDouble('heightCm'),
       weightKg: toPositiveDouble('weightKg'),
+      bmi: toPositiveDouble('bmi'),
+      nutritionStatus: json.strOr('nutritionStatus').trim(),
       note: json.strOr('note'),
+      recordedByName: json.strOr('recordedByName').trim(),
     );
   }
 
   static VaccinationRecord _vaccination(JsonMap json) {
     final dose = json.integer('doseNumber');
     final name = json.str('vaccineName') ?? json.strOr('name');
+    final rawStatus = json.strOr('status').trim().toLowerCase();
+    final status = switch (rawStatus) {
+      'scheduled' => 'scheduled',
+      'missed' => 'missed',
+      _ => 'completed',
+    };
     return VaccinationRecord(
       id: json.id('_id'),
       name: name,
       doseNumber: dose != null && dose > 0 ? dose : null,
       date: json.dateTime('vaccinatedDate') ?? json.dateTime('date'),
+      status: status,
+      facility: json.strOr('facility').trim(),
       note: json.strOr('note'),
+      recordedByName: json.strOr('recordedByName').trim(),
     );
   }
 }

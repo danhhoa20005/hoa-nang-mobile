@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/features/staff_timekeeping/domain/entities/staff_timekeeping_entities.dart';
@@ -31,7 +32,16 @@ Widget _app(Widget home) => MaterialApp(
 );
 
 void main() {
-  testWidgets('TimekeepingView hiển thị lịch sử chấm công và nút gửi điều chỉnh', (tester) async {
+  setUpAll(() async {
+    await initializeDateFormatting('vi');
+    registerFallbackValue(MyStaffingLoaded(DateTime(2026, 11, 30)));
+    registerFallbackValue(const TimekeepingAdjustmentSubmitted(id: 'a1', version: 1));
+    registerFallbackValue(const TimekeepingAdjustmentCancelled(id: 'a1', version: 1));
+  });
+
+  testWidgets('TimekeepingView hiển thị lịch sử chấm công, chạm mở Chi tiết ngày công và lối tắt bù công', (
+    tester,
+  ) async {
     final bloc = _MockTimekeepingBloc();
     when(() => bloc.state).thenReturn(
       MyTimekeepingState(
@@ -41,9 +51,10 @@ void main() {
             TimekeepingRecord(
               id: 'r1',
               workDate: DateTime(2026, 11, 28),
-              workday: 1,
-              status: 'present',
-              finalized: true,
+              checkInTime: DateTime.utc(2026, 11, 28, 0, 35),
+              workday: 0.5,
+              status: 'incomplete',
+              lateMinutes: 5,
               shift: const TimekeepingShiftInfo(name: 'Ca sáng', startTime: '07:30', endTime: '17:00'),
             ),
           ],
@@ -57,9 +68,77 @@ void main() {
     expect(find.text('Chấm công của tôi'), findsOneWidget);
     expect(find.textContaining('Ca sáng'), findsOneWidget);
     expect(find.text('Gửi điều chỉnh công'), findsOneWidget);
+
+    // Chạm dòng ngày công → mở bottom sheet Chi tiết ngày công + cảnh báo thiếu giờ ra + nút Giải trình.
+    await tester.tap(find.textContaining('Ca sáng'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Chi tiết ngày công —'), findsOneWidget);
+    expect(find.text('Phát hiện thiếu giờ vào/ra hoặc sai lệch công — có thể gửi giải trình bù công.'), findsOneWidget);
+    expect(find.text('Giải trình / Bù công ngày này'), findsOneWidget);
   });
 
-  testWidgets('ScheduleView hiển thị lớp phụ trách', (tester) async {
+  testWidgets('STT 78: Tab Điều chỉnh hiện đối chiếu giờ cũ vs mới, nút DRAFT/PENDING và ẩn nút khi APPROVED', (
+    tester,
+  ) async {
+    final bloc = _MockTimekeepingBloc();
+    when(() => bloc.state).thenReturn(
+      MyTimekeepingState(
+        status: LoadStatus.success,
+        data: MyTimekeepingData(
+          records: [
+            TimekeepingRecord(
+              id: 'r1',
+              workDate: DateTime(2026, 11, 28),
+              checkInTime: DateTime.utc(2026, 11, 28, 0, 45),
+              status: 'present',
+            ),
+          ],
+        ),
+        adjustments: [
+          AttendanceAdjustmentItem(
+            id: 'adj-draft',
+            workDate: DateTime(2026, 11, 28),
+            adjustmentType: 'MISSING_CHECK_IN',
+            requestedTime: '07:30',
+            reason: 'Quên quẹt vân tay',
+            status: 'DRAFT',
+            version: 1,
+          ),
+          AttendanceAdjustmentItem(
+            id: 'adj-approved',
+            workDate: DateTime(2026, 11, 27),
+            adjustmentType: 'MISSING_CHECK_OUT',
+            requestedTime: '17:00',
+            reason: 'Đã duyệt xong',
+            status: 'APPROVED',
+            version: 2,
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(_app(BlocProvider<MyTimekeepingBloc>.value(value: bloc, child: const TimekeepingView())));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Điều chỉnh'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đơn điều chỉnh / bù công'), findsOneWidget);
+    expect(find.text('Giờ ghi nhận cũ: 07:45 → Đề nghị sửa: 07:30'), findsOneWidget);
+    expect(find.text('Bản nháp'), findsOneWidget);
+    // Chỉ có 1 bộ nút thao tác cho đơn DRAFT, đơn APPROVED hoàn toàn ẩn nút!
+    expect(find.text('Gửi duyệt'), findsOneWidget);
+    expect(find.text('Sửa đơn'), findsOneWidget);
+    expect(find.text('Hủy đơn'), findsOneWidget);
+
+    await tester.tap(find.text('Gửi duyệt'));
+    await tester.pumpAndSettle();
+    verify(() => bloc.add(const TimekeepingAdjustmentSubmitted(id: 'adj-draft', version: 1))).called(1);
+  });
+
+  testWidgets('ScheduleView hiển thị điều hướng tuần, nhãn dạy chính/dạy thay, chi tiết ca và thông báo nội bộ', (
+    tester,
+  ) async {
     final bloc = _MockStaffingBloc();
     when(() => bloc.state).thenReturn(
       MyStaffingState(
@@ -69,16 +148,36 @@ void main() {
           date: '2026-11-30',
           classrooms: [
             StaffingClassroom(id: 'c1', name: 'Lớp Mầm 1', assignedNames: ['Cô Mai']),
+            StaffingClassroom(id: 'c2', name: 'Lớp Chồi 2', isCovering: true),
           ],
         ),
+        notices: const [
+          InternalNotice(id: 'n1', title: 'Thông báo họp chuyên môn', message: 'Chiều Thứ Sáu lúc 16:30'),
+        ],
       ),
     );
 
     await tester.pumpWidget(_app(BlocProvider<MyStaffingBloc>.value(value: bloc, child: const ScheduleView())));
     await tester.pumpAndSettle();
 
+    expect(find.text('Tuần trước'), findsOneWidget);
+    expect(find.text('Tuần sau'), findsOneWidget);
     expect(find.text('Lớp Mầm 1'), findsOneWidget);
     expect(find.text('Cô Mai'), findsOneWidget);
+    expect(find.text('Lịch dạy chính'), findsOneWidget);
+    expect(find.text('Lịch dạy thay'), findsOneWidget);
+    final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Thông báo nội bộ nhà trường'), 200, scrollable: listScrollable);
+    expect(find.text('Thông báo nội bộ nhà trường'), findsOneWidget);
+    expect(find.text('Thông báo họp chuyên môn'), findsOneWidget);
+
+    // Chạm vào lớp để mở sheet Chi tiết ca làm & phân công.
+    await tester.scrollUntilVisible(find.text('Lớp Mầm 1'), -200, scrollable: listScrollable);
+    await tester.ensureVisible(find.text('Lớp Mầm 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lớp Mầm 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chi tiết ca làm & phân công'), findsOneWidget);
   });
 
   testWidgets('TimesheetsView hiển thị nút xác nhận và phản hồi cho bảng công pending', (tester) async {

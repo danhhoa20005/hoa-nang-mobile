@@ -24,7 +24,9 @@ abstract final class ProfileChangeWhitelist {
   };
 
   static const validBloodTypes = <String>['', 'A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+  static const validGenders = <String>['', 'male', 'female'];
 
+  static const maxFullNameLength = 120;
   static const maxPickers = 10;
   static const maxVehicleTypeLength = 80;
   static const maxVehiclePlateLength = 20;
@@ -150,6 +152,10 @@ class ProfileChangeFormInput extends Equatable {
     required this.emergencyName,
     required this.emergencyPhone,
     required this.authorizedPickers,
+    this.fullName = '',
+    this.birthDate = '',
+    this.gender = '',
+    this.nationality = '',
     this.emergencyRelationship = '',
     this.healthInsuranceCode = '',
     this.ethnicity = '',
@@ -158,7 +164,11 @@ class ProfileChangeFormInput extends Equatable {
     this.diseaseInfo,
   });
 
+  final String fullName;
+  final String birthDate;
+  final String gender;
   final String address;
+  final String nationality;
   final String bloodType;
   final String allergiesRaw;
   final String diseaseNote;
@@ -178,7 +188,11 @@ class ProfileChangeFormInput extends Equatable {
 
   @override
   List<Object?> get props => [
+    fullName,
+    birthDate,
+    gender,
     address,
+    nationality,
     bloodType,
     allergiesRaw,
     diseaseNote,

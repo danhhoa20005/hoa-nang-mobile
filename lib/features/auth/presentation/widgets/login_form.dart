@@ -32,11 +32,25 @@ class _LoginFormState extends State<LoginForm> {
   final _password = TextEditingController();
   late final _schoolCode = TextEditingController(text: widget.initialSchoolCode ?? '');
   final _passwordFocus = FocusNode();
-  bool _showSchoolCode = false;
+  late bool _showSchoolCode = (widget.initialSchoolCode ?? '').trim().isNotEmpty;
   int _shakeTick = 0;
   String? _usernameError;
   String? _passwordError;
   String? _schoolCodeError;
+
+  @override
+  void didUpdateWidget(covariant LoginForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final incoming = (widget.initialSchoolCode ?? '').trim();
+    if (incoming.isNotEmpty && incoming != (oldWidget.initialSchoolCode ?? '').trim()) {
+      if (_schoolCode.text.trim().isEmpty) {
+        _schoolCode.text = incoming;
+      }
+      if (!_showSchoolCode) {
+        setState(() => _showSchoolCode = true);
+      }
+    }
+  }
 
   @override
   void dispose() {

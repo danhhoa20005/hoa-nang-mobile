@@ -3536,6 +3536,36 @@ abstract class AppLocalizations {
   /// **'Tất cả lớp'**
   String get announcementsAllClasses;
 
+  /// No description provided for @rdAnnOpenCareSameDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem Sổ bé ngày này'**
+  String get rdAnnOpenCareSameDay;
+
+  /// No description provided for @rdAnnMessageTeacher.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trao đổi với giáo viên'**
+  String get rdAnnMessageTeacher;
+
+  /// No description provided for @rdAnnLoadMore.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm hoạt động cũ hơn'**
+  String get rdAnnLoadMore;
+
+  /// No description provided for @rdAnnFilterMyChildClass.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo lớp của bé'**
+  String get rdAnnFilterMyChildClass;
+
+  /// No description provided for @rdAnnFilterAllAnnouncements.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả thông báo'**
+  String get rdAnnFilterAllAnnouncements;
+
   /// No description provided for @attendanceParentTitle.
   ///
   /// In vi, this message translates to:
@@ -4130,6 +4160,48 @@ abstract class AppLocalizations {
   /// **'Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.'**
   String get chatSafetyBody;
 
+  /// No description provided for @rdChatFilterInbox.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hộp thư'**
+  String get rdChatFilterInbox;
+
+  /// No description provided for @rdChatFilterArchived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu trữ'**
+  String get rdChatFilterArchived;
+
+  /// No description provided for @rdChatUnarchiveAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ lưu trữ'**
+  String get rdChatUnarchiveAction;
+
+  /// No description provided for @rdChatUnarchivedNotice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã khôi phục hội thoại về hộp thư.'**
+  String get rdChatUnarchivedNotice;
+
+  /// No description provided for @rdChatFilterAllChildren.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả các bé'**
+  String get rdChatFilterAllChildren;
+
+  /// No description provided for @rdChatFilterAllClasses.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả các lớp'**
+  String get rdChatFilterAllClasses;
+
+  /// No description provided for @rdChatEmptyArchivedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hội thoại lưu trữ'**
+  String get rdChatEmptyArchivedTitle;
+
   /// No description provided for @classroomsSwitchClass.
   ///
   /// In vi, this message translates to:
@@ -4369,6 +4441,222 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chạm từng bé để xem cảnh báo dị ứng nặng và người được ủy quyền đón.'**
   String get classroomsAllergyReminderMessage;
+
+  /// No description provided for @rdClsQuickAttendance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm danh lớp'**
+  String get rdClsQuickAttendance;
+
+  /// No description provided for @rdClsStudentAllergyChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dị ứng: {summary}'**
+  String rdClsStudentAllergyChip(String summary);
+
+  /// No description provided for @rdClsStudentMedicalChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý y tế'**
+  String get rdClsStudentMedicalChip;
+
+  /// No description provided for @rdClsOpenPersonalCareBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sổ chăm sóc riêng của bé'**
+  String get rdClsOpenPersonalCareBtn;
+
+  /// No description provided for @rdClsOpenMonthlyAttBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch điểm danh theo tháng'**
+  String get rdClsOpenMonthlyAttBtn;
+
+  /// No description provided for @rdClsAddStudentBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm học sinh'**
+  String get rdClsAddStudentBtn;
+
+  /// No description provided for @rdClsEditStudentBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật hồ sơ'**
+  String get rdClsEditStudentBtn;
+
+  /// No description provided for @rdClsStudentFormAddTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm học sinh vào lớp'**
+  String get rdClsStudentFormAddTitle;
+
+  /// No description provided for @rdClsStudentFormEditTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật thông tin học sinh'**
+  String get rdClsStudentFormEditTitle;
+
+  /// No description provided for @rdClsStudentFormPreviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước thông tin học sinh'**
+  String get rdClsStudentFormPreviewTitle;
+
+  /// No description provided for @rdClsStudentFormSaved.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu thông tin học sinh thành công.'**
+  String get rdClsStudentFormSaved;
+
+  /// No description provided for @rdClsParentContactsSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ huynh liên hệ'**
+  String get rdClsParentContactsSection;
+
+  /// No description provided for @rdClsParentPrimaryBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên hệ chính'**
+  String get rdClsParentPrimaryBadge;
+
+  /// No description provided for @rdClsHealthInsuranceLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã BHYT'**
+  String get rdClsHealthInsuranceLabel;
+
+  /// No description provided for @rdClsBloodTypeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhóm máu'**
+  String get rdClsBloodTypeLabel;
+
+  /// No description provided for @rdClsGrowthAddBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi cân đo'**
+  String get rdClsGrowthAddBtn;
+
+  /// No description provided for @rdClsGrowthSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhận cân nặng & chiều cao'**
+  String get rdClsGrowthSheetTitle;
+
+  /// No description provided for @rdClsGrowthMonthLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tháng đo (YYYY-MM)'**
+  String get rdClsGrowthMonthLabel;
+
+  /// No description provided for @rdClsGrowthWeightLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cân nặng (kg, 1–120)'**
+  String get rdClsGrowthWeightLabel;
+
+  /// No description provided for @rdClsGrowthHeightLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chiều cao (cm, 30–200)'**
+  String get rdClsGrowthHeightLabel;
+
+  /// No description provided for @rdClsGrowthNoteLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận xét thể trạng'**
+  String get rdClsGrowthNoteLabel;
+
+  /// No description provided for @rdClsGrowthInvalidInput.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tháng YYYY-MM, cân nặng 1–120 kg, chiều cao 30–200 cm và tỷ lệ BMI hợp lệ.'**
+  String get rdClsGrowthInvalidInput;
+
+  /// No description provided for @rdClsGrowthPreviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận lưu chỉ số cân đo'**
+  String get rdClsGrowthPreviewTitle;
+
+  /// No description provided for @rdClsGrowthDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa bản ghi cân đo?'**
+  String get rdClsGrowthDeleteTitle;
+
+  /// No description provided for @rdClsGrowthDeleteBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa chỉ số cân đo tháng {month} của bé {studentName}?'**
+  String rdClsGrowthDeleteBody(String month, String studentName);
+
+  /// No description provided for @rdClsVaxAddBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm mũi tiêm'**
+  String get rdClsVaxAddBtn;
+
+  /// No description provided for @rdClsVaxSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhận mũi tiêm chủng'**
+  String get rdClsVaxSheetTitle;
+
+  /// No description provided for @rdClsVaxNameLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên vắc-xin'**
+  String get rdClsVaxNameLabel;
+
+  /// No description provided for @rdClsVaxDoseLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mũi số (1–20)'**
+  String get rdClsVaxDoseLabel;
+
+  /// No description provided for @rdClsVaxDateLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày tiêm'**
+  String get rdClsVaxDateLabel;
+
+  /// No description provided for @rdClsVaxFacilityLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cơ sở tiêm chủng'**
+  String get rdClsVaxFacilityLabel;
+
+  /// No description provided for @rdClsVaxStatusLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trạng thái mũi tiêm'**
+  String get rdClsVaxStatusLabel;
+
+  /// No description provided for @rdClsVaxInvalidInput.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng nhập tên vắc-xin, số mũi (1–20) và ngày tiêm không trước ngày sinh của bé.'**
+  String get rdClsVaxInvalidInput;
+
+  /// No description provided for @rdClsVaxPreviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận lưu mũi tiêm cho bé {studentName}'**
+  String rdClsVaxPreviewTitle(String studentName);
+
+  /// No description provided for @rdClsVaxDeleteTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa mũi tiêm chủng?'**
+  String get rdClsVaxDeleteTitle;
+
+  /// No description provided for @rdClsVaxDeleteBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa mũi tiêm {vaccineName} của bé {studentName}?'**
+  String rdClsVaxDeleteBody(String vaccineName, String studentName);
 
   /// No description provided for @appName.
   ///
@@ -6037,6 +6325,30 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ.'**
   String get dailyCareAllergyReminderMessage;
+
+  /// No description provided for @rdCareStudentPreviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem trước nội dung gửi phụ huynh'**
+  String get rdCareStudentPreviewTitle;
+
+  /// No description provided for @rdCareStudentPreviewSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung này sẽ hiển thị trực tiếp trong Sổ bé của phụ huynh bé {studentName}.'**
+  String rdCareStudentPreviewSub(String studentName);
+
+  /// No description provided for @rdCareHistoryEmptyForDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có báo cáo chăm sóc nào được lưu cho ngày đã chọn.'**
+  String get rdCareHistoryEmptyForDate;
+
+  /// No description provided for @rdCareHistoryAllDatesBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem tất cả ngày'**
+  String get rdCareHistoryAllDatesBtn;
 
   /// No description provided for @feedbackTitle.
   ///
@@ -8971,6 +9283,96 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ngày đo gần nhất: {date}'**
   String healthLatestMeasuredDate(String date);
+
+  /// No description provided for @rdHealthParentContactSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ huynh liên kết'**
+  String get rdHealthParentContactSection;
+
+  /// No description provided for @rdHealthEmergencyContactSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên hệ khẩn cấp'**
+  String get rdHealthEmergencyContactSection;
+
+  /// No description provided for @rdHealthSchoolVerifiedSection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin nhà trường xác nhận'**
+  String get rdHealthSchoolVerifiedSection;
+
+  /// No description provided for @rdHealthAdmissionDateLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày nhập học'**
+  String get rdHealthAdmissionDateLabel;
+
+  /// No description provided for @rdHealthSchoolYearLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Năm học'**
+  String get rdHealthSchoolYearLabel;
+
+  /// No description provided for @rdHealthSummarySection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tóm tắt sức khỏe & lưu ý'**
+  String get rdHealthSummarySection;
+
+  /// No description provided for @rdHealthOpenFullBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem chi tiết sức khỏe & biểu đồ'**
+  String get rdHealthOpenFullBtn;
+
+  /// No description provided for @rdHealthViewProfileRequestsBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem các yêu cầu sửa hồ sơ đã gửi'**
+  String get rdHealthViewProfileRequestsBtn;
+
+  /// No description provided for @rdHealthTransferHistorySection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử chuyển lớp'**
+  String get rdHealthTransferHistorySection;
+
+  /// No description provided for @rdHealthTransferHistoryEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bé chưa phát sinh lịch sử chuyển lớp.'**
+  String get rdHealthTransferHistoryEmpty;
+
+  /// No description provided for @rdHealthTransferArrow.
+  ///
+  /// In vi, this message translates to:
+  /// **'{fromClass} → {toClass}'**
+  String rdHealthTransferArrow(String fromClass, String toClass);
+
+  /// No description provided for @rdHealthVaxStatusCompleted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tiêm'**
+  String get rdHealthVaxStatusCompleted;
+
+  /// No description provided for @rdHealthVaxStatusScheduled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hẹn lịch'**
+  String get rdHealthVaxStatusScheduled;
+
+  /// No description provided for @rdHealthVaxStatusMissed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tiêm / Hoãn'**
+  String get rdHealthVaxStatusMissed;
+
+  /// No description provided for @rdHealthVaxFacility.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cơ sở tiêm: {facility}'**
+  String rdHealthVaxFacility(String facility);
 
   /// No description provided for @hrOpsPrevMonth.
   ///
@@ -15908,6 +16310,72 @@ abstract class AppLocalizations {
   /// **'Thử chọn trạng thái khác hoặc xóa bộ lọc để xem toàn bộ đơn đã gửi.'**
   String get leaveRequestsEmptyFilterMessage;
 
+  /// No description provided for @rdLeaveFilterCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy'**
+  String get rdLeaveFilterCancelled;
+
+  /// No description provided for @rdLeaveStatusCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy'**
+  String get rdLeaveStatusCancelled;
+
+  /// No description provided for @rdLeaveFilterAllMonths.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả tháng'**
+  String get rdLeaveFilterAllMonths;
+
+  /// No description provided for @rdLeaveCancelBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy đơn nghỉ'**
+  String get rdLeaveCancelBtn;
+
+  /// No description provided for @rdLeaveCancelConfirmTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận hủy đơn xin nghỉ'**
+  String get rdLeaveCancelConfirmTitle;
+
+  /// No description provided for @rdLeaveCancelConfirmBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy đơn xin nghỉ của bé {studentName} ({dateRange})?\nLý do: {reason}'**
+  String rdLeaveCancelConfirmBody(String studentName, String dateRange, String reason);
+
+  /// No description provided for @rdLeaveCancelSuccess.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy đơn xin nghỉ học.'**
+  String get rdLeaveCancelSuccess;
+
+  /// No description provided for @rdLeaveCancelNotOpenYet.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chức năng hủy đơn trực tiếp trên ứng dụng chưa được nhà trường mở; vui lòng liên hệ giáo viên lớp.'**
+  String get rdLeaveCancelNotOpenYet;
+
+  /// No description provided for @rdLeaveCancelNoLongerAllowed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn nghỉ này đã được xử lý và không còn được phép hủy.'**
+  String get rdLeaveCancelNoLongerAllowed;
+
+  /// No description provided for @rdLeaveTeacherAttStatus.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điểm danh trong ngày: {status}'**
+  String rdLeaveTeacherAttStatus(String status);
+
+  /// No description provided for @rdLeaveTeacherOpenAttBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở điểm danh lớp'**
+  String get rdLeaveTeacherOpenAttBtn;
+
   /// No description provided for @notificationsTitle.
   ///
   /// In vi, this message translates to:
@@ -16322,6 +16790,114 @@ abstract class AppLocalizations {
   /// **'Nếu bé có dị ứng món ăn mới, phụ huynh hãy cập nhật mục Sức khỏe hoặc nhắn cô giáo.'**
   String get nutritionNewAllergyHint;
 
+  /// No description provided for @rdNutrAllDays.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả tuần'**
+  String get rdNutrAllDays;
+
+  /// No description provided for @rdNutrTodayBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get rdNutrTodayBadge;
+
+  /// No description provided for @rdNutrDayNoDishes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày này không có món ăn trong thực đơn.'**
+  String get rdNutrDayNoDishes;
+
+  /// No description provided for @rdNutrMenuUnpublishedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thực đơn tuần chưa được công bố'**
+  String get rdNutrMenuUnpublishedTitle;
+
+  /// No description provided for @rdNutrMenuUnpublishedSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhà trường đang hoàn thiện và duyệt thực đơn cho tuần này.'**
+  String get rdNutrMenuUnpublishedSub;
+
+  /// No description provided for @rdNutrChildAllergyChip.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý dị ứng của bé: {allergens}'**
+  String rdNutrChildAllergyChip(String allergens);
+
+  /// No description provided for @rdNutrClassDayDetailBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết bữa ăn & suất lớp'**
+  String get rdNutrClassDayDetailBtn;
+
+  /// No description provided for @rdNutrClassDayDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết bữa ăn lớp — {dayLabel}'**
+  String rdNutrClassDayDetailTitle(String dayLabel);
+
+  /// No description provided for @rdNutrPlannedServings.
+  ///
+  /// In vi, this message translates to:
+  /// **'Suất dự kiến theo sĩ số: {count}'**
+  String rdNutrPlannedServings(String count);
+
+  /// No description provided for @rdNutrAffectedStudents.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bé cần lưu ý dị ứng: {names}'**
+  String rdNutrAffectedStudents(String names);
+
+  /// No description provided for @rdNutrServingStatusNone.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bếp chưa cập nhật số suất giao cho ngày này.'**
+  String get rdNutrServingStatusNone;
+
+  /// No description provided for @rdNutrReceiptPreviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại xác nhận nhận suất ăn'**
+  String get rdNutrReceiptPreviewTitle;
+
+  /// No description provided for @rdNutrReceiptPreviewBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp: {className}\nNgày: {dateLabel}\nSuất bếp giao: {delivered}\nSuất lớp xác nhận nhận: {received}'**
+  String rdNutrReceiptPreviewBody(String className, String dateLabel, String delivered, String received);
+
+  /// No description provided for @rdNutrServingHistoryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử giao nhận suất ăn'**
+  String get rdNutrServingHistoryTitle;
+
+  /// No description provided for @rdNutrServingHistoryEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có nhật ký giao nhận suất ăn cho ngày đã chọn.'**
+  String get rdNutrServingHistoryEmpty;
+
+  /// No description provided for @rdNutrHistoryCooked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bếp đã nấu: {count} suất'**
+  String rdNutrHistoryCooked(String count);
+
+  /// No description provided for @rdNutrHistoryDelivered.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bếp đã giao: {count} suất'**
+  String rdNutrHistoryDelivered(String count);
+
+  /// No description provided for @rdNutrHistoryReceived.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp đã nhận: {count} suất'**
+  String rdNutrHistoryReceived(String count);
+
   /// No description provided for @parentHomeNotificationsTooltip.
   ///
   /// In vi, this message translates to:
@@ -16639,6 +17215,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Góp ý trường'**
   String get parentHomeQuickSchoolFeedback;
+
+  /// No description provided for @rdParentQuickMessages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn'**
+  String get rdParentQuickMessages;
 
   /// No description provided for @personalProfileTitle.
   ///
@@ -17635,6 +18217,42 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa chỉ định'**
   String get pickupsReviewTimeUnspecified;
+
+  /// No description provided for @rdPickupSchoolVerified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã trường xác minh'**
+  String get rdPickupSchoolVerified;
+
+  /// No description provided for @rdPickupNewPickerHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có người đón trong danh sách?'**
+  String get rdPickupNewPickerHint;
+
+  /// No description provided for @rdPickupNewPickerBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi yêu cầu đăng ký người đón mới'**
+  String get rdPickupNewPickerBtn;
+
+  /// No description provided for @rdPickupStudentHeader.
+  ///
+  /// In vi, this message translates to:
+  /// **'Học sinh: {studentName}'**
+  String rdPickupStudentHeader(String studentName);
+
+  /// No description provided for @rdPickupVerifyOtpBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác minh mã OTP đón bé'**
+  String get rdPickupVerifyOtpBtn;
+
+  /// No description provided for @rdPickupPastDateReadOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xem lịch sử đón trả — chỉ bàn giao/hoàn tác trong ngày hôm nay.'**
+  String get rdPickupPastDateReadOnly;
 
   /// No description provided for @prinClearFilters.
   ///
@@ -22214,6 +22832,72 @@ abstract class AppLocalizations {
   /// **'Biển số xe'**
   String get profileReqPickerVehiclePlate;
 
+  /// No description provided for @rdProfReqCompare.
+  ///
+  /// In vi, this message translates to:
+  /// **'{oldVal} → {newVal}'**
+  String rdProfReqCompare(String oldVal, String newVal);
+
+  /// No description provided for @rdProfReqCurrentEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cập nhật'**
+  String get rdProfReqCurrentEmpty;
+
+  /// No description provided for @rdProfReqPreviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại thông tin đề nghị sửa'**
+  String get rdProfReqPreviewTitle;
+
+  /// No description provided for @rdProfReqPreviewSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra đối chiếu thông tin hiện tại và nội dung đề nghị trước khi gửi nhà trường duyệt.'**
+  String get rdProfReqPreviewSubtitle;
+
+  /// No description provided for @rdProfReqConfirmSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận gửi yêu cầu'**
+  String get rdProfReqConfirmSubmit;
+
+  /// No description provided for @rdProfReqFieldFullName.
+  ///
+  /// In vi, this message translates to:
+  /// **'Họ và tên bé'**
+  String get rdProfReqFieldFullName;
+
+  /// No description provided for @rdProfReqFieldBirthDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sinh'**
+  String get rdProfReqFieldBirthDate;
+
+  /// No description provided for @rdProfReqFieldGender.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới tính'**
+  String get rdProfReqFieldGender;
+
+  /// No description provided for @rdProfReqFieldNationality.
+  ///
+  /// In vi, this message translates to:
+  /// **'Quốc tịch'**
+  String get rdProfReqFieldNationality;
+
+  /// No description provided for @rdProfReqFieldEthnicity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dân tộc'**
+  String get rdProfReqFieldEthnicity;
+
+  /// No description provided for @rdProfReqFieldBirthPlace.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nơi sinh'**
+  String get rdProfReqFieldBirthPlace;
+
   /// No description provided for @settingsRoleParent.
   ///
   /// In vi, this message translates to:
@@ -23726,6 +24410,36 @@ abstract class AppLocalizations {
   /// **'Vui nhộn'**
   String get brandKitTagPlayful;
 
+  /// No description provided for @rdMenuTeacherGroupClass.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công việc lớp học'**
+  String get rdMenuTeacherGroupClass;
+
+  /// No description provided for @rdMenuTeacherGroupCare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chăm sóc & bữa ăn'**
+  String get rdMenuTeacherGroupCare;
+
+  /// No description provided for @rdMenuTeacherGroupPersonal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Công việc & hồ sơ cá nhân'**
+  String get rdMenuTeacherGroupPersonal;
+
+  /// No description provided for @rdMenuShortcutCareHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử chăm sóc'**
+  String get rdMenuShortcutCareHistory;
+
+  /// No description provided for @rdMenuShortcutCareHistorySub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lại sổ lớp theo ngày'**
+  String get rdMenuShortcutCareHistorySub;
+
   /// No description provided for @payrollTitle.
   ///
   /// In vi, this message translates to:
@@ -24470,6 +25184,36 @@ abstract class AppLocalizations {
   /// **'Lịch sử cập nhật'**
   String get staffTasksHistoryTitle;
 
+  /// No description provided for @rdTaskAllPriorities.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mọi mức ưu tiên'**
+  String get rdTaskAllPriorities;
+
+  /// No description provided for @rdTaskPriorityNormal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bình thường'**
+  String get rdTaskPriorityNormal;
+
+  /// No description provided for @rdTaskPriorityHigh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ưu tiên cao'**
+  String get rdTaskPriorityHigh;
+
+  /// No description provided for @rdTaskPriorityUrgent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khẩn cấp'**
+  String get rdTaskPriorityUrgent;
+
+  /// No description provided for @rdTaskOpenInternalNotices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo nội bộ'**
+  String get rdTaskOpenInternalNotices;
+
   /// No description provided for @timekeepingTitle.
   ///
   /// In vi, this message translates to:
@@ -24949,6 +25693,120 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tổng hợp'**
   String get timekeepingSourceMerged;
+
+  /// No description provided for @rdTkDayDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết ngày công — {dateLabel}'**
+  String rdTkDayDetailTitle(String dateLabel);
+
+  /// No description provided for @rdTkDayNoRecord.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có dữ liệu chấm công cho ngày này.'**
+  String get rdTkDayNoRecord;
+
+  /// No description provided for @rdTkDayOffOrLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày nghỉ / Không phát sinh ca trực.'**
+  String get rdTkDayOffOrLeave;
+
+  /// No description provided for @rdTkDayIncompleteHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phát hiện thiếu giờ vào/ra hoặc sai lệch công — có thể gửi giải trình bù công.'**
+  String get rdTkDayIncompleteHint;
+
+  /// No description provided for @rdTkQuickExplainBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giải trình / Bù công ngày này'**
+  String get rdTkQuickExplainBtn;
+
+  /// No description provided for @rdTkAdjSectionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn điều chỉnh / bù công'**
+  String get rdTkAdjSectionTitle;
+
+  /// No description provided for @rdTkAdjSaveDraftBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu nháp'**
+  String get rdTkAdjSaveDraftBtn;
+
+  /// No description provided for @rdTkAdjSubmitBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi duyệt'**
+  String get rdTkAdjSubmitBtn;
+
+  /// No description provided for @rdTkAdjEditBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa đơn'**
+  String get rdTkAdjEditBtn;
+
+  /// No description provided for @rdTkAdjCancelBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy đơn'**
+  String get rdTkAdjCancelBtn;
+
+  /// No description provided for @rdTkAdjCancelReasonLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lý do hủy đơn'**
+  String get rdTkAdjCancelReasonLabel;
+
+  /// No description provided for @rdTkAdjCompare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ ghi nhận cũ: {oldTime} → Đề nghị sửa: {newTime}'**
+  String rdTkAdjCompare(String oldTime, String newTime);
+
+  /// No description provided for @rdTkAdjStatusDraft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bản nháp'**
+  String get rdTkAdjStatusDraft;
+
+  /// No description provided for @rdTkScheduleWeekPrev.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần trước'**
+  String get rdTkScheduleWeekPrev;
+
+  /// No description provided for @rdTkScheduleWeekNext.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần sau'**
+  String get rdTkScheduleWeekNext;
+
+  /// No description provided for @rdTkScheduleMainBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch dạy chính'**
+  String get rdTkScheduleMainBadge;
+
+  /// No description provided for @rdTkScheduleSubBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch dạy thay'**
+  String get rdTkScheduleSubBadge;
+
+  /// No description provided for @rdTkScheduleShiftDetailTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết ca làm & phân công'**
+  String get rdTkScheduleShiftDetailTitle;
+
+  /// No description provided for @rdTkScheduleSchoolNotices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo nội bộ nhà trường'**
+  String get rdTkScheduleSchoolNotices;
 
   /// No description provided for @studentsSwitchChild.
   ///
@@ -25765,6 +26623,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Sao chép mã giao dịch'**
   String get tuitionCopyTxnRef;
+
+  /// No description provided for @rdTuitionAllPeriods.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả kỳ'**
+  String get rdTuitionAllPeriods;
+
+  /// No description provided for @rdTuitionPaidAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đóng'**
+  String get rdTuitionPaidAmount;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

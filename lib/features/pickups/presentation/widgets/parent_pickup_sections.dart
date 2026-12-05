@@ -5,6 +5,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -159,6 +160,7 @@ class _AuthorizedPickersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     return AppCard(
       padding: EdgeInsets.zero,
@@ -181,27 +183,7 @@ class _AuthorizedPickersCard extends StatelessWidget {
               else
                 for (var i = 0; i < pickers.length; i++) ...[
                   if (i > 0) const Divider(height: AppSpacing.md),
-                  Row(
-                    children: [
-                      AppAvatar(name: pickers[i].fullName, size: AppSizes.avatarSm),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(pickers[i].fullName, style: theme.textTheme.titleSmall),
-                            Text(
-                              [
-                                if (pickers[i].relationship.isNotEmpty) pickers[i].relationship,
-                                if (pickers[i].phone.isNotEmpty) pickers[i].phone,
-                              ].join(' · '),
-                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                  _AuthorizedPickerRow(picker: pickers[i], locale: locale),
                 ],
               const Divider(height: AppSpacing.lg),
               Text(
@@ -219,6 +201,65 @@ class _AuthorizedPickersCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _AuthorizedPickerRow extends StatelessWidget {
+  const _AuthorizedPickerRow({required this.picker, required this.locale});
+
+  final AuthorizedPicker picker;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final relation = PreschoolEnums.pickerRelationLabel(formatPickerRelationLabel(picker.relationship, 'vi'), locale);
+    final vehicleParts = [
+      if (picker.vehicleType.trim().isNotEmpty) formatPickerVehicleLabel(picker.vehicleType, locale),
+      if (picker.vehiclePlate.trim().isNotEmpty) picker.vehiclePlate.trim(),
+    ];
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppAvatar(name: picker.fullName, photoUrl: picker.photoUrl, size: AppSizes.avatarSm),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(picker.fullName, style: theme.textTheme.titleSmall),
+                  AppStatusChip(
+                    label: l10n.rdPickupSchoolVerified,
+                    tone: StatusTone.success,
+                    icon: Icons.verified_outlined,
+                    dense: true,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                [if (relation.isNotEmpty) relation, if (picker.phone.isNotEmpty) picker.phone].join(' · '),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              if (vehicleParts.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  l10n.pickupsVehicleInfo(vehicleParts.join(' - ')),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

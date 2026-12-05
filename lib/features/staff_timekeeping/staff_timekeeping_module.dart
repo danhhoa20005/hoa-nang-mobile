@@ -19,8 +19,14 @@ void registerStaffTimekeepingModule(GetIt sl) {
     ..registerLazySingleton(() => GetMyTimesheets(sl()))
     ..registerLazySingleton(() => RespondTimesheet(sl()))
     ..registerLazySingleton(() => GetMyInternalNotices(sl()))
-    ..registerFactory(() => MyTimekeepingBloc(getMyTimekeeping: sl(), submitCorrection: sl()))
-    ..registerFactory(() => MyStaffingBloc(sl()))
+    ..registerFactory(
+      () => MyTimekeepingBloc(
+        getMyTimekeeping: sl(),
+        submitCorrection: sl(),
+        repository: sl<StaffTimekeepingRepository>(),
+      ),
+    )
+    ..registerFactory(() => MyStaffingBloc(sl(), getInternalNotices: sl()))
     ..registerFactory(() => MyTimesheetsBloc(getMyTimesheets: sl(), respondTimesheet: sl()))
     ..registerFactory(() => InternalNoticesBloc(sl()));
 }

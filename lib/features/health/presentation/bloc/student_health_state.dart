@@ -9,6 +9,9 @@ final class StudentHealthState extends Equatable {
     this.status = LoadStatus.initial,
     this.studentId,
     this.detail,
+    this.transferHistory = const [],
+    this.transferHistoryStatus = LoadStatus.initial,
+    this.transferHistoryFailure,
     this.failure,
     this.lastUpdated,
   });
@@ -16,6 +19,9 @@ final class StudentHealthState extends Equatable {
   final LoadStatus status;
   final String? studentId;
   final StudentDetail? detail;
+  final List<StudentTransferRecord> transferHistory;
+  final LoadStatus transferHistoryStatus;
+  final Failure? transferHistoryFailure;
   final Failure? failure;
   final DateTime? lastUpdated;
 
@@ -24,6 +30,10 @@ final class StudentHealthState extends Equatable {
     String? studentId,
     StudentDetail? detail,
     bool clearDetail = false,
+    List<StudentTransferRecord>? transferHistory,
+    LoadStatus? transferHistoryStatus,
+    Failure? transferHistoryFailure,
+    bool clearTransferHistoryFailure = false,
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
@@ -32,11 +42,25 @@ final class StudentHealthState extends Equatable {
       status: status ?? this.status,
       studentId: studentId ?? this.studentId,
       detail: clearDetail ? null : (detail ?? this.detail),
+      transferHistory: transferHistory ?? this.transferHistory,
+      transferHistoryStatus: transferHistoryStatus ?? this.transferHistoryStatus,
+      transferHistoryFailure: clearTransferHistoryFailure
+          ? null
+          : (transferHistoryFailure ?? this.transferHistoryFailure),
       failure: clearFailure ? null : (failure ?? this.failure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
   }
 
   @override
-  List<Object?> get props => [status, studentId, detail, failure, lastUpdated];
+  List<Object?> get props => [
+    status,
+    studentId,
+    detail,
+    transferHistory,
+    transferHistoryStatus,
+    transferHistoryFailure,
+    failure,
+    lastUpdated,
+  ];
 }

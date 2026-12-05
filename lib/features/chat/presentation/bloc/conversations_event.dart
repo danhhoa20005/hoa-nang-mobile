@@ -20,6 +20,16 @@ final class ConversationsRefreshed extends ConversationsLoadEvent {
   const ConversationsRefreshed();
 }
 
+/// Chuyển giữa chế độ Hộp thư (`false`) và Đã lưu trữ (`true`).
+final class ConversationsArchiveFilterChanged extends ConversationsLoadEvent {
+  const ConversationsArchiveFilterChanged(this.showArchived);
+
+  final bool showArchived;
+
+  @override
+  List<Object?> get props => [showArchived];
+}
+
 final class ConversationsMoreRequested extends ConversationsEvent {
   const ConversationsMoreRequested();
 }
@@ -31,6 +41,26 @@ final class ConversationsSearchChanged extends ConversationsEvent {
 
   @override
   List<Object?> get props => [query];
+}
+
+/// Lọc hội thoại theo bé đang chọn dành cho Phụ huynh nhiều con (`null` = tất cả các bé).
+final class ConversationsStudentFilterChanged extends ConversationsEvent {
+  const ConversationsStudentFilterChanged(this.studentFilter);
+
+  final String? studentFilter;
+
+  @override
+  List<Object?> get props => [studentFilter];
+}
+
+/// Lọc hội thoại theo lớp dành cho Giáo viên (`null` = tất cả các lớp).
+final class ConversationsClassFilterChanged extends ConversationsEvent {
+  const ConversationsClassFilterChanged(this.classFilter);
+
+  final String? classFilter;
+
+  @override
+  List<Object?> get props => [classFilter];
 }
 
 /// Lưu trữ hoặc bỏ lưu trữ một cuộc trò chuyện trên máy chủ (HN-009).

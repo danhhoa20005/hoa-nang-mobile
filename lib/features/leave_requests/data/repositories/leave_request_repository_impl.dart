@@ -28,4 +28,36 @@ class LeaveRequestRepositoryImpl implements LeaveRequestRepository {
       return LeaveRequestMapper.fromJson(requireDataMap(body));
     });
   }
+
+  @override
+  Future<Result<void>> cancelLeaveRequest(String id) {
+    return guardResult(() async {
+      await _client.patch(ApiEndpoints.leaveRequestCancel(id));
+    });
+  }
+
+  @override
+  Future<Result<Map<String, String>>> getClassAttendanceStatuses({
+    required String classroomId,
+    required String dateKey,
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.attendanceByClass(classroomId),
+        query: {'date': dateKey},
+        cancellation: cancellation,
+      );
+      final rows = requireDataList(body);
+      final statuses = <String, String>{};
+      for (final row in rows) {
+        final studentId = row.id('studentId') ?? '';
+        final status = row.strOr('status').trim();
+        if (studentId.isNotEmpty && status.isNotEmpty) {
+          statuses[studentId] = status;
+        }
+      }
+      return statuses;
+    });
+  }
 }

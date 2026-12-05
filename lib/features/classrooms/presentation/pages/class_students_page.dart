@@ -5,15 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
-import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -25,6 +25,7 @@ import '../bloc/class_selector_bloc.dart';
 import '../bloc/class_students_bloc.dart';
 import '../widgets/class_students_list.dart';
 import '../widgets/class_switcher.dart';
+import '../widgets/teacher_student_form_sheet.dart';
 
 /// Tab `/teacher/class` (T02) — danh sách học sinh lớp chuẩn bố cục quản lý Hoa Nắng:
 /// [HnPageHeading], [HnContextSelectorCard], [HnStatStrip] (#098), [LucianInlineAlert] (#072) và [HnGroupedCard].
@@ -83,6 +84,34 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     }
   }
 
+  String _selectedClassName(BuildContext context) {
+    try {
+      return context.read<ClassSelectorBloc>().state.selected?.name ?? '';
+    } on ProviderNotFoundException {
+      return '';
+    }
+  }
+
+  Future<void> _openAddStudent(BuildContext context, ClassStudentsState state) async {
+    final classroomId = state.classroomId;
+    if (classroomId == null || classroomId.isEmpty) return;
+    final outcome = await showTeacherStudentFormSheet(
+      context,
+      classroomId: classroomId,
+      classroomName: _selectedClassName(context),
+    );
+    if (!context.mounted || outcome == null) return;
+    final bloc = context.read<ClassStudentsBloc>();
+    if (outcome.forbidden) {
+      bloc.add(const ClassStudentsCreateForbiddenMarked());
+      return;
+    }
+    if (outcome.saved != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.rdClsStudentFormSaved)));
+      bloc.add(const ClassStudentsRefreshed());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -114,6 +143,40 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     );
   }
 
+  Widget _buildQuickActions(BuildContext context, ClassStudentsState state) {
+    final l10n = context.l10n;
+    final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
+    final canAddStudent =
+        state.classroomId != null && !state.createForbidden && isTenantModuleEnabled(context, TenantModules.students);
+    if (!canAttendance && !canAddStudent) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Wrap(
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
+        children: [
+          if (canAttendance)
+            AppButton(
+              label: l10n.rdClsQuickAttendance,
+              icon: Icons.fact_check_outlined,
+              variant: AppButtonVariant.tonal,
+              expand: false,
+              onPressed: () => context.push(ClassroomsPaths.teacherAttendance),
+            ),
+          if (canAddStudent)
+            AppButton(
+              label: l10n.rdClsAddStudentBtn,
+              icon: Icons.person_add_alt_1_rounded,
+              variant: AppButtonVariant.primary,
+              expand: false,
+              onPressed: () => _openAddStudent(context, state),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildBody(BuildContext context, ClassStudentsState state) {
     final l10n = context.l10n;
     final bloc = context.read<ClassStudentsBloc>();
@@ -124,6 +187,7 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildClassPicker(context),
+          _buildQuickActions(context, state),
           const SizedBox(height: AppSpacing.xs),
           AppSearchBar(
             controller: _searchController,
@@ -287,18 +351,13 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
           HnGroupedCard(
             children: [
               for (final student in visible)
-                HnGroupedRow(
-                  leading: AppAvatar(name: student.fullName, size: 40),
-                  title: student.fullName,
-                  subtitle: [
-                    if (student.studentCode.isNotEmpty) student.studentCode,
-                    if (student.birthDate != null) Formatters.date(student.birthDate),
-                  ].join(' · '),
-                  trailing: StatusPresentation.attendance(
+                ClassStudentRosterRow(
+                  student: student,
+                  attendanceChip: StatusPresentation.attendance(
                     context,
                     state.attendanceFor(student.id)?.rawStatus,
                   ).chip(dense: true),
-                  showChevron: true,
+                  dietChips: buildStudentDietChips(context, state.dietFlagFor(student.id)),
                   onTap: () => context.push(ClassroomsPaths.studentDetail(student.id)),
                 ),
             ],

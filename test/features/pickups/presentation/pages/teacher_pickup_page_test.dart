@@ -91,6 +91,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bé Gia Hân'), findsOneWidget);
+    final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Bàn giao'), 150, scrollable: listScrollable);
+    await tester.ensureVisible(find.text('Bàn giao'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bàn giao'));
     await tester.pumpAndSettle();
 
@@ -100,8 +104,17 @@ void main() {
     );
     expect(confirmBtnBefore.onPressed, isNull);
 
+    await tester.scrollUntilVisible(
+      find.text('Đã đối chiếu danh tính người đón'),
+      150,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Đã đối chiếu danh tính người đón'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Đã đối chiếu danh tính người đón'));
     await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Xác nhận bàn giao'), 150, scrollable: find.byType(Scrollable).last);
 
     final confirmBtnAfter = tester.widget<HnTactileButton>(
       find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(HnTactileButton)),
@@ -139,7 +152,10 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Hoàn tác'), 200, scrollable: find.byType(Scrollable).first);
+    final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Hoàn tác'), 200, scrollable: listScrollable);
+    await tester.ensureVisible(find.text('Hoàn tác'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hoàn tác'));
     await tester.pumpAndSettle();
 
@@ -197,8 +213,17 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Đã đối chiếu ảnh người đón'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Đã đối chiếu danh tính người đón'),
+      150,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Đã đối chiếu danh tính người đón'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Đã đối chiếu danh tính người đón'));
     await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Xác nhận bàn giao'), 150, scrollable: find.byType(Scrollable).last);
 
     // Vẫn bị khóa khi chưa tích đối chiếu ảnh.
     final confirmBeforePhoto = tester.widget<HnTactileButton>(
@@ -239,8 +264,17 @@ void main() {
     expect(find.text('Chưa có ảnh đăng ký — đối chiếu giấy tờ tùy thân.'), findsOneWidget);
     expect(find.text('Đã đối chiếu ảnh người đón'), findsNothing);
 
+    await tester.scrollUntilVisible(
+      find.text('Đã đối chiếu danh tính người đón'),
+      150,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Đã đối chiếu danh tính người đón'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Đã đối chiếu danh tính người đón'));
     await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Xác nhận bàn giao'), 150, scrollable: find.byType(Scrollable).last);
     final confirmBtn = tester.widget<HnTactileButton>(
       find.ancestor(of: find.text('Xác nhận bàn giao'), matching: find.byType(HnTactileButton)),
     );

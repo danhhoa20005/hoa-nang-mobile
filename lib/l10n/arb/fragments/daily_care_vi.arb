@@ -10,9 +10,21 @@
   "dailyCarePersonalReport": "Nhật ký riêng của bé",
   "dailyCarePrivateNote": "Lưu ý riêng cho bé",
   "dailyCareRecordedBy": "Người ghi: {name}",
-  "@dailyCareRecordedBy": {"placeholders": {"name": {"type": "String"}}},
+  "@dailyCareRecordedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareSentAt": "Gửi lúc {time}",
-  "@dailyCareSentAt": {"placeholders": {"time": {"type": "String"}}},
+  "@dailyCareSentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareNotRecorded": "Chưa ghi",
   "dailyCareEmptyTitle": "Chưa có sổ chăm sóc",
   "dailyCareEmptyMessage": "Khi cô giáo gửi sổ trong ngày, nội dung sẽ hiển thị tại đây.",
@@ -28,22 +40,49 @@
   "dailyCareAddNote": "Thêm lưu ý",
   "dailyCareEditNote": "Sửa lưu ý",
   "dailyCareNoteFor": "Lưu ý riêng cho {name}",
-  "@dailyCareNoteFor": {"placeholders": {"name": {"type": "String"}}},
+  "@dailyCareNoteFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareRemoveNote": "Xóa lưu ý",
   "dailyCarePersonalLog": "Nhật ký riêng",
   "dailyCarePersonalTitle": "Nhật ký riêng · {name}",
-  "@dailyCarePersonalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@dailyCarePersonalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCarePersonalSaved": "Đã lưu nhật ký riêng của bé",
   "dailyCarePreview": "Xem lại trước khi gửi",
   "dailyCarePreviewTitle": "Xem lại sổ chăm sóc",
   "dailyCareSubmit": "Gửi sổ",
   "dailyCareConfirmTitle": "Gửi sổ chăm sóc?",
   "dailyCareConfirmMessage": "Sổ chung sẽ được gửi tới phụ huynh của lớp {className}. Lưu ý riêng chỉ gửi tới phụ huynh của bé đó.",
-  "@dailyCareConfirmMessage": {"placeholders": {"className": {"type": "String"}}},
+  "@dailyCareConfirmMessage": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareSubmitSuccess": "Đã gửi sổ chăm sóc",
   "dailyCareUnsaved": "Có thay đổi chưa gửi",
   "dailyCareSentInfo": "Đã gửi lúc {time} · {name}",
-  "@dailyCareSentInfo": {"placeholders": {"time": {"type": "String"}, "name": {"type": "String"}}},
+  "@dailyCareSentInfo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareNotSentYet": "Chưa gửi sổ cho ngày này",
   "dailyCareDiscardChanges": "Hoàn tác thay đổi",
   "dailyCareErrorEmpty": "Vui lòng nhập nhận xét chung hoặc ít nhất một lưu ý riêng.",
@@ -53,7 +92,13 @@
   "dailyCareStudentsError": "Không tải được danh sách học sinh của lớp",
   "dailyCareNoStudents": "Lớp chưa có học sinh.",
   "dailyCareNotesCount": "{count, plural, =0{Chưa có lưu ý riêng} other{{count} lưu ý riêng}}",
-  "@dailyCareNotesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@dailyCareNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCareNoClassAssigned": "Bạn chưa được phân công lớp nào.",
   "dailyCareChangeDateTitle": "Đổi ngày khi chưa gửi?",
   "dailyCareChangeDateMessage": "Bản nháp của ngày hiện tại vẫn được giữ tạm trong phiên làm việc này nhưng CHƯA được gửi tới phụ huynh.",
@@ -72,21 +117,51 @@
   "dailyCareDiscardBody": "Các nội dung bạn vừa nhập cho ngày này sẽ trở về bản đã gửi trước đó.",
   "dailyCareTodayProgressTitle": "Mức cập nhật sổ hôm nay",
   "dailyCareSectionsFraction": "{done}/4 mục",
-  "@dailyCareSectionsFraction": {"placeholders": {"done": {"type": "int"}}},
+  "@dailyCareSectionsFraction": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCareSectionsRemaining": "{count} mục",
-  "@dailyCareSectionsRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@dailyCareSectionsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCareAllergyLoadFailedTitle": "Không tải được cảnh báo dị ứng lớp",
   "dailyCareAllergyLoadFailedMessage": "{reason} — Chưa xác minh danh sách dị ứng, vui lòng kiểm tra hồ sơ trẻ trước khi cho ăn.",
-  "@dailyCareAllergyLoadFailedMessage": {"placeholders": {"reason": {"type": "String"}}},
+  "@dailyCareAllergyLoadFailedMessage": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "dailyCareMealSafetyTitle": "An toàn bữa ăn lớp",
   "dailyCareAllergyListStale": "Danh sách dị ứng (dữ liệu cũ)",
   "dailyCareAllergyClassTitle": "Cảnh báo dị ứng & y tế của lớp",
   "dailyCareChildrenCount": "{count} trẻ",
-  "@dailyCareChildrenCount": {"placeholders": {"count": {"type": "int"}}},
+  "@dailyCareChildrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCarePreviewAllergyUnverifiedTitle": "Chưa xác minh cảnh báo dị ứng lớp",
   "dailyCarePreviewAllergyUnverifiedMessage": "Không tải được dữ liệu dị ứng — vui lòng kiểm tra lại hồ sơ trẻ trước khi gửi sổ.",
   "dailyCarePreviewAllergyCountTitle": "Lớp có {count} trẻ cần lưu ý dị ứng/y tế",
-  "@dailyCarePreviewAllergyCountTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@dailyCarePreviewAllergyCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dailyCareSleepPickStartHelp": "Chọn giờ bắt đầu ngủ",
   "dailyCareSleepPickEndHelp": "Chọn giờ thức dậy",
   "dailyCareSleepEndBeforeStartError": "Giờ thức dậy phải sau giờ bắt đầu ngủ",
@@ -99,6 +174,26 @@
   "dailyCareSleepPickAction": "Chọn giờ ngủ",
   "dailyCareTeacherProgressTitle": "Tiến độ hôm nay",
   "dailyCareTeacherProgressSummary": "{filled}/4 mục · {notesCount} lưu ý",
-  "@dailyCareTeacherProgressSummary": {"placeholders": {"filled": {"type": "int"}, "notesCount": {"type": "int"}}},
-  "dailyCareAllergyReminderMessage": "Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ."
+  "@dailyCareTeacherProgressSummary": {
+    "placeholders": {
+      "filled": {
+        "type": "int"
+      },
+      "notesCount": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyCareAllergyReminderMessage": "Lưu ý dị ứng thực phẩm và tình trạng sức khỏe từng bé trước khi gửi sổ.",
+  "rdCareStudentPreviewTitle": "Xem trước nội dung gửi phụ huynh",
+  "rdCareStudentPreviewSub": "Nội dung này sẽ hiển thị trực tiếp trong Sổ bé của phụ huynh bé {studentName}.",
+  "@rdCareStudentPreviewSub": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdCareHistoryEmptyForDate": "Chưa có báo cáo chăm sóc nào được lưu cho ngày đã chọn.",
+  "rdCareHistoryAllDatesBtn": "Xem tất cả ngày"
 }

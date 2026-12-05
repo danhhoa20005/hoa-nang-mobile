@@ -1,7 +1,13 @@
 {
   "classroomsSwitchClass": "Choose class",
   "classroomsStudentCount": "{count, plural, =1{1 student} other{{count} students}}",
-  "@classroomsStudentCount": {"placeholders": {"count": {"type": "int"}}},
+  "@classroomsStudentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "classroomsNoClasses": "You have not been assigned to any class.",
   "classroomsTitle": "Class roster",
   "classroomsSearchHint": "Search by student name or code",
@@ -39,5 +45,75 @@
   "classroomsNotRecordedShort": "Unmarked",
   "classroomsAttendanceLoadFailedTitle": "Could not load today's attendance",
   "classroomsAllergyReminderTitle": "Allergy & health notes",
-  "classroomsAllergyReminderMessage": "Tap any child to view severe allergy alerts and authorized pickers."
+  "classroomsAllergyReminderMessage": "Tap any child to view severe allergy alerts and authorized pickers.",
+  "rdClsQuickAttendance": "Class attendance",
+  "rdClsStudentAllergyChip": "Allergy: {summary}",
+  "@rdClsStudentAllergyChip": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsStudentMedicalChip": "Medical note",
+  "rdClsOpenPersonalCareBtn": "Individual care report",
+  "rdClsOpenMonthlyAttBtn": "View monthly attendance",
+  "rdClsAddStudentBtn": "Add student",
+  "rdClsEditStudentBtn": "Edit student info",
+  "rdClsStudentFormAddTitle": "Add student to class",
+  "rdClsStudentFormEditTitle": "Update student information",
+  "rdClsStudentFormPreviewTitle": "Preview student information",
+  "rdClsStudentFormSaved": "Student information saved successfully.",
+  "rdClsParentContactsSection": "Parent contacts",
+  "rdClsParentPrimaryBadge": "Primary",
+  "rdClsHealthInsuranceLabel": "Health insurance ID",
+  "rdClsBloodTypeLabel": "Blood type",
+  "rdClsGrowthAddBtn": "Record growth",
+  "rdClsGrowthSheetTitle": "Record weight & height",
+  "rdClsGrowthMonthLabel": "Measurement month (YYYY-MM)",
+  "rdClsGrowthWeightLabel": "Weight (kg, 1–120)",
+  "rdClsGrowthHeightLabel": "Height (cm, 30–200)",
+  "rdClsGrowthNoteLabel": "Growth note",
+  "rdClsGrowthInvalidInput": "Please enter a valid YYYY-MM month, weight 1–120 kg, height 30–200 cm, and plausible BMI.",
+  "rdClsGrowthPreviewTitle": "Confirm growth measurement",
+  "rdClsGrowthDeleteTitle": "Delete growth record?",
+  "rdClsGrowthDeleteBody": "Delete the {month} growth record for {studentName}?",
+  "@rdClsGrowthDeleteBody": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsVaxAddBtn": "Add vaccination",
+  "rdClsVaxSheetTitle": "Record vaccination",
+  "rdClsVaxNameLabel": "Vaccine name",
+  "rdClsVaxDoseLabel": "Dose number (1–20)",
+  "rdClsVaxDateLabel": "Vaccination date",
+  "rdClsVaxFacilityLabel": "Vaccination facility",
+  "rdClsVaxStatusLabel": "Vaccination status",
+  "rdClsVaxInvalidInput": "Please enter vaccine name, dose (1–20), and a date not before the child's birth date.",
+  "rdClsVaxPreviewTitle": "Confirm vaccination for {studentName}",
+  "@rdClsVaxPreviewTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsVaxDeleteTitle": "Delete vaccination record?",
+  "rdClsVaxDeleteBody": "Delete vaccination {vaccineName} for {studentName}?",
+  "@rdClsVaxDeleteBody": {
+    "placeholders": {
+      "vaccineName": {
+        "type": "String"
+      },
+      "studentName": {
+        "type": "String"
+      }
+    }
+  }
 }

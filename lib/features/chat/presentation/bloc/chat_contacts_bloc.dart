@@ -21,6 +21,7 @@ class ChatContactsBloc extends Bloc<ChatContactsEvent, ChatContactsState> {
        super(const ChatContactsState()) {
     on<ChatContactsStarted>(_load, transformer: restartable());
     on<ChatContactsSearchChanged>(_onSearch, transformer: restartable());
+    on<ChatContactsClassFilterChanged>(_onClassFilterChanged);
     // NOTE: droppable chặn bấm liên tiếp tạo nhiều request mở hội thoại.
     on<ChatContactOpened>(_open, transformer: droppable());
   }
@@ -42,6 +43,10 @@ class ChatContactsBloc extends Bloc<ChatContactsEvent, ChatContactsState> {
       if (emit.isDone) return;
     }
     await _fetch(query: event.query, emit: emit);
+  }
+
+  void _onClassFilterChanged(ChatContactsClassFilterChanged event, Emitter<ChatContactsState> emit) {
+    emit(state.copyWith(classFilter: event.classFilter, clearClassFilter: event.classFilter == null));
   }
 
   Future<void> _fetch({required String query, required Emitter<ChatContactsState> emit}) async {

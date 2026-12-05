@@ -55,3 +55,8 @@ final class ClassStudentsFilterChanged extends ClassStudentsEvent {
   @override
   List<Object?> get props => [filter];
 }
+
+/// Đánh dấu server trả 403 khi thêm học sinh để ẩn nút Thêm học sinh trong phiên lớp hiện tại.
+final class ClassStudentsCreateForbiddenMarked extends ClassStudentsEvent {
+  const ClassStudentsCreateForbiddenMarked();
+}

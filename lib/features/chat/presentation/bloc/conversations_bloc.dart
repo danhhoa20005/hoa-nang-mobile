@@ -20,6 +20,8 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
     on<ConversationsLoadEvent>(_load, transformer: restartable());
     on<ConversationsMoreRequested>(_loadMore, transformer: droppable());
     on<ConversationsSearchChanged>(_onSearch);
+    on<ConversationsStudentFilterChanged>(_onStudentFilterChanged);
+    on<ConversationsClassFilterChanged>(_onClassFilterChanged);
     on<ConversationArchiveRequested>(_onArchive, transformer: sequential());
   }
 
@@ -32,19 +34,27 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
   int _generation = 0;
 
   Future<void> _load(ConversationsLoadEvent event, Emitter<ConversationsState> emit) async {
+    final targetArchived = event is ConversationsArchiveFilterChanged ? event.showArchived : state.showArchived;
+    final switchedMode = targetArchived != state.showArchived;
+    if (event is ConversationsArchiveFilterChanged && !switchedMode && state.status != LoadStatus.initial) return;
+
     _cancellation?.cancel();
     _loadMoreCancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
     final generation = ++_generation;
-    final hasData = state.items.isNotEmpty;
+    final hasData = !switchedMode && state.items.isNotEmpty;
     emit(
       state.copyWith(
         status: hasData ? LoadStatus.refreshing : LoadStatus.loading,
+        showArchived: targetArchived,
+        items: switchedMode ? const [] : state.items,
+        page: switchedMode ? 1 : state.page,
+        hasMore: switchedMode ? false : state.hasMore,
         loadingMore: false,
         clearFailure: true,
       ),
     );
-    final result = await _getConversations(cancellation: cancellation);
+    final result = await _getConversations(archived: targetArchived, cancellation: cancellation);
     if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
     result.fold(
       (failure) {
@@ -71,7 +81,11 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
     _loadMoreCancellation?.cancel();
     final cancellation = _loadMoreCancellation = Cancellation();
     emit(state.copyWith(loadingMore: true, clearFailure: true));
-    final result = await _getConversations(page: state.page + 1, cancellation: cancellation);
+    final result = await _getConversations(
+      page: state.page + 1,
+      archived: state.showArchived,
+      cancellation: cancellation,
+    );
     if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(loadingMore: false, failure: failure is CancelledFailure ? null : failure)),
@@ -94,6 +108,14 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
     emit(state.copyWith(query: event.query));
   }
 
+  void _onStudentFilterChanged(ConversationsStudentFilterChanged event, Emitter<ConversationsState> emit) {
+    emit(state.copyWith(studentFilter: event.studentFilter, clearStudentFilter: event.studentFilter == null));
+  }
+
+  void _onClassFilterChanged(ConversationsClassFilterChanged event, Emitter<ConversationsState> emit) {
+    emit(state.copyWith(classFilter: event.classFilter, clearClassFilter: event.classFilter == null));
+  }
+
   Future<void> _onArchive(ConversationArchiveRequested event, Emitter<ConversationsState> emit) async {
     final repo = _chatRepository;
     if (repo == null || state.archivingIds.contains(event.conversationId)) return;
@@ -105,7 +127,8 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
       (failure) =>
           emit(state.copyWith(archivingIds: nextArchiving, actionFailure: failure, actionTick: state.actionTick + 1)),
       (_) {
-        final nextItems = event.archived
+        final removeFromCurrentView = event.archived != state.showArchived;
+        final nextItems = removeFromCurrentView
             ? state.items.where((c) => c.id != event.conversationId).toList(growable: false)
             : state.items;
         emit(
@@ -114,6 +137,7 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
             items: nextItems,
             archivingIds: nextArchiving,
             archiveSuccessTick: state.archiveSuccessTick + 1,
+            lastArchivedState: event.archived,
             clearActionFailure: true,
           ),
         );

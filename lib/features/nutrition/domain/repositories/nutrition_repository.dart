@@ -10,6 +10,12 @@ abstract interface class NutritionRepository {
 
   Future<Result<List<MealServingRecord>>> getMealServings({required String dateKey, Cancellation? cancellation});
 
+  Future<Result<int?>> getPlannedClassServings({
+    required String classroomId,
+    required String dateKey,
+    Cancellation? cancellation,
+  });
+
   Future<Result<MealServingRecord>> confirmMealReceived({
     required String classroomId,
     required String dateKey,

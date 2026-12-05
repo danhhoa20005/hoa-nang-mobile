@@ -11,7 +11,9 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -19,14 +21,24 @@ import '../../../../core/widgets/hn_icon_pod.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
-import '../../../../core/widgets/status_presentation.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../../domain/entities/leave_request.dart';
 import '../bloc/leave_request_list_bloc.dart';
+import '../widgets/leave_request_card.dart';
+
+String? _readCurrentUserId(BuildContext context) {
+  try {
+    return context.select<AuthBloc, String?>((b) => b.state.session?.user.id);
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
 
 /// `/parent/leave-requests` (P12) — danh sách đơn xin nghỉ của con đang chọn:
-/// [HnPageHeading], lưu ý thời gian duyệt (**Lucian #072**), dải chỉ số (**Lucian #098**) và thẻ nhóm trắng.
+/// [HnPageHeading], lưu ý thời gian duyệt (**Lucian #072**), dải chỉ số (**Lucian #098**),
+/// lọc theo trạng thái/tháng và hủy đơn chờ duyệt.
 class ParentLeaveRequestsPage extends StatelessWidget {
   const ParentLeaveRequestsPage({super.key});
 
@@ -49,6 +61,7 @@ class _ParentLeaveRequestsView extends StatelessWidget {
   const _ParentLeaveRequestsView();
 
   Future<void> _create(BuildContext context) async {
+    if (GoRouter.maybeOf(context) == null) return;
     final created = await context.push<bool>(LeaveRequestsPaths.parentNew);
     if (created != true || !context.mounted) return;
     context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed());
@@ -60,11 +73,29 @@ class _ParentLeaveRequestsView extends StatelessWidget {
     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
+  Future<void> _confirmCancel(BuildContext context, LeaveRequest item, String fallbackStudentName) async {
+    final l10n = context.l10n;
+    final studentName = item.studentName.trim().isNotEmpty ? item.studentName.trim() : fallbackStudentName;
+    final dateRange = formatLeaveDateRange(context, item);
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.rdLeaveCancelConfirmTitle,
+      message: l10n.rdLeaveCancelConfirmBody(studentName, dateRange, item.reason),
+      confirmLabel: l10n.rdLeaveCancelBtn,
+      destructive: true,
+    );
+    if (confirmed && context.mounted) {
+      context.read<LeaveRequestListBloc>().add(LeaveRequestCancelRequested(item.id));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final hasChild = context.select<ChildSelectorBloc, bool>((b) => b.state.selected != null);
+    final currentUserId = _readCurrentUserId(context);
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.leaveRequestsTitle)),
       floatingActionButton: hasChild
@@ -76,47 +107,69 @@ class _ParentLeaveRequestsView extends StatelessWidget {
           : null,
       body: ChildScope(
         onChanged: (child) => context.read<LeaveRequestListBloc>().add(LeaveRequestListStarted(studentId: child.id)),
-        builder: (context, _) => Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-              child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
-                builder: (ctx, childState) {
-                  final child = childState.selected;
-                  if (child == null) return const SizedBox.shrink();
-                  return HnContextSelectorCard(
-                    leading: AppAvatar(name: child.fullName, size: 38),
-                    title: child.fullName,
-                    subtitle: child.className.isNotEmpty ? child.className : null,
-                    semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
-                    onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
-                  );
-                },
-              ),
+        builder: (context, selectedChild) => MultiBlocListener(
+          listeners: [
+            BlocListener<LeaveRequestListBloc, LeaveRequestListState>(
+              listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status == LoadStatus.success,
+              listener: (context, state) => ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
             ),
-            Expanded(
-              child: BlocConsumer<LeaveRequestListBloc, LeaveRequestListState>(
-                listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status == LoadStatus.success,
-                listener: (context, state) => ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
-                builder: (context, state) => AsyncContent(
-                  status: (state.status == LoadStatus.empty && state.allItems.isNotEmpty)
-                      ? LoadStatus.success
-                      : state.status,
-                  failure: state.failure,
-                  lastUpdated: state.lastUpdated,
-                  onRetry: () => context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed()),
-                  onRefresh: () => _refresh(context),
-                  emptyTitle: l10n.leaveRequestsEmptyTitle,
-                  emptyMessage: l10n.leaveRequestsEmptyParentMessage,
-                  emptyIcon: Icons.event_busy_outlined,
-                  builder: (_) => _LeaveRequestList(state: state),
-                ),
-              ),
+            BlocListener<LeaveRequestListBloc, LeaveRequestListState>(
+              listenWhen: (a, b) => a.cancelSuccessTick != b.cancelSuccessTick,
+              listener: (context, _) => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l10n.rdLeaveCancelSuccess))),
+            ),
+            BlocListener<LeaveRequestListBloc, LeaveRequestListState>(
+              listenWhen: (a, b) => a.cancelTick != b.cancelTick && b.cancelFailure != null,
+              listener: (context, state) => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(leaveCancelFailureMessage(l10n, state.cancelFailure!)))),
             ),
           ],
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                  buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
+                  builder: (ctx, childState) {
+                    final child = childState.selected;
+                    if (child == null) return const SizedBox.shrink();
+                    return HnContextSelectorCard(
+                      leading: AppAvatar(name: child.fullName, size: 38),
+                      title: child.fullName,
+                      subtitle: child.className.isNotEmpty ? child.className : null,
+                      semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                      onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
+                    );
+                  },
+                ),
+              ),
+              Expanded(
+                child: BlocBuilder<LeaveRequestListBloc, LeaveRequestListState>(
+                  builder: (context, state) => AsyncContent(
+                    status: (state.status == LoadStatus.empty && state.allItems.isNotEmpty)
+                        ? LoadStatus.success
+                        : state.status,
+                    failure: state.failure,
+                    lastUpdated: state.lastUpdated,
+                    onRetry: () => context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed()),
+                    onRefresh: () => _refresh(context),
+                    emptyTitle: l10n.leaveRequestsEmptyTitle,
+                    emptyMessage: l10n.leaveRequestsEmptyParentMessage,
+                    emptyIcon: Icons.event_busy_outlined,
+                    builder: (_) => _LeaveRequestList(
+                      state: state,
+                      currentUserId: currentUserId,
+                      onCancelRequest: (item) => _confirmCancel(context, item, selectedChild.fullName),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -124,9 +177,11 @@ class _ParentLeaveRequestsView extends StatelessWidget {
 }
 
 class _LeaveRequestList extends StatelessWidget {
-  const _LeaveRequestList({required this.state});
+  const _LeaveRequestList({required this.state, required this.currentUserId, required this.onCancelRequest});
 
   final LeaveRequestListState state;
+  final String? currentUserId;
+  final ValueChanged<LeaveRequest> onCancelRequest;
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +190,7 @@ class _LeaveRequestList extends StatelessWidget {
     final items = state.visibleItems;
     final approved = state.countFor('approved');
     final pending = state.countFor('pending');
+    final months = state.availableMonths;
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -169,10 +225,11 @@ class _LeaveRequestList extends StatelessWidget {
           child: Row(
             children: [
               for (final (String? key, String label) in [
-                (null, '${l10n.leaveRequestsFilterAll} (${state.allItems.length})'),
+                (null, '${l10n.leaveRequestsFilterAll} (${state.countFor(null)})'),
                 ('pending', '${l10n.statusPending} (${state.countFor('pending')})'),
                 ('approved', '${l10n.statusApproved} (${state.countFor('approved')})'),
                 ('rejected', '${l10n.statusRejected} (${state.countFor('rejected')})'),
+                ('cancelled', '${l10n.rdLeaveFilterCancelled} (${state.countFor('cancelled')})'),
               ])
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
@@ -185,35 +242,73 @@ class _LeaveRequestList extends StatelessWidget {
             ],
           ),
         ),
+        if (months.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: AppFilterChip(
+                    label: l10n.rdLeaveFilterAllMonths,
+                    selected: state.monthFilter == null,
+                    onSelected: (_) =>
+                        context.read<LeaveRequestListBloc>().add(const LeaveRequestMonthFilterChanged(null)),
+                  ),
+                ),
+                for (final month in months)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.xs),
+                    child: AppFilterChip(
+                      label: Formatters.period(month),
+                      selected: state.monthFilter == month,
+                      onSelected: (_) =>
+                          context.read<LeaveRequestListBloc>().add(LeaveRequestMonthFilterChanged(month)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
         AppSectionHeader(title: l10n.leaveRequestsSubmittedHeader, topPadding: AppSpacing.sm),
         if (items.isEmpty)
           AppFilterEmptyState(
             title: l10n.leaveRequestsEmptyFilterTitle,
             message: l10n.leaveRequestsEmptyFilterMessage,
             clearLabel: l10n.commonClearFilter,
-            onClearFilter: () => context.read<LeaveRequestListBloc>().add(const LeaveRequestStatusFilterChanged(null)),
+            onClearFilter: () {
+              final bloc = context.read<LeaveRequestListBloc>()..add(const LeaveRequestStatusFilterChanged(null));
+              if (state.monthFilter != null) {
+                bloc.add(const LeaveRequestMonthFilterChanged(null));
+              }
+            },
           )
         else
-          HnGroupedCard(children: [for (final item in items) _LeaveRequestGroupedRow(item: item)]),
+          HnGroupedCard(
+            children: [
+              for (final item in items)
+                _LeaveRequestGroupedRow(
+                  item: item,
+                  cancelling: state.cancellingId == item.id,
+                  onCancel:
+                      (item.status == 'pending' && (item.requesterId.isEmpty || item.requesterId == currentUserId))
+                      ? () => onCancelRequest(item)
+                      : null,
+                ),
+            ],
+          ),
       ],
     );
   }
 }
 
 class _LeaveRequestGroupedRow extends StatelessWidget {
-  const _LeaveRequestGroupedRow({required this.item});
+  const _LeaveRequestGroupedRow({required this.item, this.cancelling = false, this.onCancel});
 
   final LeaveRequest item;
-
-  String _dateLabel(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final start = SchoolTime.parseDateKey(item.startDate);
-    final end = SchoolTime.parseDateKey(item.endDate);
-    final startText = start != null ? Formatters.date(start, locale) : item.startDate;
-    final endText = end != null ? Formatters.date(end, locale) : item.endDate;
-    if (item.startDate == item.endDate || endText.isEmpty) return startText;
-    return context.l10n.leaveRequestsDateRange(startText, endText);
-  }
+  final bool cancelling;
+  final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +328,7 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
             tone: act.attendance,
             size: 38,
             iconSize: 22,
-            borderRadius: 12,
+            borderRadius: AppRadius.sm,
             elevated: false,
             fallbackIcon: Icons.calendar_today_outlined,
           ),
@@ -248,8 +343,11 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xxs,
                   children: [
-                    Text(_dateLabel(context), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
-                    StatusPresentation.request(context, item.status).chip(dense: true),
+                    Text(
+                      formatLeaveDateRange(context, item),
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    buildLeaveStatusChip(context, item.status),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xxs),
@@ -261,7 +359,7 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     decoration: BoxDecoration(
                       color: scheme.primaryContainer.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.input,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,6 +375,17 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
                         ],
                       ],
                     ),
+                  ),
+                ],
+                if (onCancel != null && item.status == 'pending') ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  AppButton(
+                    label: l10n.rdLeaveCancelBtn,
+                    icon: Icons.cancel_outlined,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    loading: cancelling,
+                    onPressed: onCancel,
                   ),
                 ],
               ],

@@ -5,7 +5,12 @@ import '../entities/chat_entities.dart';
 /// Truy cập `/chat/*`. Backend kiểm tra lại quan hệ phụ huynh–giáo viên–học sinh
 /// ở mọi request; hội thoại không còn liên quan sẽ trả 404.
 abstract interface class ChatRepository {
-  Future<Result<ConversationPage>> getConversations({int page = 1, int limit = 20, Cancellation? cancellation});
+  Future<Result<ConversationPage>> getConversations({
+    int page = 1,
+    int limit = 20,
+    bool archived = false,
+    Cancellation? cancellation,
+  });
 
   Future<Result<Conversation>> getConversation(String id, {Cancellation? cancellation});
 

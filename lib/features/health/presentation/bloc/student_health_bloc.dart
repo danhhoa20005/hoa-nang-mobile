@@ -16,14 +16,16 @@ part 'student_health_state.dart';
 /// NOTE: Dùng `restartable()` + [Cancellation] để khi phụ huynh chuyển con,
 /// request của trẻ trước bị hủy ngay và không bao giờ ghi đè sang trẻ mới.
 class StudentHealthBloc extends Bloc<StudentHealthEvent, StudentHealthState> {
-  StudentHealthBloc(this._getStudentDetail, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now,
+  StudentHealthBloc(this._getStudentDetail, {GetStudentTransferHistory? getTransferHistory, DateTime Function()? clock})
+    : _getTransferHistory = getTransferHistory,
+      _clock = clock ?? DateTime.now,
       super(const StudentHealthState()) {
     on<StudentHealthRequested>(_onLoad, transformer: restartable());
     on<StudentHealthRefreshed>(_onRefresh, transformer: restartable());
   }
 
   final GetStudentDetail _getStudentDetail;
+  final GetStudentTransferHistory? _getTransferHistory;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
 
@@ -40,29 +42,85 @@ class StudentHealthBloc extends Bloc<StudentHealthEvent, StudentHealthState> {
     final cancellation = Cancellation();
     _activeCancellation = cancellation;
 
+    final hasTransferUseCase = _getTransferHistory != null;
     final sameStudent = state.studentId == studentId && state.detail != null;
     if (isRefresh && sameStudent) {
-      emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+      emit(
+        state.copyWith(
+          status: LoadStatus.refreshing,
+          transferHistoryStatus: hasTransferUseCase ? LoadStatus.refreshing : state.transferHistoryStatus,
+          clearFailure: true,
+          clearTransferHistoryFailure: true,
+        ),
+      );
     } else {
       // SECURITY: Xóa dữ liệu trẻ cũ trước khi tải trẻ mới để tránh lộ nhầm.
-      emit(StudentHealthState(status: LoadStatus.loading, studentId: studentId));
+      emit(
+        StudentHealthState(
+          status: LoadStatus.loading,
+          transferHistoryStatus: hasTransferUseCase ? LoadStatus.loading : LoadStatus.initial,
+          studentId: studentId,
+        ),
+      );
     }
 
-    final result = await _getStudentDetail(studentId, cancellation: cancellation);
+    final detailFuture = _getStudentDetail(studentId, cancellation: cancellation);
+    final transferFuture = _getTransferHistory?.call(studentId, cancellation: cancellation);
+
+    final result = await detailFuture;
+    final transferResult = transferFuture == null ? null : await transferFuture;
     if (emit.isDone || cancellation.isCancelled || state.studentId != studentId) return;
+
+    var nextTransfers = sameStudent ? state.transferHistory : const <StudentTransferRecord>[];
+    var nextTransferStatus = sameStudent ? state.transferHistoryStatus : LoadStatus.initial;
+    Failure? nextTransferFailure;
+
+    if (transferResult != null) {
+      transferResult.fold(
+        (failure) {
+          if (failure is! CancelledFailure) {
+            nextTransferStatus = LoadStatus.failure;
+            nextTransferFailure = failure;
+            if (!sameStudent) nextTransfers = const [];
+          }
+        },
+        (records) {
+          nextTransfers = List<StudentTransferRecord>.unmodifiable(records);
+          nextTransferStatus = records.isEmpty ? LoadStatus.empty : LoadStatus.success;
+          nextTransferFailure = null;
+        },
+      );
+    }
 
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
         if (isRefresh && sameStudent && state.detail != null) {
-          emit(state.copyWith(status: LoadStatus.success, failure: failure));
+          emit(
+            state.copyWith(
+              status: LoadStatus.success,
+              failure: failure,
+              transferHistory: nextTransfers,
+              transferHistoryStatus: nextTransferStatus,
+              transferHistoryFailure: nextTransferFailure,
+              clearTransferHistoryFailure: nextTransferFailure == null,
+            ),
+          );
         } else {
           emit(StudentHealthState(status: LoadStatus.failure, studentId: studentId, failure: failure));
         }
       },
       (detail) {
         emit(
-          StudentHealthState(status: LoadStatus.success, studentId: studentId, detail: detail, lastUpdated: _clock()),
+          StudentHealthState(
+            status: LoadStatus.success,
+            studentId: studentId,
+            detail: detail,
+            transferHistory: nextTransfers,
+            transferHistoryStatus: nextTransferStatus,
+            transferHistoryFailure: nextTransferFailure,
+            lastUpdated: _clock(),
+          ),
         );
       },
     );

@@ -4,12 +4,24 @@
   "tuitionSummaryDueLabel": "Total remaining balance",
   "tuitionSummaryAllPaid": "All tuition invoices are paid",
   "tuitionSummaryUnpaidCount": "{count} unpaid invoices",
-  "@tuitionSummaryUnpaidCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tuitionSummaryUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tuitionReadOnlyNotice": "Tuition details are read-only. Please contact the school office for payment instructions.",
   "tuitionEmptyTitle": "No tuition invoices",
   "tuitionEmptyMessage": "Your child's tuition invoices will appear here once issued by the school.",
   "tuitionPeriod": "Period {period}",
-  "@tuitionPeriod": {"placeholders": {"period": {"type": "String"}}},
+  "@tuitionPeriod": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "tuitionPeriodLabel": "Billing period",
   "tuitionTotalAmount": "Total",
   "tuitionPaidAmount": "Paid",
@@ -51,24 +63,56 @@
   "tuitionStatUnpaid": "Unpaid",
   "tuitionStatPaid": "Paid",
   "tuitionFilterAllCount": "All ({count})",
-  "@tuitionFilterAllCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tuitionFilterAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tuitionFilterUnpaidCount": "Unpaid ({count})",
-  "@tuitionFilterUnpaidCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tuitionFilterUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tuitionFilterPaidCount": "Paid ({count})",
-  "@tuitionFilterPaidCount": {"placeholders": {"count": {"type": "int"}}},
+  "@tuitionFilterPaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tuitionInvoiceListHeader": "Invoice list",
   "tuitionEmptyFilterTitle": "No matching invoices",
   "tuitionEmptyFilterMessage": "Try another status or clear the filter to view all invoices.",
   "tuitionGuideSectionHeader": "Guide & fee breakdown",
   "tuitionBreakdownAccordionTitle": "Fee breakdown ({period})",
-  "@tuitionBreakdownAccordionTitle": {"placeholders": {"period": {"type": "String"}}},
+  "@tuitionBreakdownAccordionTitle": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "tuitionBreakdownTotalSubtitle": "Total {amount}",
-  "@tuitionBreakdownTotalSubtitle": {"placeholders": {"amount": {"type": "String"}}},
+  "@tuitionBreakdownTotalSubtitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "tuitionPaymentGuideTitle": "Payment & receipt guide",
   "tuitionPaymentGuideSubtitle": "Read-only lookup; reconcile directly with accounting",
   "tuitionDueDateNoteTitle": "Due dates & digital receipts",
   "tuitionDueDateNoteSubtitle": "Updated automatically once the school confirms payment",
   "tuitionDueDateNoteBody": "Tap any invoice in the list to view full payment history, adjustments, and official payment receipts.",
   "tuitionCopyReceiptNumber": "Copy receipt number",
-  "tuitionCopyTxnRef": "Copy transaction reference"
+  "tuitionCopyTxnRef": "Copy transaction reference",
+  "rdTuitionAllPeriods": "All periods",
+  "rdTuitionPaidAmount": "Paid"
 }

@@ -12,10 +12,12 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/status_presentation.dart';
+import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../../domain/entities/profile_change_request.dart';
 import '../bloc/profile_requests_bloc.dart';
+import '../widgets/profile_change_display_helper.dart';
 
 /// Màn hình lịch sử yêu cầu cập nhật hồ sơ (`/parent/profile-requests`).
 class ProfileRequestsPage extends StatelessWidget {
@@ -80,7 +82,11 @@ class ProfileRequestsView extends StatelessWidget {
                             bloc.add(ProfileRequestsRefreshed(child.id));
                             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
-                          builder: (context) => _RequestList(requests: state.requests, lastUpdated: state.lastUpdated),
+                          builder: (context) => _RequestList(
+                            requests: state.requests,
+                            currentStudent: state.currentStudent,
+                            lastUpdated: state.lastUpdated,
+                          ),
                         );
                       },
                     );
@@ -105,9 +111,10 @@ class ProfileRequestsView extends StatelessWidget {
 }
 
 class _RequestList extends StatelessWidget {
-  const _RequestList({required this.requests, required this.lastUpdated});
+  const _RequestList({required this.requests, required this.currentStudent, required this.lastUpdated});
 
   final List<ProfileChangeRequest> requests;
+  final StudentDetail? currentStudent;
   final DateTime? lastUpdated;
 
   @override
@@ -115,7 +122,12 @@ class _RequestList extends StatelessWidget {
     final locale = Localizations.localeOf(context).languageCode;
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 88),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.sectionLarge + AppSpacing.xl,
+      ),
       itemCount: requests.length + (lastUpdated != null ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {
@@ -124,16 +136,17 @@ class _RequestList extends StatelessWidget {
         }
         final itemIndex = lastUpdated != null ? index - 1 : index;
         final item = requests[itemIndex];
-        return _ProfileRequestCard(request: item, locale: locale);
+        return _ProfileRequestCard(request: item, currentStudent: currentStudent, locale: locale);
       },
     );
   }
 }
 
 class _ProfileRequestCard extends StatelessWidget {
-  const _ProfileRequestCard({required this.request, required this.locale});
+  const _ProfileRequestCard({required this.request, required this.currentStudent, required this.locale});
 
   final ProfileChangeRequest request;
+  final StudentDetail? currentStudent;
   final String locale;
 
   @override
@@ -182,14 +195,31 @@ class _ProfileRequestCard extends StatelessWidget {
                     Expanded(
                       flex: 2,
                       child: Text(
-                        _fieldLabel(context, change.field),
+                        ProfileChangeDisplayHelper.fieldLabel(context, change.field),
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       flex: 3,
-                      child: Text(change.displayValue, style: theme.textTheme.bodyMedium, textAlign: TextAlign.end),
+                      child: Text(
+                        l10n.rdProfReqCompare(
+                          ProfileChangeDisplayHelper.currentValueForField(
+                            context,
+                            field: change.field,
+                            student: currentStudent,
+                            locale: locale,
+                          ),
+                          ProfileChangeDisplayHelper.proposedValueForEntry(
+                            context,
+                            field: change.field,
+                            rawDisplayValue: change.displayValue,
+                            locale: locale,
+                          ),
+                        ),
+                        style: theme.textTheme.bodyMedium,
+                        textAlign: TextAlign.end,
+                      ),
                     ),
                   ],
                 ),
@@ -207,25 +237,5 @@ class _ProfileRequestCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static String _fieldLabel(BuildContext context, String field) {
-    final l10n = context.l10n;
-    return switch (field) {
-      'fullName' => l10n.profileReqFieldFullName,
-      'birthDate' => l10n.profileReqFieldBirthDate,
-      'gender' => l10n.profileReqFieldGender,
-      'address' => l10n.profileReqFieldAddress,
-      'nationality' => l10n.profileReqFieldNationality,
-      'ethnicity' => l10n.profileReqFieldEthnicity,
-      'birthPlace' => l10n.profileReqFieldBirthPlace,
-      'healthInsuranceCode' => l10n.profileReqFieldHealthInsuranceCode,
-      'bloodType' => l10n.profileReqFieldBloodType,
-      'allergies' => l10n.profileReqFieldAllergies,
-      'disease' => l10n.profileReqFieldDisease,
-      'emergencyContact' => l10n.profileReqFieldEmergencyContact,
-      'authorizedPickers' => l10n.profileReqFieldAuthorizedPickers,
-      _ => field,
-    };
   }
 }

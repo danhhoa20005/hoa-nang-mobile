@@ -87,11 +87,7 @@ class _AccountPageState extends State<AccountPage> {
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     final quickItems = FacebookQuickRailCatalog.forRole(context, role, user: session?.user);
-    final allShortcuts = FacebookAllShortcutsCatalog.forRole(context, role);
     final normalizedQuery = _query.trim().toLowerCase();
-    final filteredShortcuts = normalizedQuery.isEmpty
-        ? allShortcuts
-        : allShortcuts.where((item) => item.matchesQuery(normalizedQuery)).toList(growable: false);
 
     return Scaffold(
       body: Column(
@@ -120,31 +116,13 @@ class _AccountPageState extends State<AccountPage> {
                       AppSectionHeader(title: l10n.settingsMenuYourShortcuts, topPadding: AppSpacing.sm),
                       FacebookQuickShortcutRail(items: quickItems),
                     ],
-                    AppSectionHeader(
-                      title: normalizedQuery.isNotEmpty
-                          ? l10n.settingsMenuSearchResults(filteredShortcuts.length)
-                          : l10n.settingsMenuAllShortcuts,
-                      topPadding: AppSpacing.sm,
+                    FacebookAllShortcutsView(
+                      role: role,
+                      query: _query,
+                      initialVisibleCount: 8,
+                      showAll: _showAllShortcuts,
+                      onToggleShowAll: () => setState(() => _showAllShortcuts = !_showAllShortcuts),
                     ),
-                    if (filteredShortcuts.isEmpty)
-                      AppCard(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        child: Text(
-                          l10n.settingsMenuSearchEmpty(_query),
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                        ),
-                      )
-                    else
-                      FacebookShortcutCardGrid(
-                        items: filteredShortcuts,
-                        initialVisibleCount: 8,
-                        showAll: normalizedQuery.isNotEmpty || _showAllShortcuts,
-                        onToggleShowAll: normalizedQuery.isNotEmpty
-                            ? null
-                            : () => setState(() => _showAllShortcuts = !_showAllShortcuts),
-                      ),
                     const SizedBox(height: AppSpacing.md),
                     FacebookExpandableSection(
                       icon: Icons.tune_rounded,

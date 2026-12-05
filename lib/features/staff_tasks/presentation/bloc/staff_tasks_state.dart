@@ -8,6 +8,7 @@ final class StaffTasksState extends Equatable {
     this.staffFailure,
     this.statusFilter,
     this.departmentFilter,
+    this.priorityFilter,
     this.failure,
     this.lastUpdated,
     this.submitStatus = SubmitStatus.idle,
@@ -21,6 +22,7 @@ final class StaffTasksState extends Equatable {
   final Failure? staffFailure;
   final PrincipalTaskStatus? statusFilter;
   final String? departmentFilter;
+  final String? priorityFilter;
   final Failure? failure;
   final DateTime? lastUpdated;
   final SubmitStatus submitStatus;
@@ -37,6 +39,8 @@ final class StaffTasksState extends Equatable {
     bool clearStatusFilter = false,
     String? departmentFilter,
     bool clearDepartmentFilter = false,
+    String? priorityFilter,
+    bool clearPriorityFilter = false,
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
@@ -52,6 +56,7 @@ final class StaffTasksState extends Equatable {
     staffFailure: clearStaffFailure ? null : (staffFailure ?? this.staffFailure),
     statusFilter: clearStatusFilter ? null : (statusFilter ?? this.statusFilter),
     departmentFilter: clearDepartmentFilter ? null : (departmentFilter ?? this.departmentFilter),
+    priorityFilter: clearPriorityFilter ? null : (priorityFilter ?? this.priorityFilter),
     failure: clearFailure ? null : (failure ?? this.failure),
     lastUpdated: lastUpdated ?? this.lastUpdated,
     submitStatus: submitStatus ?? this.submitStatus,
@@ -67,6 +72,7 @@ final class StaffTasksState extends Equatable {
     staffFailure,
     statusFilter,
     departmentFilter,
+    priorityFilter,
     failure,
     lastUpdated,
     submitStatus,

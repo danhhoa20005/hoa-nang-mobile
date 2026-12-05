@@ -14,6 +14,8 @@ void registerProfileRequestsModule(GetIt sl) {
     ..registerLazySingleton<ProfileRequestRepository>(() => ProfileRequestRepositoryImpl(sl<ApiClient>()))
     ..registerLazySingleton(() => GetProfileChangeRequests(sl()))
     ..registerLazySingleton(() => CreateProfileChangeRequest(sl()))
-    ..registerFactory(() => ProfileRequestsBloc(sl()))
+    ..registerFactory(
+      () => ProfileRequestsBloc(sl<GetProfileChangeRequests>(), getStudentDetail: sl<GetStudentDetail>()),
+    )
     ..registerFactory(() => ProfileRequestFormBloc(getStudentDetail: sl<GetStudentDetail>(), createRequest: sl()));
 }

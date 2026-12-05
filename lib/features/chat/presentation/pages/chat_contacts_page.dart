@@ -10,6 +10,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -55,6 +56,8 @@ class _ChatContactsViewState extends State<ChatContactsView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.parent);
+    final isTeacher = role == UserRole.teacher;
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.chatContactsTitle)),
       body: BlocConsumer<ChatContactsBloc, ChatContactsState>(
@@ -74,7 +77,10 @@ class _ChatContactsViewState extends State<ChatContactsView> {
         },
         builder: (context, state) {
           final bloc = context.read<ChatContactsBloc>();
+          final teacherClasses = isTeacher ? state.availableClasses : const <String>[];
+
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
@@ -84,6 +90,32 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                   onChanged: (q) => bloc.add(ChatContactsSearchChanged(q)),
                 ),
               ),
+              if (isTeacher && teacherClasses.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                  child: Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: AppFilterChip(
+                          label: l10n.rdChatFilterAllClasses,
+                          selected: state.classFilter == null,
+                          onSelected: (_) => bloc.add(const ChatContactsClassFilterChanged(null)),
+                        ),
+                      ),
+                      for (final cls in teacherClasses)
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                          child: AppFilterChip(
+                            label: cls,
+                            selected: state.classFilter == cls,
+                            onSelected: (_) => bloc.add(ChatContactsClassFilterChanged(cls)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               Expanded(
                 child: AsyncContent(
                   status: state.status,
@@ -93,8 +125,11 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                   emptyIcon: Icons.contacts_outlined,
                   onRetry: () => bloc.add(const ChatContactsStarted()),
                   onRefresh: () => _refresh(context),
-                  builder: (_) =>
-                      _ContactsList(state: state, onSelect: (contact) => bloc.add(ChatContactOpened(contact))),
+                  builder: (_) => _ContactsList(
+                    state: state,
+                    isTeacher: isTeacher,
+                    onSelect: (contact) => bloc.add(ChatContactOpened(contact)),
+                  ),
                 ),
               ),
             ],
@@ -105,11 +140,43 @@ class _ChatContactsViewState extends State<ChatContactsView> {
   }
 }
 
+sealed class _ContactListEntry {
+  const _ContactListEntry();
+}
+
+final class _ContactClassHeader extends _ContactListEntry {
+  const _ContactClassHeader(this.className);
+  final String className;
+}
+
+final class _ContactRowEntry extends _ContactListEntry {
+  const _ContactRowEntry(this.contact);
+  final ChatContact contact;
+}
+
 class _ContactsList extends StatelessWidget {
-  const _ContactsList({required this.state, required this.onSelect});
+  const _ContactsList({required this.state, required this.isTeacher, required this.onSelect});
 
   final ChatContactsState state;
+  final bool isTeacher;
   final ValueChanged<ChatContact> onSelect;
+
+  List<_ContactListEntry> _buildEntries(List<ChatContact> visible) {
+    if (!isTeacher) return [for (final c in visible) _ContactRowEntry(c)];
+    final grouped = <String, List<ChatContact>>{};
+    for (final c in visible) {
+      grouped.putIfAbsent(c.className.trim(), () => <ChatContact>[]).add(c);
+    }
+    final sortedKeys = grouped.keys.toList()..sort();
+    final entries = <_ContactListEntry>[];
+    for (final cls in sortedKeys) {
+      if (cls.isNotEmpty) entries.add(_ContactClassHeader(cls));
+      for (final c in grouped[cls]!) {
+        entries.add(_ContactRowEntry(c));
+      }
+    }
+    return entries;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -123,48 +190,89 @@ class _ContactsList extends StatelessWidget {
       );
     }
 
+    final entries = _buildEntries(visible);
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
-      itemCount: visible.length,
+      itemCount: entries.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
       itemBuilder: (context, index) {
-        final contact = visible[index];
-        final isOpening = state.openStatus == SubmitStatus.submitting && state.openingKey == contact.key;
-        final subtitle = contact.className.isNotEmpty
-            ? l10n.chatStudentClass(contact.studentName, contact.className)
-            : contact.studentName;
-        return AppCard(
-          onTap: state.openStatus == SubmitStatus.submitting ? null : () => onSelect(contact),
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Row(
-            children: [
-              AppAvatar(name: contact.fullName),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        final entry = entries[index];
+        return switch (entry) {
+          _ContactClassHeader(:final className) => AppSectionHeader(title: className, topPadding: AppSpacing.xs),
+          _ContactRowEntry(:final contact) => _ContactCard(
+            contact: contact,
+            isTeacher: isTeacher,
+            isOpening: state.openStatus == SubmitStatus.submitting && state.openingKey == contact.key,
+            disabled: state.openStatus == SubmitStatus.submitting,
+            onTap: () => onSelect(contact),
+          ),
+        };
+      },
+    );
+  }
+}
+
+class _ContactCard extends StatelessWidget {
+  const _ContactCard({
+    required this.contact,
+    required this.isTeacher,
+    required this.isOpening,
+    required this.disabled,
+    required this.onTap,
+  });
+
+  final ChatContact contact;
+  final bool isTeacher;
+  final bool isOpening;
+  final bool disabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final subtitle = contact.className.isNotEmpty
+        ? l10n.chatStudentClass(contact.studentName, contact.className)
+        : contact.studentName;
+    return AppCard(
+      onTap: disabled ? null : onTap,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
+        children: [
+          AppAvatar(name: contact.fullName),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xxs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(contact.fullName, style: Theme.of(context).textTheme.titleSmall),
-                    if (subtitle.isNotEmpty)
-                      Text(
-                        subtitle,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    Text(contact.fullName, style: theme.textTheme.titleSmall),
+                    if (isTeacher && contact.className.trim().isNotEmpty)
+                      AppStatusChip(
+                        label: contact.className.trim(),
+                        tone: StatusTone.primary,
+                        icon: Icons.groups_outlined,
+                        dense: true,
                       ),
                   ],
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              if (isOpening)
-                const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              else
-                const Icon(Icons.chevron_right_rounded),
-            ],
+                if (subtitle.isNotEmpty)
+                  Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              ],
+            ),
           ),
-        );
-      },
+          const SizedBox(width: AppSpacing.xs),
+          if (isOpening)
+            const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          else
+            const Icon(Icons.chevron_right_rounded),
+        ],
+      ),
     );
   }
 }

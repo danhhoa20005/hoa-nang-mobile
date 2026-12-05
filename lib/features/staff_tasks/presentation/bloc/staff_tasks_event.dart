@@ -13,13 +13,14 @@ sealed class StaffTasksFetchEvent extends StaffTasksEvent {
 }
 
 final class StaffTasksLoaded extends StaffTasksFetchEvent {
-  const StaffTasksLoaded({this.statusFilter, this.departmentFilter});
+  const StaffTasksLoaded({this.statusFilter, this.departmentFilter, this.priorityFilter});
 
   final PrincipalTaskStatus? statusFilter;
   final String? departmentFilter;
+  final String? priorityFilter;
 
   @override
-  List<Object?> get props => [statusFilter, departmentFilter];
+  List<Object?> get props => [statusFilter, departmentFilter, priorityFilter];
 }
 
 final class StaffTasksRefreshed extends StaffTasksFetchEvent {

@@ -5,22 +5,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../students/domain/entities/student.dart';
+import '../../../students/domain/usecases/student_usecases.dart';
 import '../../domain/entities/profile_change_request.dart';
 import '../../domain/usecases/profile_request_usecases.dart';
 
 part 'profile_requests_event.dart';
 part 'profile_requests_state.dart';
 
-/// BLoC tải danh sách yêu cầu cập nhật hồ sơ theo con đang chọn.
+/// BLoC tải danh sách yêu cầu cập nhật hồ sơ kèm hồ sơ hiện tại của con đang chọn.
 class ProfileRequestsBloc extends Bloc<ProfileRequestsEvent, ProfileRequestsState> {
-  ProfileRequestsBloc(this._getRequests, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now,
+  ProfileRequestsBloc(this._getRequests, {GetStudentDetail? getStudentDetail, DateTime Function()? clock})
+    : _getStudentDetail = getStudentDetail,
+      _clock = clock ?? DateTime.now,
       super(const ProfileRequestsState()) {
     on<ProfileRequestsLoaded>(_onLoad, transformer: restartable());
     on<ProfileRequestsRefreshed>(_onRefresh, transformer: restartable());
   }
 
   final GetProfileChangeRequests _getRequests;
+  final GetStudentDetail? _getStudentDetail;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
 
@@ -44,16 +48,32 @@ class ProfileRequestsBloc extends Bloc<ProfileRequestsEvent, ProfileRequestsStat
       emit(ProfileRequestsState(status: LoadStatus.loading, studentId: studentId));
     }
 
-    final result = await _getRequests(studentId: studentId, cancellation: cancellation);
+    final requestsFuture = _getRequests(studentId: studentId, cancellation: cancellation);
+    final detailFuture = _getStudentDetail?.call(studentId, cancellation: cancellation);
+
+    final result = await requestsFuture;
+    final detailResult = detailFuture == null ? null : await detailFuture;
     if (emit.isDone || cancellation.isCancelled || state.studentId != studentId) return;
+
+    var resolvedStudent = sameStudent ? state.currentStudent : null;
+    if (detailResult != null) {
+      detailResult.fold((_) {}, (detail) => resolvedStudent = detail);
+    }
 
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
         if (isRefresh && sameStudent) {
-          emit(state.copyWith(status: LoadStatus.success, failure: failure));
+          emit(state.copyWith(status: LoadStatus.success, currentStudent: resolvedStudent, failure: failure));
         } else {
-          emit(ProfileRequestsState(status: LoadStatus.failure, studentId: studentId, failure: failure));
+          emit(
+            ProfileRequestsState(
+              status: LoadStatus.failure,
+              studentId: studentId,
+              currentStudent: resolvedStudent,
+              failure: failure,
+            ),
+          );
         }
       },
       (items) {
@@ -64,6 +84,7 @@ class ProfileRequestsBloc extends Bloc<ProfileRequestsEvent, ProfileRequestsStat
             status: filtered.isEmpty ? LoadStatus.empty : LoadStatus.success,
             studentId: studentId,
             requests: filtered,
+            currentStudent: resolvedStudent,
             lastUpdated: _clock(),
           ),
         );

@@ -6,6 +6,7 @@ import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../core/result/result.dart';
 import '../../../attendance/domain/entities/attendance_entities.dart';
 import '../../../attendance/domain/usecases/attendance_usecases.dart';
 import '../../../students/domain/entities/student.dart';
@@ -14,28 +15,45 @@ import '../../../students/domain/usecases/student_usecases.dart';
 part 'student_detail_event.dart';
 part 'student_detail_state.dart';
 
-/// Hồ sơ chi tiết học sinh kèm lịch sử điểm danh 30 ngày gần nhất (giáo viên).
-///
-/// NOTE: Hồ sơ chính và lịch sử điểm danh được tách lỗi độc lập để lỗi điểm danh
-/// không che mất cảnh báo dị ứng/bệnh nền và người được phép đón trẻ.
+/// Hồ sơ chi tiết học sinh kèm chuyên cần 30 ngày, lịch sử chuyển lớp và thao tác cân đo/tiêm chủng.
 class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   StudentDetailBloc({
     required GetStudentDetail getStudentDetail,
     required GetStudentAttendance getStudentAttendance,
+    GetStudentTransferHistory? getTransferHistory,
+    UpsertStudentGrowthRecord? upsertGrowthRecord,
+    DeleteStudentGrowthRecord? deleteGrowthRecord,
+    AddStudentVaccination? addVaccination,
+    DeleteStudentVaccination? deleteVaccination,
     DateTime Function()? clock,
   }) : _getDetail = getStudentDetail,
        _getAttendance = getStudentAttendance,
+       _getTransferHistory = getTransferHistory,
+       _upsertGrowth = upsertGrowthRecord,
+       _deleteGrowth = deleteGrowthRecord,
+       _addVaccination = addVaccination,
+       _deleteVaccination = deleteVaccination,
        _clock = clock ?? DateTime.now,
        super(const StudentDetailState()) {
     on<StudentDetailLoadEvent>(_onLoad, transformer: restartable());
     on<StudentDetailAttendanceRetried>(_onRetryAttendance, transformer: restartable());
+    on<StudentDetailTransferHistoryRetried>(_onRetryTransferHistory, transformer: restartable());
+    on<StudentDetailUpdated>(_onDetailUpdated);
+    on<StudentDetailMutationCleared>(_onMutationCleared);
+    on<StudentHealthMutationEvent>(_onHealthMutation, transformer: droppable());
   }
 
   final GetStudentDetail _getDetail;
   final GetStudentAttendance _getAttendance;
+  final GetStudentTransferHistory? _getTransferHistory;
+  final UpsertStudentGrowthRecord? _upsertGrowth;
+  final DeleteStudentGrowthRecord? _deleteGrowth;
+  final AddStudentVaccination? _addVaccination;
+  final DeleteStudentVaccination? _deleteVaccination;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
   Cancellation? _attendanceCancellation;
+  Cancellation? _transferCancellation;
   int _generation = 0;
 
   Future<void> _onLoad(StudentDetailLoadEvent event, Emitter<StudentDetailState> emit) async {
@@ -48,21 +66,31 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
       return;
     }
 
+    final getTransfer = _getTransferHistory;
     final isRefresh = event is StudentDetailRefreshed && state.status.hasContent;
     emit(
       isRefresh
           ? state.copyWith(status: LoadStatus.refreshing, clearFailure: true)
-          : StudentDetailState(studentId: studentId, status: LoadStatus.loading, attendanceStatus: LoadStatus.loading),
+          : StudentDetailState(
+              studentId: studentId,
+              status: LoadStatus.loading,
+              attendanceStatus: LoadStatus.loading,
+              transferStatus: getTransfer == null ? LoadStatus.initial : LoadStatus.loading,
+            ),
     );
 
     _cancellation?.cancel();
     _attendanceCancellation?.cancel();
+    _transferCancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
     final generation = ++_generation;
     final (startKey, endKey) = _last30Days();
-    final (detailResult, attendanceResult) = await (
+    final (detailResult, attendanceResult, transferResult) = await (
       _getDetail(studentId, cancellation: cancellation),
       _getAttendance(studentId, startDateKey: startKey, endDateKey: endKey, cancellation: cancellation),
+      getTransfer == null
+          ? Future<Result<List<StudentTransferRecord>>?>.value(null)
+          : getTransfer(studentId, cancellation: cancellation),
     ).wait;
     if (cancellation.isCancelled || generation != _generation || emit.isDone || state.studentId != studentId) return;
 
@@ -76,12 +104,8 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
         );
       },
       (detail) {
-        final (attStatus, attRecords, attFailure) = attendanceResult.fold(
-          (f) => f is CancelledFailure
-              ? (state.attendanceStatus, state.attendanceRecords, state.attendanceFailure)
-              : (LoadStatus.failure, state.attendanceRecords, f),
-          (list) => (list.isEmpty ? LoadStatus.empty : LoadStatus.success, list, null),
-        );
+        final (attStatus, attRecords, attFailure) = _resolveAttendance(attendanceResult);
+        final (trStatus, trRecords, trFailure) = _resolveTransfer(transferResult);
         emit(
           state.copyWith(
             status: LoadStatus.success,
@@ -91,10 +115,33 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
             attendanceRecords: attRecords,
             attendanceFailure: attFailure,
             clearAttendanceFailure: attFailure == null,
+            transferStatus: trStatus,
+            transferHistory: trRecords,
+            transferFailure: trFailure,
+            clearTransferFailure: trFailure == null,
             lastUpdated: _clock(),
           ),
         );
       },
+    );
+  }
+
+  (LoadStatus, List<AttendanceRecord>, Failure?) _resolveAttendance(Result<List<AttendanceRecord>> result) {
+    return result.fold(
+      (f) => f is CancelledFailure
+          ? (state.attendanceStatus, state.attendanceRecords, state.attendanceFailure)
+          : (LoadStatus.failure, state.attendanceRecords, f),
+      (list) => (list.isEmpty ? LoadStatus.empty : LoadStatus.success, list, null),
+    );
+  }
+
+  (LoadStatus, List<StudentTransferRecord>, Failure?) _resolveTransfer(Result<List<StudentTransferRecord>>? result) {
+    if (result == null) return (state.transferStatus, state.transferHistory, state.transferFailure);
+    return result.fold(
+      (f) => f is CancelledFailure
+          ? (state.transferStatus, state.transferHistory, state.transferFailure)
+          : (LoadStatus.failure, state.transferHistory, f),
+      (list) => (list.isEmpty ? LoadStatus.empty : LoadStatus.success, list, null),
     );
   }
 
@@ -128,6 +175,83 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
     );
   }
 
+  Future<void> _onRetryTransferHistory(
+    StudentDetailTransferHistoryRetried event,
+    Emitter<StudentDetailState> emit,
+  ) async {
+    final studentId = state.studentId;
+    final getTransfer = _getTransferHistory;
+    if (studentId == null || studentId.isEmpty || getTransfer == null) return;
+    emit(state.copyWith(transferStatus: LoadStatus.loading, clearTransferFailure: true));
+    _transferCancellation?.cancel();
+    final cancellation = _transferCancellation = Cancellation();
+    final generation = _generation;
+    final result = await getTransfer(studentId, cancellation: cancellation);
+    if (cancellation.isCancelled || generation != _generation || emit.isDone || state.studentId != studentId) return;
+    result.fold(
+      (f) {
+        if (f is CancelledFailure) return;
+        emit(state.copyWith(transferStatus: LoadStatus.failure, transferFailure: f));
+      },
+      (list) => emit(
+        state.copyWith(
+          transferStatus: list.isEmpty ? LoadStatus.empty : LoadStatus.success,
+          transferHistory: list,
+          clearTransferFailure: true,
+        ),
+      ),
+    );
+  }
+
+  void _onDetailUpdated(StudentDetailUpdated event, Emitter<StudentDetailState> emit) {
+    emit(
+      state.copyWith(
+        detail: event.detail ?? state.detail,
+        mutationForbidden: event.forbidden ? true : state.mutationForbidden,
+        lastUpdated: event.detail == null ? state.lastUpdated : _clock(),
+      ),
+    );
+  }
+
+  void _onMutationCleared(StudentDetailMutationCleared event, Emitter<StudentDetailState> emit) {
+    emit(state.copyWith(mutationStatus: SubmitStatus.idle, clearMutationFailure: true));
+  }
+
+  Future<void> _onHealthMutation(StudentHealthMutationEvent event, Emitter<StudentDetailState> emit) async {
+    final studentId = state.studentId;
+    if (studentId == null || studentId.isEmpty || state.mutationStatus == SubmitStatus.submitting) return;
+    final generation = _generation;
+    emit(state.copyWith(mutationStatus: SubmitStatus.submitting, clearMutationFailure: true));
+    final result = await _dispatchHealthMutation(studentId, event);
+    if (result == null || generation != _generation || emit.isDone || state.studentId != studentId) return;
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          mutationStatus: SubmitStatus.failure,
+          mutationFailure: failure,
+          mutationForbidden: failure is ForbiddenFailure ? true : state.mutationForbidden,
+        ),
+      ),
+      (updated) => emit(
+        state.copyWith(
+          detail: updated,
+          mutationStatus: SubmitStatus.success,
+          clearMutationFailure: true,
+          lastUpdated: _clock(),
+        ),
+      ),
+    );
+  }
+
+  Future<Result<StudentDetail>?> _dispatchHealthMutation(String studentId, StudentHealthMutationEvent event) async {
+    return switch (event) {
+      StudentGrowthUpsertSubmitted(:final input) => _upsertGrowth?.call(studentId, input),
+      StudentGrowthDeleteRequested(:final recordId) => _deleteGrowth?.call(studentId, recordId),
+      StudentVaccinationAddSubmitted(:final input) => _addVaccination?.call(studentId, input),
+      StudentVaccinationDeleteRequested(:final vaxId) => _deleteVaccination?.call(studentId, vaxId),
+    };
+  }
+
   (String, String) _last30Days() {
     final now = SchoolTime.now(_clock());
     final today = DateTime(now.year, now.month, now.day);
@@ -139,6 +263,7 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   Future<void> close() {
     _cancellation?.cancel();
     _attendanceCancellation?.cancel();
+    _transferCancellation?.cancel();
     return super.close();
   }
 }

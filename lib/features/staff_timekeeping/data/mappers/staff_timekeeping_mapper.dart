@@ -1,7 +1,7 @@
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 
-/// Mapper DTO cho các endpoint chấm công, phân công, bảng công và thông báo nội bộ.
+/// Mapper DTO cho các endpoint chấm công, đơn điều chỉnh, phân công, bảng công và thông báo nội bộ.
 abstract final class StaffTimekeepingMapper {
   static MyTimekeepingData myTimekeeping(JsonMap data) {
     return MyTimekeepingData(
@@ -51,6 +51,26 @@ abstract final class StaffTimekeepingMapper {
       reviewNote: (note != null && note.isNotEmpty) ? note : (fallbackNote ?? ''),
       createdAt: json.dateTime('createdAt') ?? json.dateTime('submittedAt'),
       version: json.intOr('version', 1),
+    );
+  }
+
+  static AttendanceAdjustmentItem adjustment(JsonMap json) {
+    final rawStatus = json.strOr('status', 'DRAFT').trim().toUpperCase();
+    final note = json.str('reviewNote')?.trim();
+    final fallbackNote = json.str('rejectionReason')?.trim() ?? json.str('revokeReason')?.trim();
+    return AttendanceAdjustmentItem(
+      id: json.id('_id') ?? '',
+      workDate: json.dateTime('workDate'),
+      adjustmentType: json.str('adjustmentType') ?? json.strOr('requestType', 'MISSING_CHECK_IN'),
+      requestedTime:
+          json.str('requestedTime') ?? json.str('requestedCheckInTime') ?? json.strOr('requestedCheckOutTime'),
+      requestedDayOffset: json.intOr('requestedDayOffset'),
+      reason: json.strOr('reason').trim(),
+      status: rawStatus,
+      version: json.intOr('version', 1),
+      reviewNote: (note != null && note.isNotEmpty) ? note : (fallbackNote ?? ''),
+      cancelReason: json.strOr('cancelReason').trim(),
+      submittedAt: json.dateTime('submittedAt') ?? json.dateTime('createdAt'),
     );
   }
 

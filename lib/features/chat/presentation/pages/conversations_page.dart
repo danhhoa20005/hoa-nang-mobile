@@ -10,15 +10,33 @@ import '../../../../core/assets/app_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../students/presentation/bloc/child_selector_bloc.dart';
+import '../../domain/entities/chat_entities.dart';
 import '../bloc/conversations_bloc.dart';
 import '../widgets/chat_safety_dialog.dart';
 import '../widgets/conversation_tile.dart';
+
+List<String> _readParentChildrenNames(BuildContext context, List<String> fromConversations) {
+  final names = <String>{...fromConversations};
+  try {
+    final children = context.select<ChildSelectorBloc, List<String>>(
+      (b) => b.state.children.map((c) => c.fullName.trim()).where((n) => n.isNotEmpty).toList(growable: false),
+    );
+    names.addAll(children);
+  } on ProviderNotFoundException {
+    // Cho phép chạy độc lập trong widget test không bọc ChildSelectorBloc.
+  }
+  final sorted = names.toList()..sort();
+  return sorted;
+}
 
 /// Tab tin nhắn dùng chung cho cả Phụ huynh (`/parent/messages`) và Giáo viên (`/teacher/messages`).
 class ConversationsPage extends StatelessWidget {
@@ -43,9 +61,23 @@ class ConversationsView extends StatefulWidget {
 
 class _ConversationsViewState extends State<ConversationsView> {
   final _searchController = TextEditingController();
+  late final AppLifecycleListener _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        if (!mounted) return;
+        context.read<ConversationsBloc>().add(const ConversationsRefreshed());
+        refreshUnreadBadges(context);
+      },
+    );
+  }
 
   @override
   void dispose() {
+    _lifecycleListener.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -77,6 +109,10 @@ class _ConversationsViewState extends State<ConversationsView> {
     }
   }
 
+  void _unarchive(BuildContext context, String conversationId) {
+    context.read<ConversationsBloc>().add(ConversationArchiveRequested(conversationId, archived: false));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -104,18 +140,25 @@ class _ConversationsViewState extends State<ConversationsView> {
           ),
           BlocListener<ConversationsBloc, ConversationsState>(
             listenWhen: (a, b) => a.archiveSuccessTick != b.archiveSuccessTick,
-            listener: (context, _) {
+            listener: (context, state) {
               refreshUnreadBadges(context);
+              final notice = state.lastArchivedState == false ? l10n.rdChatUnarchivedNotice : l10n.chatArchivedSuccess;
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(l10n.chatArchivedSuccess)));
+                ..showSnackBar(SnackBar(content: Text(notice)));
             },
           ),
         ],
         child: BlocBuilder<ConversationsBloc, ConversationsState>(
           builder: (context, state) {
             final bloc = context.read<ConversationsBloc>();
+            final childNames = role == UserRole.parent
+                ? _readParentChildrenNames(context, state.availableStudentNames)
+                : const <String>[];
+            final teacherClasses = role == UserRole.teacher ? state.availableClasses : const <String>[];
+
             return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
@@ -125,15 +168,86 @@ class _ConversationsViewState extends State<ConversationsView> {
                     onChanged: (q) => bloc.add(ConversationsSearchChanged(q)),
                   ),
                 ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                  child: Row(
+                    children: [
+                      AppFilterChip(
+                        label: l10n.rdChatFilterInbox,
+                        selected: !state.showArchived,
+                        onSelected: (_) => bloc.add(const ConversationsArchiveFilterChanged(false)),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      AppFilterChip(
+                        label: l10n.rdChatFilterArchived,
+                        selected: state.showArchived,
+                        onSelected: (_) => bloc.add(const ConversationsArchiveFilterChanged(true)),
+                      ),
+                    ],
+                  ),
+                ),
+                if (role == UserRole.parent && childNames.length > 1)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                          child: AppFilterChip(
+                            label: l10n.rdChatFilterAllChildren,
+                            selected: state.studentFilter == null,
+                            onSelected: (_) => bloc.add(const ConversationsStudentFilterChanged(null)),
+                          ),
+                        ),
+                        for (final childName in childNames)
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: AppFilterChip(
+                              label: childName,
+                              selected: state.studentFilter == childName,
+                              onSelected: (_) => bloc.add(ConversationsStudentFilterChanged(childName)),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                if (role == UserRole.teacher && teacherClasses.isNotEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                    child: Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                          child: AppFilterChip(
+                            label: l10n.rdChatFilterAllClasses,
+                            selected: state.classFilter == null,
+                            onSelected: (_) => bloc.add(const ConversationsClassFilterChanged(null)),
+                          ),
+                        ),
+                        for (final cls in teacherClasses)
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.xs),
+                            child: AppFilterChip(
+                              label: cls,
+                              selected: state.classFilter == cls,
+                              onSelected: (_) => bloc.add(ConversationsClassFilterChanged(cls)),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 Expanded(
                   child: AsyncContent(
                     status: state.status,
                     failure: state.failure,
-                    emptyTitle: l10n.chatEmptyTitle,
-                    emptyMessage: l10n.chatEmptyMessage,
-                    emptyIcon: Icons.chat_bubble_outline_rounded,
-                    emptyIllustrationAsset: AppAssets.illustrationEmptyChat,
-                    onRetry: () => bloc.add(const ConversationsStarted()),
+                    emptyTitle: state.showArchived ? l10n.rdChatEmptyArchivedTitle : l10n.chatEmptyTitle,
+                    emptyMessage: state.showArchived ? null : l10n.chatEmptyMessage,
+                    emptyIcon: state.showArchived ? Icons.inventory_2_outlined : Icons.chat_bubble_outline_rounded,
+                    emptyIllustrationAsset: state.showArchived ? null : AppAssets.illustrationEmptyChat,
+                    onRetry: () => bloc.add(const ConversationsRefreshed()),
                     onRefresh: () => _refresh(context),
                     builder: (_) => _ConversationList(
                       state: state,
@@ -141,6 +255,7 @@ class _ConversationsViewState extends State<ConversationsView> {
                       onOpenThread: (id) => _openRoute(context, ChatPaths.threadFor(role, id)),
                       onOpenContacts: () => _openRoute(context, ChatPaths.contactsFor(role)),
                       onArchive: (id) => _confirmArchive(context, id),
+                      onUnarchive: (id) => _unarchive(context, id),
                       onOpenSafety: () => showChatSafetyDialog(context),
                       onLoadMore: () => bloc.add(const ConversationsMoreRequested()),
                     ),
@@ -155,6 +270,20 @@ class _ConversationsViewState extends State<ConversationsView> {
   }
 }
 
+sealed class _ConversationListEntry {
+  const _ConversationListEntry();
+}
+
+final class _ClassHeaderEntry extends _ConversationListEntry {
+  const _ClassHeaderEntry(this.className);
+  final String className;
+}
+
+final class _ConversationItemEntry extends _ConversationListEntry {
+  const _ConversationItemEntry(this.conversation);
+  final Conversation conversation;
+}
+
 class _ConversationList extends StatelessWidget {
   const _ConversationList({
     required this.state,
@@ -162,6 +291,7 @@ class _ConversationList extends StatelessWidget {
     required this.onOpenThread,
     required this.onOpenContacts,
     required this.onArchive,
+    required this.onUnarchive,
     required this.onOpenSafety,
     required this.onLoadMore,
   });
@@ -171,24 +301,51 @@ class _ConversationList extends StatelessWidget {
   final ValueChanged<String> onOpenThread;
   final VoidCallback onOpenContacts;
   final ValueChanged<String> onArchive;
+  final ValueChanged<String> onUnarchive;
   final VoidCallback onOpenSafety;
   final VoidCallback onLoadMore;
+
+  List<_ConversationListEntry> _buildEntries(List<Conversation> visible) {
+    if (role != UserRole.teacher) {
+      return [for (final c in visible) _ConversationItemEntry(c)];
+    }
+    final grouped = <String, List<Conversation>>{};
+    for (final c in visible) {
+      final key = c.className.trim();
+      grouped.putIfAbsent(key, () => <Conversation>[]).add(c);
+    }
+    if (grouped.length <= 1 && (grouped.keys.firstOrNull ?? '').isEmpty) {
+      return [for (final c in visible) _ConversationItemEntry(c)];
+    }
+    final sortedKeys = grouped.keys.toList()..sort();
+    final entries = <_ConversationListEntry>[];
+    for (final cls in sortedKeys) {
+      if (cls.isNotEmpty) entries.add(_ClassHeaderEntry(cls));
+      for (final c in grouped[cls]!) {
+        entries.add(_ConversationItemEntry(c));
+      }
+    }
+    return entries;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final visible = state.visible;
+    final hasFilter = state.query.trim().isNotEmpty || state.studentFilter != null || state.classFilter != null;
     if (visible.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: AppSpacing.page,
         children: [
           AppEmptyState(
-            title: state.query.trim().isNotEmpty ? l10n.chatSearchEmptyTitle : l10n.chatEmptyTitle,
-            message: state.query.trim().isNotEmpty ? null : l10n.chatEmptyMessage,
-            icon: Icons.chat_bubble_outline_rounded,
-            illustrationAsset: AppAssets.illustrationEmptyChat,
-            action: state.query.trim().isNotEmpty
+            title: hasFilter
+                ? l10n.chatSearchEmptyTitle
+                : (state.showArchived ? l10n.rdChatEmptyArchivedTitle : l10n.chatEmptyTitle),
+            message: (hasFilter || state.showArchived) ? null : l10n.chatEmptyMessage,
+            icon: state.showArchived ? Icons.inventory_2_outlined : Icons.chat_bubble_outline_rounded,
+            illustrationAsset: state.showArchived ? null : AppAssets.illustrationEmptyChat,
+            action: (hasFilter || state.showArchived)
                 ? null
                 : AppButton(
                     label: l10n.chatNewMessage,
@@ -201,6 +358,7 @@ class _ConversationList extends StatelessWidget {
       );
     }
 
+    final entries = _buildEntries(visible);
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
         if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200 && state.hasMore && !state.loadingMore) {
@@ -211,8 +369,8 @@ class _ConversationList extends StatelessWidget {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 88),
-        itemCount: visible.length + 1 + (state.loadingMore ? 1 : 0),
-        separatorBuilder: (_, index) => SizedBox(height: index == 0 ? AppSpacing.xs : AppSpacing.xs),
+        itemCount: entries.length + 1 + (state.loadingMore ? 1 : 0),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
         itemBuilder: (context, index) {
           if (index == 0) {
             return Align(
@@ -221,20 +379,25 @@ class _ConversationList extends StatelessWidget {
             );
           }
           final itemIndex = index - 1;
-          if (itemIndex >= visible.length) {
+          if (itemIndex >= entries.length) {
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: Center(child: CircularProgressIndicator()),
             );
           }
-          final conversation = visible[itemIndex];
-          return ConversationTile(
-            conversation: conversation,
-            archiving: state.archivingIds.contains(conversation.id),
-            onTap: () => onOpenThread(conversation.id),
-            onArchive: () => onArchive(conversation.id),
-            onOpenSafety: onOpenSafety,
-          );
+          final entry = entries[itemIndex];
+          return switch (entry) {
+            _ClassHeaderEntry(:final className) => AppSectionHeader(title: className, topPadding: AppSpacing.xs),
+            _ConversationItemEntry(:final conversation) => ConversationTile(
+              conversation: conversation,
+              isArchived: state.showArchived,
+              archiving: state.archivingIds.contains(conversation.id),
+              onTap: () => onOpenThread(conversation.id),
+              onArchive: state.showArchived ? null : () => onArchive(conversation.id),
+              onUnarchive: state.showArchived ? () => onUnarchive(conversation.id) : null,
+              onOpenSafety: onOpenSafety,
+            ),
+          };
         },
       ),
     );

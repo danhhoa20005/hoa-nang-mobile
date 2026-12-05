@@ -51,9 +51,10 @@ void main() {
   setUp(() => repo = _MockRepo());
 
   group('MyTimekeepingBloc', () {
-    MyTimekeepingBloc build() => MyTimekeepingBloc(
+    MyTimekeepingBloc build({StaffTimekeepingRepository? adjRepo}) => MyTimekeepingBloc(
       getMyTimekeeping: GetMyTimekeeping(repo),
       submitCorrection: SubmitTimekeepingCorrection(repo),
+      repository: adjRepo,
       clock: () => _now,
     );
 
@@ -89,6 +90,76 @@ void main() {
       },
       wait: const Duration(milliseconds: 70),
       verify: (_) => verify(() => repo.submitCorrection(any(), cancellation: any(named: 'cancellation'))).called(1),
+    );
+
+    blocTest<MyTimekeepingBloc, MyTimekeepingState>(
+      'STT 78: vòng đời lưu nháp, gửi duyệt và tự tải lại khi gặp 409 ConflictFailure',
+      setUp: () {
+        when(
+          () => repo.createAdjustmentDraft(
+            workDate: '2026-11-28',
+            adjustmentType: 'MISSING_CHECK_IN',
+            requestedTime: '07:30',
+            requestedDayOffset: 0,
+            reason: 'Quên chấm vào',
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success(
+            AttendanceAdjustmentItem(
+              id: 'a1',
+              adjustmentType: 'MISSING_CHECK_IN',
+              requestedTime: '07:30',
+              reason: 'Quên chấm vào',
+              status: 'DRAFT',
+              version: 1,
+            ),
+          ),
+        );
+        when(
+          () => repo.submitAdjustment('a1', version: 1),
+        ).thenAnswer((_) async => const Result.failure(ConflictFailure(code: 'VERSION_CONFLICT')));
+        when(
+          () => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success(MyTimekeepingData()));
+        var getAdjCalls = 0;
+        when(
+          () => repo.getAdjustments(
+            limit: any(named: 'limit'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async {
+          getAdjCalls++;
+          return Result.success([
+            AttendanceAdjustmentItem(
+              id: 'a1',
+              adjustmentType: 'MISSING_CHECK_IN',
+              requestedTime: '07:30',
+              reason: 'Quên chấm vào',
+              status: getAdjCalls == 1 ? 'DRAFT' : 'PENDING',
+              version: getAdjCalls == 1 ? 1 : 2,
+            ),
+          ]);
+        });
+      },
+      build: () => build(adjRepo: repo),
+      act: (b) async {
+        b.add(
+          const TimekeepingAdjustmentDraftSaved(
+            workDate: '2026-11-28',
+            adjustmentType: 'MISSING_CHECK_IN',
+            requestedTime: '07:30',
+            reason: 'Quên chấm vào',
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        b.add(const TimekeepingAdjustmentSubmitted(id: 'a1', version: 1));
+      },
+      wait: const Duration(milliseconds: 50),
+      verify: (b) {
+        // Sau 409 ConflictFailure, danh sách adjustments đã tự tải lại lên version 2 / PENDING!
+        expect(b.state.adjustments.single.version, 2);
+        expect(b.state.adjustments.single.status, 'PENDING');
+      },
     );
 
     test('MyTimekeepingBloc._reloadAfterCorrection hủy reload cũ khi có refresh mới hơn', () async {
@@ -166,6 +237,35 @@ void main() {
           lastUpdated: _now,
         ),
       ],
+    );
+
+    blocTest<MyStaffingBloc, MyStaffingState>(
+      'STT 81.4: tải kèm thông báo nội bộ đã công bố khi có getInternalNotices',
+      setUp: () {
+        when(
+          () => repo.getMyStaffing(
+            date: '2026-11-30',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success(MyStaffingData(date: '2026-11-30')));
+        when(() => repo.getMyInternalNotices(page: 1, cancellation: any(named: 'cancellation'))).thenAnswer(
+          (_) async => const Result.success(
+            InternalNoticesPage(
+              items: [InternalNotice(id: 'n1', title: 'Lịch trực lễ', message: 'Phân công trực cuối tuần')],
+              page: 1,
+              hasMore: false,
+              total: 1,
+            ),
+          ),
+        );
+      },
+      build: () =>
+          MyStaffingBloc(GetMyStaffing(repo), getInternalNotices: GetMyInternalNotices(repo), clock: () => _now),
+      act: (b) => b.add(MyStaffingLoaded(DateTime(2026, 11, 30))),
+      verify: (b) {
+        expect(b.state.status, LoadStatus.empty);
+        expect(b.state.notices.single.title, 'Lịch trực lễ');
+      },
     );
   });
 

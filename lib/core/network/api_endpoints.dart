@@ -20,6 +20,10 @@ abstract final class ApiEndpoints {
   static String studentTransfer(String id) => '/students/$id/transfer';
   static String studentDailyReports(String id) => '/students/$id/daily-reports';
   static String studentTransferHistory(String id) => '/students/$id/transfer-history';
+  static String studentGrowthRecords(String id) => '/students/$id/growth-records';
+  static String studentGrowthRecordById(String id, String recordId) => '/students/$id/growth-records/$recordId';
+  static String studentVaccinations(String id) => '/students/$id/vaccinations';
+  static String studentVaccinationById(String id, String vaxId) => '/students/$id/vaccinations/$vaxId';
   static const classrooms = '/classrooms';
   static String classroom(String id) => '/classrooms/$id';
   static const classroomTeacherCandidates = '/classrooms/teacher-candidates';
@@ -32,6 +36,7 @@ abstract final class ApiEndpoints {
   static String attendance(String id) => '/attendance/$id';
   static const leaveRequests = '/attendance/leave-requests';
   static String leaveRequestReview(String id) => '/attendance/leave-requests/$id/review';
+  static String leaveRequestCancel(String id) => '/attendance/leave-requests/$id/cancel';
   static const attendanceAbsenceReport = '/attendance/reports/absence';
 
   // ── Class communication ─────────────────────────────────────────────────────
@@ -177,6 +182,10 @@ abstract final class ApiEndpoints {
   static const timekeepingCorrectionsPending = '/timekeeping/corrections/pending';
   static String timekeepingCorrectionApprove(String id) => '/timekeeping/corrections/$id/approve';
   static String timekeepingCorrectionReject(String id) => '/timekeeping/corrections/$id/reject';
+  static const timekeepingAdjustments = '/timekeeping/adjustments';
+  static String timekeepingAdjustmentById(String id) => '/timekeeping/adjustments/$id';
+  static String timekeepingAdjustmentSubmit(String id) => '/timekeeping/adjustments/$id/submit';
+  static String timekeepingAdjustmentCancel(String id) => '/timekeeping/adjustments/$id/cancel';
   static String timekeepingRecalculate(String date) => '/timekeeping/recalculate/$date';
   static const timekeepingLiveEvents = '/timekeeping/live-events';
   static const biometricOverview = '/timekeeping/biometric-overview';

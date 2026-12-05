@@ -13,6 +13,9 @@ void registerLeaveRequestsModule(GetIt sl) {
     ..registerLazySingleton<LeaveRequestRepository>(() => LeaveRequestRepositoryImpl(sl<ApiClient>()))
     ..registerLazySingleton(() => GetLeaveRequests(sl()))
     ..registerLazySingleton(() => SubmitLeaveRequest(sl()))
-    ..registerFactory(() => LeaveRequestListBloc(sl()))
+    ..registerLazySingleton(() => CancelLeaveRequest(sl()))
+    ..registerFactory(
+      () => LeaveRequestListBloc(sl(), cancelLeaveRequest: sl(), repository: sl<LeaveRequestRepository>()),
+    )
     ..registerFactory(() => LeaveRequestFormBloc(sl()));
 }

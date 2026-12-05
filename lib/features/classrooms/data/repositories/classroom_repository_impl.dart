@@ -22,6 +22,17 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
     });
   }
 
+  @override
+  Future<Result<Map<String, ClassroomStudentDietFlag>>> getClassroomDietaryAlertMap(
+    String classroomId, {
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.dietaryAlerts(classroomId), cancellation: cancellation);
+      return mapDietaryAlertMap(body);
+    });
+  }
+
   static Classroom mapClassroom(JsonMap json) {
     final id = json.id('_id')?.trim() ?? '';
     if (id.isEmpty) {
@@ -36,5 +47,48 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
       schoolYear: json.strOr('schoolYear'),
       studentCount: json.obj('statistics')?.intOr('currentStudents') ?? 0,
     );
+  }
+
+  static Map<String, ClassroomStudentDietFlag> mapDietaryAlertMap(Object? body) {
+    final rows = requireDataList(body);
+    final result = <String, ClassroomStudentDietFlag>{};
+    for (final json in rows) {
+      final studentId = (json.id('studentId') ?? json.id('_id') ?? '').trim();
+      if (studentId.isEmpty) continue;
+      final allergens = _extractAllergens(json['allergies']);
+      final hasMedical = _hasMedicalNote(json);
+      final flag = ClassroomStudentDietFlag(allergensSummary: allergens.join(', '), hasMedicalNote: hasMedical);
+      if (flag.hasAlert) result[studentId] = flag;
+    }
+    return Map<String, ClassroomStudentDietFlag>.unmodifiable(result);
+  }
+
+  static List<String> _extractAllergens(Object? raw) {
+    if (raw is! List<Object?>) return const [];
+    final seen = <String>{};
+    final out = <String>[];
+    for (final entry in raw) {
+      final label = _allergenLabel(entry);
+      if (label.isNotEmpty && seen.add(label)) out.add(label);
+    }
+    return out;
+  }
+
+  static String _allergenLabel(Object? entry) {
+    if (entry is String) return entry.trim();
+    if (entry is! Map<String, Object?>) return '';
+    return (entry.str('allergen') ?? entry.str('name') ?? entry.str('note') ?? '').trim();
+  }
+
+  static bool _hasMedicalNote(JsonMap json) {
+    if (json.strOr('medicalNote').trim().isNotEmpty) return true;
+    if (json.strOr('diseaseNote').trim().isNotEmpty) return true;
+    final disease = json['disease'];
+    if (disease is String) return disease.trim().isNotEmpty;
+    if (disease is List<Object?>) return disease.any((e) => e is String && e.trim().isNotEmpty);
+    if (disease is Map<String, Object?>) {
+      return const ['name', 'description', 'medication', 'note'].any((k) => disease.strOr(k).trim().isNotEmpty);
+    }
+    return false;
   }
 }

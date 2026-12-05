@@ -6,6 +6,7 @@ final class ProfileRequestsState extends Equatable {
     this.status = LoadStatus.initial,
     this.studentId,
     this.requests = const [],
+    this.currentStudent,
     this.failure,
     this.lastUpdated,
   });
@@ -13,6 +14,7 @@ final class ProfileRequestsState extends Equatable {
   final LoadStatus status;
   final String? studentId;
   final List<ProfileChangeRequest> requests;
+  final StudentDetail? currentStudent;
   final Failure? failure;
   final DateTime? lastUpdated;
 
@@ -20,6 +22,8 @@ final class ProfileRequestsState extends Equatable {
     LoadStatus? status,
     String? studentId,
     List<ProfileChangeRequest>? requests,
+    StudentDetail? currentStudent,
+    bool clearCurrentStudent = false,
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
@@ -28,11 +32,12 @@ final class ProfileRequestsState extends Equatable {
       status: status ?? this.status,
       studentId: studentId ?? this.studentId,
       requests: requests ?? this.requests,
+      currentStudent: clearCurrentStudent ? null : (currentStudent ?? this.currentStudent),
       failure: clearFailure ? null : (failure ?? this.failure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
   }
 
   @override
-  List<Object?> get props => [status, studentId, requests, failure, lastUpdated];
+  List<Object?> get props => [status, studentId, requests, currentStudent, failure, lastUpdated];
 }

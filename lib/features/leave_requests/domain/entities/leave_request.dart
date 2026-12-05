@@ -12,6 +12,7 @@ class LeaveRequest extends Equatable {
     required this.status,
     this.classroomId,
     this.className = '',
+    this.requesterId = '',
     this.requesterName = '',
     this.reviewNote = '',
     this.reviewerName = '',
@@ -24,6 +25,7 @@ class LeaveRequest extends Equatable {
   final String studentName;
   final String? classroomId;
   final String className;
+  final String requesterId;
   final String requesterName;
 
   /// Ngày nghiệp vụ `yyyy-MM-dd`.
@@ -42,6 +44,30 @@ class LeaveRequest extends Equatable {
 
   bool get hasReview => reviewNote.trim().isNotEmpty || reviewerName.trim().isNotEmpty;
 
+  /// Khóa tháng `yyyy-MM` trích từ [startDate].
+  String get startMonthKey => startDate.length >= 7 ? startDate.substring(0, 7) : '';
+
+  /// Khóa tháng `yyyy-MM` trích từ [endDate] (dự phòng về [startMonthKey] nếu rỗng).
+  String get endMonthKey => endDate.length >= 7 ? endDate.substring(0, 7) : startMonthKey;
+
+  /// Kiểm tra đơn nghỉ có giao với tháng `yyyy-MM` hay không.
+  bool matchesMonth(String monthKey) {
+    final trimmed = monthKey.trim();
+    if (trimmed.isEmpty) return true;
+    final startM = startMonthKey;
+    if (startM.isEmpty) return false;
+    final endM = endMonthKey.isEmpty ? startM : endMonthKey;
+    return startM.compareTo(trimmed) <= 0 && trimmed.compareTo(endM) <= 0;
+  }
+
+  /// Kiểm tra khoảng ngày nghỉ `[startDate, endDate]` có bao phủ `dateKey` (`yyyy-MM-dd`) hay không.
+  bool coversDateKey(String dateKey) {
+    final trimmed = dateKey.trim();
+    if (trimmed.isEmpty || startDate.isEmpty) return false;
+    final effectiveEnd = endDate.isEmpty ? startDate : endDate;
+    return startDate.compareTo(trimmed) <= 0 && trimmed.compareTo(effectiveEnd) <= 0;
+  }
+
   @override
   List<Object?> get props => [
     id,
@@ -49,6 +75,7 @@ class LeaveRequest extends Equatable {
     studentName,
     classroomId,
     className,
+    requesterId,
     requesterName,
     startDate,
     endDate,

@@ -1988,6 +1988,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get announcementsAllClasses => 'All classes';
 
   @override
+  String get rdAnnOpenCareSameDay => 'Open Care Book for this day';
+
+  @override
+  String get rdAnnMessageTeacher => 'Message teacher';
+
+  @override
+  String get rdAnnLoadMore => 'Load older activities';
+
+  @override
+  String get rdAnnFilterMyChildClass => 'Child\'s class';
+
+  @override
+  String get rdAnnFilterAllAnnouncements => 'All announcements';
+
+  @override
   String get attendanceParentTitle => 'Attendance';
 
   @override
@@ -2350,6 +2365,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hoa Nang messaging only connects verified parents with their child\'s homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.';
 
   @override
+  String get rdChatFilterInbox => 'Inbox';
+
+  @override
+  String get rdChatFilterArchived => 'Archived';
+
+  @override
+  String get rdChatUnarchiveAction => 'Unarchive';
+
+  @override
+  String get rdChatUnarchivedNotice => 'Conversation restored to inbox.';
+
+  @override
+  String get rdChatFilterAllChildren => 'All children';
+
+  @override
+  String get rdChatFilterAllClasses => 'All classes';
+
+  @override
+  String get rdChatEmptyArchivedTitle => 'No archived conversations';
+
+  @override
   String get classroomsSwitchClass => 'Choose class';
 
   @override
@@ -2471,6 +2507,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classroomsAllergyReminderMessage => 'Tap any child to view severe allergy alerts and authorized pickers.';
+
+  @override
+  String get rdClsQuickAttendance => 'Class attendance';
+
+  @override
+  String rdClsStudentAllergyChip(String summary) {
+    return 'Allergy: $summary';
+  }
+
+  @override
+  String get rdClsStudentMedicalChip => 'Medical note';
+
+  @override
+  String get rdClsOpenPersonalCareBtn => 'Individual care report';
+
+  @override
+  String get rdClsOpenMonthlyAttBtn => 'View monthly attendance';
+
+  @override
+  String get rdClsAddStudentBtn => 'Add student';
+
+  @override
+  String get rdClsEditStudentBtn => 'Edit student info';
+
+  @override
+  String get rdClsStudentFormAddTitle => 'Add student to class';
+
+  @override
+  String get rdClsStudentFormEditTitle => 'Update student information';
+
+  @override
+  String get rdClsStudentFormPreviewTitle => 'Preview student information';
+
+  @override
+  String get rdClsStudentFormSaved => 'Student information saved successfully.';
+
+  @override
+  String get rdClsParentContactsSection => 'Parent contacts';
+
+  @override
+  String get rdClsParentPrimaryBadge => 'Primary';
+
+  @override
+  String get rdClsHealthInsuranceLabel => 'Health insurance ID';
+
+  @override
+  String get rdClsBloodTypeLabel => 'Blood type';
+
+  @override
+  String get rdClsGrowthAddBtn => 'Record growth';
+
+  @override
+  String get rdClsGrowthSheetTitle => 'Record weight & height';
+
+  @override
+  String get rdClsGrowthMonthLabel => 'Measurement month (YYYY-MM)';
+
+  @override
+  String get rdClsGrowthWeightLabel => 'Weight (kg, 1–120)';
+
+  @override
+  String get rdClsGrowthHeightLabel => 'Height (cm, 30–200)';
+
+  @override
+  String get rdClsGrowthNoteLabel => 'Growth note';
+
+  @override
+  String get rdClsGrowthInvalidInput =>
+      'Please enter a valid YYYY-MM month, weight 1–120 kg, height 30–200 cm, and plausible BMI.';
+
+  @override
+  String get rdClsGrowthPreviewTitle => 'Confirm growth measurement';
+
+  @override
+  String get rdClsGrowthDeleteTitle => 'Delete growth record?';
+
+  @override
+  String rdClsGrowthDeleteBody(String month, String studentName) {
+    return 'Delete the $month growth record for $studentName?';
+  }
+
+  @override
+  String get rdClsVaxAddBtn => 'Add vaccination';
+
+  @override
+  String get rdClsVaxSheetTitle => 'Record vaccination';
+
+  @override
+  String get rdClsVaxNameLabel => 'Vaccine name';
+
+  @override
+  String get rdClsVaxDoseLabel => 'Dose number (1–20)';
+
+  @override
+  String get rdClsVaxDateLabel => 'Vaccination date';
+
+  @override
+  String get rdClsVaxFacilityLabel => 'Vaccination facility';
+
+  @override
+  String get rdClsVaxStatusLabel => 'Vaccination status';
+
+  @override
+  String get rdClsVaxInvalidInput =>
+      'Please enter vaccine name, dose (1–20), and a date not before the child\'s birth date.';
+
+  @override
+  String rdClsVaxPreviewTitle(String studentName) {
+    return 'Confirm vaccination for $studentName';
+  }
+
+  @override
+  String get rdClsVaxDeleteTitle => 'Delete vaccination record?';
+
+  @override
+  String rdClsVaxDeleteBody(String vaccineName, String studentName) {
+    return 'Delete vaccination $vaccineName for $studentName?';
+  }
 
   @override
   String get appName => 'Hoa Nang School';
@@ -3358,6 +3512,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyCareAllergyReminderMessage =>
       'Check food allergies and each child\'s health status before sending the report.';
+
+  @override
+  String get rdCareStudentPreviewTitle => 'Preview report sent to parent';
+
+  @override
+  String rdCareStudentPreviewSub(String studentName) {
+    return 'This note will be visible directly in $studentName\'s Parent Care Book.';
+  }
+
+  @override
+  String get rdCareHistoryEmptyForDate => 'No daily care report saved for the selected date.';
+
+  @override
+  String get rdCareHistoryAllDatesBtn => 'Show all dates';
 
   @override
   String get feedbackTitle => 'Feedback to school';
@@ -5020,6 +5188,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String healthLatestMeasuredDate(String date) {
     return 'Last measured: $date';
+  }
+
+  @override
+  String get rdHealthParentContactSection => 'Linked parent';
+
+  @override
+  String get rdHealthEmergencyContactSection => 'Emergency contact';
+
+  @override
+  String get rdHealthSchoolVerifiedSection => 'School-verified enrollment';
+
+  @override
+  String get rdHealthAdmissionDateLabel => 'Admission date';
+
+  @override
+  String get rdHealthSchoolYearLabel => 'School year';
+
+  @override
+  String get rdHealthSummarySection => 'Health & care notes';
+
+  @override
+  String get rdHealthOpenFullBtn => 'View full health & growth chart';
+
+  @override
+  String get rdHealthViewProfileRequestsBtn => 'View submitted profile requests';
+
+  @override
+  String get rdHealthTransferHistorySection => 'Class transfer history';
+
+  @override
+  String get rdHealthTransferHistoryEmpty => 'No class transfer history yet.';
+
+  @override
+  String rdHealthTransferArrow(String fromClass, String toClass) {
+    return '$fromClass → $toClass';
+  }
+
+  @override
+  String get rdHealthVaxStatusCompleted => 'Completed';
+
+  @override
+  String get rdHealthVaxStatusScheduled => 'Scheduled';
+
+  @override
+  String get rdHealthVaxStatusMissed => 'Missed / Postponed';
+
+  @override
+  String rdHealthVaxFacility(String facility) {
+    return 'Facility: $facility';
   }
 
   @override
@@ -9063,6 +9280,45 @@ class AppLocalizationsEn extends AppLocalizations {
       'Try another status or clear the filter to view all submitted requests.';
 
   @override
+  String get rdLeaveFilterCancelled => 'Cancelled';
+
+  @override
+  String get rdLeaveStatusCancelled => 'Cancelled';
+
+  @override
+  String get rdLeaveFilterAllMonths => 'All months';
+
+  @override
+  String get rdLeaveCancelBtn => 'Cancel request';
+
+  @override
+  String get rdLeaveCancelConfirmTitle => 'Confirm leave cancellation';
+
+  @override
+  String rdLeaveCancelConfirmBody(String studentName, String dateRange, String reason) {
+    return 'Cancel the leave request for $studentName ($dateRange)?\nReason: $reason';
+  }
+
+  @override
+  String get rdLeaveCancelSuccess => 'Leave request cancelled.';
+
+  @override
+  String get rdLeaveCancelNotOpenYet =>
+      'In-app leave cancellation is not enabled by the school yet; please contact the homeroom teacher.';
+
+  @override
+  String get rdLeaveCancelNoLongerAllowed =>
+      'This leave request has already been processed and can no longer be cancelled.';
+
+  @override
+  String rdLeaveTeacherAttStatus(String status) {
+    return 'Attendance status: $status';
+  }
+
+  @override
+  String get rdLeaveTeacherOpenAttBtn => 'Open class attendance';
+
+  @override
   String get notificationsTitle => 'Notifications';
 
   @override
@@ -9293,6 +9549,76 @@ class AppLocalizationsEn extends AppLocalizations {
       'If your child develops a new food allergy, please update the Health section or message the teacher.';
 
   @override
+  String get rdNutrAllDays => 'All week';
+
+  @override
+  String get rdNutrTodayBadge => 'Today';
+
+  @override
+  String get rdNutrDayNoDishes => 'No dishes scheduled for this day.';
+
+  @override
+  String get rdNutrMenuUnpublishedTitle => 'Weekly menu not published yet';
+
+  @override
+  String get rdNutrMenuUnpublishedSub => 'The school is finalizing and approving this week\'s menu.';
+
+  @override
+  String rdNutrChildAllergyChip(String allergens) {
+    return 'Child allergy alert: $allergens';
+  }
+
+  @override
+  String get rdNutrClassDayDetailBtn => 'Class meal & serving details';
+
+  @override
+  String rdNutrClassDayDetailTitle(String dayLabel) {
+    return 'Class meal details — $dayLabel';
+  }
+
+  @override
+  String rdNutrPlannedServings(String count) {
+    return 'Planned servings: $count';
+  }
+
+  @override
+  String rdNutrAffectedStudents(String names) {
+    return 'Students with allergy alerts: $names';
+  }
+
+  @override
+  String get rdNutrServingStatusNone => 'Kitchen has not recorded serving delivery for this date yet.';
+
+  @override
+  String get rdNutrReceiptPreviewTitle => 'Review meal serving receipt';
+
+  @override
+  String rdNutrReceiptPreviewBody(String className, String dateLabel, String delivered, String received) {
+    return 'Class: $className\nDate: $dateLabel\nDelivered: $delivered\nConfirmed received: $received';
+  }
+
+  @override
+  String get rdNutrServingHistoryTitle => 'Meal serving history';
+
+  @override
+  String get rdNutrServingHistoryEmpty => 'No meal serving history for the selected date.';
+
+  @override
+  String rdNutrHistoryCooked(String count) {
+    return 'Cooked: $count servings';
+  }
+
+  @override
+  String rdNutrHistoryDelivered(String count) {
+    return 'Delivered: $count servings';
+  }
+
+  @override
+  String rdNutrHistoryReceived(String count) {
+    return 'Class received: $count servings';
+  }
+
+  @override
   String get parentHomeNotificationsTooltip => 'Notifications';
 
   @override
@@ -9462,6 +9788,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get parentHomeQuickSchoolFeedback => 'School feedback';
+
+  @override
+  String get rdParentQuickMessages => 'Messages';
 
   @override
   String get personalProfileTitle => 'Personal profile';
@@ -9982,6 +10311,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pickupsReviewTimeUnspecified => 'Not specified';
+
+  @override
+  String get rdPickupSchoolVerified => 'School verified';
+
+  @override
+  String get rdPickupNewPickerHint => 'Picker not in the authorized list?';
+
+  @override
+  String get rdPickupNewPickerBtn => 'Request to add a new authorized picker';
+
+  @override
+  String rdPickupStudentHeader(String studentName) {
+    return 'Student: $studentName';
+  }
+
+  @override
+  String get rdPickupVerifyOtpBtn => 'Verify pickup OTP';
+
+  @override
+  String get rdPickupPastDateReadOnly =>
+      'Viewing historical pickup roster — handover/undo is only available for today.';
 
   @override
   String get prinClearFilters => 'Clear Filters';
@@ -12694,6 +13044,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReqPickerVehiclePlate => 'License plate';
 
   @override
+  String rdProfReqCompare(String oldVal, String newVal) {
+    return '$oldVal → $newVal';
+  }
+
+  @override
+  String get rdProfReqCurrentEmpty => 'Not set';
+
+  @override
+  String get rdProfReqPreviewTitle => 'Review proposed profile changes';
+
+  @override
+  String get rdProfReqPreviewSubtitle => 'Review current vs proposed values before submitting for school approval.';
+
+  @override
+  String get rdProfReqConfirmSubmit => 'Confirm & submit request';
+
+  @override
+  String get rdProfReqFieldFullName => 'Child full name';
+
+  @override
+  String get rdProfReqFieldBirthDate => 'Date of birth';
+
+  @override
+  String get rdProfReqFieldGender => 'Gender';
+
+  @override
+  String get rdProfReqFieldNationality => 'Nationality';
+
+  @override
+  String get rdProfReqFieldEthnicity => 'Ethnicity';
+
+  @override
+  String get rdProfReqFieldBirthPlace => 'Place of birth';
+
+  @override
   String get settingsRoleParent => 'Parent';
 
   @override
@@ -13473,6 +13858,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brandKitTagPlayful => 'Playful';
 
   @override
+  String get rdMenuTeacherGroupClass => 'Classroom operations';
+
+  @override
+  String get rdMenuTeacherGroupCare => 'Care & nutrition';
+
+  @override
+  String get rdMenuTeacherGroupPersonal => 'Personal work & profile';
+
+  @override
+  String get rdMenuShortcutCareHistory => 'Care report history';
+
+  @override
+  String get rdMenuShortcutCareHistorySub => 'Review past class reports';
+
+  @override
   String get payrollTitle => 'My Payslip';
 
   @override
@@ -13879,6 +14279,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffTasksHistoryTitle => 'Activity history';
 
   @override
+  String get rdTaskAllPriorities => 'All priorities';
+
+  @override
+  String get rdTaskPriorityNormal => 'Normal';
+
+  @override
+  String get rdTaskPriorityHigh => 'High';
+
+  @override
+  String get rdTaskPriorityUrgent => 'Urgent';
+
+  @override
+  String get rdTaskOpenInternalNotices => 'Internal notices';
+
+  @override
   String get timekeepingTitle => 'My Timekeeping';
 
   @override
@@ -14139,6 +14554,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timekeepingSourceMerged => 'Merged';
+
+  @override
+  String rdTkDayDetailTitle(String dateLabel) {
+    return 'Workday detail — $dateLabel';
+  }
+
+  @override
+  String get rdTkDayNoRecord => 'No timekeeping record for this date yet.';
+
+  @override
+  String get rdTkDayOffOrLeave => 'Day off / No scheduled shift.';
+
+  @override
+  String get rdTkDayIncompleteHint =>
+      'Missing check-in/out or discrepancy detected — you can submit an adjustment request.';
+
+  @override
+  String get rdTkQuickExplainBtn => 'Request adjustment for this day';
+
+  @override
+  String get rdTkAdjSectionTitle => 'Attendance adjustment requests';
+
+  @override
+  String get rdTkAdjSaveDraftBtn => 'Save draft';
+
+  @override
+  String get rdTkAdjSubmitBtn => 'Submit for approval';
+
+  @override
+  String get rdTkAdjEditBtn => 'Edit request';
+
+  @override
+  String get rdTkAdjCancelBtn => 'Cancel request';
+
+  @override
+  String get rdTkAdjCancelReasonLabel => 'Cancellation reason';
+
+  @override
+  String rdTkAdjCompare(String oldTime, String newTime) {
+    return 'Recorded: $oldTime → Proposed: $newTime';
+  }
+
+  @override
+  String get rdTkAdjStatusDraft => 'Draft';
+
+  @override
+  String get rdTkScheduleWeekPrev => 'Previous week';
+
+  @override
+  String get rdTkScheduleWeekNext => 'Next week';
+
+  @override
+  String get rdTkScheduleMainBadge => 'Primary schedule';
+
+  @override
+  String get rdTkScheduleSubBadge => 'Substitute duty';
+
+  @override
+  String get rdTkScheduleShiftDetailTitle => 'Shift & assignment detail';
+
+  @override
+  String get rdTkScheduleSchoolNotices => 'School internal notices';
 
   @override
   String get studentsSwitchChild => 'Choose child';
@@ -14608,4 +15085,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tuitionCopyTxnRef => 'Copy transaction reference';
+
+  @override
+  String get rdTuitionAllPeriods => 'All periods';
+
+  @override
+  String get rdTuitionPaidAmount => 'Paid';
 }

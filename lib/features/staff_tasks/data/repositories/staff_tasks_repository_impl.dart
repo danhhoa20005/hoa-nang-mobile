@@ -19,6 +19,7 @@ class StaffTasksRepositoryImpl implements StaffTasksRepository {
   Future<Result<List<PrincipalTask>>> listTasks({
     String? department,
     PrincipalTaskStatus? status,
+    String? priority,
     Cancellation? cancellation,
   }) => guardResult(() async {
     final body = await _api.get(
@@ -27,6 +28,7 @@ class StaffTasksRepositoryImpl implements StaffTasksRepository {
         'limit': 50,
         if (department != null && department.isNotEmpty) 'department': department,
         if (status != null) 'status': status.apiValue,
+        if (priority != null && priority.isNotEmpty) 'priority': priority,
       },
       cancellation: cancellation,
     );

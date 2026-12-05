@@ -34,6 +34,9 @@ void main() {
 
   setUp(() {
     repo = _MockRepo();
+    when(
+      () => repo.getMyTimekeeping(cancellation: any(named: 'cancellation')),
+    ).thenAnswer((_) async => const Result.success(MyTimekeepingData()));
   });
 
   test('P1-10: InternalNoticesBloc bỏ qua LoadMore khi đang refreshing và khử trùng ID', () async {

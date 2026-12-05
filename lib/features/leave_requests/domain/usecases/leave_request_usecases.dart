@@ -47,3 +47,16 @@ class SubmitLeaveRequest {
     return _repository.submitLeaveRequest(trimmed);
   }
 }
+
+/// Hủy đơn xin nghỉ đang ở trạng thái chờ duyệt của phụ huynh.
+class CancelLeaveRequest {
+  const CancelLeaveRequest(this._repository);
+
+  final LeaveRequestRepository _repository;
+
+  Future<Result<void>> call(String id) {
+    final trimmed = id.trim();
+    if (trimmed.isEmpty) return Future.value(const Result.failure(ValidationFailure()));
+    return _repository.cancelLeaveRequest(trimmed);
+  }
+}

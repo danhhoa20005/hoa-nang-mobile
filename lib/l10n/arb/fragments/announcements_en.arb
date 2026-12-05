@@ -14,9 +14,29 @@
   "announcementsSubmit": "Send to class parents",
   "announcementsConfirmTitle": "Send class announcement?",
   "announcementsConfirmMessage": "This announcement will be sent to all parents in {className} and cannot be recalled.",
-  "@announcementsConfirmMessage": {"placeholders": {"className": {"type": "String"}}},
+  "@announcementsConfirmMessage": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
   "announcementsCreatedSuccess": "Announcement sent to class parents.",
   "announcementsByAuthor": "{author} · {time}",
-  "@announcementsByAuthor": {"placeholders": {"author": {"type": "String"}, "time": {"type": "String"}}},
-  "announcementsAllClasses": "All classes"
+  "@announcementsByAuthor": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "announcementsAllClasses": "All classes",
+  "rdAnnOpenCareSameDay": "Open Care Book for this day",
+  "rdAnnMessageTeacher": "Message teacher",
+  "rdAnnLoadMore": "Load older activities",
+  "rdAnnFilterMyChildClass": "Child's class",
+  "rdAnnFilterAllAnnouncements": "All announcements"
 }

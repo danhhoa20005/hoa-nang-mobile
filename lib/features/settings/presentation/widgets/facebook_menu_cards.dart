@@ -47,8 +47,8 @@ class FacebookShortcutCardGrid extends StatelessWidget {
           children: [for (final item in visibleItems) _FacebookShortcutCard(item: item)],
         ),
         if (hasOverflow) ...[
-          const SizedBox(height: 10),
-          _FacebookMoreButton(
+          const SizedBox(height: AppSpacing.xs),
+          FacebookMoreButton(
             expanded: showAll,
             hiddenCount: items.length - initialVisibleCount,
             onTap: onToggleShowAll!,
@@ -59,8 +59,8 @@ class FacebookShortcutCardGrid extends StatelessWidget {
   }
 }
 
-class _FacebookMoreButton extends StatelessWidget {
-  const _FacebookMoreButton({required this.expanded, required this.hiddenCount, required this.onTap});
+class FacebookMoreButton extends StatelessWidget {
+  const FacebookMoreButton({super.key, required this.expanded, required this.hiddenCount, required this.onTap});
 
   final bool expanded;
   final int hiddenCount;

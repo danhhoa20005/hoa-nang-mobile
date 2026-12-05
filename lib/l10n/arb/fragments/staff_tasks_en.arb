@@ -17,16 +17,40 @@
   "staffTasksHeroExecutiveSubtitle": "Track progress, assign new tasks, and request revisions when needed.",
   "staffTasksHeroStaffSubtitle": "Accept assigned work and submit completion updates.",
   "staffTasksFilterAllCount": "All ({count})",
-  "@staffTasksFilterAllCount": {"placeholders": {"count": {"type": "int"}}},
+  "@staffTasksFilterAllCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksFilterTodayCount": "Today ({count})",
-  "@staffTasksFilterTodayCount": {"placeholders": {"count": {"type": "int"}}},
+  "@staffTasksFilterTodayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksFilterOverdueCount": "Overdue ({count})",
-  "@staffTasksFilterOverdueCount": {"placeholders": {"count": {"type": "int"}}},
+  "@staffTasksFilterOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksFilterAllStatuses": "All statuses",
   "staffTasksFilterEmptyTitle": "No tasks match the filter",
   "staffTasksFilterEmptyMessage": "Try another timeframe or clear the filter to view all tasks.",
   "staffTasksDetailListHeader": "Task details ({count})",
-  "@staffTasksDetailListHeader": {"placeholders": {"count": {"type": "int"}}},
+  "@staffTasksDetailListHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksCreateTitle": "Assign task to department",
   "staffTasksCreateTitleLabel": "Task title *",
   "staffTasksCreateTitleHint": "e.g. Complete monthly records",
@@ -36,7 +60,13 @@
   "staffTasksCreatePriorityLabel": "Priority",
   "staffTasksCreatePickDueDate": "Select due date (optional)",
   "staffTasksCreateDueDateValue": "Due date: {date}",
-  "@staffTasksCreateDueDateValue": {"placeholders": {"date": {"type": "String"}}},
+  "@staffTasksCreateDueDateValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksCreateDescriptionLabel": "Details",
   "staffTasksCreateDescriptionHint": "Requirements, deliverables, or notes...",
   "staffTasksCreateSubmitAction": "Assign task now",
@@ -45,7 +75,16 @@
   "staffTasksStatCompleted": "Completed",
   "staffTasksProgressTitle": "Task completion progress",
   "staffTasksProgressSummary": "{done}/{total} done",
-  "@staffTasksProgressSummary": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@staffTasksProgressSummary": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "staffTasksMeterReview": "Review",
   "staffTasksMeterPending": "Pending",
   "staffTasksChecklistTitle": "Priority task list",
@@ -54,15 +93,45 @@
   "staffTasksChecklistStaffSubtitle": "Tap an active task to accept or report completion",
   "staffTasksChecklistAllDone": "All tasks in this list are completed",
   "staffTasksDueShort": "Due {date}",
-  "@staffTasksDueShort": {"placeholders": {"date": {"type": "String"}}},
+  "@staffTasksDueShort": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksDepartmentMeta": "Department: {department}",
-  "@staffTasksDepartmentMeta": {"placeholders": {"department": {"type": "String"}}},
+  "@staffTasksDepartmentMeta": {
+    "placeholders": {
+      "department": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksAssignedByMeta": "Assigned by: {name}",
-  "@staffTasksAssignedByMeta": {"placeholders": {"name": {"type": "String"}}},
+  "@staffTasksAssignedByMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksDueColon": "Due: {date}",
-  "@staffTasksDueColon": {"placeholders": {"date": {"type": "String"}}},
+  "@staffTasksDueColon": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksResultReportMeta": "Reported result: {note}",
-  "@staffTasksResultReportMeta": {"placeholders": {"note": {"type": "String"}}},
+  "@staffTasksResultReportMeta": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksActionAccept": "Accept",
   "staffTasksActionReportComplete": "Report complete",
   "staffTasksActionRequestReview": "Request review",
@@ -73,7 +142,18 @@
   "staffTasksFieldCreatedAt": "Created",
   "staffTasksFieldDueDate": "Due date",
   "staffTasksDueDateOverdue": "{date} (Overdue)",
-  "@staffTasksDueDateOverdue": {"placeholders": {"date": {"type": "String"}}},
+  "@staffTasksDueDateOverdue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staffTasksResultReportTitle": "Reported result",
-  "staffTasksHistoryTitle": "Activity history"
+  "staffTasksHistoryTitle": "Activity history",
+  "rdTaskAllPriorities": "All priorities",
+  "rdTaskPriorityNormal": "Normal",
+  "rdTaskPriorityHigh": "High",
+  "rdTaskPriorityUrgent": "Urgent",
+  "rdTaskOpenInternalNotices": "Internal notices"
 }

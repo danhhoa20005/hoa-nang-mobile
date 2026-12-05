@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
@@ -15,6 +16,10 @@ import 'package:school_mobile/l10n/gen/app_localizations.dart';
 class _MockStaffTasksBloc extends MockBloc<StaffTasksEvent, StaffTasksState> implements StaffTasksBloc {}
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(const StaffTasksLoaded());
+  });
+
   test('S08/CH09: StaffTasksMapper ánh xạ đầy đủ history[] và sourceType', () {
     final task = StaffTasksMapper.task({
       '_id': 't1',
@@ -110,25 +115,74 @@ void main() {
     expect(find.textContaining('Người giao: Hiệu trưởng Lan'), findsWidgets);
 
     // Lọc "Quá hạn" chỉ giữ lại task quá hạn.
+    await tester.ensureVisible(find.text('Quá hạn (1)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Quá hạn (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Gửi báo cáo vật tư'), findsWidgets);
     expect(find.text('Kiểm tra mẫu lưu thực phẩm'), findsNothing);
 
     // Quay lại "Tất cả" và chạm thẻ chi tiết để mở bottom sheet lịch sử.
+    await tester.ensureVisible(find.text('Tất cả (2)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Tất cả (2)'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Lưu đầy đủ mẫu 24h theo quy định'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    final mainScrollable = find
+        .descendant(of: find.byType(SingleChildScrollView), matching: find.byType(Scrollable))
+        .at(1);
+    await tester.scrollUntilVisible(find.text('Lưu đầy đủ mẫu 24h theo quy định'), 200, scrollable: mainScrollable);
+    await tester.ensureVisible(find.text('Lưu đầy đủ mẫu 24h theo quy định'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lưu đầy đủ mẫu 24h theo quy định'));
     await tester.pumpAndSettle();
 
     expect(find.text('Lịch sử cập nhật'), findsOneWidget);
     expect(find.text('Thực hiện trong sáng nay'), findsOneWidget);
     expect(find.text('Hiệu trưởng Lan'), findsWidgets);
+  });
+
+  testWidgets('STT 85: StaffTasksView có chip lọc mức ưu tiên và lối tắt mở /teacher/internal-notices', (tester) async {
+    final bloc = _MockStaffTasksBloc();
+    when(() => bloc.state).thenReturn(const StaffTasksState(status: LoadStatus.empty));
+
+    final router = GoRouter(
+      initialLocation: '/teacher/tasks',
+      routes: [
+        GoRoute(
+          path: '/teacher/tasks',
+          builder: (_, _) =>
+              BlocProvider<StaffTasksBloc>.value(value: bloc, child: const StaffTasksView(isExecutive: false)),
+        ),
+        GoRoute(
+          path: '/teacher/internal-notices',
+          builder: (_, _) => const Scaffold(body: Text('NOTICES_PAGE')),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mọi mức ưu tiên'), findsOneWidget);
+    await tester.ensureVisible(find.text('Khẩn cấp'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Khẩn cấp'));
+    await tester.pumpAndSettle();
+    verify(() => bloc.add(const StaffTasksLoaded(priorityFilter: 'urgent'))).called(1);
+
+    await tester.ensureVisible(find.text('Thông báo nội bộ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Thông báo nội bộ'));
+    await tester.pumpAndSettle();
+    expect(find.text('NOTICES_PAGE'), findsOneWidget);
   });
 
   testWidgets(
@@ -150,11 +204,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Khi danh sách rỗng theo filter, chip lọc vẫn hiển thị phía trên để đổi lại "Mọi trạng thái".
       expect(find.text('Mọi trạng thái'), findsOneWidget);
       expect(find.text(PrincipalTaskStatus.completed.label), findsOneWidget);
 
-      // Task có status = unknown không hiển thị nút Tiếp nhận (tránh hành động sai trạng thái).
       final blocUnknown = _MockStaffTasksBloc();
       when(() => blocUnknown.state).thenReturn(
         const StaffTasksState(

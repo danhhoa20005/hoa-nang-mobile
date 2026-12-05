@@ -74,7 +74,7 @@ class _TuitionListView extends StatelessWidget {
                   final child = childState.selected;
                   if (child == null) return const SizedBox.shrink();
                   return HnContextSelectorCard(
-                    leading: AppAvatar(name: child.fullName, size: 38),
+                    leading: AppAvatar(name: child.fullName, photoUrl: child.avatarUrl, size: 38),
                     title: child.fullName,
                     subtitle: child.className.isNotEmpty ? child.className : null,
                     semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
@@ -109,8 +109,6 @@ class _TuitionListView extends StatelessWidget {
   }
 }
 
-enum _TuitionFilter { all, unpaid, paid }
-
 class _InvoiceList extends StatefulWidget {
   const _InvoiceList({required this.state});
 
@@ -121,13 +119,44 @@ class _InvoiceList extends StatefulWidget {
 }
 
 class _InvoiceListState extends State<_InvoiceList> {
-  _TuitionFilter _filter = _TuitionFilter.all;
+  late String? _selectedPeriod = widget.state.selectedPeriod;
+  late TuitionStatusFilter _statusFilter = widget.state.statusFilter;
 
-  List<TuitionInvoice> _filtered(List<TuitionInvoice> invoices) => switch (_filter) {
-    _TuitionFilter.all => invoices,
-    _TuitionFilter.unpaid => invoices.where((i) => i.isOutstanding).toList(growable: false),
-    _TuitionFilter.paid => invoices.where((i) => i.status == 'paid').toList(growable: false),
-  };
+  @override
+  void didUpdateWidget(covariant _InvoiceList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.state.studentId != oldWidget.state.studentId) {
+      _selectedPeriod = widget.state.selectedPeriod;
+      _statusFilter = widget.state.statusFilter;
+      return;
+    }
+    if (widget.state.selectedPeriod != oldWidget.state.selectedPeriod) {
+      _selectedPeriod = widget.state.selectedPeriod;
+    }
+    if (widget.state.statusFilter != oldWidget.state.statusFilter) {
+      _statusFilter = widget.state.statusFilter;
+    }
+  }
+
+  void _selectPeriod(String? period) {
+    setState(() => _selectedPeriod = period);
+    context.read<TuitionListBloc>().add(TuitionPeriodSelected(period));
+  }
+
+  void _selectStatusFilter(TuitionStatusFilter filter) {
+    setState(() => _statusFilter = filter);
+    context.read<TuitionListBloc>().add(TuitionStatusFilterChanged(filter));
+  }
+
+  void _clearAllFilters() {
+    setState(() {
+      _selectedPeriod = null;
+      _statusFilter = TuitionStatusFilter.all;
+    });
+    context.read<TuitionListBloc>()
+      ..add(const TuitionPeriodSelected(null))
+      ..add(const TuitionStatusFilterChanged(TuitionStatusFilter.all));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,11 +164,19 @@ class _InvoiceListState extends State<_InvoiceList> {
     final sem = context.semantic;
     final state = widget.state;
     final locale = Localizations.localeOf(context).languageCode;
-    final hasDue = state.totalRemaining > 0 && state.unpaidCount > 0;
-    final unpaidCount = state.invoices.where((inv) => inv.isOutstanding).length;
-    final paidCount = state.invoices.where((inv) => inv.status == 'paid').length;
-    final visible = _filtered(state.invoices);
-    final latest = state.invoices.isNotEmpty ? state.invoices.first : null;
+    final periods = state.availablePeriods;
+    final scopedInvoices = state.periodInvoices(_selectedPeriod);
+    final activeScoped = scopedInvoices.where((inv) => inv.status != 'cancelled').toList(growable: false);
+    final summaryTotal = activeScoped.fold(0, (sum, inv) => sum + inv.totalAmount);
+    final summaryPaid = activeScoped.fold(0, (sum, inv) => sum + inv.paidAmount);
+    final summaryRemaining = scopedInvoices.fold(0, (sum, inv) => sum + inv.remainingAmount);
+    final unpaidCount = scopedInvoices.where((inv) => inv.isOutstanding).length;
+    final paidCount = scopedInvoices.where((inv) => inv.status == 'paid').length;
+    final hasDue = summaryRemaining > 0 && unpaidCount > 0;
+    final visible = state.filteredInvoicesFor(period: _selectedPeriod, filter: _statusFilter);
+    final latest = scopedInvoices.isNotEmpty
+        ? scopedInvoices.first
+        : (state.invoices.isNotEmpty ? state.invoices.first : null);
     final mutedBody = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45);
@@ -156,14 +193,14 @@ class _InvoiceListState extends State<_InvoiceList> {
         ),
         HnStatusHeroCard(
           eyebrow: hasDue ? l10n.tuitionHeroNeedsReconcile : l10n.tuitionHeroSettled,
-          headline: Formatters.money(state.totalRemaining, locale),
+          headline: Formatters.money(summaryRemaining, locale),
           subtitle: l10n.tuitionSummaryDueLabel,
           tone: hasDue ? HnHeroTone.warm : HnHeroTone.mint,
           // SECURITY/UX (Spec §11.5): không đặt linh vật bên cạnh số tiền còn nợ.
           mascotAsset: hasDue ? null : HoaNangKitAssets.mascotCelebrate,
           footer: hasDue
               ? Text(
-                  l10n.tuitionSummaryUnpaidCount(state.unpaidCount),
+                  l10n.tuitionSummaryUnpaidCount(unpaidCount),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
                 )
               : AppStatusChip(
@@ -176,33 +213,64 @@ class _InvoiceListState extends State<_InvoiceList> {
         const SizedBox(height: AppSpacing.sm),
         HnStatStrip(
           items: [
-            HnStatItem(label: l10n.tuitionStatTotal, value: '${state.invoices.length}'),
+            HnStatItem(label: l10n.tuitionTotalAmount, value: Formatters.money(summaryTotal, locale)),
             HnStatItem(
-              label: l10n.tuitionStatUnpaid,
-              value: '${state.unpaidCount}',
+              label: l10n.rdTuitionPaidAmount,
+              value: Formatters.money(summaryPaid, locale),
+              accentColor: sem.success,
+            ),
+            HnStatItem(
+              label: l10n.tuitionRemainingAmount,
+              value: Formatters.money(summaryRemaining, locale),
               accentColor: hasDue ? sem.warning : sem.neutral,
             ),
-            HnStatItem(label: l10n.tuitionStatPaid, value: '$paidCount', accentColor: sem.success),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
         LastUpdatedLabel(time: state.lastUpdated),
+        if (periods.length > 1) ...[
+          const SizedBox(height: AppSpacing.xs),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.xs),
+                  child: AppFilterChip(
+                    label: l10n.rdTuitionAllPeriods,
+                    selected: _selectedPeriod == null,
+                    onSelected: (_) => _selectPeriod(null),
+                  ),
+                ),
+                for (final period in periods)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.xs),
+                    child: AppFilterChip(
+                      label: period,
+                      selected: _selectedPeriod == period,
+                      onSelected: (_) => _selectPeriod(period),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xs),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
               for (final (f, label) in [
-                (_TuitionFilter.all, l10n.tuitionFilterAllCount(state.invoices.length)),
-                (_TuitionFilter.unpaid, l10n.tuitionFilterUnpaidCount(unpaidCount)),
-                (_TuitionFilter.paid, l10n.tuitionFilterPaidCount(paidCount)),
+                (TuitionStatusFilter.all, l10n.tuitionFilterAllCount(scopedInvoices.length)),
+                (TuitionStatusFilter.unpaid, l10n.tuitionFilterUnpaidCount(unpaidCount)),
+                (TuitionStatusFilter.paid, l10n.tuitionFilterPaidCount(paidCount)),
               ])
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: AppFilterChip(
                     label: label,
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
+                    selected: _statusFilter == f,
+                    onSelected: (_) => _selectStatusFilter(f),
                   ),
                 ),
             ],
@@ -214,7 +282,7 @@ class _InvoiceListState extends State<_InvoiceList> {
             title: l10n.tuitionEmptyFilterTitle,
             message: l10n.tuitionEmptyFilterMessage,
             clearLabel: l10n.commonClearFilter,
-            onClearFilter: () => setState(() => _filter = _TuitionFilter.all),
+            onClearFilter: _clearAllFilters,
           )
         else
           HnGroupedCard(
@@ -289,18 +357,18 @@ class _InvoiceGroupedRow extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.input,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xxs / 2),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               HnIconPod.fromTone(
                 asset: HoaNangKitAssets.moduleFees,
                 tone: act.learning,
-                size: 40,
-                iconSize: 24,
-                borderRadius: 12,
+                size: AppSizes.avatarSm,
+                iconSize: AppSizes.icon,
+                borderRadius: AppRadius.sm,
                 elevated: false,
                 fallbackIcon: Icons.receipt_long_rounded,
               ),
@@ -327,6 +395,7 @@ class _InvoiceGroupedRow extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xxs),
                     AppReadableText(
                       '${l10n.tuitionTotalAmount}: ${Formatters.money(invoice.totalAmount, locale)}'
+                      ' · ${l10n.rdTuitionPaidAmount}: ${Formatters.money(invoice.paidAmount, locale)}'
                       '${invoice.dueDate != null ? ' · ${l10n.tuitionDueDate}: ${Formatters.date(invoice.dueDate, locale)}' : ''}',
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                       preferSingleLine: false,
@@ -335,7 +404,7 @@ class _InvoiceGroupedRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
-              Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
+              Icon(Icons.chevron_right_rounded, size: AppSizes.iconSm, color: scheme.onSurfaceVariant),
             ],
           ),
         ),

@@ -84,6 +84,37 @@ void main() {
         ProfileRequestsState(status: LoadStatus.empty, studentId: 's1', lastUpdated: _now),
       ],
     );
+
+    blocTest<ProfileRequestsBloc, ProfileRequestsState>(
+      'STT 19.2: tải kèm currentStudent từ GetStudentDetail để đối chiếu cũ/mới',
+      setUp: () {
+        when(
+          () => profileRepo.getRequests(
+            studentId: 's1',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([_req]));
+        when(
+          () => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success(_baseline));
+      },
+      build: () => ProfileRequestsBloc(
+        GetProfileChangeRequests(profileRepo),
+        getStudentDetail: GetStudentDetail(studentRepo),
+        clock: () => _now,
+      ),
+      act: (b) => b.add(const ProfileRequestsLoaded('s1')),
+      expect: () => [
+        const ProfileRequestsState(status: LoadStatus.loading, studentId: 's1'),
+        ProfileRequestsState(
+          status: LoadStatus.success,
+          studentId: 's1',
+          requests: const [_req],
+          currentStudent: _baseline,
+          lastUpdated: _now,
+        ),
+      ],
+    );
   });
 
   group('ProfileRequestFormBloc', () {

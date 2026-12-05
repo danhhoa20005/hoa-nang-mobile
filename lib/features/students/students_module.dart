@@ -12,5 +12,12 @@ void registerStudentsModule(GetIt sl) {
     ..registerLazySingleton(() => GetMyChildren(sl()))
     ..registerLazySingleton(() => GetClassStudents(sl()))
     ..registerLazySingleton(() => GetStudentDetail(sl()))
+    ..registerLazySingleton(() => GetStudentTransferHistory(sl()))
+    ..registerLazySingleton(() => CreateStudent(sl()))
+    ..registerLazySingleton(() => UpdateStudentByTeacher(sl()))
+    ..registerLazySingleton(() => UpsertStudentGrowthRecord(sl()))
+    ..registerLazySingleton(() => DeleteStudentGrowthRecord(sl()))
+    ..registerLazySingleton(() => AddStudentVaccination(sl()))
+    ..registerLazySingleton(() => DeleteStudentVaccination(sl()))
     ..registerFactory(() => ChildSelectorBloc(sl()));
 }

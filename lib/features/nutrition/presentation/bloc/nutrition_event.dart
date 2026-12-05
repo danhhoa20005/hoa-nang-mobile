@@ -1,6 +1,6 @@
 part of 'nutrition_bloc.dart';
 
-/// Sự kiện tải thực đơn tuần và cảnh báo dị ứng lớp (với giáo viên).
+/// Sự kiện tải thực đơn tuần, dị ứng bé/lớp và vận hành suất ăn (với giáo viên).
 sealed class NutritionEvent extends Equatable {
   const NutritionEvent();
 
@@ -9,23 +9,25 @@ sealed class NutritionEvent extends Equatable {
 }
 
 final class NutritionRequested extends NutritionEvent {
-  const NutritionRequested({this.classroomId, required this.isTeacher});
+  const NutritionRequested({this.classroomId, this.studentId, required this.isTeacher});
 
   final String? classroomId;
+  final String? studentId;
   final bool isTeacher;
 
   @override
-  List<Object?> get props => [classroomId, isTeacher];
+  List<Object?> get props => [classroomId, studentId, isTeacher];
 }
 
 final class NutritionRefreshed extends NutritionEvent {
-  const NutritionRefreshed({this.classroomId, required this.isTeacher});
+  const NutritionRefreshed({this.classroomId, this.studentId, required this.isTeacher});
 
   final String? classroomId;
+  final String? studentId;
   final bool isTeacher;
 
   @override
-  List<Object?> get props => [classroomId, isTeacher];
+  List<Object?> get props => [classroomId, studentId, isTeacher];
 }
 
 final class NutritionMenuSelected extends NutritionEvent {
@@ -37,9 +39,24 @@ final class NutritionMenuSelected extends NutritionEvent {
   List<Object?> get props => [menuId];
 }
 
-/// Tải lại riêng trạng thái nhận suất ăn hôm nay của lớp (giáo viên).
+/// Giáo viên đổi ngày xem thông tin suất ăn & lịch sử giao nhận.
+final class NutritionServingDateSelected extends NutritionEvent {
+  const NutritionServingDateSelected(this.dateKey);
+
+  final String dateKey;
+
+  @override
+  List<Object?> get props => [dateKey];
+}
+
+/// Tải lại riêng trạng thái nhận suất ăn của ngày đang chọn (giáo viên).
 final class NutritionMealServingRefreshed extends NutritionEvent {
-  const NutritionMealServingRefreshed();
+  const NutritionMealServingRefreshed({this.dateKey});
+
+  final String? dateKey;
+
+  @override
+  List<Object?> get props => [dateKey];
 }
 
 /// Giáo viên xác nhận nhận suất ăn hôm nay của lớp (server-confirmed, `droppable()`).

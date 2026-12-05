@@ -4,15 +4,39 @@
   "healthHeightLabel": "Height",
   "healthWeightLabel": "Weight",
   "healthCmValue": "{value} cm",
-  "@healthCmValue": {"placeholders": {"value": {"type": "String"}}},
+  "@healthCmValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "healthKgValue": "{value} kg",
-  "@healthKgValue": {"placeholders": {"value": {"type": "String"}}},
+  "@healthKgValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "healthGrowthSection": "Growth chart",
   "healthGrowthEmpty": "No height or weight measurements yet.",
   "healthGrowthSeriesHeight": "Height (cm)",
   "healthGrowthSeriesWeight": "Weight (kg)",
   "healthGrowthChartSemantics": "Growth chart for {metric} with {count} records. {summary}",
-  "@healthGrowthChartSemantics": {"placeholders": {"metric": {"type": "String"}, "count": {"type": "int"}, "summary": {"type": "String"}}},
+  "@healthGrowthChartSemantics": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
   "healthGrowthSinglePointNote": "At least 2 measurements are needed to draw a trend line.",
   "healthAllergiesSection": "Allergies",
   "healthAllergiesEmpty": "No allergies recorded.",
@@ -42,8 +66,52 @@
   "healthNoChildSelected": "No child selected.",
   "healthRecordDisclaimer": "Measurements are shown as recorded by the school and do not constitute medical advice.",
   "healthVaccinationDose": "Dose {dose}",
-  "@healthVaccinationDose": {"placeholders": {"dose": {"type": "int"}}},
+  "@healthVaccinationDose": {
+    "placeholders": {
+      "dose": {
+        "type": "int"
+      }
+    }
+  },
   "healthGenderOther": "Other",
   "healthLatestMeasuredDate": "Last measured: {date}",
-  "@healthLatestMeasuredDate": {"placeholders": {"date": {"type": "String"}}}
+  "@healthLatestMeasuredDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rdHealthParentContactSection": "Linked parent",
+  "rdHealthEmergencyContactSection": "Emergency contact",
+  "rdHealthSchoolVerifiedSection": "School-verified enrollment",
+  "rdHealthAdmissionDateLabel": "Admission date",
+  "rdHealthSchoolYearLabel": "School year",
+  "rdHealthSummarySection": "Health & care notes",
+  "rdHealthOpenFullBtn": "View full health & growth chart",
+  "rdHealthViewProfileRequestsBtn": "View submitted profile requests",
+  "rdHealthTransferHistorySection": "Class transfer history",
+  "rdHealthTransferHistoryEmpty": "No class transfer history yet.",
+  "rdHealthTransferArrow": "{fromClass} → {toClass}",
+  "@rdHealthTransferArrow": {
+    "placeholders": {
+      "fromClass": {
+        "type": "String"
+      },
+      "toClass": {
+        "type": "String"
+      }
+    }
+  },
+  "rdHealthVaxStatusCompleted": "Completed",
+  "rdHealthVaxStatusScheduled": "Scheduled",
+  "rdHealthVaxStatusMissed": "Missed / Postponed",
+  "rdHealthVaxFacility": "Facility: {facility}",
+  "@rdHealthVaxFacility": {
+    "placeholders": {
+      "facility": {
+        "type": "String"
+      }
+    }
+  }
 }

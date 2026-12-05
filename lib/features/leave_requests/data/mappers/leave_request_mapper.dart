@@ -13,6 +13,7 @@ abstract final class LeaveRequestMapper {
       studentName: json.strOr('studentName', studentObj?.strOr('fullName') ?? '').trim(),
       classroomId: json.id('classroomId'),
       className: json.strOr('className', classroomObj?.strOr('name') ?? '').trim(),
+      requesterId: json.id('requesterId') ?? json.id('requestedBy') ?? json.id('createdBy') ?? '',
       requesterName: json.strOr('requesterName').trim(),
       startDate: _normalizeDateKey(json.str('startDate')),
       endDate: _normalizeDateKey(json.str('endDate')),

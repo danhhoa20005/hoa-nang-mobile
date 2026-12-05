@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
@@ -20,7 +23,13 @@ class ProfileRequestFormFields extends StatelessWidget {
     required this.prefillStatus,
     required this.baseline,
     required this.busy,
+    required this.fullNameController,
+    required this.birthDateIso,
+    required this.gender,
     required this.addressController,
+    required this.nationalityController,
+    required this.ethnicity,
+    required this.birthPlaceController,
     required this.healthInsuranceController,
     required this.allergiesController,
     required this.diseaseController,
@@ -30,6 +39,9 @@ class ProfileRequestFormFields extends StatelessWidget {
     required this.bloodType,
     required this.allergyItems,
     required this.pickers,
+    required this.onBirthDateChanged,
+    required this.onGenderChanged,
+    required this.onEthnicityChanged,
     required this.onBloodTypeChanged,
     required this.onAllergiesChanged,
     required this.onPickersChanged,
@@ -40,7 +52,13 @@ class ProfileRequestFormFields extends StatelessWidget {
   final LoadStatus prefillStatus;
   final StudentDetail? baseline;
   final bool busy;
+  final TextEditingController fullNameController;
+  final String birthDateIso;
+  final String gender;
   final TextEditingController addressController;
+  final TextEditingController nationalityController;
+  final String ethnicity;
+  final TextEditingController birthPlaceController;
   final TextEditingController healthInsuranceController;
   final TextEditingController allergiesController;
   final TextEditingController diseaseController;
@@ -50,6 +68,9 @@ class ProfileRequestFormFields extends StatelessWidget {
   final String bloodType;
   final List<StudentAllergyItem> allergyItems;
   final List<EditablePickerInput> pickers;
+  final ValueChanged<String> onBirthDateChanged;
+  final ValueChanged<String> onGenderChanged;
+  final ValueChanged<String> onEthnicityChanged;
   final ValueChanged<String> onBloodTypeChanged;
   final ValueChanged<List<StudentAllergyItem>> onAllergiesChanged;
   final ValueChanged<List<EditablePickerInput>> onPickersChanged;
@@ -62,10 +83,41 @@ class ProfileRequestFormFields extends StatelessWidget {
     return preserved.isEmpty ? null : preserved;
   }
 
+  Future<void> _pickBirthDate(BuildContext context) async {
+    final today = SchoolTime.now();
+    final minDate = DateTime(today.year - 9, today.month, today.day);
+    final parsed = SchoolTime.parseDateKey(birthDateIso);
+    var initial = parsed ?? DateTime(today.year - 4, today.month, today.day);
+    if (initial.isBefore(minDate)) initial = minDate;
+    if (initial.isAfter(today)) initial = today;
+
+    final picked = await pickAppDate(context, initial: initial, first: minDate, last: today);
+    if (picked != null) {
+      onBirthDateChanged(SchoolTime.dateKey(picked));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final genderOptions = <String>[
+      '',
+      'male',
+      'female',
+      if (gender.isNotEmpty && gender != 'male' && gender != 'female') gender,
+    ];
+    final baseEthnicities = PreschoolEnums.ethnicities;
+    final ethnicityOptions = <String>[
+      '',
+      ...baseEthnicities,
+      if (ethnicity.isNotEmpty && !baseEthnicities.contains(ethnicity)) ethnicity,
+    ];
+    final birthDateDisplay = birthDateIso.trim().isEmpty
+        ? l10n.commonNotSelected
+        : Formatters.dateKeyDisplay(birthDateIso, locale);
+
     return SingleChildScrollView(
       padding: AppSpacing.page,
       child: Center(
@@ -89,7 +141,78 @@ class ProfileRequestFormFields extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.md),
+              AppTextField(
+                label: l10n.rdProfReqFieldFullName,
+                controller: fullNameController,
+                enabled: !busy,
+                textCapitalization: TextCapitalization.words,
+                maxLength: ProfileChangeWhitelist.maxFullNameLength,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Semantics(
+                button: true,
+                label: '${l10n.rdProfReqFieldBirthDate}: $birthDateDisplay',
+                child: InkWell(
+                  borderRadius: AppRadius.input,
+                  onTap: busy ? null : () => _pickBirthDate(context),
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.rdProfReqFieldBirthDate,
+                      suffixIcon: const Icon(Icons.calendar_today_outlined),
+                    ),
+                    child: Text(birthDateDisplay, style: theme.textTheme.bodyLarge),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              DropdownButtonFormField<String>(
+                key: ValueKey('gender-$studentId-$gender'),
+                initialValue: gender,
+                decoration: InputDecoration(labelText: l10n.rdProfReqFieldGender),
+                items: [
+                  for (final g in genderOptions)
+                    DropdownMenuItem(
+                      value: g,
+                      child: Text(switch (g) {
+                        '' => l10n.commonNotSelected,
+                        'male' => l10n.healthGenderMale,
+                        'female' => l10n.healthGenderFemale,
+                        _ => l10n.healthGenderOther,
+                      }),
+                    ),
+                ],
+                onChanged: busy ? null : (v) => onGenderChanged(v ?? ''),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               AppTextField(label: l10n.profileReqAddress, controller: addressController, enabled: !busy, maxLines: 2),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.rdProfReqFieldNationality,
+                controller: nationalityController,
+                enabled: !busy,
+                textCapitalization: TextCapitalization.words,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              DropdownButtonFormField<String>(
+                key: ValueKey('ethnicity-$studentId-$ethnicity'),
+                initialValue: ethnicity,
+                decoration: InputDecoration(labelText: l10n.rdProfReqFieldEthnicity),
+                items: [
+                  for (final eth in ethnicityOptions)
+                    DropdownMenuItem(
+                      value: eth,
+                      child: Text(eth.isEmpty ? l10n.commonNotSelected : PreschoolEnums.ethnicityLabel(eth, locale)),
+                    ),
+                ],
+                onChanged: busy ? null : (v) => onEthnicityChanged(v ?? ''),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.rdProfReqFieldBirthPlace,
+                controller: birthPlaceController,
+                enabled: !busy,
+                textCapitalization: TextCapitalization.words,
+              ),
               const SizedBox(height: AppSpacing.sm),
               DropdownButtonFormField<String>(
                 key: ValueKey('blood-$studentId-$bloodType'),

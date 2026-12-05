@@ -117,6 +117,41 @@ void main() {
         ),
       ],
     );
+
+    blocTest<TuitionListBloc, TuitionListState>(
+      'STT 30: lọc kết hợp selectedPeriod + statusFilter và tính đủ 3 tổng tiền',
+      build: build,
+      seed: () => TuitionListState(
+        status: LoadStatus.success,
+        studentId: 'stu-1',
+        invoices: const [
+          _inv1,
+          TuitionInvoice(
+            id: 'inv-oct',
+            studentId: 'stu-1',
+            period: '10-2026',
+            totalAmount: 4000000,
+            paidAmount: 4000000,
+            status: 'paid',
+          ),
+        ],
+        lastUpdated: _fixedNow,
+      ),
+      act: (b) {
+        b
+          ..add(const TuitionPeriodSelected('11-2026'))
+          ..add(const TuitionStatusFilterChanged(TuitionStatusFilter.unpaid));
+      },
+      verify: (b) {
+        expect(b.state.availablePeriods, ['11-2026', '10-2026']);
+        expect(b.state.selectedPeriod, '11-2026');
+        expect(b.state.statusFilter, TuitionStatusFilter.unpaid);
+        expect(b.state.filteredInvoices, [_inv1]);
+        expect(b.state.totalAmount, 8300000);
+        expect(b.state.totalPaid, 6000000);
+        expect(b.state.totalRemaining, 2300000);
+      },
+    );
   });
 
   group('TuitionDetailBloc', () {

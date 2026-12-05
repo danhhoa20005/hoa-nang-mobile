@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -8,20 +9,30 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../domain/entities/pickup_entities.dart';
 import '../bloc/teacher_pickup_bloc.dart';
 import 'handover_verification_widgets.dart';
+import 'pickup_record_card.dart';
+import 'teacher_pickup_otp_sheet.dart';
 
 /// Mở bottom sheet xác minh danh tính trước khi bàn giao trẻ cho người đón.
 ///
 /// SECURITY: nút xác nhận bị vô hiệu hóa cho tới khi giáo viên tích BẮT BUỘC
 /// "Đã đối chiếu danh tính người đón" và thỏa các đối chiếu bắt buộc của lịch.
-Future<TeacherHandoverRequest?> showHandoverVerificationSheet(BuildContext context, {required PickupRosterItem item}) {
-  return showAppBottomSheet<TeacherHandoverRequest>(context, builder: (ctx) => HandoverVerificationSheet(item: item));
+Future<TeacherHandoverRequest?> showHandoverVerificationSheet(
+  BuildContext context, {
+  required PickupRosterItem item,
+  VoidCallback? onVerifyOtp,
+}) {
+  return showAppBottomSheet<TeacherHandoverRequest>(
+    context,
+    builder: (ctx) => HandoverVerificationSheet(item: item, onVerifyOtp: onVerifyOtp),
+  );
 }
 
 /// Nội dung bottom sheet xác minh bàn giao trẻ (public để kiểm thử độc lập).
 class HandoverVerificationSheet extends StatefulWidget {
-  const HandoverVerificationSheet({super.key, required this.item});
+  const HandoverVerificationSheet({super.key, required this.item, this.onVerifyOtp});
 
   final PickupRosterItem item;
+  final VoidCallback? onVerifyOtp;
 
   @override
   State<HandoverVerificationSheet> createState() => _HandoverVerificationSheetState();
@@ -117,9 +128,18 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
     Navigator.of(context).pop(request);
   }
 
+  Future<void> _handleVerifyOtp() async {
+    if (widget.onVerifyOtp != null) {
+      widget.onVerifyOtp!();
+      return;
+    }
+    await showTeacherPickupOtpSheet(context, preselected: widget.item);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final scheduled = widget.item.scheduledPickup;
 
@@ -155,14 +175,19 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                               selected: _usingScheduled,
                               title: scheduled.picker.fullName,
                               subtitle: [
-                                if (scheduled.picker.relationship.isNotEmpty) scheduled.picker.relationship,
+                                if (scheduled.picker.relationship.isNotEmpty)
+                                  PreschoolEnums.pickerRelationLabel(
+                                    formatPickerRelationLabel(scheduled.picker.relationship, 'vi'),
+                                    locale,
+                                  ),
                                 if (scheduled.picker.phone.isNotEmpty) scheduled.picker.phone,
                                 if (scheduled.expectedPickupTime.isNotEmpty) scheduled.expectedPickupTime,
                               ].join(' · '),
                               extra: scheduled.picker.hasVehicle
                                   ? l10n.pickupsVehicleInfo(
                                       [
-                                        scheduled.picker.vehicleType,
+                                        if (scheduled.picker.vehicleType.trim().isNotEmpty)
+                                          formatPickerVehicleLabel(scheduled.picker.vehicleType, locale),
                                         scheduled.picker.vehiclePlate,
                                       ].where((e) => e.trim().isNotEmpty).join(' - '),
                                     )
@@ -186,13 +211,24 @@ class _HandoverVerificationSheetState extends State<HandoverVerificationSheet> {
                                   selected: _selectedValue == opt.key,
                                   title: opt.fullName,
                                   subtitle: [
-                                    if (opt.relationship.isNotEmpty) opt.relationship,
+                                    if (opt.relationship.isNotEmpty)
+                                      PreschoolEnums.pickerRelationLabel(
+                                        formatPickerRelationLabel(opt.relationship, 'vi'),
+                                        locale,
+                                      ),
                                     if (opt.phone.isNotEmpty) opt.phone,
                                   ].join(' · '),
                                 ),
                               ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    AppButton(
+                      label: l10n.rdPickupVerifyOtpBtn,
+                      icon: Icons.pin_outlined,
+                      variant: AppButtonVariant.tonal,
+                      onPressed: _handleVerifyOtp,
                     ),
                     if (_selectedValue != null) ...[
                       const SizedBox(height: AppSpacing.sm),

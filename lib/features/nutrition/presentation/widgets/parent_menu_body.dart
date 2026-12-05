@@ -6,28 +6,71 @@ import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/nutrition_entities.dart';
 import '../bloc/nutrition_bloc.dart';
+import 'menu_weekday_bar.dart';
 
-/// Giao diện thực đơn phụ huynh (P04): cảnh báo dị ứng **Lucian #072** + thẻ bữa ăn nhóm trắng ([HnGroupedCard]).
-class ParentMenuBody extends StatelessWidget {
+/// Giao diện thực đơn phụ huynh (P04): cảnh báo dị ứng thực tế của bé (biểu tượng + chữ),
+/// thanh chọn ngày trong tuần và thẻ bữa ăn nhóm trắng ([HnGroupedCard]).
+class ParentMenuBody extends StatefulWidget {
   const ParentMenuBody({super.key, required this.state});
 
   final NutritionState state;
 
   @override
+  State<ParentMenuBody> createState() => _ParentMenuBodyState();
+}
+
+class _ParentMenuBodyState extends State<ParentMenuBody> {
+  String? _selectedDayOfWeek;
+
+  @override
+  void didUpdateWidget(covariant ParentMenuBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.state.selectedMenuId != widget.state.selectedMenuId ||
+        oldWidget.state.studentId != widget.state.studentId) {
+      _selectedDayOfWeek = null;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final state = widget.state;
     final locale = Localizations.localeOf(context).languageCode;
     final menu = state.selectedMenu;
-    if (menu == null) return const SizedBox.shrink();
+
+    // SECURITY (32.4, 94): Tuyệt đối không hiển thị thực đơn chưa published cho phụ huynh.
+    if (menu == null || !menu.isPublished) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: AppSpacing.page,
+        children: [
+          AppEmptyState(
+            title: l10n.rdNutrMenuUnpublishedTitle,
+            message: l10n.rdNutrMenuUnpublishedSub,
+            icon: Icons.restaurant_menu_outlined,
+          ),
+        ],
+      );
+    }
+
     final hasDiet = menu.dietaryType == 'allergy_adjusted' || menu.dietaryType == 'medical_diet';
-    final allergens = state.dietaryAlerts?.blockedAllergens ?? const <String>[];
+    final childAllergyItems = state.childAllergies;
+    final childAllergenNames = childAllergyItems
+        .map((e) => e.allergen.trim())
+        .where((e) => e.isNotEmpty)
+        .toList(growable: false);
+    final blockedAllergens = state.dietaryAlerts?.blockedAllergens ?? const <String>[];
+    final effectiveAllergens = childAllergenNames.isNotEmpty ? childAllergenNames : blockedAllergens;
+    final visibleDays = NutritionDayHelpers.resolveVisibleDays(menu, _selectedDayOfWeek);
+    final todayKey = SchoolTime.todayKey(state.lastUpdated);
+    final todayWeekdayKey = NutritionDayHelpers.weekdayKey(SchoolTime.now(state.lastUpdated).weekday);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -37,17 +80,30 @@ class ParentMenuBody extends StatelessWidget {
           LastUpdatedLabel(time: state.lastUpdated),
           const SizedBox(height: AppSpacing.xs),
         ],
+        if (childAllergenNames.isNotEmpty) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: AppStatusChip(
+              label: l10n.rdNutrChildAllergyChip(childAllergenNames.join(', ')),
+              tone: StatusTone.danger,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         LucianInlineAlert(
-          title: allergens.isNotEmpty
+          title: effectiveAllergens.isNotEmpty
               ? l10n.nutritionAllergyAlertTitle
               : (hasDiet ? l10n.nutritionSpecialDietTitle : l10n.nutritionAllergyNoteTitle),
-          message: allergens.isNotEmpty
-              ? l10n.nutritionAllergensExcludedMessage(allergens.join(', '))
-              : (hasDiet ? l10n.nutritionSpecialDietMessage : l10n.nutritionNewAllergyHint),
-          tone: allergens.isNotEmpty
+          message: childAllergenNames.isNotEmpty
+              ? l10n.rdNutrChildAllergyChip(childAllergenNames.join(', '))
+              : (blockedAllergens.isNotEmpty
+                    ? l10n.nutritionAllergensExcludedMessage(blockedAllergens.join(', '))
+                    : (hasDiet ? l10n.nutritionSpecialDietMessage : l10n.nutritionNewAllergyHint)),
+          tone: effectiveAllergens.isNotEmpty
               ? LucianAlertTone.danger
               : (hasDiet ? LucianAlertTone.warning : LucianAlertTone.info),
-          dismissible: !hasDiet && allergens.isEmpty,
+          dismissible: !hasDiet && effectiveAllergens.isEmpty,
         ),
         const SizedBox(height: AppSpacing.sm),
         if (state.menus.length > 1) ...[
@@ -55,7 +111,7 @@ class ParentMenuBody extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final m in state.menus)
+                for (final m in state.menus.where((item) => item.isPublished))
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.xs),
                     child: AppFilterChip(
@@ -71,48 +127,90 @@ class ParentMenuBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        if (menu.days.isEmpty)
-          AppCard(
-            child: Text(
-              l10n.nutritionEmptyDays,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
+        MenuWeekdayBar(
+          menu: menu,
+          selectedDayOfWeek: _selectedDayOfWeek,
+          todayDateTime: state.lastUpdated == null ? null : SchoolTime.now(state.lastUpdated),
+          onSelected: (day) => setState(() => _selectedDayOfWeek = day),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        if (visibleDays.isEmpty)
+          HnGroupedCard(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
+                child: Text(
+                  l10n.rdNutrDayNoDishes,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+              ),
+            ],
           )
         else
-          for (final day in menu.days) ...[_dayCard(context, day, locale), const SizedBox(height: AppSpacing.sm)],
+          for (final day in visibleDays) ...[
+            _ParentDayCard(
+              day: day,
+              locale: locale,
+              isToday: NutritionDayHelpers.isDayToday(menu, day, todayKey, todayWeekdayKey),
+              childAllergies: childAllergyItems,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
       ],
     );
   }
+}
 
-  Widget _dayCard(BuildContext context, DayMenu day, String locale) {
+class _ParentDayCard extends StatelessWidget {
+  const _ParentDayCard({required this.day, required this.locale, required this.isToday, required this.childAllergies});
+
+  final DayMenu day;
+  final String locale;
+  final bool isToday;
+  final List<StudentAllergyItem> childAllergies;
+
+  List<(String, List<String>)> _dishMatches(List<String> dishes) {
+    if (childAllergies.isEmpty || dishes.isEmpty) return const [];
+    final hits = <(String, List<String>)>[];
+    for (final dish in dishes) {
+      final matched = AllergenMatcher.matchedAllergens(dish, childAllergies);
+      if (matched.isNotEmpty) hits.add((dish, matched));
+    }
+    return hits;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
+    final theme = Theme.of(context);
     final act = context.activityColors;
-    final label = switch (day.dayOfWeek) {
-      'monday' => l.nutritionDayMonday,
-      'tuesday' => l.nutritionDayTuesday,
-      'wednesday' => l.nutritionDayWednesday,
-      'thursday' => l.nutritionDayThursday,
-      'friday' => l.nutritionDayFriday,
-      'saturday' => l.nutritionDaySaturday,
-      _ => day.dayOfWeek,
-    };
-    final lunch = [
+    final label = NutritionDayHelpers.dayLabel(context, day.dayOfWeek);
+    final lunchLines = [
       if (day.lunch.mainDishes.isNotEmpty) '${l.nutritionLunchMain}: ${day.lunch.mainDishes.join(', ')}',
       if (day.lunch.stirFryDishes.isNotEmpty) '${l.nutritionLunchStirFry}: ${day.lunch.stirFryDishes.join(', ')}',
       if (day.lunch.soupDishes.isNotEmpty) '${l.nutritionLunchSoup}: ${day.lunch.soupDishes.join(', ')}',
       if (day.lunch.desserts.isNotEmpty) '${l.nutritionLunchDessert}: ${day.lunch.desserts.join(', ')}',
       if (day.lunch.extraDishes.isNotEmpty) day.lunch.extraDishes.join(' · '),
     ];
-    HnGroupedRow row(String t, String s, IconData i, ActivityTone tone, [String? asset]) => HnGroupedRow(
-      title: t,
-      subtitle: s,
-      icon: i,
-      imageAsset: asset,
-      tintContainer: tone.container,
-      tintForeground: tone.foreground,
-    );
+
+    final allDayHits = <(String, List<String>)>[
+      ..._dishMatches(day.breakfast.dishes),
+      ..._dishMatches(day.morningSnack.dishes),
+      ..._dishMatches(day.lunch.allDishes),
+      ..._dishMatches(day.afternoonSnack.dishes),
+    ];
+
+    HnGroupedRow mealRow(String title, String subtitle, IconData icon, ActivityTone tone, [String? asset]) =>
+        HnGroupedRow(
+          title: title,
+          subtitle: subtitle,
+          icon: icon,
+          imageAsset: asset,
+          tintContainer: tone.container,
+          tintForeground: tone.foreground,
+        );
 
     return HnGroupedCard(
       children: [
@@ -123,27 +221,96 @@ class ParentMenuBody extends StatelessWidget {
               Expanded(
                 child: Text(
                   day.date == null ? label : '$label · ${Formatters.date(day.date, locale)}',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
+              if (isToday) ...[
+                AppStatusChip(
+                  label: l.rdNutrTodayBadge,
+                  tone: StatusTone.primary,
+                  icon: Icons.today_rounded,
+                  dense: true,
+                ),
+                if (day.totalCalories > 0) const SizedBox(width: AppSpacing.xs),
+              ],
               if (day.totalCalories > 0)
                 AppStatusChip(label: l.nutritionCalories(day.totalCalories), tone: StatusTone.info, dense: true),
             ],
           ),
         ),
-        if (!day.breakfast.isEmpty)
-          row(l.nutritionMealBreakfast, day.breakfast.dishes.join(' · '), Icons.wb_sunny_outlined, act.meal),
-        if (!day.morningSnack.isEmpty)
-          row(l.nutritionMealMorningSnack, day.morningSnack.dishes.join(' · '), Icons.coffee_outlined, act.learning),
-        if (lunch.isNotEmpty)
-          row(l.nutritionMealLunch, lunch.join(' · '), Icons.restaurant_rounded, act.care, HoaNangKitAssets.moduleMeal),
-        if (!day.afternoonSnack.isEmpty)
-          row(
-            l.nutritionMealAfternoonSnack,
-            day.afternoonSnack.dishes.join(' · '),
-            Icons.bakery_dining_outlined,
-            act.sleep,
-          ),
+        if (!day.hasAnyMeal)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
+            child: Row(
+              children: [
+                Icon(Icons.info_outline_rounded, size: AppSizes.iconSm, color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    l.rdNutrDayNoDishes,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else ...[
+          if (!day.breakfast.isEmpty)
+            mealRow(l.nutritionMealBreakfast, day.breakfast.dishes.join(' · '), Icons.wb_sunny_outlined, act.meal),
+          if (!day.morningSnack.isEmpty)
+            mealRow(
+              l.nutritionMealMorningSnack,
+              day.morningSnack.dishes.join(' · '),
+              Icons.coffee_outlined,
+              act.learning,
+            ),
+          if (lunchLines.isNotEmpty)
+            mealRow(
+              l.nutritionMealLunch,
+              lunchLines.join(' · '),
+              Icons.restaurant_rounded,
+              act.care,
+              HoaNangKitAssets.moduleMeal,
+            ),
+          if (!day.afternoonSnack.isEmpty)
+            mealRow(
+              l.nutritionMealAfternoonSnack,
+              day.afternoonSnack.dishes.join(' · '),
+              Icons.bakery_dining_outlined,
+              act.sleep,
+            ),
+          for (final (dishName, matched) in allDayHits)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: 2),
+              child: Semantics(
+                liveRegion: true,
+                child: Container(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.errorContainer,
+                    borderRadius: AppRadius.input,
+                    border: Border.all(color: theme.colorScheme.error, width: AppSizes.dividerWidth),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.warning_amber_rounded, size: AppSizes.iconSm, color: theme.colorScheme.error),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          '$dishName — ${l.rdNutrChildAllergyChip(matched.join(', '))}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onErrorContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ],
     );
   }

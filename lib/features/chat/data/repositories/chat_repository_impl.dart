@@ -19,11 +19,16 @@ class ChatRepositoryImpl implements ChatRepository {
   final ApiClient _client;
 
   @override
-  Future<Result<ConversationPage>> getConversations({int page = 1, int limit = 20, Cancellation? cancellation}) {
+  Future<Result<ConversationPage>> getConversations({
+    int page = 1,
+    int limit = 20,
+    bool archived = false,
+    Cancellation? cancellation,
+  }) {
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.conversations,
-        query: {'page': page, 'limit': limit},
+        query: {'page': page, 'limit': limit, if (archived) 'archived': 'true'},
         cancellation: cancellation,
       );
       final items = requireDataList(body).map(ChatMapper.conversation).toList(growable: false);

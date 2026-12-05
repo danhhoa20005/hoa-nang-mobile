@@ -7,11 +7,26 @@
   "leaveRequestsEmptyParentMessage": "Submit a leave request whenever your child needs to be absent.",
   "leaveRequestsEmptyTeacherMessage": "No matching leave requests for this class.",
   "leaveRequestsForChild": "Leave request for {name}",
-  "@leaveRequestsForChild": {"placeholders": {"name": {"type": "String"}}},
+  "@leaveRequestsForChild": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "leaveRequestsStartDate": "Start date",
   "leaveRequestsEndDate": "End date",
   "leaveRequestsDateRange": "{start} – {end}",
-  "@leaveRequestsDateRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@leaveRequestsDateRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "leaveRequestsReason": "Reason",
   "leaveRequestsReasonHint": "Example: Child has a mild fever and needs rest at home.",
   "leaveRequestsReasonError": "Reason must be 5 to 500 characters",
@@ -20,10 +35,22 @@
   "leaveRequestsSubmit": "Submit leave request",
   "leaveRequestsSubmitted": "Leave request has been submitted.",
   "leaveRequestsRequester": "Submitted by: {name}",
-  "@leaveRequestsRequester": {"placeholders": {"name": {"type": "String"}}},
+  "@leaveRequestsRequester": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "leaveRequestsReviewSection": "Review note",
   "leaveRequestsReviewer": "Reviewed by: {name}",
-  "@leaveRequestsReviewer": {"placeholders": {"name": {"type": "String"}}},
+  "@leaveRequestsReviewer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "leaveRequestsFilterAll": "All",
   "leaveRequestsTeacherReadOnlyHint": "View-only for teachers; leave approvals are handled by school management.",
   "leaveRequestsMaxDaysError": "Leave request cannot exceed 60 school days.",
@@ -35,5 +62,36 @@
   "leaveRequestsStatTotal": "Total",
   "leaveRequestsSubmittedHeader": "Submitted requests",
   "leaveRequestsEmptyFilterTitle": "No matching requests",
-  "leaveRequestsEmptyFilterMessage": "Try another status or clear the filter to view all submitted requests."
+  "leaveRequestsEmptyFilterMessage": "Try another status or clear the filter to view all submitted requests.",
+  "rdLeaveFilterCancelled": "Cancelled",
+  "rdLeaveStatusCancelled": "Cancelled",
+  "rdLeaveFilterAllMonths": "All months",
+  "rdLeaveCancelBtn": "Cancel request",
+  "rdLeaveCancelConfirmTitle": "Confirm leave cancellation",
+  "rdLeaveCancelConfirmBody": "Cancel the leave request for {studentName} ({dateRange})?\nReason: {reason}",
+  "@rdLeaveCancelConfirmBody": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeaveCancelSuccess": "Leave request cancelled.",
+  "rdLeaveCancelNotOpenYet": "In-app leave cancellation is not enabled by the school yet; please contact the homeroom teacher.",
+  "rdLeaveCancelNoLongerAllowed": "This leave request has already been processed and can no longer be cancelled.",
+  "rdLeaveTeacherAttStatus": "Attendance status: {status}",
+  "@rdLeaveTeacherAttStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeaveTeacherOpenAttBtn": "Open class attendance"
 }

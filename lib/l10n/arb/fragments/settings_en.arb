@@ -41,9 +41,24 @@
   "settingsSupport": "Help & school contact",
   "settingsSupportMessage": "Please contact the school office directly for help with your account, student records, or tuition inquiries.",
   "settingsSupportSchool": "School: {name} ({code})",
-  "@settingsSupportSchool": {"placeholders": {"name": {"type": "String"}, "code": {"type": "String"}}},
+  "@settingsSupportSchool": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "settingsAppVersion": "Version {version}",
-  "@settingsAppVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@settingsAppVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "settingsPrivacyIntro": "This app only displays information within your assigned account and school scope managed by the school system.",
   "settingsPrivacyStorageTitle": "What is stored on this device",
   "settingsPrivacyStorageBody": "Only your sign-in token (in OS secure storage) and non-sensitive display settings (theme, text size, language, haptics) are saved locally.",
@@ -74,11 +89,29 @@
   "settingsMenuYourShortcuts": "Your shortcuts",
   "settingsMenuAllShortcuts": "All shortcuts",
   "settingsMenuSearchResults": "Search results ({count})",
-  "@settingsMenuSearchResults": {"placeholders": {"count": {"type": "int"}}},
+  "@settingsMenuSearchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsMenuSearchEmpty": "No items found for \"{query}\".",
-  "@settingsMenuSearchEmpty": {"placeholders": {"query": {"type": "String"}}},
+  "@settingsMenuSearchEmpty": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "settingsMenuSeeMore": "See more ({count})",
-  "@settingsMenuSeeMore": {"placeholders": {"count": {"type": "int"}}},
+  "@settingsMenuSeeMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsMenuQuickSettings": "Quick settings",
   "settingsMenuSearchOpen": "Search Menu",
   "settingsMenuSearchClose": "Close search",
@@ -143,7 +176,6 @@
   "menuShortcutStudentPickups": "Child pickups",
   "menuShortcutClassMenuAllergies": "Class menu & allergies",
   "menuShortcutStudentLeaves": "Student leave requests",
-
   "brandKitTitle": "Hoa Nang Brand Kit",
   "brandKitTabLogo": "Logo",
   "brandKitTabMascot": "Mascot",
@@ -162,7 +194,6 @@
   "brandKitSectionBackgrounds": "Backgrounds & Welcome Screens (8 images)",
   "brandKitSectionPalette": "Brand Color Palette",
   "brandKitSectionPillLanguage": "Label & Pill Language",
-
   "brandKitLogoAppIconRounded": "Rounded App Icon",
   "brandKitLogoAppIconFullBleed": "Full-Bleed App Icon",
   "brandKitLogoGlass3d": "3D Glass",
@@ -182,7 +213,6 @@
   "brandKitLogoWordmarkDark": "Wordmark Dark",
   "brandKitLogoWordmarkBlack": "Wordmark Black",
   "brandKitLogoWordmarkWhite": "Wordmark White",
-
   "brandKitGlassFullBody": "3D Sprout Full Body",
   "brandKitGlassBadge": "Hoa Nang Badge",
   "brandKitGlassAppIconTransparent": "3D App Icon Transparent",
@@ -193,7 +223,6 @@
   "brandKitRefFace": "Face Reference",
   "brandKitRefFullBody": "Full Body Reference",
   "brandKitRefHalfBody": "Half Body Reference",
-
   "brandKitPoseFace": "Face",
   "brandKitPoseHalfBody": "Half Body",
   "brandKitPoseFullBody": "Full Body",
@@ -202,7 +231,6 @@
   "brandKitPoseCelebrate": "Celebrating",
   "brandKitPoseHoldingHeart": "Holding Heart",
   "brandKitPoseSearching": "Exploring",
-
   "brandKitExpHappy": "Happy",
   "brandKitExpExcited": "Excited",
   "brandKitExpCurious": "Curious",
@@ -212,7 +240,6 @@
   "brandKitExpLove": "Loving",
   "brandKitExpSad": "Mildly Sad",
   "brandKitExpWink": "Winking",
-
   "brandKitStateEmpty": "Empty State",
   "brandKitStateError": "Error State",
   "brandKitStateLoading": "Loading",
@@ -225,7 +252,6 @@
   "brandKitLogoSquare": "Square Logo",
   "brandKitLogoMonoGreen2d": "2D Mono Green",
   "brandKitLogoMonoNavy2d": "2D Mono Navy",
-
   "brandKitModAttendance": "Attendance",
   "brandKitModCalendar": "Calendar / Leave",
   "brandKitModFees": "Tuition",
@@ -240,7 +266,6 @@
   "brandKitModProfile": "Profile",
   "brandKitModSchool": "School",
   "brandKitModSettings": "Settings",
-
   "brandKitStickerBook": "Book",
   "brandKitStickerCloud": "Cloud",
   "brandKitStickerFlower": "Daisy",
@@ -249,7 +274,6 @@
   "brandKitStickerLeafPair": "Sprout Pair",
   "brandKitStickerStar": "Star",
   "brandKitStickerSun": "Sun",
-
   "brandKitPatternSprout": "Sprout",
   "brandKitPatternFlower": "Sunflower",
   "brandKitPatternCloud": "Clouds",
@@ -264,5 +288,10 @@
   "brandKitTagGrowth": "Growth",
   "brandKitTagNurturing": "Nurturing",
   "brandKitTagSafety": "Safety",
-  "brandKitTagPlayful": "Playful"
+  "brandKitTagPlayful": "Playful",
+  "rdMenuTeacherGroupClass": "Classroom operations",
+  "rdMenuTeacherGroupCare": "Care & nutrition",
+  "rdMenuTeacherGroupPersonal": "Personal work & profile",
+  "rdMenuShortcutCareHistory": "Care report history",
+  "rdMenuShortcutCareHistorySub": "Review past class reports"
 }

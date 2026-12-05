@@ -1,12 +1,30 @@
 {
   "parentHomeNotificationsTooltip": "Thông báo",
   "parentHomeUnreadCount": "{count} thông báo chưa đọc",
-  "@parentHomeUnreadCount": {"placeholders": {"count": {"type": "int"}}},
+  "@parentHomeUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "parentHomeAttendanceTitle": "Điểm danh hôm nay",
   "parentHomeCheckIn": "Giờ đến: {time}",
-  "@parentHomeCheckIn": {"placeholders": {"time": {"type": "String"}}},
+  "@parentHomeCheckIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "parentHomeCheckOut": "Giờ về: {time}",
-  "@parentHomeCheckOut": {"placeholders": {"time": {"type": "String"}}},
+  "@parentHomeCheckOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "parentHomeAttendanceEmpty": "Chưa có dữ liệu điểm danh hôm nay.",
   "parentHomeCareTitle": "Sổ chăm sóc hôm nay",
   "parentHomeCareEmpty": "Giáo viên chưa cập nhật sổ chăm sóc hôm nay.",
@@ -21,14 +39,32 @@
   "parentHomeMenuLunch": "Trưa",
   "parentHomeMenuSnack": "Xế",
   "parentHomeMenuCalories": "{kcal} kcal",
-  "@parentHomeMenuCalories": {"placeholders": {"kcal": {"type": "int"}}},
+  "@parentHomeMenuCalories": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
   "parentHomeTuitionTitle": "Học phí cần đóng",
   "parentHomeTuitionAllPaid": "Đã hoàn tất học phí",
   "parentHomeTuitionEmpty": "Chưa có hóa đơn học phí.",
   "parentHomeTuitionUnpaidCount": "{count} hóa đơn chưa hoàn tất",
-  "@parentHomeTuitionUnpaidCount": {"placeholders": {"count": {"type": "int"}}},
+  "@parentHomeTuitionUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "parentHomeTuitionNearestDue": "Hạn gần nhất: {date}",
-  "@parentHomeTuitionNearestDue": {"placeholders": {"date": {"type": "String"}}},
+  "@parentHomeTuitionNearestDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "parentHomeAnnouncementsTitle": "Thông báo lớp mới",
   "parentHomeAnnouncementsEmpty": "Chưa có thông báo lớp mới.",
   "parentHomeQuickAccessTitle": "Truy cập nhanh",
@@ -57,5 +93,6 @@
   "parentHomeLoadErrorBadge": "Lỗi tải dữ liệu",
   "parentHomeQuickProfile": "Hồ sơ bé",
   "parentHomeQuickHealthGrowth": "Y tế & Cân đo",
-  "parentHomeQuickSchoolFeedback": "Góp ý trường"
+  "parentHomeQuickSchoolFeedback": "Góp ý trường",
+  "rdParentQuickMessages": "Tin nhắn"
 }

@@ -77,4 +77,65 @@ void main() {
 
     expect(find.text('Không có hóa đơn phù hợp bộ lọc'), findsNothing);
   });
+
+  testWidgets('STT 30: TuitionListPage lọc theo kỳ học phí kết hợp trạng thái và hiện đủ 3 số tiền', (tester) async {
+    when(() => tuitionBloc.state).thenReturn(
+      const TuitionListState(
+        status: LoadStatus.success,
+        studentId: 's1',
+        invoices: [
+          TuitionInvoice(
+            id: 'inv1',
+            studentId: 's1',
+            period: '12-2026',
+            totalAmount: 4500000,
+            paidAmount: 1500000,
+            status: 'partial',
+          ),
+          TuitionInvoice(
+            id: 'inv2',
+            studentId: 's1',
+            period: '11-2026',
+            totalAmount: 4000000,
+            paidAmount: 4000000,
+            status: 'paid',
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<ChildSelectorBloc>.value(value: childBloc, child: const TuitionListPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tất cả kỳ'), findsOneWidget);
+    expect(find.text('12-2026'), findsOneWidget);
+    expect(find.text('11-2026'), findsOneWidget);
+    expect(find.text('Tổng phải đóng'), findsOneWidget);
+    expect(find.text('Đã đóng'), findsOneWidget);
+    expect(find.text('Còn lại'), findsOneWidget);
+
+    // Chọn kỳ 11-2026 -> chỉ còn hóa đơn Kỳ 11-2026.
+    await tester.tap(find.text('11-2026'));
+    await tester.pumpAndSettle();
+    final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Kỳ 11-2026'), 180, scrollable: listScrollable);
+    expect(find.textContaining('Đã đóng:'), findsWidgets);
+    expect(find.text('Kỳ 11-2026'), findsOneWidget);
+    expect(find.text('Kỳ 12-2026'), findsNothing);
+
+    // Kết hợp chọn trạng thái Chưa đóng (0) trong kỳ 11-2026 -> rỗng.
+    await tester.ensureVisible(find.text('Chưa đóng (0)'));
+    await tester.tap(find.text('Chưa đóng (0)'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Không có hóa đơn phù hợp bộ lọc'), 150, scrollable: listScrollable);
+    expect(find.text('Không có hóa đơn phù hợp bộ lọc'), findsOneWidget);
+  });
 }

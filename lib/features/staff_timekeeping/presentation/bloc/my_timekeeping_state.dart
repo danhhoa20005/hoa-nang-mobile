@@ -1,10 +1,11 @@
 part of 'my_timekeeping_bloc.dart';
 
-/// Trạng thái lịch sử chấm công và gửi phiếu điều chỉnh của giáo viên.
+/// Trạng thái lịch sử chấm công và vòng đời đơn điều chỉnh / bù công của giáo viên.
 final class MyTimekeepingState extends Equatable {
   const MyTimekeepingState({
     this.status = LoadStatus.initial,
     this.data = const MyTimekeepingData(),
+    this.adjustments = const [],
     this.failure,
     this.lastUpdated,
     this.submitStatus = SubmitStatus.idle,
@@ -13,14 +14,20 @@ final class MyTimekeepingState extends Equatable {
 
   final LoadStatus status;
   final MyTimekeepingData data;
+  final List<AttendanceAdjustmentItem> adjustments;
   final Failure? failure;
   final DateTime? lastUpdated;
   final SubmitStatus submitStatus;
   final Failure? submitFailure;
 
+  List<AttendanceAdjustmentItem> get effectiveAdjustments => adjustments.isNotEmpty
+      ? adjustments
+      : data.corrections.map(AttendanceAdjustmentItem.fromCorrection).toList(growable: false);
+
   MyTimekeepingState copyWith({
     LoadStatus? status,
     MyTimekeepingData? data,
+    List<AttendanceAdjustmentItem>? adjustments,
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
@@ -31,6 +38,7 @@ final class MyTimekeepingState extends Equatable {
     return MyTimekeepingState(
       status: status ?? this.status,
       data: data ?? this.data,
+      adjustments: adjustments ?? this.adjustments,
       failure: clearFailure ? null : (failure ?? this.failure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
       submitStatus: submitStatus ?? this.submitStatus,
@@ -39,5 +47,5 @@ final class MyTimekeepingState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [status, data, failure, lastUpdated, submitStatus, submitFailure];
+  List<Object?> get props => [status, data, adjustments, failure, lastUpdated, submitStatus, submitFailure];
 }

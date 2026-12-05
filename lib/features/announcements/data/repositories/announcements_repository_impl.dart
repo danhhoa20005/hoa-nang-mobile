@@ -40,4 +40,18 @@ class AnnouncementsRepositoryImpl implements AnnouncementsRepository {
       return AnnouncementsMapper.item(requireDataMap(body));
     });
   }
+
+  @override
+  Future<Result<Set<String>>> getCareReportDateKeys({required String classroomId, Cancellation? cancellation}) {
+    return guardResult(() async {
+      final trimmed = classroomId.trim();
+      if (trimmed.isEmpty) return const <String>{};
+      final body = await _client.get(
+        ApiEndpoints.careReports,
+        query: {'classroomId': trimmed},
+        cancellation: cancellation,
+      );
+      return AnnouncementsMapper.careReportDateKeys(requireDataList(body));
+    });
+  }
 }

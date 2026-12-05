@@ -4,15 +4,39 @@
   "healthHeightLabel": "Chiều cao",
   "healthWeightLabel": "Cân nặng",
   "healthCmValue": "{value} cm",
-  "@healthCmValue": {"placeholders": {"value": {"type": "String"}}},
+  "@healthCmValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "healthKgValue": "{value} kg",
-  "@healthKgValue": {"placeholders": {"value": {"type": "String"}}},
+  "@healthKgValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "healthGrowthSection": "Biểu đồ tăng trưởng",
   "healthGrowthEmpty": "Chưa có dữ liệu đo chiều cao, cân nặng.",
   "healthGrowthSeriesHeight": "Chiều cao (cm)",
   "healthGrowthSeriesWeight": "Cân nặng (kg)",
   "healthGrowthChartSemantics": "Biểu đồ tăng trưởng {metric} với {count} lần đo. {summary}",
-  "@healthGrowthChartSemantics": {"placeholders": {"metric": {"type": "String"}, "count": {"type": "int"}, "summary": {"type": "String"}}},
+  "@healthGrowthChartSemantics": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
   "healthGrowthSinglePointNote": "Cần từ 2 lần đo trở lên để vẽ đường xu hướng.",
   "healthAllergiesSection": "Dị ứng",
   "healthAllergiesEmpty": "Chưa ghi nhận dị ứng.",
@@ -42,8 +66,52 @@
   "healthNoChildSelected": "Chưa chọn học sinh để xem thông tin.",
   "healthRecordDisclaimer": "Số liệu được hiển thị nguyên trạng từ hồ sơ nhà trường, không thay thế tư vấn y tế.",
   "healthVaccinationDose": "Mũi {dose}",
-  "@healthVaccinationDose": {"placeholders": {"dose": {"type": "int"}}},
+  "@healthVaccinationDose": {
+    "placeholders": {
+      "dose": {
+        "type": "int"
+      }
+    }
+  },
   "healthGenderOther": "Khác",
   "healthLatestMeasuredDate": "Ngày đo gần nhất: {date}",
-  "@healthLatestMeasuredDate": {"placeholders": {"date": {"type": "String"}}}
+  "@healthLatestMeasuredDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rdHealthParentContactSection": "Phụ huynh liên kết",
+  "rdHealthEmergencyContactSection": "Liên hệ khẩn cấp",
+  "rdHealthSchoolVerifiedSection": "Thông tin nhà trường xác nhận",
+  "rdHealthAdmissionDateLabel": "Ngày nhập học",
+  "rdHealthSchoolYearLabel": "Năm học",
+  "rdHealthSummarySection": "Tóm tắt sức khỏe & lưu ý",
+  "rdHealthOpenFullBtn": "Xem chi tiết sức khỏe & biểu đồ",
+  "rdHealthViewProfileRequestsBtn": "Xem các yêu cầu sửa hồ sơ đã gửi",
+  "rdHealthTransferHistorySection": "Lịch sử chuyển lớp",
+  "rdHealthTransferHistoryEmpty": "Bé chưa phát sinh lịch sử chuyển lớp.",
+  "rdHealthTransferArrow": "{fromClass} → {toClass}",
+  "@rdHealthTransferArrow": {
+    "placeholders": {
+      "fromClass": {
+        "type": "String"
+      },
+      "toClass": {
+        "type": "String"
+      }
+    }
+  },
+  "rdHealthVaxStatusCompleted": "Đã tiêm",
+  "rdHealthVaxStatusScheduled": "Đã hẹn lịch",
+  "rdHealthVaxStatusMissed": "Chưa tiêm / Hoãn",
+  "rdHealthVaxFacility": "Cơ sở tiêm: {facility}",
+  "@rdHealthVaxFacility": {
+    "placeholders": {
+      "facility": {
+        "type": "String"
+      }
+    }
+  }
 }

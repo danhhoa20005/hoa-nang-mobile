@@ -1,12 +1,30 @@
 {
   "parentHomeNotificationsTooltip": "Notifications",
   "parentHomeUnreadCount": "{count} unread notifications",
-  "@parentHomeUnreadCount": {"placeholders": {"count": {"type": "int"}}},
+  "@parentHomeUnreadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "parentHomeAttendanceTitle": "Today's attendance",
   "parentHomeCheckIn": "Check-in: {time}",
-  "@parentHomeCheckIn": {"placeholders": {"time": {"type": "String"}}},
+  "@parentHomeCheckIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "parentHomeCheckOut": "Check-out: {time}",
-  "@parentHomeCheckOut": {"placeholders": {"time": {"type": "String"}}},
+  "@parentHomeCheckOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "parentHomeAttendanceEmpty": "No attendance recorded for today.",
   "parentHomeCareTitle": "Today's care report",
   "parentHomeCareEmpty": "No care report published for today yet.",
@@ -21,14 +39,32 @@
   "parentHomeMenuLunch": "Lunch",
   "parentHomeMenuSnack": "Snack",
   "parentHomeMenuCalories": "{kcal} kcal",
-  "@parentHomeMenuCalories": {"placeholders": {"kcal": {"type": "int"}}},
+  "@parentHomeMenuCalories": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
   "parentHomeTuitionTitle": "Tuition due",
   "parentHomeTuitionAllPaid": "All tuition paid",
   "parentHomeTuitionEmpty": "No tuition invoices yet.",
   "parentHomeTuitionUnpaidCount": "{count} unpaid invoices",
-  "@parentHomeTuitionUnpaidCount": {"placeholders": {"count": {"type": "int"}}},
+  "@parentHomeTuitionUnpaidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "parentHomeTuitionNearestDue": "Nearest due: {date}",
-  "@parentHomeTuitionNearestDue": {"placeholders": {"date": {"type": "String"}}},
+  "@parentHomeTuitionNearestDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "parentHomeAnnouncementsTitle": "Class announcements",
   "parentHomeAnnouncementsEmpty": "No recent class announcements.",
   "parentHomeQuickAccessTitle": "Quick access",
@@ -57,5 +93,6 @@
   "parentHomeLoadErrorBadge": "Load error",
   "parentHomeQuickProfile": "Child profile",
   "parentHomeQuickHealthGrowth": "Health & Growth",
-  "parentHomeQuickSchoolFeedback": "School feedback"
+  "parentHomeQuickSchoolFeedback": "School feedback",
+  "rdParentQuickMessages": "Messages"
 }

@@ -5,6 +5,7 @@ final class ChatContactsState extends Equatable {
     this.status = LoadStatus.initial,
     this.contacts = const [],
     this.query = '',
+    this.classFilter,
     this.failure,
     this.lastUpdated,
     this.openStatus = SubmitStatus.idle,
@@ -16,6 +17,7 @@ final class ChatContactsState extends Equatable {
   final LoadStatus status;
   final List<ChatContact> contacts;
   final String query;
+  final String? classFilter;
   final Failure? failure;
   final DateTime? lastUpdated;
   final SubmitStatus openStatus;
@@ -25,23 +27,38 @@ final class ChatContactsState extends Equatable {
   final String? openedConversationId;
   final Failure? openFailure;
 
+  /// Danh sách tên lớp có trong danh bạ hiện tại.
+  List<String> get availableClasses {
+    final classes = <String>{};
+    for (final c in contacts) {
+      final cls = c.className.trim();
+      if (cls.isNotEmpty) classes.add(cls);
+    }
+    final sorted = classes.toList()..sort();
+    return sorted;
+  }
+
   List<ChatContact> get visible {
     final q = query.trim().toLowerCase();
-    if (q.isEmpty) return contacts;
     return contacts
-        .where(
-          (c) =>
-              c.fullName.toLowerCase().contains(q) ||
+        .where((c) {
+          if (classFilter != null && classFilter!.isNotEmpty && c.className.trim() != classFilter) {
+            return false;
+          }
+          if (q.isEmpty) return true;
+          return c.fullName.toLowerCase().contains(q) ||
               c.studentName.toLowerCase().contains(q) ||
-              c.className.toLowerCase().contains(q),
-        )
-        .toList();
+              c.className.toLowerCase().contains(q);
+        })
+        .toList(growable: false);
   }
 
   ChatContactsState copyWith({
     LoadStatus? status,
     List<ChatContact>? contacts,
     String? query,
+    String? classFilter,
+    bool clearClassFilter = false,
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
@@ -55,6 +72,7 @@ final class ChatContactsState extends Equatable {
       status: status ?? this.status,
       contacts: contacts ?? this.contacts,
       query: query ?? this.query,
+      classFilter: clearClassFilter ? null : (classFilter ?? this.classFilter),
       failure: clearFailure ? null : (failure ?? this.failure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
       openStatus: openStatus ?? this.openStatus,
@@ -69,6 +87,7 @@ final class ChatContactsState extends Equatable {
     status,
     contacts,
     query,
+    classFilter,
     failure,
     lastUpdated,
     openStatus,

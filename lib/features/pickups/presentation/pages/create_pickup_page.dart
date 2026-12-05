@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -154,6 +155,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
         }
         final submitting = state.submitStatus == SubmitStatus.submitting;
         final date = SchoolTime.parseDateKey(state.pickupDate);
+        final locale = Localizations.localeOf(context).languageCode;
 
         return PopScope(
           canPop: !state.isDirty,
@@ -163,7 +165,7 @@ class _CreatePickupViewState extends State<CreatePickupView> {
           child: Scaffold(
             appBar: AppBar(title: Text(l10n.pickupsCreateTitle)),
             body: AsyncContent(
-              status: state.loadStatus,
+              status: state.loadStatus == LoadStatus.empty ? LoadStatus.success : state.loadStatus,
               failure: state.loadFailure,
               onRetry: () => context.read<CreatePickupBloc>().add(CreatePickupStarted(studentId: child.id)),
               emptyTitle: l10n.pickupsAuthorizedEmpty,
@@ -197,42 +199,53 @@ class _CreatePickupViewState extends State<CreatePickupView> {
                         const SizedBox(height: AppSpacing.md),
                         Text(l10n.pickupsSelectPickerPrompt, style: theme.textTheme.titleSmall),
                         const SizedBox(height: AppSpacing.xs),
-                        RadioGroup<String>(
-                          groupValue: state.selectedPickerId,
-                          onChanged: (value) {
-                            if (!submitting && value != null) {
-                              ctx.read<CreatePickupBloc>().add(CreatePickupPickerSelected(value));
-                            }
-                          },
-                          child: Column(
-                            children: [
-                              for (final picker in state.pickers)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                                  child: AppCard(
-                                    padding: EdgeInsets.zero,
-                                    child: RadioListTile<String>(
-                                      value: picker.id,
-                                      title: Text(picker.fullName),
-                                      subtitle: Text(
-                                        [
-                                          if (picker.relationship.isNotEmpty) picker.relationship,
-                                          if (picker.phone.isNotEmpty) picker.phone,
-                                        ].join(' · '),
+                        if (state.pickers.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                            child: AppCard(
+                              child: Text(
+                                l10n.pickupsAuthorizedEmpty,
+                                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                              ),
+                            ),
+                          )
+                        else
+                          RadioGroup<String>(
+                            groupValue: state.selectedPickerId,
+                            onChanged: (value) {
+                              if (!submitting && value != null) {
+                                ctx.read<CreatePickupBloc>().add(CreatePickupPickerSelected(value));
+                              }
+                            },
+                            child: Column(
+                              children: [
+                                for (final picker in state.pickers)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                                    child: AppCard(
+                                      padding: EdgeInsets.zero,
+                                      child: RadioListTile<String>(
+                                        value: picker.id,
+                                        title: Text(picker.fullName),
+                                        subtitle: Text(
+                                          [
+                                            if (picker.relationship.isNotEmpty)
+                                              PreschoolEnums.pickerRelationLabel(
+                                                formatPickerRelationLabel(picker.relationship, 'vi'),
+                                                locale,
+                                              ),
+                                            if (picker.phone.isNotEmpty) picker.phone,
+                                          ].join(' · '),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: submitting ? null : () => ctx.push(_profileRequestNewPath),
-                            icon: const Icon(Icons.edit_note_rounded, size: AppSizes.iconSm),
-                            label: Text(l10n.pickupsRequestChangePickers),
-                          ),
+                        _NewPickerGuideCard(
+                          enabled: !submitting,
+                          onRegisterNewPicker: () => ctx.push(_profileRequestNewPath),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         AppCard(
@@ -295,6 +308,51 @@ class _CreatePickupViewState extends State<CreatePickupView> {
           ),
         );
       },
+    );
+  }
+}
+
+class _NewPickerGuideCard extends StatelessWidget {
+  const _NewPickerGuideCard({required this.enabled, required this.onRegisterNewPicker});
+
+  final bool enabled;
+  final VoidCallback onRegisterNewPicker;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.person_add_alt_1_outlined, size: AppSizes.iconSm, color: theme.colorScheme.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  l10n.rdPickupNewPickerHint,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            l10n.pickupsAuthorizedGuide,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          AppButton(
+            label: l10n.rdPickupNewPickerBtn,
+            icon: Icons.edit_note_rounded,
+            variant: AppButtonVariant.tonal,
+            onPressed: enabled ? onRegisterNewPicker : null,
+          ),
+        ],
+      ),
     );
   }
 }

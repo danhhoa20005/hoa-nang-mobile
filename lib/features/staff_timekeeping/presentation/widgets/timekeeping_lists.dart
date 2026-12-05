@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -10,12 +11,13 @@ import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 
-/// Danh sách bản ghi chấm công theo ngày của giáo viên.
+/// Danh sách bản ghi chấm công theo ngày của nhân sự.
 class TimekeepingRecordsList extends StatelessWidget {
-  const TimekeepingRecordsList({super.key, required this.records, required this.lastUpdated});
+  const TimekeepingRecordsList({super.key, required this.records, required this.lastUpdated, this.onRecordTap});
 
   final List<TimekeepingRecord> records;
   final DateTime? lastUpdated;
+  final ValueChanged<TimekeepingRecord>? onRecordTap;
 
   @override
   Widget build(BuildContext context) {
@@ -36,17 +38,18 @@ class TimekeepingRecordsList extends StatelessWidget {
       itemBuilder: (context, index) {
         if (lastUpdated != null && index == 0) return LastUpdatedLabel(time: lastUpdated);
         final rec = records[lastUpdated != null ? index - 1 : index];
-        return _RecordCard(record: rec, locale: locale);
+        return _RecordCard(record: rec, locale: locale, onTap: onRecordTap == null ? null : () => onRecordTap!(rec));
       },
     );
   }
 }
 
 class _RecordCard extends StatelessWidget {
-  const _RecordCard({required this.record, required this.locale});
+  const _RecordCard({required this.record, required this.locale, this.onTap});
 
   final TimekeepingRecord record;
   final String locale;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +67,7 @@ class _RecordCard extends StatelessWidget {
     };
 
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -136,75 +140,206 @@ class _RecordCard extends StatelessWidget {
   }
 }
 
-/// Danh sách đơn giải trình bổ sung công của giáo viên.
+/// Danh sách đơn điều chỉnh / bù công kèm vòng đời nháp, gửi duyệt, sửa và hủy (STT 78).
 class TimekeepingCorrectionsList extends StatelessWidget {
-  const TimekeepingCorrectionsList({super.key, required this.corrections, required this.lastUpdated});
+  const TimekeepingCorrectionsList({
+    super.key,
+    this.corrections = const [],
+    this.adjustments = const [],
+    this.records = const [],
+    required this.lastUpdated,
+    this.canSubmitCorrection = true,
+    this.busy = false,
+    this.onEdit,
+    this.onSubmitDraft,
+    this.onCancel,
+  });
 
   final List<TimekeepingCorrection> corrections;
+  final List<AttendanceAdjustmentItem> adjustments;
+  final List<TimekeepingRecord> records;
   final DateTime? lastUpdated;
+  final bool canSubmitCorrection;
+  final bool busy;
+  final ValueChanged<AttendanceAdjustmentItem>? onEdit;
+  final ValueChanged<AttendanceAdjustmentItem>? onSubmitDraft;
+  final ValueChanged<AttendanceAdjustmentItem>? onCancel;
+
+  List<AttendanceAdjustmentItem> _effectiveItems() {
+    if (adjustments.isNotEmpty) return adjustments;
+    return corrections.map(AttendanceAdjustmentItem.fromCorrection).toList(growable: false);
+  }
+
+  String _oldRecordedTime(AttendanceAdjustmentItem item, String notAvailable, String locale) {
+    final workDate = item.workDate;
+    if (workDate == null) return notAvailable;
+    final targetKey = SchoolTime.dateKey(workDate);
+    for (final rec in records) {
+      if (rec.workDate != null && SchoolTime.dateKey(rec.workDate!) == targetKey) {
+        final rawTime = item.adjustmentType == 'MISSING_CHECK_OUT' ? rec.checkOutTime : rec.checkInTime;
+        return rawTime == null ? notAvailable : Formatters.time(rawTime, locale);
+      }
+    }
+    return notAvailable;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
-    if (corrections.isEmpty) {
+    final items = _effectiveItems();
+
+    if (items.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: AppSpacing.page,
-        children: [AppEmptyState(title: l10n.timekeepingEmptyCorrections, icon: Icons.edit_calendar_outlined)],
+        children: [
+          AppSectionHeader(title: l10n.rdTkAdjSectionTitle, topPadding: 0),
+          AppEmptyState(title: l10n.timekeepingEmptyCorrections, icon: Icons.edit_calendar_outlined),
+        ],
       );
     }
-    return ListView.separated(
+
+    return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 88),
-      itemCount: corrections.length + (lastUpdated != null ? 1 : 0),
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        if (lastUpdated != null && index == 0) return LastUpdatedLabel(time: lastUpdated);
-        final item = corrections[lastUpdated != null ? index - 1 : index];
-        final typeLabel = item.adjustmentType == 'MISSING_CHECK_OUT'
-            ? l10n.timekeepingMissingCheckOut
-            : l10n.timekeepingMissingCheckIn;
-        final statusChip = _correctionChip(context, item.status);
-        return AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppCardHeader(
-                title: Text(
-                  '${Formatters.date(item.workDate, locale)} · ${item.requestedTime}',
-                  style: theme.textTheme.titleSmall,
-                ),
-                trailing: statusChip,
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              Text(typeLabel, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
-              if (item.reason.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(item.reason, style: theme.textTheme.bodyMedium),
-              ],
-              if (item.reviewNote.isNotEmpty) ...[
-                const Divider(height: AppSpacing.md),
-                Text(
-                  item.reviewNote,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ],
-            ],
+      children: [
+        if (lastUpdated != null) ...[LastUpdatedLabel(time: lastUpdated), const SizedBox(height: AppSpacing.xs)],
+        AppSectionHeader(title: l10n.rdTkAdjSectionTitle, topPadding: 0),
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _AdjustmentCard(
+              item: item,
+              oldTime: _oldRecordedTime(item, l10n.commonNotAvailable, locale),
+              locale: locale,
+              canMutate: canSubmitCorrection && !item.isTerminal,
+              busy: busy,
+              onEdit: onEdit == null ? null : () => onEdit!(item),
+              onSubmitDraft: onSubmitDraft == null ? null : () => onSubmitDraft!(item),
+              onCancel: onCancel == null ? null : () => onCancel!(item),
+              theme: theme,
+            ),
           ),
-        );
-      },
+      ],
+    );
+  }
+}
+
+class _AdjustmentCard extends StatelessWidget {
+  const _AdjustmentCard({
+    required this.item,
+    required this.oldTime,
+    required this.locale,
+    required this.canMutate,
+    required this.busy,
+    required this.theme,
+    this.onEdit,
+    this.onSubmitDraft,
+    this.onCancel,
+  });
+
+  final AttendanceAdjustmentItem item;
+  final String oldTime;
+  final String locale;
+  final bool canMutate;
+  final bool busy;
+  final ThemeData theme;
+  final VoidCallback? onEdit;
+  final VoidCallback? onSubmitDraft;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final typeLabel = item.adjustmentType == 'MISSING_CHECK_OUT'
+        ? l10n.timekeepingMissingCheckOut
+        : l10n.timekeepingMissingCheckIn;
+    final proposedTime = item.requestedDayOffset == 1 ? '${item.requestedTime} (+1)' : item.requestedTime;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppCardHeader(
+            title: Text('${Formatters.date(item.workDate, locale)} · $proposedTime', style: theme.textTheme.titleSmall),
+            trailing: _adjustmentStatusChip(context, item.normalizedStatus),
+          ),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(typeLabel, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary)),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            l10n.rdTkAdjCompare(oldTime, proposedTime),
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          if (item.reason.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(item.reason, style: theme.textTheme.bodyMedium),
+          ],
+          if (item.reviewNote.isNotEmpty) ...[
+            const Divider(height: AppSpacing.md),
+            Text(
+              item.reviewNote,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+          if (item.cancelReason.isNotEmpty) ...[
+            const Divider(height: AppSpacing.md),
+            Text(
+              '${l10n.rdTkAdjCancelReasonLabel}: ${item.cancelReason}',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+          if (canMutate) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                if (item.canSubmit && onSubmitDraft != null)
+                  AppButton(
+                    label: l10n.rdTkAdjSubmitBtn,
+                    icon: Icons.send_outlined,
+                    expand: false,
+                    onPressed: busy ? null : onSubmitDraft,
+                  ),
+                if (item.canEdit && onEdit != null)
+                  AppButton(
+                    label: l10n.rdTkAdjEditBtn,
+                    icon: Icons.edit_outlined,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    onPressed: busy ? null : onEdit,
+                  ),
+                if (item.canCancel && onCancel != null)
+                  AppButton(
+                    label: l10n.rdTkAdjCancelBtn,
+                    icon: Icons.cancel_outlined,
+                    variant: AppButtonVariant.outlined,
+                    expand: false,
+                    onPressed: busy ? null : onCancel,
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 
-  static Widget _correctionChip(BuildContext context, String status) {
+  static Widget _adjustmentStatusChip(BuildContext context, String normalizedStatus) {
     final l10n = context.l10n;
-    return switch (status) {
-      'draft' => AppStatusChip(label: l10n.timekeepingStatusDraft, tone: StatusTone.neutral, dense: true),
-      'expired' => AppStatusChip(label: l10n.timekeepingStatusExpired, tone: StatusTone.neutral, dense: true),
-      'revoked' => AppStatusChip(label: l10n.timekeepingStatusRevoked, tone: StatusTone.danger, dense: true),
-      _ => StatusPresentation.request(context, status).chip(dense: true),
+    return switch (normalizedStatus) {
+      'DRAFT' => AppStatusChip(
+        label: l10n.rdTkAdjStatusDraft,
+        tone: StatusTone.neutral,
+        icon: Icons.edit_note_rounded,
+        dense: true,
+      ),
+      'EXPIRED' => AppStatusChip(label: l10n.timekeepingStatusExpired, tone: StatusTone.neutral, dense: true),
+      'REVOKED' => AppStatusChip(label: l10n.timekeepingStatusRevoked, tone: StatusTone.danger, dense: true),
+      _ => StatusPresentation.request(context, normalizedStatus.toLowerCase()).chip(dense: true),
     };
   }
 }

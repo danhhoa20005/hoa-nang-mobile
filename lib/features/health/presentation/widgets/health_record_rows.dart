@@ -44,7 +44,7 @@ class AllergySeverityRow extends StatelessWidget {
   }
 }
 
-/// Dòng hiển thị một mũi tiêm chủng, định dạng số mũi theo locale hiện hành.
+/// Dòng hiển thị một mũi tiêm chủng, định dạng số mũi, trạng thái và cơ sở tiêm theo locale hiện hành.
 class VaccinationRecordRow extends StatelessWidget {
   const VaccinationRecordRow({super.key, required this.record, required this.locale});
 
@@ -58,6 +58,13 @@ class VaccinationRecordRow extends StatelessWidget {
     final title = record.doseNumber == null
         ? record.name
         : '${record.name} (${l10n.healthVaccinationDose(record.doseNumber!)})';
+    final (statusLabel, statusTone, statusIcon) = switch (record.status.trim().toLowerCase()) {
+      'scheduled' => (l10n.rdHealthVaxStatusScheduled, StatusTone.info, Icons.event_available_outlined),
+      'missed' => (l10n.rdHealthVaxStatusMissed, StatusTone.warning, Icons.event_busy_outlined),
+      _ => (l10n.rdHealthVaxStatusCompleted, StatusTone.success, Icons.check_circle_outline),
+    };
+    final facility = record.facility.trim();
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -73,11 +80,20 @@ class VaccinationRecordRow extends StatelessWidget {
                   Formatters.date(record.date, locale),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
+              if (facility.isNotEmpty)
+                Text(
+                  l10n.rdHealthVaxFacility(facility),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
               if (record.note.isNotEmpty) Text(record.note, style: theme.textTheme.bodySmall),
             ],
           ),
         ),
+        const SizedBox(width: AppSpacing.xs),
+        AppStatusChip(label: statusLabel, tone: statusTone, icon: statusIcon, dense: true),
       ],
     );
   }
 }
+
+typedef VaccinationRow = VaccinationRecordRow;

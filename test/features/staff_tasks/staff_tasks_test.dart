@@ -5,18 +5,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/network/api_client.dart';
+import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/core/result/cancellation.dart';
 import 'package:school_mobile/core/result/result.dart';
 import 'package:school_mobile/features/staff_tasks/data/mappers/staff_tasks_mapper.dart';
+import 'package:school_mobile/features/staff_tasks/data/repositories/staff_tasks_repository_impl.dart';
 import 'package:school_mobile/features/staff_tasks/domain/entities/principal_task.dart';
 import 'package:school_mobile/features/staff_tasks/domain/repositories/staff_tasks_repository.dart';
 import 'package:school_mobile/features/staff_tasks/presentation/bloc/staff_tasks_bloc.dart';
 
 class _MockStaffTasksRepo extends Mock implements StaffTasksRepository {}
 
+class _MockApiClient extends Mock implements ApiClient {}
+
 void main() {
-  group('StaffTasksMapper', () {
-    test('ánh xạ đầy đủ DTO PrincipalTask và DepartmentStaffOption', () {
+  group('StaffTasksMapper & StaffTasksRepositoryImpl', () {
+    test('ánh xạ đầy đủ DTO PrincipalTask và truyền query priority lên GET /reports/principal-tasks', () async {
       final task = StaffTasksMapper.task({
         '_id': 't1',
         'title': 'Kiểm tra kho bếp cuối tuần',
@@ -40,6 +45,19 @@ void main() {
       final opt = StaffTasksMapper.staffOption({'_id': 'u2', 'name': 'Bếp trưởng Minh', 'role': 'chef'});
       expect(opt.id, 'u2');
       expect(opt.name, 'Bếp trưởng Minh');
+
+      final api = _MockApiClient();
+      final repoImpl = StaffTasksRepositoryImpl(api);
+      when(
+        () => api.get(
+          ApiEndpoints.principalTasks,
+          query: {'limit': 50, 'priority': 'urgent'},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => {'data': <Object?>[]});
+
+      final res = await repoImpl.getMyTasks(priority: 'urgent');
+      expect(res.isSuccess, isTrue);
     });
   });
 
@@ -77,6 +95,26 @@ void main() {
             .having((s) => s.status, 'status', LoadStatus.success)
             .having((s) => s.tasks.length, 'tasks', 1),
       ],
+    );
+
+    blocTest<StaffTasksBloc, StaffTasksState>(
+      'STT 85: lọc theo mức độ ưu tiên (priorityFilter) gửi đúng tham số priority lên repository',
+      build: () {
+        when(
+          () => repo.listTasks(
+            status: null,
+            department: null,
+            priority: 'high',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([sampleTask]));
+        return StaffTasksBloc(repo);
+      },
+      act: (bloc) => bloc.add(const StaffTasksLoaded(priorityFilter: 'high')),
+      verify: (bloc) {
+        expect(bloc.state.priorityFilter, 'high');
+        expect(bloc.state.tasks, const [sampleTask]);
+      },
     );
 
     blocTest<StaffTasksBloc, StaffTasksState>(
@@ -168,7 +206,6 @@ void main() {
         expect(bloc.state.tasks, isEmpty);
         expect(bloc.state.status, LoadStatus.empty);
 
-        // Lỗi tải danh sách nhân sự bộ phận phải được phơi bày qua staffFailure.
         bloc.add(const StaffTasksDepartmentStaffLoaded(department: 'teacher'));
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(bloc.state.staffFailure, const NetworkFailure());

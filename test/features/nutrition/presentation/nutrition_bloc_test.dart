@@ -12,8 +12,13 @@ import 'package:school_mobile/features/nutrition/domain/entities/nutrition_entit
 import 'package:school_mobile/features/nutrition/domain/repositories/nutrition_repository.dart';
 import 'package:school_mobile/features/nutrition/domain/usecases/nutrition_usecases.dart';
 import 'package:school_mobile/features/nutrition/presentation/bloc/nutrition_bloc.dart';
+import 'package:school_mobile/features/students/domain/entities/student.dart';
+import 'package:school_mobile/features/students/domain/repositories/student_repository.dart';
+import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
 
 class _MockNutritionRepo extends Mock implements NutritionRepository {}
+
+class _MockStudentRepo extends Mock implements StudentRepository {}
 
 final _now = DateTime.utc(2026, 11, 18, 2, 0); // 09:00 giờ VN (2026-11-18)
 const _todayKey = '2026-11-18';
@@ -63,8 +68,12 @@ final _servingReloadedC1 = MealServingRecord(
 
 void main() {
   late _MockNutritionRepo repo;
+  late _MockStudentRepo studentRepo;
 
-  setUp(() => repo = _MockNutritionRepo());
+  setUp(() {
+    repo = _MockNutritionRepo();
+    studentRepo = _MockStudentRepo();
+  });
 
   NutritionBloc build({DateTime Function()? clock}) => NutritionBloc(
     getWeeklyMenus: GetWeeklyMenus(repo),
@@ -99,6 +108,119 @@ void main() {
           () => repo.getMealServings(
             dateKey: any(named: 'dateKey'),
             cancellation: any(named: 'cancellation'),
+          ),
+        );
+      },
+    );
+
+    blocTest<NutritionBloc, NutritionState>(
+      'STT 32.4 & 94: phụ huynh bị chặn hoàn toàn thực đơn draft/pending_approval/returned/archived',
+      setUp: () => when(() => repo.getMenus(cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async => const Result.success([
+          WeeklyMenu(id: 'm-draft', classroomId: 'c1', status: 'draft'),
+          WeeklyMenu(id: 'm-pend', classroomId: 'c1', status: 'pending_approval'),
+          WeeklyMenu(id: 'm-ret', classroomId: 'c1', status: 'returned'),
+          WeeklyMenu(id: 'm-arch', classroomId: 'c1', status: 'archived'),
+        ]),
+      ),
+      build: build,
+      act: (b) => b.add(const NutritionRequested(classroomId: 'c1', isTeacher: false)),
+      expect: () => [
+        const NutritionState(status: LoadStatus.loading, classroomId: 'c1', isTeacher: false),
+        NutritionState(status: LoadStatus.empty, classroomId: 'c1', isTeacher: false, lastUpdated: _now),
+      ],
+    );
+
+    blocTest<NutritionBloc, NutritionState>(
+      'STT 32.3 & 34.4: phụ huynh tải dị ứng thực tế của bé qua GetStudentDetail(studentId)',
+      setUp: () {
+        when(
+          () => repo.getMenus(cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([_menuC1]));
+        when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation'))).thenAnswer(
+          (_) async => const Result.success(
+            StudentDetail(
+              summary: StudentSummary(id: 's1', fullName: 'Bé An', classroomId: 'c1'),
+              allergyItems: [StudentAllergyItem(allergen: 'Tôm', severity: 'severe')],
+            ),
+          ),
+        );
+      },
+      build: () => NutritionBloc(
+        getWeeklyMenus: GetWeeklyMenus(repo),
+        getDietaryAlerts: GetClassroomDietaryAlerts(repo),
+        getStudentDetail: GetStudentDetail(studentRepo),
+        clock: () => _now,
+      ),
+      act: (b) => b.add(const NutritionRequested(classroomId: 'c1', studentId: 's1', isTeacher: false)),
+      verify: (b) {
+        expect(b.state.status, LoadStatus.success);
+        expect(b.state.childAllergies, const [StudentAllergyItem(allergen: 'Tôm', severity: 'severe')]);
+      },
+    );
+
+    blocTest<NutritionBloc, NutritionState>(
+      'STT 71.3 & 72.4: giáo viên đổi ngày xem suất ăn & chặn gửi confirmMealReceived khi khác hôm nay',
+      setUp: () {
+        when(
+          () => repo.getMealServings(
+            dateKey: '2026-11-17',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => Result.success([
+            MealServingRecord(
+              id: 'ms-prev',
+              dateKey: '2026-11-17',
+              classroomId: 'c1',
+              plannedAtCook: 21,
+              cookedCount: 21,
+              deliveredCount: 21,
+              deliveredAt: DateTime.utc(2026, 11, 17, 3, 30),
+            ),
+          ]),
+        );
+        when(
+          () => repo.getPlannedClassServings(
+            classroomId: 'c1',
+            dateKey: '2026-11-17',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success(21));
+      },
+      build: () => NutritionBloc(
+        getWeeklyMenus: GetWeeklyMenus(repo),
+        getDietaryAlerts: GetClassroomDietaryAlerts(repo),
+        getMealServings: GetMealServings(repo),
+        getPlannedClassServings: GetPlannedClassServings(repo),
+        confirmMealReceived: ConfirmMealReceived(repo),
+        clock: () => _now,
+      ),
+      seed: () => NutritionState(
+        status: LoadStatus.success,
+        classroomId: 'c1',
+        isTeacher: true,
+        menus: const [_menuC1],
+        servingStatus: LoadStatus.success,
+        mealServing: _servingDeliveredC1,
+        servingDateKey: _todayKey,
+      ),
+      act: (b) async {
+        b.add(const NutritionServingDateSelected('2026-11-17'));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        b.add(const NutritionMealReceiptSubmitted(count: 21));
+      },
+      verify: (b) {
+        expect(b.state.selectedServingDateKey, '2026-11-17');
+        expect(b.state.plannedServings, 21);
+        expect(b.state.submitStatus, SubmitStatus.failure);
+        expect(b.state.submitFailure, isA<ValidationFailure>());
+        verifyNever(
+          () => repo.confirmMealReceived(
+            classroomId: any(named: 'classroomId'),
+            dateKey: any(named: 'dateKey'),
+            count: any(named: 'count'),
+            note: any(named: 'note'),
           ),
         );
       },
@@ -280,11 +402,9 @@ void main() {
 
         b.add(const NutritionMealReceiptSubmitted(count: 20));
         await Future<void>.delayed(Duration.zero);
-        // Non-optimistic: trong lúc chờ server 200, mealServing vẫn chưa đánh dấu đã nhận.
         expect(b.state.submitStatus, SubmitStatus.submitting);
         expect(b.state.mealServing?.isReceived, isFalse);
 
-        // Bấm gửi trùng trong lúc đang submit bị droppable bỏ qua.
         b.add(const NutritionMealReceiptSubmitted(count: 20));
 
         completer.complete(Result.success(_servingConfirmedC1));

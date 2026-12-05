@@ -16,18 +16,20 @@ class TuitionListBloc extends Bloc<TuitionListEvent, TuitionListState> {
   TuitionListBloc(this._getInvoices, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now,
       super(const TuitionListState()) {
-    on<TuitionListEvent>(_onEvent, transformer: restartable());
+    on<TuitionListStarted>((e, emit) => _fetch(e.studentId, isRefresh: false, emit: emit), transformer: restartable());
+    on<TuitionListRefreshed>(
+      (_, emit) => _fetch(state.studentId, isRefresh: true, emit: emit),
+      transformer: restartable(),
+    );
+    on<TuitionPeriodSelected>(_onPeriodSelected);
+    on<TuitionStatusFilterChanged>(_onStatusFilterChanged);
   }
 
   final GetStudentInvoices _getInvoices;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
 
-  Future<void> _onEvent(TuitionListEvent event, Emitter<TuitionListState> emit) async {
-    final studentId = switch (event) {
-      TuitionListStarted(:final studentId) => studentId,
-      TuitionListRefreshed() => state.studentId,
-    };
+  Future<void> _fetch(String? studentId, {required bool isRefresh, required Emitter<TuitionListState> emit}) async {
     if (studentId == null || studentId.isEmpty) return;
 
     _cancellation?.cancel();
@@ -48,15 +50,40 @@ class TuitionListBloc extends Bloc<TuitionListEvent, TuitionListState> {
         if (failure is CancelledFailure) return;
         emit(state.copyWith(status: sameScope ? LoadStatus.success : LoadStatus.failure, failure: failure));
       },
-      (invoices) => emit(
-        TuitionListState(
-          status: invoices.isEmpty ? LoadStatus.empty : LoadStatus.success,
-          studentId: studentId,
-          invoices: invoices,
-          lastUpdated: _clock(),
-        ),
-      ),
+      (invoices) {
+        final preservedPeriod =
+            isRefresh &&
+                sameScope &&
+                state.selectedPeriod != null &&
+                invoices.any((i) => i.period.trim() == state.selectedPeriod)
+            ? state.selectedPeriod
+            : null;
+        final preservedStatusFilter = isRefresh && sameScope ? state.statusFilter : TuitionStatusFilter.all;
+        emit(
+          TuitionListState(
+            status: invoices.isEmpty ? LoadStatus.empty : LoadStatus.success,
+            studentId: studentId,
+            invoices: invoices,
+            selectedPeriod: preservedPeriod,
+            statusFilter: preservedStatusFilter,
+            lastUpdated: _clock(),
+          ),
+        );
+      },
     );
+  }
+
+  void _onPeriodSelected(TuitionPeriodSelected event, Emitter<TuitionListState> emit) {
+    final normalized = event.period?.trim();
+    if (normalized == null || normalized.isEmpty) {
+      emit(state.copyWith(clearSelectedPeriod: true));
+    } else {
+      emit(state.copyWith(selectedPeriod: normalized));
+    }
+  }
+
+  void _onStatusFilterChanged(TuitionStatusFilterChanged event, Emitter<TuitionListState> emit) {
+    emit(state.copyWith(statusFilter: event.filter));
   }
 
   @override

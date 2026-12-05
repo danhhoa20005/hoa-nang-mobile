@@ -42,5 +42,26 @@
   "profileReqFieldEmergencyContact": "Emergency contact",
   "profileReqFieldAuthorizedPickers": "Authorized pickers",
   "profileReqPickerVehicleType": "Vehicle type",
-  "profileReqPickerVehiclePlate": "License plate"
+  "profileReqPickerVehiclePlate": "License plate",
+  "rdProfReqCompare": "{oldVal} → {newVal}",
+  "@rdProfReqCompare": {
+    "placeholders": {
+      "oldVal": {
+        "type": "String"
+      },
+      "newVal": {
+        "type": "String"
+      }
+    }
+  },
+  "rdProfReqCurrentEmpty": "Not set",
+  "rdProfReqPreviewTitle": "Review proposed profile changes",
+  "rdProfReqPreviewSubtitle": "Review current vs proposed values before submitting for school approval.",
+  "rdProfReqConfirmSubmit": "Confirm & submit request",
+  "rdProfReqFieldFullName": "Child full name",
+  "rdProfReqFieldBirthDate": "Date of birth",
+  "rdProfReqFieldGender": "Gender",
+  "rdProfReqFieldNationality": "Nationality",
+  "rdProfReqFieldEthnicity": "Ethnicity",
+  "rdProfReqFieldBirthPlace": "Place of birth"
 }

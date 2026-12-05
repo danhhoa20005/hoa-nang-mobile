@@ -13,31 +13,75 @@ import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
 import '../bloc/my_timekeeping_bloc.dart';
 
-/// Mở bottom sheet tạo phiếu đề nghị chấm công bù (`POST /timekeeping/corrections`).
+/// Mở bottom sheet tạo mới, lưu nháp hoặc chỉnh sửa đơn điều chỉnh / bù công.
 ///
 /// NOTE: Giữ sheet mở trong lúc gửi để nếu API báo lỗi, toàn bộ nội dung
-/// (ngày, giờ, lý do) vẫn được giữ nguyên cho giáo viên chỉnh sửa và gửi lại.
-Future<bool?> showCorrectionRequestSheet(BuildContext context, {required MyTimekeepingBloc bloc}) {
+/// (ngày, giờ, lý do) vẫn được giữ nguyên cho nhân sự chỉnh sửa và gửi lại.
+Future<bool?> showCorrectionRequestSheet(
+  BuildContext context, {
+  required MyTimekeepingBloc bloc,
+  DateTime? initialDate,
+  String? initialAdjustmentType,
+  AttendanceAdjustmentItem? editingItem,
+}) {
   return showAppBottomSheet<bool>(
     context,
-    builder: (_) => BlocProvider<MyTimekeepingBloc>.value(value: bloc, child: const _CorrectionRequestForm()),
+    builder: (_) => BlocProvider<MyTimekeepingBloc>.value(
+      value: bloc,
+      child: _CorrectionRequestForm(
+        initialDate: initialDate,
+        initialAdjustmentType: initialAdjustmentType,
+        editingItem: editingItem,
+      ),
+    ),
   );
 }
 
 class _CorrectionRequestForm extends StatefulWidget {
-  const _CorrectionRequestForm();
+  const _CorrectionRequestForm({this.initialDate, this.initialAdjustmentType, this.editingItem});
+
+  final DateTime? initialDate;
+  final String? initialAdjustmentType;
+  final AttendanceAdjustmentItem? editingItem;
 
   @override
   State<_CorrectionRequestForm> createState() => _CorrectionRequestFormState();
 }
 
 class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
-  DateTime _workDate = SchoolTime.now();
-  String _adjustmentType = 'MISSING_CHECK_IN';
-  TimeOfDay _requestedTime = const TimeOfDay(hour: 7, minute: 30);
-  final _reason = TextEditingController();
+  late DateTime _workDate;
+  late String _adjustmentType;
+  late TimeOfDay _requestedTime;
+  late int _requestedDayOffset;
+  late final TextEditingController _reason;
   bool _showReasonError = false;
   bool _submittedFromSheet = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final editing = widget.editingItem;
+    final rawDate = editing?.workDate ?? widget.initialDate ?? SchoolTime.now();
+    _workDate = rawDate.isUtc ? SchoolTime.toSchool(rawDate) : rawDate;
+    _adjustmentType = editing?.adjustmentType ?? widget.initialAdjustmentType ?? 'MISSING_CHECK_IN';
+    _requestedDayOffset = editing?.requestedDayOffset ?? 0;
+    _requestedTime =
+        _parseTimeOfDay(editing?.requestedTime) ??
+        (_adjustmentType == 'MISSING_CHECK_OUT'
+            ? const TimeOfDay(hour: 17, minute: 0)
+            : const TimeOfDay(hour: 7, minute: 30));
+    _reason = TextEditingController(text: editing?.reason ?? '');
+  }
+
+  static TimeOfDay? _parseTimeOfDay(String? raw) {
+    if (raw == null || !raw.contains(':')) return null;
+    final parts = raw.trim().split(':');
+    if (parts.length < 2) return null;
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null || h < 0 || h > 23 || m < 0 || m > 59) return null;
+    return TimeOfDay(hour: h, minute: m);
+  }
 
   @override
   void dispose() {
@@ -55,7 +99,7 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
     final today = SchoolTime.now();
     final picked = await pickAppDate(
       context,
-      initial: _workDate,
+      initial: _workDate.isAfter(today) ? today : _workDate,
       first: today.subtract(const Duration(days: 60)),
       last: today,
     );
@@ -74,13 +118,48 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
     if (picked != null && mounted) setState(() => _requestedTime = picked);
   }
 
-  void _submit() {
+  String? _validateReason() {
     final cleanReason = _reason.text.trim();
     if (cleanReason.isEmpty) {
       setState(() => _showReasonError = true);
-      return;
+      return null;
     }
     setState(() => _submittedFromSheet = true);
+    return cleanReason;
+  }
+
+  void _saveDraft() {
+    final cleanReason = _validateReason();
+    if (cleanReason == null) return;
+    context.read<MyTimekeepingBloc>().add(
+      TimekeepingAdjustmentDraftSaved(
+        workDate: SchoolTime.dateKey(_workDate),
+        adjustmentType: _adjustmentType,
+        requestedTime: _formatTime(_requestedTime),
+        requestedDayOffset: _requestedDayOffset,
+        reason: cleanReason,
+      ),
+    );
+  }
+
+  void _submitOrUpdate() {
+    final cleanReason = _validateReason();
+    if (cleanReason == null) return;
+    final editing = widget.editingItem;
+    if (editing != null) {
+      context.read<MyTimekeepingBloc>().add(
+        TimekeepingAdjustmentUpdated(
+          id: editing.id,
+          version: editing.version,
+          workDate: SchoolTime.dateKey(_workDate),
+          adjustmentType: _adjustmentType,
+          requestedTime: _formatTime(_requestedTime),
+          requestedDayOffset: _requestedDayOffset,
+          reason: cleanReason,
+        ),
+      );
+      return;
+    }
     context.read<MyTimekeepingBloc>().add(
       TimekeepingCorrectionSubmitted(
         CorrectionRequestInput(
@@ -98,6 +177,8 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final isEditing = widget.editingItem != null;
+
     return BlocConsumer<MyTimekeepingBloc, MyTimekeepingState>(
       listenWhen: (a, b) => _submittedFromSheet && a.submitStatus != b.submitStatus,
       listener: (context, state) {
@@ -117,7 +198,10 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.timekeepingCorrectionTitle, style: theme.textTheme.titleMedium),
+                Text(
+                  isEditing ? l10n.rdTkAdjEditBtn : l10n.timekeepingCorrectionTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 HnSegmentedTabs<String>(
                   options: [
@@ -188,12 +272,34 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.md),
-                AppButton(
-                  label: l10n.commonSend,
-                  icon: Icons.send_outlined,
-                  loading: submitting,
-                  onPressed: submitting ? null : _submit,
-                ),
+                if (isEditing)
+                  AppButton(
+                    label: l10n.commonSave,
+                    icon: Icons.save_outlined,
+                    loading: submitting,
+                    onPressed: submitting ? null : _submitOrUpdate,
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.rdTkAdjSaveDraftBtn,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: submitting ? null : _saveDraft,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: AppButton(
+                          label: l10n.commonSend,
+                          icon: Icons.send_outlined,
+                          loading: submitting,
+                          onPressed: submitting ? null : _submitOrUpdate,
+                        ),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),

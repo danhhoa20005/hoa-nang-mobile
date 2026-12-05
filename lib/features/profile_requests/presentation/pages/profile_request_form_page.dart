@@ -7,13 +7,17 @@ import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../domain/entities/profile_change_request.dart';
 import '../bloc/profile_request_form_bloc.dart';
+import '../widgets/profile_change_display_helper.dart';
 import '../widgets/profile_request_form_fields.dart';
 
 /// Màn hình gửi yêu cầu cập nhật hồ sơ (`/parent/profile-requests/new`).
@@ -35,13 +39,18 @@ class ProfileRequestFormView extends StatefulWidget {
 }
 
 class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
+  final _fullName = TextEditingController();
   final _address = TextEditingController();
+  final _nationality = TextEditingController();
+  final _birthPlace = TextEditingController();
   final _healthInsurance = TextEditingController();
   final _allergies = TextEditingController();
   final _disease = TextEditingController();
   final _emergencyName = TextEditingController();
   final _emergencyPhone = TextEditingController();
   final _emergencyRelation = TextEditingController();
+  String _birthDateIso = '';
+  String _gender = '';
   String _bloodType = '';
   String _ethnicity = '';
   List<StudentAllergyItem> _allergyItems = const [];
@@ -51,7 +60,10 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
   bool _isHydrating = false;
 
   List<TextEditingController> get _controllers => [
+    _fullName,
     _address,
+    _nationality,
+    _birthPlace,
     _healthInsurance,
     _allergies,
     _disease,
@@ -104,6 +116,8 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     _isHydrating = false;
     if (mounted) {
       setState(() {
+        _birthDateIso = '';
+        _gender = '';
         _bloodType = '';
         _ethnicity = '';
         _allergyItems = const [];
@@ -111,6 +125,8 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
         _dirty = false;
       });
     } else {
+      _birthDateIso = '';
+      _gender = '';
       _bloodType = '';
       _ethnicity = '';
       _allergyItems = const [];
@@ -123,7 +139,10 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     if (_prefilledStudentId == detail.summary.id) return;
     _prefilledStudentId = detail.summary.id;
     _isHydrating = true;
+    _fullName.text = detail.summary.fullName;
     _address.text = detail.address;
+    _nationality.text = detail.nationality;
+    _birthPlace.text = detail.birthPlace;
     _healthInsurance.text = detail.healthInsuranceCode;
     _allergies.clear();
     _disease.text = baselineDiseaseFieldValue(detail);
@@ -132,6 +151,8 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     _emergencyRelation.text = detail.emergencyContactRelationship;
     _isHydrating = false;
 
+    final nextBirthDate = detail.summary.birthDate != null ? SchoolTime.dateKey(detail.summary.birthDate!) : '';
+    final nextGender = detail.summary.gender.trim().toLowerCase();
     final blood = detail.bloodType.trim().toUpperCase();
     final nextBlood = ProfileChangeWhitelist.validBloodTypes.contains(blood) ? blood : '';
     final nextEthnicity = detail.ethnicity.trim();
@@ -139,6 +160,8 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     final nextPickers = detail.authorizedPickers.map(EditablePickerInput.fromEntity).toList(growable: false);
     if (notifyState && mounted) {
       setState(() {
+        _birthDateIso = nextBirthDate;
+        _gender = nextGender;
         _bloodType = nextBlood;
         _ethnicity = nextEthnicity;
         _allergyItems = nextAllergies;
@@ -146,6 +169,8 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
         _dirty = false;
       });
     } else {
+      _birthDateIso = nextBirthDate;
+      _gender = nextGender;
       _bloodType = nextBlood;
       _ethnicity = nextEthnicity;
       _allergyItems = nextAllergies;
@@ -155,9 +180,14 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
   }
 
   ProfileChangeFormInput _buildFormInput() => ProfileChangeFormInput(
+    fullName: _fullName.text,
+    birthDate: _birthDateIso,
+    gender: _gender,
     address: _address.text,
-    healthInsuranceCode: _healthInsurance.text,
+    nationality: _nationality.text,
     ethnicity: _ethnicity,
+    birthPlace: _birthPlace.text,
+    healthInsuranceCode: _healthInsurance.text,
     bloodType: _bloodType,
     allergiesRaw: _allergies.text,
     allergyItems: _allergyItems,
@@ -211,8 +241,52 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
     return switch (failure) {
       ValidationFailure(code: 'NO_CHANGES') => l10n.profileReqNoChangesError,
       ValidationFailure(code: 'INVALID_PICKERS') => l10n.profileReqInvalidPickerError,
+      ValidationFailure(code: 'INVALID_FULL_NAME') => l10n.personalProfileErrorFullName,
+      ValidationFailure(code: 'INVALID_BIRTH_DATE') => l10n.personalProfileErrorBirthDate,
       _ => failureMessage(l10n, failure),
     };
+  }
+
+  Future<void> _handlePreviewAndSubmit(String studentId) async {
+    final l10n = context.l10n;
+    final formBloc = context.read<ProfileRequestFormBloc>();
+    final formState = formBloc.state;
+    if (formState.submitStatus == SubmitStatus.submitting || formState.submitStatus == SubmitStatus.success) return;
+
+    final baseline = formState.studentId == studentId ? formState.baseline : null;
+    final trimmedFullName = _fullName.text.trim();
+    final baselineHadFullName = baseline?.summary.fullName.trim().isNotEmpty ?? false;
+    if ((baselineHadFullName && trimmedFullName.isEmpty) ||
+        (trimmedFullName.isNotEmpty &&
+            (trimmedFullName.length < 2 || trimmedFullName.length > ProfileChangeWhitelist.maxFullNameLength))) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.personalProfileErrorFullName)));
+      return;
+    }
+
+    final input = _buildFormInput();
+    final invalidPickers =
+        input.authorizedPickers.length > ProfileChangeWhitelist.maxPickers ||
+        input.authorizedPickers.any(
+          (p) =>
+              p.fullName.trim().isEmpty ||
+              p.vehicleType.trim().length > ProfileChangeWhitelist.maxVehicleTypeLength ||
+              p.vehiclePlate.trim().length > ProfileChangeWhitelist.maxVehiclePlateLength,
+        );
+    final bloodType = input.bloodType.trim().toUpperCase();
+    final changes = buildProfileChangesDiff(input: input, baseline: baseline);
+
+    if (invalidPickers || !ProfileChangeWhitelist.validBloodTypes.contains(bloodType) || changes.isEmpty) {
+      formBloc.add(ProfileRequestFormSubmitted(studentId: studentId, input: input));
+      return;
+    }
+
+    final locale = Localizations.localeOf(context).languageCode;
+    final confirmed = await showLucianBottomSheet<bool>(
+      context,
+      builder: (sheetCtx) => _ProfileRequestPreviewSheet(changes: changes, baseline: baseline, locale: locale),
+    );
+    if (confirmed != true || !mounted) return;
+    formBloc.add(ProfileRequestFormSubmitted(studentId: studentId, input: input));
   }
 
   @override
@@ -269,7 +343,13 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                       prefillStatus: state.prefillStatus,
                       baseline: state.baseline,
                       busy: state.submitStatus == SubmitStatus.submitting,
+                      fullNameController: _fullName,
+                      birthDateIso: _birthDateIso,
+                      gender: _gender,
                       addressController: _address,
+                      nationalityController: _nationality,
+                      ethnicity: _ethnicity,
+                      birthPlaceController: _birthPlace,
                       healthInsuranceController: _healthInsurance,
                       allergiesController: _allergies,
                       diseaseController: _disease,
@@ -279,6 +359,18 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                       bloodType: _bloodType,
                       allergyItems: _allergyItems,
                       pickers: _pickers,
+                      onBirthDateChanged: (v) => setState(() {
+                        _birthDateIso = v;
+                        _syncDirty();
+                      }),
+                      onGenderChanged: (v) => setState(() {
+                        _gender = v;
+                        _syncDirty();
+                      }),
+                      onEthnicityChanged: (v) => setState(() {
+                        _ethnicity = v;
+                        _syncDirty();
+                      }),
                       onBloodTypeChanged: (v) => setState(() {
                         _bloodType = v;
                         _syncDirty();
@@ -291,15 +383,96 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                         _pickers = updated;
                         _syncDirty();
                       }),
-                      onSubmit: () => context.read<ProfileRequestFormBloc>().add(
-                        ProfileRequestFormSubmitted(studentId: child.id, input: _buildFormInput()),
-                      ),
+                      onSubmit: () => _handlePreviewAndSubmit(child.id),
                     );
                   },
                 ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileRequestPreviewSheet extends StatelessWidget {
+  const _ProfileRequestPreviewSheet({required this.changes, required this.baseline, required this.locale});
+
+  final Map<String, Object?> changes;
+  final StudentDetail? baseline;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final entries = changes.entries.toList(growable: false);
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.rdProfReqPreviewTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              l10n.rdProfReqPreviewSubtitle,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Flexible(
+              child: SingleChildScrollView(
+                child: AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < entries.length; i++) ...[
+                        if (i > 0) const Divider(height: AppSpacing.md),
+                        Text(
+                          ProfileChangeDisplayHelper.fieldLabel(context, entries[i].key),
+                          style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          l10n.rdProfReqCompare(
+                            ProfileChangeDisplayHelper.currentValueForField(
+                              context,
+                              field: entries[i].key,
+                              student: baseline,
+                              locale: locale,
+                            ),
+                            ProfileChangeDisplayHelper.proposedValueFromDiffObject(
+                              context,
+                              field: entries[i].key,
+                              rawValue: entries[i].value,
+                              locale: locale,
+                            ),
+                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: l10n.rdProfReqConfirmSubmit,
+              icon: Icons.check_circle_outline,
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            AppButton(
+              label: l10n.commonKeepEditing,
+              variant: AppButtonVariant.text,
+              onPressed: () => Navigator.of(context).pop(false),
+            ),
+          ],
         ),
       ),
     );

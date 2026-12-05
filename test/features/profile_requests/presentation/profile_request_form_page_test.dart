@@ -140,6 +140,13 @@ void main() {
     await tester.tap(submitBtn);
     await tester.pumpAndSettle();
 
+    // STT 19.3: Mở bảng xem trước, chưa gọi API trước khi bấm xác nhận.
+    expect(find.text('Xem lại thông tin đề nghị sửa'), findsOneWidget);
+    expect(submittedChanges, isNull);
+
+    await tester.tap(find.text('Xác nhận gửi yêu cầu'));
+    await tester.pumpAndSettle();
+
     expect(submittedChanges, isNotNull);
     expect(submittedChanges!.keys, ['authorizedPickers']);
     expect(submittedChanges!['authorizedPickers'], [
@@ -154,6 +161,54 @@ void main() {
         'isActive': true,
       },
     ]);
+  });
+
+  testWidgets('STT 19.2-19.3: hiển thị đủ trường PARENT_CHANGE_FIELDS, đối chiếu preview và giữ dữ liệu nếu gửi lỗi', (
+    tester,
+  ) async {
+    when(
+      () => profileRepo.createRequest(
+        studentId: 's1',
+        changes: any(named: 'changes'),
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+
+    final childBloc = ChildSelectorBloc(GetMyChildren(studentRepo))..add(const ChildSelectorStarted());
+    final formBloc = ProfileRequestFormBloc(
+      getStudentDetail: GetStudentDetail(studentRepo),
+      createRequest: CreateProfileChangeRequest(profileRepo),
+    );
+    await tester.pumpWidget(buildApp(childBloc, formBloc));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Họ và tên bé'), findsOneWidget);
+    expect(find.text('Ngày sinh'), findsOneWidget);
+    expect(find.text('Giới tính'), findsOneWidget);
+    expect(find.text('Quốc tịch'), findsOneWidget);
+    expect(find.text('Dân tộc'), findsOneWidget);
+    expect(find.text('Nơi sinh'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Họ và tên bé'), 'Bé Nguyễn An');
+    await tester.enterText(find.widgetWithText(TextField, 'Nơi sinh'), 'Đà Nẵng');
+    await tester.pump();
+
+    final listScrollable = find.byType(Scrollable).first;
+    final submitBtn = find.text('Gửi yêu cầu duyệt');
+    await tester.scrollUntilVisible(submitBtn, 250, scrollable: listScrollable);
+    await tester.tap(submitBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Xem lại thông tin đề nghị sửa'), findsOneWidget);
+    expect(find.text('Bé An → Bé Nguyễn An'), findsOneWidget);
+    expect(find.text('Chưa cập nhật → Đà Nẵng'), findsOneWidget);
+
+    await tester.tap(find.text('Xác nhận gửi yêu cầu'));
+    await tester.pumpAndSettle();
+
+    // Khi gửi lỗi mạng, dữ liệu trên form phải được bảo toàn nguyên vẹn.
+    expect(find.text('Bé Nguyễn An'), findsOneWidget);
+    expect(find.text('Đà Nẵng'), findsOneWidget);
   });
 
   testWidgets('P2-18 PopScope: hỏi xác nhận khi có thay đổi chưa lưu và cho thoát khi người dùng đồng ý', (

@@ -1529,6 +1529,11 @@
     }
   },
   "announcementsAllClasses": "All classes",
+  "rdAnnOpenCareSameDay": "Open Care Book for this day",
+  "rdAnnMessageTeacher": "Message teacher",
+  "rdAnnLoadMore": "Load older activities",
+  "rdAnnFilterMyChildClass": "Child's class",
+  "rdAnnFilterAllAnnouncements": "All announcements",
   "attendanceParentTitle": "Attendance",
   "attendanceTeacherTitle": "Class attendance",
   "attendanceNoChild": "No child is linked to this account yet.",
@@ -1765,6 +1770,13 @@
   "chatSafetyAction": "Safety & school escalation",
   "chatSafetyTitle": "School messaging safety",
   "chatSafetyBody": "Hoa Nang messaging only connects verified parents with their child's homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.",
+  "rdChatFilterInbox": "Inbox",
+  "rdChatFilterArchived": "Archived",
+  "rdChatUnarchiveAction": "Unarchive",
+  "rdChatUnarchivedNotice": "Conversation restored to inbox.",
+  "rdChatFilterAllChildren": "All children",
+  "rdChatFilterAllClasses": "All classes",
+  "rdChatEmptyArchivedTitle": "No archived conversations",
   "classroomsSwitchClass": "Choose class",
   "classroomsStudentCount": "{count, plural, =1{1 student} other{{count} students}}",
   "@classroomsStudentCount": {
@@ -1812,6 +1824,76 @@
   "classroomsAttendanceLoadFailedTitle": "Could not load today's attendance",
   "classroomsAllergyReminderTitle": "Allergy & health notes",
   "classroomsAllergyReminderMessage": "Tap any child to view severe allergy alerts and authorized pickers.",
+  "rdClsQuickAttendance": "Class attendance",
+  "rdClsStudentAllergyChip": "Allergy: {summary}",
+  "@rdClsStudentAllergyChip": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsStudentMedicalChip": "Medical note",
+  "rdClsOpenPersonalCareBtn": "Individual care report",
+  "rdClsOpenMonthlyAttBtn": "View monthly attendance",
+  "rdClsAddStudentBtn": "Add student",
+  "rdClsEditStudentBtn": "Edit student info",
+  "rdClsStudentFormAddTitle": "Add student to class",
+  "rdClsStudentFormEditTitle": "Update student information",
+  "rdClsStudentFormPreviewTitle": "Preview student information",
+  "rdClsStudentFormSaved": "Student information saved successfully.",
+  "rdClsParentContactsSection": "Parent contacts",
+  "rdClsParentPrimaryBadge": "Primary",
+  "rdClsHealthInsuranceLabel": "Health insurance ID",
+  "rdClsBloodTypeLabel": "Blood type",
+  "rdClsGrowthAddBtn": "Record growth",
+  "rdClsGrowthSheetTitle": "Record weight & height",
+  "rdClsGrowthMonthLabel": "Measurement month (YYYY-MM)",
+  "rdClsGrowthWeightLabel": "Weight (kg, 1–120)",
+  "rdClsGrowthHeightLabel": "Height (cm, 30–200)",
+  "rdClsGrowthNoteLabel": "Growth note",
+  "rdClsGrowthInvalidInput": "Please enter a valid YYYY-MM month, weight 1–120 kg, height 30–200 cm, and plausible BMI.",
+  "rdClsGrowthPreviewTitle": "Confirm growth measurement",
+  "rdClsGrowthDeleteTitle": "Delete growth record?",
+  "rdClsGrowthDeleteBody": "Delete the {month} growth record for {studentName}?",
+  "@rdClsGrowthDeleteBody": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsVaxAddBtn": "Add vaccination",
+  "rdClsVaxSheetTitle": "Record vaccination",
+  "rdClsVaxNameLabel": "Vaccine name",
+  "rdClsVaxDoseLabel": "Dose number (1–20)",
+  "rdClsVaxDateLabel": "Vaccination date",
+  "rdClsVaxFacilityLabel": "Vaccination facility",
+  "rdClsVaxStatusLabel": "Vaccination status",
+  "rdClsVaxInvalidInput": "Please enter vaccine name, dose (1–20), and a date not before the child's birth date.",
+  "rdClsVaxPreviewTitle": "Confirm vaccination for {studentName}",
+  "@rdClsVaxPreviewTitle": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdClsVaxDeleteTitle": "Delete vaccination record?",
+  "rdClsVaxDeleteBody": "Delete vaccination {vaccineName} for {studentName}?",
+  "@rdClsVaxDeleteBody": {
+    "placeholders": {
+      "vaccineName": {
+        "type": "String"
+      },
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
   "appName": "Hoa Nang School",
   "commonRetry": "Retry",
   "commonCancel": "Cancel",
@@ -2221,6 +2303,17 @@
     }
   },
   "dailyCareAllergyReminderMessage": "Check food allergies and each child's health status before sending the report.",
+  "rdCareStudentPreviewTitle": "Preview report sent to parent",
+  "rdCareStudentPreviewSub": "This note will be visible directly in {studentName}'s Parent Care Book.",
+  "@rdCareStudentPreviewSub": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdCareHistoryEmptyForDate": "No daily care report saved for the selected date.",
+  "rdCareHistoryAllDatesBtn": "Show all dates",
   "feedbackTitle": "Feedback to school",
   "feedbackNewTitle": "Send feedback",
   "feedbackNewAction": "New feedback",
@@ -3390,6 +3483,38 @@
   "@healthLatestMeasuredDate": {
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rdHealthParentContactSection": "Linked parent",
+  "rdHealthEmergencyContactSection": "Emergency contact",
+  "rdHealthSchoolVerifiedSection": "School-verified enrollment",
+  "rdHealthAdmissionDateLabel": "Admission date",
+  "rdHealthSchoolYearLabel": "School year",
+  "rdHealthSummarySection": "Health & care notes",
+  "rdHealthOpenFullBtn": "View full health & growth chart",
+  "rdHealthViewProfileRequestsBtn": "View submitted profile requests",
+  "rdHealthTransferHistorySection": "Class transfer history",
+  "rdHealthTransferHistoryEmpty": "No class transfer history yet.",
+  "rdHealthTransferArrow": "{fromClass} → {toClass}",
+  "@rdHealthTransferArrow": {
+    "placeholders": {
+      "fromClass": {
+        "type": "String"
+      },
+      "toClass": {
+        "type": "String"
+      }
+    }
+  },
+  "rdHealthVaxStatusCompleted": "Completed",
+  "rdHealthVaxStatusScheduled": "Scheduled",
+  "rdHealthVaxStatusMissed": "Missed / Postponed",
+  "rdHealthVaxFacility": "Facility: {facility}",
+  "@rdHealthVaxFacility": {
+    "placeholders": {
+      "facility": {
         "type": "String"
       }
     }
@@ -6791,6 +6916,37 @@
   "leaveRequestsSubmittedHeader": "Submitted requests",
   "leaveRequestsEmptyFilterTitle": "No matching requests",
   "leaveRequestsEmptyFilterMessage": "Try another status or clear the filter to view all submitted requests.",
+  "rdLeaveFilterCancelled": "Cancelled",
+  "rdLeaveStatusCancelled": "Cancelled",
+  "rdLeaveFilterAllMonths": "All months",
+  "rdLeaveCancelBtn": "Cancel request",
+  "rdLeaveCancelConfirmTitle": "Confirm leave cancellation",
+  "rdLeaveCancelConfirmBody": "Cancel the leave request for {studentName} ({dateRange})?\nReason: {reason}",
+  "@rdLeaveCancelConfirmBody": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      },
+      "dateRange": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeaveCancelSuccess": "Leave request cancelled.",
+  "rdLeaveCancelNotOpenYet": "In-app leave cancellation is not enabled by the school yet; please contact the homeroom teacher.",
+  "rdLeaveCancelNoLongerAllowed": "This leave request has already been processed and can no longer be cancelled.",
+  "rdLeaveTeacherAttStatus": "Attendance status: {status}",
+  "@rdLeaveTeacherAttStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "rdLeaveTeacherOpenAttBtn": "Open class attendance",
   "notificationsTitle": "Notifications",
   "notificationsFilterAll": "All",
   "notificationsFilterUnread": "Unread",
@@ -6940,6 +7096,89 @@
   },
   "nutritionSpecialDietMessage": "The menu has been adjusted for the class's dietary and allergy needs.",
   "nutritionNewAllergyHint": "If your child develops a new food allergy, please update the Health section or message the teacher.",
+  "rdNutrAllDays": "All week",
+  "rdNutrTodayBadge": "Today",
+  "rdNutrDayNoDishes": "No dishes scheduled for this day.",
+  "rdNutrMenuUnpublishedTitle": "Weekly menu not published yet",
+  "rdNutrMenuUnpublishedSub": "The school is finalizing and approving this week's menu.",
+  "rdNutrChildAllergyChip": "Child allergy alert: {allergens}",
+  "@rdNutrChildAllergyChip": {
+    "placeholders": {
+      "allergens": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrClassDayDetailBtn": "Class meal & serving details",
+  "rdNutrClassDayDetailTitle": "Class meal details — {dayLabel}",
+  "@rdNutrClassDayDetailTitle": {
+    "placeholders": {
+      "dayLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrPlannedServings": "Planned servings: {count}",
+  "@rdNutrPlannedServings": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrAffectedStudents": "Students with allergy alerts: {names}",
+  "@rdNutrAffectedStudents": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrServingStatusNone": "Kitchen has not recorded serving delivery for this date yet.",
+  "rdNutrReceiptPreviewTitle": "Review meal serving receipt",
+  "rdNutrReceiptPreviewBody": "Class: {className}\nDate: {dateLabel}\nDelivered: {delivered}\nConfirmed received: {received}",
+  "@rdNutrReceiptPreviewBody": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "dateLabel": {
+        "type": "String"
+      },
+      "delivered": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrServingHistoryTitle": "Meal serving history",
+  "rdNutrServingHistoryEmpty": "No meal serving history for the selected date.",
+  "rdNutrHistoryCooked": "Cooked: {count} servings",
+  "@rdNutrHistoryCooked": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrHistoryDelivered": "Delivered: {count} servings",
+  "@rdNutrHistoryDelivered": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "rdNutrHistoryReceived": "Class received: {count} servings",
+  "@rdNutrHistoryReceived": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "parentHomeNotificationsTooltip": "Notifications",
   "parentHomeUnreadCount": "{count} unread notifications",
   "@parentHomeUnreadCount": {
@@ -7035,6 +7274,7 @@
   "parentHomeQuickProfile": "Child profile",
   "parentHomeQuickHealthGrowth": "Health & Growth",
   "parentHomeQuickSchoolFeedback": "School feedback",
+  "rdParentQuickMessages": "Messages",
   "personalProfileTitle": "Personal profile",
   "personalProfileEditAction": "Edit profile",
   "personalProfileEditTitle": "Update personal profile",
@@ -7253,6 +7493,19 @@
   "pickupsReviewStudentLabel": "Student",
   "pickupsReviewPhoneLabel": "Phone",
   "pickupsReviewTimeUnspecified": "Not specified",
+  "rdPickupSchoolVerified": "School verified",
+  "rdPickupNewPickerHint": "Picker not in the authorized list?",
+  "rdPickupNewPickerBtn": "Request to add a new authorized picker",
+  "rdPickupStudentHeader": "Student: {studentName}",
+  "@rdPickupStudentHeader": {
+    "placeholders": {
+      "studentName": {
+        "type": "String"
+      }
+    }
+  },
+  "rdPickupVerifyOtpBtn": "Verify pickup OTP",
+  "rdPickupPastDateReadOnly": "Viewing historical pickup roster — handover/undo is only available for today.",
   "prinClearFilters": "Clear Filters",
   "prinFilterAll": "All",
   "prinViewDetails": "View Details",
@@ -9717,6 +9970,27 @@
   "profileReqFieldAuthorizedPickers": "Authorized pickers",
   "profileReqPickerVehicleType": "Vehicle type",
   "profileReqPickerVehiclePlate": "License plate",
+  "rdProfReqCompare": "{oldVal} → {newVal}",
+  "@rdProfReqCompare": {
+    "placeholders": {
+      "oldVal": {
+        "type": "String"
+      },
+      "newVal": {
+        "type": "String"
+      }
+    }
+  },
+  "rdProfReqCurrentEmpty": "Not set",
+  "rdProfReqPreviewTitle": "Review proposed profile changes",
+  "rdProfReqPreviewSubtitle": "Review current vs proposed values before submitting for school approval.",
+  "rdProfReqConfirmSubmit": "Confirm & submit request",
+  "rdProfReqFieldFullName": "Child full name",
+  "rdProfReqFieldBirthDate": "Date of birth",
+  "rdProfReqFieldGender": "Gender",
+  "rdProfReqFieldNationality": "Nationality",
+  "rdProfReqFieldEthnicity": "Ethnicity",
+  "rdProfReqFieldBirthPlace": "Place of birth",
   "settingsRoleParent": "Parent",
   "settingsRoleTeacher": "Teacher",
   "settingsUsernameLabel": "Username",
@@ -10007,6 +10281,11 @@
   "brandKitTagNurturing": "Nurturing",
   "brandKitTagSafety": "Safety",
   "brandKitTagPlayful": "Playful",
+  "rdMenuTeacherGroupClass": "Classroom operations",
+  "rdMenuTeacherGroupCare": "Care & nutrition",
+  "rdMenuTeacherGroupPersonal": "Personal work & profile",
+  "rdMenuShortcutCareHistory": "Care report history",
+  "rdMenuShortcutCareHistorySub": "Review past class reports",
   "payrollTitle": "My Payslip",
   "payrollPeriodLabel": "{month}/{year}",
   "@payrollPeriodLabel": {
@@ -10252,6 +10531,11 @@
   },
   "staffTasksResultReportTitle": "Reported result",
   "staffTasksHistoryTitle": "Activity history",
+  "rdTaskAllPriorities": "All priorities",
+  "rdTaskPriorityNormal": "Normal",
+  "rdTaskPriorityHigh": "High",
+  "rdTaskPriorityUrgent": "Urgent",
+  "rdTaskOpenInternalNotices": "Internal notices",
   "timekeepingTitle": "My Timekeeping",
   "timekeepingRecordsTab": "Attendance",
   "timekeepingCorrectionsTab": "Adjustments",
@@ -10409,6 +10693,42 @@
   "timekeepingSourceManual": "Manual",
   "timekeepingSourceCorrection": "Correction",
   "timekeepingSourceMerged": "Merged",
+  "rdTkDayDetailTitle": "Workday detail — {dateLabel}",
+  "@rdTkDayDetailTitle": {
+    "placeholders": {
+      "dateLabel": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTkDayNoRecord": "No timekeeping record for this date yet.",
+  "rdTkDayOffOrLeave": "Day off / No scheduled shift.",
+  "rdTkDayIncompleteHint": "Missing check-in/out or discrepancy detected — you can submit an adjustment request.",
+  "rdTkQuickExplainBtn": "Request adjustment for this day",
+  "rdTkAdjSectionTitle": "Attendance adjustment requests",
+  "rdTkAdjSaveDraftBtn": "Save draft",
+  "rdTkAdjSubmitBtn": "Submit for approval",
+  "rdTkAdjEditBtn": "Edit request",
+  "rdTkAdjCancelBtn": "Cancel request",
+  "rdTkAdjCancelReasonLabel": "Cancellation reason",
+  "rdTkAdjCompare": "Recorded: {oldTime} → Proposed: {newTime}",
+  "@rdTkAdjCompare": {
+    "placeholders": {
+      "oldTime": {
+        "type": "String"
+      },
+      "newTime": {
+        "type": "String"
+      }
+    }
+  },
+  "rdTkAdjStatusDraft": "Draft",
+  "rdTkScheduleWeekPrev": "Previous week",
+  "rdTkScheduleWeekNext": "Next week",
+  "rdTkScheduleMainBadge": "Primary schedule",
+  "rdTkScheduleSubBadge": "Substitute duty",
+  "rdTkScheduleShiftDetailTitle": "Shift & assignment detail",
+  "rdTkScheduleSchoolNotices": "School internal notices",
   "studentsSwitchChild": "Choose child",
   "studentsNoChildren": "This account is not linked to any student. Please contact the school.",
   "studentsLoadChildrenError": "Could not load your children",
@@ -10717,5 +11037,7 @@
   "tuitionDueDateNoteSubtitle": "Updated automatically once the school confirms payment",
   "tuitionDueDateNoteBody": "Tap any invoice in the list to view full payment history, adjustments, and official payment receipts.",
   "tuitionCopyReceiptNumber": "Copy receipt number",
-  "tuitionCopyTxnRef": "Copy transaction reference"
+  "tuitionCopyTxnRef": "Copy transaction reference",
+  "rdTuitionAllPeriods": "All periods",
+  "rdTuitionPaidAmount": "Paid"
 }

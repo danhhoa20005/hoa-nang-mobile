@@ -18,8 +18,9 @@ class GetConversations {
   const GetConversations(this._repo);
   final ChatRepository _repo;
 
-  Future<Result<ConversationPage>> call({int page = 1, Cancellation? cancellation}) =>
-      _repo.getConversations(page: page, cancellation: cancellation);
+  Future<Result<ConversationPage>> call({int page = 1, bool archived = false, Cancellation? cancellation}) => archived
+      ? _repo.getConversations(page: page, archived: true, cancellation: cancellation)
+      : _repo.getConversations(page: page, cancellation: cancellation);
 }
 
 class GetConversation {
