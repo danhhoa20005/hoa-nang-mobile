@@ -166,14 +166,15 @@ class _InvoiceListState extends State<_InvoiceList> {
     final locale = Localizations.localeOf(context).languageCode;
     final periods = state.availablePeriods;
     final scopedInvoices = state.periodInvoices(_selectedPeriod);
-    final activeScoped = scopedInvoices.where((inv) => inv.status != 'cancelled').toList(growable: false);
-    final summaryTotal = activeScoped.fold(0, (sum, inv) => sum + inv.totalAmount);
-    final summaryPaid = activeScoped.fold(0, (sum, inv) => sum + inv.paidAmount);
-    final summaryRemaining = scopedInvoices.fold(0, (sum, inv) => sum + inv.remainingAmount);
+    final visible = state.filteredInvoicesFor(period: _selectedPeriod, filter: _statusFilter);
+    final activeFiltered = visible.where((inv) => !inv.isCancelled).toList(growable: false);
+    final summaryTotal = activeFiltered.fold(0, (sum, inv) => sum + inv.totalAmount);
+    final summaryPaid = activeFiltered.fold(0, (sum, inv) => sum + inv.paidAmount);
+    final summaryRemaining = activeFiltered.fold(0, (sum, inv) => sum + inv.remainingAmount);
     final unpaidCount = scopedInvoices.where((inv) => inv.isOutstanding).length;
     final paidCount = scopedInvoices.where((inv) => inv.status == 'paid').length;
-    final hasDue = summaryRemaining > 0 && unpaidCount > 0;
-    final visible = state.filteredInvoicesFor(period: _selectedPeriod, filter: _statusFilter);
+    final filteredUnpaidCount = activeFiltered.where((inv) => inv.isOutstanding).length;
+    final hasDue = summaryRemaining > 0 && filteredUnpaidCount > 0;
     final latest = scopedInvoices.isNotEmpty
         ? scopedInvoices.first
         : (state.invoices.isNotEmpty ? state.invoices.first : null);

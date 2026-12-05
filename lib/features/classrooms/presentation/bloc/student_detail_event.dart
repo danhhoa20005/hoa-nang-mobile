@@ -12,16 +12,24 @@ sealed class StudentDetailLoadEvent extends StudentDetailEvent {
 }
 
 final class StudentDetailStarted extends StudentDetailLoadEvent {
-  const StudentDetailStarted(this.studentId);
+  const StudentDetailStarted(this.studentId, {this.attendanceEnabled = true, this.nutritionEnabled = true});
 
   final String studentId;
+  final bool attendanceEnabled;
+  final bool nutritionEnabled;
 
   @override
-  List<Object?> get props => [studentId];
+  List<Object?> get props => [studentId, attendanceEnabled, nutritionEnabled];
 }
 
 final class StudentDetailRefreshed extends StudentDetailLoadEvent {
-  const StudentDetailRefreshed();
+  const StudentDetailRefreshed({this.attendanceEnabled, this.nutritionEnabled});
+
+  final bool? attendanceEnabled;
+  final bool? nutritionEnabled;
+
+  @override
+  List<Object?> get props => [attendanceEnabled, nutritionEnabled];
 }
 
 final class StudentDetailAttendanceRetried extends StudentDetailEvent {

@@ -129,7 +129,7 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
         ),
       ),
       (list) {
-        final wasUnknownWrite = state.submitFailure is TimeoutFailure;
+        final wasUnknownWrite = state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure;
         final next = state.copyWith(
           status: LoadStatus.success,
           reports: list,

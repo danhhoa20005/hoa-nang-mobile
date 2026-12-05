@@ -7,6 +7,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -119,7 +120,10 @@ class _ParentPickupViewState extends State<ParentPickupView> {
           listener: (ctx, state) {
             if (state.cancelStatus == SubmitStatus.success) {
               showLucianPopupToast(ctx, message: state.cancelMessage ?? ctx.l10n.pickupsCancelSuccess);
-            } else if (state.cancelStatus == SubmitStatus.failure && state.cancelFailure != null) {
+            } else if (state.cancelStatus == SubmitStatus.failure &&
+                state.cancelFailure != null &&
+                state.cancelFailure is! TimeoutFailure &&
+                state.cancelFailure is! NetworkFailure) {
               showLucianPopupToast(
                 ctx,
                 message: pickupFailureMessage(ctx.l10n, state.cancelFailure!),

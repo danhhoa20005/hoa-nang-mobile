@@ -14,6 +14,7 @@ part 'leave_request_form_state.dart';
 class LeaveRequestFormBloc extends Bloc<LeaveRequestFormEvent, LeaveRequestFormState> {
   LeaveRequestFormBloc(this._submit) : super(const LeaveRequestFormState()) {
     on<LeaveRequestSubmitted>(_onSubmitted, transformer: droppable());
+    on<LeaveRequestFormUnknownWriteCleared>((_, emit) => emit(const LeaveRequestFormState()));
   }
 
   final SubmitLeaveRequest _submit;

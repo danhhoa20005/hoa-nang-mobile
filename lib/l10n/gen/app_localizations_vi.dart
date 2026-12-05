@@ -13825,6 +13825,46 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdMenuShortcutCareHistorySub => 'Xem lại sổ lớp theo ngày';
 
   @override
+  String get settingsCheckForUpdates => 'Kiểm tra cập nhật';
+
+  @override
+  String get settingsUpdateAvailableTitle => 'Có phiên bản mới';
+
+  @override
+  String get settingsUpdateAvailableMessage =>
+      'Đã có bản phát hành mới của Hoa Nắng School. Bạn có thể xem chi tiết thay đổi qua liên kết chính thức bên dưới.';
+
+  @override
+  String settingsUpdateCurrentBadge(String version) {
+    return 'Hiện tại: $version';
+  }
+
+  @override
+  String settingsUpdateNewBadge(String version) {
+    return 'Mới nhất: $version';
+  }
+
+  @override
+  String get settingsUpdateReleaseNotesLabel => 'Nội dung cập nhật';
+
+  @override
+  String get settingsUpdateNoReleaseNotes => 'Cải thiện độ ổn định và trải nghiệm sử dụng hằng ngày.';
+
+  @override
+  String get settingsUpdateReleaseUrlLabel => 'Liên kết bản phát hành chính thức (HTTPS)';
+
+  @override
+  String get settingsUpdateRemindLater => 'Để sau';
+
+  @override
+  String settingsUpdateUpToDate(String version) {
+    return 'Bạn đang sử dụng phiên bản mới nhất ($version).';
+  }
+
+  @override
+  String get settingsUpdateCheckFailed => 'Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau.';
+
+  @override
   String get payrollTitle => 'Phiếu lương của tôi';
 
   @override

@@ -44,12 +44,16 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
   final Duration _debounceDuration;
   Cancellation? _cancellation;
   Cancellation? _loadMoreCancellation;
+  bool _attendanceEnabled = true;
+  bool _nutritionEnabled = true;
   int _generation = 0;
 
   Future<void> _onFetch(ClassStudentsFetchEvent event, Emitter<ClassStudentsState> emit) async {
     if (event is ClassStudentsScopeCleared) {
       _cancellation?.cancel();
       _loadMoreCancellation?.cancel();
+      _attendanceEnabled = true;
+      _nutritionEnabled = true;
       _generation++;
       emit(const ClassStudentsState());
       return;
@@ -61,6 +65,17 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
       }
       final trimmed = event.query.trim();
       if (state.classroomId == null || trimmed == state.search) return;
+    }
+
+    switch (event) {
+      case ClassStudentsScopeChanged(:final attendanceEnabled, :final nutritionEnabled):
+        _attendanceEnabled = attendanceEnabled;
+        _nutritionEnabled = nutritionEnabled;
+      case ClassStudentsRefreshed(:final attendanceEnabled, :final nutritionEnabled):
+        if (attendanceEnabled != null) _attendanceEnabled = attendanceEnabled;
+        if (nutritionEnabled != null) _nutritionEnabled = nutritionEnabled;
+      case ClassStudentsSearchChanged() || ClassStudentsScopeCleared():
+        break;
     }
 
     final (classroomId, search, resetScope, fetchExtra) = switch (event) {
@@ -90,12 +105,14 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     final generation = ++_generation;
     final todayKey = SchoolTime.todayKey(_clock());
     final getDietary = _getDietaryAlerts;
+    final fetchAttendance = fetchExtra && _attendanceEnabled;
+    final fetchDietary = fetchExtra && _nutritionEnabled && getDietary != null;
     final (studentsResult, attendanceResult, dietaryResult) = await (
       _getStudents(classroomId: classroomId, search: search, page: 1, cancellation: cancellation),
-      fetchExtra
+      fetchAttendance
           ? _getAttendance(classroomId, dateKey: todayKey, cancellation: cancellation)
           : Future<Result<List<AttendanceRecord>>?>.value(null),
-      (fetchExtra && getDietary != null)
+      fetchDietary
           ? getDietary(classroomId, cancellation: cancellation)
           : Future<Result<Map<String, ClassroomStudentDietFlag>>?>.value(null),
     ).wait;
@@ -103,8 +120,12 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
       return;
     }
 
-    final (attendanceMap, attendanceFailure) = _resolveAttendance(attendanceResult, resetScope);
-    final dietaryMap = _resolveDietary(dietaryResult, resetScope);
+    final (attendanceMap, attendanceFailure) = !_attendanceEnabled
+        ? (const <String, AttendanceRecord>{}, null)
+        : _resolveAttendance(attendanceResult, resetScope);
+    final dietaryMap = !_nutritionEnabled
+        ? const <String, ClassroomStudentDietFlag>{}
+        : _resolveDietary(dietaryResult, resetScope);
     studentsResult.fold(
       (failure) {
         if (failure is CancelledFailure) return;
@@ -140,12 +161,13 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     bool resetScope,
   ) {
     if (result == null) return (state.attendanceByStudent, state.attendanceFailure);
-    return result.fold(
-      (f) => f is CancelledFailure
-          ? (state.attendanceByStudent, state.attendanceFailure)
-          : (resetScope ? const <String, AttendanceRecord>{} : state.attendanceByStudent, f),
-      (records) => ({for (final r in records) r.studentId: r}, null),
-    );
+    return result.fold((f) {
+      if (f is CancelledFailure) return (state.attendanceByStudent, state.attendanceFailure);
+      if (f is ForbiddenFailure && f.isModuleDisabled) {
+        return (const <String, AttendanceRecord>{}, null);
+      }
+      return (resetScope ? const <String, AttendanceRecord>{} : state.attendanceByStudent, f);
+    }, (records) => ({for (final r in records) r.studentId: r}, null));
   }
 
   Map<String, ClassroomStudentDietFlag> _resolveDietary(
@@ -153,10 +175,12 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     bool resetScope,
   ) {
     if (result == null) return state.dietaryFlagsByStudent;
-    return result.fold(
-      (_) => resetScope ? const <String, ClassroomStudentDietFlag>{} : state.dietaryFlagsByStudent,
-      (map) => map,
-    );
+    return result.fold((f) {
+      if (f is ForbiddenFailure && f.isModuleDisabled) {
+        return const <String, ClassroomStudentDietFlag>{};
+      }
+      return resetScope ? const <String, ClassroomStudentDietFlag>{} : state.dietaryFlagsByStudent;
+    }, (map) => map);
   }
 
   Future<void> _onLoadMore(ClassStudentsNextPageRequested event, Emitter<ClassStudentsState> emit) async {

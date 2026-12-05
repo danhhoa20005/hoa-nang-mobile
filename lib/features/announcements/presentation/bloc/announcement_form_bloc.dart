@@ -15,9 +15,14 @@ class AnnouncementFormBloc extends Bloc<AnnouncementFormEvent, AnnouncementFormS
   AnnouncementFormBloc(this._createAnnouncement) : super(const AnnouncementFormState()) {
     // SECURITY: droppable ngăn gửi trùng thông báo tới toàn bộ phụ huynh lớp.
     on<AnnouncementSubmitted>(_onSubmitted, transformer: droppable());
+    on<AnnouncementFormUnknownCleared>(_onUnknownCleared);
   }
 
   final CreateAnnouncement _createAnnouncement;
+
+  void _onUnknownCleared(AnnouncementFormUnknownCleared event, Emitter<AnnouncementFormState> emit) {
+    emit(state.copyWith(status: SubmitStatus.idle, clearFailure: true));
+  }
 
   Future<void> _onSubmitted(AnnouncementSubmitted event, Emitter<AnnouncementFormState> emit) async {
     if (state.status == SubmitStatus.submitting || state.status == SubmitStatus.success) return;

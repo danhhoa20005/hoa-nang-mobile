@@ -2,8 +2,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/di/injector.dart';
+import 'package:school_mobile/app/router/app_paths.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/network/api_client.dart';
@@ -17,6 +19,9 @@ import 'package:school_mobile/features/announcements/presentation/bloc/announcem
 import 'package:school_mobile/features/announcements/presentation/pages/announcements_page.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:school_mobile/features/daily_care/domain/entities/care_entities.dart';
+import 'package:school_mobile/features/daily_care/presentation/bloc/parent_care_bloc.dart';
+import 'package:school_mobile/features/daily_care/presentation/pages/parent_care_book_page.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -31,6 +36,8 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {
 
 class _MockChildBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
 
+class _MockParentCareBloc extends MockBloc<ParentCareEvent, ParentCareState> implements ParentCareBloc {}
+
 const _child1 = StudentSummary(id: 's1', fullName: 'Bé Hân', classroomId: 'cls-1', className: 'Mầm 1');
 const _child2 = StudentSummary(id: 's2', fullName: 'Bé Khôi', classroomId: 'cls-2', className: 'Chồi 1');
 
@@ -40,6 +47,8 @@ void main() {
     registerFallbackValue(const AnnouncementsParentChildChanged('cls-1'));
     registerFallbackValue(const AnnouncementsParentFilterModeChanged(filterByChildClass: true));
     registerFallbackValue(const AnnouncementsLoadMoreRequested());
+    registerFallbackValue(const ParentCareStudentChanged(studentId: 's1', classroomId: 'cls-1'));
+    registerFallbackValue(const ParentCareFilterChanged('2026-12-05'));
   });
 
   group('STT 35, 36, 43 — AnnouncementsRepository & BLoC', () {
@@ -204,5 +213,108 @@ void main() {
       await tester.tap(find.text('Tất cả thông báo'));
       verify(() => listBloc.add(const AnnouncementsParentFilterModeChanged(filterByChildClass: false))).called(1);
     });
+
+    testWidgets(
+      'C-05: ẩn CTA Sổ bé cho thông báo lớp anh/chị/em khác và deep-link ?date=YYYY-MM-DD mở đúng ngày Sổ bé',
+      (tester) async {
+        final careBloc = _MockParentCareBloc();
+        sl.registerFactory<ParentCareBloc>(() => careBloc);
+        when(
+          () => childBloc.state,
+        ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child1], selectedId: 's1'));
+        when(() => listBloc.state).thenReturn(
+          AnnouncementsState(
+            status: LoadStatus.success,
+            filterByChildClass: false,
+            childClassroomId: 'cls-1',
+            careReportDateKeys: const {'2026-12-05'},
+            items: [
+              Announcement(
+                id: 'a-sibling',
+                classroomId: 'cls-2',
+                className: 'Lớp Chồi 1',
+                title: 'Thông báo lớp anh trai',
+                content: 'Nội dung lớp Chồi 1',
+                publishedAt: DateTime.utc(2026, 12, 5, 2),
+              ),
+              Announcement(
+                id: 'a-mine',
+                classroomId: 'cls-1',
+                className: 'Lớp Mầm 1',
+                title: 'Thông báo lớp bé Hân',
+                content: 'Nội dung lớp Mầm 1',
+                publishedAt: DateTime.utc(2026, 12, 5, 3),
+              ),
+            ],
+          ),
+        );
+        when(() => careBloc.state).thenReturn(
+          const ParentCareState(
+            status: LoadStatus.success,
+            studentId: 's1',
+            classroomId: 'cls-1',
+            filterDateKey: '2026-12-05',
+            classReports: [
+              ClassCareReport(
+                id: 'cr1',
+                classroomId: 'cls-1',
+                className: 'Lớp Mầm 1',
+                dateKey: '2026-12-05',
+                content: CareContent(activities: 'Tô màu hoa hướng dương'),
+              ),
+            ],
+          ),
+        );
+
+        String? capturedCareDate;
+        final router = GoRouter(
+          initialLocation: '/parent/announcements',
+          routes: [
+            GoRoute(path: '/parent/announcements', builder: (_, _) => const AnnouncementsPage()),
+            GoRoute(
+              path: AppPaths.parentCare,
+              builder: (_, state) {
+                capturedCareDate = state.uri.queryParameters['date'];
+                return ParentCareBookPage(initialDateKey: capturedCareDate);
+              },
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            ],
+            child: MaterialApp.router(
+              theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Chỉ có DUY NHẤT 1 nút "Xem Sổ bé ngày này" (của cls-1), không hiện cho cls-2!
+        expect(find.text('Thông báo lớp anh trai'), findsOneWidget);
+        expect(find.text('Thông báo lớp bé Hân'), findsOneWidget);
+        expect(find.text('Xem Sổ bé ngày này'), findsOneWidget);
+
+        await tester.tap(find.text('Xem Sổ bé ngày này'));
+        await tester.pumpAndSettle();
+
+        expect(capturedCareDate, '2026-12-05');
+        verify(() => careBloc.add(const ParentCareFilterChanged('2026-12-05'))).called(greaterThanOrEqualTo(1));
+        expect(find.text('Tô màu hoa hướng dương'), findsOneWidget);
+
+        // Nút xóa lọc ngày đưa về toàn bộ ngày.
+        await tester.tap(find.text('Xem tất cả ngày'));
+        await tester.pumpAndSettle();
+        verify(() => careBloc.add(const ParentCareFilterChanged(null))).called(1);
+      },
+    );
   });
 }

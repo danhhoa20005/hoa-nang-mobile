@@ -10286,6 +10286,38 @@
   "rdMenuTeacherGroupPersonal": "Công việc & hồ sơ cá nhân",
   "rdMenuShortcutCareHistory": "Lịch sử chăm sóc",
   "rdMenuShortcutCareHistorySub": "Xem lại sổ lớp theo ngày",
+  "settingsCheckForUpdates": "Kiểm tra cập nhật",
+  "settingsUpdateAvailableTitle": "Có phiên bản mới",
+  "settingsUpdateAvailableMessage": "Đã có bản phát hành mới của Hoa Nắng School. Bạn có thể xem chi tiết thay đổi qua liên kết chính thức bên dưới.",
+  "settingsUpdateCurrentBadge": "Hiện tại: {version}",
+  "@settingsUpdateCurrentBadge": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateNewBadge": "Mới nhất: {version}",
+  "@settingsUpdateNewBadge": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateReleaseNotesLabel": "Nội dung cập nhật",
+  "settingsUpdateNoReleaseNotes": "Cải thiện độ ổn định và trải nghiệm sử dụng hằng ngày.",
+  "settingsUpdateReleaseUrlLabel": "Liên kết bản phát hành chính thức (HTTPS)",
+  "settingsUpdateRemindLater": "Để sau",
+  "settingsUpdateUpToDate": "Bạn đang sử dụng phiên bản mới nhất ({version}).",
+  "@settingsUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateCheckFailed": "Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau.",
   "payrollTitle": "Phiếu lương của tôi",
   "payrollPeriodLabel": "Tháng {month}/{year}",
   "@payrollPeriodLabel": {

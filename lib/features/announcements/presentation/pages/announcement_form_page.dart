@@ -10,6 +10,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../../classrooms/presentation/widgets/class_switcher.dart';
@@ -118,6 +119,7 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
               return;
             }
             if (state.status == SubmitStatus.failure && state.failure != null) {
+              if (state.failure is TimeoutFailure || state.failure is NetworkFailure) return;
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(_errorMessage(context, state.failure!))));
@@ -125,11 +127,31 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
           },
           builder: (context, state) {
             final submitting = state.status == SubmitStatus.submitting;
+            final isUnknownWrite =
+                state.status == SubmitStatus.failure &&
+                (state.failure is TimeoutFailure || state.failure is NetworkFailure);
             final hasClass = selectedClass.id != null && selectedClass.id!.isNotEmpty;
             return SafeArea(
               child: ListView(
                 padding: AppSpacing.page,
                 children: [
+                  if (isUnknownWrite) ...[
+                    AppUnknownWriteState(
+                      title: l10n.acctUnknownWriteTitle,
+                      message: l10n.acctUnknownWriteFallback,
+                      reconcileLabel: l10n.attendanceReloadStatus,
+                      onReconcile: () {
+                        context.read<AnnouncementFormBloc>().add(const AnnouncementFormUnknownCleared());
+                        final router = GoRouter.maybeOf(context);
+                        if (router != null && router.canPop()) {
+                          router.pop(true);
+                        } else if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop(true);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
                   AppCard(
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                     child: Row(
@@ -193,7 +215,7 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                     label: l10n.announcementsSubmit,
                     icon: Icons.send_rounded,
                     loading: submitting,
-                    onPressed: hasClass
+                    onPressed: hasClass && !isUnknownWrite
                         ? () => _onSubmit(context, classroomId: selectedClass.id!, className: selectedClass.name ?? '')
                         : null,
                   ),

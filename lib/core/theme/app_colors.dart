@@ -55,6 +55,8 @@ abstract final class AppPalette {
   static const buttonDepth = Color(0xFF255900);
   static const actionStrong = Color(0xFF0073B1);
   static const onActionStrong = Color(0xFFFFFFFF);
+  static const actionContainer = Color(0xFFDDF4FF);
+  static const onActionContainer = Color(0xFF005F91);
   static const outlineSubtle = Color(0xFFE5E5E5);
   static const outlineInteractive = Color(0xFF777777);
   static const focusRing = Color(0xFF1291CE);
@@ -80,6 +82,8 @@ abstract final class AppPalette {
   static const darkButtonDepth = Color(0xFF46A302);
   static const darkActionStrong = Color(0xFF49C0F8);
   static const darkOnActionStrong = Color(0xFF131F24);
+  static const darkActionContainer = Color(0xFF122F42);
+  static const darkOnActionContainer = Color(0xFF7CE0FF);
   static const darkOutlineSubtle = Color(0xFF37464F);
   static const darkOutlineInteractive = Color(0xFF7C929E);
   static const darkFocusRing = Color(0xFFFFC800);
@@ -93,6 +97,30 @@ abstract final class AppPalette {
   static const scrimDark = Color(0xA6000000);
 
   static const badgeRed = Color(0xFFFF4B4B);
+
+  // Tông chuyển sắc nền đầu trang minh họa bầu trời tán lá (`HnSunlitBackdrop`)
+  static const backdropDawnStart = Color(0xFFE7F9C8);
+  static const backdropDawnEnd = Color(0xFFFFF7D9);
+  static const darkBackdropDawnStart = Color(0xFF193048);
+  static const darkBackdropDawnEnd = Color(0xFF183635);
+  static const backdropParentStart = Color(0xFFEAFAD0);
+  static const backdropParentEnd = Color(0xFFFFF8DC);
+  static const darkBackdropParentStart = Color(0xFF182E45);
+  static const darkBackdropParentEnd = Color(0xFF183534);
+  static const backdropTeacherStart = Color(0xFFE4F4FF);
+  static const backdropTeacherEnd = Color(0xFFEBFAD2);
+  static const darkBackdropTeacherStart = Color(0xFF172D46);
+  static const darkBackdropTeacherEnd = Color(0xFF19353B);
+
+  // Tông nghệ thuật màn khởi động chính thức (`SplashPage`)
+  static const splashBackground = Color(0xFFEEFDE7);
+  static const splashStickerGreen = Color(0xFF1C8E3A);
+  static const splashStickerGreenTop = Color(0xFF39C152);
+  static const splashStickerAmber = Color(0xFFF37000);
+  static const splashStickerAmberTop = Color(0xFFFFB41F);
+  static const splashTaglineInk = Color(0xFF1B522D);
+  static const splashTaglineShadowDark = Color(0x88000000);
+  static const splashTaglineShadowLight = Color(0xE6FFFFFF);
 
   // Bảng tông avatar 5 sắc Duolingo (đạt >= 5.7:1 trên cả Light và Dark)
   static const avatarLightTones = [

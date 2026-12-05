@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -38,11 +39,7 @@ class ParentAttendancePage extends StatelessWidget {
         if (childId != null) bloc.add(ParentAttendanceStarted(childId));
         return bloc;
       },
-      child: BlocListener<ChildSelectorBloc, ChildSelectorState>(
-        listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId != null,
-        listener: (context, s) => context.read<ParentAttendanceBloc>().add(ParentAttendanceStarted(s.selectedId!)),
-        child: const ParentAttendanceView(),
-      ),
+      child: const ParentAttendanceView(),
     );
   }
 }
@@ -54,66 +51,81 @@ class ParentAttendanceView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.attendanceParentTitle)),
-      body: BlocConsumer<ParentAttendanceBloc, ParentAttendanceState>(
-        listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status.hasContent,
-        listener: (context, s) =>
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.failure!)))),
-        builder: (context, state) {
-          if (state.studentId == null) {
-            return AppEmptyState(title: l10n.attendanceNoChild, icon: Icons.child_care_outlined);
-          }
-          final bloc = context.read<ParentAttendanceBloc>();
-          final now = SchoolTime.now();
-          final month = state.month ?? DateTime(now.year, now.month);
-          return Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
-                child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                  buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
-                  builder: (ctx, childState) {
-                    final child = childState.selected;
-                    if (child == null) return const SizedBox.shrink();
-                    return HnContextSelectorCard(
-                      leading: AppAvatar(name: child.fullName, size: 38),
-                      title: child.fullName,
-                      subtitle: child.className.isNotEmpty ? child.className : null,
-                      semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
-                      onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
-                    );
-                  },
-                ),
-              ),
-              _MonthBar(month: month),
-              Expanded(
-                child: AsyncContent(
-                  status: state.status == LoadStatus.empty ? LoadStatus.success : state.status,
-                  failure: state.failure,
-                  lastUpdated: state.lastUpdated,
-                  onRetry: () => bloc.add(const ParentAttendanceRefreshed()),
-                  onRefresh: () async {
-                    bloc.add(const ParentAttendanceRefreshed());
-                    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
-                  },
-                  builder: (_) => _Body(state: state, month: month),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-          child: AppButton(
-            label: l10n.attendanceRequestLeave,
-            icon: Icons.event_busy_outlined,
-            variant: AppButtonVariant.tonal,
-            onPressed: () => context.push(AttendancePaths.parentLeaveRequestNew),
+    final hasChild = context.select<ChildSelectorBloc, bool>((b) => b.state.selected != null);
+    return BlocListener<ChildSelectorBloc, ChildSelectorState>(
+      listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId == null,
+      listener: (context, _) => context.read<ParentAttendanceBloc>().add(const ParentAttendanceCleared()),
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.attendanceParentTitle)),
+        body: ChildScope(
+          onChanged: (child) => context.read<ParentAttendanceBloc>().add(ParentAttendanceStarted(child.id)),
+          builder: (context, selectedChild) => BlocConsumer<ParentAttendanceBloc, ParentAttendanceState>(
+            listenWhen: (a, b) => b.failure != null && a.failure != b.failure && b.status.hasContent,
+            listener: (context, s) =>
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.failure!)))),
+            builder: (context, state) {
+              if (state.studentId == null) {
+                return AppEmptyState(title: l10n.attendanceNoChild, icon: Icons.child_care_outlined);
+              }
+              final bloc = context.read<ParentAttendanceBloc>();
+              final now = SchoolTime.now();
+              final month = state.month ?? DateTime(now.year, now.month);
+              final synced = state.studentId == selectedChild.id;
+              return Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
+                    child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+                      buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
+                      builder: (ctx, childState) {
+                        final child = childState.selected;
+                        if (child == null) return const SizedBox.shrink();
+                        return HnContextSelectorCard(
+                          leading: AppAvatar(name: child.fullName, size: 38),
+                          title: child.fullName,
+                          subtitle: child.className.isNotEmpty ? child.className : null,
+                          semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
+                          onTap: childState.hasMultiple ? () => showChildPicker(ctx) : null,
+                        );
+                      },
+                    ),
+                  ),
+                  _MonthBar(month: month),
+                  Expanded(
+                    child: AsyncContent(
+                      status: !synced
+                          ? LoadStatus.loading
+                          : (state.status == LoadStatus.empty ? LoadStatus.success : state.status),
+                      failure: synced ? state.failure : null,
+                      lastUpdated: synced ? state.lastUpdated : null,
+                      onRetry: () => bloc.add(
+                        synced ? const ParentAttendanceRefreshed() : ParentAttendanceStarted(selectedChild.id),
+                      ),
+                      onRefresh: () async {
+                        bloc.add(const ParentAttendanceRefreshed());
+                        await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+                      },
+                      builder: (_) => _Body(state: state, month: month),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
+        bottomNavigationBar: hasChild
+            ? SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+                  child: AppButton(
+                    label: l10n.attendanceRequestLeave,
+                    icon: Icons.event_busy_outlined,
+                    variant: AppButtonVariant.tonal,
+                    onPressed: () => context.push(AttendancePaths.parentLeaveRequestNew),
+                  ),
+                ),
+              )
+            : null,
       ),
     );
   }

@@ -320,7 +320,10 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                 if (state.submitStatus == SubmitStatus.success) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.profileReqSubmitSuccess)));
                   _popRoute(true);
-                } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+                } else if (state.submitStatus == SubmitStatus.failure &&
+                    state.submitFailure != null &&
+                    state.submitFailure is! TimeoutFailure &&
+                    state.submitFailure is! NetworkFailure) {
                   ScaffoldMessenger.of(
                     context,
                   ).showSnackBar(SnackBar(content: Text(_submitError(context, state.submitFailure!))));
@@ -338,11 +341,17 @@ class _ProfileRequestFormViewState extends State<ProfileRequestFormView> {
                     if (state.prefillStatus == LoadStatus.loading && state.baseline == null) {
                       return const Padding(padding: AppSpacing.page, child: AppSkeleton());
                     }
+                    final hasUnknownWrite =
+                        state.submitStatus == SubmitStatus.failure &&
+                        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
                     return ProfileRequestFormFields(
                       studentId: child.id,
                       prefillStatus: state.prefillStatus,
                       baseline: state.baseline,
                       busy: state.submitStatus == SubmitStatus.submitting,
+                      hasUnknownWrite: hasUnknownWrite,
+                      onReconcileUnknownWrite: () =>
+                          context.read<ProfileRequestFormBloc>().add(ProfileRequestFormReconcileRequested(child.id)),
                       fullNameController: _fullName,
                       birthDateIso: _birthDateIso,
                       gender: _gender,

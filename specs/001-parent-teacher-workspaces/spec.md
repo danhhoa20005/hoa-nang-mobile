@@ -146,6 +146,7 @@ Teachers manage their own daily timekeeping log, inspect single-day attendance d
 - **FR-017**: Teacher Class Announcements & Chat MUST provide announcement creation with preview and draft preservation on error, plus parent messaging with classroom filter/grouping, own-message edit/delete, and Inbox/Archived restoration.
 - **FR-018**: Teacher Personal Workforce Operations MUST provide personal timekeeping logs with day-detail sheets and pre-filled explanation shortcuts, full timekeeping adjustment lifecycle (`Draft`, `Edit`, `Submit`, `Cancel` with old-vs-proposed time comparison), weekly schedules distinguishing primary vs substitute assignments alongside published internal notices, monthly timesheet confirmation/dispute, masked read-only payslips, previewed personal leave requests, and priority/status-filtered staff tasks.
 - **FR-019**: Both workspaces MUST support bilingual Vietnamese/English switching, Light/Dark mode (defaulting to Light), adjustable text scaling, password change forcing re-authentication, and complete accessibility on `320dp` viewports at `200%` font scale with `>= 48dp` touch targets.
+- **FR-020**: Mobile app MUST provide a Store-compliant new-version check and notification flow (throttled background check + manual check action in Account/Menu, semantic version comparison, non-blocking release-notes dialog with HTTPS release/store link, dismissible per version, and zero APK sideloading / `REQUEST_INSTALL_PACKAGES` permissions).
 
 ### Key Entities
 

@@ -1,0 +1,430 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/result/cancellation.dart';
+import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/core/storage/preferences_storage.dart';
+import 'package:school_mobile/core/widgets/lucian_copy_button.dart';
+import 'package:school_mobile/features/app_update/data/repositories/app_update_repository_impl.dart';
+import 'package:school_mobile/features/app_update/domain/entities/app_release_info.dart';
+import 'package:school_mobile/features/app_update/domain/repositories/app_update_repository.dart';
+import 'package:school_mobile/features/app_update/presentation/bloc/app_update_bloc.dart';
+import 'package:school_mobile/features/app_update/presentation/widgets/app_update_dialog.dart';
+import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
+import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:school_mobile/features/settings/presentation/pages/account_page.dart';
+import 'package:school_mobile/l10n/gen/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MockDio extends Mock implements Dio {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
+
+class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState> implements SettingsBloc {}
+
+class _FakeAppUpdateRepository implements AppUpdateRepository {
+  _FakeAppUpdateRepository({this.dismissedVersion, this.lastAutoCheckAt, required this.onCheck});
+
+  @override
+  String get currentVersion => '0.1.0';
+
+  @override
+  String? dismissedVersion;
+
+  @override
+  DateTime? lastAutoCheckAt;
+
+  int checkCalls = 0;
+  Future<Result<AppReleaseInfo?>> Function(Cancellation? cancellation) onCheck;
+
+  @override
+  Future<Result<AppReleaseInfo?>> checkLatestRelease({Cancellation? cancellation}) {
+    checkCalls++;
+    return onCheck(cancellation);
+  }
+
+  @override
+  Future<void> dismissVersion(String version) async {
+    dismissedVersion = AppReleaseInfo.normalizeVersion(version);
+  }
+
+  @override
+  Future<void> markAutoChecked(DateTime at) async {
+    lastAutoCheckAt = at;
+  }
+}
+
+const _release020 = AppReleaseInfo(
+  tagName: 'v0.2.0',
+  version: '0.2.0',
+  releaseNotes: '- Bổ sung đối chiếu thực đơn theo lớp\n- Tối ưu hiệu năng chuyển tài khoản',
+  htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+);
+
+const _release030 = AppReleaseInfo(
+  tagName: 'v0.3.0',
+  version: '0.3.0',
+  releaseNotes: '- Phiên bản mới 0.3.0',
+  htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.3.0',
+);
+
+const _parentSession = AuthSession(
+  user: AuthUser(
+    id: 'p1',
+    username: '0901234567',
+    role: UserRole.parent,
+    rawRole: 'parent',
+    fullName: 'Chị Trần Thị Ngọc',
+  ),
+  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Mầm non Hoa Nắng A', status: 'active'),
+);
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(RequestOptions(path: ''));
+    registerFallbackValue(CancelToken());
+    registerFallbackValue(Options());
+  });
+
+  group('FR-020: AppReleaseInfo SemVer & HTTPS Release URL Validation', () {
+    test('so sánh đúng SemVer major.minor.patch, tiền tố v, build metadata và pre-release', () {
+      const candidate = AppReleaseInfo(
+        tagName: 'v0.2.0',
+        version: '0.2.0',
+        releaseNotes: '',
+        htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+      );
+      expect(candidate.isNewerThan('0.1.0'), isTrue);
+      expect(candidate.isNewerThan('v0.1.9+12'), isTrue);
+      expect(candidate.isNewerThan('0.2.0'), isFalse);
+      expect(candidate.isNewerThan('v0.2.0+5'), isFalse);
+      expect(candidate.isNewerThan('0.3.0'), isFalse);
+      expect(candidate.isNewerThan('0.2.0-rc.1'), isTrue);
+      expect(candidate.isNewerThan('invalid-version'), isFalse);
+
+      expect(AppReleaseInfo.compareSemver('1.0.0', '0.9.9'), greaterThan(0));
+      expect(AppReleaseInfo.compareSemver('0.1.0-beta.1', '0.1.0'), lessThan(0));
+      expect(AppReleaseInfo.compareSemver('abc', '0.1.0'), isNull);
+    });
+
+    test('chỉ chấp nhận URL HTTPS thuộc kho GitHub chính thức và từ chối HTTP/domain lạ/tệp APK', () {
+      expect(
+        AppReleaseInfo.isValidOfficialReleaseUrl('https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0'),
+        isTrue,
+      );
+      expect(
+        AppReleaseInfo.isValidOfficialReleaseUrl('http://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0'),
+        isFalse,
+      );
+      expect(
+        AppReleaseInfo.isValidOfficialReleaseUrl(
+          'https://evil.example.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+        ),
+        isFalse,
+      );
+      expect(
+        AppReleaseInfo.isValidOfficialReleaseUrl('https://github.com/other-org/hoa-nang-mobile/releases/tag/v0.2.0'),
+        isFalse,
+      );
+      expect(
+        AppReleaseInfo.isValidOfficialReleaseUrl(
+          'https://github.com/danhhoa20005/hoa-nang-mobile/../other/releases/tag/v0.2.0',
+        ),
+        isFalse,
+      );
+      expect(
+        AppReleaseInfo.isValidOfficialReleaseUrl(
+          'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.0/app-release.apk',
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  group('FR-020: AppUpdateRepositoryImpl', () {
+    late SharedPreferencesStorage prefs;
+    late _MockDio dio;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = SharedPreferencesStorage(await SharedPreferences.getInstance());
+      dio = _MockDio();
+    });
+
+    test('parse bản phát hành hợp lệ, lưu dismissedVersion/lastAutoCheckAt và xử lý 404 an toàn', () async {
+      final repo = AppUpdateRepositoryImpl(preferences: prefs, dio: dio);
+      when(
+        () => dio.get<Object?>(
+          AppUpdateRepositoryImpl.latestReleaseEndpoint,
+          cancelToken: any(named: 'cancelToken'),
+          options: any(named: 'options'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<Object?>(
+          requestOptions: RequestOptions(path: AppUpdateRepositoryImpl.latestReleaseEndpoint),
+          statusCode: 200,
+          data: {
+            'tag_name': 'v0.2.0',
+            'body': '  Cập nhật mới  ',
+            'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+            'published_at': '2026-12-05T10:00:00Z',
+            'draft': false,
+            'prerelease': false,
+          },
+        ),
+      );
+
+      final ok = await repo.checkLatestRelease();
+      expect(ok.isSuccess, isTrue);
+      expect(ok.valueOrNull?.version, '0.2.0');
+      expect(ok.valueOrNull?.releaseNotes, 'Cập nhật mới');
+
+      final t0 = DateTime.utc(2026, 12, 5, 11);
+      await repo.markAutoChecked(t0);
+      await repo.dismissVersion('v0.2.0');
+      expect(repo.lastAutoCheckAt, t0);
+      expect(repo.dismissedVersion, '0.2.0');
+
+      // 404 (kho chưa có release công khai) trả về Success(null), không báo lỗi giả.
+      when(
+        () => dio.get<Object?>(
+          AppUpdateRepositoryImpl.latestReleaseEndpoint,
+          cancelToken: any(named: 'cancelToken'),
+          options: any(named: 'options'),
+        ),
+      ).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: AppUpdateRepositoryImpl.latestReleaseEndpoint),
+          response: Response<Object?>(
+            requestOptions: RequestOptions(path: AppUpdateRepositoryImpl.latestReleaseEndpoint),
+            statusCode: 404,
+          ),
+          type: DioExceptionType.badResponse,
+        ),
+      );
+      final notPublishedYet = await repo.checkLatestRelease();
+      expect(notPublishedYet.isSuccess, isTrue);
+      expect(notPublishedYet.valueOrNull, isNull);
+    });
+
+    test('từ chối html_url ngoài kho chính thức hoặc trỏ tới tệp .apk', () async {
+      final repo = AppUpdateRepositoryImpl(preferences: prefs, dio: dio);
+      when(
+        () => dio.get<Object?>(
+          AppUpdateRepositoryImpl.latestReleaseEndpoint,
+          cancelToken: any(named: 'cancelToken'),
+          options: any(named: 'options'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<Object?>(
+          requestOptions: RequestOptions(path: AppUpdateRepositoryImpl.latestReleaseEndpoint),
+          statusCode: 200,
+          data: {
+            'tag_name': 'v0.2.0',
+            'body': 'Fake link',
+            'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.0/app.apk',
+          },
+        ),
+      );
+
+      final res = await repo.checkLatestRelease();
+      expect(res.failureOrNull, isA<MalformedResponseFailure>());
+    });
+  });
+
+  group('FR-020: AppUpdateBloc (6h throttle, dismissed version, silent auto error & manual check)', () {
+    test('giới hạn tự động kiểm tra 6 giờ/lần và tôn trọng phiên bản đã chọn Để sau', () async {
+      var currentNow = DateTime.utc(2026, 12, 5, 8, 0);
+      var latest = _release020;
+      final repo = _FakeAppUpdateRepository(onCheck: (_) async => Result.success(latest));
+      final bloc = AppUpdateBloc(repository: repo, now: () => currentNow);
+      addTearDown(bloc.close);
+
+      // Lần 1 lúc 08:00 -> phát hiện v0.2.0, autoPromptTick = 1.
+      bloc.add(const AppUpdateAutoCheckRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.checkCalls, 1);
+      expect(bloc.state.autoPromptTick, 1);
+      expect(bloc.state.availableRelease, _release020);
+
+      // Lần 2 lúc 10:00 (chưa đủ 6 giờ) -> bị chặn bởi throttle, không gọi mạng thêm.
+      currentNow = DateTime.utc(2026, 12, 5, 10, 0);
+      bloc.add(const AppUpdateAutoCheckRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.checkCalls, 1);
+      expect(bloc.state.autoPromptTick, 1);
+
+      // Người dùng chọn "Để sau" cho v0.2.0.
+      bloc.add(const AppUpdateDismissed('v0.2.0'));
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.dismissedVersion, '0.2.0');
+
+      // Lần 3 lúc 15:00 (> 6 giờ) vẫn là v0.2.0 -> gọi mạng nhưng không bật lại hộp thoại.
+      currentNow = DateTime.utc(2026, 12, 5, 15, 0);
+      bloc.add(const AppUpdateAutoCheckRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.checkCalls, 2);
+      expect(bloc.state.autoPromptTick, 1);
+
+      // Lần 4 lúc 22:00 (> 6 giờ tiếp theo) có bản v0.3.0 mới hơn -> bật thông báo autoPromptTick = 2.
+      latest = _release030;
+      currentNow = DateTime.utc(2026, 12, 5, 22, 0);
+      bloc.add(const AppUpdateAutoCheckRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.checkCalls, 3);
+      expect(bloc.state.autoPromptTick, 2);
+      expect(bloc.state.availableRelease, _release030);
+    });
+
+    test('tự động kiểm tra hoàn toàn im lặng khi mất mạng, còn kiểm tra thủ công vượt throttle & dismissed', () async {
+      var shouldFail = true;
+      var releaseToReturn = _release020;
+      final repo = _FakeAppUpdateRepository(
+        dismissedVersion: '0.2.0',
+        lastAutoCheckAt: DateTime.utc(2026, 12, 5, 10, 0),
+        onCheck: (_) async => shouldFail ? const Result.failure(NetworkFailure()) : Result.success(releaseToReturn),
+      );
+      final bloc = AppUpdateBloc(repository: repo, now: () => DateTime.utc(2026, 12, 5, 18, 0));
+      addTearDown(bloc.close);
+
+      // Auto check gặp lỗi mạng -> 0 thay đổi state, không làm phiền người dùng.
+      bloc.add(const AppUpdateAutoCheckRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.autoPromptTick, 0);
+      expect(bloc.state.manualCheckResultTick, 0);
+
+      // Manual check khi đang có v0.2.0 (dù trước đó đã Để sau và vừa mới check < 6h) -> vẫn mở hộp thoại!
+      shouldFail = false;
+      repo.lastAutoCheckAt = DateTime.utc(2026, 12, 5, 17, 55);
+      bloc.add(const AppUpdateManualCheckRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.manualStatus, AppUpdateManualStatus.updateAvailable);
+      expect(bloc.state.manualCheckResultTick, 1);
+      expect(bloc.state.availableRelease, _release020);
+
+      // Manual check khi đã ở phiên bản mới nhất (v0.1.0) -> báo upToDate.
+      releaseToReturn = const AppReleaseInfo(
+        tagName: 'v0.1.0',
+        version: '0.1.0',
+        releaseNotes: '',
+        htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.1.0',
+      );
+      bloc.add(const AppUpdateManualCheckRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.manualStatus, AppUpdateManualStatus.upToDate);
+      expect(bloc.state.manualCheckResultTick, 2);
+      expect(bloc.state.availableRelease, isNull);
+    });
+  });
+
+  group('FR-020: AppUpdateDialog & AccountPage Manual Update Flow', () {
+    testWidgets('showAppUpdateDialog hiển thị đầy đủ ở 320x568 Dark 200% và xử lý Để sau / Đóng', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      var remindedLater = false;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(size: Size(320, 568), textScaler: TextScaler.linear(2.0), disableAnimations: true),
+          child: MaterialApp(
+            theme: AppTheme.build(RoleTheme.parent, Brightness.dark),
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (ctx) => Scaffold(
+                body: Center(
+                  child: FilledButton(
+                    onPressed: () => showAppUpdateDialog(
+                      ctx,
+                      release: _release020,
+                      currentVersion: 'v0.1.0',
+                      onRemindLater: () => remindedLater = true,
+                    ),
+                    child: const Text('Mở cập nhật'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Mở cập nhật'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      expect(find.text('Có phiên bản mới'), findsOneWidget);
+      expect(find.text('Hiện tại: v0.1.0'), findsOneWidget);
+      expect(find.text('Mới nhất: v0.2.0'), findsOneWidget);
+      expect(find.textContaining('Bổ sung đối chiếu thực đơn theo lớp'), findsOneWidget);
+      expect(find.text(_release020.htmlUrl), findsOneWidget);
+      expect(find.byType(LucianCopyButton), findsOneWidget);
+
+      final remindBtn = find.text('Để sau');
+      await tester.ensureVisible(remindBtn);
+      await tester.tap(remindBtn);
+      await tester.pumpAndSettle();
+      expect(remindedLater, isTrue);
+      expect(find.text('Có phiên bản mới'), findsNothing);
+    });
+
+    testWidgets('AccountPage bấm Kiểm tra cập nhật báo SnackBar khi mới nhất và mở hộp thoại khi có bản mới', (
+      tester,
+    ) async {
+      final authBloc = _MockAuthBloc();
+      final settingsBloc = _MockSettingsBloc();
+      when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _parentSession));
+      when(() => settingsBloc.state).thenReturn(const SettingsState());
+
+      AppReleaseInfo? nextRelease;
+      final repo = _FakeAppUpdateRepository(onCheck: (_) async => Result.success(nextRelease));
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<SettingsBloc>.value(value: settingsBloc),
+            BlocProvider<AppUpdateBloc>(create: (_) => AppUpdateBloc(repository: repo)),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const AccountPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. Bấm "Kiểm tra cập nhật" khi chưa có bản mới -> hiện SnackBar xác nhận đã mới nhất.
+      final checkRow = find.text('Kiểm tra cập nhật');
+      await tester.scrollUntilVisible(checkRow, 200);
+      await tester.ensureVisible(checkRow);
+      await tester.pumpAndSettle();
+      await tester.tap(checkRow);
+      await tester.pumpAndSettle();
+      expect(find.text('Bạn đang sử dụng phiên bản mới nhất (v0.1.0).'), findsOneWidget);
+
+      // 2. Bấm lại khi server có v0.2.0 -> mở hộp thoại cập nhật và lưu Để sau.
+      ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first)).clearSnackBars();
+      nextRelease = _release020;
+      await tester.tap(checkRow);
+      await tester.pumpAndSettle();
+      expect(find.text('Có phiên bản mới'), findsOneWidget);
+      await tester.tap(find.text('Để sau'));
+      await tester.pumpAndSettle();
+      expect(repo.dismissedVersion, '0.2.0');
+    });
+  });
+}

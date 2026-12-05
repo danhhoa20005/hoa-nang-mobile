@@ -1,10 +1,18 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/app_feedback_states.dart';
+import 'package:school_mobile/features/staff_payroll/domain/entities/staff_payroll_entities.dart';
+import 'package:school_mobile/features/staff_payroll/presentation/bloc/staff_leave_form_bloc.dart';
+import 'package:school_mobile/features/staff_payroll/presentation/pages/staff_leave_form_page.dart';
 import 'package:school_mobile/features/staff_timekeeping/domain/entities/staff_timekeeping_entities.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/bloc/internal_notices_bloc.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/bloc/my_staffing_bloc.dart';
@@ -14,6 +22,7 @@ import 'package:school_mobile/features/staff_timekeeping/presentation/pages/inte
 import 'package:school_mobile/features/staff_timekeeping/presentation/pages/schedule_page.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/pages/timekeeping_page.dart';
 import 'package:school_mobile/features/staff_timekeeping/presentation/pages/timesheets_page.dart';
+import 'package:school_mobile/features/staff_timekeeping/presentation/widgets/correction_request_sheet.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockTimekeepingBloc extends MockBloc<MyTimekeepingEvent, MyTimekeepingState> implements MyTimekeepingBloc {}
@@ -24,7 +33,11 @@ class _MockTimesheetsBloc extends MockBloc<MyTimesheetsEvent, MyTimesheetsState>
 
 class _MockNoticesBloc extends MockBloc<InternalNoticesEvent, InternalNoticesState> implements InternalNoticesBloc {}
 
+class _MockStaffLeaveFormBloc extends MockBloc<StaffLeaveFormEvent, StaffLeaveFormState>
+    implements StaffLeaveFormBloc {}
+
 Widget _app(Widget home) => MaterialApp(
+  theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   locale: const Locale('vi'),
@@ -37,6 +50,16 @@ void main() {
     registerFallbackValue(MyStaffingLoaded(DateTime(2026, 11, 30)));
     registerFallbackValue(const TimekeepingAdjustmentSubmitted(id: 'a1', version: 1));
     registerFallbackValue(const TimekeepingAdjustmentCancelled(id: 'a1', version: 1));
+    registerFallbackValue(
+      const TimekeepingCorrectionSubmitted(
+        CorrectionRequestInput(
+          workDate: '2026-12-05',
+          adjustmentType: 'MISSING_CHECK_IN',
+          requestedTime: '07:30',
+          reason: 'Quên quẹt vân tay',
+        ),
+      ),
+    );
   });
 
   testWidgets('TimekeepingView hiển thị lịch sử chấm công, chạm mở Chi tiết ngày công và lối tắt bù công', (
@@ -248,4 +271,156 @@ void main() {
     expect(find.text('Không xác định'), findsOneWidget);
     expect(find.text('1 công'), findsNothing);
   });
+
+  testWidgets('C-07: ScheduleView lọc ca làm việc theo weekdays (ẩn ca Thứ 2–Thứ 6 vào Thứ Bảy/Chủ Nhật)', (
+    tester,
+  ) async {
+    final bloc = _MockStaffingBloc();
+    const weekdayShift = StaffingShift(
+      id: 'sh-mon-fri',
+      name: 'Ca hành chính T2-T6',
+      startTime: '07:30',
+      endTime: '17:00',
+      weekdays: [1, 2, 3, 4, 5],
+    );
+
+    // Thứ Hai (2026-11-30, weekday % 7 == 1) -> hiển thị ca.
+    when(() => bloc.state).thenReturn(
+      MyStaffingState(
+        status: LoadStatus.success,
+        selectedDate: DateTime(2026, 11, 30),
+        data: const MyStaffingData(date: '2026-11-30', shifts: [weekdayShift]),
+      ),
+    );
+    await tester.pumpWidget(_app(BlocProvider<MyStaffingBloc>.value(value: bloc, child: const ScheduleView())));
+    await tester.pumpAndSettle();
+    expect(find.text('Ca hành chính T2-T6'), findsOneWidget);
+
+    // Thứ Bảy (2026-12-05, weekday % 7 == 6) -> ẩn ca T2-T6!
+    when(() => bloc.state).thenReturn(
+      MyStaffingState(
+        status: LoadStatus.success,
+        selectedDate: DateTime(2026, 12, 5),
+        data: const MyStaffingData(date: '2026-12-05', shifts: [weekdayShift]),
+      ),
+    );
+    await tester.pumpWidget(
+      _app(
+        KeyedSubtree(
+          key: const ValueKey('sat'),
+          child: BlocProvider<MyStaffingBloc>.value(value: bloc, child: const ScheduleView()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ca hành chính T2-T6'), findsNothing);
+
+    // Chủ Nhật (2026-12-06, weekday % 7 == 0) -> ẩn ca T2-T6!
+    when(() => bloc.state).thenReturn(
+      MyStaffingState(
+        status: LoadStatus.success,
+        selectedDate: DateTime(2026, 12, 6),
+        data: const MyStaffingData(date: '2026-12-06', shifts: [weekdayShift]),
+      ),
+    );
+    await tester.pumpWidget(
+      _app(
+        KeyedSubtree(
+          key: const ValueKey('sun'),
+          child: BlocProvider<MyStaffingBloc>.value(value: bloc, child: const ScheduleView()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ca hành chính T2-T6'), findsNothing);
+  });
+
+  testWidgets(
+    'C-02: TimekeepingView, CorrectionRequestSheet, TimesheetsView và StaffLeaveFormView hiện AppUnknownWriteState khi timeout/mất mạng',
+    (tester) async {
+      // 1. TimekeepingView
+      final tkBloc = _MockTimekeepingBloc();
+      when(() => tkBloc.state).thenReturn(
+        const MyTimekeepingState(
+          status: LoadStatus.success,
+          submitStatus: SubmitStatus.failure,
+          submitFailure: TimeoutFailure(isMutation: true),
+        ),
+      );
+      await tester.pumpWidget(
+        _app(BlocProvider<MyTimekeepingBloc>.value(value: tkBloc, child: const TimekeepingView())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AppUnknownWriteState), findsOneWidget);
+      await tester.tap(find.text('Tải lại trạng thái'));
+      await tester.pumpAndSettle();
+      verify(() => tkBloc.add(const MyTimekeepingRefreshed())).called(1);
+
+      // 2. CorrectionRequestSheet
+      final sheetController = StreamController<MyTimekeepingState>.broadcast();
+      addTearDown(sheetController.close);
+      const idleTkState = MyTimekeepingState(status: LoadStatus.success);
+      whenListen(tkBloc, sheetController.stream, initialState: idleTkState);
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (ctx) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () => showCorrectionRequestSheet(ctx, bloc: tkBloc),
+                child: const Text('OPEN_CORR'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('OPEN_CORR'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Quên chấm công buổi sáng');
+      await tester.tap(find.text('Gửi'));
+      await tester.pump();
+      sheetController.add(
+        idleTkState.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const NetworkFailure()),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AppUnknownWriteState), findsOneWidget);
+      Navigator.of(tester.element(find.byType(AppUnknownWriteState))).pop();
+      await tester.pumpAndSettle();
+
+      // 3. TimesheetsView
+      final tsBloc = _MockTimesheetsBloc();
+      when(() => tsBloc.state).thenReturn(
+        const MyTimesheetsState(
+          status: LoadStatus.success,
+          items: [MonthlyTimesheet(id: 'ts1', period: '2026-10', totalWorkdays: 26, status: 'pending', version: 0)],
+          respondStatus: SubmitStatus.failure,
+          respondFailure: TimeoutFailure(isMutation: true),
+        ),
+      );
+      await tester.pumpWidget(_app(BlocProvider<MyTimesheetsBloc>.value(value: tsBloc, child: const TimesheetsView())));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppUnknownWriteState), findsOneWidget);
+      await tester.tap(find.text('Tải lại trạng thái'));
+      await tester.pumpAndSettle();
+      verify(() => tsBloc.add(const MyTimesheetsRefreshed())).called(1);
+
+      // 4. StaffLeaveFormView
+      final leaveBloc = _MockStaffLeaveFormBloc();
+      when(() => leaveBloc.state).thenReturn(
+        const StaffLeaveFormState(
+          employeeStatus: LoadStatus.success,
+          employee: StaffEmployeeInfo(id: 'e1', fullName: 'Cô Mai'),
+          submitStatus: SubmitStatus.failure,
+          submitFailure: NetworkFailure(),
+        ),
+      );
+      await tester.pumpWidget(
+        _app(BlocProvider<StaffLeaveFormBloc>.value(value: leaveBloc, child: const StaffLeaveFormView())),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AppUnknownWriteState), findsOneWidget);
+      await tester.tap(find.text('Tải lại trạng thái'));
+      await tester.pumpAndSettle();
+      verify(() => leaveBloc.add(const StaffLeaveFormUnknownCleared())).called(1);
+    },
+  );
 }

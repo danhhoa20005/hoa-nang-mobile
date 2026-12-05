@@ -178,7 +178,9 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
       },
       builder: (context, state) {
         final submitting = state.submitStatus == SubmitStatus.submitting;
-        final hasUnknownWrite = state.submitStatus == SubmitStatus.failure && state.submitFailure is TimeoutFailure;
+        final hasUnknownWrite =
+            state.submitStatus == SubmitStatus.failure &&
+            (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
         final submitError =
             !hasUnknownWrite && state.submitStatus == SubmitStatus.failure && state.submitFailure != null
             ? careFailureMessage(l10n, state.submitFailure!)
@@ -249,7 +251,9 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
                             if (hasUnknownWrite) ...[
                               AppUnknownWriteState(
                                 title: l10n.attendanceUnknownSaveTitle,
-                                message: l10n.errorTimeoutMutation,
+                                message: state.submitFailure is TimeoutFailure
+                                    ? l10n.errorTimeoutMutation
+                                    : l10n.acctUnknownWriteFallback,
                                 reconcileLabel: l10n.attendanceReloadStatus,
                                 onReconcile: () => _reconcileReload(context),
                               ),

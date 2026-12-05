@@ -8,6 +8,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
@@ -23,6 +24,8 @@ class ProfileRequestFormFields extends StatelessWidget {
     required this.prefillStatus,
     required this.baseline,
     required this.busy,
+    this.hasUnknownWrite = false,
+    this.onReconcileUnknownWrite,
     required this.fullNameController,
     required this.birthDateIso,
     required this.gender,
@@ -52,6 +55,8 @@ class ProfileRequestFormFields extends StatelessWidget {
   final LoadStatus prefillStatus;
   final StudentDetail? baseline;
   final bool busy;
+  final bool hasUnknownWrite;
+  final VoidCallback? onReconcileUnknownWrite;
   final TextEditingController fullNameController;
   final String birthDateIso;
   final String gender;
@@ -128,6 +133,15 @@ class ProfileRequestFormFields extends StatelessWidget {
             children: [
               const ChildSwitcher(),
               const SizedBox(height: AppSpacing.sm),
+              if (hasUnknownWrite && onReconcileUnknownWrite != null) ...[
+                AppUnknownWriteState(
+                  title: l10n.acctUnknownWriteTitle,
+                  message: l10n.acctUnknownWriteFallback,
+                  reconcileLabel: l10n.attendanceReloadStatus,
+                  onReconcile: onReconcileUnknownWrite!,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               if (prefillStatus == LoadStatus.failure)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -271,7 +285,12 @@ class ProfileRequestFormFields extends StatelessWidget {
               AppSectionHeader(title: l10n.profileReqPickersSection),
               PickersEditorSection(pickers: pickers, enabled: !busy, onChanged: onPickersChanged),
               const SizedBox(height: AppSpacing.lg),
-              AppButton(label: l10n.profileReqSubmit, icon: Icons.send_outlined, loading: busy, onPressed: onSubmit),
+              AppButton(
+                label: l10n.profileReqSubmit,
+                icon: Icons.send_outlined,
+                loading: busy,
+                onPressed: hasUnknownWrite ? null : onSubmit,
+              ),
             ],
           ),
         ),

@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_assets.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -29,33 +33,93 @@ import '../widgets/parent_care_timeline.dart';
 /// Tab Sổ bé (`/parent/care`, P02): [HnPageHeading], thẻ chọn bé, thanh đo mức cập nhật (**Lucian #472**),
 /// thẻ nhật ký nhóm trắng ([HnGroupedCard]) và cảnh báo sức khỏe/lưu ý riêng (**Lucian #072**).
 class ParentCareBookPage extends StatelessWidget {
-  const ParentCareBookPage({super.key});
+  const ParentCareBookPage({super.key, this.initialDateKey});
+
+  final String? initialDateKey;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => sl<ParentCareBloc>(), child: const ParentCareBookView());
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => sl<ParentCareBloc>(),
+    child: ParentCareBookView(initialDateKey: initialDateKey),
+  );
 }
 
 /// Nội dung trang Sổ bé (tách riêng để dễ kiểm thử với MockBloc).
 class ParentCareBookView extends StatefulWidget {
-  const ParentCareBookView({super.key});
+  const ParentCareBookView({super.key, this.initialDateKey});
+
+  final String? initialDateKey;
 
   @override
   State<ParentCareBookView> createState() => _ParentCareBookViewState();
 }
 
 class _ParentCareBookViewState extends State<ParentCareBookView> {
+  late String? _pendingDateKey = _normalizeDateKey(widget.initialDateKey);
+
+  static String? _normalizeDateKey(String? raw) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    final parsed = SchoolTime.parseDateKey(trimmed);
+    return parsed == null ? null : SchoolTime.dateKey(parsed);
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncChild(context.read<ChildSelectorBloc>().state.selected);
+      if (!mounted) return;
+      _syncChild(context.read<ChildSelectorBloc>().state.selected);
+      _applyPendingDateFilter();
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant ParentCareBookView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialDateKey != oldWidget.initialDateKey) {
+      _pendingDateKey = _normalizeDateKey(widget.initialDateKey);
+      if (_pendingDateKey != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _applyPendingDateFilter();
+        });
+      }
+    }
   }
 
   void _syncChild(StudentSummary? child) {
     if (child == null) return;
     context.read<ParentCareBloc>().add(ParentCareStudentChanged(studentId: child.id, classroomId: child.classroomId));
+  }
+
+  void _applyPendingDateFilter() {
+    final target = _pendingDateKey;
+    if (target == null) return;
+    final bloc = context.read<ParentCareBloc>();
+    if (bloc.state.studentId != null) {
+      _pendingDateKey = null;
+      bloc.add(ParentCareFilterChanged(target));
+      return;
+    }
+    unawaited(
+      Future<void>.delayed(Duration.zero, () {
+        if (!mounted || _pendingDateKey == null) return;
+        final deferred = _pendingDateKey!;
+        _pendingDateKey = null;
+        context.read<ParentCareBloc>().add(ParentCareFilterChanged(deferred));
+      }),
+    );
+  }
+
+  void _onDateFilterSelected(String? key) {
+    _pendingDateKey = null;
+    context.read<ParentCareBloc>().add(ParentCareFilterChanged(key));
+    if (key == null) {
+      final router = GoRouter.maybeOf(context);
+      if (router != null && router.state.uri.queryParameters.containsKey('date')) {
+        context.go(AppPaths.parentCare);
+      }
+    }
   }
 
   Future<void> _refresh() async {
@@ -72,7 +136,7 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
       last: DateTime(t.year, t.month, t.day),
     );
     if (picked != null && mounted) {
-      context.read<ParentCareBloc>().add(ParentCareFilterChanged(SchoolTime.dateKey(picked)));
+      _onDateFilterSelected(SchoolTime.dateKey(picked));
     }
   }
 
@@ -85,6 +149,15 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
         BlocListener<ChildSelectorBloc, ChildSelectorState>(
           listenWhen: (a, b) => a.selectedId != b.selectedId || a.selected?.classroomId != b.selected?.classroomId,
           listener: (_, s) => _syncChild(s.selected),
+        ),
+        BlocListener<ParentCareBloc, ParentCareState>(
+          listenWhen: (_, b) => _pendingDateKey != null && b.studentId != null && b.filterDateKey != _pendingDateKey,
+          listener: (ctx, _) {
+            final key = _pendingDateKey;
+            if (key == null) return;
+            _pendingDateKey = null;
+            ctx.read<ParentCareBloc>().add(ParentCareFilterChanged(key));
+          },
         ),
         BlocListener<ParentCareBloc, ParentCareState>(
           listenWhen: (a, b) =>
@@ -125,9 +198,9 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
                 ),
                 BlocSelector<ParentCareBloc, ParentCareState, String?>(
                   selector: (s) => s.filterDateKey,
-                  builder: (ctx, key) => CareDateFilterStrip(
+                  builder: (_, key) => CareDateFilterStrip(
                     selectedDateKey: key,
-                    onSelected: (k) => ctx.read<ParentCareBloc>().add(ParentCareFilterChanged(k)),
+                    onSelected: _onDateFilterSelected,
                     onPickDate: () => _pickDate(key),
                   ),
                 ),
@@ -144,7 +217,8 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
                       emptyIcon: Icons.menu_book_outlined,
                       emptyIllustrationAsset: AppAssets.illustrationEmptyCare,
                       lastUpdated: state.lastUpdated,
-                      builder: (_) => _CareBookList(child: child, state: state),
+                      builder: (_) =>
+                          _CareBookList(child: child, state: state, onClearFilter: () => _onDateFilterSelected(null)),
                     ),
                   ),
                 ),
@@ -158,10 +232,11 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
 }
 
 class _CareBookList extends StatelessWidget {
-  const _CareBookList({required this.child, required this.state});
+  const _CareBookList({required this.child, required this.state, required this.onClearFilter});
 
   final StudentSummary child;
   final ParentCareState state;
+  final VoidCallback onClearFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +276,29 @@ class _CareBookList extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
+          if (state.filterDateKey != null && days.isNotEmpty) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: AppStatusChip(
+                      label: Formatters.date(SchoolTime.parseDateKey(state.filterDateKey), locale),
+                      tone: StatusTone.primary,
+                      icon: Icons.event_available_outlined,
+                      dense: true,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: onClearFilter,
+                  icon: const Icon(Icons.restart_alt_rounded, size: AppSizes.iconSm),
+                  label: Text(l10n.dailyCareClearFilter),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           if (days.isNotEmpty) ...[_buildMeter(context, days.first), const SizedBox(height: AppSpacing.md)],
           if (days.isEmpty && state.filterDateKey != null)
             AppEmptyState(
@@ -210,7 +308,7 @@ class _CareBookList extends StatelessWidget {
                 label: l10n.dailyCareClearFilter,
                 variant: AppButtonVariant.tonal,
                 expand: false,
-                onPressed: () => context.read<ParentCareBloc>().add(const ParentCareFilterChanged(null)),
+                onPressed: onClearFilter,
               ),
             )
           else

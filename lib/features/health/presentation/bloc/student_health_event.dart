@@ -25,3 +25,7 @@ final class StudentHealthRefreshed extends StudentHealthEvent {
   @override
   List<Object?> get props => [studentId];
 }
+
+final class StudentHealthCleared extends StudentHealthEvent {
+  const StudentHealthCleared();
+}

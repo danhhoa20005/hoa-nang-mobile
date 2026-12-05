@@ -146,6 +146,10 @@ class _ClassDayMealDetailSheetState extends State<_ClassDayMealDetailSheet> {
         ? Formatters.date(_selectedDate, locale)
         : '${NutritionDayHelpers.dayLabel(context, weekdayKey)} (${Formatters.date(_selectedDate, locale)})';
 
+    final today = SchoolTime.now();
+    final defaultLast = DateTime(today.year + 1, 12, 31);
+    final maxDate = _selectedDate.isAfter(defaultLast) ? _selectedDate : defaultLast;
+
     return BlocBuilder<NutritionBloc, NutritionState>(
       builder: (context, state) {
         final (menu, dayMenu) = _findDayMenu(state, dateKey, weekdayKey);
@@ -163,7 +167,7 @@ class _ClassDayMealDetailSheetState extends State<_ClassDayMealDetailSheet> {
               children: [
                 Text(l10n.rdNutrClassDayDetailTitle(dayTitleLabel), style: theme.textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
-                AppDateSelector(date: _selectedDate, last: SchoolTime.now(), onChanged: _changeDate),
+                AppDateSelector(date: _selectedDate, last: maxDate, onChanged: _changeDate),
                 const SizedBox(height: AppSpacing.xs),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,

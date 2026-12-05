@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../features/accounting_ops/accounting_ops_module.dart';
 import '../../features/announcements/announcements_module.dart';
+import '../../features/app_update/app_update_module.dart';
 import '../../features/attendance/attendance_module.dart';
 import '../../features/auth/auth_module.dart';
 import '../../features/chat/chat_module.dart';
@@ -31,6 +32,7 @@ import '../../features/tuition/tuition_module.dart';
 /// Đăng ký toàn bộ module feature. Mỗi feature tự quản lý `*_module.dart`.
 void registerFeatureModules(GetIt sl) {
   registerAuthModule(sl);
+  registerAppUpdateModule(sl);
   registerStudentsModule(sl);
   registerClassroomsModule(sl);
   registerSettingsModule(sl);

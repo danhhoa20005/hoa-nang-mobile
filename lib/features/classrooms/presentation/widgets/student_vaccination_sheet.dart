@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -97,7 +98,8 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
   DateTime? get _birthDay {
     final bd = widget.detail.summary.birthDate;
     if (bd == null) return null;
-    return DateTime(bd.year, bd.month, bd.day);
+    final s = bd.isUtc ? SchoolTime.toSchool(bd) : bd;
+    return DateTime(s.year, s.month, s.day);
   }
 
   Future<void> _pickVaccinatedDate(BuildContext context) async {
@@ -184,7 +186,11 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
       },
       builder: (context, state) {
         final submitting = state.mutationStatus == SubmitStatus.submitting;
-        final serverError = state.mutationStatus == SubmitStatus.failure && state.mutationFailure != null
+        final hasUnknownWrite =
+            state.mutationStatus == SubmitStatus.failure &&
+            (state.mutationFailure is TimeoutFailure || state.mutationFailure is NetworkFailure);
+        final serverError =
+            !hasUnknownWrite && state.mutationStatus == SubmitStatus.failure && state.mutationFailure != null
             ? failureMessage(l10n, state.mutationFailure!)
             : null;
         final errorMsg = _localError ?? serverError;
@@ -240,6 +246,17 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                         controller: scrollController,
                         padding: AppSpacing.page,
                         children: [
+                          if (hasUnknownWrite) ...[
+                            AppUnknownWriteState(
+                              title: l10n.acctUnknownWriteTitle,
+                              message: l10n.acctUnknownWriteFallback,
+                              reconcileLabel: l10n.attendanceReloadStatus,
+                              onReconcile: () => context.read<StudentDetailBloc>()
+                                ..add(const StudentDetailMutationCleared())
+                                ..add(const StudentDetailRefreshed()),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
                           if (errorMsg != null) ...[
                             AppInlineErrorText(message: errorMsg),
                             const SizedBox(height: AppSpacing.sm),
@@ -262,7 +279,7 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                                   label: l10n.commonSave,
                                   icon: Icons.check_rounded,
                                   loading: submitting,
-                                  onPressed: submitting || _validatedDraft == null
+                                  onPressed: submitting || hasUnknownWrite || _validatedDraft == null
                                       ? null
                                       : () => context.read<StudentDetailBloc>().add(
                                           StudentVaccinationAddSubmitted(_validatedDraft!),
@@ -280,7 +297,7 @@ class _StudentVaccinationSheetState extends State<_StudentVaccinationSheet> {
                           : AppButton(
                               label: l10n.dailyCarePreview,
                               icon: Icons.visibility_outlined,
-                              onPressed: submitting ? null : () => _goToPreview(context),
+                              onPressed: submitting || hasUnknownWrite ? null : () => _goToPreview(context),
                             ),
                     ),
                   ],

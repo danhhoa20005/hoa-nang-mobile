@@ -25,6 +25,9 @@ class StaffLeaveFormBloc extends Bloc<StaffLeaveFormEvent, StaffLeaveFormState> 
        super(const StaffLeaveFormState()) {
     on<StaffLeaveFormStarted>(_onStarted, transformer: restartable());
     on<StaffLeaveFormSubmitted>(_onSubmitted, transformer: droppable());
+    on<StaffLeaveFormUnknownCleared>(
+      (_, emit) => emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true)),
+    );
   }
 
   final GetMyStaffLeaveRequests _getMyLeaveRequests;

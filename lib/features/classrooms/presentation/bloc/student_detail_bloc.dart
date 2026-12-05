@@ -54,9 +54,20 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   Cancellation? _cancellation;
   Cancellation? _attendanceCancellation;
   Cancellation? _transferCancellation;
+  bool _attendanceEnabled = true;
+  bool _nutritionEnabled = true;
   int _generation = 0;
 
   Future<void> _onLoad(StudentDetailLoadEvent event, Emitter<StudentDetailState> emit) async {
+    switch (event) {
+      case StudentDetailStarted(:final attendanceEnabled, :final nutritionEnabled):
+        _attendanceEnabled = attendanceEnabled;
+        _nutritionEnabled = nutritionEnabled;
+      case StudentDetailRefreshed(:final attendanceEnabled, :final nutritionEnabled):
+        if (attendanceEnabled != null) _attendanceEnabled = attendanceEnabled;
+        if (nutritionEnabled != null) _nutritionEnabled = nutritionEnabled;
+    }
+
     final studentId = switch (event) {
       StudentDetailStarted(:final studentId) => studentId,
       StudentDetailRefreshed() => state.studentId,
@@ -70,12 +81,19 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
     final isRefresh = event is StudentDetailRefreshed && state.status.hasContent;
     emit(
       isRefresh
-          ? state.copyWith(status: LoadStatus.refreshing, clearFailure: true)
+          ? state.copyWith(
+              status: LoadStatus.refreshing,
+              attendanceEnabled: _attendanceEnabled,
+              nutritionEnabled: _nutritionEnabled,
+              clearFailure: true,
+            )
           : StudentDetailState(
               studentId: studentId,
               status: LoadStatus.loading,
-              attendanceStatus: LoadStatus.loading,
+              attendanceStatus: _attendanceEnabled ? LoadStatus.loading : LoadStatus.empty,
               transferStatus: getTransfer == null ? LoadStatus.initial : LoadStatus.loading,
+              attendanceEnabled: _attendanceEnabled,
+              nutritionEnabled: _nutritionEnabled,
             ),
     );
 
@@ -87,7 +105,9 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
     final (startKey, endKey) = _last30Days();
     final (detailResult, attendanceResult, transferResult) = await (
       _getDetail(studentId, cancellation: cancellation),
-      _getAttendance(studentId, startDateKey: startKey, endDateKey: endKey, cancellation: cancellation),
+      _attendanceEnabled
+          ? _getAttendance(studentId, startDateKey: startKey, endDateKey: endKey, cancellation: cancellation)
+          : Future<Result<List<AttendanceRecord>>?>.value(null),
       getTransfer == null
           ? Future<Result<List<StudentTransferRecord>>?>.value(null)
           : getTransfer(studentId, cancellation: cancellation),
@@ -104,8 +124,12 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
         );
       },
       (detail) {
-        final (attStatus, attRecords, attFailure) = _resolveAttendance(attendanceResult);
+        final (attStatus, attRecords, attFailure) = !_attendanceEnabled
+            ? (LoadStatus.empty, const <AttendanceRecord>[], null)
+            : _resolveAttendance(attendanceResult);
         final (trStatus, trRecords, trFailure) = _resolveTransfer(transferResult);
+        final clearUnknownMutation =
+            isRefresh && (state.mutationFailure is TimeoutFailure || state.mutationFailure is NetworkFailure);
         emit(
           state.copyWith(
             status: LoadStatus.success,
@@ -119,6 +143,8 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
             transferHistory: trRecords,
             transferFailure: trFailure,
             clearTransferFailure: trFailure == null,
+            mutationStatus: clearUnknownMutation ? SubmitStatus.idle : state.mutationStatus,
+            clearMutationFailure: clearUnknownMutation,
             lastUpdated: _clock(),
           ),
         );
@@ -126,28 +152,41 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
     );
   }
 
-  (LoadStatus, List<AttendanceRecord>, Failure?) _resolveAttendance(Result<List<AttendanceRecord>> result) {
-    return result.fold(
-      (f) => f is CancelledFailure
-          ? (state.attendanceStatus, state.attendanceRecords, state.attendanceFailure)
-          : (LoadStatus.failure, state.attendanceRecords, f),
-      (list) => (list.isEmpty ? LoadStatus.empty : LoadStatus.success, list, null),
-    );
+  (LoadStatus, List<AttendanceRecord>, Failure?) _resolveAttendance(Result<List<AttendanceRecord>>? result) {
+    if (result == null) return (LoadStatus.empty, const <AttendanceRecord>[], null);
+    return result.fold((f) {
+      if (f is CancelledFailure) {
+        return (state.attendanceStatus, state.attendanceRecords, state.attendanceFailure);
+      }
+      if (f is ForbiddenFailure && f.isModuleDisabled) {
+        return (LoadStatus.empty, const <AttendanceRecord>[], null);
+      }
+      return (LoadStatus.failure, state.attendanceRecords, f);
+    }, (list) => (list.isEmpty ? LoadStatus.empty : LoadStatus.success, list, null));
   }
 
   (LoadStatus, List<StudentTransferRecord>, Failure?) _resolveTransfer(Result<List<StudentTransferRecord>>? result) {
     if (result == null) return (state.transferStatus, state.transferHistory, state.transferFailure);
-    return result.fold(
-      (f) => f is CancelledFailure
-          ? (state.transferStatus, state.transferHistory, state.transferFailure)
-          : (LoadStatus.failure, state.transferHistory, f),
-      (list) => (list.isEmpty ? LoadStatus.empty : LoadStatus.success, list, null),
-    );
+    return result.fold((f) {
+      if (f is CancelledFailure) {
+        return (state.transferStatus, state.transferHistory, state.transferFailure);
+      }
+      if (f is ForbiddenFailure && f.isModuleDisabled) {
+        return (LoadStatus.empty, const <StudentTransferRecord>[], null);
+      }
+      return (LoadStatus.failure, state.transferHistory, f);
+    }, (list) => (list.isEmpty ? LoadStatus.empty : LoadStatus.success, list, null));
   }
 
   Future<void> _onRetryAttendance(StudentDetailAttendanceRetried event, Emitter<StudentDetailState> emit) async {
     final studentId = state.studentId;
     if (studentId == null || studentId.isEmpty) return;
+    if (!_attendanceEnabled) {
+      emit(
+        state.copyWith(attendanceStatus: LoadStatus.empty, attendanceRecords: const [], clearAttendanceFailure: true),
+      );
+      return;
+    }
     emit(state.copyWith(attendanceStatus: LoadStatus.loading, clearAttendanceFailure: true));
     _attendanceCancellation?.cancel();
     final cancellation = _attendanceCancellation = Cancellation();
@@ -163,6 +202,16 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
     result.fold(
       (f) {
         if (f is CancelledFailure) return;
+        if (f is ForbiddenFailure && f.isModuleDisabled) {
+          emit(
+            state.copyWith(
+              attendanceStatus: LoadStatus.empty,
+              attendanceRecords: const [],
+              clearAttendanceFailure: true,
+            ),
+          );
+          return;
+        }
         emit(state.copyWith(attendanceStatus: LoadStatus.failure, attendanceFailure: f));
       },
       (list) => emit(

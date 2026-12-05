@@ -5,6 +5,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -81,6 +82,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
   late String _bloodType = _initialBloodType(widget.existingDetail?.bloodType ?? '');
   String _ethnicity = '';
   late String _parentRelation = PreschoolEnums.pickerRelations.first;
+  bool _attemptedPreview = false;
 
   static String _initialBloodType(String raw) {
     final normalized = raw.trim().toUpperCase();
@@ -174,6 +176,7 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
   }
 
   void _requestPreview(BuildContext context) {
+    setState(() => _attemptedPreview = true);
     final bloc = context.read<TeacherStudentFormBloc>();
     if (_isCreate) {
       final pName = _parentName.text.trim();
@@ -238,9 +241,12 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
             ? l10n.rdClsStudentFormPreviewTitle
             : (_isCreate ? l10n.rdClsStudentFormAddTitle : l10n.rdClsStudentFormEditTitle);
         final subtitle = _isCreate ? widget.classroomName : (widget.existingDetail?.summary.fullName ?? '');
+        final hasUnknownWrite =
+            state.submitStatus == SubmitStatus.failure &&
+            (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
         final inlineError = state.validationError != null
             ? _validationText(l10n, state.validationError!)
-            : (state.submitStatus == SubmitStatus.failure && state.submitFailure != null
+            : (!hasUnknownWrite && state.submitStatus == SubmitStatus.failure && state.submitFailure != null
                   ? failureMessage(l10n, state.submitFailure!)
                   : null);
 
@@ -292,6 +298,17 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
                         controller: scrollController,
                         padding: AppSpacing.page,
                         children: [
+                          if (hasUnknownWrite) ...[
+                            AppUnknownWriteState(
+                              title: l10n.acctUnknownWriteTitle,
+                              message: l10n.acctUnknownWriteFallback,
+                              reconcileLabel: l10n.attendanceReloadStatus,
+                              onReconcile: () => context.read<TeacherStudentFormBloc>().add(
+                                const TeacherStudentFormUnknownWriteCleared(),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
                           if (inlineError != null) ...[
                             AppInlineErrorText(message: inlineError),
                             const SizedBox(height: AppSpacing.sm),
@@ -330,6 +347,9 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
   Widget _buildPreviewActions(BuildContext context, TeacherStudentFormState state) {
     final l10n = context.l10n;
     final bloc = context.read<TeacherStudentFormBloc>();
+    final hasUnknownWrite =
+        state.submitStatus == SubmitStatus.failure &&
+        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -338,7 +358,9 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           label: l10n.commonSave,
           icon: Icons.check_rounded,
           loading: state.isSubmitting,
-          onPressed: state.isSubmitting || state.forbidden ? null : () => bloc.add(const TeacherStudentFormSubmitted()),
+          onPressed: state.isSubmitting || state.forbidden || hasUnknownWrite
+              ? null
+              : () => bloc.add(const TeacherStudentFormSubmitted()),
         ),
         const SizedBox(height: AppSpacing.xs),
         AppButton(
@@ -468,6 +490,12 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           controller: _parentName,
           prefixIcon: Icons.family_restroom_outlined,
           enabled: enabled,
+          errorText:
+              (_attemptedPreview || state.validationError == TeacherStudentValidationError.invalidParentContact) &&
+                  _parentName.text.trim().isEmpty &&
+                  _parentPhone.text.trim().isNotEmpty
+              ? l10n.commonRequiredField
+              : null,
         ),
         const SizedBox(height: AppSpacing.sm),
         AppTextField(
@@ -476,6 +504,12 @@ class _TeacherStudentFormSheetState extends State<_TeacherStudentFormSheet> {
           keyboardType: TextInputType.phone,
           prefixIcon: Icons.phone_outlined,
           enabled: enabled,
+          errorText:
+              (_attemptedPreview || state.validationError == TeacherStudentValidationError.invalidParentContact) &&
+                  _parentName.text.trim().isNotEmpty &&
+                  !TeacherStudentFormBloc.isValidVietnamPhone(_parentPhone.text)
+              ? (_parentPhone.text.trim().isEmpty ? l10n.commonRequiredField : l10n.errorValidation)
+              : null,
         ),
         const SizedBox(height: AppSpacing.sm),
         DropdownButtonFormField<String>(

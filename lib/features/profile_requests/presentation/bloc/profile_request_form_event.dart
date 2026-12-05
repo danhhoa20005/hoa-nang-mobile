@@ -26,3 +26,12 @@ final class ProfileRequestFormSubmitted extends ProfileRequestFormEvent {
   @override
   List<Object?> get props => [studentId, input];
 }
+
+final class ProfileRequestFormReconcileRequested extends ProfileRequestFormEvent {
+  const ProfileRequestFormReconcileRequested(this.studentId);
+
+  final String studentId;
+
+  @override
+  List<Object?> get props => [studentId];
+}

@@ -344,9 +344,7 @@ extension _NutritionServingHandlers on NutritionBloc {
     final visible = isTeacher ? allMenus : allMenus.where((m) => m.isPublished).toList(growable: false);
     if (classroomId == null || classroomId.isEmpty) return visible;
     final matched = visible.where((m) => m.classroomId == classroomId).toList(growable: false);
-    if (isTeacher) return matched;
-    // NOTE: Theo hợp đồng, phụ huynh fallback sang tất cả thực đơn công bố nếu không khớp lớp.
-    return matched.isNotEmpty ? matched : visible;
+    return matched;
   }
 
   String _pickInitialMenuId(List<WeeklyMenu> menus, {String? previousId}) {

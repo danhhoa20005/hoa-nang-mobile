@@ -30,3 +30,7 @@ final class ParentAttendanceMonthChanged extends ParentAttendanceEvent {
 final class ParentAttendanceRefreshed extends ParentAttendanceEvent {
   const ParentAttendanceRefreshed();
 }
+
+final class ParentAttendanceCleared extends ParentAttendanceEvent {
+  const ParentAttendanceCleared();
+}

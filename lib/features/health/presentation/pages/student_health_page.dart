@@ -49,11 +49,19 @@ class StudentHealthView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocListener<StudentHealthBloc, StudentHealthState>(
-      listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
-      listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ChildSelectorBloc, ChildSelectorState>(
+          listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId == null,
+          listener: (context, _) => context.read<StudentHealthBloc>().add(const StudentHealthCleared()),
+        ),
+        BlocListener<StudentHealthBloc, StudentHealthState>(
+          listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
+          listener: (context, state) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+          },
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.healthTitle)),
         body: SafeArea(
@@ -69,10 +77,11 @@ class StudentHealthView extends StatelessWidget {
                   builder: (context, child) {
                     return BlocBuilder<StudentHealthBloc, StudentHealthState>(
                       builder: (context, state) {
+                        final synced = state.studentId == child.id;
                         return AsyncContent(
-                          status: state.status,
-                          failure: state.failure,
-                          lastUpdated: state.lastUpdated,
+                          status: synced ? state.status : LoadStatus.loading,
+                          failure: synced ? state.failure : null,
+                          lastUpdated: synced ? state.lastUpdated : null,
                           onRetry: () => context.read<StudentHealthBloc>().add(StudentHealthRequested(child.id)),
                           onRefresh: () async {
                             final bloc = context.read<StudentHealthBloc>();

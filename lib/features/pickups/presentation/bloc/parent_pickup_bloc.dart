@@ -124,12 +124,18 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     final pickers = detailResult.valueOrNull?.authorizedPickers ?? state.authorizedPickers;
     final records = pickupsOutcome.records ?? state.records;
     final bothFailed = pickersFailure != null && recordsFailure != null;
+    final wasUnknownCancel =
+        state.cancelStatus == SubmitStatus.failure &&
+        (state.cancelFailure is TimeoutFailure || state.cancelFailure is NetworkFailure);
+    final clearUnknownCancel = wasUnknownCancel && !bothFailed;
     final next = state.copyWith(
       todayKey: _today(),
       authorizedPickers: pickers,
       records: records,
       pickersFailure: () => pickersFailure,
       recordsFailure: () => recordsFailure,
+      cancelStatus: clearUnknownCancel ? SubmitStatus.idle : state.cancelStatus,
+      cancelFailure: clearUnknownCancel ? () => null : null,
       lastUpdated: (!bothFailed) ? _now() : state.lastUpdated,
       hasLoadedOnce: true,
     );
@@ -246,9 +252,14 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
     if (emit.isDone || isClosed || scopeChanged) return;
 
     result.fold(
-      (failure) => emit(
-        state.copyWith(cancelStatus: SubmitStatus.failure, cancellingId: () => null, cancelFailure: () => failure),
-      ),
+      (failure) {
+        emit(
+          state.copyWith(cancelStatus: SubmitStatus.failure, cancellingId: () => null, cancelFailure: () => failure),
+        );
+        if (failure is ConflictFailure && !isClosed) {
+          add(const ParentPickupRefreshed());
+        }
+      },
       (message) {
         emit(
           state.copyWith(cancelStatus: SubmitStatus.success, cancellingId: () => null, cancelMessage: () => message),

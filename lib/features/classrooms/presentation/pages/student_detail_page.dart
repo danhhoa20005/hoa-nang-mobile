@@ -7,12 +7,14 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../students/domain/entities/student.dart';
 import '../bloc/student_detail_bloc.dart';
@@ -30,8 +32,13 @@ class StudentDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final attendanceEnabled = isTenantModuleEnabled(context, TenantModules.attendance);
+    final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
     return BlocProvider(
-      create: (_) => sl<StudentDetailBloc>()..add(StudentDetailStarted(studentId)),
+      create: (_) => sl<StudentDetailBloc>()
+        ..add(
+          StudentDetailStarted(studentId, attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled),
+        ),
       child: const StudentDetailView(),
     );
   }
@@ -43,6 +50,8 @@ class StudentDetailView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final attendanceEnabled = isTenantModuleEnabled(context, TenantModules.attendance);
+    final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
     return MultiBlocListener(
       listeners: [
         BlocListener<StudentDetailBloc, StudentDetailState>(
@@ -54,7 +63,9 @@ class StudentDetailView extends StatelessWidget {
           listenWhen: (a, b) =>
               a.mutationStatus != b.mutationStatus &&
               b.mutationStatus == SubmitStatus.failure &&
-              b.mutationFailure != null,
+              b.mutationFailure != null &&
+              b.mutationFailure is! TimeoutFailure &&
+              b.mutationFailure is! NetworkFailure,
           listener: (context, s) => ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, s.mutationFailure!)))),
@@ -69,9 +80,13 @@ class StudentDetailView extends StatelessWidget {
               status: state.status,
               failure: state.failure,
               lastUpdated: state.lastUpdated,
-              onRetry: () => bloc.add(const StudentDetailRefreshed()),
+              onRetry: () => bloc.add(
+                StudentDetailRefreshed(attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled),
+              ),
               onRefresh: () async {
-                bloc.add(const StudentDetailRefreshed());
+                bloc.add(
+                  StudentDetailRefreshed(attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled),
+                );
                 await awaitBlocIdle(bloc, (s) => s.status.isBusy);
               },
               builder: (context) => _DetailBody(state: state),
@@ -154,11 +169,30 @@ class _DetailBody extends StatelessWidget {
     final canMutate = !state.mutationForbidden && isTenantModuleEnabled(context, TenantModules.students);
     final canCare = isTenantModuleEnabled(context, TenantModules.dailyCare);
     final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
+    final hasUnknownMutation =
+        state.mutationStatus == SubmitStatus.failure &&
+        (state.mutationFailure is TimeoutFailure || state.mutationFailure is NetworkFailure);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
       children: [
+        if (hasUnknownMutation) ...[
+          AppUnknownWriteState(
+            title: l10n.acctUnknownWriteTitle,
+            message: l10n.acctUnknownWriteFallback,
+            reconcileLabel: l10n.attendanceReloadStatus,
+            onReconcile: () => bloc
+              ..add(const StudentDetailMutationCleared())
+              ..add(
+                StudentDetailRefreshed(
+                  attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+                  nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
+                ),
+              ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         AppCard(
           padding: AppSpacing.card,
           child: Row(

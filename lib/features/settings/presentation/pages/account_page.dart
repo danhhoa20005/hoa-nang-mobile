@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +16,9 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_copy_button.dart';
+import '../../../app_update/domain/entities/app_release_info.dart';
+import '../../../app_update/presentation/bloc/app_update_bloc.dart';
+import '../../../app_update/presentation/widgets/app_update_dialog.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../settings_routes.dart';
@@ -88,8 +93,9 @@ class _AccountPageState extends State<AccountPage> {
 
     final quickItems = FacebookQuickRailCatalog.forRole(context, role, user: session?.user);
     final normalizedQuery = _query.trim().toLowerCase();
+    final updateBloc = _maybeAppUpdateBloc(context);
 
-    return Scaffold(
+    final scaffold = Scaffold(
       body: Column(
         children: [
           FacebookMenuTopBar(
@@ -158,6 +164,65 @@ class _AccountPageState extends State<AccountPage> {
         ],
       ),
     );
+
+    if (updateBloc == null) return scaffold;
+    return BlocListener<AppUpdateBloc, AppUpdateState>(
+      bloc: updateBloc,
+      listenWhen: (a, b) => a.manualCheckResultTick != b.manualCheckResultTick,
+      listener: (ctx, updateState) => _onManualUpdateResult(ctx, updateBloc, updateState),
+      child: scaffold,
+    );
+  }
+
+  AppUpdateBloc? _maybeAppUpdateBloc(BuildContext context) {
+    try {
+      return context.read<AppUpdateBloc>();
+    } on ProviderNotFoundException {
+      return sl.isRegistered<AppUpdateBloc>() ? sl<AppUpdateBloc>() : null;
+    }
+  }
+
+  void _onManualUpdateResult(BuildContext context, AppUpdateBloc bloc, AppUpdateState updateState) {
+    final l10n = context.l10n;
+    switch (updateState.manualStatus) {
+      case AppUpdateManualStatus.updateAvailable:
+        final release = updateState.availableRelease;
+        if (release == null) return;
+        unawaited(
+          showAppUpdateDialog(
+            context,
+            release: release,
+            currentVersion: updateState.currentVersion,
+            onRemindLater: () => bloc.add(AppUpdateDismissed(release.version)),
+          ),
+        );
+      case AppUpdateManualStatus.upToDate:
+        final versionLabel = 'v${AppReleaseInfo.normalizeVersion(updateState.currentVersion)}';
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.settingsUpdateUpToDate(versionLabel))));
+      case AppUpdateManualStatus.failed:
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.settingsUpdateCheckFailed)));
+      case AppUpdateManualStatus.idle:
+        break;
+    }
+  }
+
+  Future<void> _handleCheckForUpdates(BuildContext context) async {
+    final updateBloc = _maybeAppUpdateBloc(context);
+    if (updateBloc != null) {
+      updateBloc.add(const AppUpdateManualCheckRequested());
+      return;
+    }
+    final l10n = context.l10n;
+    await showAppInfoDialog(
+      context,
+      title: l10n.settingsCheckForUpdates,
+      message: l10n.settingsUpdateUpToDate(AccountPage.appVersion),
+      icon: Icons.system_update_alt_rounded,
+    );
   }
 
   HnGroupedRow _act(IconData i, String? a, String t, VoidCallback onTap) =>
@@ -211,6 +276,7 @@ class _AccountPageState extends State<AccountPage> {
         l.settingsSupport,
         () => _showSupportDialog(c, session?.tenant),
       ),
+      _act(Icons.system_update_alt_rounded, null, l.settingsCheckForUpdates, () => _handleCheckForUpdates(c)),
     ];
   }
 

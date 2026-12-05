@@ -147,7 +147,7 @@ class WeeklyMenu extends Equatable {
   final List<MenuAllergyWarning> allergyWarnings;
   final List<DayMenu> days;
 
-  bool get isPublished => status.trim().isEmpty || status.trim().toLowerCase() == 'published';
+  bool get isPublished => status.trim().toLowerCase() == 'published';
 
   @override
   List<Object?> get props => [
@@ -273,17 +273,30 @@ class MealServingRecord extends Equatable {
 
 /// Bộ đối chiếu dị nguyên song ngữ VI/EN thuần Dart (không chứa chuỗi tiếng Việt có dấu).
 abstract final class AllergenMatcher {
+  static final String _viCaFish = String.fromCharCodes(const [0x63, 0x00E1]);
+  static final String _viMeSesame = String.fromCharCodes(const [0x6D, 0x00E8]);
+  static final String _viOcSnail = String.fromCharCodes(const [0x1ED1, 0x63]);
+  static final String _viSoClam = String.fromCharCodes(const [0x73, 0x00F2]);
+
+  static const Set<String> _ambiguousShortAscii = {'ca', 'me', 'oc', 'so'};
+
   static const Map<String, List<String>> _aliasGroups = {
     'crustacean': ['crustacean', 'seafood', 'shrimp', 'crab', 'prawn', 'tom', 'cua', 'hai san', 'giap xac'],
     'peanut': ['peanut', 'peanuts', 'dau phong', 'lac'],
     'milk': ['milk', 'dairy', 'lactose', 'cheese', 'yogurt', 'sua', 'sua bo', 'pho mai'],
     'egg': ['egg', 'eggs', 'trung'],
-    'fish': ['fish', 'salmon', 'ca'],
+    'fish': ['fish', 'salmon'],
     'soy': ['soy', 'soybean', 'dau nanh'],
-    'sesame': ['sesame', 'me', 'vung'],
+    'sesame': ['sesame', 'vung'],
     'tree_nut': ['tree_nut', 'almond', 'walnut', 'cashew', 'hat cay', 'hanh nhan', 'oc cho', 'hat dieu'],
     'gluten': ['gluten', 'wheat', 'lua mi', 'bot mi'],
-    'mollusc': ['mollusc', 'squid', 'clam', 'snail', 'nhuyen the', 'muc', 'ngheu', 'so', 'oc'],
+    'mollusc': ['mollusc', 'squid', 'clam', 'snail', 'nhuyen the', 'muc', 'ngheu'],
+  };
+
+  static const Map<String, List<String>> _asciiExclusions = {
+    'fish': ['ca chua', 'ca rot', 'ca tim', 'ca phao', 'ca ri', 'ca phe', 'ca cao'],
+    'sesame': ['chua me', 'cot me', 'sot me', 'nuoc me', 'da me', 'me ga', 'me vit'],
+    'mollusc': ['oc cho', 'oc heo', 'so ri'],
   };
 
   /// Trả về danh sách nhãn dị nguyên của bé khớp với tên món ăn [dishName].
@@ -306,18 +319,69 @@ abstract final class AllergenMatcher {
     final dishLower = dishName.trim().toLowerCase();
     final allergenLower = allergen.trim().toLowerCase();
     if (dishLower.isEmpty || allergenLower.isEmpty) return false;
-    if (allergenLower.length >= 3 && dishLower.contains(allergenLower)) return true;
 
     final dishFolded = _foldAscii(dishLower);
     final allergenFolded = _foldAscii(allergenLower);
-    if (_containsWholePhrase(dishFolded, allergenFolded)) return true;
+    if (!_ambiguousShortAscii.contains(allergenFolded)) {
+      if (_hasViDiacritic(allergenLower) && _hasViDiacritic(dishLower)) {
+        if (_containsUnicodeWholeWord(dishLower, allergenLower)) return true;
+      } else if (allergenFolded.length >= 3 && _containsWholePhrase(dishFolded, allergenFolded)) {
+        return true;
+      }
+    }
 
-    for (final aliases in _aliasGroups.values) {
-      final matchesGroup = aliases.any((a) => _containsWholePhrase(allergenFolded, a));
-      if (matchesGroup && aliases.any((a) => _containsWholePhrase(dishFolded, a))) return true;
+    for (final entry in _aliasGroups.entries) {
+      final matchesAllergen = _matchesGroupSide(entry.key, entry.value, lower: allergenLower, folded: allergenFolded);
+      if (matchesAllergen && _matchesGroupSide(entry.key, entry.value, lower: dishLower, folded: dishFolded)) {
+        return true;
+      }
     }
     return false;
   }
+
+  static bool _matchesGroupSide(
+    String groupKey,
+    List<String> aliases, {
+    required String lower,
+    required String folded,
+  }) {
+    if (aliases.any((a) => _containsWholePhrase(folded, a))) return true;
+    return _matchesShortGroupWord(groupKey, lower: lower, folded: folded);
+  }
+
+  static bool _matchesShortGroupWord(String groupKey, {required String lower, required String folded}) {
+    if (_hasViDiacritic(lower)) {
+      return switch (groupKey) {
+        'fish' => _containsUnicodeWholeWord(lower, _viCaFish),
+        'sesame' => _containsUnicodeWholeWord(lower, _viMeSesame),
+        'mollusc' => _containsUnicodeWholeWord(lower, _viOcSnail) || _containsUnicodeWholeWord(lower, _viSoClam),
+        _ => false,
+      };
+    }
+    final sanitized = _stripPhrases(folded, _asciiExclusions[groupKey] ?? const []);
+    return switch (groupKey) {
+      'fish' => _containsWholePhrase(sanitized, 'ca'),
+      'sesame' => _containsWholePhrase(sanitized, 'me'),
+      'mollusc' => _containsWholePhrase(sanitized, 'oc') || _containsWholePhrase(sanitized, 'so'),
+      _ => false,
+    };
+  }
+
+  static String _stripPhrases(String text, List<String> phrases) {
+    var result = text;
+    for (final phrase in phrases) {
+      result = result.replaceAll(RegExp('(^|[^a-z0-9])${RegExp.escape(phrase)}(?=\$|[^a-z0-9])'), ' ');
+    }
+    return result;
+  }
+
+  static bool _containsUnicodeWholeWord(String haystack, String needle) {
+    if (needle.isEmpty) return false;
+    final pattern = RegExp('(^|[^\\p{L}\\p{N}])${RegExp.escape(needle)}(\$|[^\\p{L}\\p{N}])', unicode: true);
+    return pattern.hasMatch(haystack);
+  }
+
+  static bool _hasViDiacritic(String lower) => lower.runes.any((r) => r > 0x7F);
 
   static bool _containsWholePhrase(String haystack, String needle) {
     if (needle.isEmpty) return false;

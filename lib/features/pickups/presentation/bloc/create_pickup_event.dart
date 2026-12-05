@@ -8,13 +8,18 @@ sealed class CreatePickupEvent extends Equatable {
 }
 
 final class CreatePickupStarted extends CreatePickupEvent {
-  const CreatePickupStarted({required this.studentId, this.initialDate});
+  const CreatePickupStarted({required this.studentId, this.initialDate, this.preserveDraft = false});
 
   final String studentId;
   final String? initialDate;
+  final bool preserveDraft;
 
   @override
-  List<Object?> get props => [studentId, initialDate];
+  List<Object?> get props => [studentId, initialDate, preserveDraft];
+}
+
+final class CreatePickupReset extends CreatePickupEvent {
+  const CreatePickupReset();
 }
 
 final class CreatePickupPickerSelected extends CreatePickupEvent {

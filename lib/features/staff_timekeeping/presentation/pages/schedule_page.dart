@@ -196,11 +196,18 @@ class _ScheduleBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final weekdayCode = selectedDate.weekday % 7;
+    final activeShifts = data.shifts
+        .where((shift) => shift.weekdays.isEmpty || shift.weekdays.contains(weekdayCode))
+        .toList(growable: false);
+    final hasAnyAssignment =
+        data.classrooms.isNotEmpty || activeShifts.isNotEmpty || data.replacements.isNotEmpty || data.duties.isNotEmpty;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
       children: [
         if (lastUpdated != null) LastUpdatedLabel(time: lastUpdated),
+        if (!hasAnyAssignment) AppEmptyState(title: l10n.timekeepingScheduleEmpty, icon: Icons.calendar_month_outlined),
         if (data.classrooms.isNotEmpty) ...[
           AppSectionHeader(title: l10n.timekeepingClassroomsSection),
           for (final item in data.classrooms)
@@ -212,9 +219,9 @@ class _ScheduleBody extends StatelessWidget {
               ),
             ),
         ],
-        if (data.shifts.isNotEmpty) ...[
+        if (activeShifts.isNotEmpty) ...[
           AppSectionHeader(title: l10n.timekeepingShiftsSection),
-          for (final shift in data.shifts)
+          for (final shift in activeShifts)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: AppCard(

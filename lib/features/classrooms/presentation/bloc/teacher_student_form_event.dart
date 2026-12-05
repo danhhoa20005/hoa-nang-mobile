@@ -64,3 +64,7 @@ final class TeacherStudentFormBackToEditRequested extends TeacherStudentFormEven
 final class TeacherStudentFormSubmitted extends TeacherStudentFormEvent {
   const TeacherStudentFormSubmitted();
 }
+
+final class TeacherStudentFormUnknownWriteCleared extends TeacherStudentFormEvent {
+  const TeacherStudentFormUnknownWriteCleared();
+}

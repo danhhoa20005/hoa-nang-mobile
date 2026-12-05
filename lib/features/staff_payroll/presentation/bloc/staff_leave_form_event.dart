@@ -28,3 +28,7 @@ final class StaffLeaveFormSubmitted extends StaffLeaveFormEvent {
   @override
   List<Object?> get props => [leaveType, startDate, endDate, reason];
 }
+
+final class StaffLeaveFormUnknownCleared extends StaffLeaveFormEvent {
+  const StaffLeaveFormUnknownCleared();
+}

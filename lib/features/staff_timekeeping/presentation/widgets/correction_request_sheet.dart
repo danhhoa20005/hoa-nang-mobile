@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../domain/entities/staff_timekeeping_entities.dart';
@@ -191,6 +193,7 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
         final inlineError = _submittedFromSheet && state.submitStatus == SubmitStatus.failure
             ? state.submitFailure
             : null;
+        final isUnknownWrite = inlineError is TimeoutFailure || inlineError is NetworkFailure;
         return SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
@@ -257,7 +260,15 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                     if (_showReasonError) setState(() => _showReasonError = false);
                   },
                 ),
-                if (inlineError != null) ...[
+                if (isUnknownWrite) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  AppUnknownWriteState(
+                    title: l10n.acctUnknownWriteTitle,
+                    message: l10n.acctUnknownWriteFallback,
+                    reconcileLabel: l10n.attendanceReloadStatus,
+                    onReconcile: () => context.read<MyTimekeepingBloc>().add(const MyTimekeepingRefreshed()),
+                  ),
+                ] else if (inlineError != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Semantics(
                     liveRegion: true,
@@ -277,7 +288,7 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                     label: l10n.commonSave,
                     icon: Icons.save_outlined,
                     loading: submitting,
-                    onPressed: submitting ? null : _submitOrUpdate,
+                    onPressed: (submitting || isUnknownWrite) ? null : _submitOrUpdate,
                   )
                 else
                   Row(
@@ -286,7 +297,7 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                         child: AppButton(
                           label: l10n.rdTkAdjSaveDraftBtn,
                           variant: AppButtonVariant.outlined,
-                          onPressed: submitting ? null : _saveDraft,
+                          onPressed: (submitting || isUnknownWrite) ? null : _saveDraft,
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -295,7 +306,7 @@ class _CorrectionRequestFormState extends State<_CorrectionRequestForm> {
                           label: l10n.commonSend,
                           icon: Icons.send_outlined,
                           loading: submitting,
-                          onPressed: submitting ? null : _submitOrUpdate,
+                          onPressed: (submitting || isUnknownWrite) ? null : _submitOrUpdate,
                         ),
                       ),
                     ],

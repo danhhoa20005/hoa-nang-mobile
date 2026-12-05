@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
@@ -53,11 +54,8 @@ class StudentProfileView extends StatelessWidget {
     return MultiBlocListener(
       listeners: [
         BlocListener<ChildSelectorBloc, ChildSelectorState>(
-          listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId != null,
-          listener: (context, state) {
-            final id = state.selectedId;
-            if (id != null) context.read<StudentHealthBloc>().add(StudentHealthRequested(id));
-          },
+          listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId == null,
+          listener: (context, _) => context.read<StudentHealthBloc>().add(const StudentHealthCleared()),
         ),
         BlocListener<StudentHealthBloc, StudentHealthState>(
           listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
@@ -76,19 +74,17 @@ class StudentProfileView extends StatelessWidget {
                 child: ChildSwitcher(),
               ),
               Expanded(
-                child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                  buildWhen: (a, b) => a.selectedId != b.selectedId || a.status != b.status,
-                  builder: (context, childState) {
-                    final studentId = childState.selectedId;
-                    if (studentId == null) {
-                      return AppEmptyState(title: l10n.healthNoChildSelected, icon: Icons.badge_outlined);
-                    }
+                child: ChildScope(
+                  onChanged: (child) => context.read<StudentHealthBloc>().add(StudentHealthRequested(child.id)),
+                  builder: (context, child) {
+                    final studentId = child.id;
                     return BlocBuilder<StudentHealthBloc, StudentHealthState>(
                       builder: (context, state) {
+                        final synced = state.studentId == studentId;
                         return AsyncContent(
-                          status: state.status,
-                          failure: state.failure,
-                          lastUpdated: state.lastUpdated,
+                          status: synced ? state.status : LoadStatus.loading,
+                          failure: synced ? state.failure : null,
+                          lastUpdated: synced ? state.lastUpdated : null,
                           onRetry: () => context.read<StudentHealthBloc>().add(StudentHealthRequested(studentId)),
                           onRefresh: () async {
                             final bloc = context.read<StudentHealthBloc>();
@@ -414,18 +410,6 @@ class _ParentContactSectionBody extends StatelessWidget {
     final theme = Theme.of(context);
     final user = authUser;
 
-    if (user != null) {
-      return Column(
-        children: [
-          InfoRow(icon: Icons.person_outline, label: l10n.healthFullName, value: user.displayName),
-          if (user.phone.trim().isNotEmpty)
-            InfoRow(icon: Icons.phone_outlined, label: l10n.settingsPhoneLabel, value: user.phone.trim()),
-          if (user.email.trim().isNotEmpty)
-            InfoRow(icon: Icons.email_outlined, label: l10n.settingsEmailLabel, value: user.email.trim()),
-        ],
-      );
-    }
-
     if (parents.isNotEmpty) {
       return Column(
         children: [
@@ -443,6 +427,18 @@ class _ParentContactSectionBody extends StatelessWidget {
             if (parents[i].email.trim().isNotEmpty)
               InfoRow(icon: Icons.email_outlined, label: l10n.settingsEmailLabel, value: parents[i].email.trim()),
           ],
+        ],
+      );
+    }
+
+    if (user != null) {
+      return Column(
+        children: [
+          InfoRow(icon: Icons.person_outline, label: l10n.healthFullName, value: user.displayName),
+          if (user.phone.trim().isNotEmpty)
+            InfoRow(icon: Icons.phone_outlined, label: l10n.settingsPhoneLabel, value: user.phone.trim()),
+          if (user.email.trim().isNotEmpty)
+            InfoRow(icon: Icons.email_outlined, label: l10n.settingsEmailLabel, value: user.email.trim()),
         ],
       );
     }

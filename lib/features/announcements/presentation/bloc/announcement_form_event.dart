@@ -17,3 +17,7 @@ final class AnnouncementSubmitted extends AnnouncementFormEvent {
   @override
   List<Object?> get props => [classroomId, title, content];
 }
+
+final class AnnouncementFormUnknownCleared extends AnnouncementFormEvent {
+  const AnnouncementFormUnknownCleared();
+}

@@ -13873,6 +13873,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdMenuShortcutCareHistorySub => 'Review past class reports';
 
   @override
+  String get settingsCheckForUpdates => 'Check for updates';
+
+  @override
+  String get settingsUpdateAvailableTitle => 'New version available';
+
+  @override
+  String get settingsUpdateAvailableMessage =>
+      'A newer release of Hoa Nang School is available. You can review the release details via the official link below.';
+
+  @override
+  String settingsUpdateCurrentBadge(String version) {
+    return 'Current: $version';
+  }
+
+  @override
+  String settingsUpdateNewBadge(String version) {
+    return 'Latest: $version';
+  }
+
+  @override
+  String get settingsUpdateReleaseNotesLabel => 'Release notes';
+
+  @override
+  String get settingsUpdateNoReleaseNotes => 'Stability and everyday experience improvements.';
+
+  @override
+  String get settingsUpdateReleaseUrlLabel => 'Official release link (HTTPS)';
+
+  @override
+  String get settingsUpdateRemindLater => 'Remind later';
+
+  @override
+  String settingsUpdateUpToDate(String version) {
+    return 'You are using the latest version ($version).';
+  }
+
+  @override
+  String get settingsUpdateCheckFailed => 'Unable to check for updates right now. Please try again later.';
+
+  @override
   String get payrollTitle => 'My Payslip';
 
   @override

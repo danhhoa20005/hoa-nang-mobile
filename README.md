@@ -9,9 +9,9 @@
 ## Kiến trúc & Công nghệ
 
 - **Toolchain đã xác minh:** Flutter `3.44.4` (stable), Dart `3.12.2`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / NDK `28.2.13676358` (AGP `9.0.1`, Gradle `9.1.0`, hỗ trợ trang nhớ 16 KB ELF & edge-to-edge Android 15/16), Xcode `26.6` / iOS SDK `26.5` (`IPHONEOS_DEPLOYMENT_TARGET=13.0`, kèm `PrivacyInfo.xcprivacy`).
-- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh (`5,072` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
+- **Hệ thiết kế & Bản địa hóa:** Material Design 3, hệ token *Green & Sunshine*, font `Nunito` (5 trọng lượng, OFL), Light/Dark Mode, Tiếng Việt (mặc định) & Tiếng Anh (`5,238` khóa `vi`/`en` đồng bộ qua ARB fragments + `PureL10n`, 0 chuỗi tiếng Việt hardcode người dùng).
 - **Feature-first Clean Architecture:** `domain` (Dart thuần) · `data` (DTO / mapper / datasource / repository) · `presentation` (Full BLoC Event/State, pages, widgets).
-- **Quy mô hiện tại:** **27 features**, **79 BLoCs / 0 Cubits** (cấm `Cubit` bằng cổng tĩnh), **68 pages**.
+- **Quy mô hiện tại:** **28 features**, **82 BLoCs / 0 Cubits** (cấm `Cubit` bằng cổng tĩnh), **68 pages**.
 - **DI & Điều hướng:** `get_it`, `go_router` (`StatefulShellRoute.indexedStack`), phân quyền & ẩn tab phân hệ tắt tập trung qua `RoleNavRegistry` + `RouteGuard` + `UnreadBadgesBloc` cô lập theo `SessionScope`.
 - **Mạng & Bảo mật:** `dio`, `flutter_secure_storage` (JWT lưu Keychain/Keystore theo hàng đợi tuần tự fail-closed), `connectivity_plus`, bắt buộc HTTPS trên `staging`/`prod`, cấm cleartext & Auto Backup Android, lá chắn riêng tư native (`FLAG_SECURE` Android & blur cover iOS), `RedactedLogger` che PII/secrets (`RAW_DEV_LOG` gate), chỉ retry `GET`, ghim `Idempotency-Key` theo phiên modal cho giao dịch trọng yếu, không lưu cục bộ hồ sơ trẻ em/sức khỏe/tài chính.
 
@@ -26,7 +26,7 @@
 │   ├── app/            # config, di, navigation (RoleNavRegistry), router, 7 role shells, theme
 │   ├── core/           # bloc, errors, formatting (SchoolTime UTC+7), l10n, logging (RedactedLogger),
 │   │                   # network, platform (NativePrivacyShield), result, session, storage, widgets
-│   ├── features/       # 27 features: accounting_ops, announcements, attendance, auth, chat,
+│   ├── features/       # 28 features: accounting_ops, announcements, app_update, attendance, auth, chat,
 │   │                   # classrooms, daily_care, feedback, guard_ops, health, hr_ops, kitchen_ops,
 │   │                   # leave_requests, notifications, nutrition, parent_home, personal_profile,
 │   │                   # pickups, principal_ops, profile_requests, settings, staff_payroll,
@@ -163,5 +163,5 @@ plutil -lint ios/Runner/PrivacyInfo.xcprivacy ios/Runner/Info.plist
 
 ### Tài liệu Kiến trúc & Hệ thiết kế
 
-- Quy chuẩn kỹ thuật: [`AGENTS.md`](AGENTS.md), [`design-system/HOA_NANG_UI_UX_MANIFESTO.md`](design-system/HOA_NANG_UI_UX_MANIFESTO.md), [`design-system/tokens.json`](design-system/tokens.json)
+- Quy chuẩn kỹ thuật: [`AGENTS.md`](AGENTS.md), [`design-system/HOA_NANG_UI_UX_MASTER_SPEC.md`](design-system/HOA_NANG_UI_UX_MASTER_SPEC.md), [`design-system/HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md`](design-system/HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md), [`design-system/tokens.json`](design-system/tokens.json)
 - Tài liệu lịch sử (lưu trữ tham khảo, không thay thế `docs/release_readiness/`): [`docs/final_audit/`](docs/final_audit/), [`docs/production_hardening/`](docs/production_hardening/)

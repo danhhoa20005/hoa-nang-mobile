@@ -76,6 +76,20 @@ class _ReceiptContent extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final feeLines = <(IconData, String, String)>[
+      if (receipt.tuitionBase > 0)
+        (Icons.school_outlined, l10n.tuitionBaseFee, Formatters.money(receipt.tuitionBase, locale)),
+      if (receipt.mealFee > 0)
+        (Icons.restaurant_outlined, l10n.tuitionMealFee, Formatters.money(receipt.mealFee, locale)),
+      if (receipt.busFee > 0)
+        (Icons.directions_bus_outlined, l10n.tuitionBusFee, Formatters.money(receipt.busFee, locale)),
+      if (receipt.extraFee > 0)
+        (Icons.add_box_outlined, l10n.tuitionExtraFee, Formatters.money(receipt.extraFee, locale)),
+      for (final item in receipt.additionalItems)
+        if (item.amount > 0) (Icons.list_alt_outlined, item.name, Formatters.money(item.amount, locale)),
+      if (receipt.discount > 0)
+        (Icons.discount_outlined, l10n.tuitionDiscount, '-${Formatters.money(receipt.discount, locale)}'),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,6 +152,12 @@ class _ReceiptContent extends StatelessWidget {
             label: l10n.tuitionPaidAmount,
             value: Formatters.money(receipt.paidAmount, locale),
           ),
+        if (feeLines.isNotEmpty) ...[
+          const Divider(height: AppSpacing.lg),
+          Text(l10n.tuitionBreakdownTitle, style: theme.textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.xs),
+          for (final (icon, label, value) in feeLines) InfoRow(icon: icon, label: label, value: value),
+        ],
         if (receipt.note.isNotEmpty) ...[
           const Divider(height: AppSpacing.lg),
           Text(l10n.commonNote, style: theme.textTheme.labelLarge),

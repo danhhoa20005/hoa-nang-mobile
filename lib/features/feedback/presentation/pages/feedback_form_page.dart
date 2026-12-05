@@ -6,9 +6,11 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/parent_feedback.dart';
@@ -90,66 +92,93 @@ class _FeedbackFormState extends State<_FeedbackForm> {
       listener: (context, state) {
         if (state.status == SubmitStatus.success) context.pop(true);
         if (state.status == SubmitStatus.failure && state.failure != null) {
+          if (state.failure is TimeoutFailure || state.failure is NetworkFailure) return;
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
         }
       },
-      builder: (context, state) => PopScope(
-        canPop: !_dirty || state.status == SubmitStatus.success,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && !state.isSubmitting) _confirmDiscard();
-        },
-        child: ListView(
-          padding: AppSpacing.page,
-          children: [
-            Text(l10n.feedbackForChild(widget.child.fullName), style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: AppSpacing.md),
-            Text(l10n.feedbackCategory, style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final category in FeedbackCategory.values)
-                  ChoiceChip(
-                    label: Text(feedbackCategoryLabel(context, category)),
-                    selected: _category == category,
-                    materialTapTargetSize: MaterialTapTargetSize.padded,
-                    onSelected: state.isSubmitting ? null : (_) => setState(() => _category = category),
-                  ),
+      builder: (context, state) {
+        final isUnknownWrite =
+            state.status == SubmitStatus.failure &&
+            (state.failure is TimeoutFailure || state.failure is NetworkFailure);
+        return PopScope(
+          canPop: !_dirty || state.status == SubmitStatus.success || isUnknownWrite,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !state.isSubmitting) _confirmDiscard();
+          },
+          child: ListView(
+            padding: AppSpacing.page,
+            children: [
+              if (isUnknownWrite) ...[
+                AppUnknownWriteState(
+                  title: l10n.acctUnknownWriteTitle,
+                  message: l10n.acctUnknownWriteFallback,
+                  reconcileLabel: l10n.attendanceReloadStatus,
+                  onReconcile: () {
+                    context.read<FeedbackFormBloc>().add(const FeedbackFormUnknownCleared());
+                    final router = GoRouter.maybeOf(context);
+                    if (router != null && router.canPop()) {
+                      router.pop(true);
+                    } else if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop(true);
+                    }
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
               ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: l10n.feedbackSubject,
-              controller: _subject,
-              maxLength: FeedbackDraft.subjectMax,
-              enabled: !state.isSubmitting,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.next,
-              onChanged: (_) => setState(() {}),
-              errorText: _showErrors && !FeedbackDraft.isValidSubject(_subject.text) ? l10n.feedbackSubjectError : null,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AppTextField(
-              label: l10n.feedbackMessage,
-              controller: _message,
-              maxLines: 6,
-              maxLength: FeedbackDraft.messageMax,
-              enabled: !state.isSubmitting,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) => setState(() {}),
-              errorText: _showErrors && !FeedbackDraft.isValidMessage(_message.text) ? l10n.feedbackMessageError : null,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: l10n.feedbackSubmit,
-              icon: Icons.send_rounded,
-              loading: state.isSubmitting,
-              onPressed: _submit,
-            ),
-          ],
-        ),
-      ),
+              Text(l10n.feedbackForChild(widget.child.fullName), style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.md),
+              Text(l10n.feedbackCategory, style: Theme.of(context).textTheme.labelLarge),
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final category in FeedbackCategory.values)
+                    ChoiceChip(
+                      label: Text(feedbackCategoryLabel(context, category)),
+                      selected: _category == category,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      onSelected: state.isSubmitting ? null : (_) => setState(() => _category = category),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(
+                label: l10n.feedbackSubject,
+                controller: _subject,
+                maxLength: FeedbackDraft.subjectMax,
+                enabled: !state.isSubmitting,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
+                errorText: _showErrors && !FeedbackDraft.isValidSubject(_subject.text)
+                    ? l10n.feedbackSubjectError
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppTextField(
+                label: l10n.feedbackMessage,
+                controller: _message,
+                maxLines: 6,
+                maxLength: FeedbackDraft.messageMax,
+                enabled: !state.isSubmitting,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+                errorText: _showErrors && !FeedbackDraft.isValidMessage(_message.text)
+                    ? l10n.feedbackMessageError
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(
+                label: l10n.feedbackSubmit,
+                icon: Icons.send_rounded,
+                loading: state.isSubmitting,
+                onPressed: isUnknownWrite ? null : _submit,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

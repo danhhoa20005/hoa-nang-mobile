@@ -13,7 +13,7 @@ Canonical domain entities and constrained fields under `lib/features/*/domain/en
 ### `UpdateStudentTeacherInput` (`lib/features/students/domain/entities/student.dart`)
 - `UpdateStudentTeacherInput.healthInsuranceCode`: `String?` — optional, permitted `TEACHER_MUTABLE` field (`<= 30` chars, displayed masked via `PrivacyMask.code` unless explicitly revealed).
 - `UpdateStudentTeacherInput.bloodType`: `String?` — optional, permitted `TEACHER_MUTABLE` blood group (`'A' | 'B' | 'AB' | 'O' | 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-'` or empty).
-- `UpdateStudentTeacherInput.notes`: `String?` — optional teacher care/observation note (`<= 500` chars).
+- `UpdateStudentTeacherInput.notes`: `String?` — optional teacher care/observation note (`<= 2000` chars).
 
 ### `UpsertGrowthRecordInput` (`lib/features/students/domain/entities/student.dart`)
 - `UpsertGrowthRecordInput.month`: `String` — required, strict pattern `^\d{4}-(0[1-9]|1[0-2])$` (`YYYY-MM`).
@@ -54,4 +54,4 @@ Canonical domain entities and constrained fields under `lib/features/*/domain/en
 - `TuitionInvoice.status`: `String` — `'unpaid' | 'partial' | 'paid' | 'overdue' | 'cancelled'`; `remainingAmount = max(0, totalAmount - paidAmount)` (`0` when `cancelled`).
 
 ### `AttendanceAdjustmentItem` (`lib/features/staff_timekeeping/domain/entities/timekeeping_entities.dart`)
-- `AttendanceAdjustmentItem.status`: `String` — `'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'`; edit/submit allowed on `DRAFT`, cancel allowed on `DRAFT | PENDING` using optimistic concurrency `AttendanceAdjustmentItem.version`.
+- `AttendanceAdjustmentItem.status`: `String` — `'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'`; `submit` allowed on `DRAFT`, while `edit` and `cancel` are allowed on `DRAFT | PENDING` using optimistic concurrency `AttendanceAdjustmentItem.version`.

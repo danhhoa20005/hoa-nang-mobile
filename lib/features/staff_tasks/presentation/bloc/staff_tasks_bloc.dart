@@ -56,6 +56,8 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
             priorityFilter: priorityFilter,
             clearPriorityFilter: priorityFilter == null,
             clearFailure: true,
+            submitStatus: SubmitStatus.idle,
+            clearSubmitFailure: true,
           ),
         );
         await _fetch(
@@ -71,6 +73,8 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
           state.copyWith(
             status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
             clearFailure: true,
+            submitStatus: SubmitStatus.idle,
+            clearSubmitFailure: true,
           ),
         );
         await _fetch(

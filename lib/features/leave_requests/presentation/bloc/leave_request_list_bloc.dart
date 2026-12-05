@@ -92,6 +92,8 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
         emit(state.copyWith(status: fallbackStatus, failure: failure));
       },
       (items) {
+        final clearUnknownCancel =
+            isRefresh && (state.cancelFailure is TimeoutFailure || state.cancelFailure is NetworkFailure);
         final nextState = LeaveRequestListState(
           status: LoadStatus.success,
           studentId: studentId,
@@ -101,7 +103,7 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
           monthFilter: currentMonthFilter,
           lastUpdated: _clock(),
           cancellingId: state.cancellingId,
-          cancelFailure: state.cancelFailure,
+          cancelFailure: clearUnknownCancel ? null : state.cancelFailure,
           cancelTick: state.cancelTick,
           cancelSuccessTick: state.cancelSuccessTick,
           attendanceByStudent: attendanceMap,
@@ -151,8 +153,12 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
     if (emit.isDone || isClosed) return;
 
     result.fold(
-      (failure) =>
-          emit(state.copyWith(clearCancellingId: true, cancelFailure: failure, cancelTick: state.cancelTick + 1)),
+      (failure) {
+        emit(state.copyWith(clearCancellingId: true, cancelFailure: failure, cancelTick: state.cancelTick + 1));
+        if (failure is ConflictFailure && !isClosed) {
+          add(const LeaveRequestListRefreshed());
+        }
+      },
       (_) {
         emit(
           state.copyWith(

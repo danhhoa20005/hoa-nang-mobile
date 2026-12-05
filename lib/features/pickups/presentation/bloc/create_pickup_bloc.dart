@@ -25,6 +25,7 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
        _today = today ?? SchoolTime.todayKey,
        super(const CreatePickupState()) {
     on<CreatePickupStarted>(_onStarted, transformer: restartable());
+    on<CreatePickupReset>(_onReset);
     on<CreatePickupPickerSelected>(_onPickerSelected);
     on<CreatePickupDateChanged>(_onDateChanged);
     on<CreatePickupTimeChanged>(_onTimeChanged);
@@ -38,18 +39,36 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
   Cancellation? _cancellation;
   int _generation = 0;
 
+  void _onReset(CreatePickupReset event, Emitter<CreatePickupState> emit) {
+    _cancellation?.cancel();
+    _generation++;
+    emit(const CreatePickupState());
+  }
+
   Future<void> _onStarted(CreatePickupStarted event, Emitter<CreatePickupState> emit) async {
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
     final gen = ++_generation;
     final today = _today();
-    final date = (event.initialDate != null && event.initialDate!.compareTo(today) >= 0) ? event.initialDate! : today;
+    final keepDraft = event.preserveDraft && state.studentId == event.studentId;
+    final date = keepDraft && state.pickupDate.compareTo(today) >= 0
+        ? state.pickupDate
+        : ((event.initialDate != null && event.initialDate!.compareTo(today) >= 0) ? event.initialDate! : today);
+    final preservedPickerId = keepDraft ? state.selectedPickerId : null;
+    final preservedTime = keepDraft ? state.expectedPickupTime : null;
+    final preservedNote = keepDraft ? state.note : '';
+
     emit(
       CreatePickupState(
         studentId: event.studentId,
         pickupDate: date,
-        initialDate: date,
-        loadStatus: LoadStatus.loading,
+        initialDate: keepDraft && state.initialDate.isNotEmpty ? state.initialDate : date,
+        selectedPickerId: preservedPickerId,
+        initialPickerId: keepDraft ? state.initialPickerId : null,
+        expectedPickupTime: preservedTime,
+        note: preservedNote,
+        pickers: keepDraft ? state.pickers : const [],
+        loadStatus: keepDraft && state.pickers.isNotEmpty ? LoadStatus.refreshing : LoadStatus.loading,
       ),
     );
     final result = await _getStudentDetail(event.studentId, cancellation: cancellation);
@@ -58,18 +77,28 @@ class CreatePickupBloc extends Bloc<CreatePickupEvent, CreatePickupState> {
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
-        emit(state.copyWith(loadStatus: LoadStatus.failure, loadFailure: () => failure));
+        emit(
+          state.copyWith(
+            loadStatus: keepDraft && state.pickers.isNotEmpty ? LoadStatus.success : LoadStatus.failure,
+            loadFailure: () => failure,
+          ),
+        );
       },
       (detail) {
         final active = detail.authorizedPickers.where((p) => p.isActive).toList(growable: false);
         final defaultPicker = active.length == 1 ? active.first.id : null;
+        final resolvedPicker = keepDraft && preservedPickerId != null && active.any((p) => p.id == preservedPickerId)
+            ? preservedPickerId
+            : defaultPicker;
         emit(
           state.copyWith(
             loadStatus: active.isEmpty ? LoadStatus.empty : LoadStatus.success,
             pickers: active,
-            selectedPickerId: () => defaultPicker,
+            selectedPickerId: () => resolvedPicker,
             initialPickerId: () => defaultPicker,
             loadFailure: () => null,
+            submitStatus: SubmitStatus.idle,
+            submitFailure: () => null,
           ),
         );
       },

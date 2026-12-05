@@ -113,9 +113,35 @@ void main() {
       expect(menu.afternoonSnack, 'Sữa hạt óc chó');
       expect(menu.totalCalories, 850);
 
-      // Chủ nhật không có thực đơn.
+      // Chủ nhật không có thực đơn tuần công bố -> null.
       final sunday = DateTime(2026, 12, 6);
       expect(ParentHomeMapper.todayMenu(const [], classroomId: 'cls-1', today: sunday), isNull);
+
+      // C-04: Tuần đã công bố bao phủ hôm nay nhưng ngày hôm nay chưa có món -> trả TodayMenuSummary(isWeekPublished: true, hasDishes: false).
+      final tuesday = DateTime(2026, 12, 1);
+      final emptyDayInPublishedWeek = ParentHomeMapper.todayMenu(
+        [
+          {
+            '_id': 'm-curr',
+            'classroomId': 'cls-1',
+            'className': 'Lớp Mầm 1',
+            'startDate': '2026-11-30T00:00:00.000Z',
+            'endDate': '2026-12-06T00:00:00.000Z',
+            'status': 'published',
+            'days': [
+              {
+                'dayOfWeek': 'monday',
+                'breakfast': {'dishName': 'Phở gà'},
+              },
+            ],
+          },
+        ],
+        classroomId: 'cls-1',
+        today: tuesday,
+      );
+      expect(emptyDayInPublishedWeek, isNotNull);
+      expect(emptyDayInPublishedWeek!.isWeekPublished, isTrue);
+      expect(emptyDayInPublishedWeek.hasDishes, isFalse);
     });
 
     test('tuitionDue cộng dồn hóa đơn chưa paid/cancelled và chọn hạn gần nhất', () {

@@ -50,7 +50,9 @@ class AppNoticeBanner extends StatelessWidget {
       container: true,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.sm + 2),
+        // NOTE: Giữ trung điểm token (AppSpacing.sm + AppSpacing.md) / 2 (14dp) để không dùng số ma thuật +2
+        // đồng thời bảo toàn 0.00% pixel diff cho ảnh golden macOS & Linux CI (components_teacher & dark gallery).
+        padding: const EdgeInsets.all((AppSpacing.sm + AppSpacing.md) / 2),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: AppRadius.card,

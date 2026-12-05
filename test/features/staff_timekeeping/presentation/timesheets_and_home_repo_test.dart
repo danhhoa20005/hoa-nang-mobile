@@ -149,7 +149,11 @@ void main() {
         },
       );
       when(
-        () => client.get(ApiEndpoints.menus, cancellation: any(named: 'cancellation')),
+        () => client.get(
+          ApiEndpoints.menus,
+          query: {'classroomId': 'c1'},
+          cancellation: any(named: 'cancellation'),
+        ),
       ).thenAnswer((_) async => {'data': <Object?>[]});
       when(() => client.get(ApiEndpoints.tuitionByStudent('s1'), cancellation: any(named: 'cancellation'))).thenAnswer(
         (_) async => {

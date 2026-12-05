@@ -6,6 +6,7 @@ import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -150,6 +151,7 @@ class _StaffTasksViewState extends State<StaffTasksView> {
             if (state.submitStatus == SubmitStatus.success && state.feedbackMessage != null) {
               showLucianPopupToast(context, message: state.feedbackMessage!, tone: LucianToastTone.success);
             } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+              if (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure) return;
               showLucianPopupToast(
                 context,
                 message: failureMessage(l10n, state.submitFailure!),
@@ -241,6 +243,14 @@ class _StaffTasksViewState extends State<StaffTasksView> {
                         ),
                       ),
                     ),
+                    if (state.submitStatus == SubmitStatus.failure &&
+                        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure))
+                      AppUnknownWriteState(
+                        title: l10n.acctUnknownWriteTitle,
+                        message: l10n.acctUnknownWriteFallback,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () => context.read<StaffTasksBloc>().add(const StaffTasksRefreshed()),
+                      ),
                     Expanded(
                       child: AsyncContent(
                         status: state.status,

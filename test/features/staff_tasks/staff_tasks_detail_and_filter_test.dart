@@ -6,7 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/formatting/formatters.dart';
+import 'package:school_mobile/core/widgets/app_feedback_states.dart';
 import 'package:school_mobile/features/staff_tasks/data/mappers/staff_tasks_mapper.dart';
 import 'package:school_mobile/features/staff_tasks/domain/entities/principal_task.dart';
 import 'package:school_mobile/features/staff_tasks/presentation/bloc/staff_tasks_bloc.dart';
@@ -18,6 +20,7 @@ class _MockStaffTasksBloc extends MockBloc<StaffTasksEvent, StaffTasksState> imp
 void main() {
   setUpAll(() {
     registerFallbackValue(const StaffTasksLoaded());
+    registerFallbackValue(const StaffTasksRefreshed());
   });
 
   test('S08/CH09: StaffTasksMapper ánh xạ đầy đủ history[] và sourceType', () {
@@ -239,4 +242,43 @@ void main() {
       expect(find.text('Tiếp nhận'), findsNothing);
     },
   );
+
+  testWidgets('C-02: StaffTasksView hiển thị AppUnknownWriteState khi TimeoutFailure/NetworkFailure và tải lại', (
+    tester,
+  ) async {
+    final bloc = _MockStaffTasksBloc();
+    when(() => bloc.state).thenReturn(
+      const StaffTasksState(
+        status: LoadStatus.success,
+        tasks: [
+          PrincipalTask(
+            id: 't1',
+            title: 'Báo cáo tuần',
+            description: 'Tổng kết',
+            department: 'teacher',
+            status: PrincipalTaskStatus.inProgress,
+            priority: PrincipalTaskPriority.normal,
+          ),
+        ],
+        submitStatus: SubmitStatus.failure,
+        submitFailure: TimeoutFailure(isMutation: true),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BlocProvider<StaffTasksBloc>.value(value: bloc, child: const StaffTasksView(isExecutive: false)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppUnknownWriteState), findsOneWidget);
+    await tester.tap(find.text('Tải lại trạng thái'));
+    await tester.pumpAndSettle();
+    verify(() => bloc.add(const StaffTasksRefreshed())).called(1);
+  });
 }

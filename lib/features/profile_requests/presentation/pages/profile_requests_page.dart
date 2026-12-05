@@ -44,11 +44,19 @@ class ProfileRequestsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocListener<ProfileRequestsBloc, ProfileRequestsState>(
-      listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
-      listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ChildSelectorBloc, ChildSelectorState>(
+          listenWhen: (a, b) => a.selectedId != b.selectedId && b.selectedId == null,
+          listener: (context, _) => context.read<ProfileRequestsBloc>().add(const ProfileRequestsCleared()),
+        ),
+        BlocListener<ProfileRequestsBloc, ProfileRequestsState>(
+          listenWhen: (a, b) => b.failure != null && b.status == LoadStatus.success && a.failure != b.failure,
+          listener: (context, state) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!))));
+          },
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.profileReqTitle)),
         floatingActionButton: FloatingActionButton.extended(

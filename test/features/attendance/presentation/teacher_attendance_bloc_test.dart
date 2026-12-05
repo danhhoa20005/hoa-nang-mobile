@@ -250,8 +250,9 @@ void main() {
     verify: (b) {
       expect(b.state.outcome?.hasUnknown, isTrue);
       expect(b.state.rowResults['s1']?.status, RowSaveStatus.unknown);
-      // Không giữ nháp khi timeout để buộc giáo viên xem trạng thái thật sau reload.
-      expect(b.state.rows.single.isDirty, isFalse);
+      // B-06: Giữ bản nháp khi timeout và server chưa phản ánh bản ghi để giáo viên không mất dữ liệu nhập.
+      expect(b.state.rows.single.isDirty, isTrue);
+      expect(b.state.rows.single.draftStatus, AttendanceStatus.present);
     },
   );
 

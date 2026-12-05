@@ -8,11 +8,11 @@ import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 import 'app_readable_text.dart';
 
-/// Thanh tìm kiếm phẳng chuẩn Green & Sunshine (`tokens.json` v7.1.0: `searchMinHeight: 54`, `radius: 12`, `border: 2`).
+/// Thanh tìm kiếm phẳng chuẩn Green & Sunshine (`tokens.json` v7.1.0: `searchMinHeight: 48`, `radius: 12`, `border: 2`).
 ///
 /// NOTE: Dùng trực tiếp [TextField] với `OutlineInputBorder` + `TextAlignVertical.center` thay vì
 /// `SearchBar` mặc định của Material (vốn ép `isDense: true` khiến semantics rect < 48dp trên Android/iOS).
-/// Đảm bảo vùng chạm trường tìm kiếm >= 54dp, chữ/placeholder/biểu tượng căn giữa dọc tuyệt đối ở mọi mức phóng chữ.
+/// Đảm bảo vùng chạm trường tìm kiếm >= 48dp, chữ/placeholder/biểu tượng căn giữa dọc tuyệt đối ở mọi mức phóng chữ.
 class AppSearchBar extends StatefulWidget {
   const AppSearchBar({super.key, required this.onChanged, this.hint, this.controller});
 

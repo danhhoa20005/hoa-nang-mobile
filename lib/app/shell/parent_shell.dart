@@ -34,9 +34,19 @@ StatefulShellRoute parentShellRoute() {
     },
     branches: [
       _branch(AppPaths.parentHome, const ParentHomePage()),
-      _branch(
-        AppPaths.parentCare,
-        const TenantModuleGate(module: TenantModules.dailyCare, child: ParentCareBookPage()),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppPaths.parentCare,
+            pageBuilder: (_, state) => NoTransitionPage(
+              key: state.pageKey,
+              child: TenantModuleGate(
+                module: TenantModules.dailyCare,
+                child: ParentCareBookPage(initialDateKey: state.uri.queryParameters['date']),
+              ),
+            ),
+          ),
+        ],
       ),
       _branch(AppPaths.parentPickup, const TenantModuleGate(module: TenantModules.pickups, child: ParentPickupPage())),
       _branch(AppPaths.parentMessages, const TenantModuleGate(module: TenantModules.chat, child: ConversationsPage())),

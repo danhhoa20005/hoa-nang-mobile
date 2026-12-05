@@ -19,7 +19,35 @@ abstract interface class PreferencesStorage {
   Future<void> setOnboardingSeen(bool value);
 }
 
-class SharedPreferencesStorage implements PreferencesStorage {
+/// Giao diện mở rộng lưu trạng thái kiểm tra phiên bản ứng dụng (không nhạy cảm).
+///
+/// NOTE: Tách sub-interface + extension fallback để giữ tương thích 100% với các
+/// test double triển khai trực tiếp [PreferencesStorage].
+abstract interface class AppUpdatePreferences {
+  String? get dismissedUpdateVersion;
+  int? get lastUpdateAutoCheckMs;
+  Future<void> setDismissedUpdateVersion(String? value);
+  Future<void> setLastUpdateAutoCheckMs(int value);
+}
+
+extension PreferencesStorageAppUpdateX on PreferencesStorage {
+  String? get dismissedUpdateVersion =>
+      this is AppUpdatePreferences ? (this as AppUpdatePreferences).dismissedUpdateVersion : null;
+
+  DateTime? get lastUpdateAutoCheckAt {
+    final ms = this is AppUpdatePreferences ? (this as AppUpdatePreferences).lastUpdateAutoCheckMs : null;
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+  }
+
+  Future<void> setDismissedUpdateVersion(String? value) =>
+      this is AppUpdatePreferences ? (this as AppUpdatePreferences).setDismissedUpdateVersion(value) : Future.value();
+
+  Future<void> setLastUpdateAutoCheckAt(DateTime value) => this is AppUpdatePreferences
+      ? (this as AppUpdatePreferences).setLastUpdateAutoCheckMs(value.toUtc().millisecondsSinceEpoch)
+      : Future.value();
+}
+
+class SharedPreferencesStorage implements PreferencesStorage, AppUpdatePreferences {
   SharedPreferencesStorage(this._prefs);
 
   final SharedPreferences _prefs;
@@ -30,6 +58,8 @@ class SharedPreferencesStorage implements PreferencesStorage {
   static const _haptics = 'settings.haptics';
   static const _schoolCode = 'auth.lastSchoolCode';
   static const _onboardingSeen = 'app.onboardingSeen';
+  static const _dismissedUpdateVersion = 'app_update.dismissedVersion';
+  static const _lastUpdateAutoCheckMs = 'app_update.lastAutoCheckMs';
 
   @override
   String? get themeMode => _prefs.getString(_theme);
@@ -43,6 +73,10 @@ class SharedPreferencesStorage implements PreferencesStorage {
   String? get lastSchoolCode => _prefs.getString(_schoolCode);
   @override
   bool get onboardingSeen => _prefs.getBool(_onboardingSeen) ?? false;
+  @override
+  String? get dismissedUpdateVersion => _prefs.getString(_dismissedUpdateVersion);
+  @override
+  int? get lastUpdateAutoCheckMs => _prefs.getInt(_lastUpdateAutoCheckMs);
 
   @override
   Future<void> setThemeMode(String value) => _prefs.setString(_theme, value);
@@ -62,4 +96,16 @@ class SharedPreferencesStorage implements PreferencesStorage {
       await _prefs.setString(_schoolCode, value);
     }
   }
+
+  @override
+  Future<void> setDismissedUpdateVersion(String? value) async {
+    if (value == null || value.isEmpty) {
+      await _prefs.remove(_dismissedUpdateVersion);
+    } else {
+      await _prefs.setString(_dismissedUpdateVersion, value);
+    }
+  }
+
+  @override
+  Future<void> setLastUpdateAutoCheckMs(int value) => _prefs.setInt(_lastUpdateAutoCheckMs, value);
 }

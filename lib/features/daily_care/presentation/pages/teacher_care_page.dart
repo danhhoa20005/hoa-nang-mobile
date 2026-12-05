@@ -198,7 +198,8 @@ class _TeacherCareViewState extends State<TeacherCareView> {
               _snack(ctx, s.submitMessage ?? ctx.l10n.dailyCareSubmitSuccess);
             } else if (s.submitStatus == SubmitStatus.failure &&
                 s.submitFailure != null &&
-                s.submitFailure is! TimeoutFailure) {
+                s.submitFailure is! TimeoutFailure &&
+                s.submitFailure is! NetworkFailure) {
               _snack(ctx, careFailureMessage(ctx.l10n, s.submitFailure!), error: true);
             }
           },
@@ -241,7 +242,9 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     final now = SchoolTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final busy = state.submitStatus == SubmitStatus.submitting;
-    final hasUnknownWrite = state.submitStatus == SubmitStatus.failure && state.submitFailure is TimeoutFailure;
+    final hasUnknownWrite =
+        state.submitStatus == SubmitStatus.failure &&
+        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
     final phase = busy
         ? LucianActionButtonPhase.busy
         : (!state.isDirty && state.submitStatus == SubmitStatus.success)
@@ -284,7 +287,9 @@ class _TeacherCareViewState extends State<TeacherCareView> {
   Widget _buildScroll(BuildContext ctx, TeacherCareState state, DateTime today, bool submitting) {
     final l10n = ctx.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
-    final hasUnknownWrite = state.submitStatus == SubmitStatus.failure && state.submitFailure is TimeoutFailure;
+    final hasUnknownWrite =
+        state.submitStatus == SubmitStatus.failure &&
+        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -293,7 +298,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
         if (hasUnknownWrite) ...[
           AppUnknownWriteState(
             title: l10n.attendanceUnknownSaveTitle,
-            message: l10n.errorTimeoutMutation,
+            message: state.submitFailure is TimeoutFailure ? l10n.errorTimeoutMutation : l10n.acctUnknownWriteFallback,
             reconcileLabel: l10n.attendanceReloadStatus,
             onReconcile: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
           ),

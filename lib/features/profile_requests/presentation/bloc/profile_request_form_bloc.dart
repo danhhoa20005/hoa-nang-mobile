@@ -23,22 +23,31 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
        _createRequest = createRequest,
        super(const ProfileRequestFormState()) {
     on<ProfileRequestFormStarted>(_onStarted, transformer: restartable());
+    on<ProfileRequestFormReconcileRequested>(_onReconcile, transformer: restartable());
     on<ProfileRequestFormSubmitted>(_onSubmitted, transformer: droppable());
   }
 
   final GetStudentDetail _getStudentDetail;
   final CreateProfileChangeRequest _createRequest;
   Cancellation? _prefillCancellation;
+  int _generation = 0;
 
   Future<void> _onStarted(ProfileRequestFormStarted event, Emitter<ProfileRequestFormState> emit) async {
     _prefillCancellation?.cancel();
     final cancellation = Cancellation();
     _prefillCancellation = cancellation;
+    final gen = ++_generation;
 
     emit(ProfileRequestFormState(prefillStatus: LoadStatus.loading, studentId: event.studentId));
 
     final result = await _getStudentDetail(event.studentId, cancellation: cancellation);
-    if (emit.isDone || cancellation.isCancelled || state.studentId != event.studentId) return;
+    if (emit.isDone ||
+        isClosed ||
+        cancellation.isCancelled ||
+        _generation != gen ||
+        state.studentId != event.studentId) {
+      return;
+    }
 
     result.fold(
       (failure) {
@@ -55,6 +64,27 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
       (detail) {
         emit(ProfileRequestFormState(prefillStatus: LoadStatus.success, studentId: event.studentId, baseline: detail));
       },
+    );
+  }
+
+  Future<void> _onReconcile(ProfileRequestFormReconcileRequested event, Emitter<ProfileRequestFormState> emit) async {
+    _prefillCancellation?.cancel();
+    final cancellation = Cancellation();
+    _prefillCancellation = cancellation;
+    final gen = ++_generation;
+
+    emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true));
+    final result = await _getStudentDetail(event.studentId, cancellation: cancellation);
+    if (emit.isDone ||
+        isClosed ||
+        cancellation.isCancelled ||
+        _generation != gen ||
+        state.studentId != event.studentId) {
+      return;
+    }
+    result.fold(
+      (_) {},
+      (detail) => emit(state.copyWith(prefillStatus: LoadStatus.success, baseline: detail, clearPrefillFailure: true)),
     );
   }
 
@@ -131,9 +161,10 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
       return;
     }
 
+    final gen = _generation;
     final result = await _createRequest(studentId: event.studentId, changes: changes);
     // SECURITY: Không phát kết quả submit của trẻ cũ nếu phụ huynh đã chuyển trẻ hoặc BLoC đã đóng.
-    if (emit.isDone || state.studentId != submittedStudentId) return;
+    if (emit.isDone || isClosed || _generation != gen || state.studentId != submittedStudentId) return;
 
     result.fold(
       (failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure)),
@@ -143,6 +174,7 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
 
   @override
   Future<void> close() {
+    _generation++;
     _prefillCancellation?.cancel();
     return super.close();
   }

@@ -14,13 +14,17 @@ sealed class ClassStudentsFetchEvent extends ClassStudentsEvent {
 
 /// Mở tab lớp hoặc đổi lớp đang chọn.
 final class ClassStudentsScopeChanged extends ClassStudentsFetchEvent {
-  const ClassStudentsScopeChanged(this.classroomId);
+  const ClassStudentsScopeChanged(this.classroomId, {this.attendanceEnabled = true, this.nutritionEnabled = true});
 
   final String classroomId;
+  final bool attendanceEnabled;
+  final bool nutritionEnabled;
 
   @override
-  List<Object?> get props => [classroomId];
+  List<Object?> get props => [classroomId, attendanceEnabled, nutritionEnabled];
 }
+
+typedef ClassStudentsStarted = ClassStudentsScopeChanged;
 
 /// Thay đổi từ khóa tìm kiếm (được debounce trước khi gọi API).
 final class ClassStudentsSearchChanged extends ClassStudentsFetchEvent {
@@ -33,7 +37,13 @@ final class ClassStudentsSearchChanged extends ClassStudentsFetchEvent {
 }
 
 final class ClassStudentsRefreshed extends ClassStudentsFetchEvent {
-  const ClassStudentsRefreshed();
+  const ClassStudentsRefreshed({this.attendanceEnabled, this.nutritionEnabled});
+
+  final bool? attendanceEnabled;
+  final bool? nutritionEnabled;
+
+  @override
+  List<Object?> get props => [attendanceEnabled, nutritionEnabled];
 }
 
 /// Xóa danh sách lớp khi giáo viên không còn lớp được phân công.

@@ -4,7 +4,7 @@ import '../entities/nutrition_entities.dart';
 
 /// Hợp đồng đọc thực đơn tuần, cảnh báo dị ứng và xác nhận nhận suất ăn theo lớp.
 abstract interface class NutritionRepository {
-  Future<Result<List<WeeklyMenu>>> getMenus({Cancellation? cancellation});
+  Future<Result<List<WeeklyMenu>>> getMenus({String? classroomId, Cancellation? cancellation});
 
   Future<Result<ClassroomDietaryAlerts>> getClassroomDietaryAlerts(String classroomId, {Cancellation? cancellation});
 

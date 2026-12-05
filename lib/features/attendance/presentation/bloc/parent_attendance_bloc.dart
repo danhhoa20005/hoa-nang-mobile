@@ -26,15 +26,23 @@ class ParentAttendanceBloc extends Bloc<ParentAttendanceEvent, ParentAttendanceS
   final GetStudentAttendance _getStudentAttendance;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
+  int _generation = 0;
 
   Future<void> _onLoad(ParentAttendanceEvent event, Emitter<ParentAttendanceState> emit) async {
+    if (event is ParentAttendanceCleared) {
+      _cancellation?.cancel();
+      _generation++;
+      emit(const ParentAttendanceState());
+      return;
+    }
     final now = SchoolTime.now(_clock());
     final (studentId, month) = switch (event) {
       ParentAttendanceStarted(:final studentId) => (studentId, state.month ?? DateTime(now.year, now.month)),
       ParentAttendanceMonthChanged(:final month) => (state.studentId, DateTime(month.year, month.month)),
       ParentAttendanceRefreshed() => (state.studentId, state.month ?? DateTime(now.year, now.month)),
+      ParentAttendanceCleared() => (null, null),
     };
-    if (studentId == null) return;
+    if (studentId == null || month == null) return;
     final sameScope = studentId == state.studentId && month == state.month;
     emit(
       sameScope && state.status.hasContent
@@ -43,13 +51,21 @@ class ParentAttendanceBloc extends Bloc<ParentAttendanceEvent, ParentAttendanceS
     );
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
+    final generation = ++_generation;
     final result = await _getStudentAttendance(
       studentId,
       startDateKey: SchoolTime.dateKey(month),
       endDateKey: SchoolTime.dateKey(DateTime(month.year, month.month + 1, 0)),
       cancellation: cancellation,
     );
-    if (cancellation.isCancelled || emit.isDone) return;
+    if (cancellation.isCancelled ||
+        generation != _generation ||
+        emit.isDone ||
+        isClosed ||
+        state.studentId != studentId ||
+        state.month != month) {
+      return;
+    }
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
@@ -73,6 +89,7 @@ class ParentAttendanceBloc extends Bloc<ParentAttendanceEvent, ParentAttendanceS
 
   @override
   Future<void> close() {
+    _generation++;
     _cancellation?.cancel();
     return super.close();
   }

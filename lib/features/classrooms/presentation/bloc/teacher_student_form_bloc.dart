@@ -31,11 +31,17 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
     on<TeacherStudentFormCreatePreviewRequested>(_onCreatePreview);
     on<TeacherStudentFormEditPreviewRequested>(_onEditPreview);
     on<TeacherStudentFormBackToEditRequested>(_onBackToEdit);
+    on<TeacherStudentFormUnknownWriteCleared>(_onUnknownWriteCleared);
     on<TeacherStudentFormSubmitted>(_onSubmitted, transformer: droppable());
   }
 
   static final RegExp _phoneRe = RegExp(r'^(0|\+84)\d{9,10}$');
   static final Set<String> _validBlood = {'', ...PreschoolEnums.bloodTypes};
+
+  static bool isValidVietnamPhone(String phone) {
+    final rawPhone = phone.replaceAll(RegExp(r'[.\s()-]'), '').trim();
+    return _phoneRe.hasMatch(rawPhone);
+  }
 
   final CreateStudent _createStudent;
   final UpdateStudentByTeacher _updateStudent;
@@ -101,7 +107,12 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
 
   void _onBackToEdit(TeacherStudentFormBackToEditRequested event, Emitter<TeacherStudentFormState> emit) {
     if (state.isSubmitting) return;
-    emit(state.copyWith(step: TeacherStudentFormStep.editing, clearValidation: true));
+    emit(state.copyWith(step: TeacherStudentFormStep.editing, clearValidation: true, clearSubmitFailure: true));
+  }
+
+  void _onUnknownWriteCleared(TeacherStudentFormUnknownWriteCleared event, Emitter<TeacherStudentFormState> emit) {
+    if (state.isSubmitting) return;
+    emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true));
   }
 
   Future<void> _onSubmitted(TeacherStudentFormSubmitted event, Emitter<TeacherStudentFormState> emit) async {
@@ -183,8 +194,7 @@ class TeacherStudentFormBloc extends Bloc<TeacherStudentFormEvent, TeacherStuden
   bool _areParentsValid(List<StudentParentContact> parents) {
     for (final p in parents) {
       if (p.fullName.trim().isEmpty) return false;
-      final rawPhone = p.phone.replaceAll(RegExp(r'[.\s()-]'), '').trim();
-      if (rawPhone.isNotEmpty && !_phoneRe.hasMatch(rawPhone)) return false;
+      if (!isValidVietnamPhone(p.phone)) return false;
     }
     return true;
   }

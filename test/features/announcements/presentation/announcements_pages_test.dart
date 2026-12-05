@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/app_feedback_states.dart';
 import 'package:school_mobile/features/announcements/domain/entities/announcement.dart';
 import 'package:school_mobile/features/announcements/presentation/bloc/announcement_form_bloc.dart';
 import 'package:school_mobile/features/announcements/presentation/bloc/announcements_bloc.dart';
@@ -106,5 +108,21 @@ void main() {
         ),
       ),
     ).called(1);
+  });
+
+  testWidgets('C-02: AnnouncementFormView hiển thị AppUnknownWriteState khi TimeoutFailure/NetworkFailure', (
+    tester,
+  ) async {
+    when(
+      () => formBloc.state,
+    ).thenReturn(const AnnouncementFormState(status: SubmitStatus.failure, failure: TimeoutFailure(isMutation: true)));
+
+    await tester.pumpWidget(wrap(const AnnouncementFormView()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppUnknownWriteState), findsOneWidget);
+    await tester.tap(find.text('Tải lại trạng thái'));
+    await tester.pumpAndSettle();
+    verify(() => formBloc.add(const AnnouncementFormUnknownCleared())).called(1);
   });
 }

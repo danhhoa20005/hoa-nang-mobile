@@ -387,5 +387,28 @@ void main() {
 
       expect(violations, isEmpty, reason: 'Còn số cứng khớp AppSpacing:\n${violations.join('\n')}');
     });
+
+    test('Không tồn tại mã màu hex thô Color(0x...) trong hn_motion.dart, splash_page.dart và app_theme.dart', () {
+      const guardedFiles = [
+        'lib/core/widgets/hn_motion.dart',
+        'lib/features/auth/presentation/pages/splash_page.dart',
+        'lib/app/theme/app_theme.dart',
+      ];
+      final hexRe = RegExp(r'Color\(\s*0x[0-9A-Fa-f]+');
+      final violations = <String>[];
+
+      for (final path in guardedFiles) {
+        final lines = File(path).readAsLinesSync();
+        for (var i = 0; i < lines.length; i++) {
+          final line = lines[i];
+          if (line.trimLeft().startsWith('//')) continue;
+          if (hexRe.hasMatch(line)) {
+            violations.add('$path:${i + 1} -> ${line.trim()}');
+          }
+        }
+      }
+
+      expect(violations, isEmpty, reason: 'Phát hiện mã màu hex thô ngoài AppPalette:\n${violations.join('\n')}');
+    });
   });
 }

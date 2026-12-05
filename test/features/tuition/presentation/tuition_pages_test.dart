@@ -61,6 +61,11 @@ final _receipt = TuitionReceipt(
   studentName: 'Bé Gia Hân',
   className: 'Lớp Mầm 1',
   period: '11-2026',
+  tuitionBase: 3200000,
+  mealFee: 1100000,
+  busFee: 300000,
+  additionalItems: const [AdditionalFeeItem(name: 'Đồng phục mùa đông', amount: 200000)],
+  discount: 100000,
   paidAt: DateTime.utc(2026, 11, 20, 3),
 );
 
@@ -199,5 +204,7 @@ void main() {
 
     expect(find.text('Biên lai thu tiền'), findsOneWidget);
     expect(find.text('VCB-99887766'), findsOneWidget);
+    expect(find.text('Xe đưa đón'), findsOneWidget);
+    expect(find.text('Đồng phục mùa đông'), findsOneWidget);
   });
 }

@@ -212,9 +212,9 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                   onPressed: () async {
                     final picked = await pickAppDate(
                       ctx,
-                      initial: activeDate,
+                      initial: activeDate.isAfter(todayDate) ? todayDate : activeDate,
                       first: DateTime(todayDate.year - 1),
-                      last: todayDate.add(const Duration(days: 30)),
+                      last: todayDate,
                     );
                     if (picked != null && ctx.mounted) {
                       ctx.read<TeacherPickupBloc>().add(TeacherPickupDateChanged(SchoolTime.dateKey(picked)));
@@ -263,9 +263,9 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                         child: Column(
                           children: [
                             AppDateSelector(
-                              date: activeDate,
+                              date: activeDate.isAfter(todayDate) ? todayDate : activeDate,
                               first: DateTime(todayDate.year - 1),
-                              last: todayDate.add(const Duration(days: 30)),
+                              last: todayDate,
                               onChanged: (picked) => context.read<TeacherPickupBloc>().add(
                                 TeacherPickupDateChanged(SchoolTime.dateKey(picked)),
                               ),
@@ -364,9 +364,9 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
         const SizedBox(height: AppSpacing.xs),
         if (!isToday) ...[
           AppDateSelector(
-            date: activeDate,
+            date: activeDate.isAfter(todayDate) ? todayDate : activeDate,
             first: DateTime(todayDate.year - 1),
-            last: todayDate.add(const Duration(days: 30)),
+            last: todayDate,
             onChanged: (picked) =>
                 ctx.read<TeacherPickupBloc>().add(TeacherPickupDateChanged(SchoolTime.dateKey(picked))),
           ),

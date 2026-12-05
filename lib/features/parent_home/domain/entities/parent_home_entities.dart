@@ -52,6 +52,7 @@ class TodayMenuSummary extends Equatable {
     this.afternoonSnack = '',
     this.totalCalories = 0,
     this.className = '',
+    this.isWeekPublished = true,
   });
 
   final String breakfast;
@@ -59,11 +60,12 @@ class TodayMenuSummary extends Equatable {
   final String afternoonSnack;
   final int totalCalories;
   final String className;
+  final bool isWeekPublished;
 
   bool get hasDishes => breakfast.isNotEmpty || lunch.isNotEmpty || afternoonSnack.isNotEmpty;
 
   @override
-  List<Object?> get props => [breakfast, lunch, afternoonSnack, totalCalories, className];
+  List<Object?> get props => [breakfast, lunch, afternoonSnack, totalCalories, className, isWeekPublished];
 }
 
 /// Tổng hợp học phí còn phải đóng của bé (chỉ đọc).

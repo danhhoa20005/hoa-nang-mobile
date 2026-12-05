@@ -503,6 +503,45 @@ abstract final class FacebookAllShortcutsCatalog {
             () => c.push(LeaveRequestsPaths.teacherList),
             'don xin nghi student leave',
           ),
+        if (has(TenantModules.students))
+          item(
+            l.menuShortcutStudents,
+            l.rdMenuTeacherGroupClass,
+            Icons.groups_rounded,
+            _K.moduleSchool,
+            AppPalette.macawBlue,
+            () => c.go(AppPaths.teacherClass),
+            'lop hoc hoc sinh danh sach lop class students',
+          ),
+        if (has(TenantModules.dailyCare)) ...[
+          item(
+            l.dailyCareTeacherTitle,
+            l.rdMenuTeacherGroupCare,
+            Icons.favorite_rounded,
+            _K.moduleHealth,
+            AppPalette.cardinalRed,
+            () => c.go(AppPaths.teacherCare),
+            'so cham soc daily care',
+          ),
+          item(
+            l.rdMenuShortcutCareHistory,
+            l.rdMenuShortcutCareHistorySub,
+            Icons.history_rounded,
+            _K.stickerBook,
+            AppPalette.actionStrong,
+            () => c.push('/teacher/care/history'),
+            'lich su cham soc xem lai so lop care history',
+          ),
+        ],
+        item(
+          l.settingsPersonalProfile,
+          l.rdMenuTeacherGroupPersonal,
+          Icons.badge_outlined,
+          _K.moduleProfile,
+          AppPalette.macawBlue,
+          () => c.push(AppPaths.personalProfile),
+          'ho so ca nhan personal profile',
+        ),
       ],
     ];
   }

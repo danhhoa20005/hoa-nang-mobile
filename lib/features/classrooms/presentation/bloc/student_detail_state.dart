@@ -15,6 +15,8 @@ final class StudentDetailState extends Equatable {
     this.mutationStatus = SubmitStatus.idle,
     this.mutationFailure,
     this.mutationForbidden = false,
+    this.attendanceEnabled = true,
+    this.nutritionEnabled = true,
     this.lastUpdated,
   });
 
@@ -31,6 +33,8 @@ final class StudentDetailState extends Equatable {
   final SubmitStatus mutationStatus;
   final Failure? mutationFailure;
   final bool mutationForbidden;
+  final bool attendanceEnabled;
+  final bool nutritionEnabled;
   final DateTime? lastUpdated;
 
   AttendanceTally get attendanceTally => AttendanceTally.from(attendanceRecords);
@@ -52,6 +56,8 @@ final class StudentDetailState extends Equatable {
     Failure? mutationFailure,
     bool clearMutationFailure = false,
     bool? mutationForbidden,
+    bool? attendanceEnabled,
+    bool? nutritionEnabled,
     DateTime? lastUpdated,
   }) {
     return StudentDetailState(
@@ -68,6 +74,8 @@ final class StudentDetailState extends Equatable {
       mutationStatus: mutationStatus ?? this.mutationStatus,
       mutationFailure: clearMutationFailure ? null : (mutationFailure ?? this.mutationFailure),
       mutationForbidden: mutationForbidden ?? this.mutationForbidden,
+      attendanceEnabled: attendanceEnabled ?? this.attendanceEnabled,
+      nutritionEnabled: nutritionEnabled ?? this.nutritionEnabled,
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
   }
@@ -87,6 +95,8 @@ final class StudentDetailState extends Equatable {
     mutationStatus,
     mutationFailure,
     mutationForbidden,
+    attendanceEnabled,
+    nutritionEnabled,
     lastUpdated,
   ];
 }

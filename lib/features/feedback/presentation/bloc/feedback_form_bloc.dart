@@ -14,6 +14,7 @@ part 'feedback_form_state.dart';
 class FeedbackFormBloc extends Bloc<FeedbackFormEvent, FeedbackFormState> {
   FeedbackFormBloc(this._submit) : super(const FeedbackFormState()) {
     on<FeedbackSubmitted>(_onSubmitted, transformer: droppable());
+    on<FeedbackFormUnknownCleared>((_, emit) => emit(const FeedbackFormState()));
   }
 
   final SubmitFeedback _submit;

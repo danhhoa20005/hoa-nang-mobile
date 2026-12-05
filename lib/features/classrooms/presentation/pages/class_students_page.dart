@@ -35,14 +35,30 @@ class ClassStudentsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final classId = readSelectedClassroomId(context);
+    final attendanceEnabled = isTenantModuleEnabled(context, TenantModules.attendance);
+    final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
     return BlocProvider(
       create: (_) {
         final bloc = sl<ClassStudentsBloc>();
-        if (classId != null) bloc.add(ClassStudentsScopeChanged(classId));
+        if (classId != null) {
+          bloc.add(
+            ClassStudentsScopeChanged(
+              classId,
+              attendanceEnabled: attendanceEnabled,
+              nutritionEnabled: nutritionEnabled,
+            ),
+          );
+        }
         return bloc;
       },
       child: ClassSelectionListener(
-        onSelected: (context, id) => context.read<ClassStudentsBloc>().add(ClassStudentsScopeChanged(id)),
+        onSelected: (context, id) => context.read<ClassStudentsBloc>().add(
+          ClassStudentsScopeChanged(
+            id,
+            attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+            nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
+          ),
+        ),
         onCleared: (context) => context.read<ClassStudentsBloc>().add(const ClassStudentsScopeCleared()),
         child: const ClassStudentsView(),
       ),
@@ -108,7 +124,12 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     }
     if (outcome.saved != null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.rdClsStudentFormSaved)));
-      bloc.add(const ClassStudentsRefreshed());
+      bloc.add(
+        ClassStudentsRefreshed(
+          attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+          nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
+        ),
+      );
     }
   }
 
@@ -205,8 +226,11 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
       ),
     );
 
+    final attendanceEnabled = isTenantModuleEnabled(context, TenantModules.attendance);
+    final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
+
     Future<void> refresh() async {
-      bloc.add(const ClassStudentsRefreshed());
+      bloc.add(ClassStudentsRefreshed(attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled));
       await awaitBlocIdle(bloc, (s) => s.status.isBusy);
     }
 
@@ -215,7 +239,7 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
-          ClassStudentsFilterBar(state: state),
+          if (attendanceEnabled) ClassStudentsFilterBar(state: state),
           Expanded(
             child: AsyncContent(
               status: state.status,
@@ -223,7 +247,9 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
               lastUpdated: state.lastUpdated,
               emptyTitle: state.search.isEmpty ? l10n.classroomsEmptyStudents : l10n.classroomsEmptySearch,
               emptyIcon: Icons.person_search_outlined,
-              onRetry: () => bloc.add(const ClassStudentsRefreshed()),
+              onRetry: () => bloc.add(
+                ClassStudentsRefreshed(attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled),
+              ),
               onRefresh: refresh,
               builder: (_) => const SizedBox.shrink(),
             ),
@@ -262,7 +288,7 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
-          ClassStudentsFilterBar(state: state),
+          if (attendanceEnabled) ClassStudentsFilterBar(state: state),
           Padding(
             padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, 0),
             child: _buildAlertsAndRoster(context, state),
@@ -306,19 +332,25 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
   Widget _buildAlertsAndRoster(BuildContext context, ClassStudentsState state) {
     final l10n = context.l10n;
     final bloc = context.read<ClassStudentsBloc>();
+    final attendanceEnabled = isTenantModuleEnabled(context, TenantModules.attendance);
     final visible = state.visibleStudents;
     final showFooter = state.hasMore || state.isLoadingMore || state.loadMoreFailure != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (state.attendanceFailure != null)
+        if (state.attendanceFailure != null && attendanceEnabled)
           LucianInlineAlert(
             tone: LucianAlertTone.warning,
             title: l10n.classroomsAttendanceLoadFailedTitle,
             message: failureMessage(l10n, state.attendanceFailure!),
             action: TextButton(
-              onPressed: () => bloc.add(const ClassStudentsRefreshed()),
+              onPressed: () => bloc.add(
+                ClassStudentsRefreshed(
+                  attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+                  nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
+                ),
+              ),
               child: Text(l10n.commonRetry),
             ),
           )

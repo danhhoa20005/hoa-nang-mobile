@@ -66,7 +66,9 @@ class TuitionInvoice extends Equatable {
     return diff > 0 ? diff : 0;
   }
 
-  bool get isOutstanding => status != 'paid' && status != 'cancelled' && remainingAmount > 0;
+  bool get isCancelled => status == 'cancelled';
+
+  bool get isOutstanding => status != 'paid' && !isCancelled && remainingAmount > 0;
 
   /// Hóa đơn quá hạn khi còn số tiền phải đóng và hạn đóng nhỏ hơn hôm nay theo giờ trường.
   bool isOverdue([DateTime? now]) {

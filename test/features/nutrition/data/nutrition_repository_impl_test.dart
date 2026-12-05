@@ -18,12 +18,12 @@ void main() {
   });
 
   group('NutritionRepositoryImpl', () {
-    test('getMenus thành công trả danh sách WeeklyMenu', () async {
+    test('getMenus thành công trả danh sách WeeklyMenu và gửi query classroomId khi có', () async {
       when(() => client.get(ApiEndpoints.menus, cancellation: any(named: 'cancellation'))).thenAnswer(
         (_) async => {
           'success': true,
           'data': [
-            {'_id': 'm1', 'className': 'Mầm 1', 'weekNumber': 47, 'days': <Object?>[]},
+            {'_id': 'm1', 'className': 'Mầm 1', 'weekNumber': 47, 'status': 'published', 'days': <Object?>[]},
           ],
         },
       );
@@ -31,6 +31,32 @@ void main() {
       final result = await repo.getMenus();
       expect(result.isSuccess, isTrue);
       expect(result.valueOrNull!.single.id, 'm1');
+      expect(result.valueOrNull!.single.isPublished, isTrue);
+
+      when(
+        () => client.get(
+          ApiEndpoints.menus,
+          query: {'classroomId': 'c1'},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'success': true,
+          'data': [
+            {
+              '_id': 'm2',
+              'classroomId': 'c1',
+              'className': 'Mầm 1',
+              'weekNumber': 48,
+              'status': 'published',
+              'days': <Object?>[],
+            },
+          ],
+        },
+      );
+      final scoped = await repo.getMenus(classroomId: 'c1');
+      expect(scoped.isSuccess, isTrue);
+      expect(scoped.valueOrNull!.single.id, 'm2');
     });
 
     test('getMenus trả Failure khi ApiClient ném AppException', () async {

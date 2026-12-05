@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
@@ -96,6 +98,7 @@ class _TimekeepingViewState extends State<TimekeepingView> {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingCorrectionSubmitted)));
               setState(() => _tab = 1);
             } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+              if (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure) return;
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.submitFailure!))));
@@ -129,8 +132,18 @@ class _TimekeepingViewState extends State<TimekeepingView> {
           child: BlocBuilder<MyTimekeepingBloc, MyTimekeepingState>(
             builder: (context, state) {
               final busy = state.submitStatus == SubmitStatus.submitting;
+              final isUnknownWrite =
+                  state.submitStatus == SubmitStatus.failure &&
+                  (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
               return Column(
                 children: [
+                  if (isUnknownWrite)
+                    AppUnknownWriteState(
+                      title: l10n.acctUnknownWriteTitle,
+                      message: l10n.acctUnknownWriteFallback,
+                      reconcileLabel: l10n.attendanceReloadStatus,
+                      onReconcile: () => context.read<MyTimekeepingBloc>().add(const MyTimekeepingRefreshed()),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
                     child: HnSegmentedTabs<int>(

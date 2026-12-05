@@ -50,10 +50,23 @@ class ParentPickupSections extends StatelessWidget {
         ? SchoolTime.parseDateKey(state.selectedDate)
         : null;
 
+    final hasUnknownCancel =
+        state.cancelStatus == SubmitStatus.failure &&
+        (state.cancelFailure is TimeoutFailure || state.cancelFailure is NetworkFailure);
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 96),
       children: [
+        if (hasUnknownCancel) ...[
+          AppUnknownWriteState(
+            title: l10n.acctUnknownWriteTitle,
+            message: l10n.acctUnknownWriteFallback,
+            reconcileLabel: l10n.attendanceReloadStatus,
+            onReconcile: onRetry,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         if (state.lastUpdated != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),

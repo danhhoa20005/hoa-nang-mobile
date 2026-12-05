@@ -67,6 +67,12 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     final safeKey = dateKey.compareTo(todayKey) > 0 ? todayKey : dateKey;
     final sameScope = classroomId == state.classroomId && safeKey == state.dateKey;
     if (sameScope && state.isSubmitting) return;
+    final unknownDrafts = (event is TeacherAttendanceRefreshed && sameScope)
+        ? {
+            for (final r in state.rows)
+              if (r.isDirty && state.rowResults[r.studentId]?.status == RowSaveStatus.unknown) r.studentId: r,
+          }
+        : const <String, AttendanceRow>{};
     emit(
       sameScope && state.status.hasContent
           ? state.copyWith(status: LoadStatus.refreshing)
@@ -86,15 +92,26 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
           state.copyWith(status: state.status.hasContent ? LoadStatus.success : LoadStatus.failure, failure: failure),
         );
       },
-      (rows) => emit(
-        state.copyWith(
-          status: _statusFor(rows),
-          rows: rows,
-          rowResults: const {},
-          clearOutcome: true,
-          lastUpdated: _clock(),
-        ),
-      ),
+      (rows) {
+        final mergedRows = unknownDrafts.isEmpty
+            ? rows
+            : [
+                for (final r in rows)
+                  if (unknownDrafts.containsKey(r.studentId) && !_isReflectedOnServer(r, unknownDrafts[r.studentId]))
+                    _reapply(r, unknownDrafts[r.studentId])
+                  else
+                    r,
+              ];
+        emit(
+          state.copyWith(
+            status: _statusFor(mergedRows),
+            rows: mergedRows,
+            rowResults: const {},
+            clearOutcome: true,
+            lastUpdated: _clock(),
+          ),
+        );
+      },
     );
   }
 
@@ -154,6 +171,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     final reloadGen = ++_generation;
     final reload = await _fetchRows(classroomId, dateKey, reloadCancellation);
     final failedIds = {for (final r in outcome.rows.where((r) => r.status == RowSaveStatus.failed)) r.studentId};
+    final unknownIds = {for (final r in outcome.rows.where((r) => r.status == RowSaveStatus.unknown)) r.studentId};
     final nextSubmitStatus = outcome.allSucceeded ? SubmitStatus.success : SubmitStatus.failure;
     if (reloadCancellation.isCancelled ||
         reloadGen != _generation ||
@@ -176,11 +194,24 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
         next.copyWith(
           status: _statusFor(rows),
           lastUpdated: _clock(),
-          // Dòng lỗi rõ ràng giữ bản nháp để giáo viên sửa và lưu lại riêng dòng đó.
-          rows: [for (final r in rows) failedIds.contains(r.studentId) ? _reapply(r, drafts[r.studentId]) : r],
+          // Giữ bản nháp cho dòng lỗi rõ ràng hoặc dòng unknown chưa được server phản ánh để không mất dữ liệu nhập.
+          rows: [
+            for (final r in rows)
+              if (failedIds.contains(r.studentId))
+                _reapply(r, drafts[r.studentId])
+              else if (unknownIds.contains(r.studentId) && !_isReflectedOnServer(r, drafts[r.studentId]))
+                _reapply(r, drafts[r.studentId])
+              else
+                r,
+          ],
         ),
       ),
     );
+  }
+
+  bool _isReflectedOnServer(AttendanceRow fresh, AttendanceRow? draft) {
+    if (draft == null || fresh.record == null || draft.draftStatus == null) return false;
+    return fresh.record!.status == draft.draftStatus && fresh.record!.note.trim() == draft.draftNote.trim();
   }
 
   AttendanceRow _reapply(AttendanceRow fresh, AttendanceRow? draft) =>

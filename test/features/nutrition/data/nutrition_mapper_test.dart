@@ -106,6 +106,7 @@ void main() {
       expect(menu.id, 'm2');
       expect(menu.days, isEmpty);
       expect(menu.status, '');
+      expect(menu.isPublished, isFalse);
     });
 
     test('map cảnh báo dị ứng lớp từ response top-level', () {
@@ -196,21 +197,46 @@ void main() {
       expect(planned, 19);
     });
 
-    test('STT 32.4 & 94: ParentHomeMapper.todayMenu chặn cứng thực đơn chưa published', () {
-      final monday = DateTime(2026, 11, 30);
-      for (final unpublished in const ['draft', 'pending_approval', 'returned', 'archived']) {
-        final result = ParentHomeMapper.todayMenu(
+    test(
+      'STT 32.4 & 94 + C-01: ParentHomeMapper.todayMenu chặn cứng status chưa published/rỗng và khác classroomId',
+      () {
+        final monday = DateTime(2026, 11, 30);
+        for (final unpublished in const ['', '   ', 'draft', 'pending_approval', 'returned', 'archived']) {
+          final result = ParentHomeMapper.todayMenu(
+            [
+              {
+                '_id': 'm-$unpublished',
+                'classroomId': 'c1',
+                'startDate': '2026-11-30T00:00:00.000Z',
+                'endDate': '2026-12-06T00:00:00.000Z',
+                'status': unpublished,
+                'days': [
+                  {
+                    'dayOfWeek': 'monday',
+                    'breakfast': {'dishName': 'Cháo gà'},
+                  },
+                ],
+              },
+            ],
+            classroomId: 'c1',
+            today: monday,
+          );
+          expect(result, isNull, reason: 'Phụ huynh không được thấy thực đơn status="$unpublished"');
+        }
+
+        // Khác classroomId của bé -> trả null, tuyệt đối không rò rỉ thực đơn của lớp anh/chị/em khác.
+        final crossClass = ParentHomeMapper.todayMenu(
           [
             {
-              '_id': 'm-$unpublished',
-              'classroomId': 'c1',
+              '_id': 'm-sibling',
+              'classroomId': 'c2',
               'startDate': '2026-11-30T00:00:00.000Z',
               'endDate': '2026-12-06T00:00:00.000Z',
-              'status': unpublished,
+              'status': 'published',
               'days': [
                 {
                   'dayOfWeek': 'monday',
-                  'breakfast': {'dishName': 'Cháo gà'},
+                  'breakfast': {'dishName': 'Cháo tôm'},
                 },
               ],
             },
@@ -218,15 +244,39 @@ void main() {
           classroomId: 'c1',
           today: monday,
         );
-        expect(result, isNull, reason: 'Phụ huynh không được thấy thực đơn status=$unpublished');
-      }
-    });
+        expect(crossClass, isNull);
+      },
+    );
 
-    test('AllergenMatcher khớp song ngữ VI/EN và không báo nhầm từ con (Cam tươi != Cá)', () {
-      const childAllergies = [StudentAllergyItem(allergen: 'shrimp'), StudentAllergyItem(allergen: 'Cá')];
+    test('C-09: AllergenMatcher khớp đúng từ thật và triệt tiêu dương tính giả từ ngắn tiếng Việt', () {
+      const childAllergies = [
+        StudentAllergyItem(allergen: 'shrimp'),
+        StudentAllergyItem(allergen: 'Cá'),
+        StudentAllergyItem(allergen: 'Mè'),
+        StudentAllergyItem(allergen: 'mollusc'),
+        StudentAllergyItem(allergen: 'tree_nut'),
+      ];
       expect(AllergenMatcher.matchedAllergens('Cháo tôm thịt bằm', childAllergies), ['shrimp']);
       expect(AllergenMatcher.matchedAllergens('Cá hồi áp chảo', childAllergies), ['Cá']);
+      expect(AllergenMatcher.matchedAllergens('Bún chả cá thu', childAllergies), ['Cá']);
+      expect(AllergenMatcher.matchedAllergens('Chè mè đen', childAllergies), ['Mè']);
+      expect(AllergenMatcher.matchedAllergens('Bánh vừng giòn', childAllergies), ['Mè']);
+      expect(AllergenMatcher.matchedAllergens('Ốc bươu hấp sả', childAllergies), ['mollusc']);
+      expect(AllergenMatcher.matchedAllergens('Cháo sò điệp', childAllergies), ['mollusc']);
+
+      // Sữa hạt óc chó chỉ khớp tree_nut, KHÔNG khớp mollusc ('ốc').
+      expect(AllergenMatcher.matchedAllergens('Sữa hạt óc chó', childAllergies), ['tree_nut']);
+
+      // Các món rau củ/gia vị phổ biến KHÔNG được báo nhầm cá/mè/nhuyễn thể.
       expect(AllergenMatcher.matchedAllergens('Cam tươi tráng miệng', childAllergies), isEmpty);
+      expect(AllergenMatcher.matchedAllergens('Canh cà chua trứng', childAllergies), isEmpty);
+      expect(AllergenMatcher.matchedAllergens('Bò hầm cà rốt', childAllergies), isEmpty);
+      expect(AllergenMatcher.matchedAllergens('Cà tím om đậu', childAllergies), isEmpty);
+      expect(AllergenMatcher.matchedAllergens('Thịt luộc cà pháo', childAllergies), isEmpty);
+      expect(AllergenMatcher.matchedAllergens('Canh chua me', childAllergies), isEmpty);
+      expect(AllergenMatcher.matchedAllergens('Nước cốt me', childAllergies), isEmpty);
+      expect(AllergenMatcher.matchedAllergens('Cánh gà sốt me', childAllergies), isEmpty);
+      expect(AllergenMatcher.matchedAllergens('Mề gà xào mướp', childAllergies), isEmpty);
     });
 
     test('DATA-02: _studentAlert đọc cả allergen dạng String legacy và Map', () {

@@ -124,7 +124,7 @@ class MenuHomeSection extends StatelessWidget {
     final l10n = context.l10n;
     final act = context.activityColors;
     final data = section.data;
-    if (section.status == LoadStatus.success && data != null && data.hasDishes) {
+    if (section.status.hasContent && data != null && data.hasDishes) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -177,23 +177,36 @@ class MenuHomeSection extends StatelessWidget {
       );
     }
 
+    final emptyLabel = (data == null || !data.isWeekPublished)
+        ? l10n.rdNutrMenuUnpublishedTitle
+        : l10n.parentHomeMenuEmpty;
     return HomeSectionCard<TodayMenuSummary>(
       title: l10n.parentHomeMenuTitle,
       icon: Icons.restaurant_rounded,
       imageAsset: HoaNangKitAssets.moduleMeal,
       tone: act.meal,
       section: section,
-      emptyText: l10n.parentHomeMenuEmpty,
+      emptyText: emptyLabel,
       onTap: onTap,
       onRetry: onRetry,
-      builder: (context, menu) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (menu.breakfast.isNotEmpty) _SummaryLine(label: l10n.parentHomeMenuBreakfast, value: menu.breakfast),
-          if (menu.lunch.isNotEmpty) _SummaryLine(label: l10n.parentHomeMenuLunch, value: menu.lunch),
-          if (menu.afternoonSnack.isNotEmpty) _SummaryLine(label: l10n.parentHomeMenuSnack, value: menu.afternoonSnack),
-        ],
-      ),
+      builder: (context, menu) {
+        if (!menu.hasDishes) {
+          final theme = Theme.of(context);
+          return Text(
+            menu.isWeekPublished ? l10n.parentHomeMenuEmpty : l10n.rdNutrMenuUnpublishedTitle,
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (menu.breakfast.isNotEmpty) _SummaryLine(label: l10n.parentHomeMenuBreakfast, value: menu.breakfast),
+            if (menu.lunch.isNotEmpty) _SummaryLine(label: l10n.parentHomeMenuLunch, value: menu.lunch),
+            if (menu.afternoonSnack.isNotEmpty)
+              _SummaryLine(label: l10n.parentHomeMenuSnack, value: menu.afternoonSnack),
+          ],
+        );
+      },
     );
   }
 }

@@ -14,6 +14,7 @@ import 'package:school_mobile/features/classrooms/presentation/bloc/class_select
 import 'package:school_mobile/features/nutrition/domain/entities/nutrition_entities.dart';
 import 'package:school_mobile/features/nutrition/presentation/bloc/nutrition_bloc.dart';
 import 'package:school_mobile/features/nutrition/presentation/pages/nutrition_menu_page.dart';
+import 'package:school_mobile/features/nutrition/presentation/widgets/class_day_meal_detail_sheet.dart';
 import 'package:school_mobile/features/nutrition/presentation/widgets/meal_serving_card.dart';
 import 'package:school_mobile/features/nutrition/presentation/widgets/parent_menu_body.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart' show StudentSummary;
@@ -251,11 +252,87 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Cả tuần'), findsOneWidget);
+      expect(find.text('Tuần 48 · Mầm 1'), findsOneWidget);
       expect(find.text('Lưu ý dị ứng của bé: Tôm'), findsWidgets);
       expect(find.textContaining('Cháo tôm tươi — Lưu ý dị ứng của bé: Tôm'), findsOneWidget);
       expect(find.text('Ngày này không có món ăn trong thực đơn.'), findsOneWidget);
+
+      // 3. C-04: Chỉ có thực đơn tuần cũ (không bao phủ todayKey) -> hiện rõ banner cảnh báo tuần này chưa công bố + khoảng ngày.
+      await tester.pumpWidget(
+        _wrap(
+          Scaffold(
+            body: ParentMenuBody(
+              state: NutritionState(
+                status: LoadStatus.success,
+                studentId: 's1',
+                selectedMenuId: 'm-old-week',
+                lastUpdated: DateTime.utc(2026, 12, 5, 2),
+                menus: [
+                  WeeklyMenu(
+                    id: 'm-old-week',
+                    status: 'published',
+                    className: 'Mầm 1',
+                    weekNumber: 46,
+                    startDate: DateTime.utc(2026, 11, 9),
+                    endDate: DateTime.utc(2026, 11, 15),
+                    days: const [
+                      DayMenu(
+                        dayOfWeek: 'monday',
+                        breakfast: MealEntry(dishes: ['Phở gà']),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          role: RoleTheme.parent,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Thực đơn tuần chưa được công bố'), findsOneWidget);
+      expect(find.text('Tuần 46 · Mầm 1'), findsOneWidget);
     },
   );
+
+  testWidgets('C-03: ClassDayMealDetailSheet mở date picker cho ngày tương lai trong tuần không crash AssertionError', (
+    tester,
+  ) async {
+    final nutritionBloc = _MockNutritionBloc();
+    final futureDate = DateTime.now().add(const Duration(days: 5));
+    when(() => nutritionBloc.state).thenReturn(
+      const NutritionState(
+        status: LoadStatus.success,
+        classroomId: 'c1',
+        isTeacher: true,
+        menus: [WeeklyMenu(id: 'm1', classroomId: 'c1', className: 'Lớp Mầm 1', weekNumber: 49)],
+        selectedMenuId: 'm1',
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        BlocProvider<NutritionBloc>.value(
+          value: nutritionBloc,
+          child: Builder(
+            builder: (ctx) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () => showClassDayMealDetailSheet(ctx, initialDate: futureDate),
+                child: const Text('OPEN_FUTURE_DAY'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('OPEN_FUTURE_DAY'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.calendar_today_rounded));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+  });
 
   testWidgets('MealServingCard hiển thị trạng thái chờ bếp khi chưa giao suất', (tester) async {
     await tester.pumpWidget(

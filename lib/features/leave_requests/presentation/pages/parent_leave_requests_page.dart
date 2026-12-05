@@ -8,6 +8,7 @@ import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -122,7 +123,11 @@ class _ParentLeaveRequestsView extends StatelessWidget {
                 ..showSnackBar(SnackBar(content: Text(l10n.rdLeaveCancelSuccess))),
             ),
             BlocListener<LeaveRequestListBloc, LeaveRequestListState>(
-              listenWhen: (a, b) => a.cancelTick != b.cancelTick && b.cancelFailure != null,
+              listenWhen: (a, b) =>
+                  a.cancelTick != b.cancelTick &&
+                  b.cancelFailure != null &&
+                  b.cancelFailure is! TimeoutFailure &&
+                  b.cancelFailure is! NetworkFailure,
               listener: (context, state) => ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(leaveCancelFailureMessage(l10n, state.cancelFailure!)))),
@@ -192,10 +197,21 @@ class _LeaveRequestList extends StatelessWidget {
     final pending = state.countFor('pending');
     final months = state.availableMonths;
 
+    final hasUnknownCancel = state.cancelFailure is TimeoutFailure || state.cancelFailure is NetworkFailure;
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page.copyWith(bottom: AppSpacing.xxl * 3),
       children: [
+        if (hasUnknownCancel) ...[
+          AppUnknownWriteState(
+            title: l10n.acctUnknownWriteTitle,
+            message: l10n.acctUnknownWriteFallback,
+            reconcileLabel: l10n.attendanceReloadStatus,
+            onReconcile: () => context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed()),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         HnPageHeading(
           eyebrow: l10n.leaveRequestsHeroEyebrow,
           title: l10n.leaveRequestsHeroTitle,

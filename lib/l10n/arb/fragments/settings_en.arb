@@ -293,5 +293,37 @@
   "rdMenuTeacherGroupCare": "Care & nutrition",
   "rdMenuTeacherGroupPersonal": "Personal work & profile",
   "rdMenuShortcutCareHistory": "Care report history",
-  "rdMenuShortcutCareHistorySub": "Review past class reports"
+  "rdMenuShortcutCareHistorySub": "Review past class reports",
+  "settingsCheckForUpdates": "Check for updates",
+  "settingsUpdateAvailableTitle": "New version available",
+  "settingsUpdateAvailableMessage": "A newer release of Hoa Nang School is available. You can review the release details via the official link below.",
+  "settingsUpdateCurrentBadge": "Current: {version}",
+  "@settingsUpdateCurrentBadge": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateNewBadge": "Latest: {version}",
+  "@settingsUpdateNewBadge": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateReleaseNotesLabel": "Release notes",
+  "settingsUpdateNoReleaseNotes": "Stability and everyday experience improvements.",
+  "settingsUpdateReleaseUrlLabel": "Official release link (HTTPS)",
+  "settingsUpdateRemindLater": "Remind later",
+  "settingsUpdateUpToDate": "You are using the latest version ({version}).",
+  "@settingsUpdateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateCheckFailed": "Unable to check for updates right now. Please try again later."
 }

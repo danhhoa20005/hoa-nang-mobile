@@ -21,12 +21,20 @@ class ProfileRequestsBloc extends Bloc<ProfileRequestsEvent, ProfileRequestsStat
       super(const ProfileRequestsState()) {
     on<ProfileRequestsLoaded>(_onLoad, transformer: restartable());
     on<ProfileRequestsRefreshed>(_onRefresh, transformer: restartable());
+    on<ProfileRequestsCleared>(_onCleared);
   }
 
   final GetProfileChangeRequests _getRequests;
   final GetStudentDetail? _getStudentDetail;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
+  int _generation = 0;
+
+  void _onCleared(ProfileRequestsCleared event, Emitter<ProfileRequestsState> emit) {
+    _activeCancellation?.cancel();
+    _generation++;
+    emit(const ProfileRequestsState());
+  }
 
   Future<void> _onLoad(ProfileRequestsLoaded event, Emitter<ProfileRequestsState> emit) {
     return _fetch(event.studentId, isRefresh: false, emit: emit);
@@ -40,6 +48,7 @@ class ProfileRequestsBloc extends Bloc<ProfileRequestsEvent, ProfileRequestsStat
     _activeCancellation?.cancel();
     final cancellation = Cancellation();
     _activeCancellation = cancellation;
+    final generation = ++_generation;
 
     final sameStudent = state.studentId == studentId && state.requests.isNotEmpty;
     if (isRefresh && sameStudent) {
@@ -53,7 +62,13 @@ class ProfileRequestsBloc extends Bloc<ProfileRequestsEvent, ProfileRequestsStat
 
     final result = await requestsFuture;
     final detailResult = detailFuture == null ? null : await detailFuture;
-    if (emit.isDone || cancellation.isCancelled || state.studentId != studentId) return;
+    if (emit.isDone ||
+        isClosed ||
+        cancellation.isCancelled ||
+        generation != _generation ||
+        state.studentId != studentId) {
+      return;
+    }
 
     var resolvedStudent = sameStudent ? state.currentStudent : null;
     if (detailResult != null) {
@@ -94,6 +109,7 @@ class ProfileRequestsBloc extends Bloc<ProfileRequestsEvent, ProfileRequestsStat
 
   @override
   Future<void> close() {
+    _generation++;
     _activeCancellation?.cancel();
     return super.close();
   }

@@ -4,11 +4,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/app/theme/app_tokens.dart';
+import 'package:school_mobile/core/theme/app_text_scale.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:school_mobile/features/settings/presentation/pages/account_page.dart';
 import 'package:school_mobile/features/settings/presentation/pages/privacy_page.dart';
+import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_all_shortcuts.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
@@ -291,4 +294,93 @@ void main() {
     expect(find.text('Dữ liệu nhạy cảm không lưu xuống đĩa'), findsOneWidget);
     expect(find.text('Kiểm soát quyền truy cập'), findsOneWidget);
   });
+
+  testWidgets(
+    'CA-03, CA-05 & CA-02: Teacher hiddenCount = 9 (17 - 8), OS 200% TextScaler composition, Search constraints & fallback Kiểm tra cập nhật',
+    (tester) async {
+      when(
+        () => authBloc.state,
+      ).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _teacherSession));
+
+      late List<String> collapsedTitles;
+      late List<String> expandedTitles;
+
+      await tester.pumpWidget(
+        wrap(
+          Builder(
+            builder: (ctx) {
+              collapsedTitles = FacebookAllShortcutsCatalog.forRole(ctx, UserRole.teacher).map((e) => e.title).toList();
+              expandedTitles = [
+                for (final s in FacebookAllShortcutsCatalog.teacherSections(ctx)) ...s.items.map((e) => e.title),
+              ];
+              return const AccountPage();
+            },
+          ),
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          textScale: 2.0,
+          size: const Size(390, 844),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. CA-03: Lối tắt thu gọn của Giáo viên hiện chính xác "Xem thêm (9)" (17 mục - 8 thẻ đầu)
+      // và toàn bộ 8 thẻ thu gọn đều tồn tại trong 3 nhóm mở rộng `teacherSections`.
+      expect(collapsedTitles.length, 17);
+      expect(expandedTitles.length, 17);
+      final expandedSet = expandedTitles.toSet();
+      for (final title in collapsedTitles.take(8)) {
+        expect(expandedSet, contains(title));
+      }
+      await tester.scrollUntilVisible(find.text('Xem thêm (9)'), 200);
+      expect(find.text('Xem thêm (9)'), findsOneWidget);
+
+      // 2. CA-05: Thanh tìm kiếm khi mở có prefixIconConstraints 48x48, suffixIconConstraints 0x0 khi rỗng và 48x48 khi có chữ.
+      await tester.scrollUntilVisible(find.text('Menu'), -300);
+      await tester.tap(find.byTooltip('Tìm trong Menu'));
+      await tester.pumpAndSettle();
+      var textField = tester.widget<TextField>(find.byType(TextField));
+      expect(
+        textField.decoration?.prefixIconConstraints,
+        const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+      );
+      expect(textField.decoration?.suffixIconConstraints, const BoxConstraints.tightFor(width: 0, height: 0));
+
+      await tester.enterText(find.byType(TextField), 'lương');
+      await tester.pumpAndSettle();
+      textField = tester.widget<TextField>(find.byType(TextField));
+      expect(
+        textField.decoration?.suffixIconConstraints,
+        const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+      );
+      await tester.tap(find.byTooltip('Đóng tìm kiếm'));
+      await tester.pumpAndSettle();
+
+      // 3. CA-05: Bottom sheet chọn cỡ chữ nhân tiếp với OS 200% TextScaler (clamp 0.85..2.4), không đè về 1.0x.
+      final textSizeRow = find.text('Cỡ chữ');
+      await tester.scrollUntilVisible(textSizeRow, 200);
+      await tester.ensureVisible(textSizeRow);
+      await tester.pumpAndSettle();
+      await tester.tap(textSizeRow);
+      await tester.pumpAndSettle();
+
+      final aaTexts = tester.widgetList<Text>(find.text('Aa')).where((t) => t.textScaler != null).toList();
+      expect(aaTexts.length, 3);
+      expect(aaTexts[0].textScaler!.scale(14) / 14, closeTo(2.0 * AppTextScale.small.factor, 0.01));
+      expect(aaTexts[1].textScaler!.scale(14) / 14, closeTo(2.0 * AppTextScale.medium.factor, 0.01));
+      expect(aaTexts[2].textScaler!.scale(14) / 14, closeTo(2.0 * AppTextScale.large.factor, 0.01));
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pumpAndSettle();
+
+      // 4. CA-02 fallback khi chạy test độc lập không cung cấp AppUpdateBloc: mở hộp thoại báo phiên bản hiện tại.
+      final updateRow = find.text('Kiểm tra cập nhật');
+      await tester.scrollUntilVisible(updateRow, 200);
+      await tester.ensureVisible(updateRow);
+      await tester.pumpAndSettle();
+      await tester.tap(updateRow);
+      await tester.pumpAndSettle();
+      expect(find.text('Bạn đang sử dụng phiên bản mới nhất (v0.1.0).'), findsOneWidget);
+      await tester.tap(find.text('Đóng'));
+      await tester.pumpAndSettle();
+    },
+  );
 }

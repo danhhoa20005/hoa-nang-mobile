@@ -22,12 +22,20 @@ class StudentHealthBloc extends Bloc<StudentHealthEvent, StudentHealthState> {
       super(const StudentHealthState()) {
     on<StudentHealthRequested>(_onLoad, transformer: restartable());
     on<StudentHealthRefreshed>(_onRefresh, transformer: restartable());
+    on<StudentHealthCleared>(_onCleared);
   }
 
   final GetStudentDetail _getStudentDetail;
   final GetStudentTransferHistory? _getTransferHistory;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
+  int _generation = 0;
+
+  void _onCleared(StudentHealthCleared event, Emitter<StudentHealthState> emit) {
+    _activeCancellation?.cancel();
+    _generation++;
+    emit(const StudentHealthState());
+  }
 
   Future<void> _onLoad(StudentHealthRequested event, Emitter<StudentHealthState> emit) {
     return _fetch(event.studentId, isRefresh: false, emit: emit);
@@ -41,6 +49,7 @@ class StudentHealthBloc extends Bloc<StudentHealthEvent, StudentHealthState> {
     _activeCancellation?.cancel();
     final cancellation = Cancellation();
     _activeCancellation = cancellation;
+    final generation = ++_generation;
 
     final hasTransferUseCase = _getTransferHistory != null;
     final sameStudent = state.studentId == studentId && state.detail != null;
@@ -69,7 +78,13 @@ class StudentHealthBloc extends Bloc<StudentHealthEvent, StudentHealthState> {
 
     final result = await detailFuture;
     final transferResult = transferFuture == null ? null : await transferFuture;
-    if (emit.isDone || cancellation.isCancelled || state.studentId != studentId) return;
+    if (emit.isDone ||
+        isClosed ||
+        cancellation.isCancelled ||
+        generation != _generation ||
+        state.studentId != studentId) {
+      return;
+    }
 
     var nextTransfers = sameStudent ? state.transferHistory : const <StudentTransferRecord>[];
     var nextTransferStatus = sameStudent ? state.transferHistoryStatus : LoadStatus.initial;
@@ -128,6 +143,7 @@ class StudentHealthBloc extends Bloc<StudentHealthEvent, StudentHealthState> {
 
   @override
   Future<void> close() {
+    _generation++;
     _activeCancellation?.cancel();
     return super.close();
   }

@@ -63,7 +63,12 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     Cancellation? cancellation,
   }) {
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.menus, cancellation: cancellation);
+      final trimmedClassId = classroomId?.trim();
+      final body = await _client.get(
+        ApiEndpoints.menus,
+        query: (trimmedClassId != null && trimmedClassId.isNotEmpty) ? {'classroomId': trimmedClassId} : null,
+        cancellation: cancellation,
+      );
       return ParentHomeMapper.todayMenu(requireDataList(body), classroomId: classroomId, today: today);
     });
   }

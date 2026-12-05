@@ -95,7 +95,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: isDark ? AppPalette.darkBackground : const Color(0xFFEEFDE7),
+        backgroundColor: isDark ? AppPalette.darkBackground : AppPalette.splashBackground,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -112,7 +112,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                   alignment: Alignment.center,
                   gaplessPlayback: true,
                   errorBuilder: (_, _, _) => ColoredBox(
-                    color: isDark ? AppPalette.darkBackground : const Color(0xFFEEFDE7),
+                    color: isDark ? AppPalette.darkBackground : AppPalette.splashBackground,
                     child: const Center(child: BrandMark(size: 148, variant: BrandMarkVariant.appIcon)),
                   ),
                 ),
@@ -196,15 +196,15 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                               const SizedBox(height: 2),
                               StickerText(
                                 l10n.authSplashWelcomePrefix,
-                                color: const Color(0xFF1C8E3A),
-                                topColor: const Color(0xFF39C152),
+                                color: AppPalette.splashStickerGreen,
+                                topColor: AppPalette.splashStickerGreenTop,
                                 fontSize: compact ? 27 : 30,
                                 strokeWidth: 9.5,
                               ),
                               StickerText(
                                 l10n.authBrandShort,
-                                color: const Color(0xFFF37000),
-                                topColor: const Color(0xFFFFB41F),
+                                color: AppPalette.splashStickerAmber,
+                                topColor: AppPalette.splashStickerAmberTop,
                                 fontSize: compact ? 44 : 50,
                                 strokeWidth: 11.8,
                                 lineHeight: 1.04,
@@ -219,10 +219,10 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                                   fontSize: compact ? 14.5 : 15.5,
                                   height: 1.32,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : const Color(0xFF1B522D),
+                                  color: isDark ? Colors.white : AppPalette.splashTaglineInk,
                                   shadows: isDark
-                                      ? const [Shadow(color: Color(0x88000000), blurRadius: 8)]
-                                      : const [Shadow(color: Color(0xE6FFFFFF), blurRadius: 8)],
+                                      ? const [Shadow(color: AppPalette.splashTaglineShadowDark, blurRadius: 8)]
+                                      : const [Shadow(color: AppPalette.splashTaglineShadowLight, blurRadius: 8)],
                                 ),
                               ),
                             ],

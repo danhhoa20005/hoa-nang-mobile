@@ -209,8 +209,8 @@ abstract final class AppTheme {
 
   static ColorScheme _lightScheme(RoleTheme role) {
     final isTeacher = role == RoleTheme.teacher;
-    final primaryContainer = isTeacher ? const Color(0xFFDDF4FF) : AppPalette.brandContainer;
-    final onPrimaryContainer = isTeacher ? const Color(0xFF005F91) : AppPalette.onBrandContainer;
+    final primaryContainer = isTeacher ? AppPalette.actionContainer : AppPalette.brandContainer;
+    final onPrimaryContainer = isTeacher ? AppPalette.onActionContainer : AppPalette.onBrandContainer;
     return ColorScheme.light(
       primary: AppPalette.brandGreen,
       onPrimary: AppPalette.onBrand,
@@ -218,8 +218,8 @@ abstract final class AppTheme {
       onPrimaryContainer: onPrimaryContainer,
       secondary: AppPalette.actionStrong,
       onSecondary: AppPalette.onActionStrong,
-      secondaryContainer: const Color(0xFFDDF4FF),
-      onSecondaryContainer: const Color(0xFF005F91),
+      secondaryContainer: AppPalette.actionContainer,
+      onSecondaryContainer: AppPalette.onActionContainer,
       tertiary: AppPalette.focusRing,
       onTertiary: Colors.white,
       tertiaryContainer: SemanticColors.light.infoContainer,
@@ -246,8 +246,8 @@ abstract final class AppTheme {
 
   static ColorScheme _darkScheme(RoleTheme role) {
     final isTeacher = role == RoleTheme.teacher;
-    final primaryContainer = isTeacher ? const Color(0xFF122F42) : AppPalette.darkBrandContainer;
-    final onPrimaryContainer = isTeacher ? const Color(0xFF7CE0FF) : AppPalette.darkOnBrandContainer;
+    final primaryContainer = isTeacher ? AppPalette.darkActionContainer : AppPalette.darkBrandContainer;
+    final onPrimaryContainer = isTeacher ? AppPalette.darkOnActionContainer : AppPalette.darkOnBrandContainer;
     return ColorScheme.dark(
       primary: AppPalette.darkBrandGreen,
       onPrimary: AppPalette.darkOnBrand,
@@ -255,8 +255,8 @@ abstract final class AppTheme {
       onPrimaryContainer: onPrimaryContainer,
       secondary: AppPalette.darkActionStrong,
       onSecondary: AppPalette.darkOnActionStrong,
-      secondaryContainer: const Color(0xFF122F42),
-      onSecondaryContainer: const Color(0xFF7CE0FF),
+      secondaryContainer: AppPalette.darkActionContainer,
+      onSecondaryContainer: AppPalette.darkOnActionContainer,
       tertiary: AppPalette.darkFocusRing,
       onTertiary: AppPalette.darkBackground,
       tertiaryContainer: SemanticColors.dark.infoContainer,

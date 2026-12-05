@@ -15,6 +15,7 @@ import 'package:school_mobile/features/parent_home/domain/entities/parent_home_e
 import 'package:school_mobile/features/parent_home/presentation/bloc/parent_home_bloc.dart';
 import 'package:school_mobile/features/parent_home/presentation/pages/parent_home_page.dart';
 import 'package:school_mobile/features/parent_home/presentation/widgets/parent_hero_quick_pills.dart';
+import 'package:school_mobile/features/parent_home/presentation/widgets/parent_home_daily_sections.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -287,5 +288,52 @@ void main() {
 
     expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
     expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsNothing);
+  });
+
+  testWidgets('C-04 + CA-04: MenuHomeSection tách tuần chưa công bố vs ngày rỗng và giữ nguyên thẻ khi refreshing', (
+    tester,
+  ) async {
+    Widget wrapSection(HomeSectionState<TodayMenuSummary> section) {
+      return MaterialApp(
+        theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: Scaffold(
+          body: MenuHomeSection(section: section, onTap: () {}, onRetry: () {}),
+        ),
+      );
+    }
+
+    // 1. Không có thực đơn công bố cho tuần này (empty / null) -> hiện rõ "Thực đơn tuần chưa được công bố".
+    await tester.pumpWidget(wrapSection(const HomeSectionState(status: LoadStatus.empty)));
+    await tester.pumpAndSettle();
+    expect(find.text('Thực đơn tuần chưa được công bố'), findsOneWidget);
+
+    // 2. Tuần đã công bố nhưng hôm nay rỗng món -> hiện "Chưa có thực đơn cho hôm nay.".
+    await tester.pumpWidget(
+      wrapSection(
+        const HomeSectionState(
+          status: LoadStatus.success,
+          data: TodayMenuSummary(className: 'Lớp Mầm 1', isWeekPublished: true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa có thực đơn cho hôm nay.'), findsOneWidget);
+
+    // 3. Đang pull-to-refresh (LoadStatus.refreshing) có món -> giữ nguyên thẻ món ăn, không nhảy sang HomeSectionCard.
+    await tester.pumpWidget(
+      wrapSection(
+        const HomeSectionState(
+          status: LoadStatus.refreshing,
+          data: TodayMenuSummary(breakfast: 'Phở gà', lunch: 'Cơm cá hồi', totalCalories: 720),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Phở gà'), findsOneWidget);
+    expect(find.text('Cơm cá hồi'), findsOneWidget);
+    expect(find.text('Xem tất cả'), findsOneWidget);
   });
 }

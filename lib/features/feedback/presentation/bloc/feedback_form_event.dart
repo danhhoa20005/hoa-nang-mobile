@@ -15,3 +15,7 @@ final class FeedbackSubmitted extends FeedbackFormEvent {
   @override
   List<Object?> get props => [draft];
 }
+
+final class FeedbackFormUnknownCleared extends FeedbackFormEvent {
+  const FeedbackFormUnknownCleared();
+}

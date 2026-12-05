@@ -24440,6 +24440,72 @@ abstract class AppLocalizations {
   /// **'Xem lại sổ lớp theo ngày'**
   String get rdMenuShortcutCareHistorySub;
 
+  /// No description provided for @settingsCheckForUpdates.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra cập nhật'**
+  String get settingsCheckForUpdates;
+
+  /// No description provided for @settingsUpdateAvailableTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có phiên bản mới'**
+  String get settingsUpdateAvailableTitle;
+
+  /// No description provided for @settingsUpdateAvailableMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có bản phát hành mới của Hoa Nắng School. Bạn có thể xem chi tiết thay đổi qua liên kết chính thức bên dưới.'**
+  String get settingsUpdateAvailableMessage;
+
+  /// No description provided for @settingsUpdateCurrentBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hiện tại: {version}'**
+  String settingsUpdateCurrentBadge(String version);
+
+  /// No description provided for @settingsUpdateNewBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới nhất: {version}'**
+  String settingsUpdateNewBadge(String version);
+
+  /// No description provided for @settingsUpdateReleaseNotesLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung cập nhật'**
+  String get settingsUpdateReleaseNotesLabel;
+
+  /// No description provided for @settingsUpdateNoReleaseNotes.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cải thiện độ ổn định và trải nghiệm sử dụng hằng ngày.'**
+  String get settingsUpdateNoReleaseNotes;
+
+  /// No description provided for @settingsUpdateReleaseUrlLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên kết bản phát hành chính thức (HTTPS)'**
+  String get settingsUpdateReleaseUrlLabel;
+
+  /// No description provided for @settingsUpdateRemindLater.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get settingsUpdateRemindLater;
+
+  /// No description provided for @settingsUpdateUpToDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn đang sử dụng phiên bản mới nhất ({version}).'**
+  String settingsUpdateUpToDate(String version);
+
+  /// No description provided for @settingsUpdateCheckFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau.'**
+  String get settingsUpdateCheckFailed;
+
   /// No description provided for @payrollTitle.
   ///
   /// In vi, this message translates to:

@@ -15,3 +15,7 @@ final class LeaveRequestSubmitted extends LeaveRequestFormEvent {
   @override
   List<Object?> get props => [draft];
 }
+
+final class LeaveRequestFormUnknownWriteCleared extends LeaveRequestFormEvent {
+  const LeaveRequestFormUnknownWriteCleared();
+}

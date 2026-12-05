@@ -77,13 +77,14 @@ abstract final class ParentHomeMapper {
   }
 
   static TodayMenuSummary? todayMenu(List<JsonMap> menus, {String? classroomId, required DateTime today}) {
-    final dayOfWeek = _weekdayName(today.weekday);
-    if (dayOfWeek == null) return null;
     final todayKey = SchoolTime.dateKey(today);
+    final targetClassId = classroomId?.trim();
+    final hasClassFilter = targetClassId != null && targetClassId.isNotEmpty;
 
     final matching = menus.where((menu) {
-      final rawStatus = menu.str('status')?.trim() ?? '';
-      if (rawStatus.isNotEmpty && rawStatus.toLowerCase() != 'published') return false;
+      final rawStatus = menu.str('status')?.trim().toLowerCase() ?? '';
+      if (rawStatus != 'published') return false;
+      if (hasClassFilter && menu.id('classroomId') != targetClassId) return false;
       final start = menu.dateTime('startDate');
       final end = menu.dateTime('endDate');
       if (start == null || end == null) return false;
@@ -94,42 +95,44 @@ abstract final class ParentHomeMapper {
     if (matching.isEmpty) return null;
 
     // NOTE: Ưu tiên thực đơn của đúng lớp bé đang chọn và ở trạng thái `published`.
-    matching.sort((a, b) {
-      final scoreA = _menuPriority(a, classroomId);
-      final scoreB = _menuPriority(b, classroomId);
-      return scoreB.compareTo(scoreA);
-    });
+    matching.sort((a, b) => _menuPriority(b, targetClassId).compareTo(_menuPriority(a, targetClassId)));
 
-    for (final menu in matching) {
-      final days = menu.objList('days');
-      JsonMap? day;
-      for (final d in days) {
-        if (d.str('dayOfWeek')?.toLowerCase() == dayOfWeek) {
-          day = d;
-          break;
-        }
-        final date = d.dateTime('date');
-        if (date != null && SchoolTime.dateKey(date) == todayKey) {
-          day = d;
-          break;
-        }
+    final dayOfWeek = _weekdayName(today.weekday);
+    if (dayOfWeek != null) {
+      for (final menu in matching) {
+        final summary = _extractDaySummary(menu, dayOfWeek: dayOfWeek, todayKey: todayKey);
+        if (summary != null && summary.hasDishes) return summary;
       }
-      if (day == null) continue;
-      final breakfast = _simpleMealDishes(day.obj('breakfast'));
-      final lunch = _lunchDishes(day.obj('lunch'));
-      final snack = _simpleMealDishes(day.obj('afternoonSnack')).isNotEmpty
-          ? _simpleMealDishes(day.obj('afternoonSnack'))
-          : _simpleMealDishes(day.obj('morningSnack'));
-      final summary = TodayMenuSummary(
-        breakfast: breakfast,
-        lunch: lunch,
-        afternoonSnack: snack,
-        totalCalories: day.intOr('totalCalories'),
-        className: menu.strOr('className'),
-      );
-      if (summary.hasDishes) return summary;
     }
-    return null;
+    return TodayMenuSummary(className: matching.first.strOr('className'), isWeekPublished: true);
+  }
+
+  static TodayMenuSummary? _extractDaySummary(JsonMap menu, {required String dayOfWeek, required String todayKey}) {
+    JsonMap? day;
+    for (final d in menu.objList('days')) {
+      if (d.str('dayOfWeek')?.toLowerCase() == dayOfWeek) {
+        day = d;
+        break;
+      }
+      final date = d.dateTime('date');
+      if (date != null && SchoolTime.dateKey(date) == todayKey) {
+        day = d;
+        break;
+      }
+    }
+    if (day == null) return null;
+    final breakfast = _simpleMealDishes(day.obj('breakfast'));
+    final lunch = _lunchDishes(day.obj('lunch'));
+    final afternoon = _simpleMealDishes(day.obj('afternoonSnack'));
+    final snack = afternoon.isNotEmpty ? afternoon : _simpleMealDishes(day.obj('morningSnack'));
+    return TodayMenuSummary(
+      breakfast: breakfast,
+      lunch: lunch,
+      afternoonSnack: snack,
+      totalCalories: day.intOr('totalCalories'),
+      className: menu.strOr('className'),
+      isWeekPublished: true,
+    );
   }
 
   static TuitionDueSummary tuitionDue(List<JsonMap> items) {

@@ -15,6 +15,8 @@ import '../core/theme/app_text_scale.dart';
 import '../core/widgets/app_card.dart';
 import '../core/widgets/app_offline_banner.dart';
 import '../core/widgets/app_readable_text.dart';
+import '../features/app_update/presentation/bloc/app_update_bloc.dart';
+import '../features/app_update/presentation/widgets/app_update_dialog.dart';
 import '../features/auth/domain/entities/auth_entities.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/widgets/brand_mark.dart';
@@ -38,6 +40,23 @@ import 'theme/app_tokens.dart';
 bool shouldObscureAppForLifecycle(AppLifecycleState state) =>
     state == AppLifecycleState.hidden || state == AppLifecycleState.paused;
 
+/// Xóa sạch bộ đệm ảnh và avatar trong RAM khi đăng xuất hoặc đổi trực tiếp tài khoản/trường (`HN-010`).
+void purgeSessionImageCaches() {
+  PaintingBinding.instance.imageCache
+    ..clear()
+    ..clearLiveImages();
+  AppAvatar.clearMemoryCache();
+}
+
+/// Kiểm tra xem phiên xác thực hoặc định danh `(tenantId, userId)` có thay đổi giữa 2 trạng thái [AuthState].
+bool didAuthSessionIdentityChange(AuthState previous, AuthState current) {
+  final prevAuthed = previous.status == AuthStatus.authenticated;
+  final currAuthed = current.status == AuthStatus.authenticated;
+  if (prevAuthed != currAuthed) return true;
+  return (previous.session?.tenant.id, previous.session?.user.id) !=
+      (current.session?.tenant.id, current.session?.user.id);
+}
+
 /// Widget gốc: theme theo vai trò, bản địa hóa, router theo phiên,
 /// kiểm tra lại phiên khi resume và màn che quyền riêng tư khi vào nền.
 class SchoolApp extends StatefulWidget {
@@ -51,7 +70,9 @@ class _SchoolAppState extends State<SchoolApp> {
   static const Duration _revalidateThrottle = Duration(seconds: 30);
 
   final AuthBloc _authBloc = sl<AuthBloc>();
+  final AppUpdateBloc? _appUpdateBloc = sl.isRegistered<AppUpdateBloc>() ? sl<AppUpdateBloc>() : null;
   final NativePrivacyShield _privacyShield = NativePrivacyShield();
+  (String, String)? _activeSessionIdentity;
   late final ValueNotifier<bool> _needsOnboarding = ValueNotifier<bool>(
     sl.isRegistered<PreferencesStorage>() ? !sl<PreferencesStorage>().onboardingSeen : false,
   );
@@ -67,6 +88,13 @@ class _SchoolAppState extends State<SchoolApp> {
   final ValueNotifier<int> _resumeTick = ValueNotifier<int>(0);
   DateTime? _lastRevalidateAt;
   bool _obscureForPrivacy = false;
+  bool _updateDialogOpen = false;
+
+  static (String, String)? _sessionIdentity(AuthState state) {
+    final session = state.session;
+    if (state.status != AuthStatus.authenticated || session == null) return null;
+    return (session.tenant.id, session.user.id);
+  }
 
   void _completeOnboarding() {
     if (!_needsOnboarding.value) return;
@@ -79,9 +107,14 @@ class _SchoolAppState extends State<SchoolApp> {
   @override
   void initState() {
     super.initState();
+    _activeSessionIdentity = _sessionIdentity(_authBloc.state);
     // Khôi phục phiên ngay sau khung hình đầu tiên, không chèn độ trễ giả (HN-022).
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _authBloc.add(const AuthStarted());
+      if (!mounted) return;
+      _authBloc.add(const AuthStarted());
+      if (_authBloc.state.status == AuthStatus.authenticated) {
+        _appUpdateBloc?.add(const AppUpdateAutoCheckRequested());
+      }
     });
     unawaited(_privacyShield.setProtected(_authBloc.state.status == AuthStatus.authenticated));
     _lifecycle = AppLifecycleListener(onResume: _onAppResumed, onStateChange: _onLifecycleChanged);
@@ -91,6 +124,7 @@ class _SchoolAppState extends State<SchoolApp> {
   /// ứng dụng từ nền (có giới hạn tần suất 30 giây tránh gọi dồn dập).
   void _onAppResumed() {
     if (_authBloc.state.status != AuthStatus.authenticated) return;
+    _appUpdateBloc?.add(const AppUpdateAutoCheckRequested());
     final now = DateTime.now();
     if (_lastRevalidateAt != null && now.difference(_lastRevalidateAt!) < _revalidateThrottle) {
       return;
@@ -120,83 +154,119 @@ class _SchoolAppState extends State<SchoolApp> {
 
   @override
   Widget build(BuildContext context) {
+    Widget appShell = BlocBuilder<SettingsBloc, SettingsState>(
+      builder: (context, settings) {
+        AppLocale.setLanguageCode(settings.locale.languageCode);
+        final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
+        final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
+        final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);
+        final roleTheme = switch (role) {
+          UserRole.parent => RoleTheme.parent,
+          final r? when r.isInternalStaff => RoleTheme.teacher,
+          _ => RoleTheme.neutral,
+        };
+        return MaterialApp.router(
+          onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.build(roleTheme, Brightness.light),
+          darkTheme: AppTheme.build(roleTheme, Brightness.dark),
+          themeMode: settings.themeMode,
+          locale: settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routerConfig: _router,
+          // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
+          // Navigator để cả màn trong shell và màn toàn màn hình dùng chung;
+          // AppOfflineBanner đặt toàn cục để cả ~130 route (gồm màn push) đều hiển thị khi mất mạng.
+          builder: (context, child) {
+            final shell = Stack(
+              children: [
+                Column(
+                  children: [
+                    if (sl.isRegistered<NetworkInfo>())
+                      Material(
+                        type: MaterialType.transparency,
+                        child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
+                      ),
+                    Expanded(
+                      child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
+                    ),
+                  ],
+                ),
+                if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
+                if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
+              ],
+            );
+            if (settings.textScale == AppTextScale.medium) return shell;
+            return _AppTextScaleScope(factor: settings.textScale.factor, child: shell);
+          },
+        );
+      },
+    );
+
+    final updateBloc = _appUpdateBloc;
+    if (updateBloc != null) {
+      appShell = BlocListener<AppUpdateBloc, AppUpdateState>(
+        bloc: updateBloc,
+        listenWhen: (a, b) => a.autoPromptTick != b.autoPromptTick && b.availableRelease != null,
+        listener: (_, updateState) {
+          final release = updateState.availableRelease;
+          if (release == null || _updateDialogOpen || _authBloc.state.status != AuthStatus.authenticated) {
+            return;
+          }
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _updateDialogOpen || _authBloc.state.status != AuthStatus.authenticated) return;
+            final navCtx = rootNavigatorKey.currentContext;
+            if (navCtx == null || !navCtx.mounted) return;
+            _updateDialogOpen = true;
+            unawaited(
+              showAppUpdateDialog(
+                navCtx,
+                release: release,
+                currentVersion: updateState.currentVersion,
+                onRemindLater: () => updateBloc.add(AppUpdateDismissed(release.version)),
+              ).whenComplete(() => _updateDialogOpen = false),
+            );
+          });
+        },
+        child: appShell,
+      );
+    }
+
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>.value(value: _authBloc),
         BlocProvider<SettingsBloc>.value(value: sl<SettingsBloc>()),
+        if (updateBloc != null) BlocProvider<AppUpdateBloc>.value(value: updateBloc),
       ],
       child: BlocListener<AuthBloc, AuthState>(
-        listenWhen: (a, b) => (a.status == AuthStatus.authenticated) != (b.status == AuthStatus.authenticated),
+        listenWhen: didAuthSessionIdentityChange,
         listener: (_, state) {
           final authed = state.status == AuthStatus.authenticated;
+          final nextIdentity = _sessionIdentity(state);
+          final shouldPurgeCaches =
+              !authed || (_activeSessionIdentity != null && _activeSessionIdentity != nextIdentity);
+          _activeSessionIdentity = nextIdentity;
           unawaited(_privacyShield.setProtected(authed));
-          if (!authed) {
-            // SECURITY (HN-010): Xóa sạch cache ảnh trong RAM khi đăng xuất / đổi phiên.
-            PaintingBinding.instance.imageCache
-              ..clear()
-              ..clearLiveImages();
-            AppAvatar.clearMemoryCache();
-          } else if (_obscureForPrivacy && mounted) {
-            final current = WidgetsBinding.instance.lifecycleState;
-            if (current == null || !shouldObscureAppForLifecycle(current)) {
-              setState(() => _obscureForPrivacy = false);
+          if (shouldPurgeCaches) {
+            purgeSessionImageCaches();
+          }
+          if (authed) {
+            if (_obscureForPrivacy && mounted) {
+              final current = WidgetsBinding.instance.lifecycleState;
+              if (current == null || !shouldObscureAppForLifecycle(current)) {
+                setState(() => _obscureForPrivacy = false);
+              }
             }
+            updateBloc?.add(const AppUpdateAutoCheckRequested());
           }
         },
-        child: BlocBuilder<SettingsBloc, SettingsState>(
-          builder: (context, settings) {
-            AppLocale.setLanguageCode(settings.locale.languageCode);
-            final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
-            final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
-            final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);
-            final roleTheme = switch (role) {
-              UserRole.parent => RoleTheme.parent,
-              final r? when r.isInternalStaff => RoleTheme.teacher,
-              _ => RoleTheme.neutral,
-            };
-            return MaterialApp.router(
-              onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.build(roleTheme, Brightness.light),
-              darkTheme: AppTheme.build(roleTheme, Brightness.dark),
-              themeMode: settings.themeMode,
-              locale: settings.locale,
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              routerConfig: _router,
-              // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
-              // Navigator để cả màn trong shell và màn toàn màn hình dùng chung;
-              // AppOfflineBanner đặt toàn cục để cả ~130 route (gồm màn push) đều hiển thị khi mất mạng.
-              builder: (context, child) {
-                final shell = Stack(
-                  children: [
-                    Column(
-                      children: [
-                        if (sl.isRegistered<NetworkInfo>())
-                          Material(
-                            type: MaterialType.transparency,
-                            child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
-                          ),
-                        Expanded(
-                          child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
-                        ),
-                      ],
-                    ),
-                    if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
-                    if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
-                  ],
-                );
-                if (settings.textScale == AppTextScale.medium) return shell;
-                return _AppTextScaleScope(factor: settings.textScale.factor, child: shell);
-              },
-            );
-          },
-        ),
+        child: appShell,
       ),
     );
   }

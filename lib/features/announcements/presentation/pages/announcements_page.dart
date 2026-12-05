@@ -163,15 +163,23 @@ class AnnouncementsView extends StatelessWidget {
                 );
               }
               final item = visibleItems[itemIdx];
+              final itemDateKey = item.publishedAt == null ? null : SchoolTime.dateKey(item.publishedAt!);
+              final matchesChildClass =
+                  state.childClassroomId == null ||
+                  item.classroomId.isEmpty ||
+                  item.classroomId == state.childClassroomId;
               final hasSameDayCare =
                   !isTeacher &&
-                  item.publishedAt != null &&
-                  state.careReportDateKeys.contains(SchoolTime.dateKey(item.publishedAt!));
+                  itemDateKey != null &&
+                  matchesChildClass &&
+                  state.careReportDateKeys.contains(itemDateKey);
               return _AnnouncementCard(
                 item: item,
                 isParent: !isTeacher,
                 hasSameDayCareReport: hasSameDayCare,
-                onOpenCareSameDay: hasSameDayCare ? () => _navigateParentTab(context, AppPaths.parentCare) : null,
+                onOpenCareSameDay: hasSameDayCare
+                    ? () => _navigateParentTab(context, '${AppPaths.parentCare}?date=$itemDateKey')
+                    : null,
                 onMessageTeacher: !isTeacher ? () => _navigateParentTab(context, AppPaths.parentMessages) : null,
               );
             },

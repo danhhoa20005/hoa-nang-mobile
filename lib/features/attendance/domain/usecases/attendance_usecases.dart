@@ -87,5 +87,6 @@ class SaveClassAttendance {
     );
   }
 
-  static RowSaveStatus _failedStatus(Failure f) => f is TimeoutFailure ? RowSaveStatus.unknown : RowSaveStatus.failed;
+  static RowSaveStatus _failedStatus(Failure f) =>
+      (f is TimeoutFailure || f is NetworkFailure) ? RowSaveStatus.unknown : RowSaveStatus.failed;
 }

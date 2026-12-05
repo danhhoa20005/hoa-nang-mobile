@@ -7,6 +7,7 @@ import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/app_feedback_states.dart';
 import 'package:school_mobile/core/widgets/hn_tactile_button.dart';
 import 'package:school_mobile/features/feedback/domain/entities/parent_feedback.dart';
 import 'package:school_mobile/features/feedback/presentation/bloc/feedback_form_bloc.dart';
@@ -132,5 +133,19 @@ void main() {
     await tester.pump();
 
     verify(() => formBloc.add(any(that: isA<FeedbackSubmitted>()))).called(1);
+  });
+
+  testWidgets('C-02: FeedbackFormPage hiển thị AppUnknownWriteState khi NetworkFailure/TimeoutFailure', (tester) async {
+    when(
+      () => formBloc.state,
+    ).thenReturn(const FeedbackFormState(status: SubmitStatus.failure, failure: NetworkFailure()));
+
+    await tester.pumpWidget(_wrap(const FeedbackFormPage(), childBloc: childBloc));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppUnknownWriteState), findsOneWidget);
+    await tester.tap(find.text('Tải lại trạng thái'));
+    await tester.pumpAndSettle();
+    verify(() => formBloc.add(const FeedbackFormUnknownCleared())).called(1);
   });
 }

@@ -6,6 +6,7 @@ import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -71,6 +72,10 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
     final visibleDays = NutritionDayHelpers.resolveVisibleDays(menu, _selectedDayOfWeek);
     final todayKey = SchoolTime.todayKey(state.lastUpdated);
     final todayWeekdayKey = NutritionDayHelpers.weekdayKey(SchoolTime.now(state.lastUpdated).weekday);
+    final publishedMenus = state.menus.where((item) => item.isPublished).toList(growable: false);
+    final hasCurrentWeekMenu = publishedMenus.any((m) => _menuCoversCurrentWeek(m, todayKey));
+    final showMenuHeader =
+        menu.weekNumber > 0 || menu.className.isNotEmpty || (menu.startDate != null && menu.endDate != null);
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -79,6 +84,15 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
         if (state.lastUpdated != null) ...[
           LastUpdatedLabel(time: state.lastUpdated),
           const SizedBox(height: AppSpacing.xs),
+        ],
+        if (!hasCurrentWeekMenu) ...[
+          AppNoticeBanner(
+            tone: StatusTone.warning,
+            icon: Icons.event_busy_outlined,
+            title: l10n.rdNutrMenuUnpublishedTitle,
+            message: l10n.rdNutrMenuUnpublishedSub,
+          ),
+          const SizedBox(height: AppSpacing.sm),
         ],
         if (childAllergenNames.isNotEmpty) ...[
           Align(
@@ -106,12 +120,12 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
           dismissible: !hasDiet && effectiveAllergens.isEmpty,
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (state.menus.length > 1) ...[
+        if (publishedMenus.length > 1) ...[
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final m in state.menus.where((item) => item.isPublished))
+                for (final m in publishedMenus)
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.xs),
                     child: AppFilterChip(
@@ -125,6 +139,10 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (showMenuHeader) ...[
+          _ParentMenuHeaderCard(menu: menu, locale: locale),
           const SizedBox(height: AppSpacing.sm),
         ],
         MenuWeekdayBar(
@@ -159,6 +177,44 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
             const SizedBox(height: AppSpacing.sm),
           ],
       ],
+    );
+  }
+
+  static bool _menuCoversCurrentWeek(WeeklyMenu menu, String todayKey) {
+    if (NutritionDayHelpers.isMenuCoveringToday(menu, todayKey)) return true;
+    final hasExplicitDates = menu.startDate != null || menu.endDate != null || menu.days.any((d) => d.date != null);
+    return !hasExplicitDates;
+  }
+}
+
+class _ParentMenuHeaderCard extends StatelessWidget {
+  const _ParentMenuHeaderCard({required this.menu, required this.locale});
+
+  final WeeklyMenu menu;
+  final String locale;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final title = menu.weekNumber > 0
+        ? '${l10n.nutritionWeekLabel(menu.weekNumber)}${menu.className.isNotEmpty ? ' · ${menu.className}' : ''}'
+        : menu.className;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title.isNotEmpty) Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+          if (menu.startDate != null && menu.endDate != null) ...[
+            if (title.isNotEmpty) const SizedBox(height: AppSpacing.xxs),
+            Text(
+              l10n.nutritionDateRange(Formatters.date(menu.startDate, locale), Formatters.date(menu.endDate, locale)),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -85,24 +85,26 @@ void main() {
 
   group('NutritionBloc', () {
     blocTest<NutritionBloc, NutritionState>(
-      'phụ huynh lọc khớp classroomId của con, fallback tất cả và không gọi API suất ăn',
+      'C-01: phụ huynh lọc nghiêm ngặt theo classroomId của con (c99 không khớp -> empty, tuyệt đối không rò rỉ lớp khác)',
       setUp: () => when(
-        () => repo.getMenus(cancellation: any(named: 'cancellation')),
+        () => repo.getMenus(
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
       ).thenAnswer((_) async => const Result.success([_menuC1, _menuC2])),
       build: build,
       act: (b) => b.add(const NutritionRequested(classroomId: 'c99', isTeacher: false)),
       expect: () => [
         const NutritionState(status: LoadStatus.loading, classroomId: 'c99', isTeacher: false),
-        NutritionState(
-          status: LoadStatus.success,
-          classroomId: 'c99',
-          isTeacher: false,
-          menus: const [_menuC1, _menuC2],
-          selectedMenuId: 'm1',
-          lastUpdated: _now,
-        ),
+        NutritionState(status: LoadStatus.empty, classroomId: 'c99', isTeacher: false, lastUpdated: _now),
       ],
       verify: (_) {
+        verify(
+          () => repo.getMenus(
+            classroomId: 'c99',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).called(1);
         verifyNever(() => repo.getClassroomDietaryAlerts(any(), cancellation: any(named: 'cancellation')));
         verifyNever(
           () => repo.getMealServings(
@@ -114,15 +116,22 @@ void main() {
     );
 
     blocTest<NutritionBloc, NutritionState>(
-      'STT 32.4 & 94: phụ huynh bị chặn hoàn toàn thực đơn draft/pending_approval/returned/archived',
-      setUp: () => when(() => repo.getMenus(cancellation: any(named: 'cancellation'))).thenAnswer(
-        (_) async => const Result.success([
-          WeeklyMenu(id: 'm-draft', classroomId: 'c1', status: 'draft'),
-          WeeklyMenu(id: 'm-pend', classroomId: 'c1', status: 'pending_approval'),
-          WeeklyMenu(id: 'm-ret', classroomId: 'c1', status: 'returned'),
-          WeeklyMenu(id: 'm-arch', classroomId: 'c1', status: 'archived'),
-        ]),
-      ),
+      'STT 32.4 & 94 + C-01: phụ huynh bị chặn hoàn toàn thực đơn draft/pending_approval/returned/archived và status rỗng',
+      setUp: () =>
+          when(
+            () => repo.getMenus(
+              classroomId: any(named: 'classroomId'),
+              cancellation: any(named: 'cancellation'),
+            ),
+          ).thenAnswer(
+            (_) async => const Result.success([
+              WeeklyMenu(id: 'm-empty', classroomId: 'c1', status: ''),
+              WeeklyMenu(id: 'm-draft', classroomId: 'c1', status: 'draft'),
+              WeeklyMenu(id: 'm-pend', classroomId: 'c1', status: 'pending_approval'),
+              WeeklyMenu(id: 'm-ret', classroomId: 'c1', status: 'returned'),
+              WeeklyMenu(id: 'm-arch', classroomId: 'c1', status: 'archived'),
+            ]),
+          ),
       build: build,
       act: (b) => b.add(const NutritionRequested(classroomId: 'c1', isTeacher: false)),
       expect: () => [
@@ -135,7 +144,10 @@ void main() {
       'STT 32.3 & 34.4: phụ huynh tải dị ứng thực tế của bé qua GetStudentDetail(studentId)',
       setUp: () {
         when(
-          () => repo.getMenus(cancellation: any(named: 'cancellation')),
+          () => repo.getMenus(
+            classroomId: any(named: 'classroomId'),
+            cancellation: any(named: 'cancellation'),
+          ),
         ).thenAnswer((_) async => const Result.success([_menuC1]));
         when(() => studentRepo.getStudentDetail('s1', cancellation: any(named: 'cancellation'))).thenAnswer(
           (_) async => const Result.success(
@@ -230,7 +242,10 @@ void main() {
       'giáo viên lọc đúng lớp, tải cảnh báo dị ứng và suất ăn hôm nay song song',
       setUp: () {
         when(
-          () => repo.getMenus(cancellation: any(named: 'cancellation')),
+          () => repo.getMenus(
+            classroomId: any(named: 'classroomId'),
+            cancellation: any(named: 'cancellation'),
+          ),
         ).thenAnswer((_) async => const Result.success([_menuC1, _menuC2]));
         when(
           () => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
@@ -271,7 +286,10 @@ void main() {
       'lỗi tải suất ăn KHÔNG làm mất thực đơn của giáo viên',
       setUp: () {
         when(
-          () => repo.getMenus(cancellation: any(named: 'cancellation')),
+          () => repo.getMenus(
+            classroomId: any(named: 'classroomId'),
+            cancellation: any(named: 'cancellation'),
+          ),
         ).thenAnswer((_) async => const Result.success([_menuC1]));
         when(
           () => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
@@ -296,7 +314,12 @@ void main() {
     blocTest<NutritionBloc, NutritionState>(
       'giáo viên đổi lớp → hủy request cũ (stale scope)',
       setUp: () {
-        when(() => repo.getMenus(cancellation: any(named: 'cancellation'))).thenAnswer((inv) async {
+        when(
+          () => repo.getMenus(
+            classroomId: any(named: 'classroomId'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((inv) async {
           final cancel = inv.namedArguments[#cancellation] as Cancellation?;
           await Future<void>.delayed(const Duration(milliseconds: 30));
           if (cancel?.isCancelled ?? false) return const Result.failure(CancelledFailure());
@@ -463,7 +486,10 @@ void main() {
           () => repo.confirmMealReceived(classroomId: 'c1', dateKey: _todayKey, count: 20, note: ''),
         ).thenAnswer((_) => submitCompleter.future);
         when(
-          () => repo.getMenus(cancellation: any(named: 'cancellation')),
+          () => repo.getMenus(
+            classroomId: any(named: 'classroomId'),
+            cancellation: any(named: 'cancellation'),
+          ),
         ).thenAnswer((_) async => const Result.success([_menuC2]));
         when(
           () => repo.getClassroomDietaryAlerts('c2', cancellation: any(named: 'cancellation')),
@@ -492,7 +518,10 @@ void main() {
     blocTest<NutritionBloc, NutritionState>(
       'clock mặc định dùng DateTime.now (không cộng kép +7h cho lastUpdated)',
       setUp: () => when(
-        () => repo.getMenus(cancellation: any(named: 'cancellation')),
+        () => repo.getMenus(
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
       ).thenAnswer((_) async => const Result.success([_menuC1])),
       build: () =>
           NutritionBloc(getWeeklyMenus: GetWeeklyMenus(repo), getDietaryAlerts: GetClassroomDietaryAlerts(repo)),
@@ -509,7 +538,10 @@ void main() {
     blocTest<NutritionBloc, NutritionState>(
       'không có thực đơn → empty',
       setUp: () => when(
-        () => repo.getMenus(cancellation: any(named: 'cancellation')),
+        () => repo.getMenus(
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
       ).thenAnswer((_) async => const Result.success([])),
       build: build,
       act: (b) => b.add(const NutritionRequested(classroomId: 'c1', isTeacher: false)),
@@ -522,7 +554,10 @@ void main() {
     blocTest<NutritionBloc, NutritionState>(
       'lỗi mạng → failure',
       setUp: () => when(
-        () => repo.getMenus(cancellation: any(named: 'cancellation')),
+        () => repo.getMenus(
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
       ).thenAnswer((_) async => const Result.failure(NetworkFailure())),
       build: build,
       act: (b) => b.add(const NutritionRequested(classroomId: 'c1', isTeacher: false)),

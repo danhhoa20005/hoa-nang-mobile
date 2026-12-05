@@ -122,7 +122,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
       );
     }
 
-    final menusFuture = _getWeeklyMenus(cancellation: cancellation);
+    final menusFuture = _getWeeklyMenus(classroomId: classroomId, cancellation: cancellation);
     final alertsFuture = (isTeacher && classroomId != null && classroomId.isNotEmpty)
         ? _getDietaryAlerts(classroomId, cancellation: cancellation)
         : null;

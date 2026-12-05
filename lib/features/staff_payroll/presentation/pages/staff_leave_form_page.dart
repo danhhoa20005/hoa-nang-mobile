@@ -153,6 +153,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.staffLeaveSubmitSuccess)));
           if (context.canPop()) context.pop(true);
         } else if (state.submitStatus == SubmitStatus.failure && state.submitFailure != null) {
+          if (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure) return;
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text(_errorMessage(context, state.submitFailure!))));
@@ -176,6 +177,9 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                   );
                 }
                 final busy = state.submitStatus == SubmitStatus.submitting;
+                final isUnknownWrite =
+                    state.submitStatus == SubmitStatus.failure &&
+                    (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
                 final reasonError =
                     _localReasonError ??
                     (state.submitStatus == SubmitStatus.failure &&
@@ -187,6 +191,23 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                 return ListView(
                   padding: AppSpacing.page,
                   children: [
+                    if (isUnknownWrite) ...[
+                      AppUnknownWriteState(
+                        title: l10n.acctUnknownWriteTitle,
+                        message: l10n.acctUnknownWriteFallback,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () {
+                          context.read<StaffLeaveFormBloc>().add(const StaffLeaveFormUnknownCleared());
+                          final router = GoRouter.maybeOf(context);
+                          if (router != null && router.canPop()) {
+                            router.pop(true);
+                          } else if (Navigator.of(context).canPop()) {
+                            Navigator.of(context).pop(true);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                     DropdownButtonFormField<StaffLeaveType>(
                       initialValue: _leaveType,
                       decoration: InputDecoration(labelText: l10n.staffLeaveTypeLabel),
@@ -239,7 +260,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                       label: l10n.staffLeaveSubmit,
                       icon: Icons.send_outlined,
                       loading: busy,
-                      onPressed: () => _reviewAndSubmit(locale),
+                      onPressed: isUnknownWrite ? null : () => _reviewAndSubmit(locale),
                     ),
                   ],
                 );

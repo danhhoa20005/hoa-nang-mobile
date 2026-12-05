@@ -8,8 +8,8 @@ class GetWeeklyMenus {
 
   final NutritionRepository _repository;
 
-  Future<Result<List<WeeklyMenu>>> call({Cancellation? cancellation}) =>
-      _repository.getMenus(cancellation: cancellation);
+  Future<Result<List<WeeklyMenu>>> call({String? classroomId, Cancellation? cancellation}) =>
+      _repository.getMenus(classroomId: classroomId, cancellation: cancellation);
 }
 
 class GetClassroomDietaryAlerts {

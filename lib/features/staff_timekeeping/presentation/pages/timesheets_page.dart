@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/status_presentation.dart';
@@ -49,6 +51,7 @@ class TimesheetsView extends StatelessWidget {
             if (state.respondStatus == SubmitStatus.success) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.timekeepingTimesheetResponded)));
             } else if (state.respondStatus == SubmitStatus.failure && state.respondFailure != null) {
+              if (state.respondFailure is TimeoutFailure || state.respondFailure is NetworkFailure) return;
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.respondFailure!))));
@@ -61,7 +64,10 @@ class TimesheetsView extends StatelessWidget {
         body: SafeArea(
           child: BlocBuilder<MyTimesheetsBloc, MyTimesheetsState>(
             builder: (context, state) {
-              return AsyncContent(
+              final isUnknownWrite =
+                  state.respondStatus == SubmitStatus.failure &&
+                  (state.respondFailure is TimeoutFailure || state.respondFailure is NetworkFailure);
+              final content = AsyncContent(
                 status: state.status,
                 failure: state.failure,
                 lastUpdated: state.lastUpdated,
@@ -96,6 +102,18 @@ class TimesheetsView extends StatelessWidget {
                     return _TimesheetCard(sheet: sheet, busy: busy);
                   },
                 ),
+              );
+              if (!isUnknownWrite) return content;
+              return Column(
+                children: [
+                  AppUnknownWriteState(
+                    title: l10n.acctUnknownWriteTitle,
+                    message: l10n.acctUnknownWriteFallback,
+                    reconcileLabel: l10n.attendanceReloadStatus,
+                    onReconcile: () => context.read<MyTimesheetsBloc>().add(const MyTimesheetsRefreshed()),
+                  ),
+                  Expanded(child: content),
+                ],
               );
             },
           ),

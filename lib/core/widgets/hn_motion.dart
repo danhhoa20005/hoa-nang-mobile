@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../assets/app_kit_image.dart';
 import '../assets/hoa_nang_kit_assets.dart';
+import '../theme/app_colors.dart';
 import 'async_content.dart';
 
 /// Chủ đề nền bình minh theo vai trò cho [HnSunlitBackdrop].
@@ -155,12 +156,12 @@ class _HnSunlitBackdropState extends State<HnSunlitBackdrop> with SingleTickerPr
     final scaffoldBg = Theme.of(context).scaffoldBackgroundColor;
 
     final (Color topStart, Color topEnd) = switch ((widget.tone, isDark)) {
-      (HnBackdropTone.dawn, false) => (const Color(0xFFE7F9C8), const Color(0xFFFFF7D9)),
-      (HnBackdropTone.dawn, true) => (const Color(0xFF193048), const Color(0xFF183635)),
-      (HnBackdropTone.parent, false) => (const Color(0xFFEAFAD0), const Color(0xFFFFF8DC)),
-      (HnBackdropTone.parent, true) => (const Color(0xFF182E45), const Color(0xFF183534)),
-      (HnBackdropTone.teacher, false) => (const Color(0xFFE4F4FF), const Color(0xFFEBFAD2)),
-      (HnBackdropTone.teacher, true) => (const Color(0xFF172D46), const Color(0xFF19353B)),
+      (HnBackdropTone.dawn, false) => (AppPalette.backdropDawnStart, AppPalette.backdropDawnEnd),
+      (HnBackdropTone.dawn, true) => (AppPalette.darkBackdropDawnStart, AppPalette.darkBackdropDawnEnd),
+      (HnBackdropTone.parent, false) => (AppPalette.backdropParentStart, AppPalette.backdropParentEnd),
+      (HnBackdropTone.parent, true) => (AppPalette.darkBackdropParentStart, AppPalette.darkBackdropParentEnd),
+      (HnBackdropTone.teacher, false) => (AppPalette.backdropTeacherStart, AppPalette.backdropTeacherEnd),
+      (HnBackdropTone.teacher, true) => (AppPalette.darkBackdropTeacherStart, AppPalette.darkBackdropTeacherEnd),
     };
 
     final patternAsset = switch (widget.tone) {

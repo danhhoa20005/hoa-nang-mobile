@@ -25,3 +25,7 @@ final class ProfileRequestsRefreshed extends ProfileRequestsEvent {
   @override
   List<Object?> get props => [studentId];
 }
+
+final class ProfileRequestsCleared extends ProfileRequestsEvent {
+  const ProfileRequestsCleared();
+}

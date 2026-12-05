@@ -89,61 +89,74 @@ class FacebookMenuTopBar extends StatelessWidget {
               ),
               if (searchOpen) ...[
                 const SizedBox(height: AppSpacing.xxs),
-                TextField(
-                  controller: searchController,
-                  onChanged: onQueryChanged,
-                  textInputAction: TextInputAction.search,
-                  textAlignVertical: TextAlignVertical.center,
-                  style: theme.textTheme.bodyLarge?.copyWith(height: 1.25),
-                  decoration: InputDecoration(
-                    hintText: l10n.settingsMenuSearchHint,
-                    hintStyle: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      height: 1.25,
-                    ),
-                    isDense: true,
-                    constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-                    prefixIcon: Icon(Icons.search_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
-                    prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                    suffixIconConstraints: const BoxConstraints(
-                      minWidth: AppSizes.minTouch,
-                      minHeight: AppSizes.minTouch,
-                    ),
-                    suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                      valueListenable: searchController,
-                      builder: (_, value, _) {
-                        if (value.text.isEmpty) return const SizedBox.shrink();
-                        return IconButton(
-                          tooltip: l10n.settingsMenuClearQuery,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
-                          onPressed: () {
-                            searchController.clear();
-                            onQueryChanged('');
-                          },
-                          icon: const Icon(Icons.cancel_rounded, size: 18),
-                        );
-                      },
-                    ),
-                    filled: true,
-                    fillColor: circleBg,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.sm),
-                    border: OutlineInputBorder(
-                      borderRadius: AppRadius.chip,
-                      borderSide: BorderSide(color: tactile.outlineSubtle, width: 1.5),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: AppRadius.chip,
-                      borderSide: BorderSide(color: tactile.outlineSubtle, width: 1.5),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: AppRadius.chip,
-                      borderSide: BorderSide(
-                        color: isDark ? AppPalette.darkFocusRing : AppPalette.focusRing,
-                        width: AppSizes.borderWidth,
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: searchController,
+                  builder: (_, value, _) {
+                    final hasQuery = value.text.isNotEmpty;
+                    return Semantics(
+                      textField: true,
+                      label: l10n.commonSearch,
+                      child: TextField(
+                        controller: searchController,
+                        onChanged: onQueryChanged,
+                        textInputAction: TextInputAction.search,
+                        textAlignVertical: TextAlignVertical.center,
+                        style: theme.textTheme.bodyLarge?.copyWith(height: 1.25),
+                        decoration: InputDecoration(
+                          hintText: l10n.settingsMenuSearchHint,
+                          hintStyle: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.25,
+                          ),
+                          isDense: true,
+                          constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                          prefixIcon: ExcludeSemantics(
+                            child: Icon(Icons.search_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                          ),
+                          prefixIconConstraints: const BoxConstraints(
+                            minWidth: AppSizes.minTouch,
+                            minHeight: AppSizes.minTouch,
+                          ),
+                          suffixIconConstraints: hasQuery
+                              ? const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch)
+                              : const BoxConstraints.tightFor(width: 0, height: 0),
+                          suffixIcon: hasQuery
+                              ? IconButton(
+                                  tooltip: l10n.settingsMenuClearQuery,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(
+                                    minWidth: AppSizes.minTouch,
+                                    minHeight: AppSizes.minTouch,
+                                  ),
+                                  onPressed: () {
+                                    searchController.clear();
+                                    onQueryChanged('');
+                                  },
+                                  icon: const Icon(Icons.cancel_rounded, size: 18),
+                                )
+                              : null,
+                          filled: true,
+                          fillColor: circleBg,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.sm),
+                          border: OutlineInputBorder(
+                            borderRadius: AppRadius.chip,
+                            borderSide: BorderSide(color: tactile.outlineSubtle, width: 1.5),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: AppRadius.chip,
+                            borderSide: BorderSide(color: tactile.outlineSubtle, width: 1.5),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: AppRadius.chip,
+                            borderSide: BorderSide(
+                              color: isDark ? AppPalette.darkFocusRing : AppPalette.focusRing,
+                              width: AppSizes.borderWidth,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ],
             ],

@@ -131,11 +131,20 @@ void main() {
     expect(find.text('Kỳ 11-2026'), findsOneWidget);
     expect(find.text('Kỳ 12-2026'), findsNothing);
 
-    // Kết hợp chọn trạng thái Chưa đóng (0) trong kỳ 11-2026 -> rỗng.
+    // Kết hợp chọn trạng thái Chưa đóng (0) trong kỳ 11-2026 -> rỗng và 3 số tiền tổng hợp về 0.
     await tester.ensureVisible(find.text('Chưa đóng (0)'));
     await tester.tap(find.text('Chưa đóng (0)'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Không có hóa đơn phù hợp bộ lọc'), 150, scrollable: listScrollable);
     expect(find.text('Không có hóa đơn phù hợp bộ lọc'), findsOneWidget);
+
+    // C-06: Chọn lại Tất cả kỳ + lọc Đã đóng (1) -> tổng hợp 3 số tiền phản ánh đúng tập đã lọc (4.000.000, còn lại 0).
+    await tester.scrollUntilVisible(find.text('Tất cả kỳ'), -200, scrollable: listScrollable);
+    await tester.tap(find.text('Tất cả kỳ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đã đóng (1)'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('4.000.000'), findsWidgets);
+    expect(find.textContaining('3.000.000'), findsNothing);
   });
 }

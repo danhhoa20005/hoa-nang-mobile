@@ -15,10 +15,12 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/leave_request.dart';
 import '../bloc/leave_request_form_bloc.dart';
+import '../bloc/leave_request_list_bloc.dart';
 
 /// `/parent/leave-requests/new` — tạo đơn xin nghỉ cho con đang chọn. Thành công → pop(true).
 class LeaveRequestFormPage extends StatelessWidget {
@@ -130,6 +132,17 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     return failureMessage(l10n, failure);
   }
 
+  static bool _isUnknownWriteFailure(Failure? failure) => failure is TimeoutFailure || failure is NetworkFailure;
+
+  void _reconcileUnknownWrite(BuildContext context) {
+    context.read<LeaveRequestFormBloc>().add(const LeaveRequestFormUnknownWriteCleared());
+    try {
+      context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed());
+    } on ProviderNotFoundException {
+      // NOTE: màn biểu mẫu được đẩy trên route độc lập nên có thể không bọc sẵn LeaveRequestListBloc.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -141,76 +154,88 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
       listenWhen: (a, b) => a.status != b.status || a.failure != b.failure,
       listener: (context, state) {
         if (state.status == SubmitStatus.success) context.pop(true);
-        if (state.status == SubmitStatus.failure && state.failure != null) {
+        if (state.status == SubmitStatus.failure && state.failure != null && !_isUnknownWriteFailure(state.failure)) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_resolveError(context, state.failure!))));
         }
       },
-      builder: (context, state) => PopScope(
-        canPop: !_dirty || state.status == SubmitStatus.success,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && !state.isSubmitting) _confirmDiscard();
-        },
-        child: ListView(
-          padding: AppSpacing.page,
-          children: [
-            Text(l10n.leaveRequestsForChild(widget.child.fullName), style: theme.textTheme.titleMedium),
-            if (widget.child.className.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xxs),
-              Text(
-                widget.child.className,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                Expanded(
-                  child: _DateFieldCard(
-                    label: l10n.leaveRequestsStartDate,
-                    value: Formatters.date(_startDate, locale),
-                    enabled: !state.isSubmitting,
-                    onTap: _pickStartDate,
-                  ),
+      builder: (context, state) {
+        final hasUnknownWrite = state.status == SubmitStatus.failure && _isUnknownWriteFailure(state.failure);
+        return PopScope(
+          canPop: !_dirty || state.status == SubmitStatus.success,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !state.isSubmitting) _confirmDiscard();
+          },
+          child: ListView(
+            padding: AppSpacing.page,
+            children: [
+              if (hasUnknownWrite) ...[
+                AppUnknownWriteState(
+                  title: l10n.acctUnknownWriteTitle,
+                  message: l10n.acctUnknownWriteFallback,
+                  reconcileLabel: l10n.attendanceReloadStatus,
+                  onReconcile: () => _reconcileUnknownWrite(context),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: _DateFieldCard(
-                    label: l10n.leaveRequestsEndDate,
-                    value: Formatters.date(_endDate, locale),
-                    enabled: !state.isSubmitting,
-                    onTap: _pickEndDate,
-                  ),
+                const SizedBox(height: AppSpacing.md),
+              ],
+              Text(l10n.leaveRequestsForChild(widget.child.fullName), style: theme.textTheme.titleMedium),
+              if (widget.child.className.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xxs),
+                Text(
+                  widget.child.className,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ],
-            ),
-            if (dateError != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(dateError, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DateFieldCard(
+                      label: l10n.leaveRequestsStartDate,
+                      value: Formatters.date(_startDate, locale),
+                      enabled: !state.isSubmitting,
+                      onTap: _pickStartDate,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: _DateFieldCard(
+                      label: l10n.leaveRequestsEndDate,
+                      value: Formatters.date(_endDate, locale),
+                      enabled: !state.isSubmitting,
+                      onTap: _pickEndDate,
+                    ),
+                  ),
+                ],
+              ),
+              if (dateError != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(dateError, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(
+                label: l10n.leaveRequestsReason,
+                hint: l10n.leaveRequestsReasonHint,
+                controller: _reason,
+                maxLines: 5,
+                maxLength: LeaveRequestDraft.reasonMax,
+                enabled: !state.isSubmitting,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => setState(() {}),
+                errorText: _showErrors && !LeaveRequestDraft.isValidReason(_reason.text)
+                    ? l10n.leaveRequestsReasonError
+                    : null,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AppButton(
+                label: l10n.leaveRequestsSubmit,
+                icon: Icons.send_rounded,
+                loading: state.isSubmitting,
+                onPressed: hasUnknownWrite ? null : _submit,
+              ),
             ],
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: l10n.leaveRequestsReason,
-              hint: l10n.leaveRequestsReasonHint,
-              controller: _reason,
-              maxLines: 5,
-              maxLength: LeaveRequestDraft.reasonMax,
-              enabled: !state.isSubmitting,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) => setState(() {}),
-              errorText: _showErrors && !LeaveRequestDraft.isValidReason(_reason.text)
-                  ? l10n.leaveRequestsReasonError
-                  : null,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: l10n.leaveRequestsSubmit,
-              icon: Icons.send_rounded,
-              loading: state.isSubmitting,
-              onPressed: _submit,
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

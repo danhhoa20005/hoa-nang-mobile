@@ -192,45 +192,54 @@ class AccountPreferencesCard extends StatelessWidget {
     ];
     return showAppBottomSheet<void>(
       context,
-      builder: (sheetCtx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-              child: AppReadableText(l10n.settingsTextSize, style: Theme.of(sheetCtx).textTheme.titleMedium),
-            ),
-            for (final opt in options)
-              ListTile(
-                minTileHeight: AppSizes.minTouch + 4,
-                leading: SizedBox(
-                  width: 38,
-                  child: Center(
-                    child: Text(
-                      'Aa',
-                      textScaler: TextScaler.linear(opt.$1.factor),
-                      style: Theme.of(sheetCtx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                    ),
+      builder: (sheetCtx) {
+        final baseScale = MediaQuery.textScalerOf(sheetCtx).scale(14) / 14;
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+                  child: AppReadableText(l10n.settingsTextSize, style: Theme.of(sheetCtx).textTheme.titleMedium),
+                ),
+                for (final opt in options)
+                  Builder(
+                    builder: (_) {
+                      final optionScaler = TextScaler.linear((baseScale * opt.$1.factor).clamp(0.85, 2.4));
+                      return ListTile(
+                        minTileHeight: AppSizes.minTouch + 4,
+                        leading: ConstrainedBox(
+                          constraints: const BoxConstraints(minWidth: 38),
+                          child: Text(
+                            'Aa',
+                            textAlign: TextAlign.center,
+                            textScaler: optionScaler,
+                            style: Theme.of(sheetCtx).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        title: AppReadableText(opt.$2, textScaler: optionScaler),
+                        subtitle: AppReadableText(
+                          l10n.settingsTextSizePreview,
+                          textScaler: optionScaler,
+                          preferSingleLine: false,
+                        ),
+                        trailing: settings.textScale == opt.$1 ? const Icon(Icons.check_circle_rounded) : null,
+                        selected: settings.textScale == opt.$1,
+                        onTap: () {
+                          Navigator.of(sheetCtx).pop();
+                          _selectTextScale(context, bloc, opt.$1);
+                        },
+                      );
+                    },
                   ),
-                ),
-                title: AppReadableText(opt.$2, textScaler: TextScaler.linear(opt.$1.factor)),
-                subtitle: AppReadableText(
-                  l10n.settingsTextSizePreview,
-                  textScaler: TextScaler.linear(opt.$1.factor),
-                  preferSingleLine: false,
-                ),
-                trailing: settings.textScale == opt.$1 ? const Icon(Icons.check_circle_rounded) : null,
-                selected: settings.textScale == opt.$1,
-                onTap: () {
-                  Navigator.of(sheetCtx).pop();
-                  _selectTextScale(context, bloc, opt.$1);
-                },
-              ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-        ),
-      ),
+                const SizedBox(height: AppSpacing.md),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
