@@ -56,3 +56,17 @@ description: "Bộ quy tắc kỹ thuật cốt lõi luôn bật: thứ tự ưu
 | 12 | **Thêm dependency không cần thiết** | Review `pubspec.yaml`; ưu tiên SDK chuẩn + gói đã có, mọi gói mới phải có lý do viết rõ |
 | 13 | **Tạo cấu hình / điểm mở rộng chưa được yêu cầu** | Review diff theo YAGNI; không thêm flag/config/hook dự phòng |
 | 14 | **Che giấu lỗi bằng tắt lint hoặc skip/xóa test** | `check_architecture.dart` (`LINT_IGNORE`, `EMPTY_CATCH`, `SKIPPED_TEST`) + `flutter analyze --fatal-infos --fatal-warnings` |
+
+## 4. Quy tắc Hoàn thành theo Chu trình 9 Lệnh Spec Kit (`v1.4.8`)
+
+Mọi tính năng/lộ trình SDD phải đi qua và khóa nghiệm thu theo đúng **9 lệnh chính thức** của `github/spec-kit` (`--integration agy`, skill trong `.agents/skills/speckit-*`):
+
+1. **`/speckit-constitution`** — Thiết lập/đồng bộ nguyên tắc bất biến trong `.specify/memory/constitution.md` (không sửa code ở bước này).
+2. **`/speckit-specify`** — Đặc tả nghiệp vụ **What & Why** (`specs/<feature>/spec.md`: User Stories `P1..Pn`, `FR-###`, `SC-###`, Edge Cases) + `checklists/requirements.md`.
+3. **`/speckit-clarify`** — Khử mơ hồ phân quyền/trạng thái biên (tối đa 5 câu trọng tâm khi không thể suy diễn an toàn), cập nhật thẳng vào `spec.md`.
+4. **`/speckit-plan`** — Lập thiết kế kỹ thuật **How** (`plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`), vượt qua `Constitution Check`.
+5. **`/speckit-checklist`** — Sinh checklist kiểm định chất lượng yêu cầu theo miền rủi ro (`checklists/*.md`); không tự tick `[x]` khống.
+6. **`/speckit-tasks`** — Phân rã tác vụ khả thi theo pha (`Setup → Foundational → User Stories → Polish`), mã `T001...`, đường dẫn file rõ ràng và cờ `[P]` song song.
+7. **`/speckit-analyze`** — Phân tích đối chiếu chéo **chỉ đọc** giữa `constitution.md`, `spec.md`, `plan.md`, `tasks.md` đạt `0` xung đột `CRITICAL`/`HIGH` trước khi code.
+8. **`/speckit-implement`** — Kiểm tra cổng `checklists/` (chỉ đọc), thực thi theo pha & cờ `[P]`, chạy test thật đạt rồi mới đánh dấu `[X]` trong `tasks.md`.
+9. **`/speckit-converge`** — Đối soát độc lập mã nguồn thực tế với `constitution.md`, `spec.md`, `plan.md`, `tasks.md` (**append-only**): nếu còn bất kỳ gap `missing`/`partial`/`contradicts`/`unrequested` nào phải nối `## Phase N: Convergence` vào `tasks.md` và lặp lại lệnh 8 → 9. **Chỉ báo HOÀN THÀNH (`CONVERGED & VERIFIED`) khi `converge` đạt `0` gap VÀ toàn bộ cổng chất lượng tự động trả `exit 0`.**

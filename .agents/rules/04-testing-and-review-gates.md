@@ -29,11 +29,18 @@ description: "Quy chuẩn kiểm thử (Unit, BLoC, Widget, Golden), Code Review
 - **Không "để sau dọn" cho độ phức tạp mới:** Nợ kỹ thuật sẵn có ngoài phạm vi ghi ticket theo dõi; độ phức tạp *mới phát sinh* trong PR phải giải quyết ngay trước khi merge. Nếu người review khó hiểu mã, ưu tiên đơn giản hóa mã rồi mới bổ sung comment giải thích — không chỉ giải thích trong bình luận PR.
 - **Tách nhỏ PR:** Một PR giải quyết một mục tiêu độc lập (tách riêng refactor cấu trúc khỏi thay đổi hành vi/tính năng và tách riêng format hàng loạt).
 
-## 3. Nghiệm thu Cổng Tự động
+## 3. Nghiệm thu Cổng Tự động & Hội tụ 9 Lệnh Spec Kit
 
-Trước khi báo hoàn thành, mọi thay đổi trong `mobile/` phải vượt qua toàn bộ chuỗi lệnh với exit code `0`:
-1. `dart format -l 120 --output=none --set-exit-if-changed lib test integration_test tools`
+Trước khi báo hoàn thành (`CONVERGED & VERIFIED`), mọi thay đổi trong `mobile/` phải đồng thời vượt qua:
+
+### 3.1. Chuỗi 5 Cổng Kỹ thuật Tự động (`exit 0`)
+1. `dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools`
 2. `flutter analyze --fatal-infos --fatal-warnings`
-3. `bash tools/check_file_length.sh` (bao gồm `dart run tools/check_architecture.dart`)
-4. `dart run tools/check_quality_metrics.dart`
-5. `flutter test -r compact`
+3. `dart run tools/check_architecture.dart` (Clean Arch, `0` Cubit, `0` cycle, BLoC & Security rules)
+4. `dart run tools/check_quality_metrics.dart` (Structural Metrics Ratchet)
+5. `TZ=UTC flutter test -r compact` + `TZ=UTC flutter test --tags=golden test/app/ -r compact` (hoặc trọn gói `TZ=UTC bash tools/run_quality_gates.sh --full`)
+
+### 3.2. Cổng Hội tụ Đặc tả 9 Lệnh (`GitHub Spec Kit v1.4.8`)
+- Với mọi tính năng/lộ trình có đặc tả trong `mobile/specs/<feature>/`, kiểm tra khép kín đủ 9 lệnh:
+  `1. constitution → 2. specify → 3. clarify → 4. plan → 5. checklist → 6. tasks → 7. analyze → 8. implement → 9. converge`.
+- Không coi dấu `[X]` trong `tasks.md` là bằng chứng hoàn thành: lệnh 9 (`speckit-converge`) phải đối chiếu trực tiếp mã nguồn với `.specify/memory/constitution.md`, `spec.md`, `plan.md`, `tasks.md` và xác nhận **`Converged`** (`0` lỗ hổng `missing`, `partial`, `contradicts`, `unrequested`). Nếu phát hiện gap, bắt buộc nối `## Phase N: Convergence` vào cuối `tasks.md`, hoàn thiện bằng `speckit-implement` và chạy lại `speckit-converge` cho tới khi sạch 100%.

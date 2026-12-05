@@ -71,8 +71,12 @@ dart run tools/check_quality_metrics.dart
 flutter test -r compact
 
 # Hoặc chạy trọn gói 1 lệnh:
-bash tools/run_quality_gates.sh --full
+TZ=UTC bash tools/run_quality_gates.sh --full
 ```
+
+- **Quy tắc Hoàn thành 9 Lệnh Spec Kit (`v1.4.8`):** Với các tính năng/lộ trình SDD trong `.specify/` & `specs/<feature>/`, thực thi khép kín 9 lệnh:
+  `1. /speckit-constitution → 2. /speckit-specify → 3. /speckit-clarify → 4. /speckit-plan → 5. /speckit-checklist → 6. /speckit-tasks → 7. /speckit-analyze → 8. /speckit-implement → 9. /speckit-converge`.
+  Chỉ báo **HOÀN THÀNH (`CONVERGED & VERIFIED`)** khi `/speckit-converge` báo **`Converged`** (`0` lỗ hổng `missing`/`partial`/`contradicts`/`unrequested` so với `.specify/memory/constitution.md`, `spec.md`, `plan.md`, `tasks.md`) **VÀ** `run_quality_gates.sh --full` trả `exit 0`.
 
 ---
 
@@ -80,6 +84,7 @@ bash tools/run_quality_gates.sh --full
 
 | Khi làm việc với... | Đọc / Kích hoạt |
 |---|---|
+| Quy trình Đặc tả 9 Lệnh (GitHub Spec Kit `v1.4.8`) | Skill tổng `spec-kit` + 9 skill `speckit-{constitution,specify,clarify,plan,checklist,tasks,analyze,implement,converge}` + [.specify/memory/constitution.md](.specify/memory/constitution.md) |
 | Tạo/sửa tính năng mới trong `mobile/` | Skill `flutter-bloc-feature` + rule `02-flutter-bloc-architecture.md` |
 | Review PR / tự kiểm tra diff trước commit | Skill `flutter-code-review` + [docs/engineering/CODE_REVIEW_CHECKLIST.md](docs/engineering/CODE_REVIEW_CHECKLIST.md) |
 | Tái cấu trúc mã nguồn / giảm nợ kỹ thuật | Skill `flutter-safe-refactoring` + [docs/engineering/REFACTORING_GUIDELINES.md](docs/engineering/REFACTORING_GUIDELINES.md) |

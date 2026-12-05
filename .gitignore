@@ -52,3 +52,7 @@ app.*.map.json
 /tools/asset_pipeline/*.egg-info/
 /design_sources/candidates/
 /design_sources/previews/
+
+# Environment files & ephemeral golden failure diffs
+.env*
+/test/app/failures/
