@@ -74,12 +74,12 @@ class StudentDetailView extends StatelessWidget {
       child: BlocBuilder<StudentDetailBloc, StudentDetailState>(
         builder: (context, state) {
           final bloc = context.read<StudentDetailBloc>();
+          final canChat = isTenantModuleEnabled(context, TenantModules.chat);
           return Scaffold(
             appBar: AppBar(title: Text(state.detail?.summary.fullName ?? l10n.classroomsStudentDetailTitle)),
             body: AsyncContent(
               status: state.status,
               failure: state.failure,
-              lastUpdated: state.lastUpdated,
               onRetry: () => bloc.add(
                 StudentDetailRefreshed(attendanceEnabled: attendanceEnabled, nutritionEnabled: nutritionEnabled),
               ),
@@ -91,7 +91,7 @@ class StudentDetailView extends StatelessWidget {
               },
               builder: (context) => _DetailBody(state: state),
             ),
-            bottomNavigationBar: state.detail == null
+            bottomNavigationBar: state.detail == null || !canChat
                 ? null
                 : SafeArea(
                     child: Padding(
@@ -173,6 +173,11 @@ class _DetailBody extends StatelessWidget {
         state.mutationStatus == SubmitStatus.failure &&
         (state.mutationFailure is TimeoutFailure || state.mutationFailure is NetworkFailure);
 
+    final identitySubParts = <String>[
+      if (detail.summary.className.isNotEmpty) detail.summary.className,
+      if (detail.summary.studentCode.isNotEmpty) detail.summary.studentCode,
+    ];
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.page,
@@ -193,6 +198,7 @@ class _DetailBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
+        // (1) Danh tính & lớp hiện tại + hành động (Nhật ký riêng, Lịch điểm danh tháng, Cập nhật hồ sơ outlined).
         AppCard(
           padding: AppSpacing.card,
           child: Row(
@@ -209,9 +215,9 @@ class _DetailBody extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(detail.summary.fullName, style: theme.textTheme.titleMedium),
-                    if (detail.summary.className.isNotEmpty)
+                    if (identitySubParts.isNotEmpty)
                       Text(
-                        detail.summary.className,
+                        identitySubParts.join(' • '),
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                     const SizedBox(height: AppSpacing.xxs),
@@ -234,7 +240,8 @@ class _DetailBody extends StatelessWidget {
                   icon: Icons.favorite_border_rounded,
                   variant: AppButtonVariant.tonal,
                   expand: false,
-                  onPressed: () => context.go(AppPaths.teacherCare),
+                  onPressed: () =>
+                      context.go('${AppPaths.teacherCare}?studentId=${Uri.encodeComponent(detail.summary.id)}'),
                 ),
               if (canAttendance)
                 AppButton(
@@ -259,21 +266,24 @@ class _DetailBody extends StatelessWidget {
             ],
           ),
         ],
+        // (2) Cảnh báo dị ứng & bệnh nền.
         const SizedBox(height: AppSpacing.sm),
         StudentHealthAlertCard(detail: detail),
+        // (3) Liên hệ khẩn cấp & người đón.
+        AppSectionHeader(title: l10n.ptUpStudentEmergencySection),
+        StudentEmergencyAndPickersSection(detail: detail),
+        // (4) Điểm danh 30 ngày gần nhất.
+        if (canAttendance) ...[
+          AppSectionHeader(title: l10n.classroomsAttendance30dTitle),
+          StudentAttendanceHistorySection(
+            state: state,
+            onRetry: () => bloc.add(const StudentDetailAttendanceRetried()),
+          ),
+        ],
+        // (5) Thông tin cơ bản (BHYT che mặc định).
         AppSectionHeader(title: l10n.classroomsBasicInfoTitle),
         StudentBasicInfoCard(detail: detail),
-        if (detail.parents.isNotEmpty) ...[
-          AppSectionHeader(title: l10n.rdClsParentContactsSection),
-          StudentParentsSection(parents: detail.parents),
-        ],
-        AppSectionHeader(title: l10n.classroomsAuthorizedPickersTitle),
-        StudentPickersSection(pickers: detail.authorizedPickers),
-        AppSectionHeader(title: l10n.rdHealthTransferHistorySection),
-        StudentTransferHistorySection(
-          state: state,
-          onRetry: () => bloc.add(const StudentDetailTransferHistoryRetried()),
-        ),
+        // (6) Cân đo, tiêm chủng & lịch sử chuyển lớp.
         StudentHealthRecordsSection(
           detail: detail,
           canMutate: canMutate,
@@ -282,8 +292,11 @@ class _DetailBody extends StatelessWidget {
           onAddVaccination: () => showStudentVaccinationSheet(context, detail: detail, bloc: bloc),
           onDeleteVaccination: (v) => _confirmDeleteVax(context, detail, v),
         ),
-        AppSectionHeader(title: l10n.classroomsAttendance30dTitle),
-        StudentAttendanceHistorySection(state: state, onRetry: () => bloc.add(const StudentDetailAttendanceRetried())),
+        AppSectionHeader(title: l10n.rdHealthTransferHistorySection),
+        StudentTransferHistorySection(
+          state: state,
+          onRetry: () => bloc.add(const StudentDetailTransferHistoryRetried()),
+        ),
       ],
     );
   }

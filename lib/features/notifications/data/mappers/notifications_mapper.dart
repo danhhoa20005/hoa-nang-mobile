@@ -12,6 +12,7 @@ abstract final class NotificationsMapper {
     'profileChangeRequestId',
     'leaveRequestId',
     'pickupRecordId',
+    'otpChallengeId',
     'timesheetId',
     'studentId',
     'classroomId',

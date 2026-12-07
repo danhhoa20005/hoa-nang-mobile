@@ -25,6 +25,7 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const ParentCareRefreshed());
+    registerFallbackValue(const ParentCareFilterChanged(null));
     registerFallbackValue(const ChildSelectorRefreshed());
   });
 
@@ -82,5 +83,55 @@ void main() {
     // Cho phép icon UI PNG nội bộ (AssetImage), tuyệt đối KHÔNG hiển thị ảnh chụp/mạng (NetworkImage).
     final nonAssetImages = tester.widgetList<Image>(find.byType(Image)).where((img) => img.image is! AssetImage);
     expect(nonAssetImages, isEmpty);
+  });
+
+  testWidgets('P-04: hôm nay trống hiện thông báo trung thực kèm nút 1 chạm chuyển sang Lịch sử (không mượn hôm qua)', (
+    tester,
+  ) async {
+    when(() => careBloc.state).thenReturn(
+      const ParentCareState(
+        studentId: 's1',
+        classroomId: 'c1',
+        status: LoadStatus.success,
+        filterDateKey: '2026-11-30',
+        filterInitialized: true,
+        classReports: [
+          ClassCareReport(
+            id: 'r-prev',
+            classroomId: 'c1',
+            className: 'Lớp Mầm 1',
+            dateKey: '2026-11-29',
+            content: CareContent(meals: 'Bữa ăn hôm qua'),
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            BlocProvider<ParentCareBloc>.value(value: careBloc),
+          ],
+          child: ParentCareBookView(clock: () => DateTime(2026, 11, 30, 10)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hôm nay'), findsOneWidget);
+    expect(find.text('Hôm qua'), findsOneWidget);
+    expect(find.text('Chọn ngày'), findsOneWidget);
+    expect(find.text('Lịch sử'), findsOneWidget);
+    expect(find.text('Hôm nay chưa có ghi nhận chăm sóc cho bé'), findsOneWidget);
+    expect(find.text('Bữa ăn hôm qua'), findsNothing);
+
+    await tester.tap(find.text('Xem lịch sử các ngày trước'));
+    verify(() => careBloc.add(const ParentCareFilterChanged(null))).called(1);
   });
 }

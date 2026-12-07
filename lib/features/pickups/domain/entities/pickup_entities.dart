@@ -55,6 +55,7 @@ class PickupRecord extends Equatable {
     this.className = '',
     this.expectedPickupTime = '',
     this.note = '',
+    this.confirmationNote = '',
     this.confirmedByName = '',
     this.confirmedAt,
     this.cancellationReason = '',
@@ -76,6 +77,9 @@ class PickupRecord extends Equatable {
   /// `scheduled | confirmed | cancelled` (giữ chuỗi gốc nếu backend thêm trạng thái mới).
   final String status;
   final String note;
+
+  /// Ghi chú xác nhận bàn giao từ server (`''` khi rỗng).
+  final String confirmationNote;
   final String confirmedByName;
   final DateTime? confirmedAt;
   final String cancellationReason;
@@ -96,6 +100,7 @@ class PickupRecord extends Equatable {
     picker,
     status,
     note,
+    confirmationNote,
     confirmedByName,
     confirmedAt,
     cancellationReason,

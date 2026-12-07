@@ -19,6 +19,7 @@ final class ClassStudentsState extends Equatable {
     this.createForbidden = false,
     this.failure,
     this.attendanceFailure,
+    this.dietaryFailure,
     this.loadMoreFailure,
     this.lastUpdated,
   });
@@ -37,6 +38,7 @@ final class ClassStudentsState extends Equatable {
   final bool createForbidden;
   final Failure? failure;
   final Failure? attendanceFailure;
+  final Failure? dietaryFailure;
   final Failure? loadMoreFailure;
   final DateTime? lastUpdated;
 
@@ -82,6 +84,8 @@ final class ClassStudentsState extends Equatable {
     bool clearFailure = false,
     Failure? attendanceFailure,
     bool clearAttendanceFailure = false,
+    Failure? dietaryFailure,
+    bool clearDietaryFailure = false,
     Failure? loadMoreFailure,
     bool clearLoadMoreFailure = false,
     DateTime? lastUpdated,
@@ -101,6 +105,7 @@ final class ClassStudentsState extends Equatable {
       createForbidden: createForbidden ?? this.createForbidden,
       failure: clearFailure ? null : (failure ?? this.failure),
       attendanceFailure: clearAttendanceFailure ? null : (attendanceFailure ?? this.attendanceFailure),
+      dietaryFailure: clearDietaryFailure ? null : (dietaryFailure ?? this.dietaryFailure),
       loadMoreFailure: clearLoadMoreFailure ? null : (loadMoreFailure ?? this.loadMoreFailure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
@@ -122,6 +127,7 @@ final class ClassStudentsState extends Equatable {
     createForbidden,
     failure,
     attendanceFailure,
+    dietaryFailure,
     loadMoreFailure,
     lastUpdated,
   ];

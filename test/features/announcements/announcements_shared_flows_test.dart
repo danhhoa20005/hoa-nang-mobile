@@ -11,6 +11,7 @@ import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/network/api_client.dart';
 import 'package:school_mobile/core/network/api_endpoints.dart';
 import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/core/session/tenant_modules.dart';
 import 'package:school_mobile/features/announcements/data/repositories/announcements_repository_impl.dart';
 import 'package:school_mobile/features/announcements/domain/entities/announcement.dart';
 import 'package:school_mobile/features/announcements/domain/repositories/announcements_repository.dart';
@@ -109,6 +110,33 @@ void main() {
         expect(b.state.filterByChildClass, isFalse);
         expect(b.state.classroomId, isNull);
         expect(b.state.careReportDateKeys, {'2026-12-05'});
+      },
+    );
+
+    blocTest<AnnouncementsBloc, AnnouncementsState>(
+      'P-11 & PT-02: khi module daily_care tắt -> KHÔNG gọi getCareReportDateKeys',
+      build: () {
+        final repo = _MockAnnouncementsRepo();
+        when(
+          () => repo.getAnnouncements(
+            classroomId: 'cls-1',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer(
+          (_) async => const Result.success([
+            Announcement(id: 'a1', classroomId: 'cls-1', className: 'Mầm 1', title: 'TB 1', content: 'ND 1'),
+          ]),
+        );
+        return AnnouncementsBloc(
+          GetAnnouncements(repo),
+          repository: repo,
+          isModuleEnabled: (m) => m != TenantModules.dailyCare,
+        );
+      },
+      act: (b) => b.add(const AnnouncementsStarted(classroomId: 'cls-1', childClassroomId: 'cls-1')),
+      verify: (b) {
+        expect(b.state.status, LoadStatus.success);
+        expect(b.state.careReportDateKeys, isEmpty);
       },
     );
   });
@@ -314,6 +342,81 @@ void main() {
         await tester.tap(find.text('Xem tất cả ngày'));
         await tester.pumpAndSettle();
         verify(() => careBloc.add(const ParentCareFilterChanged(null))).called(1);
+      },
+    );
+
+    testWidgets(
+      'P-11 & PT-02: nhóm thông báo theo ngày (Hôm nay/Hôm qua) và ẩn nút Trao đổi với giáo viên khi chat tắt',
+      (tester) async {
+        when(() => authBloc.state).thenReturn(
+          const AuthState(
+            status: AuthStatus.authenticated,
+            session: AuthSession(
+              user: AuthUser(id: 'u1', username: 'p1', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
+              tenant: Tenant(
+                id: 't1',
+                code: 'HN',
+                name: 'Hoa Nắng',
+                status: 'active',
+                moduleGateConfigured: true,
+                enabledModules: [TenantModules.notifications],
+              ),
+            ),
+          ),
+        );
+        when(
+          () => childBloc.state,
+        ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child1], selectedId: 's1'));
+        final nowUtc = DateTime.now().toUtc();
+        final yesterdayUtc = nowUtc.subtract(const Duration(days: 1));
+        when(() => listBloc.state).thenReturn(
+          AnnouncementsState(
+            status: LoadStatus.success,
+            classroomId: 'cls-1',
+            childClassroomId: 'cls-1',
+            careReportDateKeys: const {'2026-12-05'},
+            items: [
+              Announcement(
+                id: 'a-today',
+                classroomId: 'cls-1',
+                className: 'Lớp Mầm 1',
+                title: 'Thông báo hôm nay',
+                content: 'Nội dung hôm nay',
+                publishedAt: nowUtc,
+              ),
+              Announcement(
+                id: 'a-yesterday',
+                classroomId: 'cls-1',
+                className: 'Lớp Mầm 1',
+                title: 'Thông báo hôm qua',
+                content: 'Nội dung hôm qua',
+                publishedAt: yesterdayUtc,
+              ),
+            ],
+          ),
+        );
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const AnnouncementsPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Hôm nay'), findsOneWidget);
+        expect(find.text('Hôm qua'), findsOneWidget);
+        expect(find.text('Trao đổi với giáo viên'), findsNothing);
+        expect(find.text('Xem Sổ bé ngày này'), findsNothing);
       },
     );
   });

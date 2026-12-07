@@ -427,4 +427,154 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'T-09: đồng bộ nhãn HnStatStrip với chip lọc, bỏ nút OTP trùng trên AppBar, hiện đủ người đón dự kiến + quan hệ, tách riêng dòng Hoàn tác và khóa ngày tối đa ở hôm nay trên TeacherRosterList',
+    (tester) async {
+      tester.view.physicalSize = const Size(430, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final today = SchoolTime.todayKey();
+      final stateWithScheduleAndDeparted = TeacherPickupState(
+        classroomId: 'c1',
+        status: LoadStatus.success,
+        classRoster: PickupClassRoster(
+          classroomId: 'c1',
+          classroomName: 'Lớp Mầm 1',
+          pickupDate: today,
+          summary: const PickupRosterSummary(totalStudents: 3, presentCount: 2, departedCount: 1, waitingCount: 1),
+          roster: const [
+            PickupRosterItem(
+              studentId: 's1',
+              fullName: 'Bé Gia Hân',
+              attendanceStatus: 'present',
+              isPresentToday: true,
+              scheduledPickup: PickupRecord(
+                id: 'sp1',
+                studentId: 's1',
+                pickupDate: '2026-12-06',
+                status: 'scheduled',
+                picker: PickerInfo(
+                  pickerId: 'pk1',
+                  fullName: 'Ông Nội Nguyễn Văn Long',
+                  relationship: 'paternal_grandfather',
+                ),
+              ),
+            ),
+            PickupRosterItem(
+              studentId: 's2',
+              fullName: 'Bé Chưa Chấm',
+              attendanceStatus: 'unmarked',
+              isPresentToday: false,
+            ),
+            PickupRosterItem(
+              studentId: 's3',
+              fullName: 'Bé Bảo Ngọc',
+              attendanceStatus: 'present',
+              isPresentToday: true,
+              departed: true,
+              confirmedPickupId: 'cp3',
+              departedPickerName: 'Mẹ Trang',
+              departedRelationship: 'mother',
+            ),
+          ],
+        ),
+      );
+      when(() => pickupBloc.state).thenReturn(stateWithScheduleAndDeparted);
+
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+
+      // AppBar không còn IconButton OTP trùng lặp (chỉ giữ nút chính ở bottom bar và từng dòng).
+      expect(find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.pin_outlined)), findsNothing);
+      // Thanh chọn ngày gọn luôn hiển thị cả ở ngày hôm nay.
+      expect(find.byIcon(Icons.calendar_today_rounded), findsOneWidget);
+
+      // HnStatStrip hiển thị số Chưa điểm danh (1) khớp chip lọc khi unmarkedCount > 0.
+      expect(find.text('Chưa điểm danh (1)'), findsOneWidget);
+      // Hiển thị đầy đủ tên + quan hệ người dự kiến đón trên dòng chờ bàn giao.
+      expect(find.text('Dự kiến đón: Ông Nội Nguyễn Văn Long (Ông nội)'), findsOneWidget);
+    },
+  );
+
+  testWidgets('T-09: dòng đã đón tách nút Hoàn tác xuống hàng phụ bên dưới tên bé', (tester) async {
+    final today = SchoolTime.todayKey();
+    final departedState = TeacherPickupState(
+      classroomId: 'c1',
+      status: LoadStatus.success,
+      filter: PickupRosterFilter.departed,
+      classRoster: PickupClassRoster(
+        classroomId: 'c1',
+        classroomName: 'Lớp Mầm 1',
+        pickupDate: today,
+        summary: const PickupRosterSummary(totalStudents: 1, presentCount: 1, departedCount: 1, waitingCount: 0),
+        roster: const [
+          PickupRosterItem(
+            studentId: 's3',
+            fullName: 'Bé Bảo Ngọc',
+            attendanceStatus: 'present',
+            isPresentToday: true,
+            departed: true,
+            confirmedPickupId: 'cp3',
+            departedPickerName: 'Mẹ Trang',
+            departedRelationship: 'mother',
+          ),
+        ],
+      ),
+    );
+    when(() => pickupBloc.state).thenReturn(departedState);
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    final nameRect = tester.getRect(find.text('Bé Bảo Ngọc'));
+    final undoRect = tester.getRect(find.text('Hoàn tác'));
+    expect(undoRect.top, greaterThan(nameRect.bottom));
+  });
+
+  testWidgets('T-09: TeacherRosterList khóa ngày tối đa ở hôm nay (không cho chọn tương lai +30 ngày)', (tester) async {
+    final today = SchoolTime.todayKey();
+    final todayDate = SchoolTime.parseDateKey(today)!;
+    final rosterState = TeacherPickupState(
+      classroomId: 'c1',
+      status: LoadStatus.success,
+      classRoster: PickupClassRoster(
+        classroomId: 'c1',
+        classroomName: 'Lớp Mầm 1',
+        pickupDate: today,
+        summary: const PickupRosterSummary(totalStudents: 1, presentCount: 1, departedCount: 0, waitingCount: 1),
+        roster: const [
+          PickupRosterItem(
+            studentId: 's1',
+            fullName: 'Bé Minh Khôi',
+            attendanceStatus: 'present',
+            isPresentToday: true,
+          ),
+        ],
+      ),
+    );
+    when(() => pickupBloc.state).thenReturn(rosterState);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: BlocProvider<TeacherPickupBloc>.value(
+          value: pickupBloc,
+          child: Scaffold(
+            body: TeacherRosterList(state: rosterState, busy: false, onHandover: (_) {}, onUndo: (_) {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.calendar_today_rounded));
+    await tester.pumpAndSettle();
+    final picker = tester.widget<CalendarDatePicker>(find.byType(CalendarDatePicker));
+    expect(picker.lastDate, DateTime(todayDate.year, todayDate.month, todayDate.day));
+  });
 }

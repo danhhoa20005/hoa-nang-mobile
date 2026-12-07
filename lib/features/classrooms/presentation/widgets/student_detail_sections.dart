@@ -44,6 +44,13 @@ class StudentHealthAlertCard extends StatelessWidget {
         ),
       );
     }
+    final allergyLabels = detail.allergies.isNotEmpty
+        ? detail.allergies
+        : [for (final item in detail.resolvedAllergyItems) item.displayLabel];
+    final diseaseText = detail.diseaseNote.trim().isNotEmpty
+        ? detail.diseaseNote.trim()
+        : (detail.resolvedDiseaseInfo?.summaryText ?? '');
+
     return Semantics(
       label: l10n.classroomsHealthAlertTitle,
       child: AppCard(
@@ -64,7 +71,7 @@ class StudentHealthAlertCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (detail.allergies.isNotEmpty) ...[
+            if (allergyLabels.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.classroomsAllergiesLabel,
@@ -75,15 +82,15 @@ class StudentHealthAlertCard extends StatelessWidget {
                 spacing: AppSpacing.xs,
                 runSpacing: AppSpacing.xxs,
                 children: [
-                  for (final item in detail.allergies)
+                  for (final item in allergyLabels)
                     AppStatusChip(label: item, tone: StatusTone.danger, icon: Icons.no_food_outlined, dense: true),
                 ],
               ),
             ],
-            if (detail.diseaseNote.isNotEmpty) ...[
+            if (diseaseText.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
-                '${l10n.classroomsDiseaseLabel}: ${detail.diseaseNote}',
+                '${l10n.classroomsDiseaseLabel}: $diseaseText',
                 style: theme.textTheme.bodyMedium?.copyWith(color: semantic.danger),
               ),
             ],
@@ -94,7 +101,87 @@ class StudentHealthAlertCard extends StatelessWidget {
   }
 }
 
-/// Thông tin hồ sơ cơ bản, nhóm máu, mã BHYT (che mặc định kèm [PrivacyRevealButton]) & liên hệ khẩn cấp.
+/// Khối Liên hệ khẩn cấp, phụ huynh liên kết và danh sách người đón được ủy quyền (`T-04`).
+class StudentEmergencyAndPickersSection extends StatelessWidget {
+  const StudentEmergencyAndPickersSection({super.key, required this.detail});
+
+  final StudentDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final emergencyName = detail.emergencyContactName.trim();
+    final emergencyPhone = detail.emergencyContactPhone.trim();
+    final emergencyRel = detail.emergencyContactRelationship.trim();
+    final hasEmergency = emergencyName.isNotEmpty || emergencyPhone.isNotEmpty;
+    final relLabel = emergencyRel.isNotEmpty ? PreschoolEnums.pickerRelationLabel(emergencyRel, locale) : '';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasEmergency) ...[
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.emergency_outlined, color: context.semantic.danger, size: AppSizes.iconSm),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.classroomsEmergencyContact,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: context.semantic.danger,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      if (emergencyName.isNotEmpty)
+                        Text(
+                          relLabel.isNotEmpty ? '$emergencyName ($relLabel)' : emergencyName,
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        )
+                      else if (relLabel.isNotEmpty)
+                        Text(relLabel, style: theme.textTheme.bodySmall),
+                      if (emergencyPhone.isNotEmpty) Text(emergencyPhone, style: theme.textTheme.bodyMedium),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        if (detail.parents.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+            child: Text(
+              l10n.rdClsParentContactsSection,
+              style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+          StudentParentsSection(parents: detail.parents),
+          const SizedBox(height: AppSpacing.xxs),
+        ],
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+          child: Text(
+            l10n.classroomsAuthorizedPickersTitle,
+            style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ),
+        StudentPickersSection(pickers: detail.authorizedPickers),
+      ],
+    );
+  }
+}
+
+/// Thông tin hồ sơ cơ bản, nhóm máu & mã BHYT (che mặc định kèm [PrivacyRevealButton]).
 class StudentBasicInfoCard extends StatefulWidget {
   const StudentBasicInfoCard({super.key, required this.detail});
 
@@ -122,10 +209,6 @@ class _StudentBasicInfoCardState extends State<StudentBasicInfoCard> {
     final detail = widget.detail;
     final s = detail.summary;
     final bhyt = detail.healthInsuranceCode.trim();
-    final emergency = [
-      if (detail.emergencyContactName.isNotEmpty) detail.emergencyContactName,
-      if (detail.emergencyContactPhone.isNotEmpty) detail.emergencyContactPhone,
-    ].join(' · ');
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.sm),
@@ -178,8 +261,6 @@ class _StudentBasicInfoCardState extends State<StudentBasicInfoCard> {
             ),
           if (detail.address.isNotEmpty)
             InfoRow(icon: Icons.home_outlined, label: l10n.classroomsAddress, value: detail.address),
-          if (emergency.isNotEmpty)
-            InfoRow(icon: Icons.emergency_outlined, label: l10n.classroomsEmergencyContact, value: emergency),
           if (detail.notes.isNotEmpty)
             InfoRow(icon: Icons.sticky_note_2_outlined, label: l10n.commonNote, value: detail.notes),
         ],

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -17,6 +18,7 @@ import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../../classrooms/domain/entities/classroom.dart';
+import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../daily_care_routes.dart';
 import '../../domain/entities/care_entities.dart';
@@ -29,19 +31,28 @@ import '../widgets/student_note_sheet.dart';
 import '../widgets/teacher_care_fields_section.dart';
 import '../widgets/teacher_care_students_section.dart';
 
-/// Tab Sổ chăm sóc lớp (`/teacher/care`, T04):
-/// [TeacherCareStatusHeader] + [TeacherCareFieldsSection] + [LucianMorphActionButton] (#438).
+/// Tab Sổ chăm sóc lớp (`/teacher/care`, `T-07`, `T-08`, `PT-06`):
+/// hỗ trợ deep-link `?studentId=<id>&date=<yyyy-MM-dd>` mở thẳng nhật ký riêng của đúng bé trong lớp đang chọn,
+/// và dùng `CustomScrollView` + `SliverList.builder` + `BlocSelector` cô lập để gõ văn bản không rebuild danh sách trẻ.
 class TeacherCarePage extends StatelessWidget {
-  const TeacherCarePage({super.key});
+  const TeacherCarePage({super.key, this.initialStudentId, this.initialDateKey});
+
+  final String? initialStudentId;
+  final String? initialDateKey;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocProvider(create: (_) => sl<TeacherCareBloc>(), child: const TeacherCareView());
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => sl<TeacherCareBloc>(),
+    child: TeacherCareView(initialStudentId: initialStudentId, initialDateKey: initialDateKey),
+  );
 }
 
 /// Nội dung màn soạn sổ lớp (tách riêng để kiểm thử độc lập).
 class TeacherCareView extends StatefulWidget {
-  const TeacherCareView({super.key});
+  const TeacherCareView({super.key, this.initialStudentId, this.initialDateKey});
+
+  final String? initialStudentId;
+  final String? initialDateKey;
 
   @override
   State<TeacherCareView> createState() => _TeacherCareViewState();
@@ -50,16 +61,53 @@ class TeacherCareView extends StatefulWidget {
 class _TeacherCareViewState extends State<TeacherCareView> {
   final _ctrls = {for (final f in CareField.values) f: TextEditingController()};
   bool _confirmingClassSwitch = false;
+  bool _openingDeepLinkSheet = false;
+  String? _pendingStudentId;
+  String? _pendingDateKey;
+
+  static String? _cleanParam(String? raw) {
+    final trimmed = raw?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
 
   @override
   void initState() {
     super.initState();
+    _pendingStudentId = _cleanParam(widget.initialStudentId);
+    _pendingDateKey = _cleanParam(widget.initialDateKey);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final bloc = context.read<TeacherCareBloc>();
       final id = readSelectedClassroomId(context);
       final nutritionOn = readTenantModuleEnabled(context, TenantModules.nutrition);
-      if (id != null) context.read<TeacherCareBloc>().add(TeacherCareClassChanged(id, loadDietaryAlerts: nutritionOn));
+      if (id != null && bloc.state.classroomId != id) {
+        bloc.add(TeacherCareClassChanged(id, loadDietaryAlerts: nutritionOn));
+      } else {
+        _sync(bloc.state.draft);
+        _tryConsumePendingDeepLink();
+      }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant TeacherCareView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextStudent = _cleanParam(widget.initialStudentId);
+    final nextDate = _cleanParam(widget.initialDateKey);
+    var changed = false;
+    if (nextStudent != null && nextStudent != _cleanParam(oldWidget.initialStudentId)) {
+      _pendingStudentId = nextStudent;
+      changed = true;
+    }
+    if (nextDate != null && nextDate != _cleanParam(oldWidget.initialDateKey)) {
+      _pendingDateKey = nextDate;
+      changed = true;
+    }
+    if (changed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tryConsumePendingDeepLink();
+      });
+    }
   }
 
   @override
@@ -75,6 +123,63 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     for (final f in CareField.values) {
       final v = content.valueOf(f);
       if (_ctrls[f]!.text != v) _ctrls[f]!.text = v;
+    }
+  }
+
+  void _tryConsumePendingDeepLink() {
+    if (!mounted || _openingDeepLinkSheet) return;
+    final bloc = context.read<TeacherCareBloc>();
+    final state = bloc.state;
+    if (state.classroomId == null || state.status != LoadStatus.success) return;
+
+    final pendingDate = _pendingDateKey;
+    if (pendingDate != null) {
+      _pendingDateKey = null;
+      if (SchoolTime.parseDateKey(pendingDate) != null && !state.isDirty && pendingDate != state.dateKey) {
+        bloc.add(TeacherCareDateChanged(pendingDate));
+        return;
+      }
+    }
+
+    final targetStudentId = _pendingStudentId;
+    if (targetStudentId == null) return;
+    _pendingStudentId = null;
+
+    StudentSummary? matched;
+    for (final s in state.students) {
+      if (s.id == targetStudentId) {
+        matched = s;
+        break;
+      }
+    }
+    if (matched == null) {
+      _clearCareQueryIfMounted();
+      return;
+    }
+
+    _openingDeepLinkSheet = true;
+    final student = matched;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) {
+        _openingDeepLinkSheet = false;
+        return;
+      }
+      try {
+        await _openPersonal(student);
+      } finally {
+        _openingDeepLinkSheet = false;
+        _clearCareQueryIfMounted();
+      }
+    });
+  }
+
+  void _clearCareQueryIfMounted() {
+    if (!mounted) return;
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final uri = GoRouterState.of(context).uri;
+    if (uri.path == AppPaths.teacherCare && uri.queryParameters.isNotEmpty) {
+      context.go(AppPaths.teacherCare);
     }
   }
 
@@ -125,9 +230,21 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     if (text != null && mounted) bloc.add(TeacherCareNoteChanged(s.id, text));
   }
 
-  Future<void> _openPersonal(StudentSummary s) async {
-    final key = context.read<TeacherCareBloc>().state.dateKey ?? SchoolTime.todayKey();
-    final msg = await showStudentDailyReportSheet(context, studentId: s.id, studentName: s.fullName, dateKey: key);
+  Future<void> _openPersonal(StudentSummary s, {String? className}) async {
+    final state = context.read<TeacherCareBloc>().state;
+    final key = state.dateKey ?? SchoolTime.todayKey();
+    final nutritionOn = readTenantModuleEnabled(context, TenantModules.nutrition);
+    final resolvedClass = (className != null && className.trim().isNotEmpty) ? className : s.className;
+    final msg = await showStudentDailyReportSheet(
+      context,
+      studentId: s.id,
+      studentName: s.fullName,
+      studentCode: s.studentCode,
+      className: resolvedClass,
+      dateKey: key,
+      dietaryAlert: state.dietaryAlertsByStudent[s.id],
+      unverifiedAllergySource: !nutritionOn || state.dietaryAlertsFailure != null,
+    );
     if (msg != null && mounted) _snack(context, msg);
   }
 
@@ -137,6 +254,7 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     final ctrl = _ctrls[CareField.sleep]!;
     final current = ctrl.text.trim();
     final updated = current.isEmpty ? formatted : '$current\n$formatted';
+    if (updated.length > kCareFieldMaxLength) return;
     ctrl.text = updated;
     context.read<TeacherCareBloc>().add(TeacherCareFieldChanged(CareField.sleep, updated));
   }
@@ -184,7 +302,10 @@ class _TeacherCareViewState extends State<TeacherCareView> {
               a.dateKey != b.dateKey ||
               (a.status == LoadStatus.loading && b.status == LoadStatus.success) ||
               (a.isDirty && !b.isDirty),
-          listener: (_, s) => _sync(s.draft),
+          listener: (_, s) {
+            _sync(s.draft);
+            _tryConsumePendingDeepLink();
+          },
         ),
         BlocListener<TeacherCareBloc, TeacherCareState>(
           listenWhen: (a, b) =>
@@ -224,121 +345,195 @@ class _TeacherCareViewState extends State<TeacherCareView> {
                 ),
               ],
             ),
-            body: ClassScope(
-              onChanged: _onClassSelected,
-              builder: (context, room) => BlocBuilder<TeacherCareBloc, TeacherCareState>(
-                builder: (context, state) => _buildCareContent(context, room, state),
-              ),
-            ),
+            body: ClassScope(onChanged: _onClassSelected, builder: _buildCareShell),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildCareContent(BuildContext context, Classroom room, TeacherCareState state) {
+  Widget _buildCareShell(BuildContext context, Classroom room) {
     final l10n = context.l10n;
     final bloc = context.read<TeacherCareBloc>();
     final now = SchoolTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final busy = state.submitStatus == SubmitStatus.submitting;
-    final hasUnknownWrite =
-        state.submitStatus == SubmitStatus.failure &&
-        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
-    final phase = busy
-        ? LucianActionButtonPhase.busy
-        : (!state.isDirty && state.submitStatus == SubmitStatus.success)
-        ? LucianActionButtonPhase.done
-        : LucianActionButtonPhase.idle;
+
     return Column(
       children: [
         Expanded(
-          child: AsyncContent(
-            status: state.status,
-            failure: state.failure,
-            onRetry: () => bloc.add(const TeacherCareRefreshed()),
-            onRefresh: () async {
-              bloc.add(const TeacherCareRefreshed());
-              await awaitBlocIdle(bloc, (s) => s.status.isBusy);
-            },
-            builder: (_) => _buildScroll(context, state, today, busy),
-          ),
-        ),
-        if (state.status.hasContent)
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-              child: SizedBox(
-                height: AppSpacing.touch,
-                child: LucianMorphActionButton(
-                  label: l10n.dailyCarePreview,
-                  icon: Icons.visibility_outlined,
-                  phase: phase,
-                  onPressed: hasUnknownWrite ? null : () => _previewAndSubmit(room.name, state),
-                ),
-              ),
+          child: BlocBuilder<TeacherCareBloc, TeacherCareState>(
+            buildWhen: (a, b) => a.status != b.status || a.failure != b.failure || a.classroomId != b.classroomId,
+            builder: (context, state) => AsyncContent(
+              status: state.status,
+              failure: state.failure,
+              onRetry: () => bloc.add(const TeacherCareRefreshed()),
+              onRefresh: () async {
+                bloc.add(const TeacherCareRefreshed());
+                await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+              },
+              builder: (ctx) => _buildScroll(ctx, room, today),
             ),
           ),
+        ),
+        BlocSelector<
+          TeacherCareBloc,
+          TeacherCareState,
+          ({bool hasContent, bool busy, bool isDirty, SubmitStatus submitStatus, bool hasUnknownWrite})
+        >(
+          selector: (s) => (
+            hasContent: s.status.hasContent,
+            busy: s.submitStatus == SubmitStatus.submitting,
+            isDirty: s.isDirty,
+            submitStatus: s.submitStatus,
+            hasUnknownWrite:
+                s.submitStatus == SubmitStatus.failure &&
+                (s.submitFailure is TimeoutFailure || s.submitFailure is NetworkFailure),
+          ),
+          builder: (context, footer) {
+            if (!footer.hasContent) return const SizedBox.shrink();
+            final phase = footer.busy
+                ? LucianActionButtonPhase.busy
+                : (!footer.isDirty && footer.submitStatus == SubmitStatus.success)
+                ? LucianActionButtonPhase.done
+                : LucianActionButtonPhase.idle;
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                child: SizedBox(
+                  height: AppSpacing.touch,
+                  child: LucianMorphActionButton(
+                    label: l10n.dailyCarePreview,
+                    icon: Icons.visibility_outlined,
+                    phase: phase,
+                    onPressed: footer.hasUnknownWrite
+                        ? null
+                        : () => _previewAndSubmit(room.name, context.read<TeacherCareBloc>().state),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
       ],
     );
   }
 
-  Widget _buildScroll(BuildContext ctx, TeacherCareState state, DateTime today, bool submitting) {
+  Widget _buildScroll(BuildContext ctx, Classroom room, DateTime today) {
     final l10n = ctx.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(ctx).width);
-    final hasUnknownWrite =
-        state.submitStatus == SubmitStatus.failure &&
-        (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
+    final nutritionOn = isTenantModuleEnabled(ctx, TenantModules.nutrition);
 
-    return ListView(
+    return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.lg),
-      children: [
-        if (hasUnknownWrite) ...[
-          AppUnknownWriteState(
-            title: l10n.attendanceUnknownSaveTitle,
-            message: state.submitFailure is TimeoutFailure ? l10n.errorTimeoutMutation : l10n.acctUnknownWriteFallback,
-            reconcileLabel: l10n.attendanceReloadStatus,
-            onReconcile: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.sm),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BlocSelector<TeacherCareBloc, TeacherCareState, Failure?>(
+                  selector: (s) =>
+                      s.submitStatus == SubmitStatus.failure &&
+                          (s.submitFailure is TimeoutFailure || s.submitFailure is NetworkFailure)
+                      ? s.submitFailure
+                      : null,
+                  builder: (context, unknownFailure) {
+                    if (unknownFailure == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                      child: AppUnknownWriteState(
+                        title: l10n.attendanceUnknownSaveTitle,
+                        message: unknownFailure is TimeoutFailure
+                            ? l10n.errorTimeoutMutation
+                            : l10n.acctUnknownWriteFallback,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+                      ),
+                    );
+                  },
+                ),
+                BlocSelector<TeacherCareBloc, TeacherCareState, DateTime?>(
+                  selector: (s) => s.lastUpdated,
+                  builder: (_, lastUpdated) =>
+                      lastUpdated == null ? const SizedBox.shrink() : LastUpdatedLabel(time: lastUpdated),
+                ),
+                BlocSelector<TeacherCareBloc, TeacherCareState, String?>(
+                  selector: (s) => s.dateKey,
+                  builder: (_, dateKey) => AppDateSelector(
+                    date: SchoolTime.parseDateKey(dateKey) ?? today,
+                    first: DateTime(today.year - 1),
+                    last: today,
+                    onChanged: _onDatePicked,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                BlocSelector<
+                  TeacherCareBloc,
+                  TeacherCareState,
+                  ({
+                    CareContent content,
+                    int notesCount,
+                    bool isDirty,
+                    bool submitting,
+                    ClassCareReport? existingReport,
+                  })
+                >(
+                  selector: (s) => (
+                    content: s.draft?.content ?? const CareContent(),
+                    notesCount: s.draft?.nonEmptyNotes.length ?? 0,
+                    isDirty: s.isDirty,
+                    submitting: s.submitStatus == SubmitStatus.submitting,
+                    existingReport: s.existingReport,
+                  ),
+                  builder: (_, header) => TeacherCareStatusHeader(
+                    content: header.content,
+                    notesCount: header.notesCount,
+                    isDirty: header.isDirty,
+                    submitting: header.submitting,
+                    existingReport: header.existingReport,
+                    onDiscard: () => _confirmDiscard(popAfter: false),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                BlocSelector<
+                  TeacherCareBloc,
+                  TeacherCareState,
+                  ({bool submitting, ClassroomDietaryAlerts? alerts, Failure? alertsFailure})
+                >(
+                  selector: (s) => (
+                    submitting: s.submitStatus == SubmitStatus.submitting,
+                    alerts: s.dietaryAlerts,
+                    alertsFailure: s.dietaryAlertsFailure,
+                  ),
+                  builder: (_, fields) => TeacherCareFieldsSection(
+                    controllers: _ctrls,
+                    submitting: fields.submitting,
+                    dietaryAlerts: fields.alerts,
+                    dietaryAlertsFailure: fields.alertsFailure,
+                    unverifiedAllergySource: !nutritionOn,
+                    onRetryAlerts: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+                    onFieldChanged: (f, v) => ctx.read<TeacherCareBloc>().add(TeacherCareFieldChanged(f, v)),
+                    onPickSleepTime: _pickSleepTime,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                BlocSelector<TeacherCareBloc, TeacherCareState, int>(
+                  selector: (s) => s.draft?.nonEmptyNotes.length ?? 0,
+                  builder: (_, count) => TeacherCareStudentsHeader(activeCount: count),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
-        ],
-        if (state.lastUpdated != null) LastUpdatedLabel(time: state.lastUpdated),
-        AppDateSelector(
-          date: SchoolTime.parseDateKey(state.dateKey) ?? today,
-          first: DateTime(today.year - 1),
-          last: today,
-          onChanged: _onDatePicked,
         ),
-        const SizedBox(height: AppSpacing.xs),
-        TeacherCareStatusHeader(
-          content: state.draft?.content ?? const CareContent(),
-          notesCount: state.draft?.nonEmptyNotes.length ?? 0,
-          isDirty: state.isDirty,
-          submitting: submitting,
-          existingReport: state.existingReport,
-          onDiscard: () => _confirmDiscard(popAfter: false),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TeacherCareFieldsSection(
-          controllers: _ctrls,
-          submitting: submitting,
-          dietaryAlerts: state.dietaryAlerts,
-          dietaryAlertsFailure: state.dietaryAlertsFailure,
-          onRetryAlerts: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
-          onFieldChanged: (f, v) => ctx.read<TeacherCareBloc>().add(TeacherCareFieldChanged(f, v)),
-          onPickSleepTime: _pickSleepTime,
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        TeacherCareStudentsSection(
-          students: state.students,
-          notes: state.draft?.notes ?? const {},
-          studentsFailure: state.studentsFailure,
-          dietaryAlertsByStudent: state.dietaryAlertsByStudent,
-          onRetryStudents: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
-          onEditNote: _editNote,
-          onOpenPersonalReport: _openPersonal,
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpacing.lg),
+          sliver: TeacherCareStudentsSliver(
+            onRetryStudents: () => ctx.read<TeacherCareBloc>().add(const TeacherCareRefreshed()),
+            onEditNote: _editNote,
+            onOpenPersonalReport: (student) => _openPersonal(student, className: room.name),
+          ),
         ),
       ],
     );

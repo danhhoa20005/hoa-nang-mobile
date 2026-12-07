@@ -10,11 +10,14 @@ final class NutritionState extends Equatable {
     this.menus = const [],
     this.selectedMenuId,
     this.childAllergies = const [],
+    this.childAllergiesStatus = LoadStatus.initial,
+    this.childAllergiesFailure,
     this.dietaryAlerts,
     this.dietaryAlertsFailure,
     this.servingStatus = LoadStatus.initial,
     this.mealServing,
     this.plannedServings,
+    this.dailySummaryFailure,
     this.servingFailure,
     String? servingDateKey,
     String? selectedServingDateKey,
@@ -31,11 +34,14 @@ final class NutritionState extends Equatable {
   final List<WeeklyMenu> menus;
   final String? selectedMenuId;
   final List<StudentAllergyItem> childAllergies;
+  final LoadStatus childAllergiesStatus;
+  final Failure? childAllergiesFailure;
   final ClassroomDietaryAlerts? dietaryAlerts;
   final Failure? dietaryAlertsFailure;
   final LoadStatus servingStatus;
   final MealServingRecord? mealServing;
   final int? plannedServings;
+  final Failure? dailySummaryFailure;
   final Failure? servingFailure;
   final String? servingDateKey;
   final SubmitStatus submitStatus;
@@ -64,6 +70,9 @@ final class NutritionState extends Equatable {
     String? selectedMenuId,
     bool clearSelectedMenu = false,
     List<StudentAllergyItem>? childAllergies,
+    LoadStatus? childAllergiesStatus,
+    Failure? childAllergiesFailure,
+    bool clearChildAllergiesFailure = false,
     ClassroomDietaryAlerts? dietaryAlerts,
     bool clearDietaryAlerts = false,
     Failure? dietaryAlertsFailure,
@@ -73,6 +82,8 @@ final class NutritionState extends Equatable {
     bool clearMealServing = false,
     int? plannedServings,
     bool clearPlannedServings = false,
+    Failure? dailySummaryFailure,
+    bool clearDailySummaryFailure = false,
     Failure? servingFailure,
     bool clearServingFailure = false,
     String? servingDateKey,
@@ -94,11 +105,14 @@ final class NutritionState extends Equatable {
       menus: menus ?? this.menus,
       selectedMenuId: clearSelectedMenu ? null : (selectedMenuId ?? this.selectedMenuId),
       childAllergies: childAllergies ?? this.childAllergies,
+      childAllergiesStatus: childAllergiesStatus ?? this.childAllergiesStatus,
+      childAllergiesFailure: clearChildAllergiesFailure ? null : (childAllergiesFailure ?? this.childAllergiesFailure),
       dietaryAlerts: clearDietaryAlerts ? null : (dietaryAlerts ?? this.dietaryAlerts),
       dietaryAlertsFailure: clearDietaryAlertsFailure ? null : (dietaryAlertsFailure ?? this.dietaryAlertsFailure),
       servingStatus: servingStatus ?? this.servingStatus,
       mealServing: clearMealServing ? null : (mealServing ?? this.mealServing),
       plannedServings: clearPlannedServings ? null : (plannedServings ?? this.plannedServings),
+      dailySummaryFailure: clearDailySummaryFailure ? null : (dailySummaryFailure ?? this.dailySummaryFailure),
       servingFailure: clearServingFailure ? null : (servingFailure ?? this.servingFailure),
       servingDateKey: nextDateKey,
       submitStatus: submitStatus ?? this.submitStatus,
@@ -117,11 +131,14 @@ final class NutritionState extends Equatable {
     menus,
     selectedMenuId,
     childAllergies,
+    childAllergiesStatus,
+    childAllergiesFailure,
     dietaryAlerts,
     dietaryAlertsFailure,
     servingStatus,
     mealServing,
     plannedServings,
+    dailySummaryFailure,
     servingFailure,
     servingDateKey,
     submitStatus,

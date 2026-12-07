@@ -13,18 +13,29 @@ import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
+import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../domain/entities/care_entities.dart';
 import '../bloc/student_daily_report_bloc.dart';
+import 'care_allergy_callout.dart';
 import 'care_content_card.dart';
+import 'care_quick_chips.dart';
+import 'sleep_time_helper.dart';
 
 /// Mở bottom sheet soạn & lưu nhật ký riêng của một trẻ (`PUT /students/:id/daily-reports`).
 ///
-/// Có `PopScope` chống mất nháp, bước Xem trước gửi phụ huynh và đối soát `AppUnknownWriteState`.
+/// Có `PopScope` chống mất nháp, danh tính đầy đủ (`Name • StudentCode • Class • Date`),
+/// cảnh báo dị ứng riêng của bé trên mục Bữa ăn, chip gợi ý nhập nhanh cá nhân + chọn giờ ngủ,
+/// trạng thái đã lưu (`sentAt` / `recordedByName`), bước Xem trước gửi phụ huynh và đối soát `AppUnknownWriteState`.
 Future<String?> showStudentDailyReportSheet(
   BuildContext context, {
   required String studentId,
   required String studentName,
   required String dateKey,
+  String studentCode = '',
+  String className = '',
+  StudentDietaryAlert? dietaryAlert,
+  bool unverifiedAllergySource = false,
   StudentDailyReportBloc? bloc,
 }) {
   return showAppBottomSheet<String>(
@@ -33,17 +44,37 @@ Future<String?> showStudentDailyReportSheet(
       create: (_) =>
           (bloc ?? sl<StudentDailyReportBloc>())
             ..add(StudentDailyReportStarted(studentId: studentId, dateKey: dateKey)),
-      child: _StudentDailyReportSheet(studentId: studentId, studentName: studentName, dateKey: dateKey),
+      child: _StudentDailyReportSheet(
+        studentId: studentId,
+        studentName: studentName,
+        studentCode: studentCode,
+        className: className,
+        dateKey: dateKey,
+        dietaryAlert: dietaryAlert,
+        unverifiedAllergySource: unverifiedAllergySource,
+      ),
     ),
   );
 }
 
 class _StudentDailyReportSheet extends StatefulWidget {
-  const _StudentDailyReportSheet({required this.studentId, required this.studentName, required this.dateKey});
+  const _StudentDailyReportSheet({
+    required this.studentId,
+    required this.studentName,
+    required this.studentCode,
+    required this.className,
+    required this.dateKey,
+    required this.dietaryAlert,
+    required this.unverifiedAllergySource,
+  });
 
   final String studentId;
   final String studentName;
+  final String studentCode;
+  final String className;
   final String dateKey;
+  final StudentDietaryAlert? dietaryAlert;
+  final bool unverifiedAllergySource;
 
   @override
   State<_StudentDailyReportSheet> createState() => _StudentDailyReportSheetState();
@@ -66,6 +97,13 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
     for (final c in [_activities, _meals, _sleep, _health]) {
       c.addListener(_onFieldChanged);
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _prefilled) return;
+      final current = context.read<StudentDailyReportBloc>().state;
+      if (current.status == LoadStatus.success) {
+        setState(() => _onLoaded(current.existing));
+      }
+    });
   }
 
   void _onFieldChanged() {
@@ -120,6 +158,18 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
 
   bool get _isDirty => _currentContent().trimmed != _baseline.trimmed;
 
+  Future<void> _pickSleepTime() async {
+    final formatted = await showSleepTimeRangeSheet(context);
+    if (formatted == null || !mounted) return;
+    final current = _sleep.text.trim();
+    final updated = current.isEmpty ? formatted : '$current\n$formatted';
+    if (updated.length > kCareFieldMaxLength) return;
+    _sleep.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: updated.length),
+    );
+  }
+
   Future<void> _handleClose(BuildContext context, bool submitting) async {
     if (submitting) return;
     if (_isDirty) {
@@ -165,6 +215,18 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final date = SchoolTime.parseDateKey(widget.dateKey);
+    final metaParts = <String>[
+      widget.studentName,
+      if (widget.studentCode.trim().isNotEmpty) widget.studentCode.trim(),
+      if (widget.className.trim().isNotEmpty) widget.className.trim(),
+      Formatters.date(date),
+    ];
+    final headerMeta = metaParts.join(' • ');
+    final alert = widget.dietaryAlert;
+    final showMealCallout =
+        (alert != null &&
+            (alert.allergies.isNotEmpty || alert.medicalNote.trim().isNotEmpty || alert.medicalReviewRequired)) ||
+        widget.unverifiedAllergySource;
 
     return BlocConsumer<StudentDailyReportBloc, StudentDailyReportState>(
       listenWhen: (a, b) => a.status != b.status || a.submitStatus != b.submitStatus,
@@ -186,6 +248,7 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
             ? careFailureMessage(l10n, state.submitFailure!)
             : null;
         final inlineError = _localError ?? submitError;
+        final existing = state.existing;
 
         return PopScope(
           canPop: !_isDirty && !submitting,
@@ -196,9 +259,9 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
             padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
             child: DraggableScrollableSheet(
               expand: false,
-              initialChildSize: 0.82,
+              initialChildSize: 0.85,
               minChildSize: 0.5,
-              maxChildSize: 0.94,
+              maxChildSize: 0.95,
               builder: (context, scrollController) => SafeArea(
                 child: Column(
                   children: [
@@ -216,8 +279,9 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
                                       : l10n.dailyCarePersonalTitle(widget.studentName),
                                   style: theme.textTheme.titleMedium,
                                 ),
+                                const SizedBox(height: 2),
                                 Text(
-                                  Formatters.date(date),
+                                  headerMeta,
                                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                                 ),
                               ],
@@ -272,13 +336,70 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
                               const SizedBox(height: AppSpacing.sm),
                               CareContentCard(
                                 title: l10n.dailyCarePersonalReport,
-                                subtitle: widget.studentName,
+                                subtitle: headerMeta,
                                 content: _currentContent().trimmed,
                                 tone: StatusTone.primary,
                                 headerIcon: Icons.child_care_rounded,
                               ),
-                            ] else
+                            ] else ...[
+                              if (existing != null) ...[
+                                LucianInlineAlert(
+                                  tone: _isDirty ? LucianAlertTone.warning : LucianAlertTone.success,
+                                  icon: _isDirty ? Icons.edit_outlined : Icons.check_circle_outline_rounded,
+                                  title: _isDirty
+                                      ? l10n.dailyCareUnsaved
+                                      : formatCareSentBanner(
+                                          l10n,
+                                          sentAt: existing.sentAt,
+                                          recordedByName: existing.recordedByName,
+                                        ),
+                                  message: _isDirty
+                                      ? formatCareSentBanner(
+                                          l10n,
+                                          sentAt: existing.sentAt,
+                                          recordedByName: existing.recordedByName,
+                                        )
+                                      : l10n.rdCareStudentPreviewSub(widget.studentName),
+                                ),
+                                const SizedBox(height: AppSpacing.sm),
+                              ],
+                              Text(
+                                l10n.ptUpCareQuickLabel,
+                                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
                               for (final field in CareField.values) ...[
+                                if (field == CareField.meals && showMealCallout) ...[
+                                  ChildDietaryAlertCallout(
+                                    studentName: widget.studentName,
+                                    alert: widget.dietaryAlert,
+                                    unverifiedSource: widget.unverifiedAllergySource,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                ],
+                                if (field == CareField.sleep)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: ActionChip(
+                                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                                        avatar: Icon(
+                                          Icons.schedule_rounded,
+                                          size: 18,
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                        label: Text(l10n.dailyCareSleepPickAction),
+                                        onPressed: submitting ? null : _pickSleepTime,
+                                      ),
+                                    ),
+                                  ),
+                                CareQuickChips(
+                                  field: field,
+                                  scope: CareQuickScope.personal,
+                                  controller: _controllerOf(field),
+                                  enabled: !submitting,
+                                ),
                                 Builder(
                                   builder: (ctx) {
                                     final (icon, label) = careFieldMeta(l10n, field);
@@ -295,6 +416,7 @@ class _StudentDailyReportSheetState extends State<_StudentDailyReportSheet> {
                                 ),
                                 const SizedBox(height: AppSpacing.sm),
                               ],
+                            ],
                           ],
                         ),
                       },

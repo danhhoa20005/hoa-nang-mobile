@@ -64,20 +64,34 @@ class AttendanceCalendar extends StatelessWidget {
 
   Widget _cell(BuildContext context, DateTime day) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final key = SchoolTime.dateKey(day);
     final record = byDateKey[key];
+    final isFuture = key.compareTo(todayKey) > 0;
+    final isSunday = day.weekday == DateTime.sunday;
     final presentation = record == null ? null : StatusPresentation.attendance(context, record.rawStatus);
-    final (bg, fg) = presentation == null
-        ? (Colors.transparent, theme.colorScheme.onSurface)
-        : AppStatusChip.toneColors(context, presentation.tone);
+    final (bg, fg) = presentation != null
+        ? AppStatusChip.toneColors(context, presentation.tone)
+        : isFuture
+        ? (Colors.transparent, theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55))
+        : isSunday
+        ? (theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45), theme.colorScheme.onSurfaceVariant)
+        : (theme.colorScheme.surfaceContainerLowest, theme.colorScheme.onSurface);
     final isToday = key == todayKey;
     final isSelected = key == selectedDateKey;
-    final borderColor = isSelected ? theme.colorScheme.secondary : (isToday ? theme.colorScheme.primary : null);
+    final borderColor = isSelected
+        ? theme.colorScheme.secondary
+        : isToday
+        ? theme.colorScheme.primary
+        : (presentation == null && !isFuture && !isSunday ? theme.colorScheme.outlineVariant : null);
+    final statusLabel =
+        presentation?.label ??
+        (isFuture ? l10n.ptUpAttFutureDay : (isSunday ? l10n.ptUpAttWeekendDay : l10n.statusNotRecorded));
     final cell = Container(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.xs),
-        border: borderColor != null ? Border.all(color: borderColor, width: 2) : null,
+        border: borderColor != null ? Border.all(color: borderColor, width: isSelected || isToday ? 2 : 1) : null,
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -93,14 +107,15 @@ class AttendanceCalendar extends StatelessWidget {
                   _short(context, record!.status),
                   style: theme.textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w700),
                 ),
-              ],
+              ] else if (!isFuture && !isSunday)
+                Icon(Icons.remove_rounded, size: 12, color: theme.colorScheme.onSurfaceVariant),
             ],
           ),
         ),
       ),
     );
     return Semantics(
-      label: '${Formatters.date(day)}: ${presentation?.label ?? context.l10n.statusNotRecorded}',
+      label: '${Formatters.date(day)}: $statusLabel',
       button: onDayTap != null,
       excludeSemantics: true,
       child: onDayTap == null
@@ -168,10 +183,22 @@ Future<void> showAttendanceDayDetailSheet(
   BuildContext context, {
   required DateTime day,
   required AttendanceRecord? record,
+  String? todayKey,
+  VoidCallback? onOpenSameDayCare,
 }) {
   final locale = Localizations.localeOf(context).languageCode;
   final l10n = context.l10n;
   final theme = Theme.of(context);
+  final effectiveTodayKey = todayKey ?? SchoolTime.todayKey();
+  final key = SchoolTime.dateKey(day);
+  final isFuture = key.compareTo(effectiveTodayKey) > 0;
+  final isSunday = day.weekday == DateTime.sunday;
+  final unrecordedChipLabel = isFuture
+      ? l10n.ptUpAttFutureDay
+      : (isSunday ? l10n.ptUpAttWeekendDay : l10n.commonNotRecordedShort);
+  final unrecordedBodyText = isFuture
+      ? l10n.ptUpAttFutureDay
+      : (isSunday ? l10n.ptUpAttWeekendDay : l10n.attendanceNoRecordForDay);
   return showLucianBottomSheet<void>(
     context,
     expandable: false,
@@ -197,13 +224,13 @@ Future<void> showAttendanceDayDetailSheet(
                   if (pres != null)
                     pres.chip(dense: true)
                   else
-                    AppStatusChip(label: l10n.commonNotRecordedShort, tone: StatusTone.neutral, dense: true),
+                    AppStatusChip(label: unrecordedChipLabel, tone: StatusTone.neutral, dense: true),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
               if (record == null)
                 Text(
-                  l10n.attendanceNoRecordForDay,
+                  unrecordedBodyText,
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 )
               else ...[
@@ -236,6 +263,18 @@ Future<void> showAttendanceDayDetailSheet(
                   ),
               ],
               const SizedBox(height: AppSpacing.md),
+              if (!isFuture && onOpenSameDayCare != null) ...[
+                AppButton(
+                  label: l10n.ptUpAttOpenSameDayCare,
+                  icon: Icons.menu_book_outlined,
+                  variant: AppButtonVariant.outlined,
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    onOpenSameDayCare();
+                  },
+                ),
+                const SizedBox(height: AppSpacing.xs),
+              ],
               AppButton(
                 label: l10n.commonClose,
                 variant: AppButtonVariant.tonal,

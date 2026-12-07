@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -11,10 +12,130 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/domain_cards.dart';
 import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../../students/domain/entities/student.dart';
+import '../bloc/teacher_care_bloc.dart';
 import 'care_allergy_callout.dart';
 
-/// Danh sách học sinh của lớp trong màn soạn sổ chăm sóc: mỗi trẻ có nút nhập
-/// lưu ý riêng (gắn đúng `studentId`) và nút mở nhật ký riêng của bé.
+/// Tiêu đề khối lưu ý riêng từng bé trong màn soạn sổ chăm sóc lớp.
+class TeacherCareStudentsHeader extends StatelessWidget {
+  const TeacherCareStudentsHeader({super.key, required this.activeCount});
+
+  final int activeCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(l10n.dailyCareStudentNotesTitle, style: theme.textTheme.titleMedium)),
+            AppStatusChip(
+              label: l10n.dailyCareNotesCount(activeCount),
+              tone: activeCount > 0 ? StatusTone.warning : StatusTone.neutral,
+              dense: true,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(
+          l10n.dailyCareStudentNotesHelp,
+          style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.warning),
+        ),
+      ],
+    );
+  }
+}
+
+/// Danh sách ảo hóa `SliverList.builder` + `ValueKey(student.id)` + `BlocSelector` cô lập theo từng trẻ (`PT-06`)
+/// để gõ văn bản ở 4 mục chung của lớp KHÔNG rebuild lại 35 dòng học sinh.
+class TeacherCareStudentsSliver extends StatelessWidget {
+  const TeacherCareStudentsSliver({
+    super.key,
+    required this.onRetryStudents,
+    required this.onEditNote,
+    required this.onOpenPersonalReport,
+  });
+
+  final VoidCallback onRetryStudents;
+  final ValueChanged<StudentSummary> onEditNote;
+  final ValueChanged<StudentSummary> onOpenPersonalReport;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<TeacherCareBloc, TeacherCareState, ({List<StudentSummary> students, Failure? failure})>(
+      selector: (s) => (students: s.students, failure: s.studentsFailure),
+      builder: (context, roster) {
+        final l10n = context.l10n;
+        final theme = Theme.of(context);
+        if (roster.failure != null) {
+          return SliverToBoxAdapter(
+            child: AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.dailyCareStudentsError, style: theme.textTheme.labelLarge),
+                  const SizedBox(height: AppSpacing.xs),
+                  AppErrorState(failure: roster.failure!, compact: true, onRetry: onRetryStudents),
+                ],
+              ),
+            ),
+          );
+        }
+        if (roster.students.isEmpty) {
+          return SliverToBoxAdapter(
+            child: AppCard(
+              child: Text(
+                l10n.dailyCareNoStudents,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+          );
+        }
+        return SliverList.builder(
+          itemCount: roster.students.length,
+          itemBuilder: (context, index) {
+            final student = roster.students[index];
+            return Padding(
+              key: ValueKey(student.id),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: _IsolatedStudentCareTile(
+                student: student,
+                onEditNote: () => onEditNote(student),
+                onOpenPersonalReport: () => onOpenPersonalReport(student),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _IsolatedStudentCareTile extends StatelessWidget {
+  const _IsolatedStudentCareTile({required this.student, required this.onEditNote, required this.onOpenPersonalReport});
+
+  final StudentSummary student;
+  final VoidCallback onEditNote;
+  final VoidCallback onOpenPersonalReport;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<TeacherCareBloc, TeacherCareState, ({String note, StudentDietaryAlert? alert})>(
+      selector: (s) => (note: s.draft?.notes[student.id] ?? '', alert: s.dietaryAlertsByStudent[student.id]),
+      builder: (context, slice) => StudentCareTile(
+        student: student,
+        note: slice.note,
+        dietaryAlert: slice.alert,
+        onEditNote: onEditNote,
+        onOpenPersonalReport: onOpenPersonalReport,
+      ),
+    );
+  }
+}
+
+/// Danh sách học sinh của lớp dạng khối hộp độc lập (dùng cho preview/widget test cô lập).
 class TeacherCareStudentsSection extends StatelessWidget {
   const TeacherCareStudentsSection({
     super.key,
@@ -44,21 +165,7 @@ class TeacherCareStudentsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(l10n.dailyCareStudentNotesTitle, style: theme.textTheme.titleMedium)),
-            AppStatusChip(
-              label: l10n.dailyCareNotesCount(activeCount),
-              tone: activeCount > 0 ? StatusTone.warning : StatusTone.neutral,
-              dense: true,
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xxs),
-        Text(
-          l10n.dailyCareStudentNotesHelp,
-          style: theme.textTheme.bodySmall?.copyWith(color: context.semantic.warning),
-        ),
+        TeacherCareStudentsHeader(activeCount: activeCount),
         const SizedBox(height: AppSpacing.sm),
         if (studentsFailure != null)
           AppCard(
@@ -81,8 +188,9 @@ class TeacherCareStudentsSection extends StatelessWidget {
         else
           for (final student in students)
             Padding(
+              key: ValueKey(student.id),
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: _StudentCareTile(
+              child: StudentCareTile(
                 student: student,
                 note: notes[student.id] ?? '',
                 dietaryAlert: dietaryAlertsByStudent[student.id],
@@ -95,8 +203,11 @@ class TeacherCareStudentsSection extends StatelessWidget {
   }
 }
 
-class _StudentCareTile extends StatelessWidget {
-  const _StudentCareTile({
+/// Một dòng học sinh trong màn chăm sóc lớp — gắn tên đầy đủ của bé vào tooltip/semantics
+/// của cả nút Lưu ý riêng lẫn nút Nhật ký chăm sóc riêng (`PT-06`).
+class StudentCareTile extends StatelessWidget {
+  const StudentCareTile({
+    super.key,
     required this.student,
     required this.note,
     required this.dietaryAlert,
@@ -118,6 +229,9 @@ class _StudentCareTile extends StatelessWidget {
     final alert = dietaryAlert;
     final hasAllergyBadge =
         alert != null && (alert.allergies.isNotEmpty || alert.medicalNote.isNotEmpty || alert.medicalReviewRequired);
+    final noteLabel = l10n.ptUpCareNoteActionFor(student.fullName);
+    final personalLogLabel = l10n.ptUpCarePersonalLogActionFor(student.fullName);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -138,7 +252,7 @@ class _StudentCareTile extends StatelessWidget {
             spacing: AppSpacing.xxs,
             children: [
               IconButton(
-                tooltip: hasNote ? l10n.dailyCareEditNote : l10n.dailyCareAddNote,
+                tooltip: noteLabel,
                 onPressed: onEditNote,
                 icon: Icon(
                   hasNote ? Icons.edit_note_rounded : Icons.note_add_outlined,
@@ -146,7 +260,7 @@ class _StudentCareTile extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: l10n.dailyCarePersonalLog,
+                tooltip: personalLogLabel,
                 onPressed: onOpenPersonalReport,
                 icon: Icon(Icons.menu_book_outlined, color: theme.colorScheme.primary),
               ),

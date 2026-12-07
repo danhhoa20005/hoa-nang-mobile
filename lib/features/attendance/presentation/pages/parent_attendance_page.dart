@@ -6,10 +6,12 @@ import 'package:intl/intl.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -184,8 +186,22 @@ class _BodyState extends State<_Body> {
 
   Future<void> _onDayTap(DateTime day) async {
     final key = SchoolTime.dateKey(day);
+    final todayKey = SchoolTime.todayKey();
+    final canOpenCare = key.compareTo(todayKey) <= 0 && readTenantModuleEnabled(context, TenantModules.dailyCare);
     setState(() => _selectedDateKey = key);
-    await showAttendanceDayDetailSheet(context, day: day, record: widget.state.byDateKey[key]);
+    await showAttendanceDayDetailSheet(
+      context,
+      day: day,
+      record: widget.state.byDateKey[key],
+      todayKey: todayKey,
+      onOpenSameDayCare: canOpenCare
+          ? () {
+              if (GoRouter.maybeOf(context) != null) {
+                context.go('${AppPaths.parentCare}?date=$key');
+              }
+            }
+          : null,
+    );
   }
 
   @override
@@ -211,6 +227,21 @@ class _BodyState extends State<_Body> {
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         ),
         LastUpdatedLabel(time: state.lastUpdated),
+        const SizedBox(height: AppSpacing.xs),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: AppButton(
+            label: l10n.ptUpAttViewLeaveList,
+            icon: Icons.list_alt_outlined,
+            variant: AppButtonVariant.outlined,
+            expand: false,
+            onPressed: () {
+              if (GoRouter.maybeOf(context) != null) {
+                context.push(LeaveRequestsPaths.parentList);
+              }
+            },
+          ),
+        ),
         const SizedBox(height: AppSpacing.xs),
         HnStatStrip(
           items: [

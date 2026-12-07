@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/privacy_mask.dart';
 import '../../../students/domain/entities/student.dart';
 
 /// Tiện ích hiển thị nhãn trường và đối chiếu giá trị cũ/mới cho yêu cầu sửa hồ sơ.
@@ -28,11 +29,15 @@ abstract final class ProfileChangeDisplayHelper {
   }
 
   /// Trích giá trị hiện tại từ [student] cho [field]; trả `l10n.rdProfReqCurrentEmpty` nếu trống.
+  ///
+  /// SECURITY (`P-10`): Mặc định che mã BHYT (`healthInsuranceCode`) bằng [PrivacyMask.code]
+  /// trong danh sách/lịch sử yêu cầu để chống nhìn trộm thông tin định danh trẻ.
   static String currentValueForField(
     BuildContext context, {
     required String field,
     required StudentDetail? student,
     required String locale,
+    bool maskSensitive = true,
   }) {
     final l10n = context.l10n;
     if (student == null) return l10n.rdProfReqCurrentEmpty;
@@ -46,7 +51,12 @@ abstract final class ProfileChangeDisplayHelper {
       'ethnicity' =>
         student.ethnicity.trim().isEmpty ? '' : PreschoolEnums.ethnicityLabel(student.ethnicity.trim(), locale),
       'birthPlace' => student.birthPlace.trim(),
-      'healthInsuranceCode' => student.healthInsuranceCode.trim(),
+      'healthInsuranceCode' =>
+        student.healthInsuranceCode.trim().isEmpty
+            ? ''
+            : (maskSensitive
+                  ? PrivacyMask.code(student.healthInsuranceCode.trim(), revealed: false)
+                  : student.healthInsuranceCode.trim()),
       'bloodType' => student.bloodType.trim(),
       'allergies' => student.resolvedAllergyItems.map((a) => a.displayLabel).where((s) => s.isNotEmpty).join('; '),
       'disease' => student.resolvedDiseaseInfo?.summaryText ?? student.diseaseNote.trim(),
@@ -77,12 +87,13 @@ abstract final class ProfileChangeDisplayHelper {
     return cleaned;
   }
 
-  /// Định dạng giá trị đề nghị từ `ProfileChangeEntry.displayValue`.
+  /// Định dạng giá trị đề nghị từ `ProfileChangeEntry.displayValue` (lịch sử yêu cầu).
   static String proposedValueForEntry(
     BuildContext context, {
     required String field,
     required String rawDisplayValue,
     required String locale,
+    bool maskSensitive = true,
   }) {
     final trimmed = rawDisplayValue.trim();
     if (trimmed.isEmpty || trimmed == '—') return context.l10n.rdProfReqCurrentEmpty;
@@ -90,6 +101,7 @@ abstract final class ProfileChangeDisplayHelper {
       'birthDate' => _formatBirthDateString(trimmed, locale),
       'gender' => _genderLabelOrFallback(context, trimmed),
       'ethnicity' => PreschoolEnums.ethnicityLabel(trimmed, locale),
+      'healthInsuranceCode' => maskSensitive ? PrivacyMask.code(trimmed, revealed: false) : trimmed,
       _ => trimmed,
     };
   }
@@ -102,7 +114,13 @@ abstract final class ProfileChangeDisplayHelper {
     required String locale,
   }) {
     final formatted = _formatRawObject(rawValue, locale);
-    return proposedValueForEntry(context, field: field, rawDisplayValue: formatted, locale: locale);
+    return proposedValueForEntry(
+      context,
+      field: field,
+      rawDisplayValue: formatted,
+      locale: locale,
+      maskSensitive: false,
+    );
   }
 
   static String _formatBirthDateString(String raw, String locale) {

@@ -255,6 +255,14 @@ class _ThreadBody extends StatelessWidget {
     final now = SchoolTime.now();
     final todayKey = SchoolTime.dateKey(now);
     final yesterdayKey = SchoolTime.dateKey(DateTime(now.year, now.month, now.day - 1));
+    var latestConfirmedMineIndex = -1;
+    for (var i = state.items.length - 1; i >= 0; i--) {
+      final candidate = state.items[i];
+      if (!candidate.isLocal && state.isMine(candidate.message) && !candidate.message.deleted) {
+        latestConfirmedMineIndex = i;
+        break;
+      }
+    }
 
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
@@ -291,6 +299,7 @@ class _ThreadBody extends StatelessWidget {
           final messageWidget = ChatMessageItem(
             item: item,
             isMine: isMine,
+            showSentConfirmed: chronoIndex == latestConfirmedMineIndex,
             onLongPress: canEditOrDelete ? () => onLongPress(item) : null,
             onCheckDelivery: item.delivery == DeliveryState.unknown ? onCheckDelivery : null,
             onRetry: item.isFailedOrUnknown ? () => onRetrySend(item.key) : null,

@@ -1,15 +1,25 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/di/injector.dart';
+import 'package:school_mobile/app/router/app_paths.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
+import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
 import 'package:school_mobile/features/daily_care/domain/entities/care_entities.dart';
 import 'package:school_mobile/features/daily_care/domain/usecases/daily_care_usecases.dart';
+import 'package:school_mobile/features/daily_care/presentation/bloc/student_daily_report_bloc.dart';
 import 'package:school_mobile/features/daily_care/presentation/bloc/teacher_care_bloc.dart';
+import 'package:school_mobile/features/daily_care/presentation/pages/teacher_care_page.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/care_allergy_callout.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/care_preview_sheet.dart';
+import 'package:school_mobile/features/daily_care/presentation/widgets/care_quick_chips.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/sleep_time_helper.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/teacher_care_students_section.dart';
 import 'package:school_mobile/features/nutrition/domain/entities/nutrition_entities.dart';
@@ -17,6 +27,8 @@ import 'package:school_mobile/features/nutrition/domain/usecases/nutrition_useca
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
+import 'package:school_mobile/l10n/gen/app_localizations_en.dart';
+import 'package:school_mobile/l10n/gen/app_localizations_vi.dart';
 
 class _MockGetReports extends Mock implements GetClassCareReports {}
 
@@ -26,9 +38,16 @@ class _MockGetStudents extends Mock implements GetClassStudents {}
 
 class _MockGetAlerts extends Mock implements GetClassroomDietaryAlerts {}
 
-Widget _app(Widget child) => MaterialApp(
+class _MockClassSelectorBloc extends MockBloc<ClassSelectorEvent, ClassSelectorState> implements ClassSelectorBloc {}
+
+class _MockTeacherCareBloc extends MockBloc<TeacherCareEvent, TeacherCareState> implements TeacherCareBloc {}
+
+class _MockStudentDailyReportBloc extends MockBloc<StudentDailyReportEvent, StudentDailyReportState>
+    implements StudentDailyReportBloc {}
+
+Widget _app(Widget child, {Locale locale = const Locale('vi')}) => MaterialApp(
   theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
-  locale: const Locale('vi'),
+  locale: locale,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: SingleChildScrollView(child: child)),
@@ -53,6 +72,10 @@ void main() {
   late _MockSaveReport saveReport;
   late _MockGetStudents getStudents;
   late _MockGetAlerts getAlerts;
+
+  setUpAll(() {
+    registerFallbackValue(const StudentDailyReportStarted(studentId: 's1', dateKey: '2026-12-03'));
+  });
 
   setUp(() {
     getReports = _MockGetReports();
@@ -113,17 +136,268 @@ void main() {
     },
   );
 
-  testWidgets('T03/T16: CareAllergyCallout hiện cảnh báo đỏ + Thử lại khi lỗi (không nói Không có dị ứng)', (
+  testWidgets(
+    'T03/T16: CareAllergyCallout hiện cảnh báo đỏ + Thử lại khi lỗi và cảnh báo đối chiếu khi unverifiedSource',
+    (tester) async {
+      var retried = false;
+      await tester.pumpWidget(_app(CareAllergyCallout(failure: const NetworkFailure(), onRetry: () => retried = true)));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Không tải được cảnh báo dị ứng lớp'), findsOneWidget);
+      expect(find.textContaining('Không có trẻ nào'), findsNothing);
+      await tester.tap(find.text('Thử lại'));
+      expect(retried, isTrue);
+
+      // Khi nutrition=OFF (unverifiedSource = true, alerts == null, failure == null) -> hiện cảnh báo đối chiếu hồ sơ!
+      await tester.pumpWidget(_app(CareAllergyCallout(unverifiedSource: true, onRetry: () {})));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Chưa tải được nguồn dị ứng tự động — vui lòng đối chiếu hồ sơ sức khỏe của bé trước giờ ăn.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'T-07: CareQuickChips song ngữ VI/EN không chứa "Bình thường"/"Normal", nối văn bản <= 1000 ký tự và sửa tự do',
+    (tester) async {
+      final vi = AppLocalizationsVi();
+      final en = AppLocalizationsEn();
+      for (final scope in CareQuickScope.values) {
+        for (final field in CareField.values) {
+          for (final label in [...careQuickSuggestions(vi, field, scope), ...careQuickSuggestions(en, field, scope)]) {
+            expect(label.toLowerCase(), isNot(contains('bình thường')));
+            expect(label.toLowerCase(), isNot(contains('normal')));
+          }
+        }
+      }
+
+      // Kiểm tra không dư dấu " · " khi recordedByName trống (08:30 UTC = 15:30 giờ trường VN).
+      final sentUtc = DateTime.utc(2026, 12, 3, 8, 30);
+      expect(formatCareSentBanner(vi, sentAt: sentUtc, recordedByName: '  '), 'Gửi lúc 15:30');
+      expect(formatCareSentBanner(vi, sentAt: sentUtc, recordedByName: 'Cô Lan'), 'Đã gửi lúc 15:30 · Cô Lan');
+
+      final ctrl = TextEditingController();
+      addTearDown(ctrl.dispose);
+      String? latestChanged;
+
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              CareQuickChips(
+                field: CareField.meals,
+                scope: CareQuickScope.classroom,
+                controller: ctrl,
+                onChanged: (v) => latestChanged = v,
+              ),
+              TextField(controller: ctrl),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(ctrl.text, isEmpty);
+      await tester.tap(find.text('Đa số bé ăn hết suất'));
+      await tester.pumpAndSettle();
+      expect(ctrl.text, 'Đa số bé ăn hết suất');
+      expect(latestChanged, 'Đa số bé ăn hết suất');
+
+      await tester.tap(find.text('Lớp ăn ngon miệng'));
+      await tester.pumpAndSettle();
+      expect(ctrl.text, 'Đa số bé ăn hết suất; Lớp ăn ngon miệng');
+
+      // Giới hạn kCareFieldMaxLength = 1000 ký tự.
+      ctrl.text = 'a' * 995;
+      appendCareQuickSuggestion(controller: ctrl, suggestion: 'Vận động ngoài trời');
+      expect(ctrl.text.length, lessThanOrEqualTo(kCareFieldMaxLength));
+
+      // Bản tiếng Anh.
+      final enCtrl = TextEditingController();
+      addTearDown(enCtrl.dispose);
+      await tester.pumpWidget(
+        _app(
+          CareQuickChips(field: CareField.meals, scope: CareQuickScope.personal, controller: enCtrl),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(en.ptUpCareQuickPersonalMeals1), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'T-08: điều hướng /teacher/care?studentId=s1 tự mở StudentDailyReportSheet kèm danh tính, dị ứng & giờ gửi',
+    (tester) async {
+      final classBloc = _MockClassSelectorBloc();
+      final careBloc = _MockTeacherCareBloc();
+      final personalBloc = _MockStudentDailyReportBloc();
+
+      when(() => classBloc.state).thenReturn(
+        const ClassSelectorState(
+          status: LoadStatus.success,
+          classrooms: [Classroom(id: 'c1', name: 'Lớp Mầm 1', studentCount: 2)],
+          selectedId: 'c1',
+        ),
+      );
+      when(() => careBloc.state).thenReturn(
+        const TeacherCareState(
+          classroomId: 'c1',
+          dateKey: '2026-12-03',
+          status: LoadStatus.success,
+          students: [
+            StudentSummary(
+              id: 's1',
+              fullName: 'Bé Nam',
+              studentCode: 'HS01',
+              classroomId: 'c1',
+              className: 'Lớp Mầm 1',
+            ),
+          ],
+          dietaryAlerts: _alerts,
+          draft: CareReportDraft(classroomId: 'c1', dateKey: '2026-12-03'),
+          baseline: CareReportDraft(classroomId: 'c1', dateKey: '2026-12-03'),
+        ),
+      );
+      when(() => personalBloc.state).thenReturn(
+        StudentDailyReportState(
+          studentId: 's1',
+          dateKey: '2026-12-03',
+          status: LoadStatus.success,
+          existing: StudentDailyReport(
+            id: 'dr1',
+            dateKey: '2026-12-03',
+            content: const CareContent(meals: 'Uống sữa hạt'),
+            recordedByName: 'Cô Mai',
+            sentAt: DateTime.utc(2026, 12, 3, 4, 20),
+          ),
+        ),
+      );
+
+      if (sl.isRegistered<StudentDailyReportBloc>()) {
+        await sl.unregister<StudentDailyReportBloc>();
+      }
+      sl.registerFactory<StudentDailyReportBloc>(() => personalBloc);
+      addTearDown(() async {
+        if (sl.isRegistered<StudentDailyReportBloc>()) {
+          await sl.unregister<StudentDailyReportBloc>();
+        }
+      });
+
+      final router = GoRouter(
+        initialLocation: '${AppPaths.teacherCare}?studentId=s1',
+        routes: [
+          GoRoute(
+            path: AppPaths.teacherCare,
+            builder: (_, state) => MultiBlocProvider(
+              providers: [
+                BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+                BlocProvider<TeacherCareBloc>.value(value: careBloc),
+              ],
+              child: TeacherCareView(
+                initialStudentId: state.uri.queryParameters['studentId'],
+                initialDateKey: state.uri.queryParameters['date'],
+              ),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Sheet nhật ký riêng tự động mở đúng Bé Nam • HS01 • Lớp Mầm 1 • 03/12/2026 + cảnh báo dị ứng + metadata đã lưu.
+      expect(find.text('Nhật ký riêng · Bé Nam'), findsOneWidget);
+      expect(find.text('Bé Nam • HS01 • Lớp Mầm 1 • 03/12/2026'), findsOneWidget);
+      expect(find.text('Đã gửi lúc 11:20 · Cô Mai'), findsOneWidget);
+      final sheetScrollable = find
+          .descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(find.text('Ăn hết suất'), 150, scrollable: sheetScrollable);
+      expect(find.text('Dị ứng: Sữa bò'), findsAtLeastNWidgets(1));
+      expect(find.text('Ăn hết suất'), findsOneWidget);
+    },
+  );
+
+  testWidgets('PT-06: danh sách 35 trẻ dùng CustomScrollView + SliverList.builder và semantics nút gắn tên đầy đủ', (
     tester,
   ) async {
-    var retried = false;
-    await tester.pumpWidget(_app(CareAllergyCallout(failure: const NetworkFailure(), onRetry: () => retried = true)));
+    final classBloc = _MockClassSelectorBloc();
+    final careBloc = _MockTeacherCareBloc();
+    final students35 = [
+      for (var i = 1; i <= 35; i++)
+        StudentSummary(
+          id: 's$i',
+          fullName: 'Bé Học Sinh $i',
+          studentCode: 'HS${i.toString().padLeft(2, '0')}',
+          classroomId: 'c1',
+        ),
+    ];
+
+    when(() => classBloc.state).thenReturn(
+      const ClassSelectorState(
+        status: LoadStatus.success,
+        classrooms: [Classroom(id: 'c1', name: 'Lớp Lá 1', studentCount: 35)],
+        selectedId: 'c1',
+      ),
+    );
+    final s0 = TeacherCareState(
+      classroomId: 'c1',
+      dateKey: '2026-12-03',
+      status: LoadStatus.success,
+      students: students35,
+      draft: const CareReportDraft(classroomId: 'c1', dateKey: '2026-12-03'),
+      baseline: const CareReportDraft(classroomId: 'c1', dateKey: '2026-12-03'),
+    );
+    final s1 = s0.copyWith(
+      draft: () => const CareReportDraft(
+        classroomId: 'c1',
+        dateKey: '2026-12-03',
+        content: CareContent(activities: 'Vẽ tranh mùa xuân'),
+      ),
+    );
+    whenListen(careBloc, Stream<TeacherCareState>.fromIterable([s1]), initialState: s0);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+        locale: const Locale('vi'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+            BlocProvider<TeacherCareBloc>.value(value: careBloc),
+          ],
+          child: const TeacherCareView(),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('Không tải được cảnh báo dị ứng lớp'), findsOneWidget);
-    expect(find.textContaining('Không có trẻ nào'), findsNothing);
-    await tester.tap(find.text('Thử lại'));
-    expect(retried, isTrue);
+    expect(find.byType(CustomScrollView), findsOneWidget);
+    final customScrollable = find
+        .descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(find.byTooltip('Lưu ý riêng cho Bé Học Sinh 1'), 220, scrollable: customScrollable);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SliverList), findsOneWidget);
+    // SliverList chỉ mount các dòng trong viewport + cacheExtent, không mount hết cả 35 thẻ cùng lúc!
+    expect(find.byType(StudentCareTile).evaluate().length, greaterThan(0));
+    expect(find.byType(StudentCareTile).evaluate().length, lessThan(35));
+    expect(find.byTooltip('Lưu ý riêng cho Bé Học Sinh 1'), findsOneWidget);
+    expect(find.byTooltip('Nhật ký chăm sóc riêng của Bé Học Sinh 1'), findsOneWidget);
   });
 
   testWidgets('T16/T19: huy hiệu dị ứng hiện trong danh sách trẻ và màn xem trước sổ', (tester) async {
@@ -143,6 +417,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Dị ứng: Sữa bò'), findsOneWidget);
+    expect(find.byTooltip('Lưu ý riêng cho Bé Nam'), findsOneWidget);
+    expect(find.byTooltip('Nhật ký chăm sóc riêng của Bé Nam'), findsOneWidget);
 
     await tester.pumpWidget(
       _app(

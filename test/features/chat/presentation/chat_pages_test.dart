@@ -115,5 +115,51 @@ void main() {
 
     await tester.tap(find.text('Gửi lại'));
     verify(() => threadBloc.add(const ChatMessageRetried('local-1'))).called(1);
+    expect(find.text('Đã gửi'), findsNothing);
+  });
+
+  testWidgets('P-11 & T-11: ChatThreadView chỉ hiện nhãn Đã gửi trên tin gửi đi đã xác nhận mới nhất', (tester) async {
+    when(() => threadBloc.state).thenReturn(
+      ChatThreadState(
+        conversationId: 'c1',
+        myUserId: 'u1',
+        status: LoadStatus.success,
+        items: [
+          ThreadItem(
+            key: 'm1',
+            message: ChatMessage(
+              id: 'm1',
+              senderId: 'u1',
+              body: 'Tin cũ của tôi',
+              createdAt: DateTime.utc(2026, 12, 1, 2),
+            ),
+          ),
+          ThreadItem(
+            key: 'm2',
+            message: ChatMessage(
+              id: 'm2',
+              senderId: 't1',
+              body: 'Tin của cô giáo',
+              createdAt: DateTime.utc(2026, 12, 1, 3),
+            ),
+          ),
+          ThreadItem(
+            key: 'm3',
+            message: ChatMessage(
+              id: 'm3',
+              senderId: 'u1',
+              body: 'Tin mới nhất của tôi',
+              createdAt: DateTime.utc(2026, 12, 1, 4),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(wrap(const ChatThreadView(conversationId: 'c1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tin mới nhất của tôi'), findsOneWidget);
+    expect(find.text('Đã gửi'), findsOneWidget);
   });
 }

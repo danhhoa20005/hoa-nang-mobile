@@ -4,11 +4,15 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/router/app_paths.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/formatting/formatters.dart';
 import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/core/session/tenant_modules.dart';
 import 'package:school_mobile/core/widgets/app_skeleton.dart';
 import 'package:school_mobile/core/widgets/app_states.dart';
 import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
@@ -18,6 +22,9 @@ import 'package:school_mobile/features/attendance/presentation/bloc/attendance_r
 import 'package:school_mobile/features/attendance/presentation/bloc/parent_attendance_bloc.dart';
 import 'package:school_mobile/features/attendance/presentation/bloc/teacher_attendance_bloc.dart';
 import 'package:school_mobile/features/attendance/presentation/pages/parent_attendance_page.dart';
+import 'package:school_mobile/features/attendance/presentation/widgets/attendance_calendar.dart';
+import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
+import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/domain/repositories/student_repository.dart';
 import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
@@ -32,6 +39,8 @@ class _MockChildBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> im
 
 class _MockParentAttendanceBloc extends MockBloc<ParentAttendanceEvent, ParentAttendanceState>
     implements ParentAttendanceBloc {}
+
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {}
 
 const _s1 = StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01');
 const _s2 = StudentSummary(id: 's2', fullName: 'Bé Minh Khôi', studentCode: 'HS02');
@@ -179,5 +188,199 @@ void main() {
     childController.add(clearedState);
     await tester.pumpAndSettle();
     verify(() => parentBloc.add(const ParentAttendanceCleared())).called(1);
+  });
+
+  testWidgets(
+    'P-05: phân biệt ngày tương lai/Chủ nhật, điều hướng Sổ bé cùng ngày (theo module) và Đơn xin nghỉ đã gửi',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: AttendanceCalendar(
+              month: DateTime(2026, 12),
+              byDateKey: const {
+                '2026-12-02': AttendanceRecord(id: 'r1', studentId: 's1', dateKey: '2026-12-02', rawStatus: 'present'),
+              },
+              todayKey: '2026-12-10',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 06/12/2026 là Chủ nhật quá khứ -> Ngày nghỉ cuối tuần; 15/12/2026 > todayKey -> Chưa đến ngày học; 01/12/2026 -> Chưa điểm danh.
+      expect(find.bySemanticsLabel('06/12/2026: Ngày nghỉ cuối tuần'), findsOneWidget);
+      expect(find.bySemanticsLabel('15/12/2026: Chưa đến ngày học'), findsOneWidget);
+      expect(find.bySemanticsLabel('01/12/2026: Chưa điểm danh'), findsOneWidget);
+      semantics.dispose();
+    },
+  );
+
+  testWidgets('P-05: điều hướng Sổ bé cùng ngày (?date=) và Đơn xin nghỉ đã gửi trên ParentAttendanceView', (
+    tester,
+  ) async {
+    // Kiểm tra điều hướng thực tế trên ParentAttendanceView với GoRouter & module gate daily_care.
+    final childBloc = _MockChildBloc();
+    final parentBloc = _MockParentAttendanceBloc();
+    final authBloc = _MockAuthBloc();
+    when(
+      () => childBloc.state,
+    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_s1], selectedId: 's1'));
+    final today = SchoolTime.now();
+    final pastMonth = DateTime(today.year, today.month - 1);
+    final pastDayKey = SchoolTime.dateKey(DateTime(pastMonth.year, pastMonth.month, 3));
+    when(() => parentBloc.state).thenReturn(
+      ParentAttendanceState(
+        studentId: 's1',
+        month: pastMonth,
+        status: LoadStatus.success,
+        records: [AttendanceRecord(id: 'ra', studentId: 's1', dateKey: pastDayKey, rawStatus: 'present')],
+      ),
+    );
+    AuthState buildAuth({required bool dailyCareEnabled}) => AuthState(
+      status: AuthStatus.authenticated,
+      session: AuthSession(
+        user: const AuthUser(id: 'u1', username: 'p1', role: UserRole.parent, rawRole: 'parent', fullName: 'Phụ huynh'),
+        tenant: Tenant(
+          id: 't1',
+          code: 'HN',
+          name: 'Hoa Nắng',
+          status: 'active',
+          moduleGateConfigured: true,
+          enabledModules: [TenantModules.attendance, if (dailyCareEnabled) TenantModules.dailyCare],
+        ),
+      ),
+    );
+    when(() => authBloc.state).thenReturn(buildAuth(dailyCareEnabled: true));
+
+    String? lastCareDateParam;
+    var openedLeaveList = false;
+    final router = GoRouter(
+      initialLocation: AttendancePaths.parent,
+      routes: [
+        GoRoute(path: AttendancePaths.parent, builder: (_, _) => const ParentAttendanceView()),
+        GoRoute(
+          path: AppPaths.parentCare,
+          builder: (_, state) {
+            lastCareDateParam = state.uri.queryParameters['date'];
+            return const Scaffold(body: Text('CARE_DEST'));
+          },
+        ),
+        GoRoute(
+          path: LeaveRequestsPaths.parentList,
+          builder: (_, _) {
+            openedLeaveList = true;
+            return const Scaffold(body: Text('LEAVE_LIST_DEST'));
+          },
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+          BlocProvider<ParentAttendanceBloc>.value(value: parentBloc),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Nút liên kết nhanh tới danh sách đơn xin nghỉ đã gửi.
+    expect(find.text('Đơn xin nghỉ đã gửi'), findsOneWidget);
+    await tester.tap(find.text('Đơn xin nghỉ đã gửi'));
+    await tester.pumpAndSettle();
+    expect(openedLeaveList, isTrue);
+    router.pop();
+    await tester.pumpAndSettle();
+
+    // Khi daily_care bật và ngày <= hôm nay -> hiện nút "Xem Sổ bé ngày này" điều hướng đúng ?date=.
+    final day3 = find.descendant(of: find.byType(AttendanceCalendar), matching: find.text('3'));
+    await tester.scrollUntilVisible(day3, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(day3);
+    await tester.pumpAndSettle();
+    await tester.tap(day3);
+    await tester.pumpAndSettle();
+    expect(find.text('Xem Sổ bé ngày này'), findsOneWidget);
+    await tester.tap(find.text('Xem Sổ bé ngày này'));
+    await tester.pumpAndSettle();
+    expect(lastCareDateParam, pastDayKey);
+  });
+
+  testWidgets('P-05: ẩn nút Xem Sổ bé ngày này khi trường tắt module daily_care', (tester) async {
+    final parentBloc = _MockParentAttendanceBloc();
+    final childBloc = _MockChildBloc();
+    final authBloc = _MockAuthBloc();
+    when(
+      () => childBloc.state,
+    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_s1], selectedId: 's1'));
+    final today = SchoolTime.now();
+    final pastMonth = DateTime(today.year, today.month - 1);
+    final pastDayKey = SchoolTime.dateKey(DateTime(pastMonth.year, pastMonth.month, 3));
+    when(() => parentBloc.state).thenReturn(
+      ParentAttendanceState(
+        studentId: 's1',
+        month: pastMonth,
+        status: LoadStatus.success,
+        records: [AttendanceRecord(id: 'ra', studentId: 's1', dateKey: pastDayKey, rawStatus: 'present')],
+      ),
+    );
+    when(() => authBloc.state).thenReturn(
+      const AuthState(
+        status: AuthStatus.authenticated,
+        session: AuthSession(
+          user: AuthUser(id: 'u1', username: 'p1', role: UserRole.parent, rawRole: 'parent', fullName: 'Phụ huynh'),
+          tenant: Tenant(
+            id: 't1',
+            code: 'HN',
+            name: 'Hoa Nắng',
+            status: 'active',
+            moduleGateConfigured: true,
+            enabledModules: [TenantModules.attendance],
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<AuthBloc>.value(value: authBloc),
+          BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+          BlocProvider<ParentAttendanceBloc>.value(value: parentBloc),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const ParentAttendanceView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final day3 = find.descendant(of: find.byType(AttendanceCalendar), matching: find.text('3'));
+    await tester.scrollUntilVisible(day3, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(day3);
+    await tester.pumpAndSettle();
+    await tester.tap(day3);
+    await tester.pumpAndSettle();
+    expect(find.text('Xem Sổ bé ngày này'), findsNothing);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
   });
 }

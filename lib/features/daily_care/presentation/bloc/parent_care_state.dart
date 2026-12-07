@@ -10,6 +10,7 @@ final class ParentCareState extends Equatable {
     this.classFailure,
     this.personalFailure,
     this.filterDateKey,
+    this.filterInitialized = false,
     this.lastUpdated,
     this.hasLoadedOnce = false,
   });
@@ -26,6 +27,7 @@ final class ParentCareState extends Equatable {
   /// Lỗi nguồn nhật ký riêng.
   final Failure? personalFailure;
   final String? filterDateKey;
+  final bool filterInitialized;
   final DateTime? lastUpdated;
   final bool hasLoadedOnce;
 
@@ -49,6 +51,7 @@ final class ParentCareState extends Equatable {
     Failure? Function()? classFailure,
     Failure? Function()? personalFailure,
     String? Function()? filterDateKey,
+    bool? filterInitialized,
     DateTime? lastUpdated,
     bool? hasLoadedOnce,
   }) {
@@ -61,6 +64,7 @@ final class ParentCareState extends Equatable {
       classFailure: classFailure == null ? this.classFailure : classFailure(),
       personalFailure: personalFailure == null ? this.personalFailure : personalFailure(),
       filterDateKey: filterDateKey == null ? this.filterDateKey : filterDateKey(),
+      filterInitialized: filterInitialized ?? this.filterInitialized,
       lastUpdated: lastUpdated ?? this.lastUpdated,
       hasLoadedOnce: hasLoadedOnce ?? this.hasLoadedOnce,
     );
@@ -76,6 +80,7 @@ final class ParentCareState extends Equatable {
     classFailure,
     personalFailure,
     filterDateKey,
+    filterInitialized,
     lastUpdated,
     hasLoadedOnce,
   ];

@@ -5,12 +5,12 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_svg.dart';
-import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../../core/widgets/hn_motion.dart';
 import '../../../../core/widgets/lucian_bell_button.dart';
@@ -112,8 +112,9 @@ class ParentHomeTopBar extends StatelessWidget {
   }
 }
 
-/// Đầu trang chủ phụ huynh chuẩn bố cục quản lý **Hoa Nắng (P01)**:
-/// tiêu đề trang gọn (`HnPageHeading`), thẻ chọn bé (`HnContextSelectorCard`) và thẻ trạng thái (`HnStatusHeroCard`).
+/// Đầu trang chủ phụ huynh chuẩn bố cục quản lý **Hoa Nắng (P-02)**:
+/// thẻ ngữ cảnh bé gọn (`[Avatar] [Tên bé • Lớp • Trường]` + nút `[Đổi bé]` độc lập),
+/// thẻ trạng thái đến trường / bàn giao (`HnStatusHeroCard`) và 2 nút thao tác nhanh.
 class ParentHomeStoryHero extends StatelessWidget {
   const ParentHomeStoryHero({
     super.key,
@@ -124,10 +125,13 @@ class ParentHomeStoryHero extends StatelessWidget {
     required this.onNavigate,
     required this.onSwitchTab,
     this.attendance,
+    this.todayPickup,
     this.showAttendance = true,
+    this.showPickup = false,
     this.showTopBar = true,
     this.onAttendanceTap,
     this.onRetryAttendance,
+    this.onRetryPickup,
     this.clock,
   });
 
@@ -138,17 +142,17 @@ class ParentHomeStoryHero extends StatelessWidget {
   final ValueChanged<String> onNavigate;
   final ValueChanged<String> onSwitchTab;
   final HomeSectionState<TodayAttendance>? attendance;
+  final HomeSectionState<TodayPickupStatus>? todayPickup;
   final bool showAttendance;
+  final bool showPickup;
   final bool showTopBar;
   final VoidCallback? onAttendanceTap;
   final VoidCallback? onRetryAttendance;
+  final VoidCallback? onRetryPickup;
   final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final hour = SchoolTime.now(clock?.call()).hour;
-    final greeting = greetingForHour(context, hour);
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
     return Column(
@@ -164,16 +168,11 @@ class ParentHomeStoryHero extends StatelessWidget {
             onSwitchTab: onSwitchTab,
           ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: gutter),
+          padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HnPageHeading(
-                eyebrow: greeting,
-                title: parentName.isNotEmpty ? parentName : l10n.navHome,
-                subtitle: schoolName.isNotEmpty ? schoolName : null,
-              ),
-              _ChildContextCard(onOpenProfile: () => onNavigate('/parent/profile')),
+              _ChildContextCard(schoolName: schoolName, onOpenProfile: () => onNavigate('/parent/profile')),
               if (showAttendance) ...[
                 const SizedBox(height: AppSpacing.xs + 2),
                 HnStaggerReveal(
@@ -181,8 +180,11 @@ class ParentHomeStoryHero extends StatelessWidget {
                   slideY: 10,
                   child: ParentTodayStatusHero(
                     attendance: attendance,
+                    todayPickup: todayPickup,
+                    showPickup: showPickup,
                     onTap: onAttendanceTap ?? () => onNavigate('/parent/attendance'),
                     onRetry: onRetryAttendance,
+                    onRetryPickup: onRetryPickup,
                   ),
                 ),
               ],
@@ -238,31 +240,149 @@ class _AccountMenuTrigger extends StatelessWidget {
 }
 
 class _ChildContextCard extends StatelessWidget {
-  const _ChildContextCard({required this.onOpenProfile});
+  const _ChildContextCard({required this.schoolName, required this.onOpenProfile});
 
+  final String schoolName;
   final VoidCallback onOpenProfile;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final canOpenProfile = isTenantModuleEnabled(context, TenantModules.students);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+
     return BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
       buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
       builder: (context, state) {
         final child = state.selected;
         if (child == null) return const SizedBox.shrink();
-        return HnContextSelectorCard(
-          leading: AppAvatar(name: child.fullName, size: 38),
-          title: child.fullName,
-          subtitle: child.className.isNotEmpty ? child.className : null,
-          semanticLabel: state.hasMultiple ? context.l10n.studentsSwitchChild : child.fullName,
-          onTap: state.hasMultiple ? () => showChildPicker(context) : onOpenProfile,
-          trailing: state.hasMultiple
-              ? Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(10)),
-                  child: Icon(Icons.unfold_more_rounded, size: 18, color: scheme.onPrimaryContainer),
-                )
-              : Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
+
+        final metaParts = <String>[
+          if (child.className.trim().isNotEmpty) child.className.trim(),
+          if (schoolName.trim().isNotEmpty) schoolName.trim(),
+        ];
+        final subtitle = metaParts.join(' • ');
+        final profileSemantic = canOpenProfile ? '${child.fullName}, ${l10n.ptUpOpenChildProfile}' : child.fullName;
+
+        final profileButton = Semantics(
+          button: canOpenProfile,
+          label: profileSemantic,
+          child: InkWell(
+            key: const ValueKey('parent_child_profile_tap'),
+            onTap: canOpenProfile ? onOpenProfile : null,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 6),
+                child: Row(
+                  children: [
+                    AppAvatar(name: child.fullName, photoUrl: child.avatarUrl, size: 38),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppReadableText(
+                            child.fullName,
+                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                            preferSingleLine: true,
+                          ),
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            AppReadableText(
+                              subtitle,
+                              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                              preferSingleLine: false,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (canOpenProfile && !state.hasMultiple) ...[
+                      const SizedBox(width: AppSpacing.xxs),
+                      Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        if (!state.hasMultiple) {
+          return AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xxs),
+            child: profileButton,
+          );
+        }
+
+        final switchButton = Semantics(
+          button: true,
+          label: l10n.studentsSwitchChild,
+          child: Material(
+            color: scheme.primaryContainer,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              key: const ValueKey('parent_switch_child_button'),
+              onTap: () => showChildPicker(context),
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.swap_horiz_rounded, size: 18, color: scheme.onPrimaryContainer),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Flexible(
+                        child: AppReadableText(
+                          l10n.studentsSwitchChild,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          preferSingleLine: true,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        return AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: AppSpacing.xxs),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final stackButtons = constraints.maxWidth < 305 || textScale >= 1.55;
+              if (stackButtons) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    profileButton,
+                    const SizedBox(height: AppSpacing.xxs),
+                    switchButton,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: profileButton),
+                  const SizedBox(width: AppSpacing.xs),
+                  switchButton,
+                ],
+              );
+            },
+          ),
         );
       },
     );

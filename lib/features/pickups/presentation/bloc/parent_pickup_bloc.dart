@@ -181,8 +181,8 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
   }
 
   /// Khi chưa lọc theo một ngày cụ thể (`selectedDate == null`), tải song song
-  /// lịch đón của hôm nay và ngày mai để phụ huynh luôn thấy lịch vừa đăng ký
-  /// cho ngày mai sau khi mở lại ứng dụng.
+  /// lịch đón của hôm nay, ngày mai và 3 ngày học gần nhất để hiển thị cả lịch
+  /// sắp tới lẫn lịch sử bàn giao nhiều ngày gần đây.
   Future<({List<PickupRecord>? records, Failure? failure, bool cancelled})> _fetchRecords({
     required String studentId,
     required String? selectedDate,
@@ -196,24 +196,26 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
       return (records: result.valueOrNull, failure: failure, cancelled: false);
     }
 
-    final tomorrowKey = _tomorrowKey(todayKey);
-    final todayFuture = _getPickups(studentId: studentId, pickupDate: todayKey, cancellation: cancellation);
-    final tomorrowFuture = _getPickups(studentId: studentId, pickupDate: tomorrowKey, cancellation: cancellation);
-    final todayResult = await todayFuture;
-    final tomorrowResult = await tomorrowFuture;
+    final dateKeys = <String>[todayKey, _tomorrowKey(todayKey), ..._recentPastSchoolDays(todayKey, count: 3)];
+    final results = await Future.wait([
+      for (final d in dateKeys) _getPickups(studentId: studentId, pickupDate: d, cancellation: cancellation),
+    ]);
 
-    final todayFailure = todayResult.failureOrNull;
-    final tomorrowFailure = tomorrowResult.failureOrNull;
-    if (todayFailure is CancelledFailure || tomorrowFailure is CancelledFailure) {
+    if (results.any((r) => r.failureOrNull is CancelledFailure)) {
       return (records: null, failure: null, cancelled: true);
     }
-    if (todayFailure != null && tomorrowFailure != null) {
-      return (records: null, failure: todayFailure, cancelled: false);
+    final primaryFailure = results[0].failureOrNull ?? results[1].failureOrNull;
+    if (results.every((r) => r.failureOrNull != null)) {
+      return (records: null, failure: primaryFailure ?? results.first.failureOrNull, cancelled: false);
     }
 
     final byId = <String, PickupRecord>{};
-    for (final rec in [...?todayResult.valueOrNull, ...?tomorrowResult.valueOrNull]) {
-      byId[rec.id] = rec;
+    for (final res in results) {
+      final items = res.valueOrNull;
+      if (items == null) continue;
+      for (final rec in items) {
+        byId[rec.id] = rec;
+      }
     }
     final merged = byId.values.toList(growable: false)
       ..sort((a, b) {
@@ -221,7 +223,22 @@ class ParentPickupBloc extends Bloc<ParentPickupEvent, ParentPickupState> {
         if (dateCmp != 0) return dateCmp;
         return a.expectedPickupTime.compareTo(b.expectedPickupTime);
       });
-    return (records: merged, failure: todayFailure ?? tomorrowFailure, cancelled: false);
+    return (records: merged, failure: primaryFailure, cancelled: false);
+  }
+
+  List<String> _recentPastSchoolDays(String todayKey, {required int count}) {
+    final base = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now();
+    final out = <String>[];
+    var cursor = DateTime(base.year, base.month, base.day);
+    var guard = 0;
+    while (out.length < count && guard < 14) {
+      cursor = cursor.subtract(const Duration(days: 1));
+      guard++;
+      if (cursor.weekday >= DateTime.monday && cursor.weekday <= DateTime.friday) {
+        out.add(SchoolTime.dateKey(cursor));
+      }
+    }
+    return out;
   }
 
   String _tomorrowKey(String todayKey) {

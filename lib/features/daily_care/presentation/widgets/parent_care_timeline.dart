@@ -15,29 +15,35 @@ import '../../../students/domain/entities/student.dart';
 import '../bloc/parent_care_bloc.dart';
 import 'care_content_card.dart';
 
-/// Thanh chip lọc 7 ngày gần nhất / chọn ngày / "Tất cả".
+/// Thanh 4 chip lọc chuẩn `P-04`: `Hôm nay` / `Hôm qua` / `Chọn ngày` / `Lịch sử` (`null`).
 class CareDateFilterStrip extends StatelessWidget {
   const CareDateFilterStrip({
     super.key,
     required this.selectedDateKey,
     required this.onSelected,
     required this.onPickDate,
+    this.clock,
   });
 
   final String? selectedDateKey;
   final ValueChanged<String?> onSelected;
   final VoidCallback onPickDate;
+  final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final now = SchoolTime.now();
+    final locale = Localizations.localeOf(context).languageCode;
+    final now = SchoolTime.now(clock?.call());
     final today = DateTime(now.year, now.month, now.day);
-    final recentDays = List.generate(7, (i) => today.subtract(Duration(days: i)));
-    final recentKeys = recentDays.map(SchoolTime.dateKey).toSet();
-    final customDate = selectedDateKey != null && !recentKeys.contains(selectedDateKey)
-        ? SchoolTime.parseDateKey(selectedDateKey)
-        : null;
+    final todayKey = SchoolTime.dateKey(today);
+    final yesterdayKey = SchoolTime.dateKey(today.subtract(const Duration(days: 1)));
+
+    final isCustomDate = selectedDateKey != null && selectedDateKey != todayKey && selectedDateKey != yesterdayKey;
+    final customDate = isCustomDate ? SchoolTime.parseDateKey(selectedDateKey) : null;
+    final pickLabel = customDate == null
+        ? l10n.ptUpCareFilterPickDate
+        : '${l10n.ptUpCareFilterPickDate}: ${Formatters.date(customDate, locale)}';
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -45,48 +51,45 @@ class CareDateFilterStrip extends StatelessWidget {
       child: Row(
         children: [
           AppFilterChip(
-            label: l10n.dailyCareFilterAll,
+            key: const ValueKey('care_filter_today'),
+            label: l10n.ptUpCareFilterToday,
+            selected: selectedDateKey == todayKey,
+            onSelected: (_) => onSelected(todayKey),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          AppFilterChip(
+            key: const ValueKey('care_filter_yesterday'),
+            label: l10n.ptUpCareFilterYesterday,
+            selected: selectedDateKey == yesterdayKey,
+            onSelected: (_) => onSelected(yesterdayKey),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          AppFilterChip(
+            key: const ValueKey('care_filter_pick_date'),
+            label: pickLabel,
+            selected: isCustomDate,
+            onSelected: (_) => onPickDate(),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          AppFilterChip(
+            key: const ValueKey('care_filter_history'),
+            label: l10n.ptUpCareFilterHistory,
             selected: selectedDateKey == null,
             onSelected: (_) => onSelected(null),
           ),
-          const SizedBox(width: AppSpacing.xs),
-          ActionChip(
-            avatar: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
-            label: Text(customDate == null ? l10n.dailyCarePickDate : Formatters.date(customDate)),
-            materialTapTargetSize: MaterialTapTargetSize.padded,
-            onPressed: onPickDate,
-          ),
-          for (var i = 0; i < recentDays.length; i++) ...[
-            const SizedBox(width: AppSpacing.xs),
-            Builder(
-              builder: (_) {
-                final day = recentDays[i];
-                final key = SchoolTime.dateKey(day);
-                final label = switch (i) {
-                  0 => l10n.commonToday,
-                  1 => l10n.dailyCareYesterday,
-                  _ => '${day.day.toString().padLeft(2, '0')}/${day.month.toString().padLeft(2, '0')}',
-                };
-                return AppFilterChip(
-                  label: label,
-                  selected: selectedDateKey == key,
-                  onSelected: (v) => onSelected(v ? key : null),
-                );
-              },
-            ),
-          ],
         ],
       ),
     );
   }
 }
 
-/// Timeline gộp sổ lớp + nhật ký riêng theo ngày, hiện lỗi từng nguồn độc lập.
+/// Timeline gộp nhật ký riêng (trước) + thông tin chung của lớp (sau) theo ngày (`P-04`).
 class ParentCareTimeline extends StatelessWidget {
-  const ParentCareTimeline({super.key, required this.child, required this.state});
+  const ParentCareTimeline({super.key, required this.child, required this.state, this.clock});
 
   final StudentSummary child;
   final ParentCareState state;
+  final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) {
@@ -94,84 +97,132 @@ class ParentCareTimeline extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final days = state.visibleDays;
+    final todayKey = SchoolTime.todayKey(clock?.call());
+    final isTodayEmpty = days.isEmpty && state.filterDateKey == todayKey;
 
-    return ListView(
+    return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
-      children: [
-        if (state.lastUpdated != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-            child: LastUpdatedLabel(time: state.lastUpdated),
-          ),
-        if (child.classroomId == null || child.classroomId!.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: _NoticeBanner(message: l10n.dailyCareNoClass),
-          ),
-        if (state.classFailure != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: _SourceErrorCard(
-              title: l10n.dailyCareClassSourceError,
-              failure: state.classFailure!,
-              onRetry: () => context.read<ParentCareBloc>().add(const ParentCareRefreshed()),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (state.lastUpdated != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: LastUpdatedLabel(time: state.lastUpdated),
+                  ),
+                if (child.classroomId == null || child.classroomId!.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _NoticeBanner(message: l10n.dailyCareNoClass),
+                  ),
+                if (state.classFailure != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _SourceErrorCard(
+                      title: l10n.dailyCareClassSourceError,
+                      failure: state.classFailure!,
+                      onRetry: () => context.read<ParentCareBloc>().add(const ParentCareRefreshed()),
+                    ),
+                  ),
+                if (state.personalFailure != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _SourceErrorCard(
+                      title: l10n.dailyCarePersonalSourceError,
+                      failure: state.personalFailure!,
+                      onRetry: () => context.read<ParentCareBloc>().add(const ParentCareRefreshed()),
+                    ),
+                  ),
+              ],
             ),
           ),
-        if (state.personalFailure != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: _SourceErrorCard(
-              title: l10n.dailyCarePersonalSourceError,
-              failure: state.personalFailure!,
-              onRetry: () => context.read<ParentCareBloc>().add(const ParentCareRefreshed()),
-            ),
-          ),
+        ),
         if (days.isEmpty && state.filterDateKey != null)
-          AppEmptyState(
-            title: l10n.dailyCareEmptyFiltered,
-            icon: Icons.event_busy_outlined,
-            action: AppButton(
-              label: l10n.dailyCareClearFilter,
-              variant: AppButtonVariant.tonal,
-              expand: false,
-              onPressed: () => context.read<ParentCareBloc>().add(const ParentCareFilterChanged(null)),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            sliver: SliverToBoxAdapter(
+              child: isTodayEmpty
+                  ? AppEmptyState(
+                      title: l10n.ptUpCareEmptyTodayTitle,
+                      message: l10n.ptUpCareEmptyTodaySub,
+                      icon: Icons.wb_sunny_outlined,
+                      action: AppButton(
+                        label: l10n.ptUpCareViewHistoryBtn,
+                        variant: AppButtonVariant.tonal,
+                        expand: false,
+                        onPressed: () => context.read<ParentCareBloc>().add(const ParentCareFilterChanged(null)),
+                      ),
+                    )
+                  : AppEmptyState(
+                      title: l10n.dailyCareEmptyFiltered,
+                      icon: Icons.event_busy_outlined,
+                      action: AppButton(
+                        label: l10n.dailyCareClearFilter,
+                        variant: AppButtonVariant.tonal,
+                        expand: false,
+                        onPressed: () => context.read<ParentCareBloc>().add(const ParentCareFilterChanged(null)),
+                      ),
+                    ),
             ),
           )
         else
-          for (final day in days) ...[
-            _CareDayHeader(dateKey: day.dateKey, locale: locale),
-            if (day.classReport != null) ...[
-              CareContentCard(
-                title: l10n.dailyCareClassReport,
-                subtitle: day.classReport!.className,
-                content: day.classReport!.content,
-                tone: StatusTone.primary,
-                headerIcon: Icons.groups_outlined,
-                recordedByName: day.classReport!.recordedByName,
-                sentAt: day.classReport!.sentAt,
-                footer: day.privateNote == null ? null : CarePrivateNoteBox(note: day.privateNote!),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            if (day.personal != null) ...[
-              CareContentCard(
-                title: l10n.dailyCarePersonalReport,
-                content: day.personal!.content,
-                tone: StatusTone.info,
-                headerIcon: Icons.child_care_outlined,
-                recordedByName: day.personal!.recordedByName,
-                sentAt: day.personal!.sentAt,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-          ],
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: Text(
-            l10n.dailyCareMediaNotice,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            textAlign: TextAlign.center,
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            sliver: SliverList.builder(
+              itemCount: days.length,
+              itemBuilder: (context, index) {
+                final day = days[index];
+                return KeyedSubtree(
+                  key: ValueKey(day.dateKey),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _CareDayHeader(dateKey: day.dateKey, locale: locale),
+                      if (day.privateNote != null) ...[
+                        CarePrivateNoteBox(note: day.privateNote!),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (day.personal != null && !day.personal!.content.isEmpty) ...[
+                        CareContentCard(
+                          title: l10n.dailyCarePersonalReport,
+                          content: day.personal!.content,
+                          tone: StatusTone.info,
+                          headerIcon: Icons.child_care_outlined,
+                          recordedByName: day.personal!.recordedByName,
+                          sentAt: day.personal!.sentAt,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                      if (day.classReport != null && !day.classReport!.content.isEmpty) ...[
+                        CareContentCard(
+                          title: l10n.ptUpClassCareSharedTitle,
+                          subtitle: day.classReport!.className,
+                          content: day.classReport!.content,
+                          tone: StatusTone.primary,
+                          headerIcon: Icons.groups_outlined,
+                          recordedByName: day.classReport!.recordedByName,
+                          sentAt: day.classReport!.sentAt,
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+          sliver: SliverToBoxAdapter(
+            child: Text(
+              l10n.dailyCareMediaNotice,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
       ],

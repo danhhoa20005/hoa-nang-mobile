@@ -34,7 +34,8 @@ final class SectionSlice<T> extends Equatable {
   List<Object?> get props => [status, data, failure, updatedAt];
 }
 
-/// (a) Tổng quan chuyên cần hôm nay của lớp đang chọn (`/reports/class/:classroomId`).
+/// (a) Tổng quan chuyên cần hôm nay của lớp đang chọn (`/reports/class/:classroomId`
+/// hoặc dự phòng độc lập từ `/attendance/class/:id` + `/students` khi `reports=OFF`).
 class ClassOverview extends Equatable {
   const ClassOverview({
     required this.className,
@@ -43,6 +44,7 @@ class ClassOverview extends Equatable {
     required this.late,
     required this.absent,
     required this.absentPermission,
+    this.hasExactHeadcount = true,
   });
 
   final String className;
@@ -52,11 +54,15 @@ class ClassOverview extends Equatable {
   final int absent;
   final int absentPermission;
 
+  /// `true` khi biết tổng sĩ số chính xác từ `/reports/class/:id`, `pagination.total` của
+  /// `/students` hoặc sĩ số lớp; `false` khi module `students` bị tắt và chưa có tổng sĩ số.
+  final bool hasExactHeadcount;
+
   int get recordedCount => present + late + absent + absentPermission;
-  int get notRecordedCount => totalStudents > recordedCount ? totalStudents - recordedCount : 0;
+  int get notRecordedCount => hasExactHeadcount && totalStudents > recordedCount ? totalStudents - recordedCount : 0;
 
   @override
-  List<Object?> get props => [className, totalStudents, present, late, absent, absentPermission];
+  List<Object?> get props => [className, totalStudents, present, late, absent, absentPermission, hasExactHeadcount];
 }
 
 /// (b) Tóm tắt đón trả hôm nay của lớp (`/pickups/class-roster/:classroomId`).
@@ -66,15 +72,44 @@ class PickupOverview extends Equatable {
     required this.presentCount,
     required this.departedCount,
     required this.waitingCount,
+    this.unmarkedCount = 0,
+    this.absentCount = 0,
   });
 
   final int totalStudents;
   final int presentCount;
   final int departedCount;
   final int waitingCount;
+  final int unmarkedCount;
+  final int absentCount;
+
+  /// Chỉ hoàn tất bàn giao khi lớp có học sinh, không còn bé chưa điểm danh,
+  /// có ít nhất 1 bé có mặt hôm nay, không còn bé đang chờ đón và số đã về khớp số có mặt.
+  bool get isAllHandedOver =>
+      totalStudents > 0 && unmarkedCount == 0 && presentCount > 0 && waitingCount == 0 && departedCount >= presentCount;
 
   @override
-  List<Object?> get props => [totalStudents, presentCount, departedCount, waitingCount];
+  List<Object?> get props => [totalStudents, presentCount, departedCount, waitingCount, unmarkedCount, absentCount];
+}
+
+/// (b2) Trạng thái đã xác minh của sổ chăm sóc chung lớp trong ngày (`/class-communication/care-reports`).
+class TodayCareOverview extends Equatable {
+  const TodayCareOverview({
+    required this.hasSentClassReport,
+    this.filledCommonCount = 0,
+    this.studentNotesCount = 0,
+    this.recordedByName = '',
+    this.sentAt,
+  });
+
+  final bool hasSentClassReport;
+  final int filledCommonCount;
+  final int studentNotesCount;
+  final String recordedByName;
+  final DateTime? sentAt;
+
+  @override
+  List<Object?> get props => [hasSentClassReport, filledCommonCount, studentNotesCount, recordedByName, sentAt];
 }
 
 /// (c) Một đơn xin nghỉ phép đang chờ duyệt thuộc lớp đang chọn (chỉ xem).

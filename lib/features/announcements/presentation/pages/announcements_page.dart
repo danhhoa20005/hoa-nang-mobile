@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -119,8 +121,97 @@ class AnnouncementsView extends StatelessWidget {
     }
   }
 
+  String _dateGroupLabel(
+    BuildContext context,
+    DateTime? publishedAt, {
+    required String todayKey,
+    required String yesterdayKey,
+  }) {
+    final l10n = context.l10n;
+    if (publishedAt == null) return l10n.commonNotAvailable;
+    final key = SchoolTime.dateKey(publishedAt);
+    if (key == todayKey) return l10n.commonToday;
+    if (key == yesterdayKey) return l10n.commonYesterday;
+    final locale = Localizations.localeOf(context).languageCode;
+    return Formatters.weekdayDate(SchoolTime.toSchool(publishedAt), locale);
+  }
+
+  Widget _buildFeedList(
+    BuildContext context, {
+    required AnnouncementsBloc bloc,
+    required AnnouncementsState state,
+    required bool canDailyCare,
+    required bool canChat,
+  }) {
+    final l10n = context.l10n;
+    final visibleItems = state.visibleItems;
+    final now = SchoolTime.now();
+    final todayKey = SchoolTime.dateKey(now);
+    final yesterdayKey = SchoolTime.dateKey(DateTime(now.year, now.month, now.day - 1));
+    final rows = <Widget>[
+      Align(
+        alignment: Alignment.centerLeft,
+        child: LastUpdatedLabel(time: state.lastUpdated),
+      ),
+    ];
+
+    String? previousGroupKey;
+    for (final item in visibleItems) {
+      final itemDateKey = item.publishedAt == null ? null : SchoolTime.dateKey(item.publishedAt!);
+      final groupKey = itemDateKey ?? '__undated__';
+      if (groupKey != previousGroupKey) {
+        previousGroupKey = groupKey;
+        rows.add(
+          AppSectionHeader(
+            title: _dateGroupLabel(context, item.publishedAt, todayKey: todayKey, yesterdayKey: yesterdayKey),
+            topPadding: rows.length == 1 ? 0 : AppSpacing.xs,
+          ),
+        );
+      }
+      final matchesChildClass =
+          state.childClassroomId == null || item.classroomId.isEmpty || item.classroomId == state.childClassroomId;
+      final hasSameDayCare =
+          !isTeacher &&
+          canDailyCare &&
+          itemDateKey != null &&
+          matchesChildClass &&
+          state.careReportDateKeys.contains(itemDateKey);
+      rows.add(
+        _AnnouncementCard(
+          item: item,
+          isParent: !isTeacher,
+          hasSameDayCareReport: hasSameDayCare,
+          onOpenCareSameDay: hasSameDayCare
+              ? () => _navigateParentTab(context, '${AppPaths.parentCare}?date=$itemDateKey')
+              : null,
+          onMessageTeacher: (!isTeacher && canChat) ? () => _navigateParentTab(context, AppPaths.parentMessages) : null,
+        ),
+      );
+    }
+    if (state.hasMoreVisible) {
+      rows.add(
+        AppButton(
+          label: l10n.rdAnnLoadMore,
+          icon: Icons.expand_more_rounded,
+          variant: AppButtonVariant.outlined,
+          onPressed: () => bloc.add(const AnnouncementsLoadMoreRequested()),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, isTeacher ? 88 : AppSpacing.xl),
+      itemCount: rows.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+      itemBuilder: (_, index) => rows[index],
+    );
+  }
+
   Widget _buildBody(BuildContext context) {
     final l10n = context.l10n;
+    final canDailyCare = isTenantModuleEnabled(context, TenantModules.dailyCare);
+    final canChat = isTenantModuleEnabled(context, TenantModules.chat);
     return BlocConsumer<AnnouncementsBloc, AnnouncementsState>(
       listenWhen: (a, b) => b.failure != null && b.failure != a.failure && b.status.hasContent,
       listener: (context, state) {
@@ -130,8 +221,6 @@ class AnnouncementsView extends StatelessWidget {
       },
       builder: (context, state) {
         final bloc = context.read<AnnouncementsBloc>();
-        final visibleItems = state.visibleItems;
-        final hasLoadMore = state.hasMoreVisible;
         final content = AsyncContent(
           status: state.status,
           failure: state.failure,
@@ -141,49 +230,8 @@ class AnnouncementsView extends StatelessWidget {
           onRetry: () =>
               bloc.add(AnnouncementsStarted(classroomId: state.classroomId, childClassroomId: state.childClassroomId)),
           onRefresh: () => _refresh(context),
-          builder: (_) => ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, isTeacher ? 88 : AppSpacing.xl),
-            itemCount: visibleItems.length + 1 + (hasLoadMore ? 1 : 0),
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return Align(
-                  alignment: Alignment.centerLeft,
-                  child: LastUpdatedLabel(time: state.lastUpdated),
-                );
-              }
-              final itemIdx = index - 1;
-              if (itemIdx >= visibleItems.length) {
-                return AppButton(
-                  label: l10n.rdAnnLoadMore,
-                  icon: Icons.expand_more_rounded,
-                  variant: AppButtonVariant.outlined,
-                  onPressed: () => bloc.add(const AnnouncementsLoadMoreRequested()),
-                );
-              }
-              final item = visibleItems[itemIdx];
-              final itemDateKey = item.publishedAt == null ? null : SchoolTime.dateKey(item.publishedAt!);
-              final matchesChildClass =
-                  state.childClassroomId == null ||
-                  item.classroomId.isEmpty ||
-                  item.classroomId == state.childClassroomId;
-              final hasSameDayCare =
-                  !isTeacher &&
-                  itemDateKey != null &&
-                  matchesChildClass &&
-                  state.careReportDateKeys.contains(itemDateKey);
-              return _AnnouncementCard(
-                item: item,
-                isParent: !isTeacher,
-                hasSameDayCareReport: hasSameDayCare,
-                onOpenCareSameDay: hasSameDayCare
-                    ? () => _navigateParentTab(context, '${AppPaths.parentCare}?date=$itemDateKey')
-                    : null,
-                onMessageTeacher: !isTeacher ? () => _navigateParentTab(context, AppPaths.parentMessages) : null,
-              );
-            },
-          ),
+          builder: (_) =>
+              _buildFeedList(context, bloc: bloc, state: state, canDailyCare: canDailyCare, canChat: canChat),
         );
         if (allowAllClasses) {
           return Column(

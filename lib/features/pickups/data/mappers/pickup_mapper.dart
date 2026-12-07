@@ -46,6 +46,7 @@ abstract final class PickupMapper {
     picker: pickerInfo(json.obj('picker')),
     status: json.strOr('status'),
     note: json.strOr('note'),
+    confirmationNote: json.strOr('confirmationNote'),
     confirmedByName: json.strOr('confirmedByName'),
     confirmedAt: json.dateTime('confirmedAt'),
     cancellationReason: json.strOr('cancellationReason'),

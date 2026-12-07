@@ -22898,6 +22898,624 @@ abstract class AppLocalizations {
   /// **'Nơi sinh'**
   String get rdProfReqFieldBirthPlace;
 
+  /// No description provided for @ptUpPersonalNotRecorded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có ghi nhận riêng cho bé'**
+  String get ptUpPersonalNotRecorded;
+
+  /// No description provided for @ptUpClassCareSharedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin chung của lớp'**
+  String get ptUpClassCareSharedTitle;
+
+  /// No description provided for @ptUpClassCareSharedBy.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} gửi lúc {time}'**
+  String ptUpClassCareSharedBy(String name, String time);
+
+  /// No description provided for @ptUpPersonalCareLoadError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được nhật ký riêng của bé'**
+  String get ptUpPersonalCareLoadError;
+
+  /// No description provided for @ptUpClassCareLoadError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được báo cáo chung của lớp'**
+  String get ptUpClassCareLoadError;
+
+  /// No description provided for @ptUpHandoverConfirmedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đón về'**
+  String get ptUpHandoverConfirmedTitle;
+
+  /// No description provided for @ptUpHandoverConfirmedSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'{picker} đón lúc {time}'**
+  String ptUpHandoverConfirmedSub(String picker, String time);
+
+  /// No description provided for @ptUpScheduledPickupSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch đón hôm nay: {picker} ({time})'**
+  String ptUpScheduledPickupSub(String picker, String time);
+
+  /// No description provided for @ptUpPickupStatusUnverified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh được trạng thái bàn giao hôm nay'**
+  String get ptUpPickupStatusUnverified;
+
+  /// No description provided for @ptUpOpenChildProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem hồ sơ bé'**
+  String get ptUpOpenChildProfile;
+
+  /// No description provided for @ptUpCareFilterToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get ptUpCareFilterToday;
+
+  /// No description provided for @ptUpCareFilterYesterday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm qua'**
+  String get ptUpCareFilterYesterday;
+
+  /// No description provided for @ptUpCareFilterPickDate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ngày'**
+  String get ptUpCareFilterPickDate;
+
+  /// No description provided for @ptUpCareFilterHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử'**
+  String get ptUpCareFilterHistory;
+
+  /// No description provided for @ptUpCareEmptyTodayTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay chưa có ghi nhận chăm sóc cho bé'**
+  String get ptUpCareEmptyTodayTitle;
+
+  /// No description provided for @ptUpCareEmptyTodaySub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo viên sẽ cập nhật sau giờ ăn, ngủ hoặc sinh hoạt. Bạn có thể xem lại các ngày trước.'**
+  String get ptUpCareEmptyTodaySub;
+
+  /// No description provided for @ptUpCareViewHistoryBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem lịch sử các ngày trước'**
+  String get ptUpCareViewHistoryBtn;
+
+  /// No description provided for @ptUpCareProgressDateTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhận ngày {date}'**
+  String ptUpCareProgressDateTitle(String date);
+
+  /// No description provided for @ptUpCarePersonalCountBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký riêng: {count}/4 mục'**
+  String ptUpCarePersonalCountBadge(int count);
+
+  /// No description provided for @ptUpCareClassAvailableBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có sổ chung của lớp'**
+  String get ptUpCareClassAvailableBadge;
+
+  /// No description provided for @ptUpCareClassPendingBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có sổ chung của lớp'**
+  String get ptUpCareClassPendingBadge;
+
+  /// No description provided for @ptUpAttFutureDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đến ngày học'**
+  String get ptUpAttFutureDay;
+
+  /// No description provided for @ptUpAttWeekendDay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày nghỉ cuối tuần'**
+  String get ptUpAttWeekendDay;
+
+  /// No description provided for @ptUpAttOpenSameDayCare.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem Sổ bé ngày này'**
+  String get ptUpAttOpenSameDayCare;
+
+  /// No description provided for @ptUpAttViewLeaveList.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn xin nghỉ đã gửi'**
+  String get ptUpAttViewLeaveList;
+
+  /// No description provided for @ptUpLeaveContactSchoolToCancel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần hủy hoặc đổi ngày nghỉ? Vui lòng liên hệ giáo viên lớp hoặc văn phòng nhà trường.'**
+  String get ptUpLeaveContactSchoolToCancel;
+
+  /// No description provided for @ptUpLeaveReviewTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra đơn xin nghỉ trước khi gửi'**
+  String get ptUpLeaveReviewTitle;
+
+  /// No description provided for @ptUpLeaveConfirmSubmit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác nhận gửi đơn'**
+  String get ptUpLeaveConfirmSubmit;
+
+  /// No description provided for @ptUpPickupSectionToday.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch đón & bàn giao hôm nay'**
+  String get ptUpPickupSectionToday;
+
+  /// No description provided for @ptUpPickupSectionScheduleCta.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng ký người đón hộ'**
+  String get ptUpPickupSectionScheduleCta;
+
+  /// No description provided for @ptUpPickupSectionHistory.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử bàn giao gần đây'**
+  String get ptUpPickupSectionHistory;
+
+  /// No description provided for @ptUpPickupVerifiedOtpBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xác minh OTP'**
+  String get ptUpPickupVerifiedOtpBadge;
+
+  /// No description provided for @ptUpPickupHandoverNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú bàn giao: {note}'**
+  String ptUpPickupHandoverNote(String note);
+
+  /// No description provided for @ptUpMenuAllergyUnverifiedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh được hồ sơ dị ứng của bé'**
+  String get ptUpMenuAllergyUnverifiedTitle;
+
+  /// No description provided for @ptUpMenuAllergyUnverifiedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tải được dữ liệu dị ứng. Vui lòng trao đổi trực tiếp với giáo viên lớp trước bữa ăn hoặc bấm Thử lại.'**
+  String get ptUpMenuAllergyUnverifiedBody;
+
+  /// No description provided for @ptUpMenuNoAllergyRecorded.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hồ sơ hiện tại chưa ghi nhận dị ứng thực phẩm cho bé.'**
+  String get ptUpMenuNoAllergyRecorded;
+
+  /// No description provided for @ptUpHealthTodaySectionTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi nhận sức khỏe hôm nay'**
+  String get ptUpHealthTodaySectionTitle;
+
+  /// No description provided for @ptUpHealthTodayEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay chưa có lưu ý sức khỏe riêng cho bé.'**
+  String get ptUpHealthTodayEmpty;
+
+  /// No description provided for @ptUpHealthTodayLoadError.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được ghi nhận sức khỏe trong ngày.'**
+  String get ptUpHealthTodayLoadError;
+
+  /// No description provided for @ptUpTuitionAllPeriods.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tất cả các kỳ'**
+  String get ptUpTuitionAllPeriods;
+
+  /// No description provided for @ptUpProfileReviewerMeta.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người xử lý: {reviewer} • {time}'**
+  String ptUpProfileReviewerMeta(String reviewer, String time);
+
+  /// No description provided for @ptUpMenuParentGroupChild.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin của bé'**
+  String get ptUpMenuParentGroupChild;
+
+  /// No description provided for @ptUpMenuParentGroupDaily.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh hoạt và học tập'**
+  String get ptUpMenuParentGroupDaily;
+
+  /// No description provided for @ptUpMenuParentGroupFinance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài chính'**
+  String get ptUpMenuParentGroupFinance;
+
+  /// No description provided for @ptUpMenuParentGroupComms.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trao đổi và hỗ trợ'**
+  String get ptUpMenuParentGroupComms;
+
+  /// No description provided for @ptUpMenuParentGroupAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get ptUpMenuParentGroupAccount;
+
+  /// No description provided for @ptUpMenuTeacherGroupAccount.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản'**
+  String get ptUpMenuTeacherGroupAccount;
+
+  /// No description provided for @ptUpTeacherChecklistCareTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi sổ chăm sóc lớp'**
+  String get ptUpTeacherChecklistCareTitle;
+
+  /// No description provided for @ptUpTeacherChecklistCareDoneSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi sổ lớp lúc {time} ({count}/4 mục chung)'**
+  String ptUpTeacherChecklistCareDoneSub(String time, int count);
+
+  /// No description provided for @ptUpTeacherChecklistCareTodoSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gửi báo cáo chăm sóc chung hôm nay'**
+  String get ptUpTeacherChecklistCareTodoSub;
+
+  /// No description provided for @ptUpTeacherChecklistUnverifiedSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa kiểm tra được — chạm để mở hoặc thử lại'**
+  String get ptUpTeacherChecklistUnverifiedSub;
+
+  /// No description provided for @ptUpTeacherTagUnverified.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa xác minh'**
+  String get ptUpTeacherTagUnverified;
+
+  /// No description provided for @ptUpTeacherTagUnmarked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ĐD {count}'**
+  String ptUpTeacherTagUnmarked(int count);
+
+  /// No description provided for @ptUpTeacherTagAllAbsent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả lớp nghỉ'**
+  String get ptUpTeacherTagAllAbsent;
+
+  /// No description provided for @ptUpTeacherChecklistPartialSummary.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {todo} việc • {unverified} mục chưa xác minh'**
+  String ptUpTeacherChecklistPartialSummary(int todo, int unverified);
+
+  /// No description provided for @ptUpTeacherHeadcountRecordedOnly.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi nhận {recorded} bé (chưa tải được tổng sĩ số)'**
+  String ptUpTeacherHeadcountRecordedOnly(int recorded);
+
+  /// No description provided for @ptUpTeacherDepartedBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đón về: {count}'**
+  String ptUpTeacherDepartedBadge(int count);
+
+  /// No description provided for @ptUpTeacherLateIncludedNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trong đó {count} bé đi muộn'**
+  String ptUpTeacherLateIncludedNote(int count);
+
+  /// No description provided for @ptUpTeacherPendingLeavesCrossCheckTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn nghỉ học sinh cần đối chiếu'**
+  String get ptUpTeacherPendingLeavesCrossCheckTitle;
+
+  /// No description provided for @ptUpTeacherPendingLeavesCrossCheckSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} đơn đang chờ BGH xem xét — đối chiếu sĩ số lớp'**
+  String ptUpTeacherPendingLeavesCrossCheckSub(int count);
+
+  /// No description provided for @ptUpTeacherDietaryStaleWarning.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không làm mới được cảnh báo dị ứng — đang hiển thị dữ liệu lần trước. Hãy tải lại trước giờ ăn.'**
+  String get ptUpTeacherDietaryStaleWarning;
+
+  /// No description provided for @ptUpRosterDietaryErrorTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được danh sách dị ứng của lớp'**
+  String get ptUpRosterDietaryErrorTitle;
+
+  /// No description provided for @ptUpStudentEmergencySection.
+  ///
+  /// In vi, this message translates to:
+  /// **'Liên hệ khẩn cấp & người đón'**
+  String get ptUpStudentEmergencySection;
+
+  /// No description provided for @ptUpAttSearchHint.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tìm theo tên hoặc mã học sinh...'**
+  String get ptUpAttSearchHint;
+
+  /// No description provided for @ptUpAttFilterUnmarked.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa điểm danh ({count})'**
+  String ptUpAttFilterUnmarked(int count);
+
+  /// No description provided for @ptUpAttMarkUnmarkedPresent.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu Có mặt ({count} bé chưa ghi)'**
+  String ptUpAttMarkUnmarkedPresent(int count);
+
+  /// No description provided for @ptUpAttUndoBulkDraft.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoàn tác chọn nhanh'**
+  String get ptUpAttUndoBulkDraft;
+
+  /// No description provided for @ptUpAttEmptyFilter.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có học sinh khớp bộ lọc hiện tại.'**
+  String get ptUpAttEmptyFilter;
+
+  /// No description provided for @ptUpLeaveAttLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được điểm danh hôm nay để đối chiếu.'**
+  String get ptUpLeaveAttLoadFailed;
+
+  /// No description provided for @ptUpLeaveApprovedNeedsSync.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn đã được BGH duyệt — cần đối chiếu và ghi nhận Nghỉ có phép trên bảng điểm danh.'**
+  String get ptUpLeaveApprovedNeedsSync;
+
+  /// No description provided for @ptUpLeaveApprovedMismatch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đơn đã duyệt nghỉ nhưng điểm danh đang ghi: {status} — cần kiểm tra lại.'**
+  String ptUpLeaveApprovedMismatch(String status);
+
+  /// No description provided for @ptUpLeaveOpenClassAttendance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở điểm danh lớp'**
+  String get ptUpLeaveOpenClassAttendance;
+
+  /// No description provided for @ptUpCareQuickLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý nhập nhanh (chạm để chèn, có thể sửa tự do):'**
+  String get ptUpCareQuickLabel;
+
+  /// No description provided for @ptUpCareQuickClassMeals1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đa số bé ăn hết suất'**
+  String get ptUpCareQuickClassMeals1;
+
+  /// No description provided for @ptUpCareQuickClassMeals2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp ăn ngon miệng'**
+  String get ptUpCareQuickClassMeals2;
+
+  /// No description provided for @ptUpCareQuickClassMeals3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý bé ăn chậm ở mục riêng'**
+  String get ptUpCareQuickClassMeals3;
+
+  /// No description provided for @ptUpCareQuickClassSleep1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớp ngủ trưa đúng giờ'**
+  String get ptUpCareQuickClassSleep1;
+
+  /// No description provided for @ptUpCareQuickClassSleep2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đa số bé ngủ sâu giấc'**
+  String get ptUpCareQuickClassSleep2;
+
+  /// No description provided for @ptUpCareQuickClassAct1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động tạo hình'**
+  String get ptUpCareQuickClassAct1;
+
+  /// No description provided for @ptUpCareQuickClassAct2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động ngoài trời'**
+  String get ptUpCareQuickClassAct2;
+
+  /// No description provided for @ptUpCareQuickClassAct3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Âm nhạc & kể chuyện'**
+  String get ptUpCareQuickClassAct3;
+
+  /// No description provided for @ptUpCareQuickClassHealth1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sinh hoạt trong lớp ổn định'**
+  String get ptUpCareQuickClassHealth1;
+
+  /// No description provided for @ptUpCareQuickClassHealth2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo dõi thân nhiệt trong ngày'**
+  String get ptUpCareQuickClassHealth2;
+
+  /// No description provided for @ptUpCareQuickPersonalMeals1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn hết suất'**
+  String get ptUpCareQuickPersonalMeals1;
+
+  /// No description provided for @ptUpCareQuickPersonalMeals2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ăn ít hơn mọi ngày'**
+  String get ptUpCareQuickPersonalMeals2;
+
+  /// No description provided for @ptUpCareQuickPersonalMeals3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ bữa / biếng ăn'**
+  String get ptUpCareQuickPersonalMeals3;
+
+  /// No description provided for @ptUpCareQuickPersonalSleep1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngủ ngon giấc'**
+  String get ptUpCareQuickPersonalSleep1;
+
+  /// No description provided for @ptUpCareQuickPersonalSleep2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khó vào giấc'**
+  String get ptUpCareQuickPersonalSleep2;
+
+  /// No description provided for @ptUpCareQuickPersonalSleep3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngủ ít / không ngủ'**
+  String get ptUpCareQuickPersonalSleep3;
+
+  /// No description provided for @ptUpCareQuickPersonalAct1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hào hứng tham gia hoạt động'**
+  String get ptUpCareQuickPersonalAct1;
+
+  /// No description provided for @ptUpCareQuickPersonalAct2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chơi hòa đồng cùng bạn'**
+  String get ptUpCareQuickPersonalAct2;
+
+  /// No description provided for @ptUpCareQuickPersonalHealth1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tỉnh táo, vui vẻ'**
+  String get ptUpCareQuickPersonalHealth1;
+
+  /// No description provided for @ptUpCareQuickPersonalHealth2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần theo dõi thêm tại nhà'**
+  String get ptUpCareQuickPersonalHealth2;
+
+  /// No description provided for @ptUpCareAllergyUnverifiedNotice.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được nguồn dị ứng tự động — vui lòng đối chiếu hồ sơ sức khỏe của bé trước giờ ăn.'**
+  String get ptUpCareAllergyUnverifiedNotice;
+
+  /// No description provided for @ptUpCareNoteActionFor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lưu ý riêng cho {name}'**
+  String ptUpCareNoteActionFor(String name);
+
+  /// No description provided for @ptUpCarePersonalLogActionFor.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký chăm sóc riêng của {name}'**
+  String ptUpCarePersonalLogActionFor(String name);
+
+  /// No description provided for @ptUpPickupScheduledPickerLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dự kiến đón: {name} ({relation})'**
+  String ptUpPickupScheduledPickerLabel(String name, String relation);
+
+  /// No description provided for @ptUpMealDailyLoadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tải được số liệu suất ăn chi tiết của ngày này.'**
+  String get ptUpMealDailyLoadFailed;
+
+  /// No description provided for @ptUpAnnouncementAudienceNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối tượng nhận: Phụ huynh lớp {className}'**
+  String ptUpAnnouncementAudienceNote(String className);
+
+  /// No description provided for @ptUpChatSentConfirmed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã gửi'**
+  String get ptUpChatSentConfirmed;
+
+  /// No description provided for @ptUpMenuTeacherStaffTimekeeping.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công giáo viên'**
+  String get ptUpMenuTeacherStaffTimekeeping;
+
+  /// No description provided for @ptUpMenuTeacherStaffLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xin nghỉ cá nhân'**
+  String get ptUpMenuTeacherStaffLeave;
+
+  /// No description provided for @ptUpSectionRefreshFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa làm mới được mục này — đang hiển thị dữ liệu trước đó.'**
+  String get ptUpSectionRefreshFailed;
+
   /// No description provided for @settingsRoleParent.
   ///
   /// In vi, this message translates to:

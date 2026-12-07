@@ -228,8 +228,8 @@ class MealServingRecord extends Equatable {
     required this.id,
     required this.dateKey,
     required this.classroomId,
-    required this.plannedAtCook,
-    required this.cookedCount,
+    this.plannedAtCook,
+    this.cookedCount,
     this.deliveredCount,
     this.deliveredAt,
     this.receivedCount,
@@ -242,8 +242,8 @@ class MealServingRecord extends Equatable {
   final String id;
   final String dateKey;
   final String classroomId;
-  final int plannedAtCook;
-  final int cookedCount;
+  final int? plannedAtCook;
+  final int? cookedCount;
   final int? deliveredCount;
   final DateTime? deliveredAt;
   final int? receivedCount;
@@ -270,6 +270,9 @@ class MealServingRecord extends Equatable {
     history,
   ];
 }
+
+/// Bí danh chuẩn theo data-model cho bản ghi giao nhận suất ăn lớp (`MealDeliverySummary`).
+typedef MealDeliverySummary = MealServingRecord;
 
 /// Bộ đối chiếu dị nguyên song ngữ VI/EN thuần Dart (không chứa chuỗi tiếng Việt có dấu).
 abstract final class AllergenMatcher {

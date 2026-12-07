@@ -7,6 +7,7 @@ import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
@@ -19,13 +20,29 @@ import '../../../../core/widgets/status_presentation.dart';
 import '../../domain/entities/parent_home_entities.dart';
 import '../bloc/parent_home_bloc.dart';
 
-/// Thẻ trạng thái điểm danh hôm nay trên Hero phụ huynh (P01).
+/// Thẻ trạng thái đến trường vs bàn giao đã xác minh trên Hero phụ huynh (`P-02`).
+///
+/// SECURITY / HONESTY:
+/// - Chỉ hiển thị `"Đã đón về"` (`ptUpHandoverConfirmedTitle`) khi `todayPickup.data?.status == 'confirmed'`
+///   HOẶC `attendance.data?.checkOutTime != null`.
+/// - TUYỆT ĐỐI không suy diễn `"Đã đón về"` từ lịch đón dự kiến (`status == 'scheduled'`).
 class ParentTodayStatusHero extends StatelessWidget {
-  const ParentTodayStatusHero({super.key, required this.attendance, required this.onTap, this.onRetry});
+  const ParentTodayStatusHero({
+    super.key,
+    required this.attendance,
+    required this.onTap,
+    this.todayPickup,
+    this.showPickup = false,
+    this.onRetry,
+    this.onRetryPickup,
+  });
 
   final HomeSectionState<TodayAttendance>? attendance;
+  final HomeSectionState<TodayPickupStatus>? todayPickup;
+  final bool showPickup;
   final VoidCallback onTap;
   final VoidCallback? onRetry;
+  final VoidCallback? onRetryPickup;
 
   @override
   Widget build(BuildContext context) {
@@ -98,45 +115,151 @@ class ParentTodayStatusHero extends StatelessWidget {
       );
     } else {
       final data = attendance?.data;
+      final pickupData = showPickup ? todayPickup?.data : null;
+      final pickupFailed = showPickup && todayPickup?.failure != null;
+      final attStaleFailed = attendance?.failure != null;
+
+      final isConfirmedHandover = pickupData?.status == 'confirmed' || data?.checkOutTime != null;
       final pres = StatusPresentation.attendance(context, data?.status);
       final checkIn = data?.checkInTime != null ? Formatters.time(data!.checkInTime, locale) : null;
       final checkOut = data?.checkOutTime != null ? Formatters.time(data!.checkOutTime, locale) : null;
 
-      final subtitle = switch ((checkIn, checkOut)) {
-        (final String ci, final String co) => '${l10n.parentHomeCheckIn(ci)} · ${l10n.parentHomeCheckOut(co)}',
-        (final String ci, null) => l10n.parentHomeCheckIn(ci),
-        (null, final String co) => l10n.parentHomeCheckOut(co),
-        (null, null) => data != null && data.note.isNotEmpty ? data.note : l10n.parentHomeAttendanceEmpty,
-      };
+      final String headline;
+      final String subtitle;
+      final HnHeroTone heroTone;
 
-      // HN-024: Chỉ 'present' dùng màu xanh tích cực; null/rỗng/lạ fallback về thông tin trung tính.
-      final heroTone = switch (data?.status) {
-        'present' => HnHeroTone.mint,
-        'absent' => HnHeroTone.danger,
-        'late' || 'absent_permission' => HnHeroTone.warm,
-        _ => HnHeroTone.info,
-      };
+      if (isConfirmedHandover) {
+        headline = l10n.ptUpHandoverConfirmedTitle;
+        heroTone = HnHeroTone.mint;
+        final rawPicker = pickupData?.pickerName.trim() ?? '';
+        final pickerLabel = rawPicker.isNotEmpty ? rawPicker : l10n.settingsRoleParent;
+        final confirmedTime = pickupData?.confirmedAt != null
+            ? Formatters.time(pickupData!.confirmedAt, locale)
+            : (checkOut ?? '—');
+        final handoverLine = l10n.ptUpHandoverConfirmedSub(pickerLabel, confirmedTime);
+        subtitle = checkIn != null ? '$handoverLine · ${l10n.parentHomeCheckIn(checkIn)}' : handoverLine;
+      } else {
+        headline = pres.label;
+        subtitle = switch (checkIn) {
+          final String ci => l10n.parentHomeCheckIn(ci),
+          null => data != null && data.note.isNotEmpty ? data.note : l10n.parentHomeAttendanceEmpty,
+        };
+        // HN-024: Chỉ 'present' dùng màu xanh tích cực; null/rỗng/lạ fallback về thông tin trung tính.
+        heroTone = switch (data?.status) {
+          'present' => HnHeroTone.mint,
+          'absent' => HnHeroTone.danger,
+          'late' || 'absent_permission' => HnHeroTone.warm,
+          _ => HnHeroTone.info,
+        };
+      }
+
+      final showScheduledLine =
+          !isConfirmedHandover &&
+          (data?.status == 'present' || data?.status == 'late') &&
+          pickupData?.status == 'scheduled';
+      final scheduledPicker = (pickupData?.pickerName.trim().isNotEmpty ?? false)
+          ? pickupData!.pickerName.trim()
+          : l10n.statusScheduled;
+      final scheduledTime = (pickupData?.expectedPickupTime.trim().isNotEmpty ?? false)
+          ? pickupData!.expectedPickupTime.trim()
+          : '—';
+
+      final footerItems = <Widget>[
+        if (showScheduledLine)
+          AppReadableText(
+            l10n.ptUpScheduledPickupSub(scheduledPicker, scheduledTime),
+            style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+            preferSingleLine: false,
+          ),
+        if (data != null && data.note.isNotEmpty && (checkIn != null || isConfirmedHandover))
+          AppReadableText(
+            data.note,
+            style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            preferSingleLine: false,
+          ),
+        if (pickupFailed) _SubtleHeroWarningRow(message: l10n.ptUpPickupStatusUnverified, onRetry: onRetryPickup),
+        if (attStaleFailed) _SubtleHeroWarningRow(message: l10n.ptUpSectionRefreshFailed, onRetry: onRetry),
+      ];
 
       child = KeyedSubtree(
         key: const ValueKey('content'),
         child: HnStatusHeroCard(
           eyebrow: l10n.parentHomeAttendanceTitle,
-          badge: AppSvg(asset: AppAssets.featureAttendance, size: 16, fallbackIcon: pres.icon),
-          headline: pres.label,
+          badge: AppSvg(
+            asset: isConfirmedHandover ? AppAssets.featurePickup : AppAssets.featureAttendance,
+            size: 16,
+            fallbackIcon: isConfirmedHandover ? Icons.verified_outlined : pres.icon,
+          ),
+          headline: headline,
           subtitle: subtitle,
           tone: heroTone,
-          mascotAsset: HoaNangKitAssets.glassFullBody,
+          mascotAsset: HoaNangKitAssets.mascotFace,
           onTap: onTap,
-          footer: (data != null && data.note.isNotEmpty && (checkIn != null || checkOut != null))
-              ? AppReadableText(
-                  data.note,
-                  style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-                  preferSingleLine: false,
-                )
-              : null,
+          footer: footerItems.isEmpty
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < footerItems.length; i++) ...[
+                      if (i > 0) const SizedBox(height: AppSpacing.xxs),
+                      footerItems[i],
+                    ],
+                  ],
+                ),
         ),
       );
     }
     return LucianSectionSwitcher(child: child);
+  }
+}
+
+class _SubtleHeroWarningRow extends StatelessWidget {
+  const _SubtleHeroWarningRow({required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sem = context.semantic;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs + 2, vertical: 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface.withValues(alpha: 0.86),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.warning_amber_rounded, size: 16, color: sem.warning),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              message,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (onRetry != null)
+            InkWell(
+              onTap: onRetry,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.xxs),
+                child: Text(
+                  context.l10n.commonRetry,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

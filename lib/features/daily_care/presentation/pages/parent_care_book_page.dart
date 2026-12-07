@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -30,38 +32,45 @@ import '../../domain/entities/care_entities.dart';
 import '../bloc/parent_care_bloc.dart';
 import '../widgets/parent_care_timeline.dart';
 
-/// Tab Sổ bé (`/parent/care`, P02): [HnPageHeading], thẻ chọn bé, thanh đo mức cập nhật (**Lucian #472**),
-/// thẻ nhật ký nhóm trắng ([HnGroupedCard]) và cảnh báo sức khỏe/lưu ý riêng (**Lucian #072**).
+/// Tab Sổ bé (`/parent/care`, `P-04` + `PT-06`):
+/// mặc định lọc `Hôm nay`, bộ lọc 4 chip (`Hôm nay / Hôm qua / Chọn ngày / Lịch sử`),
+/// thanh tiến độ đúng ngày tách bạch số mục cá nhân vs sổ chung của lớp,
+/// ưu tiên lưu ý riêng & nhật ký riêng trước thông tin chung của lớp, và cuộn ảo hóa bằng Slivers.
 class ParentCareBookPage extends StatelessWidget {
-  const ParentCareBookPage({super.key, this.initialDateKey});
+  const ParentCareBookPage({super.key, this.initialDateKey, this.clock});
 
   final String? initialDateKey;
+  final DateTime Function()? clock;
 
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => sl<ParentCareBloc>(),
-    child: ParentCareBookView(initialDateKey: initialDateKey),
+    child: ParentCareBookView(initialDateKey: initialDateKey, clock: clock),
   );
 }
 
 /// Nội dung trang Sổ bé (tách riêng để dễ kiểm thử với MockBloc).
 class ParentCareBookView extends StatefulWidget {
-  const ParentCareBookView({super.key, this.initialDateKey});
+  const ParentCareBookView({super.key, this.initialDateKey, this.clock});
 
   final String? initialDateKey;
+  final DateTime Function()? clock;
 
   @override
   State<ParentCareBookView> createState() => _ParentCareBookViewState();
 }
 
 class _ParentCareBookViewState extends State<ParentCareBookView> {
-  late String? _pendingDateKey = _normalizeDateKey(widget.initialDateKey);
+  late String? _pendingDateKey = _resolveInitialDeepLink(widget.initialDateKey);
 
-  static String? _normalizeDateKey(String? raw) {
-    final trimmed = raw?.trim();
-    if (trimmed == null || trimmed.isEmpty) return null;
+  String _todayKey() => SchoolTime.todayKey(widget.clock?.call());
+
+  String? _resolveInitialDeepLink(String? raw) {
+    if (raw == null) return null;
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return _todayKey();
     final parsed = SchoolTime.parseDateKey(trimmed);
-    return parsed == null ? null : SchoolTime.dateKey(parsed);
+    return parsed == null ? _todayKey() : SchoolTime.dateKey(parsed);
   }
 
   @override
@@ -78,7 +87,7 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
   void didUpdateWidget(covariant ParentCareBookView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialDateKey != oldWidget.initialDateKey) {
-      _pendingDateKey = _normalizeDateKey(widget.initialDateKey);
+      _pendingDateKey = _resolveInitialDeepLink(widget.initialDateKey);
       if (_pendingDateKey != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _applyPendingDateFilter();
@@ -89,7 +98,14 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
 
   void _syncChild(StudentSummary? child) {
     if (child == null) return;
-    context.read<ParentCareBloc>().add(ParentCareStudentChanged(studentId: child.id, classroomId: child.classroomId));
+    final canReadPersonal = readTenantModuleEnabled(context, TenantModules.students);
+    context.read<ParentCareBloc>().add(
+      ParentCareStudentChanged(
+        studentId: child.id,
+        classroomId: child.classroomId,
+        studentsModuleEnabled: canReadPersonal,
+      ),
+    );
   }
 
   void _applyPendingDateFilter() {
@@ -114,11 +130,9 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
   void _onDateFilterSelected(String? key) {
     _pendingDateKey = null;
     context.read<ParentCareBloc>().add(ParentCareFilterChanged(key));
-    if (key == null) {
-      final router = GoRouter.maybeOf(context);
-      if (router != null && router.state.uri.queryParameters.containsKey('date')) {
-        context.go(AppPaths.parentCare);
-      }
+    final router = GoRouter.maybeOf(context);
+    if (router != null && router.state.uri.queryParameters.containsKey('date') && key == null) {
+      context.go(AppPaths.parentCare);
     }
   }
 
@@ -128,7 +142,7 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
   }
 
   Future<void> _pickDate(String? currentKey) async {
-    final t = SchoolTime.now();
+    final t = SchoolTime.now(widget.clock?.call());
     final picked = await pickAppDate(
       context,
       initial: SchoolTime.parseDateKey(currentKey) ?? DateTime(t.year, t.month, t.day),
@@ -144,6 +158,8 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    final todayKey = _todayKey();
+
     return MultiBlocListener(
       listeners: [
         BlocListener<ChildSelectorBloc, ChildSelectorState>(
@@ -189,7 +205,7 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
                 Padding(
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
                   child: HnContextSelectorCard(
-                    leading: AppAvatar(name: child.fullName, size: 38),
+                    leading: AppAvatar(name: child.fullName, photoUrl: child.avatarUrl, size: 38),
                     title: child.fullName,
                     subtitle: child.className.isNotEmpty ? child.className : null,
                     semanticLabel: childState.hasMultiple ? l10n.studentsSwitchChild : child.fullName,
@@ -200,6 +216,7 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
                   selector: (s) => s.filterDateKey,
                   builder: (_, key) => CareDateFilterStrip(
                     selectedDateKey: key,
+                    clock: widget.clock,
                     onSelected: _onDateFilterSelected,
                     onPickDate: () => _pickDate(key),
                   ),
@@ -207,19 +224,29 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
                 const Divider(height: 1),
                 Expanded(
                   child: BlocBuilder<ParentCareBloc, ParentCareState>(
-                    builder: (context, state) => AsyncContent(
-                      status: state.status,
-                      failure: state.failure,
-                      onRetry: () => context.read<ParentCareBloc>().add(const ParentCareRefreshed()),
-                      onRefresh: _refresh,
-                      emptyTitle: l10n.dailyCareEmptyTitle,
-                      emptyMessage: l10n.dailyCareEmptyMessage,
-                      emptyIcon: Icons.menu_book_outlined,
-                      emptyIllustrationAsset: AppAssets.illustrationEmptyCare,
-                      lastUpdated: state.lastUpdated,
-                      builder: (_) =>
-                          _CareBookList(child: child, state: state, onClearFilter: () => _onDateFilterSelected(null)),
-                    ),
+                    builder: (context, state) {
+                      // Khi đang lọc theo ngày cụ thể (vd Hôm nay), giữ builder để hiện nút 1 chạm chuyển sang Lịch sử.
+                      final effectiveStatus = state.status == LoadStatus.empty && state.filterDateKey != null
+                          ? LoadStatus.success
+                          : state.status;
+                      return AsyncContent(
+                        status: effectiveStatus,
+                        failure: state.failure,
+                        onRetry: () => context.read<ParentCareBloc>().add(const ParentCareRefreshed()),
+                        onRefresh: _refresh,
+                        emptyTitle: l10n.dailyCareEmptyTitle,
+                        emptyMessage: l10n.dailyCareEmptyMessage,
+                        emptyIcon: Icons.menu_book_outlined,
+                        emptyIllustrationAsset: AppAssets.illustrationEmptyCare,
+                        lastUpdated: state.lastUpdated,
+                        builder: (_) => _CareBookList(
+                          child: child,
+                          state: state,
+                          todayKey: todayKey,
+                          onClearFilter: () => _onDateFilterSelected(null),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -232,10 +259,11 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
 }
 
 class _CareBookList extends StatelessWidget {
-  const _CareBookList({required this.child, required this.state, required this.onClearFilter});
+  const _CareBookList({required this.child, required this.state, required this.todayKey, required this.onClearFilter});
 
   final StudentSummary child;
   final ParentCareState state;
+  final String todayKey;
   final VoidCallback onClearFilter;
 
   @override
@@ -244,115 +272,191 @@ class _CareBookList extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final days = state.visibleDays;
+    final isTodayFilter = state.filterDateKey == todayKey;
     void retry() => context.read<ParentCareBloc>().add(const ParentCareRefreshed());
 
-    return SingleChildScrollView(
+    return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: AppSpacing.page,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (state.lastUpdated != null) ...[
-            LastUpdatedLabel(time: state.lastUpdated),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-          if (child.classroomId == null || child.classroomId!.isEmpty) ...[
-            LucianInlineAlert(
-              title: l10n.dailyCareParentTitle,
-              message: l10n.dailyCareNoClass,
-              tone: LucianAlertTone.info,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          for (final err in [
-            if (state.classFailure != null) (l10n.dailyCareClassSourceError, state.classFailure!),
-            if (state.personalFailure != null) (l10n.dailyCarePersonalSourceError, state.personalFailure!),
-          ]) ...[
-            LucianInlineAlert(
-              title: err.$1,
-              message: failureMessage(l10n, err.$2),
-              tone: LucianAlertTone.danger,
-              action: TextButton(onPressed: retry, child: Text(l10n.commonRetry)),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          if (state.filterDateKey != null && days.isNotEmpty) ...[
-            Row(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: AppStatusChip(
-                      label: Formatters.date(SchoolTime.parseDateKey(state.filterDateKey), locale),
-                      tone: StatusTone.primary,
-                      icon: Icons.event_available_outlined,
-                      dense: true,
-                    ),
+                if (state.lastUpdated != null) ...[
+                  LastUpdatedLabel(time: state.lastUpdated),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
+                if (child.classroomId == null || child.classroomId!.isEmpty) ...[
+                  LucianInlineAlert(
+                    title: l10n.dailyCareParentTitle,
+                    message: l10n.dailyCareNoClass,
+                    tone: LucianAlertTone.info,
                   ),
-                ),
-                TextButton.icon(
-                  onPressed: onClearFilter,
-                  icon: const Icon(Icons.restart_alt_rounded, size: AppSizes.iconSm),
-                  label: Text(l10n.dailyCareClearFilter),
-                ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                for (final err in [
+                  if (state.classFailure != null) (l10n.dailyCareClassSourceError, state.classFailure!),
+                  if (state.personalFailure != null) (l10n.dailyCarePersonalSourceError, state.personalFailure!),
+                ]) ...[
+                  LucianInlineAlert(
+                    title: err.$1,
+                    message: failureMessage(l10n, err.$2),
+                    tone: LucianAlertTone.danger,
+                    action: TextButton(onPressed: retry, child: Text(l10n.commonRetry)),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                if (state.filterDateKey != null && days.isNotEmpty) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: AppStatusChip(
+                            label: Formatters.date(SchoolTime.parseDateKey(state.filterDateKey), locale),
+                            tone: StatusTone.primary,
+                            icon: Icons.event_available_outlined,
+                            dense: true,
+                          ),
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: onClearFilter,
+                        icon: const Icon(Icons.restart_alt_rounded, size: AppSizes.iconSm),
+                        label: Text(l10n.dailyCareClearFilter),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                ],
+                if (days.isNotEmpty) ...[
+                  _buildMeter(context, days.first, locale),
+                  const SizedBox(height: AppSpacing.md),
+                ],
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-          if (days.isNotEmpty) ...[_buildMeter(context, days.first), const SizedBox(height: AppSpacing.md)],
-          if (days.isEmpty && state.filterDateKey != null)
-            AppEmptyState(
-              title: l10n.dailyCareEmptyFiltered,
-              icon: Icons.event_busy_outlined,
-              action: AppButton(
-                label: l10n.dailyCareClearFilter,
-                variant: AppButtonVariant.tonal,
-                expand: false,
-                onPressed: onClearFilter,
-              ),
-            )
-          else
-            for (final day in days) ...[_buildDay(context, day, locale), const SizedBox(height: AppSpacing.sm)],
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
+          ),
+        ),
+        if (days.isEmpty && state.filterDateKey != null)
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+            sliver: SliverToBoxAdapter(
+              child: isTodayFilter
+                  ? AppEmptyState(
+                      title: l10n.ptUpCareEmptyTodayTitle,
+                      message: l10n.ptUpCareEmptyTodaySub,
+                      icon: Icons.wb_sunny_outlined,
+                      action: AppButton(
+                        label: l10n.ptUpCareViewHistoryBtn,
+                        variant: AppButtonVariant.tonal,
+                        expand: false,
+                        onPressed: onClearFilter,
+                      ),
+                    )
+                  : AppEmptyState(
+                      title: l10n.dailyCareEmptyFiltered,
+                      icon: Icons.event_busy_outlined,
+                      action: AppButton(
+                        label: l10n.dailyCareClearFilter,
+                        variant: AppButtonVariant.tonal,
+                        expand: false,
+                        onPressed: onClearFilter,
+                      ),
+                    ),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            sliver: SliverList.builder(
+              itemCount: days.length,
+              itemBuilder: (context, index) {
+                final day = days[index];
+                return KeyedSubtree(
+                  key: ValueKey(day.dateKey),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: _buildDay(context, day, locale),
+                  ),
+                );
+              },
+            ),
+          ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+          sliver: SliverToBoxAdapter(
             child: Text(
               l10n.dailyCareMediaNotice,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildMeter(BuildContext context, CareDay day) {
+  Widget _buildMeter(BuildContext context, CareDay day, String locale) {
     final l10n = context.l10n;
     final act = context.activityColors;
-    final c = day.classReport?.content;
     final p = day.personal?.content;
-    bool ok(String? a, String? b) => (a?.trim().isNotEmpty ?? false) || (b?.trim().isNotEmpty ?? false);
+    bool filled(String? val) => val != null && val.trim().isNotEmpty;
+
     final entries = [
-      (l10n.dailyCareMeals, ok(c?.meals, p?.meals), act.meal.foreground),
-      (l10n.dailyCareSleep, ok(c?.sleep, p?.sleep), act.sleep.foreground),
-      (l10n.dailyCareActivities, ok(c?.activities, p?.activities), act.learning.foreground),
-      (l10n.dailyCareHealth, ok(c?.health, p?.health), act.care.foreground),
+      (l10n.dailyCareMeals, filled(p?.meals), act.meal.foreground),
+      (l10n.dailyCareSleep, filled(p?.sleep), act.sleep.foreground),
+      (l10n.dailyCareActivities, filled(p?.activities), act.learning.foreground),
+      (l10n.dailyCareHealth, filled(p?.health), act.care.foreground),
     ];
-    final done = entries.where((e) => e.$2).length;
-    return LucianSegmentedMeter(
-      title: l10n.dailyCareTodayProgressTitle,
-      summaryText: l10n.dailyCareSectionsFraction(done),
-      segments: [
-        for (final (label, has, color) in entries)
-          if (has) LucianMeterSegment(label: label, value: 1, valueText: l10n.commonRecordedShort, color: color),
-        if (done < 4)
-          LucianMeterSegment(
-            label: l10n.dailyCareNotRecorded,
-            value: (4 - done).toDouble(),
-            valueText: l10n.dailyCareSectionsRemaining(4 - done),
-            color: Theme.of(context).colorScheme.outlineVariant,
-            isRemainder: true,
-          ),
+    final personalCount = entries.where((e) => e.$2).length;
+    final hasClassReport = day.classReport != null && !day.classReport!.content.isEmpty;
+
+    final parsedDate = SchoolTime.parseDateKey(day.dateKey);
+    final isToday = day.dateKey == todayKey;
+    final meterTitle = isToday
+        ? l10n.dailyCareTodayProgressTitle
+        : l10n.ptUpCareProgressDateTitle(parsedDate != null ? Formatters.date(parsedDate, locale) : day.dateKey);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LucianSegmentedMeter(
+          title: meterTitle,
+          summaryText: l10n.dailyCareSectionsFraction(personalCount),
+          segments: [
+            for (final (label, has, color) in entries)
+              if (has) LucianMeterSegment(label: label, value: 1, valueText: l10n.commonRecordedShort, color: color),
+            if (personalCount < 4)
+              LucianMeterSegment(
+                label: l10n.dailyCareNotRecorded,
+                value: (4 - personalCount).toDouble(),
+                valueText: l10n.dailyCareSectionsRemaining(4 - personalCount),
+                color: Theme.of(context).colorScheme.outlineVariant,
+                isRemainder: true,
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xxs,
+          children: [
+            AppStatusChip(
+              label: l10n.ptUpCarePersonalCountBadge(personalCount),
+              tone: personalCount > 0 ? StatusTone.info : StatusTone.neutral,
+              icon: Icons.child_care_outlined,
+              dense: true,
+            ),
+            AppStatusChip(
+              label: hasClassReport ? l10n.ptUpCareClassAvailableBadge : l10n.ptUpCareClassPendingBadge,
+              tone: hasClassReport ? StatusTone.success : StatusTone.neutral,
+              icon: Icons.groups_outlined,
+              dense: true,
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -363,6 +467,10 @@ class _CareBookList extends StatelessWidget {
     final header = date == null ? day.dateKey : '${Formatters.weekdayDate(date, locale)} · ${date.year}';
     final cls = day.classReport;
     final per = day.personal;
+    final hasPersonal = per != null && !per.content.isEmpty;
+    final hasClass = cls != null && !cls.content.isEmpty;
+    final hasPrivateNote = day.privateNote != null && day.privateNote!.note.trim().isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -370,48 +478,68 @@ class _CareBookList extends StatelessWidget {
           padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xs),
           child: Semantics(header: true, child: Text(header, style: Theme.of(context).textTheme.titleSmall)),
         ),
-        if (cls != null) ...[
+        if (hasPrivateNote) ...[
+          LucianInlineAlert(
+            title: l.dailyCarePrivateNote,
+            message: day.privateNote!.note,
+            tone: LucianAlertTone.info,
+            icon: Icons.favorite_outline_rounded,
+          ),
+          if (hasPersonal || hasClass) const SizedBox(height: AppSpacing.xs),
+        ],
+        if (hasPersonal) ...[
           _reportCard(
             context,
-            l.dailyCareClassReport,
-            cls.content,
-            cls.recordedByName,
-            cls.sentAt,
-            locale,
-            cls.className,
+            title: l.dailyCarePersonalReport,
+            content: per.content,
+            recordedBy: per.recordedByName,
+            sentAt: per.sentAt,
+            locale: locale,
+            isSharedClass: false,
           ),
-          if (day.privateNote != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            LucianInlineAlert(
-              title: l.dailyCarePrivateNote,
-              message: day.privateNote!.note,
-              tone: LucianAlertTone.info,
-              icon: Icons.favorite_outline_rounded,
-            ),
-          ],
-          const SizedBox(height: AppSpacing.xs),
+          if (hasClass) const SizedBox(height: AppSpacing.xs),
         ],
-        if (per != null)
-          _reportCard(context, l.dailyCarePersonalReport, per.content, per.recordedByName, per.sentAt, locale),
+        if (hasClass)
+          _reportCard(
+            context,
+            title: l.ptUpClassCareSharedTitle,
+            content: cls.content,
+            recordedBy: cls.recordedByName,
+            sentAt: cls.sentAt,
+            locale: locale,
+            badge: cls.className,
+            isSharedClass: true,
+          ),
       ],
     );
   }
 
   Widget _reportCard(
-    BuildContext context,
-    String title,
-    CareContent content,
-    String recordedBy,
-    DateTime? sentAt,
-    String locale, [
+    BuildContext context, {
+    required String title,
+    required CareContent content,
+    required String recordedBy,
+    required DateTime? sentAt,
+    required String locale,
+    required bool isSharedClass,
     String badge = '',
-  ]) {
+  }) {
     final l = context.l10n;
     final act = context.activityColors;
-    final meta = [
-      if (recordedBy.isNotEmpty) l.dailyCareRecordedBy(recordedBy),
-      if (sentAt != null) l.dailyCareSentAt(Formatters.time(sentAt, locale)),
-    ];
+    final cleanBy = recordedBy.trim();
+    final sentTime = sentAt != null ? Formatters.time(sentAt, locale) : '';
+
+    String? subtitle;
+    if (isSharedClass && cleanBy.isNotEmpty && sentTime.isNotEmpty) {
+      subtitle = l.ptUpClassCareSharedBy(cleanBy, sentTime);
+    } else {
+      final meta = [
+        if (cleanBy.isNotEmpty) l.dailyCareRecordedBy(cleanBy),
+        if (sentTime.isNotEmpty) l.dailyCareSentAt(sentTime),
+      ];
+      subtitle = meta.isNotEmpty ? meta.join(' · ') : null;
+    }
+
     final rows = [
       (l.dailyCareMeals, content.meals, AppAssets.careMeal, Icons.restaurant_rounded, act.meal),
       (l.dailyCareSleep, content.sleep, AppAssets.careSleep, Icons.bedtime_rounded, act.sleep),
@@ -423,7 +551,10 @@ class _CareBookList extends StatelessWidget {
       children: [
         HnGroupedRow(
           title: title,
-          subtitle: meta.isNotEmpty ? meta.join(' · ') : null,
+          subtitle: subtitle,
+          icon: isSharedClass ? Icons.groups_rounded : Icons.child_care_rounded,
+          tintContainer: isSharedClass ? act.learning.container : act.care.container,
+          tintForeground: isSharedClass ? act.learning.foreground : act.care.foreground,
           trailing: badge.isNotEmpty ? AppStatusChip(label: badge, tone: StatusTone.primary, dense: true) : null,
         ),
         for (final (label, val, asset, icon, tone) in rows)

@@ -167,9 +167,29 @@ class _AnnouncementFormViewState extends State<AnnouncementFormView> {
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.xxs),
-                              if (hasClass)
-                                const Align(alignment: Alignment.centerLeft, child: ClassSwitcher())
-                              else
+                              if (hasClass) ...[
+                                const Align(alignment: Alignment.centerLeft, child: ClassSwitcher()),
+                                const SizedBox(height: AppSpacing.xs),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.people_outline_rounded,
+                                      size: AppSizes.iconSm,
+                                      color: Theme.of(context).colorScheme.primary,
+                                    ),
+                                    const SizedBox(width: AppSpacing.xs),
+                                    Expanded(
+                                      child: Text(
+                                        l10n.ptUpAnnouncementAudienceNote(selectedClass.name ?? ''),
+                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ] else
                                 Text(
                                   l10n.classroomsNoClasses,
                                   style: Theme.of(

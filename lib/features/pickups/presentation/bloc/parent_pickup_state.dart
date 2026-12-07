@@ -44,10 +44,18 @@ final class ParentPickupState extends Equatable {
       .where((r) => r.isScheduled && (todayKey.isEmpty || r.pickupDate.compareTo(todayKey) >= 0))
       .toList(growable: false);
 
-  /// Lịch sử: đã bàn giao, đã hủy hoặc các ngày trước hôm nay.
-  List<PickupRecord> get historyRecords => records
-      .where((r) => !(r.isScheduled && (todayKey.isEmpty || r.pickupDate.compareTo(todayKey) >= 0)))
-      .toList(growable: false);
+  /// Lịch sử: đã bàn giao, đã hủy hoặc các ngày trước hôm nay (sắp xếp ngày mới nhất trước).
+  List<PickupRecord> get historyRecords =>
+      records
+          .where((r) => !(r.isScheduled && (todayKey.isEmpty || r.pickupDate.compareTo(todayKey) >= 0)))
+          .toList(growable: false)
+        ..sort((a, b) {
+          final dateCmp = b.pickupDate.compareTo(a.pickupDate);
+          if (dateCmp != 0) return dateCmp;
+          final aTime = a.confirmedAt?.millisecondsSinceEpoch ?? 0;
+          final bTime = b.confirmedAt?.millisecondsSinceEpoch ?? 0;
+          return bTime.compareTo(aTime);
+        });
 
   ParentPickupState copyWith({
     String? Function()? selectedDate,

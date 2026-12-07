@@ -61,18 +61,26 @@ final class ConversationsState extends Equatable {
     return sorted;
   }
 
-  /// Hội thoại khớp từ khóa tìm kiếm và chip lọc bé/lớp (lọc trên dữ liệu đã tải).
-  List<Conversation> get visible => items
-      .where((c) {
-        if (studentFilter != null && studentFilter!.isNotEmpty) {
-          if (c.studentName.trim() != studentFilter && c.studentId != studentFilter) return false;
-        }
-        if (classFilter != null && classFilter!.isNotEmpty) {
-          if (c.className.trim() != classFilter) return false;
-        }
-        return query.trim().isEmpty || c.matches(query);
-      })
-      .toList(growable: false);
+  /// Hội thoại khớp từ khóa tìm kiếm và chip lọc bé/lớp (ưu tiên hội thoại chưa đọc lên đầu).
+  List<Conversation> get visible {
+    final unread = <Conversation>[];
+    final read = <Conversation>[];
+    for (final c in items) {
+      if (studentFilter != null && studentFilter!.isNotEmpty) {
+        if (c.studentName.trim() != studentFilter && c.studentId != studentFilter) continue;
+      }
+      if (classFilter != null && classFilter!.isNotEmpty) {
+        if (c.className.trim() != classFilter) continue;
+      }
+      if (query.trim().isNotEmpty && !c.matches(query)) continue;
+      if (c.unreadCount > 0) {
+        unread.add(c);
+      } else {
+        read.add(c);
+      }
+    }
+    return List<Conversation>.unmodifiable([...unread, ...read]);
+  }
 
   ConversationsState copyWith({
     LoadStatus? status,

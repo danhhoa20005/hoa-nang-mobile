@@ -2,8 +2,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/di/injector.dart';
+import 'package:school_mobile/app/router/app_paths.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
@@ -19,7 +21,9 @@ import 'package:school_mobile/features/leave_requests/data/repositories/leave_re
 import 'package:school_mobile/features/leave_requests/domain/entities/leave_request.dart';
 import 'package:school_mobile/features/leave_requests/domain/repositories/leave_request_repository.dart';
 import 'package:school_mobile/features/leave_requests/domain/usecases/leave_request_usecases.dart';
+import 'package:school_mobile/features/leave_requests/presentation/bloc/leave_request_form_bloc.dart';
 import 'package:school_mobile/features/leave_requests/presentation/bloc/leave_request_list_bloc.dart';
+import 'package:school_mobile/features/leave_requests/presentation/pages/leave_request_form_page.dart';
 import 'package:school_mobile/features/leave_requests/presentation/pages/parent_leave_requests_page.dart';
 import 'package:school_mobile/features/leave_requests/presentation/pages/teacher_leave_requests_page.dart';
 import 'package:school_mobile/features/leave_requests/presentation/widgets/leave_request_card.dart';
@@ -33,6 +37,9 @@ class _MockLeaveRepo extends Mock implements LeaveRequestRepository {}
 
 class _MockLeaveListBloc extends MockBloc<LeaveRequestListEvent, LeaveRequestListState>
     implements LeaveRequestListBloc {}
+
+class _MockLeaveFormBloc extends MockBloc<LeaveRequestFormEvent, LeaveRequestFormState>
+    implements LeaveRequestFormBloc {}
 
 class _MockChildBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
 
@@ -70,9 +77,20 @@ const _cancelledNov = LeaveRequest(
 void main() {
   setUpAll(() {
     registerFallbackValue(const LeaveRequestListStarted(studentId: 'stu-1'));
+    registerFallbackValue(const LeaveRequestListRefreshed());
     registerFallbackValue(const LeaveRequestStatusFilterChanged(null));
     registerFallbackValue(const LeaveRequestMonthFilterChanged(null));
     registerFallbackValue(const LeaveRequestCancelRequested('lr-dec'));
+    registerFallbackValue(
+      LeaveRequestSubmitted(
+        LeaveRequestDraft(
+          studentId: 'stu-1',
+          startDate: DateTime(2026, 12, 7),
+          endDate: DateTime(2026, 12, 7),
+          reason: 'Bé đi khám định kỳ',
+        ),
+      ),
+    );
   });
 
   group('STT 21, 23, 59 — Data & Domain', () {
@@ -155,6 +173,7 @@ void main() {
       build: () => LeaveRequestListBloc(
         GetLeaveRequests(repo),
         cancelLeaveRequest: CancelLeaveRequest(repo),
+        canCancelPendingLeave: true,
         clock: () => fixedClock,
       ),
       act: (b) async {
@@ -197,7 +216,45 @@ void main() {
       verify: (b) {
         expect(b.state.attendanceDateKey, '2026-12-05');
         expect(b.state.attendanceByStudent['stu-1'], 'absent_permission');
+        expect(b.state.attendanceFailure, isNull);
         expect(b.state.visibleItems, const [_cancelledNov]);
+      },
+    );
+
+    blocTest<LeaveRequestListBloc, LeaveRequestListState>(
+      'P-06 & T-06: canCancelPendingLeave=false chặn PATCH hủy đơn; lỗi tải điểm danh lớp được giữ trung thực trong attendanceFailure',
+      setUp: () {
+        when(
+          () => repo.getLeaveRequests(
+            status: any(named: 'status'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([_pendingDec]));
+        when(
+          () => repo.getClassAttendanceStatuses(
+            classroomId: 'cls-1',
+            dateKey: '2026-12-05',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.failure(NetworkFailure()));
+      },
+      build: () => LeaveRequestListBloc(
+        GetLeaveRequests(repo),
+        cancelLeaveRequest: CancelLeaveRequest(repo),
+        repository: repo,
+        clock: () => fixedClock,
+      ),
+      act: (b) async {
+        b.add(const LeaveRequestListStarted(classroomId: 'cls-1'));
+        await Future<void>.delayed(Duration.zero);
+        b.add(const LeaveRequestCancelRequested('lr-dec'));
+      },
+      wait: const Duration(milliseconds: 20),
+      verify: (b) {
+        expect(b.state.canCancelPendingLeave, isFalse);
+        expect(b.state.attendanceFailure, isA<NetworkFailure>());
+        expect(b.state.attendanceByStudent, isEmpty);
+        verifyNever(() => repo.cancelLeaveRequest(any()));
       },
     );
   });
@@ -250,6 +307,7 @@ void main() {
         const LeaveRequestListState(
           status: LoadStatus.success,
           studentId: 'stu-1',
+          canCancelPendingLeave: true,
           allItems: [_pendingDec, _cancelledNov],
         ),
       );
@@ -332,5 +390,204 @@ void main() {
       expect(find.text('Từ chối'), findsNothing);
       expect(find.text('Hủy đơn nghỉ'), findsNothing);
     });
+
+    testWidgets(
+      'P-06: canCancelPendingLeave=false ẩn nút Hủy đơn và hiện hướng dẫn liên hệ trường; Form có ValueKey(child.id) và sheet kiểm tra trước gửi',
+      (tester) async {
+        tester.view.physicalSize = const Size(430, 1000);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        when(() => listBloc.state).thenReturn(
+          const LeaveRequestListState(status: LoadStatus.success, studentId: 'stu-1', allItems: [_pendingDec]),
+        );
+
+        await tester.pumpWidget(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            ],
+            child: MaterialApp(
+              theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const ParentLeaveRequestsPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Hủy đơn nghỉ'), findsNothing);
+        final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+        await tester.scrollUntilVisible(
+          find.textContaining('liên hệ giáo viên lớp hoặc văn phòng'),
+          200,
+          scrollable: listScrollable,
+        );
+        expect(find.textContaining('liên hệ giáo viên lớp hoặc văn phòng'), findsOneWidget);
+        verifyNever(() => listBloc.add(any(that: isA<LeaveRequestCancelRequested>())));
+
+        // Kiểm tra LeaveRequestFormPage: ValueKey(child.id) + sheet xem lại trước gửi.
+        final formBloc = _MockLeaveFormBloc();
+        when(() => formBloc.state).thenReturn(const LeaveRequestFormState());
+        sl.registerFactory<LeaveRequestFormBloc>(() => formBloc);
+
+        await tester.pumpWidget(
+          BlocProvider<ChildSelectorBloc>.value(
+            value: childBloc,
+            child: MaterialApp(
+              theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const LeaveRequestFormPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('stu-1')), findsOneWidget);
+        await tester.enterText(find.byType(TextField), 'Bé đi khám sức khỏe định kỳ cùng mẹ');
+        await tester.pump();
+        await tester.ensureVisible(find.byIcon(Icons.send_rounded));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.send_rounded));
+        await tester.pumpAndSettle();
+
+        // Chưa gửi ngay — phải mở bottom sheet kiểm tra trước khi gửi.
+        verifyNever(() => formBloc.add(any()));
+        expect(find.text('Kiểm tra đơn xin nghỉ trước khi gửi'), findsOneWidget);
+        expect(find.text('Bé Gia Hân'), findsOneWidget);
+        expect(find.text('Lớp Mầm 1'), findsWidgets);
+        expect(find.textContaining('1 ngày'), findsOneWidget);
+        expect(find.text('Bé đi khám sức khỏe định kỳ cùng mẹ'), findsWidgets);
+
+        await tester.tap(find.text('Xác nhận gửi đơn'));
+        await tester.pumpAndSettle();
+        verify(() => formBloc.add(any(that: isA<LeaveRequestSubmitted>()))).called(1);
+      },
+    );
+
+    testWidgets(
+      'T-06: TeacherLeaveRequestsPage cảnh báo đơn đã duyệt chưa đồng bộ / lệch điểm danh, báo lỗi điểm danh trung thực, lọc tháng và tự refresh khi quay về từ điểm danh',
+      (tester) async {
+        const approvedUnmarked = LeaveRequest(
+          id: 'lr-app-1',
+          studentId: 'stu-1',
+          studentName: 'Bé Gia Hân',
+          classroomId: 'cls-1',
+          startDate: '2026-12-05',
+          endDate: '2026-12-05',
+          reason: 'Xin nghỉ phép khám răng',
+          status: 'approved',
+        );
+        const approvedMismatch = LeaveRequest(
+          id: 'lr-app-2',
+          studentId: 'stu-2',
+          studentName: 'Bé Minh Khôi',
+          classroomId: 'cls-1',
+          startDate: '2026-12-05',
+          endDate: '2026-12-05',
+          reason: 'Gia đình có việc bận',
+          status: 'approved',
+        );
+
+        when(() => listBloc.state).thenReturn(
+          const LeaveRequestListState(
+            status: LoadStatus.success,
+            classroomId: 'cls-1',
+            allItems: [approvedUnmarked, approvedMismatch, _cancelledNov],
+            attendanceDateKey: '2026-12-05',
+            attendanceByStudent: {'stu-2': 'present'},
+          ),
+        );
+
+        final router = GoRouter(
+          initialLocation: LeaveRequestsPaths.teacherList,
+          routes: [
+            GoRoute(path: LeaveRequestsPaths.teacherList, builder: (_, _) => const TeacherLeaveRequestsPage()),
+            GoRoute(
+              path: AttendancePaths.teacher,
+              builder: (ctx, _) => Scaffold(
+                body: ElevatedButton(onPressed: () => ctx.pop(), child: const Text('BACK_FROM_ATT')),
+              ),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          BlocProvider<ClassSelectorBloc>.value(
+            value: classBloc,
+            child: MaterialApp.router(
+              theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Có thanh lọc tháng, cảnh báo đơn đã duyệt chưa chấm (stu-1) và lệch trạng thái Có mặt (stu-2).
+        expect(find.text('12/2026'), findsOneWidget);
+        expect(find.text('11/2026'), findsOneWidget);
+        expect(find.textContaining('cần đối chiếu và ghi nhận Nghỉ có phép'), findsOneWidget);
+        expect(find.textContaining('điểm danh đang ghi: Có mặt'), findsOneWidget);
+        expect(find.text('Duyệt'), findsNothing);
+        expect(find.text('Từ chối'), findsNothing);
+
+        // Mở điểm danh lớp rồi quay về -> tự động phát LeaveRequestListRefreshed.
+        await tester.tap(find.text('Mở điểm danh lớp').first);
+        await tester.pumpAndSettle();
+        expect(find.text('BACK_FROM_ATT'), findsOneWidget);
+        await tester.tap(find.text('BACK_FROM_ATT'));
+        await tester.pumpAndSettle();
+        verify(() => listBloc.add(const LeaveRequestListRefreshed())).called(1);
+      },
+    );
+
+    testWidgets(
+      'T-06: TeacherLeaveRequestsPage khi tải điểm danh lỗi hiện ptUpLeaveAttLoadFailed, không giả vờ chưa chấm',
+      (tester) async {
+        const approvedUnmarked = LeaveRequest(
+          id: 'lr-app-1',
+          studentId: 'stu-1',
+          studentName: 'Bé Gia Hân',
+          classroomId: 'cls-1',
+          startDate: '2026-12-05',
+          endDate: '2026-12-05',
+          reason: 'Xin nghỉ phép khám răng',
+          status: 'approved',
+        );
+        when(() => listBloc.state).thenReturn(
+          const LeaveRequestListState(
+            status: LoadStatus.success,
+            classroomId: 'cls-1',
+            allItems: [approvedUnmarked],
+            attendanceDateKey: '2026-12-05',
+            attendanceFailure: NetworkFailure(),
+          ),
+        );
+        await tester.pumpWidget(
+          BlocProvider<ClassSelectorBloc>.value(
+            value: classBloc,
+            child: MaterialApp(
+              theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const TeacherLeaveRequestsPage(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Chưa tải được điểm danh hôm nay để đối chiếu.'), findsOneWidget);
+        expect(find.textContaining('cần đối chiếu và ghi nhận Nghỉ có phép'), findsNothing);
+      },
+    );
   });
 }

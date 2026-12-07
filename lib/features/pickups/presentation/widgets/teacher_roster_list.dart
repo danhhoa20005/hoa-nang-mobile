@@ -51,9 +51,9 @@ class TeacherRosterList extends StatelessWidget {
             child: LastUpdatedLabel(time: state.lastUpdated),
           ),
         AppDateSelector(
-          date: activeDate,
+          date: activeDate.isAfter(todayDate) ? todayDate : activeDate,
           first: DateTime(todayDate.year - 1),
-          last: todayDate.add(const Duration(days: 30)),
+          last: todayDate,
           onChanged: (picked) =>
               context.read<TeacherPickupBloc>().add(TeacherPickupDateChanged(SchoolTime.dateKey(picked))),
         ),

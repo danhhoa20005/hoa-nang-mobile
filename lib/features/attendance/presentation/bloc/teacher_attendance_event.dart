@@ -52,6 +52,24 @@ final class TeacherAttendanceNoteChanged extends TeacherAttendanceEvent {
   List<Object?> get props => [studentId, note];
 }
 
+final class TeacherAttendanceSearchChanged extends TeacherAttendanceEvent {
+  const TeacherAttendanceSearchChanged(this.query);
+
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
+}
+
+final class TeacherAttendanceFilterChanged extends TeacherAttendanceEvent {
+  const TeacherAttendanceFilterChanged(this.filter);
+
+  final TeacherAttendanceFilter filter;
+
+  @override
+  List<Object?> get props => [filter];
+}
+
 /// "Có mặt tất cả" cho các bé chưa có trạng thái.
 final class TeacherAttendanceAllPresentMarked extends TeacherAttendanceEvent {
   const TeacherAttendanceAllPresentMarked();
@@ -59,7 +77,7 @@ final class TeacherAttendanceAllPresentMarked extends TeacherAttendanceEvent {
 
 /// Hoàn tác thao tác "Có mặt tất cả" về trạng thái nháp trước đó của từng học sinh.
 final class TeacherAttendanceBulkMarkUndone extends TeacherAttendanceEvent {
-  const TeacherAttendanceBulkMarkUndone(this.previousStatuses);
+  const TeacherAttendanceBulkMarkUndone([this.previousStatuses = const {}]);
 
   final Map<String, AttendanceStatus?> previousStatuses;
 

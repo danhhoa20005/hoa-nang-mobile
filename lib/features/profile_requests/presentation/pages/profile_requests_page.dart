@@ -9,7 +9,10 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_states.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/domain/entities/student.dart';
@@ -19,7 +22,7 @@ import '../../domain/entities/profile_change_request.dart';
 import '../bloc/profile_requests_bloc.dart';
 import '../widgets/profile_change_display_helper.dart';
 
-/// Màn hình lịch sử yêu cầu cập nhật hồ sơ (`/parent/profile-requests`).
+/// Màn hình lịch sử yêu cầu cập nhật hồ sơ (`/parent/profile-requests`, `P-10`).
 class ProfileRequestsPage extends StatelessWidget {
   const ProfileRequestsPage({super.key});
 
@@ -91,6 +94,7 @@ class ProfileRequestsView extends StatelessWidget {
                             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
                           builder: (context) => _RequestList(
+                            studentId: child.id,
                             requests: state.requests,
                             currentStudent: state.currentStudent,
                             lastUpdated: state.lastUpdated,
@@ -118,34 +122,110 @@ class ProfileRequestsView extends StatelessWidget {
   }
 }
 
-class _RequestList extends StatelessWidget {
-  const _RequestList({required this.requests, required this.currentStudent, required this.lastUpdated});
+class _RequestList extends StatefulWidget {
+  const _RequestList({
+    required this.studentId,
+    required this.requests,
+    required this.currentStudent,
+    required this.lastUpdated,
+  });
 
+  final String studentId;
   final List<ProfileChangeRequest> requests;
   final StudentDetail? currentStudent;
   final DateTime? lastUpdated;
 
   @override
+  State<_RequestList> createState() => _RequestListState();
+}
+
+class _RequestListState extends State<_RequestList> {
+  String? _statusFilter;
+
+  @override
+  void didUpdateWidget(covariant _RequestList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.studentId != widget.studentId) {
+      _statusFilter = null;
+    }
+  }
+
+  int _countByStatus(String status) => widget.requests.where((r) => r.status.trim().toLowerCase() == status).length;
+
+  @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    return ListView.separated(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.xs,
-        AppSpacing.md,
-        AppSpacing.sectionLarge + AppSpacing.xl,
-      ),
-      itemCount: requests.length + (lastUpdated != null ? 1 : 0),
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        if (lastUpdated != null && index == 0) {
-          return LastUpdatedLabel(time: lastUpdated);
-        }
-        final itemIndex = lastUpdated != null ? index - 1 : index;
-        final item = requests[itemIndex];
-        return _ProfileRequestCard(request: item, currentStudent: currentStudent, locale: locale);
-      },
+    final visible = _statusFilter == null
+        ? widget.requests
+        : widget.requests.where((r) => r.status.trim().toLowerCase() == _statusFilter).toList(growable: false);
+
+    final chips = [
+      (null, l10n.dailyCareFilterAll, widget.requests.length, 'profile_req_filter_all'),
+      ('pending', l10n.statusPending, _countByStatus('pending'), 'profile_req_filter_pending'),
+      ('approved', l10n.statusApproved, _countByStatus('approved'), 'profile_req_filter_approved'),
+      ('rejected', l10n.statusRejected, _countByStatus('rejected'), 'profile_req_filter_rejected'),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+          child: Row(
+            children: [
+              for (var i = 0; i < chips.length; i++) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.xs),
+                AppFilterChip(
+                  key: ValueKey(chips[i].$4),
+                  label: chips[i].$2,
+                  count: chips[i].$3,
+                  selected: _statusFilter == chips[i].$1,
+                  onSelected: (_) => setState(() => _statusFilter = chips[i].$1),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          child: visible.isEmpty
+              ? SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: AppSpacing.page,
+                  child: AppEmptyState(
+                    title: l10n.profileReqEmptyTitle,
+                    icon: Icons.filter_list_off_rounded,
+                    action: AppButton(
+                      label: l10n.commonClearFilter,
+                      variant: AppButtonVariant.tonal,
+                      expand: false,
+                      onPressed: () => setState(() => _statusFilter = null),
+                    ),
+                  ),
+                )
+              : ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.xs,
+                    AppSpacing.md,
+                    AppSpacing.sectionLarge + AppSpacing.xl,
+                  ),
+                  itemCount: visible.length + (widget.lastUpdated != null ? 1 : 0),
+                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (context, index) {
+                    if (widget.lastUpdated != null && index == 0) {
+                      return LastUpdatedLabel(time: widget.lastUpdated);
+                    }
+                    final itemIndex = widget.lastUpdated != null ? index - 1 : index;
+                    final item = visible[itemIndex];
+                    return _ProfileRequestCard(request: item, currentStudent: widget.currentStudent, locale: locale);
+                  },
+                ),
+        ),
+      ],
     );
   }
 }
@@ -162,6 +242,14 @@ class _ProfileRequestCard extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final status = StatusPresentation.request(context, request.status);
+    final hasReviewerMeta = request.reviewerName.trim().isNotEmpty || request.reviewedAt != null;
+    final reviewerLabel = request.reviewerName.trim().isNotEmpty
+        ? request.reviewerName.trim()
+        : l10n.commonNotAvailable;
+    final reviewedTimeLabel = request.reviewedAt != null
+        ? Formatters.dateTime(request.reviewedAt, locale)
+        : l10n.commonNotAvailable;
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,14 +321,25 @@ class _ProfileRequestCard extends StatelessWidget {
                 ),
               ),
           ],
-          if (request.reviewNote.isNotEmpty) ...[
+          if (hasReviewerMeta || request.reviewNote.isNotEmpty) ...[
             const Divider(height: AppSpacing.md),
-            Text(
-              l10n.profileReqReviewNote,
-              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(request.reviewNote, style: theme.textTheme.bodyMedium),
+            if (hasReviewerMeta)
+              Text(
+                l10n.ptUpProfileReviewerMeta(reviewerLabel, reviewedTimeLabel),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            if (hasReviewerMeta && request.reviewNote.isNotEmpty) const SizedBox(height: AppSpacing.xs),
+            if (request.reviewNote.isNotEmpty) ...[
+              Text(
+                l10n.profileReqReviewNote,
+                style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpacing.xxs),
+              Text(request.reviewNote, style: theme.textTheme.bodyMedium),
+            ],
           ],
         ],
       ),

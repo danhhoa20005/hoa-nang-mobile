@@ -13,6 +13,7 @@ class ChatMessageItem extends StatelessWidget {
     super.key,
     required this.item,
     required this.isMine,
+    this.showSentConfirmed = false,
     this.onLongPress,
     this.onCheckDelivery,
     this.onRetry,
@@ -21,6 +22,7 @@ class ChatMessageItem extends StatelessWidget {
 
   final ThreadItem item;
   final bool isMine;
+  final bool showSentConfirmed;
   final VoidCallback? onLongPress;
   final VoidCallback? onCheckDelivery;
   final VoidCallback? onRetry;
@@ -48,6 +50,21 @@ class ChatMessageItem extends StatelessWidget {
             onLongPress: onLongPress,
           ),
         ),
+        if (isMine && showSentConfirmed && item.delivery == DeliveryState.sent && !item.message.deleted)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.done_rounded, size: 12, color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(width: 3),
+                Text(
+                  l10n.ptUpChatSentConfirmed,
+                  style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
         if (item.delivery == DeliveryState.sending)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.xxs),

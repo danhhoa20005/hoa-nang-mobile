@@ -223,14 +223,6 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                 );
               },
             ),
-            BlocSelector<TeacherPickupBloc, TeacherPickupState, bool>(
-              selector: (s) => !s.isReadOnlyDate(),
-              builder: (ctx, isToday) => IconButton(
-                tooltip: l10n.pickupsOtpTitle,
-                icon: const Icon(Icons.pin_outlined),
-                onPressed: isToday ? _openOtpVerification : null,
-              ),
-            ),
           ],
         ),
         body: ClassScope(
@@ -362,15 +354,15 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
           onTap: multi ? () => showClassPicker(ctx) : null,
         ),
         const SizedBox(height: AppSpacing.xs),
+        AppDateSelector(
+          date: activeDate.isAfter(todayDate) ? todayDate : activeDate,
+          first: DateTime(todayDate.year - 1),
+          last: todayDate,
+          onChanged: (picked) =>
+              ctx.read<TeacherPickupBloc>().add(TeacherPickupDateChanged(SchoolTime.dateKey(picked))),
+        ),
+        const SizedBox(height: AppSpacing.xs),
         if (!isToday) ...[
-          AppDateSelector(
-            date: activeDate.isAfter(todayDate) ? todayDate : activeDate,
-            first: DateTime(todayDate.year - 1),
-            last: todayDate,
-            onChanged: (picked) =>
-                ctx.read<TeacherPickupBloc>().add(TeacherPickupDateChanged(SchoolTime.dateKey(picked))),
-          ),
-          const SizedBox(height: AppSpacing.xs),
           AppNoticeBanner(message: l10n.rdPickupPastDateReadOnly, tone: StatusTone.info, icon: Icons.history_rounded),
           const SizedBox(height: AppSpacing.xs),
         ] else ...[
@@ -379,9 +371,12 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
         ],
         HnStatStrip(
           items: [
-            HnStatItem(label: l10n.pickupsStatAtSchool, value: '${state.waitingCount}', accentColor: sem.warning),
-            HnStatItem(label: l10n.pickupsStatHandedOver, value: '${state.departedCount}', accentColor: sem.success),
-            HnStatItem(label: l10n.pickupsStatSubstitute, value: '$scheduledCount', accentColor: sem.info),
+            HnStatItem(label: l10n.pickupsFilterWaiting, value: '${state.waitingCount}', accentColor: sem.warning),
+            if (state.unmarkedCount > 0)
+              HnStatItem(label: l10n.pickupsFilterUnmarked, value: '${state.unmarkedCount}', accentColor: sem.neutral),
+            HnStatItem(label: l10n.pickupsFilterDeparted, value: '${state.departedCount}', accentColor: sem.success),
+            if (state.unmarkedCount == 0)
+              HnStatItem(label: l10n.pickupsStatSubstitute, value: '$scheduledCount', accentColor: sem.info),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),

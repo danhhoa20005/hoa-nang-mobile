@@ -58,6 +58,9 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     final cancellation = _cancellation = Cancellation();
     final keepContent = isRefresh && studentId == state.studentId;
     final previous = keepContent ? state : ParentHomeState(studentId: studentId, classroomId: classroomId);
+    final canDailyCare = _isModuleEnabled(TenantModules.dailyCare);
+    final canPersonalCare = canDailyCare && _isModuleEnabled(TenantModules.students);
+    final canPickup = _isModuleEnabled(TenantModules.pickups);
 
     emit(
       ParentHomeState(
@@ -65,7 +68,11 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         classroomId: classroomId,
         unreadCount: state.unreadCount,
         attendance: previous.attendance.toLoadingOrRefreshing(keepContent),
-        care: previous.care.toLoadingOrRefreshing(keepContent),
+        personalCare: canPersonalCare
+            ? previous.personalCare.toLoadingOrRefreshing(keepContent)
+            : const HomeSectionState(),
+        classCare: canDailyCare ? previous.classCare.toLoadingOrRefreshing(keepContent) : const HomeSectionState(),
+        todayPickup: canPickup ? previous.todayPickup.toLoadingOrRefreshing(keepContent) : const HomeSectionState(),
         menu: previous.menu.toLoadingOrRefreshing(keepContent),
         tuition: previous.tuition.toLoadingOrRefreshing(keepContent),
         announcements: previous.announcements.toLoadingOrRefreshing(keepContent),
@@ -78,21 +85,36 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     final today = SchoolTime.toSchool(now);
     final todayKey = SchoolTime.dateKey(today);
 
-    final (unreadRes, attendanceRes, careRes, menuRes, tuitionRes, announcementsRes) = await (
+    final (
+      unreadRes,
+      attendanceRes,
+      personalCareRes,
+      classCareRes,
+      pickupRes,
+      menuRes,
+      tuitionRes,
+      announcementsRes,
+    ) = await (
       _isModuleEnabled(TenantModules.notifications)
           ? _repository.getUnreadNotifications(cancellation: cancellation)
           : Future<Result<int>>.value(const Result.success(0)),
       _isModuleEnabled(TenantModules.attendance)
           ? _repository.getTodayAttendance(studentId: studentId, todayKey: todayKey, cancellation: cancellation)
           : Future<Result<TodayAttendance?>>.value(const Result.failure(_moduleDisabled)),
-      _isModuleEnabled(TenantModules.dailyCare)
-          ? _repository.getTodayCareReport(
+      canPersonalCare
+          ? _repository.getTodayPersonalCare(studentId: studentId, todayKey: todayKey, cancellation: cancellation)
+          : Future<Result<TodayPersonalCare?>>.value(const Result.failure(_moduleDisabled)),
+      canDailyCare
+          ? _repository.getTodayClassCare(
               studentId: studentId,
               classroomId: classroomId,
               todayKey: todayKey,
               cancellation: cancellation,
             )
-          : Future<Result<TodayCareSummary?>>.value(const Result.failure(_moduleDisabled)),
+          : Future<Result<TodayClassCare?>>.value(const Result.failure(_moduleDisabled)),
+      canPickup
+          ? _repository.getTodayPickup(studentId: studentId, todayKey: todayKey, cancellation: cancellation)
+          : Future<Result<TodayPickupStatus?>>.value(const Result.failure(_moduleDisabled)),
       _isModuleEnabled(TenantModules.nutrition)
           ? _repository.getTodayMenu(classroomId: classroomId, today: today, cancellation: cancellation)
           : Future<Result<TodayMenuSummary?>>.value(const Result.failure(_moduleDisabled)),
@@ -113,7 +135,24 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
       keepContent: keepContent,
       stampedAt: stampedAt,
     );
-    final nextCare = _resolveNullable(careRes, previous.care, keepContent: keepContent, stampedAt: stampedAt);
+    final nextPersonalCare = _resolveNullable(
+      personalCareRes,
+      previous.personalCare,
+      keepContent: keepContent,
+      stampedAt: stampedAt,
+    );
+    final nextClassCare = _resolveNullable(
+      classCareRes,
+      previous.classCare,
+      keepContent: keepContent,
+      stampedAt: stampedAt,
+    );
+    final nextPickup = _resolveNullable(
+      pickupRes,
+      previous.todayPickup,
+      keepContent: keepContent,
+      stampedAt: stampedAt,
+    );
     final nextMenu = _resolveNullable(menuRes, previous.menu, keepContent: keepContent, stampedAt: stampedAt);
     final nextTuition = _resolveTuition(tuitionRes, previous.tuition, keepContent: keepContent, stampedAt: stampedAt);
     final nextAnnouncements = _resolveList(
@@ -123,36 +162,29 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
       stampedAt: stampedAt,
     );
 
-    final anySucceeded =
-        attendanceRes.isSuccess ||
-        careRes.isSuccess ||
-        menuRes.isSuccess ||
-        tuitionRes.isSuccess ||
-        announcementsRes.isSuccess;
+    final candidate = ParentHomeState(
+      studentId: studentId,
+      classroomId: classroomId,
+      unreadCount: unreadRes.valueOrNull ?? state.unreadCount,
+      attendance: nextAttendance,
+      personalCare: nextPersonalCare,
+      classCare: nextClassCare,
+      todayPickup: nextPickup,
+      menu: nextMenu,
+      tuition: nextTuition,
+      announcements: nextAnnouncements,
+      isRefreshing: false,
+      lastUpdated: previous.lastUpdated,
+    );
 
-    final refreshFailure = keepContent
-        ? _firstFailure([
-            if (_isModuleEnabled(TenantModules.attendance)) nextAttendance.failure,
-            if (_isModuleEnabled(TenantModules.dailyCare)) nextCare.failure,
-            if (_isModuleEnabled(TenantModules.nutrition)) nextMenu.failure,
-            if (_isModuleEnabled(TenantModules.finance)) nextTuition.failure,
-            if (TenantModules.announcementsAnyOf.any(_isModuleEnabled)) nextAnnouncements.failure,
-          ])
-        : null;
+    final firstFail = _firstEnabledFailure(candidate);
+    final allEnabledSucceeded = _hasAnyEnabledSection() && firstFail == null;
 
     emit(
-      ParentHomeState(
-        studentId: studentId,
-        classroomId: classroomId,
-        unreadCount: unreadRes.valueOrNull ?? state.unreadCount,
-        attendance: nextAttendance,
-        care: nextCare,
-        menu: nextMenu,
-        tuition: nextTuition,
-        announcements: nextAnnouncements,
-        isRefreshing: false,
-        refreshFailure: refreshFailure,
-        lastUpdated: anySucceeded ? stampedAt : previous.lastUpdated,
+      candidate.copyWith(
+        refreshFailure: keepContent ? firstFail : null,
+        clearRefreshFailure: !keepContent || firstFail == null,
+        lastUpdated: allEnabledSucceeded ? stampedAt : previous.lastUpdated,
       ),
     );
   }
@@ -174,101 +206,16 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     _sectionGens[section] = gen;
     final loadGen = _loadGen;
 
-    final now = _clock();
-    final today = SchoolTime.toSchool(now);
-    final todayKey = SchoolTime.dateKey(today);
-
     try {
-      switch (section) {
-        case ParentHomeSection.attendance:
-          final previous = state.attendance;
-          emit(state.copyWith(attendance: const HomeSectionState(status: LoadStatus.loading)));
-          final res = await _repository.getTodayAttendance(
-            studentId: studentId,
-            todayKey: todayKey,
-            cancellation: cancellation,
-          );
-          if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              attendance: _resolveNullable(res, previous, keepContent: false, stampedAt: stampedAt),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-        case ParentHomeSection.care:
-          final previous = state.care;
-          emit(state.copyWith(care: const HomeSectionState(status: LoadStatus.loading)));
-          final res = await _repository.getTodayCareReport(
-            studentId: studentId,
-            classroomId: classroomId,
-            todayKey: todayKey,
-            cancellation: cancellation,
-          );
-          if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              care: _resolveNullable(res, previous, keepContent: false, stampedAt: stampedAt),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-        case ParentHomeSection.menu:
-          final previous = state.menu;
-          emit(state.copyWith(menu: const HomeSectionState(status: LoadStatus.loading)));
-          final res = await _repository.getTodayMenu(
-            classroomId: classroomId,
-            today: today,
-            cancellation: cancellation,
-          );
-          if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              menu: _resolveNullable(res, previous, keepContent: false, stampedAt: stampedAt),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-        case ParentHomeSection.tuition:
-          final previous = state.tuition;
-          emit(state.copyWith(tuition: const HomeSectionState(status: LoadStatus.loading)));
-          final res = await _repository.getTuitionDue(studentId: studentId, cancellation: cancellation);
-          if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              tuition: _resolveTuition(res, previous, keepContent: false, stampedAt: stampedAt),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-        case ParentHomeSection.announcements:
-          final previous = state.announcements;
-          emit(state.copyWith(announcements: const HomeSectionState(status: LoadStatus.loading)));
-          final res = await _repository.getRecentAnnouncements(classroomId: classroomId, cancellation: cancellation);
-          if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              announcements: _resolveList(res, previous, keepContent: false, stampedAt: stampedAt),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-      }
+      await _executeSectionRetry(
+        section: section,
+        studentId: studentId,
+        classroomId: classroomId,
+        cancellation: cancellation,
+        gen: gen,
+        loadGen: loadGen,
+        emit: emit,
+      );
     } finally {
       if (identical(_sectionCancels[section], cancellation)) {
         _sectionCancels.remove(section);
@@ -276,9 +223,193 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     }
   }
 
+  Future<void> _executeSectionRetry({
+    required ParentHomeSection section,
+    required String studentId,
+    required String? classroomId,
+    required Cancellation cancellation,
+    required int gen,
+    required int loadGen,
+    required Emitter<ParentHomeState> emit,
+  }) async {
+    final today = SchoolTime.toSchool(_clock());
+    final todayKey = SchoolTime.dateKey(today);
+
+    void finishRetry(ParentHomeState updated, {required bool succeeded, required DateTime stampedAt}) {
+      final remainingFailure = _firstEnabledFailure(updated);
+      final allHealthy = succeeded && _hasAnyEnabledSection() && remainingFailure == null;
+      emit(
+        updated.copyWith(
+          lastUpdated: allHealthy ? stampedAt : state.lastUpdated,
+          refreshFailure: state.refreshFailure != null ? remainingFailure : null,
+          clearRefreshFailure: allHealthy || remainingFailure == null,
+        ),
+      );
+    }
+
+    bool isStale() =>
+        _isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId);
+
+    switch (section) {
+      case ParentHomeSection.attendance:
+        final previous = state.attendance;
+        emit(state.copyWith(attendance: previous.toLoadingOrRefreshing(previous.status.hasContent)));
+        final res = await _repository.getTodayAttendance(
+          studentId: studentId,
+          todayKey: todayKey,
+          cancellation: cancellation,
+        );
+        if (isStale()) return;
+        final stampedAt = _clock();
+        final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
+        finishRetry(
+          state.copyWith(attendance: resolved),
+          succeeded: res.isSuccess,
+          stampedAt: stampedAt,
+        );
+
+      case ParentHomeSection.personalCare:
+        final previous = state.personalCare;
+        emit(state.copyWith(personalCare: previous.toLoadingOrRefreshing(previous.status.hasContent)));
+        final res = await _repository.getTodayPersonalCare(
+          studentId: studentId,
+          todayKey: todayKey,
+          cancellation: cancellation,
+        );
+        if (isStale()) return;
+        final stampedAt = _clock();
+        final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
+        finishRetry(
+          state.copyWith(personalCare: resolved),
+          succeeded: res.isSuccess,
+          stampedAt: stampedAt,
+        );
+
+      case ParentHomeSection.classCare:
+        final previous = state.classCare;
+        emit(state.copyWith(classCare: previous.toLoadingOrRefreshing(previous.status.hasContent)));
+        final res = await _repository.getTodayClassCare(
+          studentId: studentId,
+          classroomId: classroomId,
+          todayKey: todayKey,
+          cancellation: cancellation,
+        );
+        if (isStale()) return;
+        final stampedAt = _clock();
+        final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
+        finishRetry(
+          state.copyWith(classCare: resolved),
+          succeeded: res.isSuccess,
+          stampedAt: stampedAt,
+        );
+
+      case ParentHomeSection.pickup:
+        final previous = state.todayPickup;
+        emit(state.copyWith(todayPickup: previous.toLoadingOrRefreshing(previous.status.hasContent)));
+        final res = await _repository.getTodayPickup(
+          studentId: studentId,
+          todayKey: todayKey,
+          cancellation: cancellation,
+        );
+        if (isStale()) return;
+        final stampedAt = _clock();
+        final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
+        finishRetry(
+          state.copyWith(todayPickup: resolved),
+          succeeded: res.isSuccess,
+          stampedAt: stampedAt,
+        );
+
+      case ParentHomeSection.care:
+        final prevPersonal = state.personalCare;
+        final prevClass = state.classCare;
+        final canPersonal = _isModuleEnabled(TenantModules.students);
+        emit(
+          state.copyWith(
+            personalCare: canPersonal ? prevPersonal.toLoadingOrRefreshing(prevPersonal.status.hasContent) : null,
+            classCare: prevClass.toLoadingOrRefreshing(prevClass.status.hasContent),
+          ),
+        );
+        final (personalRes, classRes) = await (
+          canPersonal
+              ? _repository.getTodayPersonalCare(studentId: studentId, todayKey: todayKey, cancellation: cancellation)
+              : Future<Result<TodayPersonalCare?>>.value(const Result.failure(_moduleDisabled)),
+          _repository.getTodayClassCare(
+            studentId: studentId,
+            classroomId: classroomId,
+            todayKey: todayKey,
+            cancellation: cancellation,
+          ),
+        ).wait;
+        if (isStale()) return;
+        final stampedAt = _clock();
+        final nextPersonal = canPersonal
+            ? _resolveNullable(
+                personalRes,
+                prevPersonal,
+                keepContent: prevPersonal.status.hasContent,
+                stampedAt: stampedAt,
+              )
+            : state.personalCare;
+        final nextClass = _resolveNullable(
+          classRes,
+          prevClass,
+          keepContent: prevClass.status.hasContent,
+          stampedAt: stampedAt,
+        );
+        finishRetry(
+          state.copyWith(personalCare: nextPersonal, classCare: nextClass),
+          succeeded: classRes.isSuccess && (!canPersonal || personalRes.isSuccess),
+          stampedAt: stampedAt,
+        );
+
+      case ParentHomeSection.menu:
+        final previous = state.menu;
+        emit(state.copyWith(menu: previous.toLoadingOrRefreshing(previous.status.hasContent)));
+        final res = await _repository.getTodayMenu(classroomId: classroomId, today: today, cancellation: cancellation);
+        if (isStale()) return;
+        final stampedAt = _clock();
+        final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
+        finishRetry(
+          state.copyWith(menu: resolved),
+          succeeded: res.isSuccess,
+          stampedAt: stampedAt,
+        );
+
+      case ParentHomeSection.tuition:
+        final previous = state.tuition;
+        emit(state.copyWith(tuition: previous.toLoadingOrRefreshing(previous.status.hasContent)));
+        final res = await _repository.getTuitionDue(studentId: studentId, cancellation: cancellation);
+        if (isStale()) return;
+        final stampedAt = _clock();
+        final resolved = _resolveTuition(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
+        finishRetry(
+          state.copyWith(tuition: resolved),
+          succeeded: res.isSuccess,
+          stampedAt: stampedAt,
+        );
+
+      case ParentHomeSection.announcements:
+        final previous = state.announcements;
+        emit(state.copyWith(announcements: previous.toLoadingOrRefreshing(previous.status.hasContent)));
+        final res = await _repository.getRecentAnnouncements(classroomId: classroomId, cancellation: cancellation);
+        if (isStale()) return;
+        final stampedAt = _clock();
+        final resolved = _resolveList(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
+        finishRetry(
+          state.copyWith(announcements: resolved),
+          succeeded: res.isSuccess,
+          stampedAt: stampedAt,
+        );
+    }
+  }
+
   bool _isSectionModuleEnabled(ParentHomeSection section) => switch (section) {
     ParentHomeSection.attendance => _isModuleEnabled(TenantModules.attendance),
-    ParentHomeSection.care => _isModuleEnabled(TenantModules.dailyCare),
+    ParentHomeSection.personalCare =>
+      _isModuleEnabled(TenantModules.dailyCare) && _isModuleEnabled(TenantModules.students),
+    ParentHomeSection.classCare || ParentHomeSection.care => _isModuleEnabled(TenantModules.dailyCare),
+    ParentHomeSection.pickup => _isModuleEnabled(TenantModules.pickups),
     ParentHomeSection.menu => _isModuleEnabled(TenantModules.nutrition),
     ParentHomeSection.tuition => _isModuleEnabled(TenantModules.finance),
     ParentHomeSection.announcements => TenantModules.announcementsAnyOf.any(_isModuleEnabled),
@@ -288,8 +419,18 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     ParentHomeSection.attendance => state.copyWith(
       attendance: HomeSectionState(status: LoadStatus.failure, failure: failure),
     ),
+    ParentHomeSection.personalCare => state.copyWith(
+      personalCare: HomeSectionState(status: LoadStatus.failure, failure: failure),
+    ),
+    ParentHomeSection.classCare => state.copyWith(
+      classCare: HomeSectionState(status: LoadStatus.failure, failure: failure),
+    ),
+    ParentHomeSection.pickup => state.copyWith(
+      todayPickup: HomeSectionState(status: LoadStatus.failure, failure: failure),
+    ),
     ParentHomeSection.care => state.copyWith(
-      care: HomeSectionState(status: LoadStatus.failure, failure: failure),
+      personalCare: HomeSectionState(status: LoadStatus.failure, failure: failure),
+      classCare: HomeSectionState(status: LoadStatus.failure, failure: failure),
     ),
     ParentHomeSection.menu => state.copyWith(
       menu: HomeSectionState(status: LoadStatus.failure, failure: failure),
@@ -301,6 +442,31 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
       announcements: HomeSectionState(status: LoadStatus.failure, failure: failure),
     ),
   };
+
+  bool _hasAnyEnabledSection() =>
+      _isModuleEnabled(TenantModules.attendance) ||
+      _isModuleEnabled(TenantModules.dailyCare) ||
+      _isModuleEnabled(TenantModules.pickups) ||
+      _isModuleEnabled(TenantModules.nutrition) ||
+      _isModuleEnabled(TenantModules.finance) ||
+      TenantModules.announcementsAnyOf.any(_isModuleEnabled);
+
+  Failure? _firstEnabledFailure(ParentHomeState s) {
+    final canDailyCare = _isModuleEnabled(TenantModules.dailyCare);
+    final failures = <Failure?>[
+      if (_isModuleEnabled(TenantModules.attendance)) s.attendance.failure,
+      if (canDailyCare && _isModuleEnabled(TenantModules.students)) s.personalCare.failure,
+      if (canDailyCare) s.classCare.failure,
+      if (_isModuleEnabled(TenantModules.pickups)) s.todayPickup.failure,
+      if (_isModuleEnabled(TenantModules.nutrition)) s.menu.failure,
+      if (_isModuleEnabled(TenantModules.finance)) s.tuition.failure,
+      if (TenantModules.announcementsAnyOf.any(_isModuleEnabled)) s.announcements.failure,
+    ];
+    for (final f in failures) {
+      if (f != null && f is! CancelledFailure) return f;
+    }
+    return null;
+  }
 
   bool _isRetryStale({
     required ParentHomeSection section,
@@ -358,13 +524,6 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           ? HomeSectionState<List<HomeAnnouncementItem>>(status: LoadStatus.empty, updatedAt: stampedAt)
           : HomeSectionState<List<HomeAnnouncementItem>>(status: LoadStatus.success, data: value, updatedAt: stampedAt),
     );
-  }
-
-  Failure? _firstFailure(List<Failure?> failures) {
-    for (final f in failures) {
-      if (f != null && f is! CancelledFailure) return f;
-    }
-    return null;
   }
 
   @override

@@ -16,6 +16,7 @@ import '../../../../core/widgets/domain_cards.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../domain/entities/notification_item.dart';
 import '../../domain/usecases/notifications_usecases.dart';
 import '../bloc/notifications_bloc.dart';
@@ -42,7 +43,29 @@ class NotificationsView extends StatelessWidget {
     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
+  void _syncSelectedChildIfLinked(BuildContext context, AppNotification item, UserRole role) {
+    if (role != UserRole.parent) return;
+    final studentId = item.metadata['studentId']?.trim() ?? '';
+    if (studentId.isEmpty) return;
+    try {
+      final childBloc = context.read<ChildSelectorBloc>();
+      final state = childBloc.state;
+      if (state.selectedId != studentId && state.children.any((c) => c.id == studentId)) {
+        childBloc.add(ChildSelected(studentId));
+      }
+    } on ProviderNotFoundException {
+      // NOTE: widget dựng độc lập trong test có thể không bọc ChildSelectorBloc.
+    }
+  }
+
   void _handleOpen(BuildContext context, AppNotification item, UserRole role, {AuthUser? user}) {
+    _syncSelectedChildIfLinked(context, item, role);
+    final otpChallengeId = item.metadata['otpChallengeId']?.trim() ?? '';
+    final pickupRecordId = item.metadata['pickupRecordId']?.trim() ?? '';
+    if (otpChallengeId.isNotEmpty && pickupRecordId.isEmpty) {
+      _showDetailSheet(context, item);
+      return;
+    }
     final isVp = user?.isVicePrincipal ?? false;
     final isSupport = user?.isNonSecuritySupportStaff ?? false;
     final unrestricted = resolveNotificationLink(

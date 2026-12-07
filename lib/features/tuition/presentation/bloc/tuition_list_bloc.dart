@@ -28,12 +28,14 @@ class TuitionListBloc extends Bloc<TuitionListEvent, TuitionListState> {
   final GetStudentInvoices _getInvoices;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
+  int _generation = 0;
 
   Future<void> _fetch(String? studentId, {required bool isRefresh, required Emitter<TuitionListState> emit}) async {
     if (studentId == null || studentId.isEmpty) return;
 
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
+    final generation = ++_generation;
     final sameScope = studentId == state.studentId && state.status.hasContent;
 
     emit(
@@ -43,7 +45,7 @@ class TuitionListBloc extends Bloc<TuitionListEvent, TuitionListState> {
     );
 
     final result = await _getInvoices(studentId, cancellation: cancellation);
-    if (emit.isDone || cancellation.isCancelled) return;
+    if (emit.isDone || cancellation.isCancelled || generation != _generation || state.studentId != studentId) return;
 
     result.fold(
       (failure) {
@@ -51,22 +53,24 @@ class TuitionListBloc extends Bloc<TuitionListEvent, TuitionListState> {
         emit(state.copyWith(status: sameScope ? LoadStatus.success : LoadStatus.failure, failure: failure));
       },
       (invoices) {
-        final preservedPeriod =
-            isRefresh &&
-                sameScope &&
-                state.selectedPeriod != null &&
-                invoices.any((i) => i.period.trim() == state.selectedPeriod)
-            ? state.selectedPeriod
-            : null;
+        final now = _clock();
+        final String? resolvedPeriod;
+        if (isRefresh && sameScope) {
+          resolvedPeriod = state.selectedPeriod == null || invoices.any((i) => i.period.trim() == state.selectedPeriod)
+              ? state.selectedPeriod
+              : TuitionListState.resolveDefaultPeriod(invoices, now);
+        } else {
+          resolvedPeriod = TuitionListState.resolveDefaultPeriod(invoices, now);
+        }
         final preservedStatusFilter = isRefresh && sameScope ? state.statusFilter : TuitionStatusFilter.all;
         emit(
           TuitionListState(
             status: invoices.isEmpty ? LoadStatus.empty : LoadStatus.success,
             studentId: studentId,
             invoices: invoices,
-            selectedPeriod: preservedPeriod,
+            selectedPeriod: resolvedPeriod,
             statusFilter: preservedStatusFilter,
-            lastUpdated: _clock(),
+            lastUpdated: now,
           ),
         );
       },

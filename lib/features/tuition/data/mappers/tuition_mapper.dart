@@ -3,11 +3,12 @@ import '../../domain/entities/tuition_entities.dart';
 
 /// Mapper các endpoint `/finance/*` (đã đối chiếu model và response backend local).
 ///
-/// SECURITY (HN-014): Mọi trường số tiền dùng parser tài chính nghiêm ngặt
-/// (`requireMoney` / `optionalMoney`), tuyệt đối không biến dữ liệu sai kiểu thành 0.
+/// SECURITY (HN-014 & P-09): Mọi trường số tiền dùng parser tài chính không âm nghiêm ngặt
+/// (`requireNonNegativeMoney` / `optionalNonNegativeMoney` / `nullableNonNegativeMoney`),
+/// tuyệt đối không biến dữ liệu sai kiểu hoặc thiếu trên biên lai thành `0 ₫`.
 abstract final class TuitionMapper {
   static AdditionalFeeItem additionalItemFromJson(JsonMap json) =>
-      AdditionalFeeItem(name: json.strOr('name').trim(), amount: json.requireMoney('amount'));
+      AdditionalFeeItem(name: json.strOr('name').trim(), amount: json.requireNonNegativeMoney('amount'));
 
   static TuitionInvoice invoiceFromJson(JsonMap json) => TuitionInvoice(
     id: json.id('_id') ?? '',
@@ -15,14 +16,14 @@ abstract final class TuitionMapper {
     studentName: json.strOr('studentName').trim(),
     className: json.strOr('className').trim(),
     period: json.strOr('period').trim(),
-    tuitionBase: json.optionalMoney('tuitionBase'),
-    mealFee: json.optionalMoney('mealFee'),
-    busFee: json.optionalMoney('busFee'),
-    extraFee: json.optionalMoney('extraFee'),
+    tuitionBase: json.optionalNonNegativeMoney('tuitionBase'),
+    mealFee: json.optionalNonNegativeMoney('mealFee'),
+    busFee: json.optionalNonNegativeMoney('busFee'),
+    extraFee: json.optionalNonNegativeMoney('extraFee'),
     additionalItems: json.objList('additionalItems').map(additionalItemFromJson).toList(growable: false),
-    discount: json.optionalMoney('discount'),
-    totalAmount: json.requireMoney('totalAmount'),
-    paidAmount: json.requireMoney('paidAmount'),
+    discount: json.optionalNonNegativeMoney('discount'),
+    totalAmount: json.requireNonNegativeMoney('totalAmount'),
+    paidAmount: json.requireNonNegativeMoney('paidAmount'),
     status: json.strOr('status', 'unpaid'),
     dueDate: json.dateTime('dueDate'),
     note: json.strOr('note').trim(),
@@ -34,7 +35,7 @@ abstract final class TuitionMapper {
     id: json.id('_id') ?? '',
     invoiceId: json.id('invoiceId') ?? '',
     receiptNumber: json.strOr('receiptNumber').trim(),
-    amount: json.requireMoney('amount'),
+    amount: json.requireNonNegativeMoney('amount'),
     method: json.strOr('method'),
     paidAt: json.dateTime('paidAt') ?? json.dateTime('createdAt'),
     txnRef: json.strOr('txnRef').trim(),
@@ -45,7 +46,7 @@ abstract final class TuitionMapper {
     id: json.id('_id') ?? '',
     invoiceId: json.id('invoiceId') ?? '',
     type: json.strOr('type'),
-    amount: json.requireMoney('amount'),
+    amount: json.requireNonNegativeMoney('amount'),
     reason: json.strOr('reason').trim(),
     recordedByName: json.strOr('recordedByName').trim(),
     documentNumber: json.strOr('documentNumber').trim(),
@@ -55,7 +56,7 @@ abstract final class TuitionMapper {
   static TuitionReceipt receiptFromJson(JsonMap json) => TuitionReceipt(
     receiptNumber: json.strOr('receiptNumber').trim(),
     paidAt: json.dateTime('paidAt'),
-    amount: json.requireMoney('amount'),
+    amount: json.requireNonNegativeMoney('amount'),
     method: json.strOr('method'),
     txnRef: json.strOr('txnRef').trim(),
     note: json.strOr('note').trim(),
@@ -63,13 +64,13 @@ abstract final class TuitionMapper {
     className: json.strOr('className').trim(),
     period: json.strOr('period').trim(),
     invoiceId: json.id('invoiceId') ?? '',
-    totalAmount: json.optionalMoney('totalAmount'),
-    paidAmount: json.optionalMoney('paidAmount'),
-    tuitionBase: json.optionalMoney('tuitionBase'),
-    mealFee: json.optionalMoney('mealFee'),
-    busFee: json.optionalMoney('busFee'),
-    extraFee: json.optionalMoney('extraFee'),
+    totalAmount: json.nullableNonNegativeMoney('totalAmount'),
+    paidAmount: json.nullableNonNegativeMoney('paidAmount'),
+    tuitionBase: json.optionalNonNegativeMoney('tuitionBase'),
+    mealFee: json.optionalNonNegativeMoney('mealFee'),
+    busFee: json.optionalNonNegativeMoney('busFee'),
+    extraFee: json.optionalNonNegativeMoney('extraFee'),
     additionalItems: json.objList('additionalItems').map(additionalItemFromJson).toList(growable: false),
-    discount: json.optionalMoney('discount'),
+    discount: json.optionalNonNegativeMoney('discount'),
   );
 }

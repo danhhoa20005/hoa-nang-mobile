@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/errors/failure.dart';
-import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -12,6 +11,7 @@ import '../../../nutrition/domain/entities/nutrition_entities.dart';
 import '../../domain/entities/care_entities.dart';
 import 'care_allergy_callout.dart';
 import 'care_content_card.dart';
+import 'care_quick_chips.dart';
 
 /// Thanh tiến độ 4 mục & trạng thái nháp/đã gửi sổ chăm sóc lớp.
 class TeacherCareStatusHeader extends StatelessWidget {
@@ -67,7 +67,7 @@ class TeacherCareStatusHeader extends StatelessWidget {
           title: isDirty
               ? l10n.dailyCareUnsaved
               : existing != null
-              ? l10n.dailyCareSentInfo(Formatters.time(existing.sentAt), existing.recordedByName)
+              ? formatCareSentBanner(l10n, sentAt: existing.sentAt, recordedByName: existing.recordedByName)
               : l10n.dailyCareNotSentYet,
           message: l10n.dailyCareAllergyReminderMessage,
           action: isDirty
@@ -79,7 +79,8 @@ class TeacherCareStatusHeader extends StatelessWidget {
   }
 }
 
-/// Khối 4 mục nhập nội dung chung (Hoạt động, Bữa ăn + cảnh báo dị ứng, Giấc ngủ + chọn giờ ngủ, Sức khỏe).
+/// Khối 4 mục nhập nội dung chung (Hoạt động, Bữa ăn + cảnh báo dị ứng, Giấc ngủ + chọn giờ ngủ, Sức khỏe)
+/// kèm gợi ý nhập nhanh song ngữ không tự sinh giá trị mặc định (`T-07`).
 class TeacherCareFieldsSection extends StatelessWidget {
   const TeacherCareFieldsSection({
     super.key,
@@ -87,6 +88,7 @@ class TeacherCareFieldsSection extends StatelessWidget {
     required this.submitting,
     required this.dietaryAlerts,
     required this.dietaryAlertsFailure,
+    this.unverifiedAllergySource = false,
     required this.onRetryAlerts,
     required this.onFieldChanged,
     required this.onPickSleepTime,
@@ -96,6 +98,7 @@ class TeacherCareFieldsSection extends StatelessWidget {
   final bool submitting;
   final ClassroomDietaryAlerts? dietaryAlerts;
   final Failure? dietaryAlertsFailure;
+  final bool unverifiedAllergySource;
   final VoidCallback onRetryAlerts;
   final void Function(CareField field, String value) onFieldChanged;
   final VoidCallback onPickSleepTime;
@@ -108,10 +111,21 @@ class TeacherCareFieldsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.dailyCareCommonSection, style: theme.textTheme.titleMedium),
+        const SizedBox(height: AppSpacing.xxs),
+        Text(
+          l10n.ptUpCareQuickLabel,
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
         const SizedBox(height: AppSpacing.xs),
         for (final f in CareField.values) ...[
-          if (f == CareField.meals && (dietaryAlerts != null || dietaryAlertsFailure != null)) ...[
-            CareAllergyCallout(alerts: dietaryAlerts, failure: dietaryAlertsFailure, onRetry: onRetryAlerts),
+          if (f == CareField.meals &&
+              (dietaryAlerts != null || dietaryAlertsFailure != null || unverifiedAllergySource)) ...[
+            CareAllergyCallout(
+              alerts: dietaryAlerts,
+              failure: dietaryAlertsFailure,
+              unverifiedSource: unverifiedAllergySource,
+              onRetry: onRetryAlerts,
+            ),
             const SizedBox(height: AppSpacing.xs),
           ],
           if (f == CareField.sleep)
@@ -120,11 +134,20 @@ class TeacherCareFieldsSection extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerRight,
                 child: ActionChip(
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
                   avatar: Icon(Icons.schedule_rounded, size: 18, color: theme.colorScheme.primary),
                   label: Text(l10n.dailyCareSleepPickAction),
                   onPressed: submitting ? null : onPickSleepTime,
                 ),
               ),
+            ),
+          if (controllers[f] != null)
+            CareQuickChips(
+              field: f,
+              scope: CareQuickScope.classroom,
+              controller: controllers[f]!,
+              enabled: !submitting,
+              onChanged: (v) => onFieldChanged(f, v),
             ),
           AppTextField(
             label: careFieldMeta(l10n, f).$2,

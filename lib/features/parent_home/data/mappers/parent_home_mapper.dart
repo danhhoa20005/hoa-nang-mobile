@@ -2,6 +2,71 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/parent_home_entities.dart';
 
+final RegExp _plainSchoolDateRe = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+String? _parseSchoolDateKey(String? raw) {
+  final trimmed = raw?.trim();
+  if (trimmed == null || trimmed.isEmpty) return null;
+  if (_plainSchoolDateRe.hasMatch(trimmed)) {
+    final parsed = SchoolTime.parseDateKey(trimmed);
+    return parsed == null ? null : SchoolTime.dateKey(parsed);
+  }
+  final parsedIso = DateTime.tryParse(trimmed);
+  if (parsedIso != null) return SchoolTime.dateKey(parsedIso);
+  final fallback = SchoolTime.parseDateKey(trimmed);
+  return fallback == null ? null : SchoolTime.dateKey(fallback);
+}
+
+String? _careDateKeyOf(JsonMap item) {
+  final fromDateKey = _parseSchoolDateKey(item.str('dateKey'));
+  if (fromDateKey != null) return fromDateKey;
+  final fromReportDate = _parseSchoolDateKey(item.str('reportDate'));
+  if (fromReportDate != null) return fromReportDate;
+  final dt = item.dateTime('reportDate');
+  return dt == null ? null : SchoolTime.dateKey(dt);
+}
+
+DateTime? _reportTimestampOf(JsonMap item) =>
+    item.dateTime('sentAt') ?? item.dateTime('updatedAt') ?? item.dateTime('createdAt');
+
+JsonMap? _pickLatestTodayRecord(
+  List<JsonMap> items, {
+  required String todayKey,
+  bool Function(JsonMap item)? predicate,
+}) {
+  if (items.isEmpty || todayKey.trim().isEmpty) return null;
+  JsonMap? best;
+  DateTime? bestStamp;
+  for (final item in items) {
+    if (predicate != null && !predicate(item)) continue;
+    if (_careDateKeyOf(item) != todayKey) continue;
+    final stamp = _reportTimestampOf(item);
+    final isNewer = best == null || (stamp != null && (bestStamp == null || !stamp.isBefore(bestStamp)));
+    if (isNewer) {
+      best = item;
+      bestStamp = stamp ?? bestStamp;
+    }
+  }
+  return best;
+}
+
+String _extractStudentPrivateNote(JsonMap report, String studentId) {
+  if (studentId.trim().isEmpty) return '';
+  for (final note in report.objList('studentNotes')) {
+    if (note.id('studentId') == studentId) {
+      return note.strOr('note').trim();
+    }
+  }
+  return '';
+}
+
+int _pickupStatusRank(String status) => switch (status) {
+  'confirmed' => 3,
+  'scheduled' => 2,
+  'cancelled' => 1,
+  _ => 0,
+};
+
 /// Mapper read-model cho các section trang chủ phụ huynh.
 ///
 /// NOTE: Tách biệt hoàn toàn khỏi mapper của các feature khác để đảm bảo độc lập
@@ -32,36 +97,111 @@ abstract final class ParentHomeMapper {
   }
 
   static String? _attendanceDateKeyOf(JsonMap item) {
-    final explicitKey = item.str('attendanceDateKey')?.trim();
-    if (explicitKey != null && explicitKey.isNotEmpty) {
-      return explicitKey.length >= 10 ? explicitKey.substring(0, 10) : explicitKey;
-    }
+    final fromExplicit = _parseSchoolDateKey(item.str('attendanceDateKey'));
+    if (fromExplicit != null) return fromExplicit;
     final parsedDate = item.dateTime('date') ?? item.dateTime('attendanceDate');
     return parsedDate == null ? null : SchoolTime.dateKey(parsedDate);
   }
 
-  static TodayCareSummary? todayCareReport(List<JsonMap> items, {required String studentId, required String todayKey}) {
-    JsonMap? report;
-    for (final item in items) {
-      final key = item.str('dateKey');
-      final reportDate = item.dateTime('reportDate');
-      final resolvedKey = (key != null && key.isNotEmpty)
-          ? key.substring(0, key.length >= 10 ? 10 : key.length)
-          : (reportDate != null ? SchoolTime.dateKey(reportDate) : null);
-      if (resolvedKey == todayKey) {
-        report = item;
-        break;
-      }
-    }
+  static TodayPersonalCare? todayPersonalCare(List<JsonMap> items, {String? studentId, required String todayKey}) {
+    final targetStudent = studentId?.trim();
+    final report = _pickLatestTodayRecord(
+      items,
+      todayKey: todayKey,
+      predicate: (item) {
+        if (targetStudent == null || targetStudent.isEmpty) return true;
+        final itemStudentId = item.id('studentId');
+        return itemStudentId == null || itemStudentId.isEmpty || itemStudentId == targetStudent;
+      },
+    );
     if (report == null) return null;
 
-    var privateNote = '';
-    for (final note in report.objList('studentNotes')) {
-      if (note.id('studentId') == studentId) {
-        privateNote = note.strOr('note').trim();
-        break;
+    final personal = TodayPersonalCare(
+      dateKey: todayKey,
+      meals: report.strOr('meals').trim(),
+      sleep: report.strOr('sleep').trim(),
+      activities: report.strOr('activities').trim(),
+      health: report.strOr('health').trim(),
+      recordedByName: report.strOr('recordedByName').trim(),
+      sentAt: report.dateTime('sentAt') ?? report.dateTime('updatedAt'),
+    );
+    return personal.hasContent ? personal : null;
+  }
+
+  static TodayClassCare? todayClassCare(
+    List<JsonMap> items, {
+    required String studentId,
+    String? classroomId,
+    required String todayKey,
+  }) {
+    final targetClass = classroomId?.trim();
+    final report = _pickLatestTodayRecord(
+      items,
+      todayKey: todayKey,
+      predicate: (item) {
+        if (targetClass == null || targetClass.isEmpty) return true;
+        final itemClassId = item.id('classroomId');
+        return itemClassId == null || itemClassId.isEmpty || itemClassId == targetClass;
+      },
+    );
+    if (report == null) return null;
+
+    final classCare = TodayClassCare(
+      dateKey: todayKey,
+      className: (report.str('className') ?? report.obj('classroomId')?.str('name') ?? '').trim(),
+      meals: report.strOr('meals').trim(),
+      sleep: report.strOr('sleep').trim(),
+      activities: report.strOr('activities').trim(),
+      health: report.strOr('health').trim(),
+      privateNote: _extractStudentPrivateNote(report, studentId),
+      recordedByName: report.strOr('recordedByName').trim(),
+      sentAt: report.dateTime('sentAt') ?? report.dateTime('updatedAt'),
+    );
+    return classCare.hasContent ? classCare : null;
+  }
+
+  static TodayPickupStatus? todayPickup(List<JsonMap> items, {required String studentId, required String todayKey}) {
+    final targetStudent = studentId.trim();
+    if (items.isEmpty || targetStudent.isEmpty || todayKey.trim().isEmpty) return null;
+
+    JsonMap? best;
+    var bestRank = 0;
+    DateTime? bestStamp;
+    for (final item in items) {
+      final itemStudentId = item.id('studentId');
+      if (itemStudentId != null && itemStudentId.isNotEmpty && itemStudentId != targetStudent) continue;
+      final pickupDateKey = _parseSchoolDateKey(item.str('pickupDate'));
+      if (pickupDateKey != todayKey) continue;
+      final status = item.strOr('status').trim().toLowerCase();
+      final rank = _pickupStatusRank(status);
+      if (rank == 0) continue;
+      final stamp = item.dateTime('confirmedAt') ?? item.dateTime('updatedAt') ?? item.dateTime('createdAt');
+      final isBetter =
+          best == null ||
+          rank > bestRank ||
+          (rank == bestRank && stamp != null && (bestStamp == null || !stamp.isBefore(bestStamp)));
+      if (isBetter) {
+        best = item;
+        bestRank = rank;
+        bestStamp = stamp ?? bestStamp;
       }
     }
+    if (best == null) return null;
+
+    final picker = best.obj('picker');
+    return TodayPickupStatus(
+      status: best.strOr('status').trim().toLowerCase(),
+      confirmedAt: best.dateTime('confirmedAt'),
+      pickerName: (picker?.str('fullName') ?? best.str('pickerName') ?? '').trim(),
+      pickerRelationship: (picker?.str('relationship') ?? best.str('pickerRelationship') ?? '').trim(),
+      confirmedByName: best.strOr('confirmedByName').trim(),
+      expectedPickupTime: best.strOr('expectedPickupTime').trim(),
+    );
+  }
+
+  static TodayCareSummary? todayCareReport(List<JsonMap> items, {required String studentId, required String todayKey}) {
+    final report = _pickLatestTodayRecord(items, todayKey: todayKey);
+    if (report == null) return null;
 
     final summary = TodayCareSummary(
       dateKey: todayKey,
@@ -69,9 +209,9 @@ abstract final class ParentHomeMapper {
       meals: report.strOr('meals').trim(),
       sleep: report.strOr('sleep').trim(),
       health: report.strOr('health').trim(),
-      privateNote: privateNote,
+      privateNote: _extractStudentPrivateNote(report, studentId),
       recordedByName: report.strOr('recordedByName').trim(),
-      sentAt: report.dateTime('sentAt'),
+      sentAt: report.dateTime('sentAt') ?? report.dateTime('updatedAt'),
     );
     return summary.hasContent ? summary : null;
   }

@@ -4,6 +4,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -66,6 +67,7 @@ class LeaveRequestCard extends StatelessWidget {
     this.cancelling = false,
     this.onCancel,
     this.todayAttendanceStatusLabel,
+    this.approvedSyncWarning,
     this.onOpenAttendance,
   });
 
@@ -75,6 +77,7 @@ class LeaveRequestCard extends StatelessWidget {
   final bool cancelling;
   final VoidCallback? onCancel;
   final String? todayAttendanceStatusLabel;
+  final String? approvedSyncWarning;
   final VoidCallback? onOpenAttendance;
 
   @override
@@ -123,7 +126,48 @@ class LeaveRequestCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.leaveRequestsRequester(item.requesterName), style: muted),
           ],
-          if (todayAttendanceStatusLabel != null) ...[
+          if (approvedSyncWarning != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: context.semantic.warningContainer,
+                borderRadius: AppRadius.input,
+                border: Border.all(color: context.semantic.warning.withValues(alpha: 0.45)),
+              ),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.warning_amber_rounded, size: AppSizes.iconSm, color: context.semantic.warning),
+                      const SizedBox(width: AppSpacing.xs),
+                      Flexible(
+                        child: Text(
+                          approvedSyncWarning!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: context.semantic.warning,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (onOpenAttendance != null)
+                    TextButton.icon(
+                      onPressed: onOpenAttendance,
+                      icon: const Icon(Icons.open_in_new_rounded, size: AppSizes.iconSm),
+                      label: Text(l10n.ptUpLeaveOpenClassAttendance),
+                    ),
+                ],
+              ),
+            ),
+          ] else if (todayAttendanceStatusLabel != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Container(
               width: double.infinity,
@@ -155,7 +199,7 @@ class LeaveRequestCard extends StatelessWidget {
                     TextButton.icon(
                       onPressed: onOpenAttendance,
                       icon: const Icon(Icons.open_in_new_rounded, size: AppSizes.iconSm),
-                      label: Text(l10n.rdLeaveTeacherOpenAttBtn),
+                      label: Text(l10n.ptUpLeaveOpenClassAttendance),
                     ),
                 ],
               ),

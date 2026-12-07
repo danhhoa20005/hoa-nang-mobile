@@ -24,15 +24,25 @@ AppStatusChip buildStudentAllergyBadge(StudentDietaryAlert alert, [String? local
   );
 }
 
-/// Khối cảnh báo dị ứng thực phẩm hiển thị ngay trên ô nhập Bữa ăn (T03/T16).
+/// Khối cảnh báo dị ứng thực phẩm hiển thị ngay trên ô nhập Bữa ăn (`T03`/`T16`/`T-07`).
 ///
-/// SECURITY: Khi tải cảnh báo dị ứng thất bại (`failure != null`), tuyệt đối không hiển thị
-/// "Không có dị ứng" — luôn hiển thị cảnh báo đỏ rõ ràng kèm nút Thử lại.
+/// SECURITY:
+/// - Khi tải cảnh báo dị ứng thất bại (`failure != null`), tuyệt đối không hiển thị
+///   "Không có dị ứng" — luôn hiển thị cảnh báo đỏ rõ ràng kèm nút Thử lại.
+/// - Khi nguồn dị ứng chưa xác minh (`alerts == null && failure == null && unverifiedSource`),
+///   hiển thị cảnh báo trung tính yêu cầu đối chiếu hồ sơ trẻ trước giờ ăn (`ptUpCareAllergyUnverifiedNotice`).
 class CareAllergyCallout extends StatelessWidget {
-  const CareAllergyCallout({super.key, this.alerts, this.failure, required this.onRetry});
+  const CareAllergyCallout({
+    super.key,
+    this.alerts,
+    this.failure,
+    this.unverifiedSource = false,
+    required this.onRetry,
+  });
 
   final ClassroomDietaryAlerts? alerts;
   final Failure? failure;
+  final bool unverifiedSource;
   final VoidCallback onRetry;
 
   @override
@@ -64,7 +74,16 @@ class CareAllergyCallout extends StatelessWidget {
       );
     }
 
-    if (data == null) return const SizedBox.shrink();
+    if (data == null) {
+      if (!unverifiedSource) return const SizedBox.shrink();
+      return LucianInlineAlert(
+        tone: LucianAlertTone.warning,
+        icon: Icons.warning_amber_rounded,
+        title: l10n.dailyCareMealSafetyTitle,
+        message: l10n.ptUpCareAllergyUnverifiedNotice,
+      );
+    }
+
     if (data.alerts.isEmpty) {
       return LucianInlineAlert(
         tone: LucianAlertTone.info,
@@ -87,6 +106,63 @@ class CareAllergyCallout extends StatelessWidget {
         ],
       ],
     );
+  }
+}
+
+/// Cảnh báo dị ứng / lưu ý y tế của riêng một trẻ đặt ngay phía trên mục Bữa ăn trong `StudentDailyReportSheet` (`T-08`).
+class ChildDietaryAlertCallout extends StatelessWidget {
+  const ChildDietaryAlertCallout({super.key, required this.studentName, this.alert, this.unverifiedSource = false});
+
+  final String studentName;
+  final StudentDietaryAlert? alert;
+  final bool unverifiedSource;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final data = alert;
+    final hasAlert =
+        data != null && (data.allergies.isNotEmpty || data.medicalNote.trim().isNotEmpty || data.medicalReviewRequired);
+
+    if (hasAlert) {
+      final theme = Theme.of(context);
+      return AppCard(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Icon(Icons.warning_amber_rounded, color: theme.colorScheme.error, size: 18),
+                Text(studentName, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                buildStudentAllergyBadge(data),
+              ],
+            ),
+            if (data.medicalNote.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xxs),
+              Text(
+                data.medicalNote.trim(),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+
+    if (unverifiedSource) {
+      return LucianInlineAlert(
+        tone: LucianAlertTone.warning,
+        icon: Icons.warning_amber_rounded,
+        title: l10n.dailyCareMealSafetyTitle,
+        message: l10n.ptUpCareAllergyUnverifiedNotice,
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }
 

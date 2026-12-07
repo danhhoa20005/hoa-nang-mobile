@@ -285,7 +285,7 @@ class _NavTabSlotState extends State<_NavTabSlot> {
                                 constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: AppPalette.badgeRed,
+                                  color: AppPalette.dangerAction,
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
                                     color: theme.brightness == Brightness.dark

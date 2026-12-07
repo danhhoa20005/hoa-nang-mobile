@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/di/injector.dart';
+import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
@@ -11,7 +12,6 @@ import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
-import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
 import '../bloc/nutrition_bloc.dart';
@@ -29,16 +29,14 @@ class ParentMenuPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = context.read<ChildSelectorBloc>().state.selected;
     return BlocProvider(
-      create: (_) =>
-          sl<NutritionBloc>()
-            ..add(NutritionRequested(classroomId: selected?.classroomId, studentId: selected?.id, isTeacher: false)),
-      child: BlocListener<ChildSelectorBloc, ChildSelectorState>(
-        listenWhen: (a, b) => a.selectedId != b.selectedId,
-        listener: (c, s) => c.read<NutritionBloc>().add(
-          NutritionRequested(classroomId: s.selected?.classroomId, studentId: s.selected?.id, isTeacher: false),
-        ),
-        child: const NutritionMenuView(isTeacher: false),
-      ),
+      create: (_) {
+        final bloc = sl<NutritionBloc>();
+        if (selected != null) {
+          bloc.add(NutritionRequested(classroomId: selected.classroomId, studentId: selected.id, isTeacher: false));
+        }
+        return bloc;
+      },
+      child: const NutritionMenuView(isTeacher: false),
     );
   }
 }
@@ -51,12 +49,14 @@ class TeacherMenuPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final cid = context.read<ClassSelectorBloc>().state.selectedId;
     return BlocProvider(
-      create: (_) => sl<NutritionBloc>()..add(NutritionRequested(classroomId: cid, isTeacher: true)),
-      child: BlocListener<ClassSelectorBloc, ClassSelectorState>(
-        listenWhen: (a, b) => a.selectedId != b.selectedId,
-        listener: (c, s) => c.read<NutritionBloc>().add(NutritionRequested(classroomId: s.selectedId, isTeacher: true)),
-        child: const NutritionMenuView(isTeacher: true),
-      ),
+      create: (_) {
+        final bloc = sl<NutritionBloc>();
+        if (cid != null && cid.isNotEmpty) {
+          bloc.add(NutritionRequested(classroomId: cid, isTeacher: true));
+        }
+        return bloc;
+      },
+      child: const NutritionMenuView(isTeacher: true),
     );
   }
 }
@@ -97,63 +97,80 @@ class NutritionMenuView extends StatelessWidget {
           ],
         ),
         body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!isTeacher)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
-                  child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
-                    buildWhen: (a, b) => a.selectedId != b.selectedId || a.children != b.children,
-                    builder: (ctx, s) => s.selected == null
-                        ? const SizedBox.shrink()
-                        : HnContextSelectorCard(
-                            leading: AppAvatar(name: s.selected!.fullName, size: 38),
-                            title: s.selected!.fullName,
-                            subtitle: s.selected!.className.isNotEmpty ? s.selected!.className : null,
-                            semanticLabel: s.hasMultiple ? l10n.studentsSwitchChild : s.selected!.fullName,
-                            onTap: s.hasMultiple ? () => showChildPicker(ctx) : null,
-                          ),
+          child: isTeacher
+              ? ClassScope(
+                  onChanged: (cls) =>
+                      context.read<NutritionBloc>().add(NutritionRequested(classroomId: cls.id, isTeacher: true)),
+                  builder: (context, _) => _buildScopedContent(context, gutter),
+                )
+              : ChildScope(
+                  onChanged: (child) => context.read<NutritionBloc>().add(
+                    NutritionRequested(classroomId: child.classroomId, studentId: child.id, isTeacher: false),
                   ),
+                  builder: (context, _) => _buildScopedContent(context, gutter),
                 ),
-              Expanded(
-                child: BlocBuilder<NutritionBloc, NutritionState>(
-                  builder: (context, state) {
-                    final hasExtras =
-                        state.dietaryAlerts != null ||
-                        state.dietaryAlertsFailure != null ||
-                        state.servingStatus != LoadStatus.initial ||
-                        state.mealServing != null;
-                    if (isTeacher &&
-                        (state.status == LoadStatus.empty || state.status == LoadStatus.failure) &&
-                        hasExtras) {
-                      return _buildTeacherFallback(context, state);
-                    }
-                    return AsyncContent(
-                      status: state.status,
-                      failure: state.failure,
-                      lastUpdated: state.lastUpdated,
-                      emptyTitle: isTeacher ? l10n.nutritionEmptyTitle : l10n.rdNutrMenuUnpublishedTitle,
-                      emptyMessage: isTeacher ? l10n.nutritionEmptyMessage : l10n.rdNutrMenuUnpublishedSub,
-                      emptyIcon: Icons.restaurant_menu_outlined,
-                      onRetry: () => _retry(context, state),
-                      onRefresh: () => _refresh(context, state),
-                      builder: (_) => isTeacher
-                          ? NutritionMenuContent(
-                              state: state,
-                              isTeacher: true,
-                              onRetryAlerts: () => _retry(context, state),
-                              onRetryServing: () => _retryServing(context, state),
-                            )
-                          : ParentMenuBody(state: state),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildScopedContent(BuildContext context, double gutter) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!isTeacher)
+          Padding(
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),
+            child: BlocBuilder<ChildSelectorBloc, ChildSelectorState>(
+              buildWhen: (a, b) =>
+                  a.selectedId != b.selectedId ||
+                  a.selected?.classroomId != b.selected?.classroomId ||
+                  a.children != b.children,
+              builder: (ctx, s) => s.selected == null
+                  ? const SizedBox.shrink()
+                  : HnContextSelectorCard(
+                      leading: AppAvatar(name: s.selected!.fullName, size: 38),
+                      title: s.selected!.fullName,
+                      subtitle: s.selected!.className.isNotEmpty ? s.selected!.className : null,
+                      semanticLabel: s.hasMultiple ? l10n.studentsSwitchChild : s.selected!.fullName,
+                      onTap: s.hasMultiple ? () => showChildPicker(ctx) : null,
+                    ),
+            ),
+          ),
+        Expanded(
+          child: BlocBuilder<NutritionBloc, NutritionState>(
+            builder: (context, state) {
+              final hasExtras =
+                  state.dietaryAlerts != null ||
+                  state.dietaryAlertsFailure != null ||
+                  state.servingStatus != LoadStatus.initial ||
+                  state.mealServing != null;
+              if (isTeacher && (state.status == LoadStatus.empty || state.status == LoadStatus.failure) && hasExtras) {
+                return _buildTeacherFallback(context, state);
+              }
+              return AsyncContent(
+                status: state.status,
+                failure: state.failure,
+                lastUpdated: state.lastUpdated,
+                emptyTitle: isTeacher ? l10n.nutritionEmptyTitle : l10n.rdNutrMenuUnpublishedTitle,
+                emptyMessage: isTeacher ? l10n.nutritionEmptyMessage : l10n.rdNutrMenuUnpublishedSub,
+                emptyIcon: Icons.restaurant_menu_outlined,
+                onRetry: () => _retry(context, state),
+                onRefresh: () => _refresh(context, state),
+                builder: (_) => isTeacher
+                    ? NutritionMenuContent(
+                        state: state,
+                        isTeacher: true,
+                        onRetryAlerts: () => _retry(context, state),
+                        onRetryServing: () => _retryServing(context, state),
+                      )
+                    : ParentMenuBody(state: state),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 

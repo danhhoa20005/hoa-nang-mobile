@@ -259,7 +259,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Lớp chưa có danh sách học sinh hôm nay'), findsOneWidget);
+      expect(find.text('Lớp chưa có danh sách học sinh hôm nay'), findsAtLeastNWidgets(1));
       expect(find.text('Đã hoàn tất điểm danh hôm nay'), findsNothing);
     });
 

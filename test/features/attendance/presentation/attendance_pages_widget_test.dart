@@ -137,11 +137,11 @@ void main() {
 
     expect(find.text('Điểm danh lớp'), findsOneWidget);
     expect(find.text('Bé Gia Hân'), findsOneWidget);
-    expect(find.text('Có mặt tất cả'), findsOneWidget);
+    expect(find.text('Đánh dấu Có mặt (1 bé chưa ghi)'), findsOneWidget);
     expect(find.text('Lưu điểm danh (1)'), findsOneWidget);
     expect(find.textContaining('hết thời gian chờ'), findsOneWidget);
 
-    await tester.tap(find.text('Có mặt tất cả'));
+    await tester.tap(find.text('Đánh dấu Có mặt (1 bé chưa ghi)'));
     await tester.pumpAndSettle();
     verify(() => teacherBloc.add(const TeacherAttendanceAllPresentMarked())).called(1);
     expect(find.text('Hoàn tác'), findsOneWidget);

@@ -34,6 +34,7 @@ extension _NutritionServingHandlers on NutritionBloc {
         servingDateKey: dateKey,
         clearMealServing: isDateSwitch,
         clearPlannedServings: isDateSwitch,
+        clearDailySummaryFailure: true,
         clearServingFailure: true,
       ),
     );
@@ -51,7 +52,10 @@ extension _NutritionServingHandlers on NutritionBloc {
       return;
     }
 
-    final planned = _resolvePlannedResult(plannedResult, fallback: isDateSwitch ? null : state.plannedServings);
+    final (planned, dailyFailure) = _resolvePlannedResult(
+      plannedResult,
+      fallback: isDateSwitch ? null : state.plannedServings,
+    );
 
     result.fold(
       (failure) {
@@ -62,6 +66,8 @@ extension _NutritionServingHandlers on NutritionBloc {
             servingFailure: failure,
             plannedServings: planned,
             clearPlannedServings: planned == null,
+            dailySummaryFailure: dailyFailure,
+            clearDailySummaryFailure: dailyFailure == null,
             servingDateKey: dateKey,
           ),
         );
@@ -75,6 +81,8 @@ extension _NutritionServingHandlers on NutritionBloc {
             clearMealServing: serving == null,
             plannedServings: planned,
             clearPlannedServings: planned == null,
+            dailySummaryFailure: dailyFailure,
+            clearDailySummaryFailure: dailyFailure == null,
             clearServingFailure: true,
             servingDateKey: dateKey,
           ),
@@ -208,17 +216,39 @@ extension _NutritionServingHandlers on NutritionBloc {
     return (servingStatus, serving, servingFailure);
   }
 
-  int? _resolvePlannedResult(Result<int?>? plannedResult, {required int? fallback}) {
-    if (plannedResult == null) return fallback;
-    return plannedResult.fold((_) => fallback, (count) => count);
+  (int?, Failure?) _resolvePlannedResult(Result<int?>? plannedResult, {required int? fallback}) {
+    if (plannedResult == null) return (fallback, null);
+    int? count = fallback;
+    Failure? failure;
+    plannedResult.fold((f) {
+      if (f is! CancelledFailure) failure = f;
+    }, (value) => count = value);
+    return (count, failure);
   }
 
-  List<StudentAllergyItem> _resolveChildAllergies(
+  (List<StudentAllergyItem>, LoadStatus, Failure?) _resolveChildAllergies(
     Result<StudentDetail>? detailResult, {
+    required bool hasParentStudent,
+    required bool canFetchStudentAllergies,
     required List<StudentAllergyItem> fallback,
   }) {
-    if (detailResult == null) return fallback;
-    return detailResult.fold((_) => fallback, (detail) => detail.resolvedAllergyItems);
+    if (!hasParentStudent) return (const [], LoadStatus.initial, null);
+    if (!canFetchStudentAllergies) {
+      return (fallback, LoadStatus.failure, const ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN'));
+    }
+    if (detailResult == null) {
+      return (fallback, LoadStatus.failure, const ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN'));
+    }
+    var items = fallback;
+    var status = LoadStatus.success;
+    Failure? failure;
+    detailResult.fold((f) {
+      if (f is! CancelledFailure) {
+        status = LoadStatus.failure;
+        failure = f;
+      }
+    }, (detail) => items = detail.resolvedAllergyItems);
+    return (items, status, failure);
   }
 
   void _emitMenusFailure({
@@ -230,12 +260,15 @@ extension _NutritionServingHandlers on NutritionBloc {
     required String? studentId,
     required bool isTeacher,
     required List<StudentAllergyItem> childAllergies,
+    required LoadStatus childAllergiesStatus,
+    required Failure? childAllergiesFailure,
     required ClassroomDietaryAlerts? alerts,
     required Failure? alertsFailure,
     required bool shouldFetchServing,
     required LoadStatus servingStatus,
     required MealServingRecord? serving,
     required int? plannedServings,
+    required Failure? dailySummaryFailure,
     required Failure? servingFailure,
     required String activeDateKey,
   }) {
@@ -246,13 +279,19 @@ extension _NutritionServingHandlers on NutritionBloc {
           status: LoadStatus.success,
           failure: failure,
           childAllergies: childAllergies,
+          childAllergiesStatus: childAllergiesStatus,
+          childAllergiesFailure: childAllergiesFailure,
+          clearChildAllergiesFailure: childAllergiesFailure == null,
           dietaryAlerts: alerts ?? state.dietaryAlerts,
           dietaryAlertsFailure: alertsFailure,
+          clearDietaryAlertsFailure: alertsFailure == null,
           servingStatus: shouldFetchServing ? servingStatus : state.servingStatus,
           mealServing: shouldFetchServing ? serving : state.mealServing,
           clearMealServing: shouldFetchServing && serving == null,
           plannedServings: shouldFetchServing ? plannedServings : state.plannedServings,
           clearPlannedServings: shouldFetchServing && plannedServings == null,
+          dailySummaryFailure: shouldFetchServing ? dailySummaryFailure : state.dailySummaryFailure,
+          clearDailySummaryFailure: shouldFetchServing && dailySummaryFailure == null,
           servingFailure: shouldFetchServing ? servingFailure : state.servingFailure,
           clearServingFailure: shouldFetchServing && servingFailure == null,
           servingDateKey: shouldFetchServing ? activeDateKey : state.servingDateKey,
@@ -267,11 +306,14 @@ extension _NutritionServingHandlers on NutritionBloc {
         studentId: studentId,
         isTeacher: isTeacher,
         childAllergies: childAllergies,
+        childAllergiesStatus: childAllergiesStatus,
+        childAllergiesFailure: childAllergiesFailure,
         dietaryAlerts: alerts,
         dietaryAlertsFailure: alertsFailure,
         servingStatus: servingStatus,
         mealServing: serving,
         plannedServings: plannedServings,
+        dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         servingDateKey: shouldFetchServing ? activeDateKey : null,
         failure: failure,
@@ -287,12 +329,15 @@ extension _NutritionServingHandlers on NutritionBloc {
     required String? studentId,
     required bool isTeacher,
     required List<StudentAllergyItem> childAllergies,
+    required LoadStatus childAllergiesStatus,
+    required Failure? childAllergiesFailure,
     required ClassroomDietaryAlerts? alerts,
     required Failure? alertsFailure,
     required bool shouldFetchServing,
     required LoadStatus servingStatus,
     required MealServingRecord? serving,
     required int? plannedServings,
+    required Failure? dailySummaryFailure,
     required Failure? servingFailure,
     required String activeDateKey,
   }) {
@@ -306,11 +351,14 @@ extension _NutritionServingHandlers on NutritionBloc {
           isTeacher: isTeacher,
           menus: const [],
           childAllergies: childAllergies,
+          childAllergiesStatus: childAllergiesStatus,
+          childAllergiesFailure: childAllergiesFailure,
           dietaryAlerts: alerts,
           dietaryAlertsFailure: alertsFailure,
           servingStatus: servingStatus,
           mealServing: serving,
           plannedServings: plannedServings,
+          dailySummaryFailure: dailySummaryFailure,
           servingFailure: servingFailure,
           servingDateKey: shouldFetchServing ? activeDateKey : null,
           lastUpdated: _clock(),
@@ -328,11 +376,14 @@ extension _NutritionServingHandlers on NutritionBloc {
         menus: filtered,
         selectedMenuId: selectedId,
         childAllergies: childAllergies,
+        childAllergiesStatus: childAllergiesStatus,
+        childAllergiesFailure: childAllergiesFailure,
         dietaryAlerts: alerts,
         dietaryAlertsFailure: alertsFailure,
         servingStatus: servingStatus,
         mealServing: serving,
         plannedServings: plannedServings,
+        dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         servingDateKey: shouldFetchServing ? activeDateKey : null,
         lastUpdated: _clock(),

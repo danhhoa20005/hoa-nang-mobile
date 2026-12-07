@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/shell/session_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
@@ -11,10 +13,27 @@ import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/teacher_home_entities.dart';
 import '../../teacher_home_routes.dart';
+import '../bloc/teacher_home_bloc.dart';
+
+/// Điều hướng từ màn Hôm nay sang route con và làm mới `TeacherHomeBloc` ngay khi quay về (`T-01`).
+Future<void> pushFromTeacherHome(BuildContext context, String path) async {
+  await context.push<void>(path);
+  if (!context.mounted) return;
+  refreshUnreadBadges(context);
+  try {
+    context.read<TeacherHomeBloc>().add(const TeacherHomeRefreshed());
+  } on ProviderNotFoundException {
+    // NOTE: widget dựng độc lập trong test không có TeacherHomeBloc.
+  }
+}
 
 /// Khung hiển thị độc lập cho từng khối dữ liệu trên màn hình Hôm nay.
+///
+/// SAFETY (`PT-04` / `T-03`): Kiểm tra `slice.failure != null` TRƯỚC khi hiển thị dữ liệu cũ
+/// hoặc trạng thái rỗng để lỗi làm mới không bao giờ bị che lấp.
 class TeacherSectionFrame<T> extends StatelessWidget {
   const TeacherSectionFrame({
     super.key,
@@ -33,13 +52,14 @@ class TeacherSectionFrame<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final Widget child;
     if (slice.status == LoadStatus.initial || (slice.status == LoadStatus.loading && !slice.hasData)) {
       child = KeyedSubtree(
         key: const ValueKey('loading'),
         child: AppSkeleton(itemCount: 1, lines: skeletonLines, showAvatar: false),
       );
-    } else if (slice.status == LoadStatus.failure && slice.failure != null && !slice.hasData) {
+    } else if (slice.failure != null && !slice.hasData) {
       child = KeyedSubtree(
         key: const ValueKey('error'),
         child: AppCard(
@@ -47,19 +67,49 @@ class TeacherSectionFrame<T> extends StatelessWidget {
           child: AppErrorState(failure: slice.failure!, compact: true, onRetry: onRetry),
         ),
       );
-    } else if (slice.status == LoadStatus.empty && emptyMessage != null) {
-      child = KeyedSubtree(
-        key: const ValueKey('empty'),
-        child: AppCard(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Text(emptyMessage!, style: Theme.of(context).textTheme.bodyMedium),
-        ),
-      );
     } else {
       final data = slice.data;
-      child = data == null
-          ? const SizedBox.shrink(key: ValueKey('none'))
-          : KeyedSubtree(key: const ValueKey('content'), child: builder(context, data));
+      final Widget body;
+      if (slice.status == LoadStatus.empty && emptyMessage != null) {
+        body = AppCard(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Text(emptyMessage!, style: Theme.of(context).textTheme.bodyMedium),
+        );
+      } else if (data != null) {
+        body = builder(context, data);
+      } else {
+        body = const SizedBox.shrink();
+      }
+
+      if (slice.failure != null) {
+        child = KeyedSubtree(
+          key: const ValueKey('stale-error'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LucianInlineAlert(
+                tone: LucianAlertTone.warning,
+                icon: Icons.sync_problem_rounded,
+                title: l10n.ptUpSectionRefreshFailed,
+                message: failureMessage(l10n, slice.failure!),
+                action: Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(onPressed: onRetry, child: Text(l10n.commonRetry)),
+                ),
+              ),
+              if (data != null || (slice.status == LoadStatus.empty && emptyMessage != null)) ...[
+                const SizedBox(height: AppSpacing.xs),
+                body,
+              ],
+            ],
+          ),
+        );
+      } else {
+        final keyName = slice.status == LoadStatus.empty && emptyMessage != null
+            ? 'empty'
+            : (data == null ? 'none' : 'content');
+        child = KeyedSubtree(key: ValueKey(keyName), child: body);
+      }
     }
     return LucianSectionSwitcher(child: child);
   }
@@ -80,7 +130,7 @@ class PickupOverviewSection extends StatelessWidget {
       slice: slice,
       onRetry: onRetry,
       builder: (context, data) {
-        void openPickups() => context.push(TeacherHomePaths.pickups);
+        void openPickups() => pushFromTeacherHome(context, TeacherHomePaths.pickups);
         return HnGroupedCard(
           children: [
             HnGroupedRow(
@@ -105,7 +155,9 @@ class PickupOverviewSection extends StatelessWidget {
               tintContainer: semantic.warningContainer,
               tintForeground: semantic.warning,
               title: l10n.teacherHomePickupWaiting,
-              subtitle: l10n.teacherHomePickupVerifyHint,
+              subtitle: data.unmarkedCount > 0
+                  ? '${l10n.ptUpTeacherTagUnmarked(data.unmarkedCount)} · ${l10n.teacherHomePickupVerifyHint}'
+                  : l10n.teacherHomePickupVerifyHint,
               trailing: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 112),
                 child: AppStatusChip(

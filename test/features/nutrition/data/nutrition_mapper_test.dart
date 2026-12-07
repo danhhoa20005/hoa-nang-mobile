@@ -311,5 +311,28 @@ void main() {
         throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
       );
     });
+
+    test('T-10: mealServing và plannedClassServings giữ null khi thiếu số liệu (tuyệt đối không ép về 0)', () {
+      final record = NutritionMapper.mealServing({
+        '_id': 'ms-null',
+        'dateKey': '2026-12-02',
+        'classroomId': 'c1',
+        'plannedAtCook': null,
+        'cookedCount': null,
+      });
+      expect(record.plannedAtCook, isNull);
+      expect(record.cookedCount, isNull);
+
+      final planned = NutritionMapper.plannedClassServings({
+        'success': true,
+        'data': {
+          'dateKey': '2026-12-02',
+          'classBreakdown': [
+            {'classroomId': 'c1', 'recommendedServings': null},
+          ],
+        },
+      }, classroomId: 'c1');
+      expect(planned, isNull);
+    });
   });
 }

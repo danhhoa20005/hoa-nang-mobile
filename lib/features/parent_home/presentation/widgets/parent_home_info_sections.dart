@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_rolling_banner.dart';
 import '../../domain/entities/parent_home_entities.dart';
 import '../bloc/parent_home_bloc.dart';
@@ -145,6 +146,19 @@ class AnnouncementsHomeSection extends StatelessWidget {
           onAction: onTap,
           topPadding: AppSpacing.md,
         ),
+        if (section.status != LoadStatus.failure && section.failure != null) ...[
+          LucianInlineAlert(
+            title: l10n.parentHomeUnverifiedBadge,
+            message: l10n.ptUpSectionRefreshFailed,
+            tone: LucianAlertTone.warning,
+            action: TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 16),
+              label: Text(l10n.commonRetry),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         LucianSectionSwitcher(child: body),
       ],
     );

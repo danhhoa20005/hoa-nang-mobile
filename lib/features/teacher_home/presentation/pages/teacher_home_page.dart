@@ -13,6 +13,7 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_motion.dart';
+import '../../../classrooms/domain/entities/classroom.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../teacher_home_routes.dart';
 import '../bloc/teacher_home_bloc.dart';
@@ -21,23 +22,49 @@ import '../widgets/teacher_home_header.dart';
 import '../widgets/teacher_home_sections.dart';
 import '../widgets/teacher_today_bento_grid.dart';
 
-/// Tab `/teacher/home` — màn hình Hôm nay giáo viên chuẩn bố cục quản lý Hoa Nắng (T01):
-/// thanh đầu trang gọn -> tiêu đề -> chọn lớp -> cảnh báo dị ứng -> thẻ sĩ số pastel + thanh đo
-/// Lucian #472 -> việc cần làm Lucian #014 -> lưới thao tác nhanh 3×2 -> các khối nhóm sạch.
+Classroom? _readSelectedClassroom(BuildContext context) {
+  try {
+    return context.read<ClassSelectorBloc>().state.selected;
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
+/// Tab `/teacher/home` — màn hình Hôm nay giáo viên theo công việc thực tế (`T-01`, `T-02`, `T-03`):
+/// thanh đầu trang gọn -> chọn lớp -> cảnh báo dị ứng ghim đầu -> thẻ sĩ số gộp thanh đo ->
+/// checklist công việc đã xác minh + CTA -> lưới 6 thao tác lớp -> đón trả & đơn nghỉ cần đối chiếu.
 class TeacherHomePage extends StatelessWidget {
   const TeacherHomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final classId = readSelectedClassroomId(context);
+    final selected = _readSelectedClassroom(context);
+    final classId = selected?.id ?? readSelectedClassroomId(context);
     return BlocProvider(
       create: (_) {
         final bloc = sl<TeacherHomeBloc>();
-        if (classId != null) bloc.add(TeacherHomeStarted(classId));
+        if (classId != null) {
+          bloc.add(
+            TeacherHomeStarted(
+              classId,
+              fallbackStudentCount: (selected != null && selected.studentCount > 0) ? selected.studentCount : null,
+              className: selected?.name ?? '',
+            ),
+          );
+        }
         return bloc;
       },
       child: ClassSelectionListener(
-        onSelected: (context, id) => context.read<TeacherHomeBloc>().add(TeacherHomeStarted(id)),
+        onSelected: (context, id) {
+          final room = _readSelectedClassroom(context);
+          context.read<TeacherHomeBloc>().add(
+            TeacherHomeStarted(
+              id,
+              fallbackStudentCount: (room != null && room.studentCount > 0) ? room.studentCount : null,
+              className: room?.name ?? '',
+            ),
+          );
+        },
         onCleared: (context) => context.read<TeacherHomeBloc>().add(const TeacherHomeCleared()),
         child: const TeacherHomeView(),
       ),
@@ -45,10 +72,55 @@ class TeacherHomePage extends StatelessWidget {
   }
 }
 
-class TeacherHomeView extends StatelessWidget {
+class TeacherHomeView extends StatefulWidget {
   const TeacherHomeView({super.key, this.now});
 
   final DateTime? now;
+
+  @override
+  State<TeacherHomeView> createState() => _TeacherHomeViewState();
+}
+
+class _TeacherHomeViewState extends State<TeacherHomeView> {
+  Listenable? _routerDelegate;
+  int? _lastShellIndex;
+  bool _syncScheduled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final delegate = GoRouter.maybeOf(context)?.routerDelegate;
+    if (!identical(_routerDelegate, delegate)) {
+      _routerDelegate?.removeListener(_onRouterChanged);
+      _routerDelegate = delegate;
+      _routerDelegate?.addListener(_onRouterChanged);
+    }
+    _lastShellIndex ??= StatefulNavigationShell.maybeOf(context)?.currentIndex;
+  }
+
+  @override
+  void dispose() {
+    _routerDelegate?.removeListener(_onRouterChanged);
+    super.dispose();
+  }
+
+  void _onRouterChanged() {
+    if (!mounted || _syncScheduled) return;
+    _syncScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncScheduled = false;
+      if (!mounted) return;
+      final currentIndex = StatefulNavigationShell.maybeOf(context)?.currentIndex;
+      final previousIndex = _lastShellIndex;
+      _lastShellIndex = currentIndex;
+      if (previousIndex == null || previousIndex == 0 || currentIndex != 0) return;
+      refreshUnreadBadges(context);
+      final bloc = context.read<TeacherHomeBloc>();
+      if (bloc.state.classroomId != null) {
+        bloc.add(const TeacherHomeRefreshed());
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +142,7 @@ class TeacherHomeView extends StatelessWidget {
             children: [
               TeacherHomeTopBar(unreadCount: unreadCount),
               Expanded(
-                child: _DashboardBody(state: state, unreadCount: unreadCount, now: now),
+                child: _DashboardBody(state: state, unreadCount: unreadCount, now: widget.now),
               ),
             ],
           ),
@@ -93,9 +165,6 @@ class _DashboardBody extends StatelessWidget {
     final bloc = context.read<TeacherHomeBloc>();
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
-    final showTopDietaryAlerts =
-        nutritionEnabled &&
-        ((state.dietaryAlerts.data?.count ?? 0) > 0 || state.dietaryAlerts.status == LoadStatus.failure);
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -116,19 +185,14 @@ class _DashboardBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TeacherHomeHeader(
-                  unreadCount: unreadCount,
-                  lastUpdated: state.lastUpdated,
-                  now: now,
-                  showTopBar: false,
-                ),
+                TeacherHomeHeader(unreadCount: unreadCount, now: now, showTopBar: false),
                 Padding(
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xl),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // SAFETY (Spec §11.3): Cảnh báo dị ứng (kể cả khi lỗi tải) luôn đặt trên cùng ngay dưới thẻ chọn lớp.
-                      if (showTopDietaryAlerts) ...[
+                      // SAFETY (`T-03`): Cảnh báo dị ứng ghim cố định ngay dưới thẻ chọn lớp khi nutrition bật.
+                      if (nutritionEnabled) ...[
                         HnStaggerReveal(
                           index: 1,
                           child: DietaryAlertsSection(
@@ -151,7 +215,7 @@ class _DashboardBody extends StatelessWidget {
                         AppSectionHeader(
                           title: l10n.teacherHomePickupTitle,
                           actionLabel: l10n.commonSeeAll,
-                          onAction: () => context.push(TeacherHomePaths.pickups),
+                          onAction: () => pushFromTeacherHome(context, TeacherHomePaths.pickups),
                         ),
                         PickupOverviewSection(
                           slice: state.pickup,
@@ -160,24 +224,13 @@ class _DashboardBody extends StatelessWidget {
                       ],
                       if (isTenantModuleEnabled(context, TenantModules.attendance)) ...[
                         AppSectionHeader(
-                          title: l10n.teacherHomePendingLeavesTitle,
+                          title: l10n.ptUpTeacherPendingLeavesCrossCheckTitle,
                           actionLabel: l10n.commonSeeAll,
-                          onAction: () => context.push(TeacherHomePaths.leaveRequests),
+                          onAction: () => pushFromTeacherHome(context, TeacherHomePaths.leaveRequests),
                         ),
                         PendingLeavesSection(
                           slice: state.pendingLeaves,
                           onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pendingLeaves)),
-                        ),
-                      ],
-                      if (nutritionEnabled && !showTopDietaryAlerts) ...[
-                        AppSectionHeader(
-                          title: l10n.teacherHomeDietaryAlertsTitle,
-                          actionLabel: l10n.teacherHomeOpenMenu,
-                          onAction: () => context.push(TeacherHomePaths.menu),
-                        ),
-                        DietaryAlertsSection(
-                          slice: state.dietaryAlerts,
-                          onRetry: () => bloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts)),
                         ),
                       ],
                       if (isTenantModuleEnabled(context, TenantModules.reports)) ...[
@@ -190,7 +243,7 @@ class _DashboardBody extends StatelessWidget {
                       ],
                       if (state.lastUpdated != null) ...[
                         const SizedBox(height: AppSpacing.sm),
-                        LastUpdatedLabel(time: state.lastUpdated),
+                        LastUpdatedLabel(time: state.lastUpdated, now: now),
                       ],
                     ],
                   ),

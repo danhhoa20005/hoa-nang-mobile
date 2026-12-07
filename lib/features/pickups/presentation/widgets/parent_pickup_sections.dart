@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
@@ -9,6 +10,7 @@ import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
@@ -18,7 +20,9 @@ import '../../../students/domain/entities/student.dart';
 import '../bloc/parent_pickup_bloc.dart';
 import 'pickup_record_card.dart';
 
-/// Nội dung danh sách người được phép đón + lịch đón (Hôm nay/Sắp tới & Lịch sử).
+/// Nội dung màn Đón trẻ của phụ huynh theo đúng thứ tự ưu tiên nghiệp vụ (P-07):
+/// (1) Lịch đón & bàn giao hôm nay -> (2) CTA đăng ký người đón hộ ->
+/// (3) Lịch sử bàn giao gần đây -> (4) Người được phép đón (theo module).
 class ParentPickupSections extends StatelessWidget {
   const ParentPickupSections({
     super.key,
@@ -28,6 +32,7 @@ class ParentPickupSections extends StatelessWidget {
     required this.onPickDate,
     required this.onCancelPickup,
     required this.onRetry,
+    this.onSchedulePickup,
   });
 
   final ParentPickupState state;
@@ -36,6 +41,7 @@ class ParentPickupSections extends StatelessWidget {
   final VoidCallback onPickDate;
   final ValueChanged<String> onCancelPickup;
   final VoidCallback onRetry;
+  final VoidCallback? onSchedulePickup;
 
   @override
   Widget build(BuildContext context) {
@@ -44,8 +50,21 @@ class ParentPickupSections extends StatelessWidget {
     final todayKey = state.todayKey.isNotEmpty ? state.todayKey : SchoolTime.todayKey();
     final todayDate = SchoolTime.parseDateKey(todayKey) ?? SchoolTime.now();
     final tomorrowKey = SchoolTime.dateKey(DateTime(todayDate.year, todayDate.month, todayDate.day + 1));
-    final upcoming = state.upcomingRecords;
-    final history = state.historyRecords;
+    final canProfileRequest = isAnyTenantModuleEnabled(context, TenantModules.profileRequestsAnyOf);
+
+    // Mục 1: ưu tiên cả lịch sắp tới VÀ bàn giao đã hoàn tất trong ngày hôm nay.
+    final todayAndUpcoming = [
+      for (final r in state.records)
+        if ((todayKey.isNotEmpty && r.pickupDate == todayKey && !r.isCancelled) ||
+            (r.isScheduled && (todayKey.isEmpty || r.pickupDate.compareTo(todayKey) >= 0)))
+          r,
+    ];
+    final todayShownIds = {for (final r in todayAndUpcoming) r.id};
+    final history = [
+      for (final r in state.historyRecords)
+        if (!todayShownIds.contains(r.id)) r,
+    ];
+
     final customDate = state.selectedDate != null && state.selectedDate != todayKey && state.selectedDate != tomorrowKey
         ? SchoolTime.parseDateKey(state.selectedDate)
         : null;
@@ -72,14 +91,6 @@ class ParentPickupSections extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: LastUpdatedLabel(time: state.lastUpdated),
           ),
-        AppSectionHeader(title: l10n.pickupsAuthorizedTitle),
-        _AuthorizedPickersCard(
-          pickers: state.authorizedPickers,
-          failure: state.pickersFailure,
-          onRetry: onRetry,
-          onRequestChange: onRequestChangePickers,
-        ),
-        const SizedBox(height: AppSpacing.md),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -125,8 +136,9 @@ class ParentPickupSections extends StatelessWidget {
             ),
           ),
         ],
-        AppSectionHeader(title: state.selectedDate == null ? l10n.pickupsUpcomingSection : l10n.pickupsSectionUpcoming),
-        if (upcoming.isEmpty)
+        // (1) Lịch đón & bàn giao hôm nay
+        AppSectionHeader(title: state.selectedDate == null ? l10n.ptUpPickupSectionToday : l10n.pickupsSectionUpcoming),
+        if (todayAndUpcoming.isEmpty)
           AppCard(
             child: Text(
               l10n.pickupsUpcomingEmpty,
@@ -134,7 +146,7 @@ class ParentPickupSections extends StatelessWidget {
             ),
           )
         else
-          for (final rec in upcoming) ...[
+          for (final rec in todayAndUpcoming) ...[
             PickupRecordCard(
               record: rec,
               cancelling: state.cancelStatus == SubmitStatus.submitting && state.cancellingId == rec.id,
@@ -142,7 +154,31 @@ class ParentPickupSections extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-        AppSectionHeader(title: l10n.pickupsSectionHistory),
+        // (2) CTA đăng ký người đón hộ rõ ràng
+        if (onSchedulePickup != null) ...[
+          AppSectionHeader(title: l10n.ptUpPickupSectionScheduleCta),
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.pickupsAuthorizedGuide,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                AppButton(
+                  label: l10n.pickupsRegisterAction,
+                  icon: Icons.person_add_alt_1_rounded,
+                  variant: AppButtonVariant.tonal,
+                  onPressed: onSchedulePickup,
+                ),
+              ],
+            ),
+          ),
+        ],
+        // (3) Lịch sử bàn giao nhiều ngày gần đây
+        AppSectionHeader(title: l10n.ptUpPickupSectionHistory),
         if (history.isEmpty)
           AppCard(
             child: Text(
@@ -152,6 +188,14 @@ class ParentPickupSections extends StatelessWidget {
           )
         else
           for (final rec in history) ...[PickupRecordCard(record: rec), const SizedBox(height: AppSpacing.xs)],
+        // (4) Danh sách người được phép đón (đã xác minh)
+        AppSectionHeader(title: l10n.pickupsAuthorizedTitle),
+        _AuthorizedPickersCard(
+          pickers: state.authorizedPickers,
+          failure: state.pickersFailure,
+          onRetry: onRetry,
+          onRequestChange: canProfileRequest ? onRequestChangePickers : null,
+        ),
       ],
     );
   }
@@ -162,13 +206,13 @@ class _AuthorizedPickersCard extends StatelessWidget {
     required this.pickers,
     required this.failure,
     required this.onRetry,
-    required this.onRequestChange,
+    this.onRequestChange,
   });
 
   final List<AuthorizedPicker> pickers;
   final Failure? failure;
   final VoidCallback onRetry;
-  final VoidCallback onRequestChange;
+  final VoidCallback? onRequestChange;
 
   @override
   Widget build(BuildContext context) {
@@ -198,18 +242,20 @@ class _AuthorizedPickersCard extends StatelessWidget {
                   if (i > 0) const Divider(height: AppSpacing.md),
                   _AuthorizedPickerRow(picker: pickers[i], locale: locale),
                 ],
-              const Divider(height: AppSpacing.lg),
-              Text(
-                l10n.pickupsAuthorizedGuide,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              AppButton(
-                label: l10n.pickupsRequestChangePickers,
-                icon: Icons.edit_note_rounded,
-                variant: AppButtonVariant.tonal,
-                onPressed: onRequestChange,
-              ),
+              if (onRequestChange != null) ...[
+                const Divider(height: AppSpacing.lg),
+                Text(
+                  l10n.pickupsAuthorizedGuide,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                AppButton(
+                  label: l10n.pickupsRequestChangePickers,
+                  icon: Icons.edit_note_rounded,
+                  variant: AppButtonVariant.tonal,
+                  onPressed: onRequestChange,
+                ),
+              ],
             ],
           ),
         ),

@@ -2,9 +2,13 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/router/app_paths.dart';
+import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/hn_quick_tile_grid.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
@@ -22,131 +26,145 @@ class _MockClassSelectorBloc extends MockBloc<ClassSelectorEvent, ClassSelectorS
 
 class _MockTeacherHomeBloc extends MockBloc<TeacherHomeEvent, TeacherHomeState> implements TeacherHomeBloc {}
 
-void main() {
-  testWidgets('TeacherHomeView hiển thị đầy đủ header, 6 khối độc lập, không có nút duyệt đơn và retry section lỗi', (
-    tester,
-  ) async {
-    final authBloc = _MockAuthBloc();
-    final classBloc = _MockClassSelectorBloc();
-    final homeBloc = _MockTeacherHomeBloc();
+AuthState _buildAuth({List<String>? enabledModules}) => AuthState(
+  status: AuthStatus.authenticated,
+  session: AuthSession(
+    user: const AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
+    tenant: Tenant(
+      id: 'tn1',
+      code: 'HOANANG-A',
+      name: 'Hoa Nắng',
+      status: 'active',
+      enabledModules: enabledModules ?? const [],
+      moduleGateConfigured: enabledModules != null,
+    ),
+  ),
+);
 
-    when(() => authBloc.state).thenReturn(
-      const AuthState(
-        status: AuthStatus.authenticated,
-        session: AuthSession(
-          user: AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
-          tenant: Tenant(id: 'tn1', code: 'HOANANG-A', name: 'Hoa Nắng', status: 'active'),
-        ),
-      ),
-    );
-    when(() => classBloc.state).thenReturn(
-      const ClassSelectorState(
-        status: LoadStatus.success,
-        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 20)],
-        selectedId: 'c1',
-      ),
-    );
-    when(() => homeBloc.state).thenReturn(
-      TeacherHomeState(
-        classroomId: 'c1',
-        unreadCount: 5,
-        classOverview: const SectionSlice(
+void main() {
+  testWidgets(
+    'TeacherHomeView hiển thị header gọn, cảnh báo dị ứng ghim đầu, tối đa 6 thao tác lớp và đơn nghỉ chỉ đối chiếu',
+    (tester) async {
+      final authBloc = _MockAuthBloc();
+      final classBloc = _MockClassSelectorBloc();
+      final homeBloc = _MockTeacherHomeBloc();
+
+      when(() => authBloc.state).thenReturn(_buildAuth());
+      when(() => classBloc.state).thenReturn(
+        const ClassSelectorState(
           status: LoadStatus.success,
-          data: ClassOverview(
-            className: 'Mầm 1',
-            totalStudents: 20,
-            present: 15,
-            late: 2,
-            absent: 1,
-            absentPermission: 1,
-          ),
+          classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 20)],
+          selectedId: 'c1',
         ),
-        pickup: const SectionSlice(status: LoadStatus.failure, failure: NetworkFailure()),
-        pendingLeaves: const SectionSlice(
-          status: LoadStatus.success,
-          data: [
-            PendingLeaveItem(
-              id: 'l1',
-              studentName: 'Bé Gia Hân',
-              classroomId: 'c1',
-              startDate: '2026-12-01',
-              endDate: '2026-12-02',
-              reason: 'Sốt nhẹ',
+      );
+      when(() => homeBloc.state).thenReturn(
+        TeacherHomeState(
+          classroomId: 'c1',
+          unreadCount: 5,
+          classOverview: const SectionSlice(
+            status: LoadStatus.success,
+            data: ClassOverview(
+              className: 'Mầm 1',
+              totalStudents: 20,
+              present: 15,
+              late: 2,
+              absent: 1,
+              absentPermission: 1,
             ),
-          ],
-        ),
-        dietaryAlerts: const SectionSlice(
-          status: LoadStatus.success,
-          data: DietaryAlertsOverview(
-            classroomName: 'Mầm 1',
-            count: 1,
-            blockedAllergens: ['Đậu phộng'],
-            alerts: [
-              StudentDietaryAlert(studentId: 's1', studentName: 'Bé Gia Hân', allergens: ['Đậu phộng']),
+          ),
+          todayCare: const SectionSlice(status: LoadStatus.success, data: TodayCareOverview(hasSentClassReport: false)),
+          pickup: const SectionSlice(status: LoadStatus.failure, failure: NetworkFailure()),
+          pendingLeaves: const SectionSlice(
+            status: LoadStatus.success,
+            data: [
+              PendingLeaveItem(
+                id: 'l1',
+                studentName: 'Bé Gia Hân',
+                classroomId: 'c1',
+                startDate: '2026-12-01',
+                endDate: '2026-12-02',
+                reason: 'Sốt nhẹ',
+              ),
             ],
           ),
+          dietaryAlerts: const SectionSlice(
+            status: LoadStatus.success,
+            data: DietaryAlertsOverview(
+              classroomName: 'Mầm 1',
+              count: 1,
+              blockedAllergens: ['Đậu phộng'],
+              alerts: [
+                StudentDietaryAlert(studentId: 's1', studentName: 'Bé Gia Hân', allergens: ['Đậu phộng']),
+              ],
+            ),
+          ),
+          operationalAlerts: const SectionSlice(
+            status: LoadStatus.success,
+            data: [OperationalAlert(key: 'k1', title: 'Còn 1 bé chưa điểm danh', message: 'Đã điểm danh 19/20 bé')],
+          ),
+          lastUpdated: DateTime(2026, 11, 30, 8),
         ),
-        operationalAlerts: const SectionSlice(
-          status: LoadStatus.success,
-          data: [OperationalAlert(key: 'k1', title: 'Còn 1 bé chưa điểm danh', message: 'Đã điểm danh 19/20 bé')],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<TeacherHomeBloc>.value(value: homeBloc),
+            ],
+            child: TeacherHomeView(now: DateTime(2026, 11, 30, 8, 5)),
+          ),
         ),
-        lastUpdated: DateTime(2026, 11, 30, 8),
-      ),
-    );
+      );
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('vi'),
-        home: MultiBlocProvider(
-          providers: [
-            BlocProvider<AuthBloc>.value(value: authBloc),
-            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
-            BlocProvider<TeacherHomeBloc>.value(value: homeBloc),
-          ],
-          child: const TeacherHomeView(),
-        ),
-      ),
-    );
+      expect(find.textContaining('Cô Lan'), findsOneWidget);
+      expect(find.text('Mầm 1'), findsOneWidget);
+      expect(find.textContaining('Sĩ số: 20'), findsOneWidget);
+      expect(find.text('Trong đó 2 bé đi muộn'), findsOneWidget);
 
-    expect(find.textContaining('Cô Lan'), findsOneWidget);
-    expect(find.text('Mầm 1'), findsOneWidget);
-    expect(find.text('Sổ chăm sóc'), findsOneWidget);
-    expect(find.text('Thông báo lớp'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Sĩ số: 20'), 250);
-    expect(find.text('Sĩ số: 20'), findsOneWidget);
+      // T-03: Quick actions tối đa 6 nghiệp vụ lớp, không có Danh sách bé / Chấm công / Lịch làm việc.
+      final grid = tester.widget<HnQuickTileGrid>(find.byType(HnQuickTileGrid));
+      expect(grid.items.length, lessThanOrEqualTo(6));
+      expect(find.text('Sổ chăm sóc'), findsOneWidget);
+      expect(find.text('Thông báo lớp'), findsOneWidget);
+      expect(find.text('Danh sách bé'), findsNothing);
+      expect(find.text('Lịch làm việc'), findsNothing);
 
-    await tester.scrollUntilVisible(find.text('Thử lại'), 250);
-    await tester.ensureVisible(find.text('Thử lại'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Thử lại'));
-    verify(() => homeBloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup))).called(1);
+      // T-01: Checklist tổng hợp trung thực khi có mục chưa xong và mục chưa xác minh.
+      expect(find.text('Còn 2 việc • 1 mục chưa xác minh'), findsOneWidget);
+      expect(find.text('Gửi sổ chăm sóc lớp'), findsOneWidget);
+      expect(find.text('Chưa gửi báo cáo chăm sóc chung hôm nay'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('1 đơn chờ duyệt (chỉ xem)'), 250);
-    expect(find.text('1 đơn chờ duyệt (chỉ xem)'), findsOneWidget);
-    // SECURITY: giáo viên không có nút duyệt / từ chối đơn nghỉ học sinh.
-    expect(find.text('Duyệt'), findsNothing);
-    expect(find.text('Từ chối'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Thử lại'), 250);
+      await tester.ensureVisible(find.text('Thử lại'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thử lại'));
+      verify(() => homeBloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.pickup))).called(1);
 
-    await tester.scrollUntilVisible(find.text('Còn 1 bé chưa điểm danh'), 250);
-    expect(find.text('Còn 1 bé chưa điểm danh'), findsOneWidget);
-  });
+      await tester.scrollUntilVisible(find.text('1 đơn đang chờ BGH xem xét — đối chiếu sĩ số lớp'), 250);
+      expect(find.text('1 đơn đang chờ BGH xem xét — đối chiếu sĩ số lớp'), findsOneWidget);
+      expect(find.textContaining('cần duyệt'), findsNothing);
+      expect(find.text('Duyệt'), findsNothing);
+      expect(find.text('Từ chối'), findsNothing);
+
+      await tester.scrollUntilVisible(find.text('Còn 1 bé chưa điểm danh'), 250);
+      expect(find.text('Còn 1 bé chưa điểm danh'), findsOneWidget);
+    },
+  );
 
   testWidgets('Chạm nút tài khoản trên TeacherHomeTopBar mở menu an toàn không lỗi context.select', (tester) async {
     final authBloc = _MockAuthBloc();
     final classBloc = _MockClassSelectorBloc();
     final homeBloc = _MockTeacherHomeBloc();
 
-    when(() => authBloc.state).thenReturn(
-      const AuthState(
-        status: AuthStatus.authenticated,
-        session: AuthSession(
-          user: AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
-          tenant: Tenant(id: 'tn1', code: 'HOANANG-A', name: 'Hoa Nắng', status: 'active'),
-        ),
-      ),
-    );
+    when(() => authBloc.state).thenReturn(_buildAuth());
     when(() => classBloc.state).thenReturn(
       const ClassSelectorState(
         status: LoadStatus.success,
@@ -158,6 +176,7 @@ void main() {
       const TeacherHomeState(
         classroomId: 'c1',
         classOverview: SectionSlice(status: LoadStatus.empty),
+        todayCare: SectionSlice(status: LoadStatus.empty),
         pickup: SectionSlice(status: LoadStatus.empty),
         pendingLeaves: SectionSlice(status: LoadStatus.empty),
         dietaryAlerts: SectionSlice(status: LoadStatus.empty),
@@ -190,76 +209,221 @@ void main() {
     expect(find.text('Chấm công'), findsAtLeastNWidgets(1));
   });
 
-  testWidgets('DietaryAlertsSection khi lỗi tải được ghim ngay đầu trang (không lặp ở đáy) và có nút Thử lại', (
-    tester,
-  ) async {
-    final authBloc = _MockAuthBloc();
-    final classBloc = _MockClassSelectorBloc();
-    final homeBloc = _MockTeacherHomeBloc();
+  testWidgets(
+    'T-03: DietaryAlertsSection ghim đầu trang và khi refresh lỗi trên dữ liệu count=0 KHÔNG ẩn sau thẻ xanh an toàn',
+    (tester) async {
+      final authBloc = _MockAuthBloc();
+      final classBloc = _MockClassSelectorBloc();
+      final homeBloc = _MockTeacherHomeBloc();
 
-    when(() => authBloc.state).thenReturn(
-      const AuthState(
-        status: AuthStatus.authenticated,
-        session: AuthSession(
-          user: AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
-          tenant: Tenant(id: 'tn1', code: 'HOANANG-A', name: 'Hoa Nắng', status: 'active'),
-        ),
-      ),
-    );
-    when(() => classBloc.state).thenReturn(
-      const ClassSelectorState(
-        status: LoadStatus.success,
-        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 20)],
-        selectedId: 'c1',
-      ),
-    );
-    when(() => homeBloc.state).thenReturn(
-      const TeacherHomeState(
-        classroomId: 'c1',
-        classOverview: SectionSlice(
+      when(() => authBloc.state).thenReturn(_buildAuth());
+      when(() => classBloc.state).thenReturn(
+        const ClassSelectorState(
           status: LoadStatus.success,
-          data: ClassOverview(
-            className: 'Mầm 1',
-            totalStudents: 20,
-            present: 18,
-            late: 0,
-            absent: 1,
-            absentPermission: 1,
+          classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 20)],
+          selectedId: 'c1',
+        ),
+      );
+      when(() => homeBloc.state).thenReturn(
+        const TeacherHomeState(
+          classroomId: 'c1',
+          classOverview: SectionSlice(
+            status: LoadStatus.success,
+            data: ClassOverview(
+              className: 'Mầm 1',
+              totalStudents: 20,
+              present: 18,
+              late: 0,
+              absent: 1,
+              absentPermission: 1,
+            ),
+          ),
+          todayCare: SectionSlice(
+            status: LoadStatus.success,
+            data: TodayCareOverview(hasSentClassReport: true, filledCommonCount: 4),
+          ),
+          pickup: SectionSlice(
+            status: LoadStatus.success,
+            data: PickupOverview(
+              totalStudents: 25,
+              presentCount: 1,
+              departedCount: 1,
+              waitingCount: 0,
+              unmarkedCount: 24,
+            ),
+          ),
+          pendingLeaves: SectionSlice(status: LoadStatus.empty),
+          // Stale refresh failure trên dữ liệu cũ count == 0!
+          dietaryAlerts: SectionSlice(
+            status: LoadStatus.success,
+            data: DietaryAlertsOverview(classroomName: 'Mầm 1', count: 0),
+            failure: ServerFailure(),
+          ),
+          operationalAlerts: SectionSlice(status: LoadStatus.empty),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<TeacherHomeBloc>.value(value: homeBloc),
+            ],
+            child: const TeacherHomeView(),
           ),
         ),
-        pickup: SectionSlice(status: LoadStatus.empty),
-        pendingLeaves: SectionSlice(status: LoadStatus.empty),
-        dietaryAlerts: SectionSlice(status: LoadStatus.failure, failure: NetworkFailure()),
-        operationalAlerts: SectionSlice(status: LoadStatus.empty),
-      ),
-    );
+      );
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('vi'),
-        home: MultiBlocProvider(
+      expect(find.byType(DietaryAlertsSection), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byType(DietaryAlertsSection)).dy,
+        lessThan(tester.getTopLeft(find.byType(TeacherTodayBentoGrid)).dy),
+      );
+      expect(find.textContaining('Không làm mới được cảnh báo dị ứng'), findsOneWidget);
+      expect(find.text('Không có cảnh báo dị ứng trong lớp.'), findsNothing);
+
+      // T-03: Huy hiệu Đã đón về tách riêng trên thẻ sĩ số và tag Chưa ĐD 24 trên checklist đón trả.
+      expect(find.text('Đã đón về: 1'), findsOneWidget);
+      expect(find.text('Chưa ĐD 24'), findsOneWidget);
+
+      await tester.tap(find.text('Thử lại'));
+      verify(() => homeBloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts))).called(1);
+    },
+  );
+
+  testWidgets(
+    'T-01 & T-02: tự động dispatch TeacherHomeRefreshed khi quay về từ route push và khi chuyển lại tab 0 của Shell',
+    (tester) async {
+      final authBloc = _MockAuthBloc();
+      final classBloc = _MockClassSelectorBloc();
+      final homeBloc = _MockTeacherHomeBloc();
+
+      when(() => authBloc.state).thenReturn(_buildAuth());
+      when(() => classBloc.state).thenReturn(
+        const ClassSelectorState(
+          status: LoadStatus.success,
+          classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 20)],
+          selectedId: 'c1',
+        ),
+      );
+      when(() => homeBloc.state).thenReturn(
+        const TeacherHomeState(
+          classroomId: 'c1',
+          classOverview: SectionSlice(
+            status: LoadStatus.success,
+            data: ClassOverview(
+              className: 'Mầm 1',
+              totalStudents: 4,
+              present: 4,
+              late: 0,
+              absent: 0,
+              absentPermission: 0,
+              hasExactHeadcount: false,
+            ),
+          ),
+          todayCare: SectionSlice(status: LoadStatus.success, data: TodayCareOverview(hasSentClassReport: false)),
+          pickup: SectionSlice(
+            status: LoadStatus.success,
+            data: PickupOverview(
+              totalStudents: 20,
+              presentCount: 0,
+              departedCount: 0,
+              waitingCount: 0,
+              absentCount: 20,
+            ),
+          ),
+          pendingLeaves: SectionSlice(status: LoadStatus.empty),
+          dietaryAlerts: SectionSlice(
+            status: LoadStatus.success,
+            data: DietaryAlertsOverview(classroomName: 'Mầm 1', count: 0),
+          ),
+          operationalAlerts: SectionSlice(status: LoadStatus.empty),
+        ),
+      );
+
+      final router = GoRouter(
+        initialLocation: AppPaths.teacherHome,
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (_, _, shell) => shell,
+            branches: [
+              StatefulShellBranch(
+                routes: [GoRoute(path: AppPaths.teacherHome, builder: (_, _) => const TeacherHomeView())],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: AppPaths.teacherCare,
+                    builder: (ctx, _) => Scaffold(
+                      body: TextButton(
+                        onPressed: () => ctx.go(AppPaths.teacherHome),
+                        child: const Text('Quay về Hôm nay'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/teacher/attendance',
+            builder: (ctx, _) => Scaffold(
+              body: TextButton(onPressed: () => ctx.pop(), child: const Text('Đóng điểm danh')),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
           providers: [
             BlocProvider<AuthBloc>.value(value: authBloc),
             BlocProvider<ClassSelectorBloc>.value(value: classBloc),
             BlocProvider<TeacherHomeBloc>.value(value: homeBloc),
           ],
-          child: const TeacherHomeView(),
+          child: MaterialApp.router(
+            theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('vi'),
+            routerConfig: router,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    // Hiển thị ngay đầu trang (trên TeacherTodayBentoGrid, không cần cuộn) và không bị lặp ở phía dưới.
-    expect(find.byType(DietaryAlertsSection), findsOneWidget);
-    expect(find.text('Cảnh báo dị ứng lớp'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.byType(DietaryAlertsSection)).dy,
-      lessThan(tester.getTopLeft(find.byType(TeacherTodayBentoGrid)).dy),
-    );
-    expect(find.text('Thử lại'), findsOneWidget);
-    await tester.tap(find.text('Thử lại'));
-    verify(() => homeBloc.add(const TeacherHomeSectionRetried(TeacherHomeSection.dietaryAlerts))).called(1);
-  });
+      // Kiểm tra !hasExactHeadcount và Cả lớp nghỉ không bị coi là hoàn tất.
+      expect(find.text('Đã ghi nhận 4 bé (chưa tải được tổng sĩ số)'), findsAtLeastNWidgets(1));
+      expect(find.text('Cả lớp nghỉ'), findsOneWidget);
+
+      // 1) Push sang /teacher/attendance rồi pop quay về -> tự động refresh.
+      await tester.ensureVisible(find.text('Điểm danh'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Điểm danh'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đóng điểm danh'), findsOneWidget);
+      await tester.tap(find.text('Đóng điểm danh'));
+      await tester.pumpAndSettle();
+      verify(() => homeBloc.add(const TeacherHomeRefreshed())).called(1);
+
+      // 2) Chuyển sang tab /teacher/care rồi chuyển lại tab 0 (/teacher/home) -> tự động refresh.
+      clearInteractions(homeBloc);
+      await tester.ensureVisible(find.text('Gửi sổ chăm sóc lớp'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gửi sổ chăm sóc lớp'));
+      await tester.pumpAndSettle();
+      expect(find.text('Quay về Hôm nay'), findsOneWidget);
+      await tester.tap(find.text('Quay về Hôm nay'));
+      await tester.pumpAndSettle();
+      verify(() => homeBloc.add(const TeacherHomeRefreshed())).called(1);
+    },
+  );
 }

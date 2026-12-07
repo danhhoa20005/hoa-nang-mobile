@@ -108,6 +108,11 @@ void main() {
         expect(b.state.hasMore, isFalse);
       },
     );
+
+    test('P-11 & T-11: ConversationsState.visible ưu tiên hội thoại chưa đọc (unreadCount > 0) lên trước đã đọc', () {
+      const state = ConversationsState(status: LoadStatus.success, items: [_c2, _c1]);
+      expect(state.visible.map((c) => c.id).toList(), ['c1', 'c2']);
+    });
   });
 
   group('ChatContactsBloc', () {

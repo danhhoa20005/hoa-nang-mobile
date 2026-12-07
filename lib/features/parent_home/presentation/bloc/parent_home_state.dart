@@ -33,6 +33,9 @@ final class ParentHomeState extends Equatable {
     this.classroomId,
     this.unreadCount = 0,
     this.attendance = const HomeSectionState(),
+    this.personalCare = const HomeSectionState(),
+    this.classCare = const HomeSectionState(),
+    this.todayPickup = const HomeSectionState(),
     this.care = const HomeSectionState(),
     this.menu = const HomeSectionState(),
     this.tuition = const HomeSectionState(),
@@ -46,6 +49,9 @@ final class ParentHomeState extends Equatable {
   final String? classroomId;
   final int unreadCount;
   final HomeSectionState<TodayAttendance> attendance;
+  final HomeSectionState<TodayPersonalCare> personalCare;
+  final HomeSectionState<TodayClassCare> classCare;
+  final HomeSectionState<TodayPickupStatus> todayPickup;
   final HomeSectionState<TodayCareSummary> care;
   final HomeSectionState<TodayMenuSummary> menu;
   final HomeSectionState<TuitionDueSummary> tuition;
@@ -59,6 +65,9 @@ final class ParentHomeState extends Equatable {
     String? classroomId,
     int? unreadCount,
     HomeSectionState<TodayAttendance>? attendance,
+    HomeSectionState<TodayPersonalCare>? personalCare,
+    HomeSectionState<TodayClassCare>? classCare,
+    HomeSectionState<TodayPickupStatus>? todayPickup,
     HomeSectionState<TodayCareSummary>? care,
     HomeSectionState<TodayMenuSummary>? menu,
     HomeSectionState<TuitionDueSummary>? tuition,
@@ -73,6 +82,9 @@ final class ParentHomeState extends Equatable {
       classroomId: classroomId ?? this.classroomId,
       unreadCount: unreadCount ?? this.unreadCount,
       attendance: attendance ?? this.attendance,
+      personalCare: personalCare ?? this.personalCare,
+      classCare: classCare ?? this.classCare,
+      todayPickup: todayPickup ?? this.todayPickup,
       care: care ?? this.care,
       menu: menu ?? this.menu,
       tuition: tuition ?? this.tuition,
@@ -89,6 +101,9 @@ final class ParentHomeState extends Equatable {
     classroomId,
     unreadCount,
     attendance,
+    personalCare,
+    classCare,
+    todayPickup,
     care,
     menu,
     tuition,

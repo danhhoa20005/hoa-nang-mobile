@@ -15,6 +15,25 @@ abstract interface class ParentHomeRepository {
     Cancellation? cancellation,
   });
 
+  Future<Result<TodayPersonalCare?>> getTodayPersonalCare({
+    required String studentId,
+    required String todayKey,
+    Cancellation? cancellation,
+  });
+
+  Future<Result<TodayClassCare?>> getTodayClassCare({
+    required String studentId,
+    String? classroomId,
+    required String todayKey,
+    Cancellation? cancellation,
+  });
+
+  Future<Result<TodayPickupStatus?>> getTodayPickup({
+    required String studentId,
+    required String todayKey,
+    Cancellation? cancellation,
+  });
+
   Future<Result<TodayCareSummary?>> getTodayCareReport({
     required String studentId,
     String? classroomId,

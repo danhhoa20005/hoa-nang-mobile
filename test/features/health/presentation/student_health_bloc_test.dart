@@ -5,12 +5,17 @@ import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/result/cancellation.dart';
 import 'package:school_mobile/core/result/result.dart';
+import 'package:school_mobile/features/daily_care/domain/entities/care_entities.dart';
+import 'package:school_mobile/features/daily_care/domain/repositories/daily_care_repository.dart';
+import 'package:school_mobile/features/daily_care/domain/usecases/daily_care_usecases.dart';
 import 'package:school_mobile/features/health/presentation/bloc/student_health_bloc.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/domain/repositories/student_repository.dart';
 import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
 
 class _MockStudentRepo extends Mock implements StudentRepository {}
+
+class _MockCareRepo extends Mock implements DailyCareRepository {}
 
 final _now = DateTime(2026, 11, 30, 9, 0);
 
@@ -210,6 +215,59 @@ void main() {
           lastUpdated: _now,
         ),
       ],
+    );
+
+    test(
+      'P-08: tải độc lập ghi nhận sức khỏe hôm nay, tôn trọng cổng daily_care và lỗi độc lập không phá detail',
+      () async {
+        final careRepo = _MockCareRepo();
+        when(
+          () => repo.getStudentDetail('s1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => Result.success(_detail('s1', 'Bé A')));
+        when(() => careRepo.getStudentDailyReports('s1', cancellation: any(named: 'cancellation'))).thenAnswer(
+          (_) async => Result.success([
+            const StudentDailyReport(
+              id: 'dr-old',
+              dateKey: '2026-11-29',
+              content: CareContent(health: 'Hôm qua ho nhẹ'),
+            ),
+            StudentDailyReport(
+              id: 'dr-today',
+              dateKey: '2026-11-30',
+              content: const CareContent(health: 'Sáng nay tỉnh táo, thân nhiệt 36.7°C'),
+              recordedByName: 'Cô Mai',
+              sentAt: DateTime.utc(2026, 11, 30, 2, 0),
+            ),
+          ]),
+        );
+
+        final bloc = StudentHealthBloc(
+          GetStudentDetail(repo),
+          getDailyReports: GetStudentDailyReports(careRepo),
+          clock: () => DateTime.utc(2026, 11, 30, 3, 0),
+        );
+        bloc.add(const StudentHealthRequested('s1'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(bloc.state.status, LoadStatus.success);
+        expect(bloc.state.todayHealthStatus, LoadStatus.success);
+        expect(bloc.state.todayHealthReport?.content.health, 'Sáng nay tỉnh táo, thân nhiệt 36.7°C');
+        expect(bloc.state.lastUpdated, DateTime.utc(2026, 11, 30, 3, 0));
+        await bloc.close();
+
+        // Khi daily_care tắt -> không gọi getStudentDailyReports.
+        clearInteractions(careRepo);
+        final gatedBloc = StudentHealthBloc(
+          GetStudentDetail(repo),
+          getDailyReports: GetStudentDailyReports(careRepo),
+          isModuleEnabled: (m) => m != 'daily_care',
+          clock: () => DateTime.utc(2026, 11, 30, 3, 0),
+        );
+        gatedBloc.add(const StudentHealthRequested('s1'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        verifyNever(() => careRepo.getStudentDailyReports(any(), cancellation: any(named: 'cancellation')));
+        await gatedBloc.close();
+      },
     );
   });
 }

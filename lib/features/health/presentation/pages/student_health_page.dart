@@ -5,16 +5,23 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/hn_motion.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/status_presentation.dart';
+import '../../../daily_care/domain/entities/care_entities.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../../students/presentation/widgets/child_switcher.dart';
@@ -22,7 +29,7 @@ import '../bloc/student_health_bloc.dart';
 import '../widgets/growth_chart_card.dart';
 import '../widgets/health_record_rows.dart';
 
-/// Màn hình sức khỏe của bé (`/parent/health`).
+/// Màn hình sức khỏe của bé (`/parent/health`, `P-08`).
 ///
 /// SECURITY: Dữ liệu chỉ tồn tại trong bộ nhớ; không hiển thị chẩn đoán tự động.
 class StudentHealthPage extends StatelessWidget {
@@ -88,7 +95,15 @@ class StudentHealthView extends StatelessWidget {
                             bloc.add(StudentHealthRefreshed(child.id));
                             await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                           },
-                          builder: (context) => _HealthBody(detail: state.detail!, lastUpdated: state.lastUpdated),
+                          builder: (context) => _HealthBody(
+                            detail: state.detail!,
+                            todayHealthReport: state.todayHealthReport,
+                            todayHealthStatus: state.todayHealthStatus,
+                            todayHealthFailure: state.todayHealthFailure,
+                            lastUpdated: state.lastUpdated,
+                            onRetryTodayHealth: () =>
+                                context.read<StudentHealthBloc>().add(StudentHealthRefreshed(child.id)),
+                          ),
                         );
                       },
                     );
@@ -104,19 +119,38 @@ class StudentHealthView extends StatelessWidget {
 }
 
 class _HealthBody extends StatelessWidget {
-  const _HealthBody({required this.detail, required this.lastUpdated});
+  const _HealthBody({
+    required this.detail,
+    required this.todayHealthReport,
+    required this.todayHealthStatus,
+    required this.todayHealthFailure,
+    required this.lastUpdated,
+    required this.onRetryTodayHealth,
+  });
 
   final StudentDetail detail;
+  final StudentDailyReport? todayHealthReport;
+  final LoadStatus todayHealthStatus;
+  final Failure? todayHealthFailure;
   final DateTime? lastUpdated;
+  final VoidCallback onRetryTodayHealth;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final showTodayHealth = isTenantModuleEnabled(context, TenantModules.dailyCare);
+    final canRequestProfileUpdate = isAnyTenantModuleEnabled(context, TenantModules.profileRequestsAnyOf);
+
     final latest = detail.growthRecords.isEmpty ? null : detail.growthRecords.last;
     final heightText = latest?.heightCm != null ? l10n.healthCmValue(latest!.heightCm!.toStringAsFixed(1)) : '—';
     final weightText = latest?.weightKg != null ? l10n.healthKgValue(latest!.weightKg!.toStringAsFixed(1)) : '—';
+    final latestMeasuredLabel = latest == null
+        ? null
+        : (latest.date != null
+              ? Formatters.date(latest.date, locale)
+              : (latest.month.trim().isNotEmpty ? Formatters.period(latest.month) : null));
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -127,6 +161,17 @@ class _HealthBody extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: LastUpdatedLabel(time: lastUpdated),
           ),
+        if (showTodayHealth) ...[
+          AppSectionHeader(title: l10n.ptUpHealthTodaySectionTitle, topPadding: 0),
+          _TodayHealthSectionCard(
+            report: todayHealthReport,
+            status: todayHealthStatus,
+            failure: todayHealthFailure,
+            locale: locale,
+            onRetry: onRetryTodayHealth,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         HnStaggerReveal(
           index: 0,
           child: Column(
@@ -153,14 +198,14 @@ class _HealthBody extends StatelessWidget {
                   ),
                 ],
               ),
-              if (latest?.date != null) ...[
+              if (latestMeasuredLabel != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
                     Icon(Icons.calendar_today_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
                     const SizedBox(width: AppSpacing.xxs),
                     Text(
-                      l10n.healthLatestMeasuredDate(Formatters.date(latest!.date, locale)),
+                      l10n.healthLatestMeasuredDate(latestMeasuredLabel),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
                   ],
@@ -252,12 +297,105 @@ class _HealthBody extends StatelessWidget {
           l10n.healthRecordDisclaimer,
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
-        const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: l10n.healthRequestUpdateButton,
-          icon: Icons.edit_note_rounded,
-          onPressed: () => context.push(ProfileRequestsPaths.create),
-        ),
+        if (canRequestProfileUpdate) ...[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: l10n.healthRequestUpdateButton,
+            icon: Icons.edit_note_rounded,
+            onPressed: () => context.push(ProfileRequestsPaths.create),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TodayHealthSectionCard extends StatelessWidget {
+  const _TodayHealthSectionCard({
+    required this.report,
+    required this.status,
+    required this.failure,
+    required this.locale,
+    required this.onRetry,
+  });
+
+  final StudentDailyReport? report;
+  final LoadStatus status;
+  final Failure? failure;
+  final String locale;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final act = context.activityColors;
+
+    if (status == LoadStatus.loading) {
+      return const AppCard(child: AppSkeleton(lines: 2, showAvatar: false, itemCount: 1));
+    }
+
+    final healthText = report?.content.health.trim() ?? '';
+    final hasRecordedNote = healthText.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (failure != null) ...[
+          LucianInlineAlert(
+            title: l10n.ptUpHealthTodayLoadError,
+            message: hasRecordedNote ? l10n.ptUpSectionRefreshFailed : failureMessage(l10n, failure!),
+            tone: hasRecordedNote ? LucianAlertTone.warning : LucianAlertTone.danger,
+            action: TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 16),
+              label: Text(l10n.commonRetry),
+            ),
+          ),
+          if (hasRecordedNote) const SizedBox(height: AppSpacing.xs),
+        ],
+        if (hasRecordedNote)
+          AppCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: act.care.container, borderRadius: BorderRadius.circular(11)),
+                  child: Icon(Icons.health_and_safety_rounded, size: 20, color: act.care.foreground),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(healthText, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                      if (report!.recordedByName.trim().isNotEmpty || report!.sentAt != null) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        Text(
+                          [
+                            if (report!.recordedByName.trim().isNotEmpty)
+                              l10n.dailyCareRecordedBy(report!.recordedByName.trim()),
+                            if (report!.sentAt != null) l10n.dailyCareSentAt(Formatters.time(report!.sentAt, locale)),
+                          ].join(' · '),
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )
+        else if (failure == null)
+          AppCard(
+            child: Text(
+              l10n.ptUpHealthTodayEmpty,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
       ],
     );
   }

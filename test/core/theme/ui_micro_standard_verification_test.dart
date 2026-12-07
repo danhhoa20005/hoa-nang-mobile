@@ -5,6 +5,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/logging/redacted_logger.dart';
+import 'package:school_mobile/core/network/api_response.dart';
 import 'package:school_mobile/core/theme/app_colors.dart';
 import 'package:school_mobile/core/theme/app_tokens.dart';
 import 'package:school_mobile/core/theme/app_typography.dart';
@@ -14,6 +16,8 @@ import 'package:school_mobile/core/widgets/app_states.dart';
 import 'package:school_mobile/core/widgets/app_status_chip.dart';
 import 'package:school_mobile/core/widgets/app_text_field.dart';
 import 'package:school_mobile/core/widgets/hn_segmented_tabs.dart';
+import 'package:school_mobile/features/attendance/presentation/widgets/teacher_attendance_note_sheet.dart';
+import 'package:school_mobile/features/daily_care/presentation/widgets/student_note_sheet.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 double _relativeLuminance(Color c) {
@@ -410,5 +414,79 @@ void main() {
 
       expect(violations, isEmpty, reason: 'Phát hiện mã màu hex thô ngoài AppPalette:\n${violations.join('\n')}');
     });
+
+    test('PT-03: Tương phản WCAG 2.2 AA (>= 4.5:1) cho floatingLabelStyle Light/Dark và huy hiệu nav badge', () {
+      final lightTheme = AppTheme.build(RoleTheme.parent, Brightness.light);
+      final darkTheme = AppTheme.build(RoleTheme.teacher, Brightness.dark);
+
+      final lightFloatingFg = lightTheme.inputDecorationTheme.floatingLabelStyle!.color!;
+      final lightInputFill = lightTheme.inputDecorationTheme.fillColor!;
+      final darkFloatingFg = darkTheme.inputDecorationTheme.floatingLabelStyle!.color!;
+      final darkInputFill = darkTheme.inputDecorationTheme.fillColor!;
+
+      expect(_contrastRatio(lightFloatingFg, lightInputFill), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(darkFloatingFg, darkInputFill), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(Colors.white, AppPalette.dangerAction), greaterThanOrEqualTo(4.5));
+    });
+
+    test('PT-04 & P-07/P-09: RedactedLogger che pickupCode/pickupQrPayload và parser tiền từ chối số âm', () {
+      final scrubbed = RedactedLogger.redact('{"pickupCode":"849201","pickupQrPayload":"qr-secret-token"}');
+      expect(scrubbed.contains('849201'), isFalse);
+      expect(scrubbed.contains('qr-secret-token'), isFalse);
+
+      final valid = <String, Object?>{'amount': 150000, 'emptyField': null};
+      expect(valid.requireNonNegativeMoney('amount'), 150000);
+      expect(valid.nullableNonNegativeMoney('emptyField'), isNull);
+
+      final negative = <String, Object?>{'amount': -1};
+      expect(() => negative.requireNonNegativeMoney('amount'), throwsException);
+    });
+
+    testWidgets('PT-03: Bottom sheet ghi chú chăm sóc & điểm danh không tràn ở 320x568 + 200% font + bàn phím ảo mở', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+
+      late BuildContext hostCtx;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (ctx, child) => MediaQuery(
+            data: MediaQuery.of(ctx).copyWith(textScaler: const TextScaler.linear(2.0)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Builder(
+              builder: (ctx) {
+                hostCtx = ctx;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+
+      unawaitedCall(() => showStudentNoteSheet(hostCtx, studentName: 'Nguyễn Minh Anh', initialNote: 'Ăn ít'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      Navigator.of(hostCtx).pop();
+      await tester.pumpAndSettle();
+
+      unawaitedCall(() => showAttendanceNoteSheet(hostCtx, studentName: 'Nguyễn Minh Anh', initialNote: 'Đi muộn'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   });
+}
+
+void unawaitedCall(Future<Object?> Function() fn) {
+  fn();
 }

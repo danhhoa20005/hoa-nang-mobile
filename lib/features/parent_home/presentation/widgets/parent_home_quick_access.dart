@@ -11,8 +11,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 
-/// Khối "Truy cập nhanh" dạng lưới quản lý 3×2 chuẩn Hoa Nắng ([HnQuickTileGrid]):
-/// thẻ trắng bo tròn, ô icon 3D pastel 40×40 ở trên, nhãn gọn ở dưới; tự co 2 cột ở màn hẹp/chữ 200%.
+/// Khối "Truy cập nhanh" tinh gọn tối đa 6 lối vào không trùng lặp (`P-03`):
+/// `Điểm danh`, `Thực đơn`, `Học phí`, `Sức khỏe & tăng trưởng`, `Đơn xin nghỉ`, `Góp ý nhà trường`
+/// (loại bỏ `Sổ bé`, `Đón trẻ`, `Hồ sơ bé` vì đã có tab đáy và thẻ ngữ cảnh bé ở đầu trang).
 class ParentHomeQuickAccess extends StatelessWidget {
   const ParentHomeQuickAccess({super.key, required this.onNavigate, this.onSwitchTab});
 
@@ -23,20 +24,8 @@ class ParentHomeQuickAccess extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final act = context.activityColors;
-    final goTab = onSwitchTab ?? onNavigate;
 
     final candidates = [
-      (
-        TenantModules.attendance,
-        HnQuickTileItem(
-          label: l10n.parentHomeQuickLeave,
-          icon: Icons.edit_calendar_rounded,
-          imageAsset: AppAssets.featureLeave,
-          tintContainer: act.attendance.container,
-          tintForeground: act.attendance.foreground,
-          onTap: () => onNavigate('/parent/leave-requests'),
-        ),
-      ),
       (
         TenantModules.attendance,
         HnQuickTileItem(
@@ -46,17 +35,6 @@ class ParentHomeQuickAccess extends StatelessWidget {
           tintContainer: act.care.container,
           tintForeground: act.care.foreground,
           onTap: () => onNavigate('/parent/attendance'),
-        ),
-      ),
-      (
-        TenantModules.finance,
-        HnQuickTileItem(
-          label: l10n.parentHomeQuickTuition,
-          icon: Icons.receipt_long_rounded,
-          imageAsset: AppAssets.featureTuition,
-          tintContainer: act.sleep.container,
-          tintForeground: act.sleep.foreground,
-          onTap: () => onNavigate('/parent/tuition'),
         ),
       ),
       (
@@ -71,36 +49,14 @@ class ParentHomeQuickAccess extends StatelessWidget {
         ),
       ),
       (
-        TenantModules.dailyCare,
+        TenantModules.finance,
         HnQuickTileItem(
-          label: l10n.parentHomeQuickCare,
-          icon: Icons.volunteer_activism_rounded,
-          imageAsset: AppAssets.featureDailyCare,
-          tintContainer: act.learning.container,
-          tintForeground: act.learning.foreground,
-          onTap: () => goTab(AppPaths.parentCare),
-        ),
-      ),
-      (
-        TenantModules.pickups,
-        HnQuickTileItem(
-          label: l10n.parentHomeQuickPickups,
-          icon: Icons.directions_walk_rounded,
-          imageAsset: AppAssets.featurePickup,
-          tintContainer: act.emotion.container,
-          tintForeground: act.emotion.foreground,
-          onTap: () => goTab(AppPaths.parentPickup),
-        ),
-      ),
-      (
-        TenantModules.students,
-        HnQuickTileItem(
-          label: l10n.parentHomeQuickProfile,
-          icon: Icons.child_care_rounded,
-          imageAsset: HoaNangKitAssets.moduleProfile,
-          tintContainer: act.learning.container,
-          tintForeground: act.learning.foreground,
-          onTap: () => onNavigate('/parent/profile'),
+          label: l10n.parentHomeQuickTuition,
+          icon: Icons.receipt_long_rounded,
+          imageAsset: AppAssets.featureTuition,
+          tintContainer: act.sleep.container,
+          tintForeground: act.sleep.foreground,
+          onTap: () => onNavigate('/parent/tuition'),
         ),
       ),
       (
@@ -112,6 +68,17 @@ class ParentHomeQuickAccess extends StatelessWidget {
           tintContainer: act.care.container,
           tintForeground: act.care.foreground,
           onTap: () => onNavigate('/parent/health'),
+        ),
+      ),
+      (
+        TenantModules.attendance,
+        HnQuickTileItem(
+          label: l10n.parentHomeQuickLeave,
+          icon: Icons.edit_calendar_rounded,
+          imageAsset: AppAssets.featureLeave,
+          tintContainer: act.attendance.container,
+          tintForeground: act.attendance.foreground,
+          onTap: () => onNavigate('/parent/leave-requests'),
         ),
       ),
       (

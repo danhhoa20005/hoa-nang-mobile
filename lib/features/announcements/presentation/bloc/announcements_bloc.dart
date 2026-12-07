@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../domain/entities/announcement.dart';
 import '../../domain/repositories/announcements_repository.dart';
 import '../../domain/usecases/announcements_usecases.dart';
@@ -15,9 +16,13 @@ part 'announcements_state.dart';
 /// Danh sách thông báo lớp (phụ huynh lọc theo lớp bé / tất cả + đối chiếu Sổ bé;
 /// giáo viên & hiệu trưởng lọc theo lớp đang chọn).
 class AnnouncementsBloc extends Bloc<AnnouncementsEvent, AnnouncementsState> {
-  AnnouncementsBloc(this._getAnnouncements, {AnnouncementsRepository? repository})
-    : _repository = repository,
-      super(const AnnouncementsState()) {
+  AnnouncementsBloc(
+    this._getAnnouncements, {
+    AnnouncementsRepository? repository,
+    bool Function(String module)? isModuleEnabled,
+  }) : _repository = repository,
+       _isModuleEnabled = isModuleEnabled ?? _allEnabled,
+       super(const AnnouncementsState()) {
     on<AnnouncementsStarted>(_onStarted, transformer: restartable());
     on<AnnouncementsClassroomChanged>(_onClassroomChanged, transformer: restartable());
     on<AnnouncementsParentChildChanged>(_onParentChildChanged, transformer: restartable());
@@ -26,8 +31,11 @@ class AnnouncementsBloc extends Bloc<AnnouncementsEvent, AnnouncementsState> {
     on<AnnouncementsLoadMoreRequested>(_onLoadMoreRequested);
   }
 
+  static bool _allEnabled(String _) => true;
+
   final GetAnnouncements _getAnnouncements;
   final AnnouncementsRepository? _repository;
+  final bool Function(String module) _isModuleEnabled;
   Cancellation? _cancellation;
 
   Future<void> _onStarted(AnnouncementsStarted event, Emitter<AnnouncementsState> emit) {
@@ -178,6 +186,7 @@ class AnnouncementsBloc extends Bloc<AnnouncementsEvent, AnnouncementsState> {
   }
 
   Future<Set<String>?> _loadCareDateKeys({required String? classroomId, required Cancellation cancellation}) async {
+    if (!_isModuleEnabled(TenantModules.dailyCare)) return const <String>{};
     final repo = _repository;
     if (repo == null || classroomId == null || classroomId.trim().isEmpty) return null;
     final res = await repo.getCareReportDateKeys(classroomId: classroomId, cancellation: cancellation);

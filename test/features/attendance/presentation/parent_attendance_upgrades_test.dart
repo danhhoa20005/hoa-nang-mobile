@@ -8,6 +8,7 @@ import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
 import 'package:school_mobile/features/attendance/presentation/bloc/parent_attendance_bloc.dart';
 import 'package:school_mobile/features/attendance/presentation/pages/parent_attendance_page.dart';
+import 'package:school_mobile/features/attendance/presentation/widgets/attendance_calendar.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -81,11 +82,22 @@ void main() {
     await tester.scrollUntilVisible(find.text('Chưa ghi'), 200);
     expect(find.text('Chưa ghi'), findsOneWidget);
 
-    // Chạm ngày chưa có bản ghi (ngày 10) → hiện bottom sheet thông báo chưa có bản ghi.
-    await tester.ensureVisible(find.text('10'));
+    // Chạm ngày học đã qua chưa có bản ghi (ngày 1 trên lịch) → hiện thông báo chưa có bản ghi.
+    final day1 = find.descendant(of: find.byType(AttendanceCalendar), matching: find.text('1'));
+    await tester.ensureVisible(day1);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('10'));
+    await tester.tap(day1);
     await tester.pumpAndSettle();
     expect(find.text('Chưa có bản ghi điểm danh cho ngày này'), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
+
+    // Chạm ngày tương lai (ngày 28 trên lịch) → phân biệt "Chưa đến ngày học", không nhầm với vắng/chưa ghi.
+    final day28 = find.descendant(of: find.byType(AttendanceCalendar), matching: find.text('28'));
+    await tester.ensureVisible(day28);
+    await tester.pumpAndSettle();
+    await tester.tap(day28);
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa đến ngày học'), findsWidgets);
   });
 }

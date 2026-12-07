@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,7 +14,6 @@ import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../domain/entities/attendance_entities.dart';
-import '../bloc/attendance_row.dart';
 import '../bloc/teacher_attendance_bloc.dart';
 import '../widgets/attendance_review_sheet.dart';
 import '../widgets/teacher_attendance_note_sheet.dart';
@@ -92,108 +92,129 @@ class TeacherAttendanceView extends StatelessWidget {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failureMessage(l10n, state.failure!)))),
         ),
       ],
-      child: BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
-        builder: (context, state) => PopScope(
-          canPop: !state.isDirty && !state.isSubmitting,
+      child: BlocSelector<TeacherAttendanceBloc, TeacherAttendanceState, _ScaffoldShellSlice>(
+        selector: (s) => _ScaffoldShellSlice(
+          hasClassroom: s.classroomId != null,
+          hasContent: s.status.hasContent,
+          isDirty: s.isDirty,
+          isSubmitting: s.isSubmitting,
+        ),
+        builder: (context, shell) => PopScope(
+          canPop: !shell.isDirty && !shell.isSubmitting,
           onPopInvokedWithResult: (didPop, _) async {
-            if (didPop || state.isSubmitting) return;
+            if (didPop || shell.isSubmitting) return;
             if (await _confirmDiscard(context) && context.mounted) Navigator.of(context).pop();
           },
           child: Scaffold(
             appBar: AppBar(title: Text(l10n.attendanceTeacherTitle), actions: const [ClassSwitcher()]),
-            body: _buildBody(context, state),
-            bottomNavigationBar: state.status.hasContent ? _buildSaveBar(context, state) : null,
+            body: _buildBody(context, shell),
+            bottomNavigationBar: shell.hasContent ? const _TeacherAttendanceSaveBar() : null,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, TeacherAttendanceState state) {
-    final l10n = context.l10n;
-    if (state.classroomId == null) return const ClassScopeFallback();
-    final bloc = context.read<TeacherAttendanceBloc>();
-    final now = SchoolTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final selectedDate = SchoolTime.parseDateKey(state.dateKey) ?? today;
-    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
-
-    final headingAndDate = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (state.lastUpdated != null)
-          Padding(
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, 0),
-            child: LastUpdatedLabel(time: state.lastUpdated),
-          ),
-        AppDateSelector(date: selectedDate, last: today, onChanged: (d) => _onDateChanged(context, state, d)),
-      ],
-    );
-
-    if (!state.status.hasContent) {
-      return Column(
-        children: [
-          headingAndDate,
-          Expanded(
-            child: AsyncContent(
-              status: state.status,
-              failure: state.failure,
-              lastUpdated: state.lastUpdated,
-              emptyTitle: l10n.attendanceEmptyClass,
-              emptyIcon: Icons.groups_outlined,
-              onRetry: () => bloc.add(const TeacherAttendanceRefreshed()),
-              onRefresh: () => _onRefresh(context, state),
-              builder: (_) => const SizedBox.shrink(),
-            ),
-          ),
-        ],
+  Widget _buildBody(BuildContext context, _ScaffoldShellSlice shell) {
+    if (!shell.hasClassroom) return const ClassScopeFallback();
+    if (!shell.hasContent) {
+      return BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
+        builder: (context, state) {
+          final l10n = context.l10n;
+          final bloc = context.read<TeacherAttendanceBloc>();
+          return Column(
+            children: [
+              _HeadingAndDateBar(state: state),
+              Expanded(
+                child: AsyncContent(
+                  status: state.status,
+                  failure: state.failure,
+                  lastUpdated: state.lastUpdated,
+                  emptyTitle: l10n.attendanceEmptyClass,
+                  emptyIcon: Icons.groups_outlined,
+                  onRetry: () => bloc.add(const TeacherAttendanceRefreshed()),
+                  onRefresh: () => _onRefresh(context),
+                  builder: (_) => const SizedBox.shrink(),
+                ),
+              ),
+            ],
+          );
+        },
       );
     }
 
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
     return RefreshIndicator(
-      onRefresh: () => _onRefresh(context, state),
+      onRefresh: () => _onRefresh(context),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                headingAndDate,
-                if (state.lastOutcome?.hasUnknown ?? false)
-                  AppUnknownWriteState(
-                    title: l10n.attendanceUnknownSaveTitle,
-                    message: l10n.attendanceSaveUnknown,
-                    reconcileLabel: l10n.attendanceReloadStatus,
-                    onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
-                  ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: gutter),
-                  child: TeacherAttendanceOverview(
-                    state: state,
-                    onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
-                  ),
-                ),
-                if (state.isDirty)
-                  LucianUnsavedBar(
-                    visible: true,
-                    label: l10n.attendanceUnsavedCount(state.dirtyCount),
-                    saveLabel: l10n.commonSave,
-                    saving: state.isSubmitting,
-                    onSave: () => _confirmAndSubmit(context, bloc, state),
-                  ),
-              ],
+            child: BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
+              builder: (context, state) {
+                final l10n = context.l10n;
+                final bloc = context.read<TeacherAttendanceBloc>();
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _HeadingAndDateBar(state: state),
+                    if (state.lastOutcome?.hasUnknown ?? false)
+                      AppUnknownWriteState(
+                        title: l10n.attendanceUnknownSaveTitle,
+                        message: l10n.attendanceSaveUnknown,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () => bloc.add(const TeacherAttendanceRefreshed()),
+                      ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: gutter),
+                      child: TeacherAttendanceOverview(
+                        state: state,
+                        onMarkAllPresent: () => _onMarkAllPresent(context, bloc, state),
+                        onUndoBulkDraft: () => bloc.add(const TeacherAttendanceBulkMarkUndone()),
+                        onSearchChanged: (q) => bloc.add(TeacherAttendanceSearchChanged(q)),
+                        onFilterChanged: (f) => bloc.add(TeacherAttendanceFilterChanged(f)),
+                      ),
+                    ),
+                    if (state.isDirty)
+                      LucianUnsavedBar(
+                        visible: true,
+                        label: l10n.attendanceUnsavedCount(state.dirtyCount),
+                        saveLabel: l10n.commonSave,
+                        saving: state.isSubmitting,
+                        onSave: () => _confirmAndSubmit(context),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.lg),
-            sliver: SliverList.builder(
-              itemCount: state.rows.length,
-              itemBuilder: (context, index) => Padding(
-                padding: EdgeInsets.only(top: index > 0 ? AppSpacing.xs : 0),
-                child: RepaintBoundary(child: _buildRowCard(context, bloc, state, state.rows[index])),
-              ),
-            ),
+          BlocSelector<TeacherAttendanceBloc, TeacherAttendanceState, _VisibleStudentIds>(
+            selector: (s) =>
+                _VisibleStudentIds(ids: [for (final r in s.visibleRows) r.studentId], hasRows: s.rows.isNotEmpty),
+            builder: (context, visible) {
+              if (visible.ids.isEmpty && visible.hasRows) {
+                return SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.lg),
+                    child: AppEmptyState(title: context.l10n.ptUpAttEmptyFilter, icon: Icons.filter_list_off_rounded),
+                  ),
+                );
+              }
+              return SliverPadding(
+                padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.lg),
+                sliver: SliverList.builder(
+                  itemCount: visible.ids.length,
+                  itemBuilder: (context, index) {
+                    final studentId = visible.ids[index];
+                    return Padding(
+                      key: ValueKey(studentId),
+                      padding: EdgeInsets.only(top: index > 0 ? AppSpacing.xs : 0),
+                      child: RepaintBoundary(child: _StudentAttendanceRowItem(studentId: studentId)),
+                    );
+                  },
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -220,30 +241,51 @@ class TeacherAttendanceView extends StatelessWidget {
         ),
       );
   }
+}
 
-  Future<void> _confirmAndSubmit(BuildContext context, TeacherAttendanceBloc bloc, TeacherAttendanceState state) async {
-    if (!state.isDirty || state.isSubmitting) return;
-    final confirmed = await showAttendanceReviewSheet(
-      context,
-      rows: state.rows,
-      dirtyCount: state.dirtyCount,
-      dateDisplay: state.dateKey != null ? Formatters.dateKeyDisplay(state.dateKey) : null,
+class _HeadingAndDateBar extends StatelessWidget {
+  const _HeadingAndDateBar({required this.state});
+
+  final TeacherAttendanceState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = SchoolTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selectedDate = SchoolTime.parseDateKey(state.dateKey) ?? today;
+    final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.lastUpdated != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xxs, gutter, 0),
+            child: LastUpdatedLabel(time: state.lastUpdated),
+          ),
+        AppDateSelector(date: selectedDate, last: today, onChanged: (d) => _onDateChanged(context, state, d)),
+      ],
     );
-    if (confirmed && context.mounted) {
-      bloc.add(const TeacherAttendanceSubmitted());
-    }
   }
+}
 
-  Widget _buildRowCard(
-    BuildContext context,
-    TeacherAttendanceBloc bloc,
-    TeacherAttendanceState state,
-    AttendanceRow row,
-  ) {
+/// Dòng điểm danh cô lập theo từng `studentId` qua `context.select` — đổi 1 học sinh chỉ rebuild đúng 1 dòng.
+class _StudentAttendanceRowItem extends StatelessWidget {
+  const _StudentAttendanceRowItem({required this.studentId});
+
+  final String studentId;
+
+  @override
+  Widget build(BuildContext context) {
+    final slice = context.select<TeacherAttendanceBloc, TeacherAttendanceRowSlice?>(
+      (b) => b.state.rowSliceFor(studentId),
+    );
+    if (slice == null) return const SizedBox.shrink();
+    final bloc = context.read<TeacherAttendanceBloc>();
+    final row = slice.row;
     return TeacherAttendanceRowCard(
       row: row,
-      enabled: !state.isSubmitting,
-      rowResult: state.rowResults[row.studentId],
+      enabled: slice.enabled,
+      rowResult: slice.rowResult,
       onStatusSelected: (status) => bloc.add(TeacherAttendanceStatusChanged(row.studentId, status)),
       onEditNote: () async {
         final note = await showAttendanceNoteSheet(
@@ -255,49 +297,107 @@ class TeacherAttendanceView extends StatelessWidget {
       },
     );
   }
+}
 
-  Widget _buildSaveBar(BuildContext context, TeacherAttendanceState state) {
-    final l10n = context.l10n;
-    final bloc = context.read<TeacherAttendanceBloc>();
-    final label = state.isDirty ? l10n.attendanceSaveCount(state.dirtyCount) : l10n.attendanceNoChanges;
-    final phase = state.isSubmitting
-        ? LucianActionButtonPhase.busy
-        : (!state.isDirty && state.submitStatus == SubmitStatus.success && (state.outcome?.allSucceeded ?? false))
-        ? LucianActionButtonPhase.done
-        : LucianActionButtonPhase.idle;
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-        child: SizedBox(
-          height: 48,
-          child: LucianMorphActionButton(
-            label: label,
-            icon: Icons.save_outlined,
-            phase: phase,
-            onPressed: state.isDirty ? () => _confirmAndSubmit(context, bloc, state) : null,
+class _TeacherAttendanceSaveBar extends StatelessWidget {
+  const _TeacherAttendanceSaveBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
+      buildWhen: (a, b) =>
+          a.isDirty != b.isDirty ||
+          a.dirtyCount != b.dirtyCount ||
+          a.submitStatus != b.submitStatus ||
+          a.outcome != b.outcome,
+      builder: (context, state) {
+        final l10n = context.l10n;
+        final label = state.isDirty ? l10n.attendanceSaveCount(state.dirtyCount) : l10n.attendanceNoChanges;
+        final phase = state.isSubmitting
+            ? LucianActionButtonPhase.busy
+            : (!state.isDirty && state.submitStatus == SubmitStatus.success && (state.outcome?.allSucceeded ?? false))
+            ? LucianActionButtonPhase.done
+            : LucianActionButtonPhase.idle;
+        return SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+            child: SizedBox(
+              height: 48,
+              child: LucianMorphActionButton(
+                label: label,
+                icon: Icons.save_outlined,
+                phase: phase,
+                onPressed: state.isDirty ? () => _confirmAndSubmit(context) : null,
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
+}
 
-  Future<void> _onDateChanged(BuildContext context, TeacherAttendanceState state, DateTime nextDate) async {
-    if (state.isSubmitting) return;
-    final nextKey = SchoolTime.dateKey(nextDate);
-    if (nextKey == state.dateKey) return;
-    if (state.isDirty && (!(await _confirmDiscard(context)) || !context.mounted)) return;
-    context.read<TeacherAttendanceBloc>().add(
-      TeacherAttendanceScopeChanged(classroomId: state.classroomId!, dateKey: nextKey),
-    );
-  }
+final class _ScaffoldShellSlice extends Equatable {
+  const _ScaffoldShellSlice({
+    required this.hasClassroom,
+    required this.hasContent,
+    required this.isDirty,
+    required this.isSubmitting,
+  });
 
-  Future<void> _onRefresh(BuildContext context, TeacherAttendanceState state) async {
-    if (state.isSubmitting) return;
-    if (state.isDirty && (!(await _confirmDiscard(context)) || !context.mounted)) return;
-    final bloc = context.read<TeacherAttendanceBloc>()..add(const TeacherAttendanceRefreshed());
-    await awaitBlocIdle(bloc, (s) => s.status.isBusy);
+  final bool hasClassroom;
+  final bool hasContent;
+  final bool isDirty;
+  final bool isSubmitting;
+
+  @override
+  List<Object?> get props => [hasClassroom, hasContent, isDirty, isSubmitting];
+}
+
+final class _VisibleStudentIds extends Equatable {
+  const _VisibleStudentIds({required this.ids, required this.hasRows});
+
+  final List<String> ids;
+  final bool hasRows;
+
+  @override
+  List<Object?> get props => [ids, hasRows];
+}
+
+Future<void> _confirmAndSubmit(BuildContext context) async {
+  final bloc = context.read<TeacherAttendanceBloc>();
+  final state = bloc.state;
+  if (!state.isDirty || state.isSubmitting) return;
+  // CRITICAL: Luôn đối chiếu trên toàn bộ `state.rows`, không bao giờ cắt theo `visibleRows`.
+  final confirmed = await showAttendanceReviewSheet(
+    context,
+    rows: state.rows,
+    dirtyCount: state.dirtyCount,
+    dateDisplay: state.dateKey != null ? Formatters.dateKeyDisplay(state.dateKey) : null,
+  );
+  if (confirmed && context.mounted) {
+    bloc.add(const TeacherAttendanceSubmitted());
   }
+}
+
+Future<void> _onDateChanged(BuildContext context, TeacherAttendanceState state, DateTime nextDate) async {
+  if (state.isSubmitting) return;
+  final nextKey = SchoolTime.dateKey(nextDate);
+  if (nextKey == state.dateKey) return;
+  if (state.isDirty && (!(await _confirmDiscard(context)) || !context.mounted)) return;
+  context.read<TeacherAttendanceBloc>().add(
+    TeacherAttendanceScopeChanged(classroomId: state.classroomId!, dateKey: nextKey),
+  );
+}
+
+Future<void> _onRefresh(BuildContext context) async {
+  final bloc = context.read<TeacherAttendanceBloc>();
+  final state = bloc.state;
+  if (state.isSubmitting) return;
+  if (state.isDirty && (!(await _confirmDiscard(context)) || !context.mounted)) return;
+  bloc.add(const TeacherAttendanceRefreshed());
+  await awaitBlocIdle(bloc, (s) => s.status.isBusy);
 }
 
 Future<bool> _confirmDiscard(BuildContext context) {

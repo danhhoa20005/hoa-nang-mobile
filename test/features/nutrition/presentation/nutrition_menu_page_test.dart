@@ -9,6 +9,7 @@ import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/widgets/app_feedback_states.dart';
+import 'package:school_mobile/core/widgets/app_skeleton.dart';
 import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
 import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
 import 'package:school_mobile/features/nutrition/domain/entities/nutrition_entities.dart';
@@ -436,6 +437,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AppUnknownWriteState), findsOneWidget);
 
+    // Lỗi rớt mạng khi ghi (NetworkFailure) cũng phải hiển thị AppUnknownWriteState!
+    stateController.add(baseState.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const NetworkFailure()));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppUnknownWriteState), findsOneWidget);
+
     // Server trả lỗi 409 → sheet VẪN MỞ và hiển thị lỗi server.
     stateController.add(
       baseState.copyWith(
@@ -451,5 +457,190 @@ void main() {
     stateController.add(baseState.copyWith(submitStatus: SubmitStatus.success, mealServing: _confirmedRecord));
     await tester.pumpAndSettle();
     expect(find.text('Xem lại xác nhận nhận suất ăn'), findsNothing);
+  });
+
+  testWidgets(
+    'P-08 & PT-02: ParentMenuBody chặn báo an toàn giả khi dị ứng lỗi, mặc định thứ hôm nay và phản ứng khi đổi classroomId',
+    (tester) async {
+      // 1. Khi childAllergiesStatus == failure: hiện cảnh báo không cho đóng, TUYỆT ĐỐI KHÔNG hiện "chưa ghi nhận dị ứng".
+      final wednesdayUtc = DateTime.utc(2026, 12, 2, 2); // Thứ Tư 02/12/2026 theo giờ trường
+      final currentWeekMenu = WeeklyMenu(
+        id: 'm-cur',
+        classroomId: 'c1',
+        className: 'Lớp Mầm 1',
+        weekNumber: 49,
+        status: 'published',
+        startDate: DateTime.utc(2026, 11, 30),
+        endDate: DateTime.utc(2026, 12, 6),
+        days: const [
+          DayMenu(
+            dayOfWeek: 'monday',
+            breakfast: MealEntry(dishes: ['Phở bò thứ Hai']),
+          ),
+          DayMenu(
+            dayOfWeek: 'wednesday',
+            breakfast: MealEntry(dishes: ['Cháo cá hồi thứ Tư']),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          Scaffold(
+            body: ParentMenuBody(
+              state: NutritionState(
+                status: LoadStatus.success,
+                studentId: 's1',
+                classroomId: 'c1',
+                childAllergiesStatus: LoadStatus.failure,
+                childAllergiesFailure: const NetworkFailure(),
+                lastUpdated: wednesdayUtc,
+                menus: [currentWeekMenu],
+                selectedMenuId: 'm-cur',
+              ),
+            ),
+          ),
+          role: RoleTheme.parent,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chưa xác minh được hồ sơ dị ứng của bé'), findsOneWidget);
+      expect(find.text('Hồ sơ hiện tại chưa ghi nhận dị ứng thực phẩm cho bé.'), findsNothing);
+      expect(find.byIcon(Icons.close_rounded), findsNothing);
+      // Mặc định lọc đúng Thứ Tư hôm nay (ẩn món Thứ Hai cho tới khi bấm Cả tuần).
+      expect(find.textContaining('Cháo cá hồi thứ Tư'), findsOneWidget);
+      expect(find.textContaining('Phở bò thứ Hai'), findsNothing);
+
+      // 2. Chỉ khi childAllergiesStatus == success && empty mới hiện "Hồ sơ hiện tại chưa ghi nhận dị ứng thực phẩm cho bé."
+      await tester.pumpWidget(
+        _wrap(
+          Scaffold(
+            body: ParentMenuBody(
+              state: NutritionState(
+                status: LoadStatus.success,
+                studentId: 's1',
+                classroomId: 'c1',
+                childAllergiesStatus: LoadStatus.success,
+                lastUpdated: wednesdayUtc,
+                menus: [currentWeekMenu],
+                selectedMenuId: 'm-cur',
+              ),
+            ),
+          ),
+          role: RoleTheme.parent,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Hồ sơ hiện tại chưa ghi nhận dị ứng thực phẩm cho bé.'), findsOneWidget);
+    },
+  );
+
+  testWidgets('PT-02: NutritionMenuView bọc ChildScope (phản ứng đổi classroomId) và ClassScope', (tester) async {
+    final childBloc = _MockChildSelectorBloc();
+    final nutritionBloc = _MockNutritionBloc();
+    final childController = StreamController<ChildSelectorState>.broadcast();
+    addTearDown(childController.close);
+
+    const loadingState = ChildSelectorState(status: LoadStatus.loading);
+    whenListen(childBloc, childController.stream, initialState: loadingState);
+    when(() => nutritionBloc.state).thenReturn(const NutritionState(status: LoadStatus.success));
+
+    await tester.pumpWidget(
+      _wrap(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            BlocProvider<NutritionBloc>.value(value: nutritionBloc),
+          ],
+          child: const NutritionMenuView(isTeacher: false),
+        ),
+        role: RoleTheme.parent,
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(AppSkeleton), findsOneWidget);
+
+    const c1State = ChildSelectorState(
+      status: LoadStatus.success,
+      children: [StudentSummary(id: 's1', fullName: 'Bé An', classroomId: 'c1', className: 'Mầm 1')],
+      selectedId: 's1',
+    );
+    childController.add(c1State);
+    await tester.pumpAndSettle();
+    verify(
+      () => nutritionBloc.add(const NutritionRequested(classroomId: 'c1', studentId: 's1', isTeacher: false)),
+    ).called(1);
+
+    // Bé chuyển lớp (classroomId c1 -> c2, giữ nguyên id s1) -> ChildScope vẫn phát lại NutritionRequested(classroomId: 'c2')!
+    const c2State = ChildSelectorState(
+      status: LoadStatus.success,
+      children: [StudentSummary(id: 's1', fullName: 'Bé An', classroomId: 'c2', className: 'Mầm 2')],
+      selectedId: 's1',
+    );
+    childController.add(c2State);
+    await tester.pumpAndSettle();
+    verify(
+      () => nutritionBloc.add(const NutritionRequested(classroomId: 'c2', studentId: 's1', isTeacher: false)),
+    ).called(1);
+  });
+
+  testWidgets('T-10: MealServingCard & ClassDayMealDetailSheet hiện "—" khi null và bảo toàn lỗi số liệu/dị ứng', (
+    tester,
+  ) async {
+    final nutritionBloc = _MockNutritionBloc();
+    const nullCountsServing = MealServingRecord(
+      id: 'ms-null',
+      dateKey: _todayKey,
+      classroomId: 'c1',
+      plannedAtCook: null,
+      cookedCount: null,
+    );
+    when(() => nutritionBloc.state).thenReturn(
+      const NutritionState(
+        status: LoadStatus.success,
+        classroomId: 'c1',
+        isTeacher: true,
+        servingStatus: LoadStatus.success,
+        mealServing: nullCountsServing,
+        servingDateKey: _todayKey,
+        dailySummaryFailure: ServerFailure(message: 'Lỗi tải bảng suất ngày'),
+        dietaryAlertsFailure: NetworkFailure(),
+        menus: [WeeklyMenu(id: 'm1', classroomId: 'c1', className: 'Lớp Mầm 1', weekNumber: 49)],
+        selectedMenuId: 'm1',
+      ),
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        BlocProvider<NutritionBloc>.value(
+          value: nutritionBloc,
+          child: Builder(
+            builder: (ctx) => Scaffold(
+              body: MealServingCard(
+                servingStatus: LoadStatus.success,
+                record: nullCountsServing,
+                todayKey: _todayKey,
+                onOpenDayDetail: () => showClassDayMealDetailSheet(ctx, initialDate: DateTime(2026, 11, 30)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Suất dự kiến theo sĩ số: —'), findsOneWidget);
+    expect(find.text('Bếp đã nấu: — suất'), findsOneWidget);
+    expect(find.text('Suất dự kiến theo sĩ số: 0'), findsNothing);
+    expect(find.text('Bếp đã nấu: 0 suất'), findsNothing);
+
+    await tester.tap(find.text('Chi tiết bữa ăn & suất lớp'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Không cập nhật được cảnh báo dị ứng'), findsOneWidget);
+    expect(find.text('Chưa tải được số liệu suất ăn chi tiết của ngày này.'), findsOneWidget);
+    expect(find.text('Suất dự kiến theo sĩ số: —'), findsNWidgets(2));
+    expect(find.text('Bếp đã nấu: — suất'), findsNWidgets(2));
   });
 }

@@ -171,6 +171,167 @@ void main() {
       expect(summary.hasDue, isTrue);
     });
 
+    test(
+      'todayPersonalCare & todayClassCare xử lý chuẩn UTC trước 07:00 VN, chọn sentAt mới nhất và cô lập privateNote',
+      () {
+        // 2026-11-29T23:30:00.000Z == 2026-11-30 06:30:00 giờ VN (cùng ngày nghiệp vụ 2026-11-30).
+        final personal = ParentHomeMapper.todayPersonalCare(
+          [
+            {
+              '_id': 'p-yesterday',
+              'reportDate': '2026-11-29',
+              'meals': 'Bản ghi hôm qua không được lấy (P01-G)',
+              'sentAt': '2026-11-29T09:00:00.000Z',
+            },
+            {
+              '_id': 'p-early',
+              'reportDate': '2026-11-29T23:30:00.000Z',
+              'meals': 'Ăn sáng ít',
+              'sentAt': '2026-11-30T01:00:00.000Z',
+            },
+            {
+              '_id': 'p-latest',
+              'dateKey': '2026-11-30',
+              'meals': 'Bỏ bữa trưa',
+              'sleep': 'Ngủ 60 phút',
+              'recordedByName': 'Cô Mai',
+              'sentAt': '2026-11-30T05:30:00.000Z',
+            },
+          ],
+          studentId: 'stu-1',
+          todayKey: '2026-11-30',
+        );
+
+        expect(personal, isNotNull);
+        expect(personal!.dateKey, '2026-11-30');
+        expect(personal.meals, 'Bỏ bữa trưa');
+        expect(personal.sleep, 'Ngủ 60 phút');
+        expect(personal.recordedByName, 'Cô Mai');
+
+        // P01-G: Chỉ có dữ liệu hôm qua -> trả null cho hôm nay.
+        expect(
+          ParentHomeMapper.todayPersonalCare(
+            [
+              {'_id': 'p-old', 'dateKey': '2026-11-29', 'meals': 'Ăn hết suất'},
+            ],
+            studentId: 'stu-1',
+            todayKey: '2026-11-30',
+          ),
+          isNull,
+        );
+
+        // P01-H: privateNote chỉ lấy của đúng studentId, chọn bản ghi sentAt mới nhất.
+        final classCare = ParentHomeMapper.todayClassCare(
+          [
+            {
+              '_id': 'c-older',
+              'reportDate': '2026-11-29T23:45:00.000Z',
+              'className': 'Lớp Mầm 1',
+              'meals': 'Bản cũ',
+              'sentAt': '2026-11-30T02:00:00.000Z',
+            },
+            {
+              '_id': 'c-newer',
+              'reportDate': '2026-11-29T23:45:00.000Z',
+              'className': 'Lớp Mầm 1',
+              'meals': 'Đa số bé ăn hết suất',
+              'studentNotes': [
+                {'studentId': 'stu-other', 'note': 'BÍ MẬT BÉ KHÁC'},
+                {
+                  'studentId': {'_id': 'stu-1'},
+                  'note': 'Cần theo dõi bé uống nước ấm',
+                },
+              ],
+              'recordedByName': 'Cô Lan',
+              'sentAt': '2026-11-30T04:15:00.000Z',
+            },
+          ],
+          studentId: 'stu-1',
+          classroomId: null,
+          todayKey: '2026-11-30',
+        );
+
+        expect(classCare, isNotNull);
+        expect(classCare!.meals, 'Đa số bé ăn hết suất');
+        expect(classCare.privateNote, 'Cần theo dõi bé uống nước ấm');
+        expect(classCare.recordedByName, 'Cô Lan');
+
+        final classCareOtherChild = ParentHomeMapper.todayClassCare(
+          [
+            {
+              '_id': 'c-note-other',
+              'dateKey': '2026-11-30',
+              'studentNotes': [
+                {'studentId': 'stu-other', 'note': 'BÍ MẬT BÉ KHÁC'},
+              ],
+            },
+          ],
+          studentId: 'stu-1',
+          todayKey: '2026-11-30',
+        );
+        expect(classCareOtherChild, isNull);
+      },
+    );
+
+    test('todayPickup ưu tiên confirmed > scheduled > cancelled trong đúng ngày và đúng studentId', () {
+      final scheduledOnly = ParentHomeMapper.todayPickup(
+        [
+          {'_id': 'pk-cancelled', 'studentId': 'stu-1', 'pickupDate': '2026-11-30', 'status': 'cancelled'},
+          {
+            '_id': 'pk-sched',
+            'studentId': 'stu-1',
+            'pickupDate': '2026-11-29T23:00:00.000Z',
+            'status': 'scheduled',
+            'expectedPickupTime': '16:45',
+            'picker': {'fullName': 'Ông Ngoại', 'relationship': 'Ông'},
+          },
+          {
+            '_id': 'pk-other-stu',
+            'studentId': 'stu-2',
+            'pickupDate': '2026-11-30',
+            'status': 'confirmed',
+            'picker': {'fullName': 'Người lạ'},
+          },
+        ],
+        studentId: 'stu-1',
+        todayKey: '2026-11-30',
+      );
+
+      expect(scheduledOnly, isNotNull);
+      expect(scheduledOnly!.status, 'scheduled');
+      expect(scheduledOnly.pickerName, 'Ông Ngoại');
+      expect(scheduledOnly.expectedPickupTime, '16:45');
+
+      final confirmedWins = ParentHomeMapper.todayPickup(
+        [
+          {
+            '_id': 'pk-sched',
+            'studentId': 'stu-1',
+            'pickupDate': '2026-11-30',
+            'status': 'scheduled',
+            'expectedPickupTime': '16:45',
+          },
+          {
+            '_id': 'pk-conf',
+            'studentId': 'stu-1',
+            'pickupDate': '2026-11-30',
+            'status': 'confirmed',
+            'confirmedAt': '2026-11-30T09:40:00.000Z',
+            'confirmedByName': 'Cô Mai',
+            'picker': {'fullName': 'Mẹ Ngọc', 'relationship': 'Mẹ'},
+          },
+        ],
+        studentId: 'stu-1',
+        todayKey: '2026-11-30',
+      );
+
+      expect(confirmedWins, isNotNull);
+      expect(confirmedWins!.status, 'confirmed');
+      expect(confirmedWins.pickerName, 'Mẹ Ngọc');
+      expect(confirmedWins.confirmedByName, 'Cô Mai');
+      expect(confirmedWins.confirmedAt, DateTime.utc(2026, 11, 30, 9, 40));
+    });
+
     test('announcements giới hạn tối đa 2 mục', () {
       final items = ParentHomeMapper.announcements([
         {'_id': '1', 'title': 'TB 1', 'content': 'C1', 'publishedAt': '2026-11-30T04:00:00Z'},
@@ -205,10 +366,21 @@ void main() {
       expect(res.valueOrNull, 3);
     });
 
-    test('getTodayCareReport bỏ qua gọi mạng khi classroomId rỗng', () async {
-      final res = await repository.getTodayCareReport(studentId: 'stu-1', classroomId: '', todayKey: '2026-11-30');
-      expect(res.isSuccess, isTrue);
-      expect(res.valueOrNull, isNull);
+    test('getTodayClassCare & getTodayCareReport bỏ qua gọi mạng khi classroomId rỗng (P01-C)', () async {
+      final classRes = await repository.getTodayClassCare(
+        studentId: 'stu-1',
+        classroomId: '  ',
+        todayKey: '2026-11-30',
+      );
+      final legacyRes = await repository.getTodayCareReport(
+        studentId: 'stu-1',
+        classroomId: '',
+        todayKey: '2026-11-30',
+      );
+      expect(classRes.isSuccess, isTrue);
+      expect(classRes.valueOrNull, isNull);
+      expect(legacyRes.isSuccess, isTrue);
+      expect(legacyRes.valueOrNull, isNull);
       verifyNever(
         () => client.get(
           any(),
@@ -216,6 +388,44 @@ void main() {
           cancellation: any(named: 'cancellation'),
         ),
       );
+    });
+
+    test('getTodayPersonalCare & getTodayPickup gọi đúng endpoint REST theo studentId và todayKey', () async {
+      when(
+        () => client.get(ApiEndpoints.studentDailyReports('stu-1'), cancellation: any(named: 'cancellation')),
+      ).thenAnswer(
+        (_) async => {
+          'data': [
+            {'_id': 'dr-1', 'dateKey': '2026-11-30', 'meals': 'Bỏ bữa sáng'},
+          ],
+        },
+      );
+      when(
+        () => client.get(
+          ApiEndpoints.pickups,
+          query: {'studentId': 'stu-1', 'pickupDate': '2026-11-30'},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'data': [
+            {
+              '_id': 'pk-1',
+              'studentId': 'stu-1',
+              'pickupDate': '2026-11-30',
+              'status': 'confirmed',
+              'picker': {'fullName': 'Bố Minh'},
+            },
+          ],
+        },
+      );
+
+      final personalRes = await repository.getTodayPersonalCare(studentId: 'stu-1', todayKey: '2026-11-30');
+      final pickupRes = await repository.getTodayPickup(studentId: 'stu-1', todayKey: '2026-11-30');
+
+      expect(personalRes.valueOrNull?.meals, 'Bỏ bữa sáng');
+      expect(pickupRes.valueOrNull?.status, 'confirmed');
+      expect(pickupRes.valueOrNull?.pickerName, 'Bố Minh');
     });
 
     test('getTuitionDue chuyển AppException thành Failure', () async {

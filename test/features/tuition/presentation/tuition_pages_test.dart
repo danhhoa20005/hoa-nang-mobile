@@ -15,6 +15,7 @@ import 'package:school_mobile/features/tuition/presentation/bloc/tuition_receipt
 import 'package:school_mobile/features/tuition/presentation/pages/tuition_detail_page.dart';
 import 'package:school_mobile/features/tuition/presentation/pages/tuition_list_page.dart';
 import 'package:school_mobile/features/tuition/presentation/widgets/tuition_cards.dart';
+import 'package:school_mobile/features/tuition/presentation/widgets/tuition_receipt_sheet.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockChildSelectorBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
@@ -206,5 +207,41 @@ void main() {
     expect(find.text('VCB-99887766'), findsOneWidget);
     expect(find.text('Xe đưa đón'), findsOneWidget);
     expect(find.text('Đồng phục mùa đông'), findsOneWidget);
+    // Khi receipt.totalAmount và paidAmount == null -> hiển thị "—" thay vì "0 ₫"!
+    expect(find.text('—'), findsNWidgets(2));
+  });
+
+  testWidgets('P-09: TuitionReceiptSheetBody định dạng kỳ MM/YYYY và hiện "—" khi totalAmount/paidAmount null', (
+    tester,
+  ) async {
+    final nullReceipt = TuitionReceipt(
+      receiptNumber: 'PT-202612-0009',
+      amount: 1500000,
+      method: 'cash',
+      period: '2026-12',
+      paidAt: DateTime.utc(2026, 12, 1, 3),
+      totalAmount: null,
+      paidAmount: null,
+    );
+    when(
+      () => receiptBloc.state,
+    ).thenReturn(TuitionReceiptState(status: LoadStatus.success, paymentId: 'pay-9', receipt: nullReceipt));
+
+    await tester.pumpWidget(
+      _wrap(
+        Scaffold(
+          body: BlocProvider<TuitionReceiptBloc>.value(
+            value: receiptBloc,
+            child: const TuitionReceiptSheetBody(paymentId: 'pay-9'),
+          ),
+        ),
+        childBloc: childBloc,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('12/2026'), findsOneWidget);
+    expect(find.text('—'), findsNWidgets(2));
+    expect(find.textContaining('0 ₫'), findsNothing);
   });
 }

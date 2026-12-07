@@ -9991,6 +9991,277 @@
   "rdProfReqFieldNationality": "Quốc tịch",
   "rdProfReqFieldEthnicity": "Dân tộc",
   "rdProfReqFieldBirthPlace": "Nơi sinh",
+  "ptUpPersonalNotRecorded": "Chưa có ghi nhận riêng cho bé",
+  "ptUpClassCareSharedTitle": "Thông tin chung của lớp",
+  "ptUpClassCareSharedBy": "{name} gửi lúc {time}",
+  "@ptUpClassCareSharedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpPersonalCareLoadError": "Chưa tải được nhật ký riêng của bé",
+  "ptUpClassCareLoadError": "Chưa tải được báo cáo chung của lớp",
+  "ptUpHandoverConfirmedTitle": "Đã đón về",
+  "ptUpHandoverConfirmedSub": "{picker} đón lúc {time}",
+  "@ptUpHandoverConfirmedSub": {
+    "placeholders": {
+      "picker": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpScheduledPickupSub": "Lịch đón hôm nay: {picker} ({time})",
+  "@ptUpScheduledPickupSub": {
+    "placeholders": {
+      "picker": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpPickupStatusUnverified": "Chưa xác minh được trạng thái bàn giao hôm nay",
+  "ptUpOpenChildProfile": "Xem hồ sơ bé",
+  "ptUpCareFilterToday": "Hôm nay",
+  "ptUpCareFilterYesterday": "Hôm qua",
+  "ptUpCareFilterPickDate": "Chọn ngày",
+  "ptUpCareFilterHistory": "Lịch sử",
+  "ptUpCareEmptyTodayTitle": "Hôm nay chưa có ghi nhận chăm sóc cho bé",
+  "ptUpCareEmptyTodaySub": "Giáo viên sẽ cập nhật sau giờ ăn, ngủ hoặc sinh hoạt. Bạn có thể xem lại các ngày trước.",
+  "ptUpCareViewHistoryBtn": "Xem lịch sử các ngày trước",
+  "ptUpCareProgressDateTitle": "Ghi nhận ngày {date}",
+  "@ptUpCareProgressDateTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpCarePersonalCountBadge": "Nhật ký riêng: {count}/4 mục",
+  "@ptUpCarePersonalCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpCareClassAvailableBadge": "Đã có sổ chung của lớp",
+  "ptUpCareClassPendingBadge": "Chưa có sổ chung của lớp",
+  "ptUpAttFutureDay": "Chưa đến ngày học",
+  "ptUpAttWeekendDay": "Ngày nghỉ cuối tuần",
+  "ptUpAttOpenSameDayCare": "Xem Sổ bé ngày này",
+  "ptUpAttViewLeaveList": "Đơn xin nghỉ đã gửi",
+  "ptUpLeaveContactSchoolToCancel": "Cần hủy hoặc đổi ngày nghỉ? Vui lòng liên hệ giáo viên lớp hoặc văn phòng nhà trường.",
+  "ptUpLeaveReviewTitle": "Kiểm tra đơn xin nghỉ trước khi gửi",
+  "ptUpLeaveConfirmSubmit": "Xác nhận gửi đơn",
+  "ptUpPickupSectionToday": "Lịch đón & bàn giao hôm nay",
+  "ptUpPickupSectionScheduleCta": "Đăng ký người đón hộ",
+  "ptUpPickupSectionHistory": "Lịch sử bàn giao gần đây",
+  "ptUpPickupVerifiedOtpBadge": "Đã xác minh OTP",
+  "ptUpPickupHandoverNote": "Ghi chú bàn giao: {note}",
+  "@ptUpPickupHandoverNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpMenuAllergyUnverifiedTitle": "Chưa xác minh được hồ sơ dị ứng của bé",
+  "ptUpMenuAllergyUnverifiedBody": "Không tải được dữ liệu dị ứng. Vui lòng trao đổi trực tiếp với giáo viên lớp trước bữa ăn hoặc bấm Thử lại.",
+  "ptUpMenuNoAllergyRecorded": "Hồ sơ hiện tại chưa ghi nhận dị ứng thực phẩm cho bé.",
+  "ptUpHealthTodaySectionTitle": "Ghi nhận sức khỏe hôm nay",
+  "ptUpHealthTodayEmpty": "Hôm nay chưa có lưu ý sức khỏe riêng cho bé.",
+  "ptUpHealthTodayLoadError": "Chưa tải được ghi nhận sức khỏe trong ngày.",
+  "ptUpTuitionAllPeriods": "Tất cả các kỳ",
+  "ptUpProfileReviewerMeta": "Người xử lý: {reviewer} • {time}",
+  "@ptUpProfileReviewerMeta": {
+    "placeholders": {
+      "reviewer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpMenuParentGroupChild": "Thông tin của bé",
+  "ptUpMenuParentGroupDaily": "Sinh hoạt và học tập",
+  "ptUpMenuParentGroupFinance": "Tài chính",
+  "ptUpMenuParentGroupComms": "Trao đổi và hỗ trợ",
+  "ptUpMenuParentGroupAccount": "Tài khoản",
+  "ptUpMenuTeacherGroupAccount": "Tài khoản",
+  "ptUpTeacherChecklistCareTitle": "Gửi sổ chăm sóc lớp",
+  "ptUpTeacherChecklistCareDoneSub": "Đã gửi sổ lớp lúc {time} ({count}/4 mục chung)",
+  "@ptUpTeacherChecklistCareDoneSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherChecklistCareTodoSub": "Chưa gửi báo cáo chăm sóc chung hôm nay",
+  "ptUpTeacherChecklistUnverifiedSub": "Chưa kiểm tra được — chạm để mở hoặc thử lại",
+  "ptUpTeacherTagUnverified": "Chưa xác minh",
+  "ptUpTeacherTagUnmarked": "Chưa ĐD {count}",
+  "@ptUpTeacherTagUnmarked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherTagAllAbsent": "Cả lớp nghỉ",
+  "ptUpTeacherChecklistPartialSummary": "Còn {todo} việc • {unverified} mục chưa xác minh",
+  "@ptUpTeacherChecklistPartialSummary": {
+    "placeholders": {
+      "todo": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherHeadcountRecordedOnly": "Đã ghi nhận {recorded} bé (chưa tải được tổng sĩ số)",
+  "@ptUpTeacherHeadcountRecordedOnly": {
+    "placeholders": {
+      "recorded": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherDepartedBadge": "Đã đón về: {count}",
+  "@ptUpTeacherDepartedBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherLateIncludedNote": "Trong đó {count} bé đi muộn",
+  "@ptUpTeacherLateIncludedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherPendingLeavesCrossCheckTitle": "Đơn nghỉ học sinh cần đối chiếu",
+  "ptUpTeacherPendingLeavesCrossCheckSub": "{count} đơn đang chờ BGH xem xét — đối chiếu sĩ số lớp",
+  "@ptUpTeacherPendingLeavesCrossCheckSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherDietaryStaleWarning": "Không làm mới được cảnh báo dị ứng — đang hiển thị dữ liệu lần trước. Hãy tải lại trước giờ ăn.",
+  "ptUpRosterDietaryErrorTitle": "Chưa tải được danh sách dị ứng của lớp",
+  "ptUpStudentEmergencySection": "Liên hệ khẩn cấp & người đón",
+  "ptUpAttSearchHint": "Tìm theo tên hoặc mã học sinh...",
+  "ptUpAttFilterUnmarked": "Chưa điểm danh ({count})",
+  "@ptUpAttFilterUnmarked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpAttMarkUnmarkedPresent": "Đánh dấu Có mặt ({count} bé chưa ghi)",
+  "@ptUpAttMarkUnmarkedPresent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpAttUndoBulkDraft": "Hoàn tác chọn nhanh",
+  "ptUpAttEmptyFilter": "Không có học sinh khớp bộ lọc hiện tại.",
+  "ptUpLeaveAttLoadFailed": "Chưa tải được điểm danh hôm nay để đối chiếu.",
+  "ptUpLeaveApprovedNeedsSync": "Đơn đã được BGH duyệt — cần đối chiếu và ghi nhận Nghỉ có phép trên bảng điểm danh.",
+  "ptUpLeaveApprovedMismatch": "Đơn đã duyệt nghỉ nhưng điểm danh đang ghi: {status} — cần kiểm tra lại.",
+  "@ptUpLeaveApprovedMismatch": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpLeaveOpenClassAttendance": "Mở điểm danh lớp",
+  "ptUpCareQuickLabel": "Gợi ý nhập nhanh (chạm để chèn, có thể sửa tự do):",
+  "ptUpCareQuickClassMeals1": "Đa số bé ăn hết suất",
+  "ptUpCareQuickClassMeals2": "Lớp ăn ngon miệng",
+  "ptUpCareQuickClassMeals3": "Lưu ý bé ăn chậm ở mục riêng",
+  "ptUpCareQuickClassSleep1": "Lớp ngủ trưa đúng giờ",
+  "ptUpCareQuickClassSleep2": "Đa số bé ngủ sâu giấc",
+  "ptUpCareQuickClassAct1": "Hoạt động tạo hình",
+  "ptUpCareQuickClassAct2": "Vận động ngoài trời",
+  "ptUpCareQuickClassAct3": "Âm nhạc & kể chuyện",
+  "ptUpCareQuickClassHealth1": "Sinh hoạt trong lớp ổn định",
+  "ptUpCareQuickClassHealth2": "Theo dõi thân nhiệt trong ngày",
+  "ptUpCareQuickPersonalMeals1": "Ăn hết suất",
+  "ptUpCareQuickPersonalMeals2": "Ăn ít hơn mọi ngày",
+  "ptUpCareQuickPersonalMeals3": "Bỏ bữa / biếng ăn",
+  "ptUpCareQuickPersonalSleep1": "Ngủ ngon giấc",
+  "ptUpCareQuickPersonalSleep2": "Khó vào giấc",
+  "ptUpCareQuickPersonalSleep3": "Ngủ ít / không ngủ",
+  "ptUpCareQuickPersonalAct1": "Hào hứng tham gia hoạt động",
+  "ptUpCareQuickPersonalAct2": "Chơi hòa đồng cùng bạn",
+  "ptUpCareQuickPersonalHealth1": "Tỉnh táo, vui vẻ",
+  "ptUpCareQuickPersonalHealth2": "Cần theo dõi thêm tại nhà",
+  "ptUpCareAllergyUnverifiedNotice": "Chưa tải được nguồn dị ứng tự động — vui lòng đối chiếu hồ sơ sức khỏe của bé trước giờ ăn.",
+  "ptUpCareNoteActionFor": "Lưu ý riêng cho {name}",
+  "@ptUpCareNoteActionFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpCarePersonalLogActionFor": "Nhật ký chăm sóc riêng của {name}",
+  "@ptUpCarePersonalLogActionFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpPickupScheduledPickerLabel": "Dự kiến đón: {name} ({relation})",
+  "@ptUpPickupScheduledPickerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpMealDailyLoadFailed": "Chưa tải được số liệu suất ăn chi tiết của ngày này.",
+  "ptUpAnnouncementAudienceNote": "Đối tượng nhận: Phụ huynh lớp {className}",
+  "@ptUpAnnouncementAudienceNote": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpChatSentConfirmed": "Đã gửi",
+  "ptUpMenuTeacherStaffTimekeeping": "Chấm công giáo viên",
+  "ptUpMenuTeacherStaffLeave": "Xin nghỉ cá nhân",
+  "ptUpSectionRefreshFailed": "Chưa làm mới được mục này — đang hiển thị dữ liệu trước đó.",
   "settingsRoleParent": "Phụ huynh",
   "settingsRoleTeacher": "Giáo viên",
   "settingsUsernameLabel": "Tên đăng nhập",

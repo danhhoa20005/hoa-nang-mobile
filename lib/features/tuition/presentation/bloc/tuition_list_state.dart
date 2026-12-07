@@ -19,6 +19,23 @@ final class TuitionListState extends Equatable {
   final Failure? failure;
   final DateTime? lastUpdated;
 
+  /// Chọn kỳ mặc định ưu tiên: kỳ quá hạn đầu tiên -> kỳ còn nợ đầu tiên -> kỳ mới nhất trong danh sách.
+  static String? resolveDefaultPeriod(List<TuitionInvoice> invoices, [DateTime? now]) {
+    for (final inv in invoices) {
+      final p = inv.period.trim();
+      if (p.isNotEmpty && inv.isOverdue(now)) return p;
+    }
+    for (final inv in invoices) {
+      final p = inv.period.trim();
+      if (p.isNotEmpty && inv.isOutstanding) return p;
+    }
+    for (final inv in invoices) {
+      final p = inv.period.trim();
+      if (p.isNotEmpty) return p;
+    }
+    return null;
+  }
+
   /// Danh sách các kỳ học phí duy nhất theo thứ tự xuất hiện trong [invoices].
   List<String> get availablePeriods {
     final seen = <String>{};

@@ -38,7 +38,23 @@ StatefulShellRoute teacherShellRoute() {
         AppPaths.teacherClass,
         const TenantModuleGate(module: TenantModules.students, child: ClassStudentsPage()),
       ),
-      _branch(AppPaths.teacherCare, const TenantModuleGate(module: TenantModules.dailyCare, child: TeacherCarePage())),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppPaths.teacherCare,
+            pageBuilder: (_, state) => NoTransitionPage(
+              key: state.pageKey,
+              child: TenantModuleGate(
+                module: TenantModules.dailyCare,
+                child: TeacherCarePage(
+                  initialStudentId: state.uri.queryParameters['studentId'],
+                  initialDateKey: state.uri.queryParameters['date'],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       _branch(AppPaths.teacherMessages, const TenantModuleGate(module: TenantModules.chat, child: ConversationsPage())),
       _branch(AppPaths.teacherAccount, const AccountPage()),
     ],

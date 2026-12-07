@@ -12,6 +12,9 @@ final class StudentHealthState extends Equatable {
     this.transferHistory = const [],
     this.transferHistoryStatus = LoadStatus.initial,
     this.transferHistoryFailure,
+    this.todayHealthReport,
+    this.todayHealthStatus = LoadStatus.initial,
+    this.todayHealthFailure,
     this.failure,
     this.lastUpdated,
   });
@@ -22,6 +25,9 @@ final class StudentHealthState extends Equatable {
   final List<StudentTransferRecord> transferHistory;
   final LoadStatus transferHistoryStatus;
   final Failure? transferHistoryFailure;
+  final StudentDailyReport? todayHealthReport;
+  final LoadStatus todayHealthStatus;
+  final Failure? todayHealthFailure;
   final Failure? failure;
   final DateTime? lastUpdated;
 
@@ -34,6 +40,11 @@ final class StudentHealthState extends Equatable {
     LoadStatus? transferHistoryStatus,
     Failure? transferHistoryFailure,
     bool clearTransferHistoryFailure = false,
+    StudentDailyReport? todayHealthReport,
+    bool clearTodayHealthReport = false,
+    LoadStatus? todayHealthStatus,
+    Failure? todayHealthFailure,
+    bool clearTodayHealthFailure = false,
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
@@ -47,6 +58,9 @@ final class StudentHealthState extends Equatable {
       transferHistoryFailure: clearTransferHistoryFailure
           ? null
           : (transferHistoryFailure ?? this.transferHistoryFailure),
+      todayHealthReport: clearTodayHealthReport ? null : (todayHealthReport ?? this.todayHealthReport),
+      todayHealthStatus: todayHealthStatus ?? this.todayHealthStatus,
+      todayHealthFailure: clearTodayHealthFailure ? null : (todayHealthFailure ?? this.todayHealthFailure),
       failure: clearFailure ? null : (failure ?? this.failure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
@@ -60,6 +74,9 @@ final class StudentHealthState extends Equatable {
     transferHistory,
     transferHistoryStatus,
     transferHistoryFailure,
+    todayHealthReport,
+    todayHealthStatus,
+    todayHealthFailure,
     failure,
     lastUpdated,
   ];

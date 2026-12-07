@@ -76,6 +76,13 @@ void main() {
         () => repo.getUnreadNotificationCount(cancellation: any(named: 'cancellation')),
       ).thenAnswer((_) async => const Result.success(1));
       when(
+        () => repo.getTodayCareOverview(
+          any(),
+          dateKey: any(named: 'dateKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(TodayCareOverview(hasSentClassReport: false)));
+      when(
         () => repo.getPickupOverview(
           any(),
           dateKey: any(named: 'dateKey'),

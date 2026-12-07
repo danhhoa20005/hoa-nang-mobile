@@ -10,11 +10,13 @@ final class LeaveRequestListState extends Equatable {
     this.monthFilter,
     this.failure,
     this.lastUpdated,
+    this.canCancelPendingLeave = false,
     this.cancellingId,
     this.cancelFailure,
     this.cancelTick = 0,
     this.cancelSuccessTick = 0,
     this.attendanceByStudent = const <String, String>{},
+    this.attendanceFailure,
     this.attendanceDateKey = '',
   });
 
@@ -26,10 +28,13 @@ final class LeaveRequestListState extends Equatable {
   final List<LeaveRequest> allItems;
   final String? statusFilter;
 
-  /// Khóa tháng `yyyy-MM` đang chọn trên màn phụ huynh (`null` = tất cả tháng).
+  /// Khóa tháng `yyyy-MM` đang chọn trên màn phụ huynh/giáo viên (`null` = tất cả tháng).
   final String? monthFilter;
   final Failure? failure;
   final DateTime? lastUpdated;
+
+  /// Cờ năng lực hủy đơn chờ duyệt từ backend (`false` mặc định khi endpoint hủy chưa mở).
+  final bool canCancelPendingLeave;
   final String? cancellingId;
   final Failure? cancelFailure;
   final int cancelTick;
@@ -37,6 +42,9 @@ final class LeaveRequestListState extends Equatable {
 
   /// Map `studentId -> rawAttendanceStatus` của lớp trong ngày [attendanceDateKey] (chế độ giáo viên).
   final Map<String, String> attendanceByStudent;
+
+  /// Lỗi riêng khi không tải được điểm danh hôm nay để đối chiếu trên danh sách đơn của giáo viên.
+  final Failure? attendanceFailure;
   final String attendanceDateKey;
 
   /// Danh sách các tháng `yyyy-MM` trích từ [allItems], sắp xếp mới nhất trước.
@@ -76,6 +84,7 @@ final class LeaveRequestListState extends Equatable {
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
+    bool? canCancelPendingLeave,
     String? cancellingId,
     bool clearCancellingId = false,
     Failure? cancelFailure,
@@ -83,6 +92,8 @@ final class LeaveRequestListState extends Equatable {
     int? cancelTick,
     int? cancelSuccessTick,
     Map<String, String>? attendanceByStudent,
+    Failure? attendanceFailure,
+    bool clearAttendanceFailure = false,
     String? attendanceDateKey,
   }) {
     return LeaveRequestListState(
@@ -94,11 +105,13 @@ final class LeaveRequestListState extends Equatable {
       monthFilter: clearMonthFilter ? null : (monthFilter ?? this.monthFilter),
       failure: clearFailure ? null : (failure ?? this.failure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
+      canCancelPendingLeave: canCancelPendingLeave ?? this.canCancelPendingLeave,
       cancellingId: clearCancellingId ? null : (cancellingId ?? this.cancellingId),
       cancelFailure: clearCancelFailure ? null : (cancelFailure ?? this.cancelFailure),
       cancelTick: cancelTick ?? this.cancelTick,
       cancelSuccessTick: cancelSuccessTick ?? this.cancelSuccessTick,
       attendanceByStudent: attendanceByStudent ?? this.attendanceByStudent,
+      attendanceFailure: clearAttendanceFailure ? null : (attendanceFailure ?? this.attendanceFailure),
       attendanceDateKey: attendanceDateKey ?? this.attendanceDateKey,
     );
   }
@@ -113,11 +126,13 @@ final class LeaveRequestListState extends Equatable {
     monthFilter,
     failure,
     lastUpdated,
+    canCancelPendingLeave,
     cancellingId,
     cancelFailure,
     cancelTick,
     cancelSuccessTick,
     attendanceByStudent,
+    attendanceFailure,
     attendanceDateKey,
   ];
 }

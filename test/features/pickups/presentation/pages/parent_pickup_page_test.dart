@@ -88,19 +88,22 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
+    expect(find.text('Hôm nay / Sắp tới'), findsOneWidget);
+    expect(find.text('Lịch đón & bàn giao hôm nay'), findsOneWidget);
+    expect(find.text('Hủy lịch đón'), findsOneWidget);
+    expect(find.text('Đăng ký người đón'), findsWidgets);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('Cô Mai'), 200, scrollable: scrollable);
+    expect(find.text('Lịch sử bàn giao gần đây'), findsOneWidget);
+    expect(find.text('Cô Mai'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Yêu cầu đổi danh sách đón'), 200, scrollable: scrollable);
     expect(find.text('Người được phép đón'), findsOneWidget);
     expect(find.text('Chị Trần Thị Ngọc'), findsOneWidget);
     expect(find.text('Yêu cầu đổi danh sách đón'), findsOneWidget);
-    expect(find.text('Hôm nay / Sắp tới'), findsOneWidget);
-    expect(find.text('Lịch đón sắp tới (hôm nay & ngày mai)'), findsOneWidget);
-    expect(find.text('Hủy lịch đón'), findsOneWidget);
-    expect(find.text('Đăng ký người đón'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('Cô Mai'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Lịch sử'), findsOneWidget);
-    expect(find.text('Cô Mai'), findsOneWidget);
-
-    // SECURITY: tuyệt đối không hiển thị QR/OTP
+    // SECURITY: tuyệt đối không hiển thị QR/OTP trên lịch thường
     expect(find.textContaining('QR'), findsNothing);
     expect(find.textContaining('OTP'), findsNothing);
     expect(find.byIcon(Icons.qr_code), findsNothing);

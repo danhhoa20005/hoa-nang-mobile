@@ -123,8 +123,8 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     final (attendanceMap, attendanceFailure) = !_attendanceEnabled
         ? (const <String, AttendanceRecord>{}, null)
         : _resolveAttendance(attendanceResult, resetScope);
-    final dietaryMap = !_nutritionEnabled
-        ? const <String, ClassroomStudentDietFlag>{}
+    final (dietaryMap, dietaryFailure) = (!_nutritionEnabled || getDietary == null)
+        ? (const <String, ClassroomStudentDietFlag>{}, null)
         : _resolveDietary(dietaryResult, resetScope);
     studentsResult.fold(
       (failure) {
@@ -136,20 +136,24 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
         );
       },
       (page) {
+        final allHealthy = attendanceFailure == null && dietaryFailure == null;
         emit(
           state.copyWith(
             status: page.items.isEmpty ? LoadStatus.empty : LoadStatus.success,
             students: page.items,
             attendanceByStudent: attendanceMap,
             dietaryFlagsByStudent: dietaryMap,
+            filter: _attendanceEnabled ? state.filter : AttendanceStatusFilter.all,
             page: page.page,
             hasMore: page.hasMore,
             total: page.total,
             attendanceFailure: attendanceFailure,
             clearAttendanceFailure: attendanceFailure == null,
+            dietaryFailure: dietaryFailure,
+            clearDietaryFailure: dietaryFailure == null,
             clearFailure: true,
             clearLoadMoreFailure: true,
-            lastUpdated: _clock(),
+            lastUpdated: allHealthy ? _clock() : state.lastUpdated,
           ),
         );
       },
@@ -170,17 +174,18 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
     }, (records) => ({for (final r in records) r.studentId: r}, null));
   }
 
-  Map<String, ClassroomStudentDietFlag> _resolveDietary(
+  (Map<String, ClassroomStudentDietFlag>, Failure?) _resolveDietary(
     Result<Map<String, ClassroomStudentDietFlag>>? result,
     bool resetScope,
   ) {
-    if (result == null) return state.dietaryFlagsByStudent;
+    if (result == null) return (state.dietaryFlagsByStudent, state.dietaryFailure);
     return result.fold((f) {
+      if (f is CancelledFailure) return (state.dietaryFlagsByStudent, state.dietaryFailure);
       if (f is ForbiddenFailure && f.isModuleDisabled) {
-        return const <String, ClassroomStudentDietFlag>{};
+        return (const <String, ClassroomStudentDietFlag>{}, null);
       }
-      return resetScope ? const <String, ClassroomStudentDietFlag>{} : state.dietaryFlagsByStudent;
-    }, (map) => map);
+      return (resetScope ? const <String, ClassroomStudentDietFlag>{} : state.dietaryFlagsByStudent, f);
+    }, (map) => (map, null));
   }
 
   Future<void> _onLoadMore(ClassStudentsNextPageRequested event, Emitter<ClassStudentsState> emit) async {

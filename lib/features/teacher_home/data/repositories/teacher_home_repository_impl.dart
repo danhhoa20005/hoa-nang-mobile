@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -30,6 +32,63 @@ class TeacherHomeRepositoryImpl implements TeacherHomeRepository {
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.classReport(classroomId), cancellation: cancellation);
       return TeacherHomeMapper.classOverview(requireDataMap(body));
+    });
+  }
+
+  @override
+  Future<Result<ClassOverview>> getAttendanceClassOverview(
+    String classroomId, {
+    required String dateKey,
+    bool canReadStudents = true,
+    int? fallbackStudentCount,
+    String className = '',
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final (attendanceBody, exactTotal) = await (
+        _client.get(ApiEndpoints.attendanceByClass(classroomId), query: {'date': dateKey}, cancellation: cancellation),
+        canReadStudents ? _fetchExactStudentCount(classroomId, cancellation: cancellation) : Future<int?>.value(null),
+      ).wait;
+      return TeacherHomeMapper.attendanceClassOverview(
+        requireDataList(attendanceBody),
+        className: className,
+        exactStudentTotal: exactTotal,
+        fallbackStudentCount: fallbackStudentCount,
+      );
+    });
+  }
+
+  Future<int?> _fetchExactStudentCount(String classroomId, {Cancellation? cancellation}) async {
+    try {
+      final body = await _client.get(
+        ApiEndpoints.students,
+        query: {'classroomId': classroomId, 'page': 1, 'limit': 1},
+        cancellation: cancellation,
+      );
+      final map = requireMap(body);
+      final items = requireDataList(map);
+      final total = map.obj('pagination')?.integer('total');
+      if (total != null) return total;
+      return items.isEmpty ? 0 : null;
+    } on AppException catch (e) {
+      if (e.failure is CancelledFailure) rethrow;
+      return null;
+    }
+  }
+
+  @override
+  Future<Result<TodayCareOverview>> getTodayCareOverview(
+    String classroomId, {
+    required String dateKey,
+    Cancellation? cancellation,
+  }) {
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.careReports,
+        query: {'classroomId': classroomId},
+        cancellation: cancellation,
+      );
+      return TeacherHomeMapper.todayCareOverview(requireDataList(body), classroomId: classroomId, dateKey: dateKey);
     });
   }
 

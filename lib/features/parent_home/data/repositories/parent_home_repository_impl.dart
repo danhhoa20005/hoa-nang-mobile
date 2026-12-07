@@ -38,6 +38,63 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
   }
 
   @override
+  Future<Result<TodayPersonalCare?>> getTodayPersonalCare({
+    required String studentId,
+    required String todayKey,
+    Cancellation? cancellation,
+  }) {
+    final trimmedStudentId = studentId.trim();
+    if (trimmedStudentId.isEmpty) return Future.value(const Result.success(null));
+    return guardResult(() async {
+      final body = await _client.get(ApiEndpoints.studentDailyReports(trimmedStudentId), cancellation: cancellation);
+      return ParentHomeMapper.todayPersonalCare(requireDataList(body), studentId: trimmedStudentId, todayKey: todayKey);
+    });
+  }
+
+  @override
+  Future<Result<TodayClassCare?>> getTodayClassCare({
+    required String studentId,
+    String? classroomId,
+    required String todayKey,
+    Cancellation? cancellation,
+  }) {
+    // NOTE: Nếu học sinh chưa được xếp lớp thì không gửi classroomId rỗng lên server (400, P01-C).
+    final trimmedClassId = classroomId?.trim();
+    if (trimmedClassId == null || trimmedClassId.isEmpty) return Future.value(const Result.success(null));
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.careReports,
+        query: {'classroomId': trimmedClassId},
+        cancellation: cancellation,
+      );
+      return ParentHomeMapper.todayClassCare(
+        requireDataList(body),
+        studentId: studentId,
+        classroomId: trimmedClassId,
+        todayKey: todayKey,
+      );
+    });
+  }
+
+  @override
+  Future<Result<TodayPickupStatus?>> getTodayPickup({
+    required String studentId,
+    required String todayKey,
+    Cancellation? cancellation,
+  }) {
+    final trimmedStudentId = studentId.trim();
+    if (trimmedStudentId.isEmpty || todayKey.trim().isEmpty) return Future.value(const Result.success(null));
+    return guardResult(() async {
+      final body = await _client.get(
+        ApiEndpoints.pickups,
+        query: {'studentId': trimmedStudentId, 'pickupDate': todayKey},
+        cancellation: cancellation,
+      );
+      return ParentHomeMapper.todayPickup(requireDataList(body), studentId: trimmedStudentId, todayKey: todayKey);
+    });
+  }
+
+  @override
   Future<Result<TodayCareSummary?>> getTodayCareReport({
     required String studentId,
     String? classroomId,

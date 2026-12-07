@@ -9991,6 +9991,277 @@
   "rdProfReqFieldNationality": "Nationality",
   "rdProfReqFieldEthnicity": "Ethnicity",
   "rdProfReqFieldBirthPlace": "Place of birth",
+  "ptUpPersonalNotRecorded": "Not yet recorded for your child",
+  "ptUpClassCareSharedTitle": "Shared class update",
+  "ptUpClassCareSharedBy": "Sent by {name} at {time}",
+  "@ptUpClassCareSharedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpPersonalCareLoadError": "Could not load your child's personal log",
+  "ptUpClassCareLoadError": "Could not load the shared class report",
+  "ptUpHandoverConfirmedTitle": "Picked up",
+  "ptUpHandoverConfirmedSub": "Picked up by {picker} at {time}",
+  "@ptUpHandoverConfirmedSub": {
+    "placeholders": {
+      "picker": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpScheduledPickupSub": "Today's pickup: {picker} ({time})",
+  "@ptUpScheduledPickupSub": {
+    "placeholders": {
+      "picker": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpPickupStatusUnverified": "Could not verify today's pickup status",
+  "ptUpOpenChildProfile": "View child profile",
+  "ptUpCareFilterToday": "Today",
+  "ptUpCareFilterYesterday": "Yesterday",
+  "ptUpCareFilterPickDate": "Pick date",
+  "ptUpCareFilterHistory": "History",
+  "ptUpCareEmptyTodayTitle": "No care records for today yet",
+  "ptUpCareEmptyTodaySub": "Teachers update care logs after meals, naps, or activities. You can browse previous days anytime.",
+  "ptUpCareViewHistoryBtn": "View previous days",
+  "ptUpCareProgressDateTitle": "Updates for {date}",
+  "@ptUpCareProgressDateTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpCarePersonalCountBadge": "Personal log: {count}/4 items",
+  "@ptUpCarePersonalCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpCareClassAvailableBadge": "Class report available",
+  "ptUpCareClassPendingBadge": "No class report yet",
+  "ptUpAttFutureDay": "Upcoming school day",
+  "ptUpAttWeekendDay": "Weekend",
+  "ptUpAttOpenSameDayCare": "Open Care Book for this day",
+  "ptUpAttViewLeaveList": "Submitted leave requests",
+  "ptUpLeaveContactSchoolToCancel": "Need to cancel or change dates? Please contact your homeroom teacher or school office.",
+  "ptUpLeaveReviewTitle": "Review leave request before sending",
+  "ptUpLeaveConfirmSubmit": "Confirm & submit",
+  "ptUpPickupSectionToday": "Today's pickup & handover",
+  "ptUpPickupSectionScheduleCta": "Schedule authorized pickup",
+  "ptUpPickupSectionHistory": "Recent handover history",
+  "ptUpPickupVerifiedOtpBadge": "OTP verified",
+  "ptUpPickupHandoverNote": "Handover note: {note}",
+  "@ptUpPickupHandoverNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpMenuAllergyUnverifiedTitle": "Could not verify child allergy profile",
+  "ptUpMenuAllergyUnverifiedBody": "Allergy records failed to load. Please check directly with the homeroom teacher before meals or tap Retry.",
+  "ptUpMenuNoAllergyRecorded": "No food allergies currently recorded on your child's profile.",
+  "ptUpHealthTodaySectionTitle": "Today's health log",
+  "ptUpHealthTodayEmpty": "No personal health notes recorded for today yet.",
+  "ptUpHealthTodayLoadError": "Could not load today's health log.",
+  "ptUpTuitionAllPeriods": "All billing periods",
+  "ptUpProfileReviewerMeta": "Reviewed by {reviewer} • {time}",
+  "@ptUpProfileReviewerMeta": {
+    "placeholders": {
+      "reviewer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpMenuParentGroupChild": "Child information",
+  "ptUpMenuParentGroupDaily": "Daily life & learning",
+  "ptUpMenuParentGroupFinance": "Finance",
+  "ptUpMenuParentGroupComms": "Communication & support",
+  "ptUpMenuParentGroupAccount": "Account",
+  "ptUpMenuTeacherGroupAccount": "Account",
+  "ptUpTeacherChecklistCareTitle": "Send class care report",
+  "ptUpTeacherChecklistCareDoneSub": "Class report sent at {time} ({count}/4 shared items)",
+  "@ptUpTeacherChecklistCareDoneSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherChecklistCareTodoSub": "Today's shared class report not sent yet",
+  "ptUpTeacherChecklistUnverifiedSub": "Could not verify — tap to open or retry",
+  "ptUpTeacherTagUnverified": "Unverified",
+  "ptUpTeacherTagUnmarked": "Unmarked {count}",
+  "@ptUpTeacherTagUnmarked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherTagAllAbsent": "All absent",
+  "ptUpTeacherChecklistPartialSummary": "{todo} remaining • {unverified} unverified",
+  "@ptUpTeacherChecklistPartialSummary": {
+    "placeholders": {
+      "todo": {
+        "type": "int"
+      },
+      "unverified": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherHeadcountRecordedOnly": "{recorded} students recorded (total roster unavailable)",
+  "@ptUpTeacherHeadcountRecordedOnly": {
+    "placeholders": {
+      "recorded": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherDepartedBadge": "Picked up: {count}",
+  "@ptUpTeacherDepartedBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherLateIncludedNote": "Includes {count} late arrivals",
+  "@ptUpTeacherLateIncludedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherPendingLeavesCrossCheckTitle": "Student leaves to cross-check",
+  "ptUpTeacherPendingLeavesCrossCheckSub": "{count} pending principal review — cross-check attendance",
+  "@ptUpTeacherPendingLeavesCrossCheckSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpTeacherDietaryStaleWarning": "Could not refresh dietary alerts — showing previous data. Please reload before meals.",
+  "ptUpRosterDietaryErrorTitle": "Could not load class dietary alerts",
+  "ptUpStudentEmergencySection": "Emergency contact & pickers",
+  "ptUpAttSearchHint": "Search by student name or code...",
+  "ptUpAttFilterUnmarked": "Unmarked ({count})",
+  "@ptUpAttFilterUnmarked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpAttMarkUnmarkedPresent": "Mark Present ({count} unmarked)",
+  "@ptUpAttMarkUnmarkedPresent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ptUpAttUndoBulkDraft": "Undo bulk draft",
+  "ptUpAttEmptyFilter": "No students match the current filter.",
+  "ptUpLeaveAttLoadFailed": "Could not load today's attendance for cross-checking.",
+  "ptUpLeaveApprovedNeedsSync": "Approved by Principal — please cross-check and mark Excused Absence on class attendance.",
+  "ptUpLeaveApprovedMismatch": "Approved leave conflicts with recorded attendance ({status}) — please verify.",
+  "@ptUpLeaveApprovedMismatch": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpLeaveOpenClassAttendance": "Open class attendance",
+  "ptUpCareQuickLabel": "Quick insert chips (tap to insert, freely editable):",
+  "ptUpCareQuickClassMeals1": "Most children finished their meals",
+  "ptUpCareQuickClassMeals2": "Class ate with good appetite",
+  "ptUpCareQuickClassMeals3": "Slow eaters noted individually",
+  "ptUpCareQuickClassSleep1": "Class napped on schedule",
+  "ptUpCareQuickClassSleep2": "Most children slept soundly",
+  "ptUpCareQuickClassAct1": "Arts & crafts activity",
+  "ptUpCareQuickClassAct2": "Outdoor play & exercise",
+  "ptUpCareQuickClassAct3": "Music & storytelling",
+  "ptUpCareQuickClassHealth1": "Class health & energy stable",
+  "ptUpCareQuickClassHealth2": "Monitored temperatures during the day",
+  "ptUpCareQuickPersonalMeals1": "Finished full meal",
+  "ptUpCareQuickPersonalMeals2": "Ate less than usual",
+  "ptUpCareQuickPersonalMeals3": "Skipped meal / low appetite",
+  "ptUpCareQuickPersonalSleep1": "Slept soundly",
+  "ptUpCareQuickPersonalSleep2": "Took longer to fall asleep",
+  "ptUpCareQuickPersonalSleep3": "Slept lightly / did not nap",
+  "ptUpCareQuickPersonalAct1": "Participated enthusiastically",
+  "ptUpCareQuickPersonalAct2": "Played cooperatively with peers",
+  "ptUpCareQuickPersonalHealth1": "Alert and cheerful",
+  "ptUpCareQuickPersonalHealth2": "Needs follow-up monitoring at home",
+  "ptUpCareAllergyUnverifiedNotice": "Automatic allergy lookup unavailable — please check student health records directly before meals.",
+  "ptUpCareNoteActionFor": "Private note for {name}",
+  "@ptUpCareNoteActionFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpCarePersonalLogActionFor": "Personal care log for {name}",
+  "@ptUpCarePersonalLogActionFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpPickupScheduledPickerLabel": "Scheduled picker: {name} ({relation})",
+  "@ptUpPickupScheduledPickerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpMealDailyLoadFailed": "Could not load detailed meal counts for this date.",
+  "ptUpAnnouncementAudienceNote": "Recipients: Parents of {className}",
+  "@ptUpAnnouncementAudienceNote": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      }
+    }
+  },
+  "ptUpChatSentConfirmed": "Sent",
+  "ptUpMenuTeacherStaffTimekeeping": "Staff timekeeping",
+  "ptUpMenuTeacherStaffLeave": "Personal staff leave",
+  "ptUpSectionRefreshFailed": "Could not refresh this section — showing previous data.",
   "settingsRoleParent": "Parent",
   "settingsRoleTeacher": "Teacher",
   "settingsUsernameLabel": "Username",

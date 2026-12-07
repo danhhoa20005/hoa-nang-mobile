@@ -48,6 +48,7 @@ const _teacherSession = AuthSession(
 );
 
 const _child = StudentSummary(id: 'stu-1', fullName: 'Bé Minh Anh', className: 'Lớp Mầm 1', classroomId: 'c1');
+const _child2 = StudentSummary(id: 'stu-2', fullName: 'Bé Gia Bảo', className: 'Lớp Chồi 2', classroomId: 'c2');
 
 Future<void> _loadBundledNunito() async {
   final loader = FontLoader('Nunito');
@@ -108,9 +109,9 @@ void main() {
     teacherHomeBloc = _MockTeacherHomeBloc();
 
     sl.registerFactory<ParentHomeBloc>(() => parentHomeBloc);
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+    when(() => childBloc.state).thenReturn(
+      const ChildSelectorState(status: LoadStatus.success, children: [_child, _child2], selectedId: 'stu-1'),
+    );
     when(() => parentHomeBloc.state).thenReturn(
       ParentHomeState(
         studentId: 'stu-1',
@@ -120,14 +121,46 @@ void main() {
           status: LoadStatus.success,
           data: TodayAttendance(status: 'present', checkInTime: DateTime.utc(2026, 12, 1, 0, 35)),
         ),
+        todayPickup: const HomeSectionState(
+          status: LoadStatus.success,
+          data: TodayPickupStatus(
+            status: 'scheduled',
+            pickerName: 'Ông Nội',
+            pickerRelationship: 'Ông',
+            expectedPickupTime: '16:30',
+          ),
+        ),
+        personalCare: const HomeSectionState(
+          status: LoadStatus.success,
+          data: TodayPersonalCare(
+            dateKey: '2026-12-01',
+            meals: 'Ăn hết suất cháo yến mạch',
+            sleep: 'Ngủ sâu 90 phút',
+            health: 'Bình thường',
+            activities: 'Vẽ tranh màu nước',
+          ),
+        ),
+        classCare: HomeSectionState(
+          status: LoadStatus.success,
+          data: TodayClassCare(
+            dateKey: '2026-12-01',
+            className: 'Lớp Mầm 1',
+            meals: 'Cả lớp ăn ngoan bữa trưa',
+            sleep: 'Giờ ngủ trưa yên tĩnh',
+            activities: 'Góc nghệ thuật mùa xuân',
+            privateNote: 'Bé vui vẻ, uống đủ nước ấm sau giờ ra chơi.',
+            recordedByName: 'Cô Lan Phương',
+            sentAt: DateTime.utc(2026, 12, 1, 4, 15),
+          ),
+        ),
         care: const HomeSectionState(
           status: LoadStatus.success,
           data: TodayCareSummary(
             dateKey: '2026-12-01',
-            meals: 'Ăn tốt',
-            sleep: '90 phút',
+            meals: 'Ăn hết suất cháo yến mạch',
+            sleep: 'Ngủ sâu 90 phút',
             health: 'Bình thường',
-            activities: 'Vẽ tranh',
+            activities: 'Vẽ tranh màu nước',
           ),
         ),
         announcements: const HomeSectionState(
@@ -136,7 +169,7 @@ void main() {
         ),
         menu: const HomeSectionState(status: LoadStatus.empty),
         tuition: const HomeSectionState(status: LoadStatus.empty),
-        lastUpdated: DateTime.utc(2026, 12, 1, 4),
+        lastUpdated: DateTime.utc(2026, 12, 1, 4, 15),
       ),
     );
     when(() => classBloc.state).thenReturn(
@@ -166,7 +199,24 @@ void main() {
         ),
         pickup: const SectionSlice(
           status: LoadStatus.success,
-          data: PickupOverview(totalStudents: 24, presentCount: 21, departedCount: 4, waitingCount: 17),
+          data: PickupOverview(
+            totalStudents: 24,
+            presentCount: 21,
+            departedCount: 4,
+            waitingCount: 17,
+            unmarkedCount: 2,
+            absentCount: 1,
+          ),
+        ),
+        todayCare: SectionSlice(
+          status: LoadStatus.success,
+          data: TodayCareOverview(
+            hasSentClassReport: true,
+            filledCommonCount: 4,
+            studentNotesCount: 3,
+            recordedByName: 'Cô Lan Phương',
+            sentAt: DateTime.utc(2026, 12, 1, 4, 10),
+          ),
         ),
         pendingLeaves: const SectionSlice(
           status: LoadStatus.success,

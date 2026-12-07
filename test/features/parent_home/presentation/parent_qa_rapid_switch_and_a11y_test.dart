@@ -78,7 +78,17 @@ void main() {
         () => repo.getUnreadNotifications(cancellation: any(named: 'cancellation')),
       ).thenAnswer((_) async => const Result.success(2));
       when(
-        () => repo.getTodayCareReport(
+        () => repo.getTodayPersonalCare(
+          studentId: any(named: 'studentId'),
+          todayKey: any(named: 'todayKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((inv) async {
+        final sid = inv.namedArguments[#studentId] as String;
+        return Result.success(TodayPersonalCare(dateKey: '2026-12-05', meals: 'Meal-$sid'));
+      });
+      when(
+        () => repo.getTodayClassCare(
           studentId: any(named: 'studentId'),
           classroomId: any(named: 'classroomId'),
           todayKey: any(named: 'todayKey'),
@@ -86,8 +96,15 @@ void main() {
         ),
       ).thenAnswer((inv) async {
         final sid = inv.namedArguments[#studentId] as String;
-        return Result.success(TodayCareSummary(dateKey: '2026-12-05', privateNote: 'Note-$sid'));
+        return Result.success(TodayClassCare(dateKey: '2026-12-05', privateNote: 'Note-$sid'));
       });
+      when(
+        () => repo.getTodayPickup(
+          studentId: any(named: 'studentId'),
+          todayKey: any(named: 'todayKey'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(null));
       when(
         () => repo.getTodayMenu(
           classroomId: any(named: 'classroomId'),
@@ -136,7 +153,8 @@ void main() {
 
       expect(bloc.state.studentId, 'stu-A');
       expect(bloc.state.attendance.data?.note, 'Bé A đi học đúng giờ');
-      expect(bloc.state.care.data?.privateNote, 'Note-stu-A');
+      expect(bloc.state.personalCare.data?.meals, 'Meal-stu-A');
+      expect(bloc.state.classCare.data?.privateNote, 'Note-stu-A');
       await bloc.close();
     });
 

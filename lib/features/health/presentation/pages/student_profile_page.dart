@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/selection_scope.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/constants/preschool_enums.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -356,19 +358,21 @@ class _ProfileBody extends StatelessWidget {
             onRetry: onRetryTransfer,
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        AppButton(
-          label: l10n.healthProfileRequestUpdateButton,
-          icon: Icons.edit_note_rounded,
-          onPressed: () => context.push(ProfileRequestsPaths.create),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: l10n.rdHealthViewProfileRequestsBtn,
-          icon: Icons.assignment_outlined,
-          variant: AppButtonVariant.outlined,
-          onPressed: () => context.push(ProfileRequestsPaths.list),
-        ),
+        if (isAnyTenantModuleEnabled(context, TenantModules.profileRequestsAnyOf)) ...[
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            label: l10n.healthProfileRequestUpdateButton,
+            icon: Icons.edit_note_rounded,
+            onPressed: () => context.push(ProfileRequestsPaths.create),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(
+            label: l10n.rdHealthViewProfileRequestsBtn,
+            icon: Icons.assignment_outlined,
+            variant: AppButtonVariant.outlined,
+            onPressed: () => context.push(ProfileRequestsPaths.list),
+          ),
+        ],
       ],
     );
   }

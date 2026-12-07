@@ -55,6 +55,25 @@ extension JsonReader on JsonMap {
     return requireMoney(key);
   }
 
+  /// Đọc trường số tiền bắt buộc không âm (`>= 0`); từ chối số âm bằng [MalformedResponseFailure].
+  int requireNonNegativeMoney(String key) {
+    final value = requireMoney(key);
+    if (value < 0) {
+      throw AppException(MalformedResponseFailure(message: 'Negative monetary value for field $key'));
+    }
+    return value;
+  }
+
+  /// Đọc trường số tiền tùy chọn không âm (`>= 0`), giữ nguyên `null` khi trường vắng mặt/null
+  /// để UI phân biệt rõ "chưa có số liệu" với `0 ₫`.
+  int? nullableNonNegativeMoney(String key) {
+    if (!containsKey(key) || this[key] == null) return null;
+    return requireNonNegativeMoney(key);
+  }
+
+  /// Đọc trường số tiền tùy chọn không âm (`>= 0`), trả [fallback] khi vắng mặt/null.
+  int optionalNonNegativeMoney(String key, [int fallback = 0]) => nullableNonNegativeMoney(key) ?? fallback;
+
   static int? _parseStrictMoney(Object? raw) {
     if (raw is int) return raw;
     if (raw is double) return raw.isFinite ? raw.round() : null;

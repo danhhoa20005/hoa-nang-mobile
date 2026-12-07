@@ -8,8 +8,10 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../domain/entities/nutrition_entities.dart';
 import '../bloc/nutrition_bloc.dart';
+import 'dietary_alerts_card.dart';
 import 'meal_serving_card.dart';
 import 'menu_weekday_bar.dart';
 
@@ -186,6 +188,33 @@ class _ClassDayMealDetailSheetState extends State<_ClassDayMealDetailSheet> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
+                if (state.dietaryAlertsFailure != null) ...[
+                  if (state.dietaryAlerts != null)
+                    DietaryAlertsCard(
+                      alerts: state.dietaryAlerts,
+                      failure: state.dietaryAlertsFailure,
+                      onRetry: () => context.read<NutritionBloc>().add(
+                        NutritionRequested(classroomId: state.classroomId, isTeacher: true),
+                      ),
+                    )
+                  else
+                    LucianInlineAlert(
+                      title: l10n.nutritionAlertsRefreshErrorTitle,
+                      message: failureMessage(l10n, state.dietaryAlertsFailure!),
+                      tone: LucianAlertTone.danger,
+                      dismissible: false,
+                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                if (state.dailySummaryFailure != null) ...[
+                  LucianInlineAlert(
+                    title: l10n.ptUpMealDailyLoadFailed,
+                    message: failureMessage(l10n, state.dailySummaryFailure!),
+                    tone: LucianAlertTone.warning,
+                    dismissible: false,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
                 _ServingSummarySection(serving: serving, plannedCount: plannedCount, locale: locale),
                 const SizedBox(height: AppSpacing.sm),
                 if (dayMenu == null || !dayMenu.hasAnyMeal)
@@ -235,16 +264,17 @@ class _ServingSummarySection extends StatelessWidget {
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xxs,
             children: [
-              if (plannedCount != null)
-                AppStatusChip(
-                  label: l10n.rdNutrPlannedServings('$plannedCount'),
-                  tone: StatusTone.neutral,
-                  icon: Icons.groups_2_outlined,
-                  dense: true,
-                ),
+              AppStatusChip(
+                label: l10n.rdNutrPlannedServings(plannedCount == null ? '—' : '$plannedCount'),
+                tone: StatusTone.neutral,
+                icon: Icons.groups_2_outlined,
+                dense: true,
+              ),
               if (serving != null) ...[
                 AppStatusChip(
-                  label: l10n.nutritionServingCooked(serving!.cookedCount),
+                  label: serving!.cookedCount != null
+                      ? l10n.nutritionServingCooked(serving!.cookedCount!)
+                      : l10n.rdNutrHistoryCooked('—'),
                   tone: StatusTone.info,
                   icon: Icons.soup_kitchen_outlined,
                   dense: true,

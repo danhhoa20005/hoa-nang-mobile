@@ -35,6 +35,8 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     on<TeacherAttendanceLoadEvent>(_onLoad, transformer: restartable());
     on<TeacherAttendanceStatusChanged>(_onStatus);
     on<TeacherAttendanceNoteChanged>(_onNote);
+    on<TeacherAttendanceSearchChanged>(_onSearchChanged);
+    on<TeacherAttendanceFilterChanged>(_onFilterChanged);
     on<TeacherAttendanceAllPresentMarked>(_onAllPresent);
     on<TeacherAttendanceBulkMarkUndone>(_onBulkMarkUndone);
     on<TeacherAttendanceSubmitted>(_onSubmit, transformer: droppable());
@@ -107,6 +109,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
             status: _statusFor(mergedRows),
             rows: mergedRows,
             rowResults: const {},
+            clearBulkUndoSnapshot: true,
             clearOutcome: true,
             lastUpdated: _clock(),
           ),
@@ -117,7 +120,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
 
   void _onStatus(TeacherAttendanceStatusChanged event, Emitter<TeacherAttendanceState> emit) {
     if (state.isSubmitting) return;
-    emit(state.updateRow(event.studentId, (r) => r.withDraft(status: event.status)));
+    emit(state.updateRow(event.studentId, (r) => r.withDraft(status: event.status), dropFromBulkUndo: true));
   }
 
   void _onNote(TeacherAttendanceNoteChanged event, Emitter<TeacherAttendanceState> emit) {
@@ -125,29 +128,41 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     emit(state.updateRow(event.studentId, (r) => r.withDraft(note: event.note)));
   }
 
-  /// Chỉ điền "Có mặt" cho học sinh CHƯA có trạng thái — không ghi đè lựa chọn khác.
+  void _onSearchChanged(TeacherAttendanceSearchChanged event, Emitter<TeacherAttendanceState> emit) {
+    emit(state.copyWith(searchQuery: event.query.trim()));
+  }
+
+  void _onFilterChanged(TeacherAttendanceFilterChanged event, Emitter<TeacherAttendanceState> emit) {
+    emit(state.copyWith(filter: event.filter));
+  }
+
+  /// Chỉ điền "Có mặt" cho học sinh CHƯA có trạng thái trên toàn bộ `state.rows` — không ghi đè lựa chọn khác.
   void _onAllPresent(TeacherAttendanceAllPresentMarked event, Emitter<TeacherAttendanceState> emit) {
     if (state.isSubmitting) return;
+    final snapshot = <String, AttendanceStatus?>{
+      for (final r in state.rows)
+        if (r.draftStatus == null) r.studentId: null,
+    };
+    if (snapshot.isEmpty) return;
     final rows = [
       for (final r in state.rows) r.draftStatus == null ? r.withDraft(status: AttendanceStatus.present) : r,
     ];
-    emit(state.copyWith(rows: rows));
+    emit(state.copyWith(rows: rows, bulkUndoSnapshot: snapshot));
   }
 
   /// Hoàn tác thao tác "Có mặt tất cả" về bản chụp trạng thái nháp ngay trước đó.
   void _onBulkMarkUndone(TeacherAttendanceBulkMarkUndone event, Emitter<TeacherAttendanceState> emit) {
-    if (state.isSubmitting || event.previousStatuses.isEmpty) return;
+    if (state.isSubmitting) return;
+    final target = event.previousStatuses.isNotEmpty ? event.previousStatuses : state.bulkUndoSnapshot;
+    if (target == null || target.isEmpty) return;
     final rows = [
       for (final r in state.rows)
-        if (event.previousStatuses.containsKey(r.studentId))
-          r.withDraft(
-            status: event.previousStatuses[r.studentId],
-            clearStatus: event.previousStatuses[r.studentId] == null,
-          )
+        if (target.containsKey(r.studentId))
+          r.withDraft(status: target[r.studentId], clearStatus: target[r.studentId] == null)
         else
           r,
     ];
-    emit(state.copyWith(rows: rows));
+    emit(state.copyWith(rows: rows, clearBulkUndoSnapshot: true));
   }
 
   Future<void> _onSubmit(TeacherAttendanceSubmitted event, Emitter<TeacherAttendanceState> emit) async {
@@ -186,6 +201,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
       submitStatus: nextSubmitStatus,
       outcome: outcome,
       submitSeq: state.submitSeq + 1,
+      clearBulkUndoSnapshot: true,
       rowResults: {for (final r in outcome.rows.where((r) => !r.isOk)) r.studentId: r},
     );
     reload.fold(

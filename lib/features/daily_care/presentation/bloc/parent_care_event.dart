@@ -9,7 +9,12 @@ sealed class ParentCareEvent extends Equatable {
 
 /// Trang mở lần đầu hoặc phụ huynh đổi con.
 final class ParentCareStudentChanged extends ParentCareEvent {
-  const ParentCareStudentChanged({required this.studentId, this.classroomId, this.force = false});
+  const ParentCareStudentChanged({
+    required this.studentId,
+    this.classroomId,
+    this.force = false,
+    this.studentsModuleEnabled,
+  });
 
   final String studentId;
   final String? classroomId;
@@ -17,8 +22,11 @@ final class ParentCareStudentChanged extends ParentCareEvent {
   /// Tải lại kể cả khi cùng trẻ (ví dụ lớp của trẻ vừa đổi).
   final bool force;
 
+  /// Trạng thái bật/tắt module `students` từ phiên hiện tại (nếu truyền từ UI).
+  final bool? studentsModuleEnabled;
+
   @override
-  List<Object?> get props => [studentId, classroomId, force];
+  List<Object?> get props => [studentId, classroomId, force, studentsModuleEnabled];
 }
 
 /// Kéo để tải lại / bấm thử lại.
@@ -26,7 +34,7 @@ final class ParentCareRefreshed extends ParentCareEvent {
   const ParentCareRefreshed();
 }
 
-/// Lọc theo ngày (`null` = tất cả).
+/// Lọc theo ngày (`null` = Lịch sử tất cả các ngày).
 final class ParentCareFilterChanged extends ParentCareEvent {
   const ParentCareFilterChanged(this.dateKey);
 

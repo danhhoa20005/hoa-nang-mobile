@@ -30,7 +30,7 @@ class TuitionBreakdownCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text(l10n.tuitionPeriod(invoice.period), style: theme.textTheme.titleLarge),
+            title: Text(l10n.tuitionPeriod(Formatters.period(invoice.period)), style: theme.textTheme.titleLarge),
             subtitle: invoice.studentName.isNotEmpty || invoice.className.isNotEmpty
                 ? Text(
                     [invoice.studentName, invoice.className].where((s) => s.isNotEmpty).join(' · '),

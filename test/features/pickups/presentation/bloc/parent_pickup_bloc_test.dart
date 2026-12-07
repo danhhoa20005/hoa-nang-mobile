@@ -205,6 +205,13 @@ void main() {
         when(
           () => pickupRepo.getPickups(
             studentId: 's1',
+            pickupDate: any(named: 'pickupDate'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([]));
+        when(
+          () => pickupRepo.getPickups(
+            studentId: 's1',
             pickupDate: '2026-11-30',
             cancellation: any(named: 'cancellation'),
           ),
@@ -216,26 +223,29 @@ void main() {
             cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) async => const Result.success([tomorrowScheduled]));
+        when(
+          () => pickupRepo.getPickups(
+            studentId: 's1',
+            pickupDate: '2026-11-27',
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([_confirmed]));
       },
       build: build,
       act: (b) => b.add(const ParentPickupStudentChanged(studentId: 's1')),
       verify: (b) {
         expect(b.state.status, LoadStatus.success);
         expect(b.state.upcomingRecords.map((r) => r.id), ['p1', 'p_tomorrow']);
-        verify(
-          () => pickupRepo.getPickups(
-            studentId: 's1',
-            pickupDate: '2026-11-30',
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).called(1);
-        verify(
-          () => pickupRepo.getPickups(
-            studentId: 's1',
-            pickupDate: '2026-12-01',
-            cancellation: any(named: 'cancellation'),
-          ),
-        ).called(1);
+        expect(b.state.historyRecords.map((r) => r.id), ['p2']);
+        for (final dateKey in const ['2026-11-30', '2026-12-01', '2026-11-27', '2026-11-26', '2026-11-25']) {
+          verify(
+            () => pickupRepo.getPickups(
+              studentId: 's1',
+              pickupDate: dateKey,
+              cancellation: any(named: 'cancellation'),
+            ),
+          ).called(1);
+        }
       },
     );
 

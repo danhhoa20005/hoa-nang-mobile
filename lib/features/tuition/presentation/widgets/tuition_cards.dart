@@ -149,7 +149,7 @@ class TuitionInvoiceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.tuitionPeriod(invoice.period), style: theme.textTheme.titleMedium),
+          Text(l10n.tuitionPeriod(Formatters.period(invoice.period)), style: theme.textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           TuitionStatusChips(invoice: invoice, now: now),
           const SizedBox(height: AppSpacing.sm),

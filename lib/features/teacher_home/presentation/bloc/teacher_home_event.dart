@@ -1,7 +1,7 @@
 part of 'teacher_home_bloc.dart';
 
 /// Các khối dữ liệu độc lập trên màn hình Hôm nay của giáo viên.
-enum TeacherHomeSection { classOverview, pickup, pendingLeaves, dietaryAlerts, operationalAlerts }
+enum TeacherHomeSection { classOverview, todayCare, pickup, pendingLeaves, dietaryAlerts, operationalAlerts }
 
 sealed class TeacherHomeEvent extends Equatable {
   const TeacherHomeEvent();
@@ -16,12 +16,14 @@ sealed class TeacherHomeLoadEvent extends TeacherHomeEvent {
 
 /// Mở trang hoặc đổi lớp đang chọn.
 final class TeacherHomeStarted extends TeacherHomeLoadEvent {
-  const TeacherHomeStarted(this.classroomId);
+  const TeacherHomeStarted(this.classroomId, {this.fallbackStudentCount, this.className = ''});
 
   final String classroomId;
+  final int? fallbackStudentCount;
+  final String className;
 
   @override
-  List<Object?> get props => [classroomId];
+  List<Object?> get props => [classroomId, fallbackStudentCount, className];
 }
 
 final class TeacherHomeRefreshed extends TeacherHomeLoadEvent {

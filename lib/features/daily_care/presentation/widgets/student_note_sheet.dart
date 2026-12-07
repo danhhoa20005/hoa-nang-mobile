@@ -42,7 +42,7 @@ class _StudentNoteSheetState extends State<_StudentNoteSheet> {
     final theme = Theme.of(context);
     final tooLong = _controller.text.trim().length > kCareFieldMaxLength;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
         child: Column(
           mainAxisSize: MainAxisSize.min,

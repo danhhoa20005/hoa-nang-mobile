@@ -154,6 +154,22 @@ void main() {
         () => TuitionMapper.paymentFromJson({'_id': 'p1', 'amount': 'invalid'}),
         throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
       );
+      // P-09: Từ chối số tiền âm ở mọi đối tượng và giữ null cho totalAmount/paidAmount thiếu trên biên lai.
+      expect(
+        () => TuitionMapper.invoiceFromJson({'_id': 'inv-neg', 'totalAmount': -1000, 'paidAmount': 0}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+      expect(
+        () => TuitionMapper.receiptFromJson({'receiptNumber': 'PT-NEG', 'amount': 1000, 'totalAmount': -1}),
+        throwsA(isA<AppException>().having((e) => e.failure, 'failure', isA<MalformedResponseFailure>())),
+      );
+      final partialMetaReceipt = TuitionMapper.receiptFromJson({
+        'receiptNumber': 'PT-NULL',
+        'amount': 2000000,
+        'method': 'cash',
+      });
+      expect(partialMetaReceipt.totalAmount, isNull);
+      expect(partialMetaReceipt.paidAmount, isNull);
     });
   });
 

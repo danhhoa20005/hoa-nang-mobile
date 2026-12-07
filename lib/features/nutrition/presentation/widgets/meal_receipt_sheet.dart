@@ -119,7 +119,7 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
       builder: (context, state) {
         final isSubmitting = state.submitStatus == SubmitStatus.submitting;
         final failure = state.submitStatus == SubmitStatus.failure ? state.submitFailure : null;
-        final isUnknownWrite = failure is TimeoutFailure || failure is UnknownFailure;
+        final isUnknownWrite = failure is TimeoutFailure || failure is NetworkFailure || failure is UnknownFailure;
         final serverError = failure != null && !isUnknownWrite ? failureMessage(l10n, failure) : null;
         final classNameLabel = _resolveClassName(state, l10n.commonNotAvailable);
         final dateLabel = Formatters.dateKeyDisplay(widget.record.dateKey);

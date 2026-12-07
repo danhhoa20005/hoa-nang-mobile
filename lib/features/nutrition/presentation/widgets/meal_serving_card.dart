@@ -143,16 +143,17 @@ class MealServingCard extends StatelessWidget {
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xxs,
               children: [
-                if (effectivePlanned != null)
-                  AppStatusChip(
-                    label: l10n.rdNutrPlannedServings('$effectivePlanned'),
-                    tone: StatusTone.neutral,
-                    icon: Icons.event_note_outlined,
-                    dense: true,
-                  ),
+                AppStatusChip(
+                  label: l10n.rdNutrPlannedServings(effectivePlanned == null ? '—' : '$effectivePlanned'),
+                  tone: StatusTone.neutral,
+                  icon: Icons.event_note_outlined,
+                  dense: true,
+                ),
                 if (data != null) ...[
                   AppStatusChip(
-                    label: l10n.nutritionServingCooked(data.cookedCount),
+                    label: data.cookedCount != null
+                        ? l10n.nutritionServingCooked(data.cookedCount!)
+                        : l10n.rdNutrHistoryCooked('—'),
                     tone: StatusTone.info,
                     icon: Icons.soup_kitchen_outlined,
                     dense: true,

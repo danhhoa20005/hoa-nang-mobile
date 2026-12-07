@@ -15,7 +15,12 @@ void registerLeaveRequestsModule(GetIt sl) {
     ..registerLazySingleton(() => SubmitLeaveRequest(sl()))
     ..registerLazySingleton(() => CancelLeaveRequest(sl()))
     ..registerFactory(
-      () => LeaveRequestListBloc(sl(), cancelLeaveRequest: sl(), repository: sl<LeaveRequestRepository>()),
+      () => LeaveRequestListBloc(
+        sl(),
+        cancelLeaveRequest: sl(),
+        repository: sl<LeaveRequestRepository>(),
+        canCancelPendingLeave: false,
+      ),
     )
     ..registerFactory(() => LeaveRequestFormBloc(sl()));
 }

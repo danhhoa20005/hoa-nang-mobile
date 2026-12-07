@@ -123,11 +123,24 @@ class _GrowthChartCardState extends State<GrowthChartCard> {
     for (final r in widget.records) {
       final value = _metric == _GrowthMetric.height ? r.heightCm : r.weightKg;
       if (value == null) continue;
-      final label = r.date == null ? '—' : Formatters.date(r.date, locale);
-      final shortLabel = r.date == null ? '—' : '${r.date!.month}/${r.date!.year % 100}';
+      final trimmedMonth = r.month.trim();
+      final label = r.date != null
+          ? Formatters.date(r.date, locale)
+          : (trimmedMonth.isNotEmpty ? Formatters.period(trimmedMonth) : '—');
+      final shortLabel = r.date != null ? '${r.date!.month}/${r.date!.year % 100}' : _shortPeriod(trimmedMonth);
       result.add(GrowthChartPoint(dateLabel: label, shortLabel: shortLabel, value: value));
     }
     return result;
+  }
+
+  static String _shortPeriod(String rawMonth) {
+    if (rawMonth.isEmpty) return '—';
+    final parts = rawMonth.split('-');
+    if (parts.length == 2 && parts[0].length == 4 && parts[1].length == 2) {
+      final monthNum = int.tryParse(parts[1]);
+      return '${monthNum ?? parts[1]}/${parts[0].substring(2)}';
+    }
+    return Formatters.period(rawMonth);
   }
 }
 

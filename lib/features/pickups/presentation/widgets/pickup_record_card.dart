@@ -7,6 +7,7 @@ import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
@@ -125,16 +126,27 @@ class PickupRecordCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xxs,
             children: [
-              Expanded(
-                child: Text(
-                  pickerTitle.isEmpty ? l10n.commonNotAvailable : pickerTitle,
-                  style: theme.textTheme.titleSmall,
-                ),
+              Text(pickerTitle.isEmpty ? l10n.commonNotAvailable : pickerTitle, style: theme.textTheme.titleSmall),
+              Wrap(
+                spacing: AppSpacing.xxs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  status.chip(dense: true),
+                  if (record.isConfirmed && record.authorizationMethod == 'otp')
+                    AppStatusChip(
+                      label: l10n.ptUpPickupVerifiedOtpBadge,
+                      tone: StatusTone.info,
+                      icon: Icons.verified_user_outlined,
+                      dense: true,
+                    ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.xs),
-              status.chip(dense: true),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -143,6 +155,13 @@ class PickupRecordCard extends StatelessWidget {
             InfoRow(icon: Icons.phone_outlined, label: l10n.pickupsPickerLabel, value: record.picker.phone),
           if (record.note.trim().isNotEmpty)
             InfoRow(icon: Icons.notes_outlined, label: l10n.commonNote, value: record.note.trim()),
+          if (record.isConfirmed && record.confirmationNote.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xxs),
+            Text(
+              l10n.ptUpPickupHandoverNote(record.confirmationNote.trim()),
+              style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
           if (record.confirmedByName.isNotEmpty)
             InfoRow(icon: Icons.verified_user_outlined, label: l10n.pickupsConfirmedBy, value: record.confirmedByName),
           if (record.confirmedAt != null)

@@ -8,6 +8,23 @@ abstract interface class TeacherHomeRepository {
 
   Future<Result<ClassOverview>> getClassOverview(String classroomId, {Cancellation? cancellation});
 
+  /// Dựng tổng quan chuyên cần trực tiếp từ `/attendance/class/:id` (kèm `/students` nếu
+  /// [canReadStudents] bật) để phân hệ điểm danh hoạt động độc lập khi `reports=OFF` (`T-02`).
+  Future<Result<ClassOverview>> getAttendanceClassOverview(
+    String classroomId, {
+    required String dateKey,
+    bool canReadStudents = true,
+    int? fallbackStudentCount,
+    String className = '',
+    Cancellation? cancellation,
+  });
+
+  Future<Result<TodayCareOverview>> getTodayCareOverview(
+    String classroomId, {
+    required String dateKey,
+    Cancellation? cancellation,
+  });
+
   Future<Result<PickupOverview>> getPickupOverview(
     String classroomId, {
     required String dateKey,

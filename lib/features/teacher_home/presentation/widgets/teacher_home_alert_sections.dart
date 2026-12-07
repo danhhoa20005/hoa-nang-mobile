@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
@@ -14,7 +14,7 @@ import '../../domain/entities/teacher_home_entities.dart';
 import '../../teacher_home_routes.dart';
 import 'teacher_home_sections.dart';
 
-/// (c) Đơn xin nghỉ đang chờ duyệt của lớp (giáo viên CHỈ XEM, tuyệt đối không có nút duyệt/từ chối).
+/// (c) Đơn nghỉ học sinh cần đối chiếu sĩ số lớp (giáo viên CHỈ XEM/ĐỐI CHIẾU, không có nút duyệt/từ chối).
 class PendingLeavesSection extends StatelessWidget {
   const PendingLeavesSection({super.key, required this.slice, required this.onRetry});
 
@@ -29,15 +29,15 @@ class PendingLeavesSection extends StatelessWidget {
       onRetry: onRetry,
       emptyMessage: l10n.teacherHomeNoPendingLeaves,
       builder: (context, items) {
-        void openLeaves() => context.push(TeacherHomePaths.leaveRequests);
+        void openLeaves() => pushFromTeacherHome(context, TeacherHomePaths.leaveRequests);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             LucianInlineAlert(
               tone: LucianAlertTone.info,
               icon: Icons.event_busy_outlined,
-              title: l10n.teacherHomePendingLeavesCount(items.length),
-              message: l10n.teacherHomePendingLeavesNotice,
+              title: l10n.ptUpTeacherPendingLeavesCrossCheckTitle,
+              message: l10n.ptUpTeacherPendingLeavesCrossCheckSub(items.length),
             ),
             const SizedBox(height: AppSpacing.xs),
             HnGroupedCard(
@@ -62,7 +62,10 @@ class PendingLeavesSection extends StatelessWidget {
   }
 }
 
-/// (d) Cảnh báo dị ứng / lưu ý dinh dưỡng của lớp dùng [LucianInlineAlert] (#072) khi khẩn.
+/// (d) Cảnh báo dị ứng / lưu ý dinh dưỡng của lớp ghim ngay dưới thẻ chọn lớp (`T-03`).
+///
+/// SAFETY: Luôn kiểm tra `slice.failure != null` TRƯỚC `data.count <= 0` để khi làm mới lỗi
+/// không bao giờ hiển thị nhầm thẻ xanh `"Không có cảnh báo dị ứng trong lớp."`.
 class DietaryAlertsSection extends StatelessWidget {
   const DietaryAlertsSection({super.key, required this.slice, required this.onRetry});
 
@@ -73,34 +76,45 @@ class DietaryAlertsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final semantic = context.semantic;
-    // SAFETY: Khi không tải được danh sách dị ứng, phải hiện cảnh báo nổi bật cùng nút Thử lại
-    // ngay đầu trang để giáo viên không nhầm lẫn rằng lớp "không có dị ứng".
-    if (slice.status == LoadStatus.failure && !slice.hasData) {
-      final errText = slice.failure != null
-          ? l10n.teacherHomeDietaryLoadFailedWithError(failureMessage(l10n, slice.failure!))
-          : l10n.teacherHomeDietaryLoadFailed;
-      return LucianInlineAlert(
-        tone: LucianAlertTone.danger,
-        icon: Icons.warning_amber_rounded,
-        title: l10n.teacherHomeDietaryAlertsTitle,
-        message: errText,
-        action: Align(
-          alignment: Alignment.centerLeft,
-          child: AppButton(
-            label: l10n.commonRetry,
-            icon: Icons.refresh_rounded,
-            variant: AppButtonVariant.tonal,
-            expand: false,
-            onPressed: onRetry,
+    final failure = slice.failure;
+    final data = slice.data;
+
+    if (failure != null) {
+      final message = slice.hasData
+          ? l10n.ptUpTeacherDietaryStaleWarning
+          : l10n.teacherHomeDietaryLoadFailedWithError(failureMessage(l10n, failure));
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LucianInlineAlert(
+            tone: LucianAlertTone.danger,
+            icon: Icons.warning_amber_rounded,
+            title: l10n.teacherHomeDietaryAlertsTitle,
+            message: message,
+            action: Align(
+              alignment: Alignment.centerLeft,
+              child: AppButton(
+                label: l10n.commonRetry,
+                icon: Icons.refresh_rounded,
+                variant: AppButtonVariant.tonal,
+                expand: false,
+                onPressed: onRetry,
+              ),
+            ),
           ),
-        ),
+          if (data != null && data.count > 0) ...[
+            const SizedBox(height: AppSpacing.xs),
+            _buildAllergyDangerAlert(context, data),
+          ],
+        ],
       );
     }
+
     return TeacherSectionFrame<DietaryAlertsOverview>(
       slice: slice,
       onRetry: onRetry,
-      builder: (context, data) {
-        if (data.count <= 0) {
+      builder: (context, loaded) {
+        if (loaded.count <= 0) {
           return HnGroupedCard(
             children: [
               HnGroupedRow(
@@ -108,44 +122,47 @@ class DietaryAlertsSection extends StatelessWidget {
                 tintContainer: semantic.successContainer,
                 tintForeground: semantic.success,
                 title: l10n.teacherHomeNoDietaryAlerts,
-                // HN-024: Diễn đạt trung thực theo dữ liệu ghi nhận, không khẳng định tuyệt đối "an toàn".
                 subtitle: l10n.teacherHomeNoDietaryAlertsSubtitle,
                 showChevron: true,
-                onTap: () => context.push(TeacherHomePaths.menu),
+                onTap: () => pushFromTeacherHome(context, TeacherHomePaths.menu),
               ),
             ],
           );
         }
-
-        final allergensText = data.blockedAllergens.isEmpty
-            ? l10n.teacherHomeDietaryCheckPortions
-            : l10n.teacherHomeDietaryAvoid(data.blockedAllergens.join(', '));
-        final detailsLines = [
-          for (final student in data.alerts)
-            '• ${student.studentName}: ${[...student.allergens, if (student.medicalNote.isNotEmpty) student.medicalNote].join(', ')}',
-        ];
-
-        return LucianInlineAlert(
-          tone: LucianAlertTone.danger,
-          icon: Icons.warning_amber_rounded,
-          title: l10n.teacherHomeDietaryAlertsCount(data.count),
-          message: allergensText,
-          details: detailsLines.isEmpty ? null : detailsLines.join('\n'),
-          detailsLabel: l10n.teacherHomeDietaryDetailsLabel,
-          action: Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-                minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
-              ),
-              onPressed: () => context.push(TeacherHomePaths.menu),
-              icon: const Icon(Icons.restaurant_menu_rounded, size: 16),
-              label: Text(l10n.teacherHomeOpenMenu),
-            ),
-          ),
-        );
+        return _buildAllergyDangerAlert(context, loaded);
       },
+    );
+  }
+
+  Widget _buildAllergyDangerAlert(BuildContext context, DietaryAlertsOverview data) {
+    final l10n = context.l10n;
+    final allergensText = data.blockedAllergens.isEmpty
+        ? l10n.teacherHomeDietaryCheckPortions
+        : l10n.teacherHomeDietaryAvoid(data.blockedAllergens.join(', '));
+    final detailsLines = [
+      for (final student in data.alerts)
+        '• ${student.studentName}: ${[...student.allergens, if (student.medicalNote.isNotEmpty) student.medicalNote].join(', ')}',
+    ];
+
+    return LucianInlineAlert(
+      tone: LucianAlertTone.danger,
+      icon: Icons.warning_amber_rounded,
+      title: l10n.teacherHomeDietaryAlertsCount(data.count),
+      message: allergensText,
+      details: detailsLines.isEmpty ? null : detailsLines.join('\n'),
+      detailsLabel: l10n.teacherHomeDietaryDetailsLabel,
+      action: Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+            minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
+          ),
+          onPressed: () => pushFromTeacherHome(context, TeacherHomePaths.menu),
+          icon: const Icon(Icons.restaurant_menu_rounded, size: 16),
+          label: Text(l10n.teacherHomeOpenMenu),
+        ),
+      ),
     );
   }
 }
@@ -193,9 +210,9 @@ class _OperationalAlertBanner extends StatelessWidget {
       _ => (LucianAlertTone.info, Icons.task_alt_rounded),
     };
     final destination = switch (alert.type) {
-      'attendance' => TeacherHomePaths.attendance,
-      'leave_request' => TeacherHomePaths.leaveRequests,
-      'nutrition' => TeacherHomePaths.menu,
+      'attendance' when isTenantModuleEnabled(context, TenantModules.attendance) => TeacherHomePaths.attendance,
+      'leave_request' when isTenantModuleEnabled(context, TenantModules.attendance) => TeacherHomePaths.leaveRequests,
+      'nutrition' when isTenantModuleEnabled(context, TenantModules.nutrition) => TeacherHomePaths.menu,
       _ => null,
     };
 
@@ -213,7 +230,7 @@ class _OperationalAlertBanner extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
                   minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch),
                 ),
-                onPressed: () => context.push(destination),
+                onPressed: () => pushFromTeacherHome(context, destination),
                 icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                 label: Text(l10n.teacherHomeOperationalOpenAction),
               ),

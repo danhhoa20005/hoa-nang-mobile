@@ -307,8 +307,11 @@ class _LeaveRequestList extends StatelessWidget {
                 _LeaveRequestGroupedRow(
                   item: item,
                   cancelling: state.cancellingId == item.id,
+                  showContactSchoolNotice: !state.canCancelPendingLeave && item.status == 'pending',
                   onCancel:
-                      (item.status == 'pending' && (item.requesterId.isEmpty || item.requesterId == currentUserId))
+                      (state.canCancelPendingLeave &&
+                          item.status == 'pending' &&
+                          (item.requesterId.isEmpty || item.requesterId == currentUserId))
                       ? () => onCancelRequest(item)
                       : null,
                 ),
@@ -320,10 +323,16 @@ class _LeaveRequestList extends StatelessWidget {
 }
 
 class _LeaveRequestGroupedRow extends StatelessWidget {
-  const _LeaveRequestGroupedRow({required this.item, this.cancelling = false, this.onCancel});
+  const _LeaveRequestGroupedRow({
+    required this.item,
+    this.cancelling = false,
+    this.showContactSchoolNotice = false,
+    this.onCancel,
+  });
 
   final LeaveRequest item;
   final bool cancelling;
+  final bool showContactSchoolNotice;
   final VoidCallback? onCancel;
 
   @override
@@ -403,6 +412,9 @@ class _LeaveRequestGroupedRow extends StatelessWidget {
                     loading: cancelling,
                     onPressed: onCancel,
                   ),
+                ] else if (showContactSchoolNotice) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(l10n.ptUpLeaveContactSchoolToCancel, style: muted),
                 ],
               ],
             ),

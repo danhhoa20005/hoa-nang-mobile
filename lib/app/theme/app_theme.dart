@@ -71,7 +71,10 @@ abstract final class AppTheme {
         fillColor: isDark ? AppPalette.darkSurfaceSubtle : AppPalette.surfaceSubtle,
         constraints: const BoxConstraints(minHeight: AppSizes.inputMinHeight),
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 3),
-        floatingLabelStyle: text.labelLarge?.copyWith(color: focusRing, fontWeight: FontWeight.w800),
+        floatingLabelStyle: text.labelLarge?.copyWith(
+          color: isDark ? focusRing : AppPalette.actionStrong,
+          fontWeight: FontWeight.w800,
+        ),
         hintStyle: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
         prefixIconColor: scheme.onSurfaceVariant,
         suffixIconColor: scheme.onSurfaceVariant,

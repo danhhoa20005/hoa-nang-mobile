@@ -176,7 +176,7 @@ void main() {
     );
   });
 
-  testWidgets('FacebookAllShortcutsView chia 3 nhóm công việc rõ ràng cho Giáo viên và ẩn mục khi tắt module', (
+  testWidgets('FacebookAllShortcutsView chia 4 nhóm công việc rõ ràng cho Giáo viên và ẩn mục khi tắt module', (
     tester,
   ) async {
     final authBloc = _MockAuthBloc();
@@ -215,8 +215,9 @@ void main() {
     expect(find.text('Công việc lớp học'), findsWidgets);
     expect(find.text('Chăm sóc & bữa ăn'), findsWidgets);
     expect(find.text('Công việc & hồ sơ cá nhân'), findsWidgets);
+    expect(find.text('Tài khoản'), findsWidgets);
     expect(find.text('Lịch sử chăm sóc'), findsOneWidget);
-    expect(find.text('Xem lại sổ lớp theo ngày'), findsOneWidget);
+    expect(find.text('Chấm công giáo viên'), findsOneWidget);
     expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
   });
 }

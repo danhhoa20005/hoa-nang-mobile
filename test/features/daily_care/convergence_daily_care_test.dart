@@ -13,13 +13,16 @@ import 'package:school_mobile/features/classrooms/presentation/bloc/class_select
 import 'package:school_mobile/features/daily_care/domain/entities/care_entities.dart';
 import 'package:school_mobile/features/daily_care/domain/repositories/daily_care_repository.dart';
 import 'package:school_mobile/features/daily_care/domain/usecases/daily_care_usecases.dart';
+import 'package:school_mobile/features/daily_care/presentation/bloc/parent_care_bloc.dart';
 import 'package:school_mobile/features/daily_care/presentation/bloc/student_daily_report_bloc.dart';
 import 'package:school_mobile/features/daily_care/presentation/bloc/teacher_care_bloc.dart';
+import 'package:school_mobile/features/daily_care/presentation/pages/parent_care_book_page.dart';
 import 'package:school_mobile/features/daily_care/presentation/pages/teacher_care_page.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/student_daily_report_sheet.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/domain/repositories/student_repository.dart';
 import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
+import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockCareRepo extends Mock implements DailyCareRepository {}
@@ -32,6 +35,10 @@ class _MockTeacherCareBloc extends MockBloc<TeacherCareEvent, TeacherCareState> 
 
 class _MockStudentDailyReportBloc extends MockBloc<StudentDailyReportEvent, StudentDailyReportState>
     implements StudentDailyReportBloc {}
+
+class _MockChildSelectorBloc extends MockBloc<ChildSelectorEvent, ChildSelectorState> implements ChildSelectorBloc {}
+
+class _MockParentCareBloc extends MockBloc<ParentCareEvent, ParentCareState> implements ParentCareBloc {}
 
 const _student = StudentSummary(id: 's1', fullName: 'Bé Gia Hân', classroomId: 'c1', className: 'Lớp Mầm 1');
 const _classroom = Classroom(id: 'c1', name: 'Lớp Mầm 1', studentCount: 15);
@@ -186,4 +193,90 @@ void main() {
 
     expect(find.byType(AppUnknownWriteState), findsOneWidget);
   });
+
+  testWidgets(
+    'P-04 & PT-06: ParentCareBookView gắn đúng ngày cho thanh tiến độ, không tính mục lớp thành cá nhân, xếp cá nhân trước lớp và dùng CustomScrollView + SliverList',
+    (tester) async {
+      final childBloc = _MockChildSelectorBloc();
+      final careBloc = _MockParentCareBloc();
+      when(
+        () => childBloc.state,
+      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_student], selectedId: 's1'));
+      when(() => careBloc.state).thenReturn(
+        ParentCareState(
+          studentId: 's1',
+          classroomId: 'c1',
+          status: LoadStatus.success,
+          filterDateKey: '2026-11-29',
+          filterInitialized: true,
+          personalReports: const [
+            StudentDailyReport(
+              id: 'dr-1',
+              dateKey: '2026-11-29',
+              content: CareContent(meals: 'Bé chỉ ăn nửa bát cháo'),
+              recordedByName: 'Cô Lan',
+            ),
+          ],
+          classReports: [
+            ClassCareReport(
+              id: 'cr-1',
+              classroomId: 'c1',
+              className: 'Lớp Mầm 1',
+              dateKey: '2026-11-29',
+              content: const CareContent(
+                activities: 'Hoạt động xếp hình',
+                meals: 'Cả lớp ăn hết suất',
+                sleep: 'Ngủ 120 phút',
+                health: 'Ổn định',
+              ),
+              studentNotes: const [StudentCareNote(studentId: 's1', note: 'Lưu ý: Bé ho nhẹ buổi chiều')],
+              recordedByName: 'Cô Mai',
+              sentAt: DateTime.utc(2026, 11, 29, 4, 0),
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+          locale: const Locale('vi'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MultiBlocProvider(
+            providers: [
+              BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+              BlocProvider<ParentCareBloc>.value(value: careBloc),
+            ],
+            child: ParentCareBookView(clock: () => DateTime(2026, 11, 30, 10)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. Tiêu đề thanh tiến độ gắn đúng ngày 29/11/2026 và CHỈ đếm 1/4 mục cá nhân (không đếm 4 mục lớp!).
+      expect(find.text('Ghi nhận ngày 29/11/2026'), findsOneWidget);
+      expect(find.text('Nhật ký riêng: 1/4 mục'), findsOneWidget);
+      expect(find.text('Đã có sổ chung của lớp'), findsOneWidget);
+      expect(find.text('4/4 mục'), findsNothing);
+
+      // 2. Cuộn ảo hóa bằng CustomScrollView + SliverList kèm ValueKey(day.dateKey).
+      expect(find.byType(CustomScrollView), findsOneWidget);
+      expect(find.byType(SliverList), findsOneWidget);
+      expect(find.byKey(const ValueKey('2026-11-29')), findsOneWidget);
+
+      // 3. Thứ tự hiển thị: Lưu ý riêng -> Nhật ký riêng của bé -> Thông tin chung của lớp.
+      final noteY = tester.getTopLeft(find.text('Lưu ý: Bé ho nhẹ buổi chiều')).dy;
+      final personalY = tester.getTopLeft(find.text('Nhật ký riêng của bé')).dy;
+      expect(noteY, lessThan(personalY));
+
+      final scroll = find.byType(Scrollable).last;
+      await tester.scrollUntilVisible(find.text('Thông tin chung của lớp'), 150, scrollable: scroll);
+      await tester.pumpAndSettle();
+      final personalAfterScrollY = tester.getTopLeft(find.text('Nhật ký riêng của bé')).dy;
+      final classAfterScrollY = tester.getTopLeft(find.text('Thông tin chung của lớp')).dy;
+      expect(personalAfterScrollY, lessThan(classAfterScrollY));
+      expect(find.textContaining('Cô Mai gửi lúc'), findsOneWidget);
+    },
+  );
 }

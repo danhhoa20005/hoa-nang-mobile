@@ -2,10 +2,13 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/router/app_paths.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/widgets/app_button.dart';
 import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
@@ -17,6 +20,7 @@ import 'package:school_mobile/features/classrooms/presentation/bloc/student_mont
 import 'package:school_mobile/features/classrooms/presentation/bloc/teacher_student_form_bloc.dart';
 import 'package:school_mobile/features/classrooms/presentation/pages/class_students_page.dart';
 import 'package:school_mobile/features/classrooms/presentation/pages/student_detail_page.dart';
+import 'package:school_mobile/features/classrooms/presentation/widgets/class_students_list.dart';
 import 'package:school_mobile/features/classrooms/presentation/widgets/student_growth_sheet.dart';
 import 'package:school_mobile/features/classrooms/presentation/widgets/student_monthly_attendance_sheet.dart';
 import 'package:school_mobile/features/classrooms/presentation/widgets/student_vaccination_sheet.dart';
@@ -48,6 +52,7 @@ Widget _wrap(Widget child) => MaterialApp(
 
 void main() {
   setUpAll(() {
+    registerFallbackValue(const ClassStudentsRefreshed());
     registerFallbackValue(const StudentDetailMutationCleared());
     registerFallbackValue(
       const StudentGrowthUpsertSubmitted(UpsertGrowthRecordInput(month: '2026-12', weightKg: 15, heightCm: 98)),
@@ -62,64 +67,187 @@ void main() {
     registerFallbackValue(const StudentMonthlyAttendanceStarted(studentId: 's1'));
   });
 
-  testWidgets('ClassStudentsView hiển thị thanh tìm kiếm, chip dị ứng/y tế, lối tắt Điểm danh, Thêm HS và tải thêm', (
-    tester,
-  ) async {
-    final classBloc = _MockClassSelectorBloc();
-    final studentsBloc = _MockClassStudentsBloc();
-    when(() => classBloc.state).thenReturn(
-      const ClassSelectorState(
-        status: LoadStatus.success,
-        classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 12)],
-        selectedId: 'c1',
-      ),
-    );
-    when(() => studentsBloc.state).thenReturn(
-      ClassStudentsState(
-        classroomId: 'c1',
-        status: LoadStatus.success,
-        students: const [StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01')],
-        attendanceByStudent: const {
-          's1': AttendanceRecord(id: 'a1', studentId: 's1', dateKey: '2026-11-30', rawStatus: 'present'),
-        },
-        dietaryFlagsByStudent: const {
-          's1': ClassroomStudentDietFlag(allergensSummary: 'Hải sản', hasMedicalNote: true),
-        },
-        hasMore: true,
-        total: 12,
-        lastUpdated: DateTime(2026, 11, 30, 8),
-      ),
-    );
-
-    await tester.pumpWidget(
-      _wrap(
-        MultiBlocProvider(
-          providers: [
-            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
-            BlocProvider<ClassStudentsBloc>.value(value: studentsBloc),
-          ],
-          child: const ClassStudentsView(),
+  testWidgets(
+    'ClassStudentsView hiển thị thanh tìm kiếm, chip dị ứng/y tế, ưu tiên Điểm danh primary & Thêm HS outlined',
+    (tester) async {
+      final classBloc = _MockClassSelectorBloc();
+      final studentsBloc = _MockClassStudentsBloc();
+      when(() => classBloc.state).thenReturn(
+        const ClassSelectorState(
+          status: LoadStatus.success,
+          classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 12)],
+          selectedId: 'c1',
         ),
-      ),
-    );
+      );
+      when(() => studentsBloc.state).thenReturn(
+        ClassStudentsState(
+          classroomId: 'c1',
+          status: LoadStatus.success,
+          students: const [StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01')],
+          attendanceByStudent: const {
+            's1': AttendanceRecord(id: 'a1', studentId: 's1', dateKey: '2026-11-30', rawStatus: 'present'),
+          },
+          dietaryFlagsByStudent: const {
+            's1': ClassroomStudentDietFlag(allergensSummary: 'Hải sản', hasMedicalNote: true),
+          },
+          hasMore: true,
+          total: 12,
+          lastUpdated: DateTime(2026, 11, 30, 8),
+        ),
+      );
 
-    expect(find.text('Danh sách lớp'), findsOneWidget);
-    expect(find.text('Mầm 1'), findsOneWidget);
-    expect(find.text('Điểm danh lớp'), findsOneWidget);
-    expect(find.text('Thêm học sinh'), findsOneWidget);
-    expect(find.text('Bé Gia Hân'), findsOneWidget);
-    expect(find.text('Dị ứng: Hải sản'), findsOneWidget);
-    expect(find.text('Lưu ý y tế'), findsOneWidget);
+      await tester.pumpWidget(
+        _wrap(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<ClassStudentsBloc>.value(value: studentsBloc),
+            ],
+            child: const ClassStudentsView(),
+          ),
+        ),
+      );
 
-    final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.text('Tải thêm học sinh'), 200, scrollable: listScrollable);
-    await tester.ensureVisible(find.text('Tải thêm học sinh'));
-    await tester.pumpAndSettle();
-    expect(find.text('Tải thêm học sinh'), findsOneWidget);
-    clearInteractions(studentsBloc);
-    await tester.tap(find.text('Tải thêm học sinh'));
-    verify(() => studentsBloc.add(const ClassStudentsNextPageRequested())).called(1);
-  });
+      expect(find.text('Danh sách lớp'), findsOneWidget);
+      expect(find.text('Mầm 1'), findsOneWidget);
+      expect(find.text('Điểm danh lớp'), findsOneWidget);
+      expect(find.text('Thêm học sinh'), findsOneWidget);
+
+      // T-04: Điểm danh lớp là primary, Thêm học sinh là outlined.
+      final attBtn = tester.widget<AppButton>(find.widgetWithText(AppButton, 'Điểm danh lớp'));
+      final addBtn = tester.widget<AppButton>(find.widgetWithText(AppButton, 'Thêm học sinh'));
+      expect(attBtn.variant, AppButtonVariant.primary);
+      expect(addBtn.variant, AppButtonVariant.outlined);
+
+      expect(find.text('Bé Gia Hân'), findsOneWidget);
+      expect(find.text('Dị ứng: Hải sản'), findsOneWidget);
+      expect(find.text('Lưu ý y tế'), findsOneWidget);
+
+      final listScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(find.text('Tải thêm học sinh'), 200, scrollable: listScrollable);
+      await tester.ensureVisible(find.text('Tải thêm học sinh'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tải thêm học sinh'), findsOneWidget);
+      clearInteractions(studentsBloc);
+      await tester.tap(find.text('Tải thêm học sinh'));
+      verify(() => studentsBloc.add(const ClassStudentsNextPageRequested())).called(1);
+    },
+  );
+
+  testWidgets(
+    'T-04: ClassStudentsView hiển thị độc lập cả dietaryFailure lẫn attendanceFailure và ẩn số ĐD khi attendance=OFF',
+    (tester) async {
+      final authBloc = _MockAuthBloc();
+      final classBloc = _MockClassSelectorBloc();
+      final studentsBloc = _MockClassStudentsBloc();
+      when(() => classBloc.state).thenReturn(
+        const ClassSelectorState(
+          status: LoadStatus.success,
+          classrooms: [Classroom(id: 'c1', name: 'Mầm 1', studentCount: 10)],
+          selectedId: 'c1',
+        ),
+      );
+      when(() => studentsBloc.state).thenReturn(
+        const ClassStudentsState(
+          classroomId: 'c1',
+          status: LoadStatus.success,
+          students: [StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01')],
+          total: 10,
+          dietaryFailure: ServerFailure(message: 'Lỗi dị ứng'),
+          attendanceFailure: NetworkFailure(),
+        ),
+      );
+
+      // 1) Cả hai nguồn lỗi khi cả hai module bật -> hiển thị đồng thời 2 banner độc lập!
+      when(() => authBloc.state).thenReturn(
+        const AuthState(
+          status: AuthStatus.authenticated,
+          session: AuthSession(
+            user: AuthUser(
+              id: 't1',
+              username: 'teacher',
+              role: UserRole.teacher,
+              rawRole: 'teacher',
+              fullName: 'Cô Mai',
+            ),
+            tenant: Tenant(
+              id: 'tn1',
+              code: 'HN',
+              name: 'Hoa Nắng',
+              status: 'active',
+              enabledModules: ['students', 'classrooms', 'attendance', 'nutrition'],
+              moduleGateConfigured: true,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<ClassStudentsBloc>.value(value: studentsBloc),
+            ],
+            child: const ClassStudentsView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Chưa tải được danh sách dị ứng của lớp'), findsOneWidget);
+      expect(find.text('Chưa tải được điểm danh hôm nay'), findsOneWidget);
+      expect(find.text('Thử lại'), findsNWidgets(2));
+      await tester.tap(find.text('Thử lại').first);
+      verify(() => studentsBloc.add(any(that: isA<ClassStudentsRefreshed>()))).called(1);
+
+      // 2) Khi attendance=OFF -> HnStatStrip chỉ giữ Sĩ số, ẩn thanh lọc & chip điểm danh từng dòng.
+      when(() => authBloc.state).thenReturn(
+        const AuthState(
+          status: AuthStatus.authenticated,
+          session: AuthSession(
+            user: AuthUser(
+              id: 't1',
+              username: 'teacher',
+              role: UserRole.teacher,
+              rawRole: 'teacher',
+              fullName: 'Cô Mai',
+            ),
+            tenant: Tenant(
+              id: 'tn1',
+              code: 'HN',
+              name: 'Hoa Nắng',
+              status: 'active',
+              enabledModules: ['students', 'classrooms', 'nutrition'],
+              moduleGateConfigured: true,
+            ),
+          ),
+        ),
+      );
+      whenListen(authBloc, const Stream<AuthState>.empty(), initialState: authBloc.state);
+
+      await tester.pumpWidget(
+        _wrap(
+          MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>.value(value: authBloc),
+              BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+              BlocProvider<ClassStudentsBloc>.value(value: studentsBloc),
+            ],
+            child: const ClassStudentsView(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sĩ số'), findsOneWidget);
+      expect(find.text('Có mặt'), findsNothing);
+      expect(find.text('Chưa ĐD'), findsNothing);
+      expect(find.byType(ClassStudentsFilterBar), findsNothing);
+      expect(find.text('Chưa ghi nhận'), findsNothing);
+    },
+  );
 
   testWidgets('ClassStudentsView ẩn nút Thêm học sinh khi module students của trường bị tắt', (tester) async {
     final authBloc = _MockAuthBloc();
@@ -174,8 +302,13 @@ void main() {
   });
 
   testWidgets(
-    'StudentDetailView hiển thị phụ huynh, BHYT che mặc định, chuyển lớp, cân đo, tiêm chủng và xác nhận xóa',
+    'T-04: StudentDetailView ưu tiên Dị ứng -> Liên hệ khẩn cấp & người đón -> Điểm danh 30 ngày -> Thông tin cơ bản (BHYT che) -> Cân đo/Tiêm chủng/Chuyển lớp & deep-link ?studentId=',
     (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final detailBloc = _MockStudentDetailBloc();
       when(() => detailBloc.state).thenReturn(
         StudentDetailState(
@@ -187,6 +320,9 @@ void main() {
             bloodType: 'O+',
             allergies: const ['Hải sản', 'Đậu phộng'],
             diseaseNote: 'Hen nhẹ',
+            emergencyContactName: 'Bà Ngoại Thu',
+            emergencyContactPhone: '0988777666',
+            emergencyContactRelationship: 'grandmother',
             parents: const [
               StudentParentContact(
                 fullName: 'Chị Nguyễn Lan',
@@ -239,24 +375,72 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(
-        _wrap(BlocProvider<StudentDetailBloc>.value(value: detailBloc, child: const StudentDetailView())),
+      String? navigatedCareUri;
+      final router = GoRouter(
+        initialLocation: '/teacher/students/s1',
+        routes: [
+          GoRoute(
+            path: '/teacher/students/:id',
+            builder: (_, _) =>
+                BlocProvider<StudentDetailBloc>.value(value: detailBloc, child: const StudentDetailView()),
+          ),
+          GoRoute(
+            path: AppPaths.teacherCare,
+            builder: (_, state) {
+              navigatedCareUri = state.uri.toString();
+              return Scaffold(body: Text('CARE:${state.uri}'));
+            },
+          ),
+        ],
       );
+      addTearDown(router.dispose);
 
-      expect(find.text('Cảnh báo dị ứng & bệnh nền'), findsOneWidget);
-      expect(find.text('Hải sản'), findsOneWidget);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('vi'),
+          routerConfig: router,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // (1) Danh tính + lớp hiện tại + các nút hành động.
+      expect(find.text('Mầm 1 • HS01'), findsOneWidget);
       expect(find.text('Sổ chăm sóc riêng của bé'), findsOneWidget);
       expect(find.text('Xem lịch điểm danh theo tháng'), findsOneWidget);
       expect(find.text('Cập nhật hồ sơ'), findsOneWidget);
       expect(find.text('Nhắn tin phụ huynh'), findsOneWidget);
 
-      // Mã BHYT mặc định che, bấm mắt mới hiện đầy đủ.
-      tester.view.physicalSize = const Size(800, 1000);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpAndSettle();
+      // (2) Cảnh báo dị ứng & bệnh nền trên đầu, trước (3) Liên hệ khẩn cấp & người đón.
+      expect(find.text('Cảnh báo dị ứng & bệnh nền'), findsOneWidget);
+      expect(find.text('Hải sản'), findsOneWidget);
+      expect(find.text('Liên hệ khẩn cấp & người đón'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Cảnh báo dị ứng & bệnh nền')).dy,
+        lessThan(tester.getTopLeft(find.text('Liên hệ khẩn cấp & người đón')).dy),
+      );
+
+      // (3) Liên hệ khẩn cấp (kèm mối quan hệ) + Phụ huynh + Người đón.
       final detailScrollable = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+      expect(find.textContaining('Bà Ngoại Thu'), findsOneWidget);
+      expect(find.text('0988777666'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Chị Nguyễn Lan'), 150, scrollable: detailScrollable);
+      expect(find.text('Liên hệ chính'), findsOneWidget);
+      expect(find.text('0909111222'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Nguyễn Văn Bố'), 150, scrollable: detailScrollable);
+      expect(find.text('0901234567'), findsOneWidget);
+
+      // (4) Điểm danh 30 ngày gần nhất nằm trên (5) Thông tin cơ bản.
+      await tester.scrollUntilVisible(find.text('Điểm danh 30 ngày gần nhất'), 150, scrollable: detailScrollable);
+      await tester.scrollUntilVisible(find.text('Thông tin cơ bản'), 150, scrollable: detailScrollable);
+      expect(
+        tester.getTopLeft(find.text('Điểm danh 30 ngày gần nhất')).dy,
+        lessThan(tester.getTopLeft(find.text('Thông tin cơ bản')).dy),
+      );
+
+      // (5) Mã BHYT mặc định che, bấm mắt mới hiện đầy đủ.
       await tester.scrollUntilVisible(find.text('********5678'), 150, scrollable: detailScrollable);
       expect(find.text('********5678'), findsOneWidget);
       expect(find.text('DN47912345678'), findsNothing);
@@ -266,18 +450,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('DN47912345678'), findsOneWidget);
 
-      // Phụ huynh liên hệ & Liên hệ chính.
-      await tester.scrollUntilVisible(find.text('Chị Nguyễn Lan'), 180, scrollable: detailScrollable);
-      expect(find.text('Liên hệ chính'), findsOneWidget);
-      expect(find.text('0909111222'), findsOneWidget);
-
-      // Người đón & Lịch sử chuyển lớp.
-      await tester.scrollUntilVisible(find.text('Nguyễn Văn Bố'), 180, scrollable: detailScrollable);
-      expect(find.text('0901234567'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Nhà trẻ 1 → Mầm 1'), 180, scrollable: detailScrollable);
-      expect(find.text('Nhà trẻ 1 → Mầm 1'), findsOneWidget);
-
-      // Tăng trưởng + xóa có hộp thoại xác nhận.
+      // (6) Cân đo -> Tiêm chủng -> Lịch sử chuyển lớp + xác nhận xóa.
       await tester.scrollUntilVisible(find.byTooltip('Xóa bản ghi cân đo?'), 180, scrollable: detailScrollable);
       expect(find.text('Bình thường'), findsOneWidget);
       await tester.ensureVisible(find.byTooltip('Xóa bản ghi cân đo?'));
@@ -288,7 +461,6 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => detailBloc.add(const StudentGrowthDeleteRequested('g1'))).called(1);
 
-      // Tiêm chủng + trạng thái + cơ sở tiêm + xác nhận xóa.
       await tester.scrollUntilVisible(find.byTooltip('Xóa mũi tiêm chủng?'), 180, scrollable: detailScrollable);
       expect(find.text('Cúm mùa (mũi 1)'), findsOneWidget);
       expect(find.text('Đã tiêm'), findsOneWidget);
@@ -300,6 +472,17 @@ void main() {
       await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
       verify(() => detailBloc.add(const StudentVaccinationDeleteRequested('v1'))).called(1);
+
+      await tester.scrollUntilVisible(find.text('Nhà trẻ 1 → Mầm 1'), 180, scrollable: detailScrollable);
+      expect(find.text('Nhà trẻ 1 → Mầm 1'), findsOneWidget);
+
+      // Cuộn ngược lên đầu và kiểm tra nút "Sổ chăm sóc riêng của bé" đi tới /teacher/care?studentId=s1.
+      await tester.scrollUntilVisible(find.text('Sổ chăm sóc riêng của bé'), -300, scrollable: detailScrollable);
+      await tester.ensureVisible(find.text('Sổ chăm sóc riêng của bé'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sổ chăm sóc riêng của bé'));
+      await tester.pumpAndSettle();
+      expect(navigatedCareUri, '/teacher/care?studentId=s1');
     },
   );
 
@@ -393,11 +576,10 @@ void main() {
       ),
     );
 
-    // 1. Sheet Cân đo: kiểm tra BMI sinh học 5–80 + bước Xem trước.
     await tester.tap(find.text('Mở cân đo'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), '2026-11');
-    await tester.enterText(find.byType(TextField).at(1), '1'); // 1kg / 200cm => BMI 0.3 (< 5) -> lỗi
+    await tester.enterText(find.byType(TextField).at(1), '1');
     await tester.enterText(find.byType(TextField).at(2), '200');
     await tester.ensureVisible(find.text('Xem lại trước khi gửi'));
     await tester.pumpAndSettle();
@@ -423,7 +605,6 @@ void main() {
     Navigator.of(tester.element(find.text('Xác nhận lưu chỉ số cân đo'))).pop();
     await tester.pumpAndSettle();
 
-    // 2. Sheet Tiêm chủng: bước Xem trước xác nhận rõ tên bé.
     await tester.tap(find.text('Mở tiêm chủng'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'Sởi - Quai bị - Rubella');
@@ -440,7 +621,6 @@ void main() {
     Navigator.of(tester.element(find.text('Xác nhận lưu mũi tiêm cho bé Bé Gia Hân'))).pop();
     await tester.pumpAndSettle();
 
-    // 3. Sheet Sửa HS ở bước Xem trước hiển thị lỗi 422 inline.
     await tester.tap(find.text('Mở sửa HS'));
     await tester.pumpAndSettle();
     expect(find.text('Xem trước thông tin học sinh'), findsOneWidget);
@@ -448,7 +628,6 @@ void main() {
     Navigator.of(tester.element(find.text('Xem trước thông tin học sinh'))).pop();
     await tester.pumpAndSettle();
 
-    // 4. Sheet Lịch điểm danh cá nhân theo tháng hỗ trợ chuyển tháng trước.
     await tester.tap(find.text('Mở lịch tháng'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Tháng trước'), findsOneWidget);

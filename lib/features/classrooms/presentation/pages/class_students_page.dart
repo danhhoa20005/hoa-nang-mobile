@@ -164,6 +164,28 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     );
   }
 
+  void _dispatchRefresh(BuildContext context) {
+    if (!context.mounted) return;
+    context.read<ClassStudentsBloc>().add(
+      ClassStudentsRefreshed(
+        attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+        nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
+      ),
+    );
+  }
+
+  Future<void> _openAttendance(BuildContext context) async {
+    await context.push<void>(ClassroomsPaths.teacherAttendance);
+    if (!context.mounted) return;
+    _dispatchRefresh(context);
+  }
+
+  Future<void> _openStudentDetail(BuildContext context, String studentId) async {
+    await context.push<void>(ClassroomsPaths.studentDetail(studentId));
+    if (!context.mounted) return;
+    _dispatchRefresh(context);
+  }
+
   Widget _buildQuickActions(BuildContext context, ClassStudentsState state) {
     final l10n = context.l10n;
     final canAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
@@ -181,15 +203,15 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             AppButton(
               label: l10n.rdClsQuickAttendance,
               icon: Icons.fact_check_outlined,
-              variant: AppButtonVariant.tonal,
+              variant: AppButtonVariant.primary,
               expand: false,
-              onPressed: () => context.push(ClassroomsPaths.teacherAttendance),
+              onPressed: () => _openAttendance(context),
             ),
           if (canAddStudent)
             AppButton(
               label: l10n.rdClsAddStudentBtn,
               icon: Icons.person_add_alt_1_rounded,
-              variant: AppButtonVariant.primary,
+              variant: AppButtonVariant.outlined,
               expand: false,
               onPressed: () => _openAddStudent(context, state),
             ),
@@ -278,12 +300,14 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             child: HnStatStrip(
               items: [
                 HnStatItem(label: l10n.classroomsHeadcount, value: '$total'),
-                HnStatItem(label: l10n.statusPresent, value: '$present', accentColor: semantic.success),
-                HnStatItem(
-                  label: notRecorded > 0 ? l10n.classroomsNotRecordedShort : l10n.statusAbsent,
-                  value: notRecorded > 0 ? '$notRecorded' : '$absent',
-                  accentColor: notRecorded > 0 ? semantic.warning : semantic.danger,
-                ),
+                if (attendanceEnabled) ...[
+                  HnStatItem(label: l10n.statusPresent, value: '$present', accentColor: semantic.success),
+                  HnStatItem(
+                    label: notRecorded > 0 ? l10n.classroomsNotRecordedShort : l10n.statusAbsent,
+                    value: notRecorded > 0 ? '$notRecorded' : '$absent',
+                    accentColor: notRecorded > 0 ? semantic.warning : semantic.danger,
+                  ),
+                ],
               ],
             ),
           ),
@@ -333,28 +357,35 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
     final l10n = context.l10n;
     final bloc = context.read<ClassStudentsBloc>();
     final attendanceEnabled = isTenantModuleEnabled(context, TenantModules.attendance);
+    final nutritionEnabled = isTenantModuleEnabled(context, TenantModules.nutrition);
+    final showDietaryError = state.dietaryFailure != null && nutritionEnabled;
+    final showAttendanceError = state.attendanceFailure != null && attendanceEnabled;
     final visible = state.visibleStudents;
     final showFooter = state.hasMore || state.isLoadingMore || state.loadMoreFailure != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (state.attendanceFailure != null && attendanceEnabled)
+        if (showDietaryError) ...[
+          LucianInlineAlert(
+            tone: LucianAlertTone.danger,
+            icon: Icons.warning_amber_rounded,
+            title: l10n.ptUpRosterDietaryErrorTitle,
+            message: failureMessage(l10n, state.dietaryFailure!),
+            action: TextButton(onPressed: () => _dispatchRefresh(context), child: Text(l10n.commonRetry)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        if (showAttendanceError) ...[
           LucianInlineAlert(
             tone: LucianAlertTone.warning,
             title: l10n.classroomsAttendanceLoadFailedTitle,
             message: failureMessage(l10n, state.attendanceFailure!),
-            action: TextButton(
-              onPressed: () => bloc.add(
-                ClassStudentsRefreshed(
-                  attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
-                  nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
-                ),
-              ),
-              child: Text(l10n.commonRetry),
-            ),
-          )
-        else
+            action: TextButton(onPressed: () => _dispatchRefresh(context), child: Text(l10n.commonRetry)),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        if (!showDietaryError && !showAttendanceError) ...[
           LucianInlineAlert(
             tone: LucianAlertTone.warning,
             icon: Icons.medical_information_outlined,
@@ -362,7 +393,8 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
             message: l10n.classroomsAllergyReminderMessage,
             dismissible: true,
           ),
-        const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         if (visible.isEmpty)
           AppEmptyState(
             title: l10n.classroomsEmptyFilter,
@@ -385,12 +417,14 @@ class _ClassStudentsViewState extends State<ClassStudentsView> {
               for (final student in visible)
                 ClassStudentRosterRow(
                   student: student,
-                  attendanceChip: StatusPresentation.attendance(
-                    context,
-                    state.attendanceFor(student.id)?.rawStatus,
-                  ).chip(dense: true),
+                  attendanceChip: attendanceEnabled
+                      ? StatusPresentation.attendance(
+                          context,
+                          state.attendanceFor(student.id)?.rawStatus,
+                        ).chip(dense: true)
+                      : null,
                   dietChips: buildStudentDietChips(context, state.dietFlagFor(student.id)),
-                  onTap: () => context.push(ClassroomsPaths.studentDetail(student.id)),
+                  onTap: () => _openStudentDetail(context, student.id),
                 ),
             ],
           ),

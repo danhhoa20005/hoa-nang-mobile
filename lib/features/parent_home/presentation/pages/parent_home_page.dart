@@ -21,9 +21,10 @@ import '../widgets/parent_home_hero.dart';
 import '../widgets/parent_home_info_sections.dart';
 import '../widgets/parent_home_today_ribbon.dart';
 
-/// Tab `/parent/home` (P01 — Management Layout Hoa Nắng):
-/// thanh đầu trang gọn -> lời chào & tên trường -> thẻ chọn bé -> thẻ trạng thái pastel dịu ->
-/// nhật ký hôm nay -> lưới tiện ích nhanh 3×2 -> dải thông báo cuộn (Lucian #073) -> thực đơn -> học phí chỉ đọc.
+/// Tab `/parent/home` (`P-01`..`P-03` — Management Layout Hoa Nắng):
+/// thanh đầu trang gọn -> thẻ ngữ cảnh bé + cơ sở -> hero trạng thái đến trường / đã đón về ->
+/// lưu ý riêng & lưới chăm sóc cá nhân 2×2 + báo cáo lớp chung -> học phí đến hạn (nếu có) ->
+/// thông báo lớp -> truy cập nhanh chọn lọc (6 mục) -> thực đơn hôm nay -> học phí thường.
 class ParentHomePage extends StatelessWidget {
   const ParentHomePage({super.key, this.clock});
 
@@ -135,9 +136,18 @@ class _DashboardBody extends StatelessWidget {
         final bloc = context.read<ParentHomeBloc>();
         final showAttendance = isTenantModuleEnabled(context, TenantModules.attendance);
         final showCare = isTenantModuleEnabled(context, TenantModules.dailyCare);
+        final showPickup = isTenantModuleEnabled(context, TenantModules.pickups);
+        final showFinance = isTenantModuleEnabled(context, TenantModules.finance);
+        final hasTuitionDue = showFinance && (state.tuition.data?.hasDue ?? false);
 
         Widget padded(Widget child, {double top = 0, double bottom = 0}) =>
             Padding(padding: EdgeInsets.fromLTRB(gutter, top, gutter, bottom), child: child);
+
+        Widget buildTuition() => TuitionHomeSection(
+          section: state.tuition,
+          onTap: () => context.push('/parent/tuition'),
+          onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.tuition)),
+        );
 
         return RefreshIndicator(
           onRefresh: onRefresh,
@@ -153,10 +163,13 @@ class _DashboardBody extends StatelessWidget {
                     schoolName: schoolName,
                     unreadCount: unreadCount,
                     attendance: state.attendance,
+                    todayPickup: state.todayPickup,
                     showAttendance: showAttendance,
+                    showPickup: showPickup,
                     showTopBar: false,
                     onAttendanceTap: () => context.push('/parent/attendance'),
                     onRetryAttendance: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.attendance)),
+                    onRetryPickup: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.pickup)),
                     onNotificationsTap: onNotificationsTap,
                     onNavigate: (path) => context.push(path),
                     onSwitchTab: (path) => context.go(path),
@@ -167,6 +180,8 @@ class _DashboardBody extends StatelessWidget {
                       index: 1,
                       child: ParentTodayRibbonSection(
                         attendance: state.attendance,
+                        personalCare: state.personalCare,
+                        classCare: state.classCare,
                         care: state.care,
                         showAttendance: showAttendance,
                         showCare: showCare,
@@ -177,23 +192,18 @@ class _DashboardBody extends StatelessWidget {
                         onCareTap: () => context.go(AppPaths.parentCare),
                         onHealthTap: () => context.push('/parent/health'),
                         onRetryAttendance: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.attendance)),
+                        onRetryPersonalCare: () =>
+                            bloc.add(const ParentHomeSectionRetried(ParentHomeSection.personalCare)),
+                        onRetryClassCare: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.classCare)),
                         onRetryCare: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.care)),
                       ),
                     ),
                   ),
-                  padded(
-                    HnStaggerReveal(
-                      index: 2,
-                      child: ParentHomeQuickAccess(
-                        onNavigate: (path) => context.push(path),
-                        onSwitchTab: (path) => context.go(path),
-                      ),
-                    ),
-                  ),
+                  if (hasTuitionDue) padded(buildTuition(), top: AppSpacing.sm),
                   if (isAnyTenantModuleEnabled(context, TenantModules.announcementsAnyOf))
                     padded(
                       HnStaggerReveal(
-                        index: 3,
+                        index: 2,
                         child: AnnouncementsHomeSection(
                           section: state.announcements,
                           onTap: () => context.push('/parent/announcements'),
@@ -201,6 +211,15 @@ class _DashboardBody extends StatelessWidget {
                         ),
                       ),
                     ),
+                  padded(
+                    HnStaggerReveal(
+                      index: 3,
+                      child: ParentHomeQuickAccess(
+                        onNavigate: (path) => context.push(path),
+                        onSwitchTab: (path) => context.go(path),
+                      ),
+                    ),
+                  ),
                   if (isTenantModuleEnabled(context, TenantModules.nutrition))
                     padded(
                       MenuHomeSection(
@@ -210,15 +229,7 @@ class _DashboardBody extends StatelessWidget {
                       ),
                       top: AppSpacing.sm,
                     ),
-                  if (isTenantModuleEnabled(context, TenantModules.finance))
-                    padded(
-                      TuitionHomeSection(
-                        section: state.tuition,
-                        onTap: () => context.push('/parent/tuition'),
-                        onRetry: () => bloc.add(const ParentHomeSectionRetried(ParentHomeSection.tuition)),
-                      ),
-                      top: AppSpacing.sm,
-                    ),
+                  if (showFinance && !hasTuitionDue) padded(buildTuition(), top: AppSpacing.sm),
                   if (state.lastUpdated != null) padded(LastUpdatedLabel(time: state.lastUpdated), top: AppSpacing.sm),
                 ],
               ),

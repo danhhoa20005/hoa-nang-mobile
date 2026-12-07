@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
@@ -28,15 +30,121 @@ class ParentMenuBody extends StatefulWidget {
 }
 
 class _ParentMenuBodyState extends State<ParentMenuBody> {
-  String? _selectedDayOfWeek;
+  late String? _selectedDayOfWeek = _defaultDayFor(widget.state);
 
   @override
   void didUpdateWidget(covariant ParentMenuBody oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.state.selectedMenuId != widget.state.selectedMenuId ||
         oldWidget.state.studentId != widget.state.studentId) {
-      _selectedDayOfWeek = null;
+      _selectedDayOfWeek = _defaultDayFor(widget.state);
     }
+  }
+
+  static String? _defaultDayFor(NutritionState state) {
+    final menu = state.selectedMenu;
+    if (menu == null || !menu.isPublished) return null;
+    final now = SchoolTime.now(state.lastUpdated);
+    final todayKey = SchoolTime.dateKey(now);
+    final weekday = NutritionDayHelpers.weekdayKey(now.weekday);
+    if (weekday.isEmpty) return null;
+    if (NutritionDayHelpers.isMenuCoveringToday(menu, todayKey)) return weekday;
+    return null;
+  }
+
+  void _retryAllergies(BuildContext context, NutritionState state) {
+    try {
+      context.read<NutritionBloc>().add(
+        NutritionRequested(classroomId: state.classroomId, studentId: state.studentId, isTeacher: false),
+      );
+    } on ProviderNotFoundException {
+      // NOTE: widget dựng độc lập trong test không có NutritionBloc.
+    }
+  }
+
+  Widget _buildAllergySection(
+    BuildContext context, {
+    required NutritionState state,
+    required List<String> childAllergenNames,
+    required List<String> blockedAllergens,
+    required bool hasDiet,
+  }) {
+    final l10n = context.l10n;
+    final allergyVerified = state.childAllergiesStatus == LoadStatus.success;
+    final allergyFailed = state.childAllergiesStatus == LoadStatus.failure || state.childAllergiesFailure != null;
+    final effectiveAllergens = childAllergenNames.isNotEmpty ? childAllergenNames : blockedAllergens;
+
+    if (allergyFailed || (!allergyVerified && effectiveAllergens.isEmpty && !hasDiet)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LucianInlineAlert(
+            title: l10n.ptUpMenuAllergyUnverifiedTitle,
+            message: l10n.ptUpMenuAllergyUnverifiedBody,
+            tone: allergyFailed ? LucianAlertTone.danger : LucianAlertTone.warning,
+            dismissible: false,
+            action: Align(
+              alignment: Alignment.centerLeft,
+              child: AppButton(
+                label: l10n.commonRetry,
+                icon: Icons.refresh_rounded,
+                variant: AppButtonVariant.outlined,
+                expand: false,
+                onPressed: () => _retryAllergies(context, state),
+              ),
+            ),
+          ),
+          if (childAllergenNames.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AppStatusChip(
+                label: l10n.rdNutrChildAllergyChip(childAllergenNames.join(', ')),
+                tone: StatusTone.danger,
+                icon: Icons.warning_amber_rounded,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    if (effectiveAllergens.isNotEmpty || hasDiet) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (childAllergenNames.isNotEmpty) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AppStatusChip(
+                label: l10n.rdNutrChildAllergyChip(childAllergenNames.join(', ')),
+                tone: StatusTone.danger,
+                icon: Icons.warning_amber_rounded,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
+          LucianInlineAlert(
+            title: effectiveAllergens.isNotEmpty ? l10n.nutritionAllergyAlertTitle : l10n.nutritionSpecialDietTitle,
+            message: childAllergenNames.isNotEmpty
+                ? l10n.rdNutrChildAllergyChip(childAllergenNames.join(', '))
+                : (blockedAllergens.isNotEmpty
+                      ? l10n.nutritionAllergensExcludedMessage(blockedAllergens.join(', '))
+                      : l10n.nutritionSpecialDietMessage),
+            tone: effectiveAllergens.isNotEmpty ? LucianAlertTone.danger : LucianAlertTone.warning,
+            dismissible: false,
+          ),
+        ],
+      );
+    }
+
+    // CHỈ hiển thị "chưa ghi nhận dị ứng" khi childAllergiesStatus == LoadStatus.success và danh sách trống.
+    return LucianInlineAlert(
+      title: l10n.ptUpMenuNoAllergyRecorded,
+      message: l10n.nutritionNewAllergyHint,
+      tone: LucianAlertTone.info,
+      dismissible: true,
+    );
   }
 
   @override
@@ -68,7 +176,6 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
         .where((e) => e.isNotEmpty)
         .toList(growable: false);
     final blockedAllergens = state.dietaryAlerts?.blockedAllergens ?? const <String>[];
-    final effectiveAllergens = childAllergenNames.isNotEmpty ? childAllergenNames : blockedAllergens;
     final visibleDays = NutritionDayHelpers.resolveVisibleDays(menu, _selectedDayOfWeek);
     final todayKey = SchoolTime.todayKey(state.lastUpdated);
     final todayWeekdayKey = NutritionDayHelpers.weekdayKey(SchoolTime.now(state.lastUpdated).weekday);
@@ -94,30 +201,12 @@ class _ParentMenuBodyState extends State<ParentMenuBody> {
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        if (childAllergenNames.isNotEmpty) ...[
-          Align(
-            alignment: Alignment.centerLeft,
-            child: AppStatusChip(
-              label: l10n.rdNutrChildAllergyChip(childAllergenNames.join(', ')),
-              tone: StatusTone.danger,
-              icon: Icons.warning_amber_rounded,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-        ],
-        LucianInlineAlert(
-          title: effectiveAllergens.isNotEmpty
-              ? l10n.nutritionAllergyAlertTitle
-              : (hasDiet ? l10n.nutritionSpecialDietTitle : l10n.nutritionAllergyNoteTitle),
-          message: childAllergenNames.isNotEmpty
-              ? l10n.rdNutrChildAllergyChip(childAllergenNames.join(', '))
-              : (blockedAllergens.isNotEmpty
-                    ? l10n.nutritionAllergensExcludedMessage(blockedAllergens.join(', '))
-                    : (hasDiet ? l10n.nutritionSpecialDietMessage : l10n.nutritionNewAllergyHint)),
-          tone: effectiveAllergens.isNotEmpty
-              ? LucianAlertTone.danger
-              : (hasDiet ? LucianAlertTone.warning : LucianAlertTone.info),
-          dismissible: !hasDiet && effectiveAllergens.isEmpty,
+        _buildAllergySection(
+          context,
+          state: state,
+          childAllergenNames: childAllergenNames,
+          blockedAllergens: blockedAllergens,
+          hasDiet: hasDiet,
         ),
         const SizedBox(height: AppSpacing.sm),
         if (publishedMenus.length > 1) ...[

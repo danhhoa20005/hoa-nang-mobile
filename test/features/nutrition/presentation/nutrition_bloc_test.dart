@@ -571,5 +571,69 @@ void main() {
         ),
       ],
     );
+
+    blocTest<NutritionBloc, NutritionState>(
+      'P-08 & PT-02: khi module students tắt -> KHÔNG gọi GetStudentDetail và đánh dấu childAllergiesStatus=failure',
+      setUp: () => when(
+        () => repo.getMenus(
+          classroomId: any(named: 'classroomId'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([WeeklyMenu(id: 'mp', classroomId: 'c1', status: 'published')])),
+      build: () => NutritionBloc(
+        getWeeklyMenus: GetWeeklyMenus(repo),
+        getDietaryAlerts: GetClassroomDietaryAlerts(repo),
+        getStudentDetail: GetStudentDetail(studentRepo),
+        isModuleEnabled: (m) => m != 'students',
+        clock: () => _now,
+      ),
+      act: (b) => b.add(const NutritionRequested(classroomId: 'c1', studentId: 's1', isTeacher: false)),
+      verify: (b) {
+        expect(b.state.status, LoadStatus.success);
+        expect(b.state.childAllergiesStatus, LoadStatus.failure);
+        expect(b.state.childAllergiesFailure, const ForbiddenFailure(code: 'MODULE_DISABLED_BY_SUPERADMIN'));
+        verifyNever(() => studentRepo.getStudentDetail(any(), cancellation: any(named: 'cancellation')));
+      },
+    );
+
+    blocTest<NutritionBloc, NutritionState>(
+      'P-08 & T-10: bảo toàn childAllergiesFailure khi lỗi API và dailySummaryFailure khi lỗi /servings/daily',
+      setUp: () {
+        when(
+          () => repo.getMenus(
+            classroomId: any(named: 'classroomId'),
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.success([_menuC1]));
+        when(
+          () => repo.getClassroomDietaryAlerts('c1', cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success(_alertsC1));
+        when(
+          () => repo.getMealServings(
+            dateKey: _todayKey,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => Result.success([_servingDeliveredC1]));
+        when(
+          () => repo.getPlannedClassServings(
+            classroomId: 'c1',
+            dateKey: _todayKey,
+            cancellation: any(named: 'cancellation'),
+          ),
+        ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi tổng hợp suất ngày')));
+      },
+      build: () => NutritionBloc(
+        getWeeklyMenus: GetWeeklyMenus(repo),
+        getDietaryAlerts: GetClassroomDietaryAlerts(repo),
+        getMealServings: GetMealServings(repo),
+        getPlannedClassServings: GetPlannedClassServings(repo),
+        clock: () => _now,
+      ),
+      act: (b) => b.add(const NutritionRequested(classroomId: 'c1', isTeacher: true)),
+      verify: (b) {
+        expect(b.state.dailySummaryFailure, const ServerFailure(message: 'Lỗi tổng hợp suất ngày'));
+        expect(b.state.plannedServings, isNull);
+      },
+    );
   });
 }

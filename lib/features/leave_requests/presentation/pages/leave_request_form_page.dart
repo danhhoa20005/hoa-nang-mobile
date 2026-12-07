@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_inputs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/status_presentation.dart';
 import '../../../students/domain/entities/student.dart';
 import '../../domain/entities/leave_request.dart';
 import '../bloc/leave_request_form_bloc.dart';
@@ -32,14 +33,16 @@ class LeaveRequestFormPage extends StatelessWidget {
       create: (_) => sl<LeaveRequestFormBloc>(),
       child: Scaffold(
         appBar: AppBar(title: Text(context.l10n.leaveRequestsNewTitle)),
-        body: ChildScope(builder: (context, child) => _LeaveRequestForm(child: child)),
+        body: ChildScope(
+          builder: (context, child) => _LeaveRequestForm(key: ValueKey(child.id), child: child),
+        ),
       ),
     );
   }
 }
 
 class _LeaveRequestForm extends StatefulWidget {
-  const _LeaveRequestForm({required this.child});
+  const _LeaveRequestForm({super.key, required this.child});
 
   final StudentSummary child;
 
@@ -96,7 +99,7 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
     return null;
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final draft = LeaveRequestDraft(
       studentId: widget.child.id,
@@ -108,7 +111,64 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
       setState(() => _showErrors = true);
       return;
     }
-    context.read<LeaveRequestFormBloc>().add(LeaveRequestSubmitted(draft));
+    final confirmed = await _showReviewSheet(draft);
+    if (confirmed == true && mounted) {
+      context.read<LeaveRequestFormBloc>().add(LeaveRequestSubmitted(draft));
+    }
+  }
+
+  Future<bool?> _showReviewSheet(LeaveRequestDraft draft) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final schoolDays = LeaveRequestDraft.countSchoolWeekdays(draft.startDate, draft.endDate);
+    final startText = Formatters.date(draft.startDate, locale);
+    final endText = Formatters.date(draft.endDate, locale);
+    final dateSummary = LeaveRequestDraft.dateOnly(draft.startDate) == LeaveRequestDraft.dateOnly(draft.endDate)
+        ? startText
+        : l10n.leaveRequestsDateRange(startText, endText);
+
+    return showLucianBottomSheet<bool>(
+      context,
+      expandable: false,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.ptUpLeaveReviewTitle,
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              InfoRow(icon: Icons.child_care_outlined, label: l10n.studentsSwitchChild, value: widget.child.fullName),
+              if (widget.child.className.isNotEmpty)
+                InfoRow(icon: Icons.groups_outlined, label: l10n.attendanceTeacherTitle, value: widget.child.className),
+              InfoRow(
+                icon: Icons.calendar_today_outlined,
+                label: l10n.leaveRequestsStartDate,
+                value: '$dateSummary (${l10n.attendanceDaysCount(schoolDays)})',
+              ),
+              InfoRow(icon: Icons.notes_rounded, label: l10n.leaveRequestsReason, value: draft.reason.trim()),
+              const SizedBox(height: AppSpacing.md),
+              AppButton(
+                label: l10n.ptUpLeaveConfirmSubmit,
+                icon: Icons.send_rounded,
+                onPressed: () => Navigator.of(ctx).pop(true),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              AppButton(
+                label: l10n.commonCancel,
+                variant: AppButtonVariant.outlined,
+                onPressed: () => Navigator.of(ctx).pop(false),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _confirmDiscard() async {

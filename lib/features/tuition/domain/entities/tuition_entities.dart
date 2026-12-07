@@ -168,8 +168,8 @@ class TuitionReceipt extends Equatable {
     this.className = '',
     this.period = '',
     this.invoiceId = '',
-    this.totalAmount = 0,
-    this.paidAmount = 0,
+    this.totalAmount,
+    this.paidAmount,
     this.tuitionBase = 0,
     this.mealFee = 0,
     this.busFee = 0,
@@ -188,8 +188,8 @@ class TuitionReceipt extends Equatable {
   final String className;
   final String period;
   final String invoiceId;
-  final int totalAmount;
-  final int paidAmount;
+  final int? totalAmount;
+  final int? paidAmount;
   final int tuitionBase;
   final int mealFee;
   final int busFee;

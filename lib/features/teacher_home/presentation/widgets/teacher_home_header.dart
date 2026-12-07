@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
-import '../../../../app/shell/session_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
@@ -22,7 +21,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../classrooms/presentation/bloc/class_selector_bloc.dart';
 import '../../../classrooms/presentation/widgets/class_switcher.dart';
 import '../../teacher_home_routes.dart';
-import '../bloc/teacher_home_bloc.dart';
+import 'teacher_home_sections.dart';
 
 export 'teacher_home_quick_actions.dart';
 
@@ -32,17 +31,6 @@ class TeacherHomeTopBar extends StatelessWidget {
   const TeacherHomeTopBar({super.key, required this.unreadCount});
 
   final int unreadCount;
-
-  Future<void> _openNotifications(BuildContext context) async {
-    await context.push<void>(TeacherHomePaths.notifications);
-    if (!context.mounted) return;
-    refreshUnreadBadges(context);
-    try {
-      context.read<TeacherHomeBloc>().add(const TeacherHomeRefreshed());
-    } on ProviderNotFoundException {
-      // NOTE: widget dựng độc lập trong test không có TeacherHomeBloc.
-    }
-  }
 
   void _openAccountMenu(BuildContext context, {required String teacherName, required String tenantName}) {
     final l10n = context.l10n;
@@ -56,7 +44,7 @@ class TeacherHomeTopBar extends StatelessWidget {
         LucianAccountMenuItem(
           label: l10n.settingsPersonalProfile,
           icon: Icons.badge_outlined,
-          onTap: () => context.push(AppPaths.personalProfile),
+          onTap: () => pushFromTeacherHome(context, AppPaths.personalProfile),
         ),
         if (canChat)
           LucianAccountMenuItem(
@@ -68,7 +56,7 @@ class TeacherHomeTopBar extends StatelessWidget {
           LucianAccountMenuItem(
             label: l10n.teacherHomeQuickTimekeeping,
             icon: Icons.fingerprint_rounded,
-            onTap: () => context.push(TeacherHomePaths.timekeeping),
+            onTap: () => pushFromTeacherHome(context, TeacherHomePaths.timekeeping),
           ),
         LucianAccountMenuItem(
           label: l10n.navAccount,
@@ -98,7 +86,7 @@ class TeacherHomeTopBar extends StatelessWidget {
             unreadCount: unreadCount,
             tooltip: l10n.teacherHomeNotificationsTooltip,
             semanticLabel: bellLabel,
-            onTap: () => _openNotifications(context),
+            onTap: () => pushFromTeacherHome(context, TeacherHomePaths.notifications),
           ),
         _AccountMenuButton(
           teacherName: teacherName,
@@ -110,7 +98,8 @@ class TeacherHomeTopBar extends StatelessWidget {
   }
 }
 
-/// Đầu trang Hôm nay giáo viên (T01): khối tiêu đề gọn [HnPageHeading] và thẻ chọn lớp [HnContextSelectorCard].
+/// Đầu trang Hôm nay giáo viên rút gọn (`T-03`): bỏ lời dẫn dài, hiển thị gọn lời chào
+/// và thẻ ngữ cảnh `[Lớp đang chọn • Sĩ số • Ngày]`.
 class TeacherHomeHeader extends StatelessWidget {
   const TeacherHomeHeader({super.key, required this.unreadCount, this.lastUpdated, this.now, this.showTopBar = true});
 
@@ -140,9 +129,8 @@ class TeacherHomeHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               HnPageHeading(
-                eyebrow: l10n.teacherHomeEyebrow(dateText),
                 title: headingTitle,
-                subtitle: l10n.teacherHomeSubtitle,
+                padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.xxs),
               ),
               HnStaggerReveal(index: 0, slideY: 10, child: _TeacherClassContextCard(dateText: dateText)),
             ],
@@ -219,7 +207,11 @@ class _TeacherClassContextCard extends StatelessWidget {
       builder: (context, state) {
         final selected = state.selected;
         if (selected == null) return const SizedBox.shrink();
-        final subtitle = selected.studentCount > 0 ? l10n.teacherHomeTotalStudents(selected.studentCount) : dateText;
+        final subtitleParts = <String>[
+          if (selected.studentCount > 0) l10n.teacherHomeTotalStudents(selected.studentCount),
+          dateText,
+        ];
+        final subtitle = subtitleParts.join(' • ');
 
         return HnContextSelectorCard(
           leading: ExcludeSemantics(

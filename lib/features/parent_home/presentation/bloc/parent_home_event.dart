@@ -1,7 +1,7 @@
 part of 'parent_home_bloc.dart';
 
 /// Các section tải độc lập trên trang chủ phụ huynh.
-enum ParentHomeSection { attendance, care, menu, tuition, announcements }
+enum ParentHomeSection { attendance, personalCare, classCare, pickup, care, menu, tuition, announcements }
 
 sealed class ParentHomeEvent extends Equatable {
   const ParentHomeEvent();

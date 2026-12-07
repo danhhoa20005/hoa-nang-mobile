@@ -236,6 +236,51 @@ void main() {
       expect(b.state.status, LoadStatus.success);
       expect(b.state.students, const [_s1]);
       expect(b.state.attendanceFailure, const NetworkFailure());
+      expect(b.state.lastUpdated, isNull);
+    },
+  );
+
+  blocTest<ClassStudentsBloc, ClassStudentsState>(
+    'T-04: lỗi nguồn dị ứng ghi nhận dietaryFailure độc lập với attendanceFailure và xóa sạch khi refresh thành công',
+    setUp: () {
+      var calls = 0;
+      when(
+        () => studentRepo.getClassStudents(
+          classroomId: 'c1',
+          search: '',
+          page: 1,
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success(StudentPage(items: [_s1], page: 1, hasMore: false, total: 1)));
+      when(
+        () => attRepo.getClassAttendance(
+          'c1',
+          dateKey: '2026-11-30',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => const Result.success([_att1]));
+      when(() => classroomRepo.getClassroomDietaryAlertMap('c1', cancellation: any(named: 'cancellation'))).thenAnswer((
+        _,
+      ) async {
+        calls++;
+        return calls == 1
+            ? const Result.failure(ServerFailure(message: 'Dị ứng tạm lỗi'))
+            : const Result.success({'s1': ClassroomStudentDietFlag(allergensSummary: 'Tôm')});
+      });
+    },
+    build: () => build(withDietary: true),
+    act: (b) async {
+      b.add(const ClassStudentsScopeChanged('c1'));
+      await Future<void>.delayed(Duration.zero);
+      expect(b.state.dietaryFailure, isA<ServerFailure>());
+      expect(b.state.attendanceFailure, isNull);
+      expect(b.state.lastUpdated, isNull);
+      b.add(const ClassStudentsRefreshed());
+    },
+    verify: (b) {
+      expect(b.state.dietaryFailure, isNull);
+      expect(b.state.dietFlagFor('s1')?.allergensSummary, 'Tôm');
+      expect(b.state.lastUpdated, _now);
     },
   );
 

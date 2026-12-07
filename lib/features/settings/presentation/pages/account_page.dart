@@ -50,7 +50,7 @@ class _AccountPageState extends State<AccountPage> {
   final ScrollController _scrollController = ScrollController();
   bool _searchOpen = false;
   String _query = '';
-  bool _showAllShortcuts = false;
+  bool _showAllShortcuts = true;
   bool _prefsExpanded = true;
   bool _securityExpanded = true;
 

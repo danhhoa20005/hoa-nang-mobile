@@ -80,6 +80,7 @@ void main() {
       return LeaveRequestListBloc(
         GetLeaveRequests(repo),
         cancelLeaveRequest: CancelLeaveRequest(repo),
+        canCancelPendingLeave: true,
         clock: () => DateTime.utc(2026, 12, 5, 2),
       );
     },

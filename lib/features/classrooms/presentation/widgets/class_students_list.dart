@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
@@ -46,13 +48,13 @@ class ClassStudentRosterRow extends StatelessWidget {
   const ClassStudentRosterRow({
     super.key,
     required this.student,
-    required this.attendanceChip,
+    this.attendanceChip,
     this.dietChips = const [],
     this.onTap,
   });
 
   final StudentSummary student;
-  final Widget attendanceChip;
+  final Widget? attendanceChip;
   final List<Widget> dietChips;
   final VoidCallback? onTap;
 
@@ -66,6 +68,7 @@ class ClassStudentRosterRow extends StatelessWidget {
     ];
     final subtitle = subtitleParts.join(' · ');
     final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final compactChips = <Widget>[?attendanceChip, ...dietChips];
 
     return Material(
       color: Colors.transparent,
@@ -105,12 +108,10 @@ class ClassStudentRosterRow extends StatelessWidget {
                           preferSingleLine: false,
                         ),
                       ],
-                      const SizedBox(height: AppSpacing.xxs),
-                      Wrap(
-                        spacing: AppSpacing.xxs,
-                        runSpacing: AppSpacing.xxs,
-                        children: [attendanceChip, ...dietChips],
-                      ),
+                      if (compactChips.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xxs),
+                        Wrap(spacing: AppSpacing.xxs, runSpacing: AppSpacing.xxs, children: compactChips),
+                      ],
                     ],
                   );
                 }
@@ -144,8 +145,7 @@ class ClassStudentRosterRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.xs),
-                    attendanceChip,
+                    if (attendanceChip != null) ...[const SizedBox(width: AppSpacing.xs), attendanceChip!],
                     const SizedBox(width: AppSpacing.xxs),
                     Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
                   ],
@@ -243,6 +243,7 @@ class ClassStudentsList extends StatelessWidget {
       itemBuilder: (context, index) {
         if (index >= visible.length) return _LoadMoreFooter(state: state);
         final student = visible[index];
+        final attendanceEnabled = isTenantModuleEnabled(context, TenantModules.attendance);
         final record = state.attendanceFor(student.id);
         final presentation = StatusPresentation.attendance(context, record?.rawStatus);
         final dietChips = buildStudentDietChips(context, state.dietFlagFor(student.id));
@@ -254,7 +255,7 @@ class ClassStudentsList extends StatelessWidget {
           name: student.fullName,
           photoUrl: student.avatarUrl,
           subtitle: subtitleParts.isEmpty ? null : subtitleParts.join(' · '),
-          badges: [presentation.chip(dense: true), ...dietChips],
+          badges: [if (attendanceEnabled) presentation.chip(dense: true), ...dietChips],
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.push(ClassroomsPaths.studentDetail(student.id)),
         );

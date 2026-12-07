@@ -75,6 +75,7 @@ void main() {
           status: LoadStatus.success,
           studentId: 'stu-1',
           invoices: const [_inv1],
+          selectedPeriod: '11-2026',
           lastUpdated: _fixedNow,
         ),
       ],
@@ -113,6 +114,7 @@ void main() {
           status: LoadStatus.success,
           studentId: 'stu-2',
           invoices: const [_inv2],
+          selectedPeriod: '11-2026',
           lastUpdated: _fixedNow,
         ),
       ],
@@ -150,6 +152,35 @@ void main() {
         expect(b.state.totalAmount, 8300000);
         expect(b.state.totalPaid, 6000000);
         expect(b.state.totalRemaining, 2300000);
+      },
+    );
+
+    blocTest<TuitionListBloc, TuitionListState>(
+      'P-09: mặc định chọn kỳ quá hạn/chưa đóng đầu tiên thay vì kỳ mới nhất đã thanh toán',
+      setUp: () => when(() => repo.getStudentInvoices('stu-1', cancellation: any(named: 'cancellation'))).thenAnswer(
+        (_) async => const Result.success([
+          TuitionInvoice(
+            id: 'inv-dec',
+            studentId: 'stu-1',
+            period: '2026-12',
+            totalAmount: 4000000,
+            paidAmount: 4000000,
+            status: 'paid',
+          ),
+          TuitionInvoice(
+            id: 'inv-oct',
+            studentId: 'stu-1',
+            period: '2026-10',
+            totalAmount: 4200000,
+            paidAmount: 1000000,
+            status: 'partial',
+          ),
+        ]),
+      ),
+      build: build,
+      act: (b) => b.add(const TuitionListStarted('stu-1')),
+      verify: (b) {
+        expect(b.state.selectedPeriod, '2026-10');
       },
     );
   });

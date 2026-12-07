@@ -52,10 +52,6 @@ abstract final class FacebookQuickRailCatalog {
 
     return switch (role) {
       UserRole.parent => [
-        if (has(TenantModules.dailyCare))
-          goTab(l.navCareBook, l.menuGroupDaily, Icons.menu_book_rounded, AppPalette.macawBlue, AppPaths.parentCare),
-        if (has(TenantModules.pickups))
-          goTab(l.navPickup, l.menuGroupDaily, Icons.directions_walk_rounded, AppPalette.orange, AppPaths.parentPickup),
         if (has(TenantModules.attendance))
           push(
             l.parentHomeQuickAttendance,
@@ -66,6 +62,30 @@ abstract final class FacebookQuickRailCatalog {
           ),
         if (has(TenantModules.nutrition))
           push(l.navMenus, l.menuGroupNutrition, Icons.restaurant_menu_rounded, AppPalette.beeDepth, '/parent/menu'),
+        if (has(TenantModules.finance))
+          push(
+            l.settingsTuition,
+            l.menuGroupFinance,
+            Icons.receipt_long_rounded,
+            AppPalette.macawBlue,
+            TuitionPaths.parentList,
+          ),
+        if (has(TenantModules.attendance))
+          push(
+            l.leaveRequestsTitle,
+            l.menuGroupAttendance,
+            Icons.event_busy_rounded,
+            AppPalette.orange,
+            LeaveRequestsPaths.parentList,
+          ),
+        if (has(TenantModules.students))
+          push(
+            l.settingsChildHealth,
+            l.menuGroupHealthTracking,
+            Icons.health_and_safety_rounded,
+            AppPalette.cardinalRed,
+            '/parent/health',
+          ),
       ],
       UserRole.teacher => [
         if (has(TenantModules.students))

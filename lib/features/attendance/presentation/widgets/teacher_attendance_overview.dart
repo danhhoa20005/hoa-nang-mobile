@@ -4,21 +4,33 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/hn_management_layout.dart';
-import '../../../../core/widgets/lucian_segmented_meter.dart';
 import '../../domain/entities/attendance_entities.dart';
 import '../bloc/teacher_attendance_bloc.dart';
 
-/// Khối thống kê nhanh, thanh tiến độ và nút "Có mặt tất cả" trên màn hình điểm danh lớp.
+/// Khối thống kê nhanh, thanh tiến độ gọn, tìm kiếm, bộ lọc và chọn nhanh "Có mặt" trên màn điểm danh lớp.
 class TeacherAttendanceOverview extends StatelessWidget {
-  const TeacherAttendanceOverview({super.key, required this.state, required this.onMarkAllPresent});
+  const TeacherAttendanceOverview({
+    super.key,
+    required this.state,
+    required this.onMarkAllPresent,
+    required this.onUndoBulkDraft,
+    required this.onSearchChanged,
+    required this.onFilterChanged,
+  });
 
   final TeacherAttendanceState state;
   final VoidCallback onMarkAllPresent;
+  final VoidCallback onUndoBulkDraft;
+  final ValueChanged<String> onSearchChanged;
+  final ValueChanged<TeacherAttendanceFilter> onFilterChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final semantic = context.semantic;
     var present = 0;
     var late = 0;
@@ -41,8 +53,17 @@ class TeacherAttendanceOverview extends StatelessWidget {
     final total = state.rows.length;
     final absentAll = absent + permission;
     final recorded = total - state.unmarkedCount;
-    LucianMeterSegment seg(String label, int v, Color c, {bool rem = false}) =>
-        LucianMeterSegment(label: label, value: v.toDouble(), valueText: '$v', color: c, isRemainder: rem);
+    final progress = total == 0 ? 0.0 : (recorded / total).clamp(0.0, 1.0);
+    final hasUndo = state.bulkUndoSnapshot != null && state.bulkUndoSnapshot!.isNotEmpty;
+
+    final filterSpecs = <(TeacherAttendanceFilter, String, int?)>[
+      (TeacherAttendanceFilter.all, l10n.classroomsFilterAll, total),
+      (TeacherAttendanceFilter.unmarked, l10n.ptUpAttFilterUnmarked(state.unmarkedCount), null),
+      (TeacherAttendanceFilter.present, l10n.statusPresent, present),
+      (TeacherAttendanceFilter.late, l10n.statusLate, late),
+      (TeacherAttendanceFilter.absent, l10n.statusAbsent, absent),
+      (TeacherAttendanceFilter.absentPermission, l10n.statusAbsentPermission, permission),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -54,26 +75,69 @@ class TeacherAttendanceOverview extends StatelessWidget {
             HnStatItem(label: l10n.statusAbsent, value: '$absentAll', accentColor: semantic.danger),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        LucianSegmentedMeter(
-          title: l10n.attendanceProgressTitle,
-          summaryText: l10n.attendanceProgressSummary(recorded, total),
-          segments: [
-            seg(l10n.statusPresent, present, semantic.success),
-            if (late > 0) seg(l10n.statusLate, late, semantic.warning),
-            seg(l10n.statusAbsent, absentAll, semantic.danger),
-            seg(l10n.statusNotRecorded, state.unmarkedCount, Theme.of(context).colorScheme.outlineVariant, rem: true),
+        const SizedBox(height: AppSpacing.xxs),
+        Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.xs),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  backgroundColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
+                  valueColor: AlwaysStoppedAnimation<Color>(semantic.success),
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              l10n.attendanceProgressSummary(recorded, total),
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: AppButton(
-            label: l10n.attendanceMarkAllPresent,
-            icon: Icons.done_all_rounded,
-            variant: AppButtonVariant.tonal,
-            expand: false,
-            onPressed: state.unmarkedCount > 0 && !state.isSubmitting ? onMarkAllPresent : null,
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: [
+            AppButton(
+              label: l10n.ptUpAttMarkUnmarkedPresent(state.unmarkedCount),
+              icon: Icons.done_all_rounded,
+              variant: AppButtonVariant.tonal,
+              expand: false,
+              onPressed: state.unmarkedCount > 0 && !state.isSubmitting ? onMarkAllPresent : null,
+            ),
+            if (hasUndo)
+              AppButton(
+                label: l10n.ptUpAttUndoBulkDraft,
+                icon: Icons.undo_rounded,
+                variant: AppButtonVariant.outlined,
+                expand: false,
+                onPressed: !state.isSubmitting ? onUndoBulkDraft : null,
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        AppSearchBar(hint: l10n.ptUpAttSearchHint, onChanged: onSearchChanged),
+        const SizedBox(height: AppSpacing.xs),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < filterSpecs.length; i++) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.xs),
+                AppFilterChip(
+                  label: filterSpecs[i].$2,
+                  count: filterSpecs[i].$3,
+                  selected: state.filter == filterSpecs[i].$1,
+                  onSelected: (_) => onFilterChanged(filterSpecs[i].$1),
+                ),
+              ],
+            ],
           ),
         ),
       ],

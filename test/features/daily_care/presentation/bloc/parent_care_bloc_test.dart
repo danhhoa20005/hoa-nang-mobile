@@ -62,15 +62,17 @@ void main() {
       act: (b) => b.add(const ParentCareStudentChanged(studentId: 's1', classroomId: 'c1')),
       verify: (b) {
         expect(b.state.status, LoadStatus.success);
+        expect(b.state.filterDateKey, '2026-11-30');
         expect(b.state.timeline.length, 2);
         expect(b.state.timeline.first.dateKey, '2026-11-30');
         expect(b.state.timeline.first.privateNote?.studentId, 's1');
         expect(b.state.timeline.first.privateNote?.note, 'Bé ngoan');
+        expect(b.state.lastUpdated, _now);
       },
     );
 
     blocTest<ParentCareBloc, ParentCareState>(
-      'lỗi từng nguồn độc lập: sổ lớp lỗi vẫn hiển thị nhật ký riêng',
+      'lỗi từng nguồn độc lập: sổ lớp lỗi vẫn hiển thị nhật ký riêng nhưng KHÔNG tăng lastUpdated (PT-04)',
       setUp: () {
         when(
           () => repo.getClassCareReports('c1', cancellation: any(named: 'cancellation')),
@@ -85,7 +87,36 @@ void main() {
         expect(b.state.status, LoadStatus.success);
         expect(b.state.classFailure, isA<ServerFailure>());
         expect(b.state.personalFailure, isNull);
+        expect(b.state.lastUpdated, isNull);
         expect(b.state.timeline.single.personal?.id, 'dr1');
+      },
+    );
+
+    blocTest<ParentCareBloc, ParentCareState>(
+      'P-04: bảo toàn filterDateKey đã chọn khi đổi con và chặn gọi getStudentDailyReports khi tắt students',
+      setUp: () {
+        when(
+          () => repo.getClassCareReports(any(), cancellation: any(named: 'cancellation')),
+        ).thenAnswer((_) async => const Result.success([_classReport]));
+      },
+      build: () => ParentCareBloc(
+        getClassReports: GetClassCareReports(repo),
+        getDailyReports: GetStudentDailyReports(repo),
+        now: () => _now,
+        isModuleEnabled: (m) => m != 'students',
+      ),
+      act: (b) async {
+        b.add(const ParentCareFilterChanged('2026-11-29'));
+        b.add(const ParentCareStudentChanged(studentId: 's1', classroomId: 'c1'));
+        await Future<void>.delayed(const Duration(milliseconds: 15));
+        b.add(const ParentCareStudentChanged(studentId: 's2', classroomId: 'c1'));
+      },
+      wait: const Duration(milliseconds: 30),
+      verify: (b) {
+        expect(b.state.studentId, 's2');
+        expect(b.state.filterDateKey, '2026-11-29');
+        expect(b.state.lastUpdated, _now);
+        verifyNever(() => repo.getStudentDailyReports(any(), cancellation: any(named: 'cancellation')));
       },
     );
 

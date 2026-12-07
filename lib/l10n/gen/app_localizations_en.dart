@@ -13079,6 +13079,363 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdProfReqFieldBirthPlace => 'Place of birth';
 
   @override
+  String get ptUpPersonalNotRecorded => 'Not yet recorded for your child';
+
+  @override
+  String get ptUpClassCareSharedTitle => 'Shared class update';
+
+  @override
+  String ptUpClassCareSharedBy(String name, String time) {
+    return 'Sent by $name at $time';
+  }
+
+  @override
+  String get ptUpPersonalCareLoadError => 'Could not load your child\'s personal log';
+
+  @override
+  String get ptUpClassCareLoadError => 'Could not load the shared class report';
+
+  @override
+  String get ptUpHandoverConfirmedTitle => 'Picked up';
+
+  @override
+  String ptUpHandoverConfirmedSub(String picker, String time) {
+    return 'Picked up by $picker at $time';
+  }
+
+  @override
+  String ptUpScheduledPickupSub(String picker, String time) {
+    return 'Today\'s pickup: $picker ($time)';
+  }
+
+  @override
+  String get ptUpPickupStatusUnverified => 'Could not verify today\'s pickup status';
+
+  @override
+  String get ptUpOpenChildProfile => 'View child profile';
+
+  @override
+  String get ptUpCareFilterToday => 'Today';
+
+  @override
+  String get ptUpCareFilterYesterday => 'Yesterday';
+
+  @override
+  String get ptUpCareFilterPickDate => 'Pick date';
+
+  @override
+  String get ptUpCareFilterHistory => 'History';
+
+  @override
+  String get ptUpCareEmptyTodayTitle => 'No care records for today yet';
+
+  @override
+  String get ptUpCareEmptyTodaySub =>
+      'Teachers update care logs after meals, naps, or activities. You can browse previous days anytime.';
+
+  @override
+  String get ptUpCareViewHistoryBtn => 'View previous days';
+
+  @override
+  String ptUpCareProgressDateTitle(String date) {
+    return 'Updates for $date';
+  }
+
+  @override
+  String ptUpCarePersonalCountBadge(int count) {
+    return 'Personal log: $count/4 items';
+  }
+
+  @override
+  String get ptUpCareClassAvailableBadge => 'Class report available';
+
+  @override
+  String get ptUpCareClassPendingBadge => 'No class report yet';
+
+  @override
+  String get ptUpAttFutureDay => 'Upcoming school day';
+
+  @override
+  String get ptUpAttWeekendDay => 'Weekend';
+
+  @override
+  String get ptUpAttOpenSameDayCare => 'Open Care Book for this day';
+
+  @override
+  String get ptUpAttViewLeaveList => 'Submitted leave requests';
+
+  @override
+  String get ptUpLeaveContactSchoolToCancel =>
+      'Need to cancel or change dates? Please contact your homeroom teacher or school office.';
+
+  @override
+  String get ptUpLeaveReviewTitle => 'Review leave request before sending';
+
+  @override
+  String get ptUpLeaveConfirmSubmit => 'Confirm & submit';
+
+  @override
+  String get ptUpPickupSectionToday => 'Today\'s pickup & handover';
+
+  @override
+  String get ptUpPickupSectionScheduleCta => 'Schedule authorized pickup';
+
+  @override
+  String get ptUpPickupSectionHistory => 'Recent handover history';
+
+  @override
+  String get ptUpPickupVerifiedOtpBadge => 'OTP verified';
+
+  @override
+  String ptUpPickupHandoverNote(String note) {
+    return 'Handover note: $note';
+  }
+
+  @override
+  String get ptUpMenuAllergyUnverifiedTitle => 'Could not verify child allergy profile';
+
+  @override
+  String get ptUpMenuAllergyUnverifiedBody =>
+      'Allergy records failed to load. Please check directly with the homeroom teacher before meals or tap Retry.';
+
+  @override
+  String get ptUpMenuNoAllergyRecorded => 'No food allergies currently recorded on your child\'s profile.';
+
+  @override
+  String get ptUpHealthTodaySectionTitle => 'Today\'s health log';
+
+  @override
+  String get ptUpHealthTodayEmpty => 'No personal health notes recorded for today yet.';
+
+  @override
+  String get ptUpHealthTodayLoadError => 'Could not load today\'s health log.';
+
+  @override
+  String get ptUpTuitionAllPeriods => 'All billing periods';
+
+  @override
+  String ptUpProfileReviewerMeta(String reviewer, String time) {
+    return 'Reviewed by $reviewer • $time';
+  }
+
+  @override
+  String get ptUpMenuParentGroupChild => 'Child information';
+
+  @override
+  String get ptUpMenuParentGroupDaily => 'Daily life & learning';
+
+  @override
+  String get ptUpMenuParentGroupFinance => 'Finance';
+
+  @override
+  String get ptUpMenuParentGroupComms => 'Communication & support';
+
+  @override
+  String get ptUpMenuParentGroupAccount => 'Account';
+
+  @override
+  String get ptUpMenuTeacherGroupAccount => 'Account';
+
+  @override
+  String get ptUpTeacherChecklistCareTitle => 'Send class care report';
+
+  @override
+  String ptUpTeacherChecklistCareDoneSub(String time, int count) {
+    return 'Class report sent at $time ($count/4 shared items)';
+  }
+
+  @override
+  String get ptUpTeacherChecklistCareTodoSub => 'Today\'s shared class report not sent yet';
+
+  @override
+  String get ptUpTeacherChecklistUnverifiedSub => 'Could not verify — tap to open or retry';
+
+  @override
+  String get ptUpTeacherTagUnverified => 'Unverified';
+
+  @override
+  String ptUpTeacherTagUnmarked(int count) {
+    return 'Unmarked $count';
+  }
+
+  @override
+  String get ptUpTeacherTagAllAbsent => 'All absent';
+
+  @override
+  String ptUpTeacherChecklistPartialSummary(int todo, int unverified) {
+    return '$todo remaining • $unverified unverified';
+  }
+
+  @override
+  String ptUpTeacherHeadcountRecordedOnly(int recorded) {
+    return '$recorded students recorded (total roster unavailable)';
+  }
+
+  @override
+  String ptUpTeacherDepartedBadge(int count) {
+    return 'Picked up: $count';
+  }
+
+  @override
+  String ptUpTeacherLateIncludedNote(int count) {
+    return 'Includes $count late arrivals';
+  }
+
+  @override
+  String get ptUpTeacherPendingLeavesCrossCheckTitle => 'Student leaves to cross-check';
+
+  @override
+  String ptUpTeacherPendingLeavesCrossCheckSub(int count) {
+    return '$count pending principal review — cross-check attendance';
+  }
+
+  @override
+  String get ptUpTeacherDietaryStaleWarning =>
+      'Could not refresh dietary alerts — showing previous data. Please reload before meals.';
+
+  @override
+  String get ptUpRosterDietaryErrorTitle => 'Could not load class dietary alerts';
+
+  @override
+  String get ptUpStudentEmergencySection => 'Emergency contact & pickers';
+
+  @override
+  String get ptUpAttSearchHint => 'Search by student name or code...';
+
+  @override
+  String ptUpAttFilterUnmarked(int count) {
+    return 'Unmarked ($count)';
+  }
+
+  @override
+  String ptUpAttMarkUnmarkedPresent(int count) {
+    return 'Mark Present ($count unmarked)';
+  }
+
+  @override
+  String get ptUpAttUndoBulkDraft => 'Undo bulk draft';
+
+  @override
+  String get ptUpAttEmptyFilter => 'No students match the current filter.';
+
+  @override
+  String get ptUpLeaveAttLoadFailed => 'Could not load today\'s attendance for cross-checking.';
+
+  @override
+  String get ptUpLeaveApprovedNeedsSync =>
+      'Approved by Principal — please cross-check and mark Excused Absence on class attendance.';
+
+  @override
+  String ptUpLeaveApprovedMismatch(String status) {
+    return 'Approved leave conflicts with recorded attendance ($status) — please verify.';
+  }
+
+  @override
+  String get ptUpLeaveOpenClassAttendance => 'Open class attendance';
+
+  @override
+  String get ptUpCareQuickLabel => 'Quick insert chips (tap to insert, freely editable):';
+
+  @override
+  String get ptUpCareQuickClassMeals1 => 'Most children finished their meals';
+
+  @override
+  String get ptUpCareQuickClassMeals2 => 'Class ate with good appetite';
+
+  @override
+  String get ptUpCareQuickClassMeals3 => 'Slow eaters noted individually';
+
+  @override
+  String get ptUpCareQuickClassSleep1 => 'Class napped on schedule';
+
+  @override
+  String get ptUpCareQuickClassSleep2 => 'Most children slept soundly';
+
+  @override
+  String get ptUpCareQuickClassAct1 => 'Arts & crafts activity';
+
+  @override
+  String get ptUpCareQuickClassAct2 => 'Outdoor play & exercise';
+
+  @override
+  String get ptUpCareQuickClassAct3 => 'Music & storytelling';
+
+  @override
+  String get ptUpCareQuickClassHealth1 => 'Class health & energy stable';
+
+  @override
+  String get ptUpCareQuickClassHealth2 => 'Monitored temperatures during the day';
+
+  @override
+  String get ptUpCareQuickPersonalMeals1 => 'Finished full meal';
+
+  @override
+  String get ptUpCareQuickPersonalMeals2 => 'Ate less than usual';
+
+  @override
+  String get ptUpCareQuickPersonalMeals3 => 'Skipped meal / low appetite';
+
+  @override
+  String get ptUpCareQuickPersonalSleep1 => 'Slept soundly';
+
+  @override
+  String get ptUpCareQuickPersonalSleep2 => 'Took longer to fall asleep';
+
+  @override
+  String get ptUpCareQuickPersonalSleep3 => 'Slept lightly / did not nap';
+
+  @override
+  String get ptUpCareQuickPersonalAct1 => 'Participated enthusiastically';
+
+  @override
+  String get ptUpCareQuickPersonalAct2 => 'Played cooperatively with peers';
+
+  @override
+  String get ptUpCareQuickPersonalHealth1 => 'Alert and cheerful';
+
+  @override
+  String get ptUpCareQuickPersonalHealth2 => 'Needs follow-up monitoring at home';
+
+  @override
+  String get ptUpCareAllergyUnverifiedNotice =>
+      'Automatic allergy lookup unavailable — please check student health records directly before meals.';
+
+  @override
+  String ptUpCareNoteActionFor(String name) {
+    return 'Private note for $name';
+  }
+
+  @override
+  String ptUpCarePersonalLogActionFor(String name) {
+    return 'Personal care log for $name';
+  }
+
+  @override
+  String ptUpPickupScheduledPickerLabel(String name, String relation) {
+    return 'Scheduled picker: $name ($relation)';
+  }
+
+  @override
+  String get ptUpMealDailyLoadFailed => 'Could not load detailed meal counts for this date.';
+
+  @override
+  String ptUpAnnouncementAudienceNote(String className) {
+    return 'Recipients: Parents of $className';
+  }
+
+  @override
+  String get ptUpChatSentConfirmed => 'Sent';
+
+  @override
+  String get ptUpMenuTeacherStaffTimekeeping => 'Staff timekeeping';
+
+  @override
+  String get ptUpMenuTeacherStaffLeave => 'Personal staff leave';
+
+  @override
+  String get ptUpSectionRefreshFailed => 'Could not refresh this section — showing previous data.';
+
+  @override
   String get settingsRoleParent => 'Parent';
 
   @override

@@ -7,6 +7,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/result.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../students/domain/entities/student.dart' show StudentDetail;
 import '../../../students/domain/usecases/student_usecases.dart' show GetStudentDetail;
 import '../../domain/entities/nutrition_entities.dart';
@@ -20,8 +21,8 @@ part 'nutrition_state.dart';
 /// và xác nhận nhận suất ăn trong ngày (giáo viên).
 ///
 /// NOTE: Phụ huynh chỉ xem thực đơn ở trạng thái `published`, đồng thời tự nạp
-/// dị ứng thực tế của bé đang chọn (`GetStudentDetail`). Giáo viên tải thêm
-/// `dietary-alerts`, `servings/operations` và `servings/daily` độc lập.
+/// dị ứng thực tế của bé đang chọn (`GetStudentDetail`) khi module `students` bật.
+/// Giáo viên tải thêm `dietary-alerts`, `servings/operations` và `servings/daily` độc lập.
 class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
   NutritionBloc({
     required GetWeeklyMenus getWeeklyMenus,
@@ -30,6 +31,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
     GetPlannedClassServings? getPlannedClassServings,
     ConfirmMealReceived? confirmMealReceived,
     GetStudentDetail? getStudentDetail,
+    bool Function(String module)? isModuleEnabled,
     DateTime Function()? clock,
   }) : _getWeeklyMenus = getWeeklyMenus,
        _getDietaryAlerts = getDietaryAlerts,
@@ -37,6 +39,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
        _getPlannedClassServings = getPlannedClassServings,
        _confirmMealReceived = confirmMealReceived,
        _getStudentDetail = getStudentDetail,
+       _isModuleEnabled = isModuleEnabled ?? _allEnabled,
        _clock = clock ?? DateTime.now,
        super(const NutritionState()) {
     on<NutritionRequested>(_onLoad, transformer: restartable());
@@ -48,12 +51,15 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
     on<NutritionMealReceiptStatusCleared>(_onMealReceiptStatusCleared);
   }
 
+  static bool _allEnabled(String _) => true;
+
   final GetWeeklyMenus _getWeeklyMenus;
   final GetClassroomDietaryAlerts _getDietaryAlerts;
   final GetMealServings? _getMealServings;
   final GetPlannedClassServings? _getPlannedClassServings;
   final ConfirmMealReceived? _confirmMealReceived;
   final GetStudentDetail? _getStudentDetail;
+  final bool Function(String module) _isModuleEnabled;
   final DateTime Function() _clock;
   Cancellation? _activeCancellation;
   Cancellation? _servingCancellation;
@@ -104,11 +110,22 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
     final hasContent =
         sameScope && (state.menus.isNotEmpty || state.dietaryAlerts != null || state.mealServing != null);
     final shouldFetchServing = isTeacher && classroomId != null && classroomId.isNotEmpty && _getMealServings != null;
+    final hasParentStudent = !isTeacher && studentId != null && studentId.isNotEmpty;
+    final canFetchStudentAllergies =
+        hasParentStudent && _isModuleEnabled(TenantModules.students) && _getStudentDetail != null;
     final todayKey = SchoolTime.todayKey(_clock());
     final activeDateKey = (isRefresh && sameScope && state.servingDateKey != null) ? state.servingDateKey! : todayKey;
 
     if (isRefresh && hasContent) {
-      emit(state.copyWith(status: LoadStatus.refreshing, clearFailure: true));
+      emit(
+        state.copyWith(
+          status: LoadStatus.refreshing,
+          childAllergiesStatus: hasParentStudent ? LoadStatus.refreshing : state.childAllergiesStatus,
+          clearChildAllergiesFailure: true,
+          clearDailySummaryFailure: true,
+          clearFailure: true,
+        ),
+      );
     } else {
       emit(
         NutritionState(
@@ -116,6 +133,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
           classroomId: classroomId,
           studentId: studentId,
           isTeacher: isTeacher,
+          childAllergiesStatus: hasParentStudent ? LoadStatus.loading : LoadStatus.initial,
           servingStatus: shouldFetchServing ? LoadStatus.loading : LoadStatus.initial,
           servingDateKey: shouldFetchServing ? activeDateKey : null,
         ),
@@ -132,8 +150,7 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
     final plannedFuture = (shouldFetchServing && _getPlannedClassServings != null)
         ? _getPlannedClassServings(classroomId: classroomId, dateKey: activeDateKey, cancellation: cancellation)
         : null;
-    final Future<Result<StudentDetail>>? detailFuture =
-        (!isTeacher && studentId != null && studentId.isNotEmpty && _getStudentDetail != null)
+    final Future<Result<StudentDetail>>? detailFuture = canFetchStudentAllergies
         ? _getStudentDetail(studentId, cancellation: cancellation)
         : null;
 
@@ -150,8 +167,16 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
       classroomId: classroomId,
       preserveOnFailure: isRefresh && sameScope,
     );
-    final plannedServings = _resolvePlannedResult(plannedResult, fallback: sameScope ? state.plannedServings : null);
-    final childAllergies = _resolveChildAllergies(detailResult, fallback: sameScope ? state.childAllergies : const []);
+    final (plannedServings, dailySummaryFailure) = _resolvePlannedResult(
+      plannedResult,
+      fallback: sameScope ? state.plannedServings : null,
+    );
+    final (childAllergies, childAllergiesStatus, childAllergiesFailure) = _resolveChildAllergies(
+      detailResult,
+      hasParentStudent: hasParentStudent,
+      canFetchStudentAllergies: canFetchStudentAllergies,
+      fallback: sameScope ? state.childAllergies : const [],
+    );
 
     menusResult.fold(
       (failure) => _emitMenusFailure(
@@ -163,12 +188,15 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         studentId: studentId,
         isTeacher: isTeacher,
         childAllergies: childAllergies,
+        childAllergiesStatus: childAllergiesStatus,
+        childAllergiesFailure: childAllergiesFailure,
         alerts: alerts,
         alertsFailure: alertsFailure,
         shouldFetchServing: shouldFetchServing,
         servingStatus: servingStatus,
         serving: serving,
         plannedServings: plannedServings,
+        dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         activeDateKey: activeDateKey,
       ),
@@ -180,12 +208,15 @@ class NutritionBloc extends Bloc<NutritionEvent, NutritionState> {
         studentId: studentId,
         isTeacher: isTeacher,
         childAllergies: childAllergies,
+        childAllergiesStatus: childAllergiesStatus,
+        childAllergiesFailure: childAllergiesFailure,
         alerts: alerts,
         alertsFailure: alertsFailure,
         shouldFetchServing: shouldFetchServing,
         servingStatus: servingStatus,
         serving: serving,
         plannedServings: plannedServings,
+        dailySummaryFailure: dailySummaryFailure,
         servingFailure: servingFailure,
         activeDateKey: activeDateKey,
       ),

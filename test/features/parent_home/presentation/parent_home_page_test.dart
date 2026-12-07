@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/di/injector.dart';
 import 'package:school_mobile/app/router/app_paths.dart';
@@ -16,6 +17,7 @@ import 'package:school_mobile/features/parent_home/presentation/bloc/parent_home
 import 'package:school_mobile/features/parent_home/presentation/pages/parent_home_page.dart';
 import 'package:school_mobile/features/parent_home/presentation/widgets/parent_hero_quick_pills.dart';
 import 'package:school_mobile/features/parent_home/presentation/widgets/parent_home_daily_sections.dart';
+import 'package:school_mobile/features/parent_home/presentation/widgets/parent_home_quick_access.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/presentation/bloc/child_selector_bloc.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
@@ -32,6 +34,7 @@ const _session = AuthSession(
 );
 
 const _child = StudentSummary(id: 'stu-1', fullName: 'Bé Gia Hân', className: 'Lớp Mầm 1', classroomId: 'cls-1');
+const _child2 = StudentSummary(id: 'stu-2', fullName: 'Bé Minh Khôi', className: 'Lớp Chồi 2', classroomId: 'cls-2');
 
 Widget _wrap({required AuthBloc authBloc, required ChildSelectorBloc childBloc}) {
   return MultiBlocProvider(
@@ -70,7 +73,225 @@ void main() {
 
   tearDown(() async => sl.reset());
 
-  testWidgets('hiển thị đầy đủ hero, các section độc lập và không có nút thanh toán', (tester) async {
+  testWidgets(
+    'P01-A, P-02, P-03: tách bạch nhật ký riêng 2x2 vs báo cáo lớp, ưu tiên học phí đến hạn và tinh gọn QuickAccess',
+    (tester) async {
+      when(
+        () => childBloc.state,
+      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+      when(() => homeBloc.state).thenReturn(
+        ParentHomeState(
+          studentId: 'stu-1',
+          classroomId: 'cls-1',
+          unreadCount: 3,
+          attendance: HomeSectionState(
+            status: LoadStatus.success,
+            data: TodayAttendance(status: 'present', checkInTime: DateTime.utc(2026, 11, 30, 0, 35)),
+          ),
+          personalCare: const HomeSectionState(
+            status: LoadStatus.success,
+            data: TodayPersonalCare(dateKey: '2026-11-30', meals: 'Bỏ bữa trưa'),
+          ),
+          classCare: HomeSectionState(
+            status: LoadStatus.success,
+            data: TodayClassCare(
+              dateKey: '2026-11-30',
+              className: 'Lớp Mầm 1',
+              meals: 'Lớp ăn hết suất',
+              activities: 'Vẽ tranh',
+              privateNote: 'Lưu ý: Bé hơi mệt cần theo dõi',
+              recordedByName: 'Cô Mai',
+              sentAt: DateTime.utc(2026, 11, 30, 3, 15),
+            ),
+          ),
+          menu: const HomeSectionState(status: LoadStatus.failure, failure: NetworkFailure()),
+          tuition: HomeSectionState(
+            status: LoadStatus.success,
+            data: TuitionDueSummary(
+              totalRemaining: 2500000,
+              unpaidCount: 1,
+              totalInvoices: 1,
+              nearestDueDate: DateTime.utc(2026, 12, 10),
+            ),
+          ),
+          announcements: const HomeSectionState(
+            status: LoadStatus.success,
+            data: [HomeAnnouncementItem(id: 'a1', title: 'Lịch dã ngoại tháng 12', content: 'Chuẩn bị mũ nón')],
+          ),
+          lastUpdated: DateTime.utc(2026, 11, 30, 4),
+        ),
+      );
+
+      await tester.pumpWidget(_wrap(authBloc: authBloc, childBloc: childBloc));
+      await tester.pumpAndSettle();
+
+      // Header gọn: Bé • Lớp • Trường/Cơ sở.
+      expect(find.text('Bé Gia Hân'), findsOneWidget);
+      expect(find.textContaining('Lớp Mầm 1 • Mầm non Hoa Nắng A'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
+      expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsOneWidget);
+
+      // P01-A & P-03: Lưu ý riêng nằm TRÊN lưới cá nhân 2x2; cá nhân ghi "Bỏ bữa trưa", mục chưa ghi báo rõ.
+      final noteRect = tester.getRect(find.text('Lưu ý: Bé hơi mệt cần theo dõi'));
+      final gridRect = tester.getRect(find.byKey(const ValueKey('parent_personal_care_grid')));
+      expect(noteRect.top, lessThan(gridRect.top));
+      expect(find.text('Bỏ bữa trưa'), findsOneWidget);
+      expect(find.text('Chưa có ghi nhận riêng cho bé'), findsNWidgets(3));
+
+      final mainScroll = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Thông tin chung của lớp'), 180, scrollable: mainScroll);
+      await tester.pumpAndSettle();
+      expect(find.text('Thông tin chung của lớp'), findsOneWidget);
+      expect(find.textContaining('Cô Mai gửi lúc'), findsOneWidget);
+      expect(find.text('Lớp ăn hết suất'), findsOneWidget);
+
+      // P-03: Học phí đến hạn (hasDue == true) được ưu tiên lên trên Thông báo & Truy cập nhanh, KHÔNG có nút thanh toán.
+      await tester.scrollUntilVisible(find.textContaining('2.500.000'), 180, scrollable: mainScroll);
+      await tester.pumpAndSettle();
+      final tuitionTop = tester.getTopLeft(find.textContaining('2.500.000')).dy;
+      await tester.scrollUntilVisible(find.text('Lịch dã ngoại tháng 12'), 180, scrollable: mainScroll);
+      await tester.pumpAndSettle();
+      expect(find.text('Lịch dã ngoại tháng 12'), findsOneWidget);
+      expect(tuitionTop, lessThan(tester.getTopLeft(find.text('Lịch dã ngoại tháng 12')).dy + 400));
+
+      // P-03: QuickAccess tối đa 6 mục, không lặp Sổ chăm sóc / Hồ sơ bé.
+      await tester.scrollUntilVisible(find.text('Truy cập nhanh'), 180, scrollable: mainScroll);
+      await tester.pumpAndSettle();
+      final quickSection = find.byType(ParentHomeQuickAccess);
+      expect(find.descendant(of: quickSection, matching: find.text('Điểm danh')), findsOneWidget);
+      expect(find.descendant(of: quickSection, matching: find.text('Thực đơn')), findsOneWidget);
+      expect(find.descendant(of: quickSection, matching: find.text('Học phí')), findsOneWidget);
+      expect(find.descendant(of: quickSection, matching: find.text('Sổ chăm sóc')), findsNothing);
+      expect(find.descendant(of: quickSection, matching: find.text('Hồ sơ bé')), findsNothing);
+      expect(find.descendant(of: quickSection, matching: find.text('Đón trẻ')), findsNothing);
+      expect(find.text('Thanh toán'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'P01-B, P01-D, P01-E, P01-I: chỉ có báo cáo lớp không giả cá nhân; lỗi từng nguồn & stale refresh hiện rõ',
+    (tester) async {
+      when(
+        () => childBloc.state,
+      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+      when(() => homeBloc.state).thenReturn(
+        const ParentHomeState(
+          studentId: 'stu-1',
+          classroomId: 'cls-1',
+          attendance: HomeSectionState(
+            status: LoadStatus.success,
+            data: TodayAttendance(status: 'present'),
+          ),
+          personalCare: HomeSectionState(status: LoadStatus.empty),
+          classCare: HomeSectionState(
+            status: LoadStatus.success,
+            data: TodayClassCare(dateKey: '2026-11-30', meals: 'Lớp ăn giỏi', sleep: 'Lớp ngủ sâu'),
+            failure: NetworkFailure(),
+          ),
+          menu: HomeSectionState(status: LoadStatus.empty),
+          tuition: HomeSectionState(status: LoadStatus.empty),
+          announcements: HomeSectionState(status: LoadStatus.empty),
+        ),
+      );
+
+      await tester.pumpWidget(_wrap(authBloc: authBloc, childBloc: childBloc));
+      await tester.pumpAndSettle();
+
+      // P01-B: Không có nhật ký riêng -> cả 4 ô cá nhân phải báo "Chưa có ghi nhận riêng cho bé".
+      expect(find.text('Chưa có ghi nhận riêng cho bé'), findsNWidgets(4));
+      // P01-I: classCare có dữ liệu cũ nhưng làm mới thất bại -> hiện cảnh báo stale refresh + dữ liệu lớp có nhãn.
+      final mainScroll = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Thông tin chung của lớp'), 180, scrollable: mainScroll);
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa làm mới được mục này — đang hiển thị dữ liệu trước đó.'), findsOneWidget);
+      expect(find.text('Thông tin chung của lớp'), findsOneWidget);
+      expect(find.text('Lớp ăn giỏi'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'P-02: nhiều con (>= 2) tách riêng chạm mở Hồ sơ bé và nút Đổi bé (>= 48dp); phân biệt Lịch đón vs Đã đón về',
+    (tester) async {
+      String? latestLocation;
+      when(() => childBloc.state).thenReturn(
+        const ChildSelectorState(status: LoadStatus.success, children: [_child, _child2], selectedId: 'stu-1'),
+      );
+      when(() => homeBloc.state).thenReturn(
+        ParentHomeState(
+          studentId: 'stu-1',
+          classroomId: 'cls-1',
+          attendance: HomeSectionState(
+            status: LoadStatus.success,
+            data: TodayAttendance(status: 'present', checkInTime: DateTime.utc(2026, 11, 30, 0, 30)),
+          ),
+          todayPickup: const HomeSectionState(
+            status: LoadStatus.success,
+            data: TodayPickupStatus(status: 'scheduled', pickerName: 'Ông Ngoại', expectedPickupTime: '16:45'),
+          ),
+          personalCare: const HomeSectionState(status: LoadStatus.empty),
+          classCare: const HomeSectionState(status: LoadStatus.empty),
+          menu: const HomeSectionState(status: LoadStatus.empty),
+          tuition: const HomeSectionState(status: LoadStatus.empty),
+          announcements: const HomeSectionState(status: LoadStatus.empty),
+        ),
+      );
+
+      final router = GoRouter(
+        initialLocation: '/parent/home',
+        routes: [
+          GoRoute(path: '/parent/home', builder: (_, _) => const ParentHomePage()),
+          GoRoute(
+            path: '/parent/profile',
+            builder: (_, state) {
+              latestLocation = state.uri.toString();
+              return const Scaffold(body: Text('Màn hình hồ sơ bé'));
+            },
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+          ],
+          child: MaterialApp.router(
+            theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('vi'),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Lịch đón dự kiến KHÔNG ĐƯỢC báo "Đã đón về".
+      expect(find.text('Đã đón về'), findsNothing);
+      expect(find.text('Có mặt'), findsOneWidget);
+      expect(find.textContaining('Lịch đón hôm nay: Ông Ngoại (16:45)'), findsOneWidget);
+
+      // Nút Đổi bé >= 48dp mở bộ chọn bé.
+      final switchBtn = find.byKey(const ValueKey('parent_switch_child_button'));
+      expect(switchBtn, findsOneWidget);
+      expect(tester.getSize(switchBtn).height, greaterThanOrEqualTo(48));
+      await tester.tap(switchBtn);
+      await tester.pumpAndSettle();
+      expect(find.text('Bé Minh Khôi'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Bé Minh Khôi'))).pop();
+      await tester.pumpAndSettle();
+
+      // Chạm vùng thông tin bé vẫn mở trực tiếp /parent/profile kể cả khi có >= 2 con.
+      await tester.tap(find.byKey(const ValueKey('parent_child_profile_tap')));
+      await tester.pumpAndSettle();
+      expect(latestLocation, '/parent/profile');
+      expect(find.text('Màn hình hồ sơ bé'), findsOneWidget);
+    },
+  );
+
+  testWidgets('P-02: chỉ hiện Đã đón về khi server xác nhận bàn giao và cảnh báo khi nguồn pickup lỗi', (tester) async {
     when(
       () => childBloc.state,
     ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
@@ -78,69 +299,36 @@ void main() {
       ParentHomeState(
         studentId: 'stu-1',
         classroomId: 'cls-1',
-        unreadCount: 3,
         attendance: HomeSectionState(
           status: LoadStatus.success,
-          data: TodayAttendance(status: 'present', checkInTime: DateTime.utc(2026, 11, 30, 0, 35)),
+          data: TodayAttendance(status: 'present', checkInTime: DateTime.utc(2026, 11, 30, 0, 30)),
         ),
-        care: const HomeSectionState(
+        todayPickup: HomeSectionState(
           status: LoadStatus.success,
-          data: TodayCareSummary(dateKey: '2026-11-30', activities: 'Vẽ tranh', privateNote: 'Bé ăn ngoan'),
-        ),
-        // Lỗi 1 section (menu) nhưng các section khác vẫn hiển thị bình thường.
-        menu: const HomeSectionState(status: LoadStatus.failure, failure: NetworkFailure()),
-        tuition: HomeSectionState(
-          status: LoadStatus.success,
-          data: TuitionDueSummary(
-            totalRemaining: 2500000,
-            unpaidCount: 1,
-            totalInvoices: 1,
-            nearestDueDate: DateTime.utc(2026, 12, 10),
+          data: TodayPickupStatus(
+            status: 'confirmed',
+            pickerName: 'Bố Minh',
+            confirmedAt: DateTime.utc(2026, 11, 30, 9, 45),
           ),
+          failure: const NetworkFailure(),
         ),
-        announcements: const HomeSectionState(
-          status: LoadStatus.success,
-          data: [HomeAnnouncementItem(id: 'a1', title: 'Lịch dã ngoại tháng 12', content: 'Chuẩn bị mũ nón')],
-        ),
-        lastUpdated: DateTime.utc(2026, 11, 30, 4),
+        personalCare: const HomeSectionState(status: LoadStatus.empty),
+        classCare: const HomeSectionState(status: LoadStatus.empty),
+        menu: const HomeSectionState(status: LoadStatus.empty),
+        tuition: const HomeSectionState(status: LoadStatus.empty),
+        announcements: const HomeSectionState(status: LoadStatus.empty),
       ),
     );
 
     await tester.pumpWidget(_wrap(authBloc: authBloc, childBloc: childBloc));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chị Ngọc'), findsOneWidget);
-    expect(find.text('Mầm non Hoa Nắng A'), findsOneWidget);
-    expect(find.text('Bé Gia Hân'), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
-    // 2 nút thao tác nhanh Đón trẻ & Xin nghỉ hiển thị ngay trên màn hình đầu (above the fold).
-    expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
-    expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsOneWidget);
-    // Mục Hôm nay của bé (Timeline phẳng 2D) + trạng thái điểm danh hiển thị ngay đầu trang.
-    expect(find.text('Hôm nay của bé'), findsOneWidget);
-    expect(find.textContaining('Có mặt'), findsWidgets);
-    expect(find.textContaining('Vẽ tranh'), findsOneWidget);
-    // Cuộn nhẹ xuống lưới Truy cập nhanh phẳng 2D ngay bên dưới Timeline.
-    final mainScroll = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('Truy cập nhanh'), 180, scrollable: mainScroll);
-    await tester.pumpAndSettle();
-    expect(find.text('Xin nghỉ'), findsAtLeastNWidgets(1));
-    expect(find.text('Điểm danh'), findsOneWidget);
-    expect(find.text('Học phí'), findsOneWidget);
-    // Cuộn xuống kiểm tra thông báo, section menu lỗi có nút Thử lại và học phí KHÔNG có nút thanh toán.
-    await tester.scrollUntilVisible(find.text('Lịch dã ngoại tháng 12'), 180, scrollable: mainScroll);
-    await tester.pumpAndSettle();
-    expect(find.text('Lịch dã ngoại tháng 12'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Thử lại'), 180, scrollable: mainScroll);
-    await tester.pumpAndSettle();
-    expect(find.text('Thử lại'), findsOneWidget);
-    await tester.scrollUntilVisible(find.textContaining('2.500.000'), 180, scrollable: mainScroll);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('2.500.000'), findsOneWidget);
-    expect(find.text('Thanh toán'), findsNothing);
+    expect(find.text('Đã đón về'), findsOneWidget);
+    expect(find.textContaining('Bố Minh đón lúc'), findsOneWidget);
+    expect(find.text('Chưa xác minh được trạng thái bàn giao hôm nay'), findsOneWidget);
   });
 
-  testWidgets('hỗ trợ 320dp + Dark Mode + phóng chữ 200% không tràn khung', (tester) async {
+  testWidgets('hỗ trợ 320dp + Dark Mode + phóng chữ 200% không tràn khung (tự co lưới về 1 cột)', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(() {
@@ -148,9 +336,9 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
-    when(
-      () => childBloc.state,
-    ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [_child], selectedId: 'stu-1'));
+    when(() => childBloc.state).thenReturn(
+      const ChildSelectorState(status: LoadStatus.success, children: [_child, _child2], selectedId: 'stu-1'),
+    );
     when(() => homeBloc.state).thenReturn(
       ParentHomeState(
         studentId: 'stu-1',
@@ -160,13 +348,14 @@ void main() {
           status: LoadStatus.success,
           data: TodayAttendance(status: 'present', checkInTime: DateTime.utc(2026, 11, 30, 0, 35)),
         ),
-        care: const HomeSectionState(
+        personalCare: const HomeSectionState(
           status: LoadStatus.success,
-          data: TodayCareSummary(
+          data: TodayPersonalCare(
             dateKey: '2026-11-30',
             activities: 'Vẽ tranh sáng tạo',
             meals: 'Ăn hết suất',
             sleep: 'Ngủ ngon',
+            health: 'Cần theo dõi dị ứng phấn hoa khi ra sân',
           ),
         ),
         announcements: const HomeSectionState(
@@ -197,7 +386,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Chị Ngọc'), findsOneWidget);
+    expect(find.text('Bé Gia Hân'), findsOneWidget);
   });
 
   testWidgets('ChildSelectorBloc empty → hiển thị AppEmptyState studentsNoChildren', (tester) async {
@@ -305,12 +494,10 @@ void main() {
       );
     }
 
-    // 1. Không có thực đơn công bố cho tuần này (empty / null) -> hiện rõ "Thực đơn tuần chưa được công bố".
     await tester.pumpWidget(wrapSection(const HomeSectionState(status: LoadStatus.empty)));
     await tester.pumpAndSettle();
     expect(find.text('Thực đơn tuần chưa được công bố'), findsOneWidget);
 
-    // 2. Tuần đã công bố nhưng hôm nay rỗng món -> hiện "Chưa có thực đơn cho hôm nay.".
     await tester.pumpWidget(
       wrapSection(
         const HomeSectionState(
@@ -322,7 +509,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chưa có thực đơn cho hôm nay.'), findsOneWidget);
 
-    // 3. Đang pull-to-refresh (LoadStatus.refreshing) có món -> giữ nguyên thẻ món ăn, không nhảy sang HomeSectionCard.
     await tester.pumpWidget(
       wrapSection(
         const HomeSectionState(

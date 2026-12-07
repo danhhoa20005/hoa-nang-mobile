@@ -6,9 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
+import 'package:school_mobile/core/errors/failure.dart';
+import 'package:school_mobile/core/session/tenant_modules.dart';
 import 'package:school_mobile/core/widgets/app_card.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:school_mobile/features/daily_care/domain/entities/care_entities.dart';
 import 'package:school_mobile/features/health/presentation/bloc/student_health_bloc.dart';
 import 'package:school_mobile/features/health/presentation/pages/student_health_page.dart';
 import 'package:school_mobile/features/health/presentation/pages/student_profile_page.dart';
@@ -332,6 +335,102 @@ void main() {
       expect(find.text('Đã hẹn lịch'), findsOneWidget);
       expect(find.text('Cơ sở tiêm: VNVC Cầu Giấy'), findsOneWidget);
       expect(find.text('Chưa tiêm / Hoãn'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'P-08: StudentHealthView hiện thẻ Ghi nhận sức khỏe hôm nay (có dữ liệu/trống/lỗi), fallback YYYY-MM trên biểu đồ và ẩn nút yêu cầu khi tắt profileRequestsAnyOf',
+    (tester) async {
+      final childBloc = _MockChildSelectorBloc();
+      final healthBloc = _MockStudentHealthBloc();
+      final authBloc = _MockAuthBloc();
+
+      const monthOnlyDetail = StudentDetail(
+        summary: summary,
+        growthRecords: [
+          GrowthRecord(date: null, month: '2026-09', heightCm: 93.0, weightKg: 13.0),
+          GrowthRecord(date: null, month: '2026-11', heightCm: 95.5, weightKg: 14.0),
+        ],
+      );
+
+      when(
+        () => childBloc.state,
+      ).thenReturn(const ChildSelectorState(status: LoadStatus.success, children: [summary], selectedId: 's1'));
+      when(() => authBloc.state).thenReturn(
+        const AuthState(
+          status: AuthStatus.authenticated,
+          session: AuthSession(
+            user: AuthUser(id: 'u1', username: 'p1', role: UserRole.parent, rawRole: 'parent', fullName: 'Mẹ Bé'),
+            tenant: Tenant(
+              id: 't1',
+              code: 'HN',
+              name: 'Hoa Nắng',
+              status: 'active',
+              moduleGateConfigured: true,
+              enabledModules: [TenantModules.students, TenantModules.dailyCare],
+            ),
+          ),
+        ),
+      );
+      when(() => healthBloc.state).thenReturn(
+        StudentHealthState(
+          status: LoadStatus.success,
+          studentId: 's1',
+          detail: monthOnlyDetail,
+          todayHealthStatus: LoadStatus.success,
+          todayHealthReport: StudentDailyReport(
+            id: 'dr-1',
+            dateKey: '2026-11-30',
+            content: const CareContent(health: 'Bé vui vẻ, không sốt'),
+            recordedByName: 'Cô Lan',
+            sentAt: DateTime.utc(2026, 11, 30, 2, 30),
+          ),
+        ),
+      );
+
+      Widget wrapWithAuth(Widget page) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('vi'),
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<AuthBloc>.value(value: authBloc),
+            BlocProvider<ChildSelectorBloc>.value(value: childBloc),
+            BlocProvider<StudentHealthBloc>.value(value: healthBloc),
+          ],
+          child: page,
+        ),
+      );
+
+      await tester.pumpWidget(wrapWithAuth(const StudentHealthView()));
+      await tester.pumpAndSettle();
+
+      // 1. Thẻ ghi nhận sức khỏe hôm nay ở đầu màn hình + fallback kỳ đo MM/YYYY (09/2026, 11/2026).
+      expect(find.text('Ghi nhận sức khỏe hôm nay'), findsOneWidget);
+      expect(find.text('Bé vui vẻ, không sốt'), findsOneWidget);
+      expect(find.textContaining('11/2026: 95.5 cm'), findsOneWidget);
+      expect(find.textContaining('09/2026: 93.0 cm'), findsOneWidget);
+
+      // 2. Khi cả feedback và pickups đều tắt -> ẩn nút gửi yêu cầu cập nhật trên cả Health & Profile.
+      expect(find.text('Gửi yêu cầu cập nhật hồ sơ'), findsNothing);
+      await tester.pumpWidget(wrapWithAuth(const StudentProfileView()));
+      await tester.pumpAndSettle();
+      expect(find.text('Đề nghị cập nhật hồ sơ'), findsNothing);
+      expect(find.text('Xem các yêu cầu sửa hồ sơ đã gửi'), findsNothing);
+
+      // 3. Khi nguồn ghi nhận sức khỏe hôm nay lỗi -> hiện ptUpHealthTodayLoadError độc lập.
+      when(() => healthBloc.state).thenReturn(
+        const StudentHealthState(
+          status: LoadStatus.success,
+          studentId: 's1',
+          detail: monthOnlyDetail,
+          todayHealthStatus: LoadStatus.failure,
+          todayHealthFailure: NetworkFailure(),
+        ),
+      );
+      await tester.pumpWidget(wrapWithAuth(const StudentHealthView()));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa tải được ghi nhận sức khỏe trong ngày.'), findsOneWidget);
     },
   );
 }

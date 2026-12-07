@@ -1,11 +1,29 @@
 part of 'teacher_attendance_bloc.dart';
 
+/// Bộ lọc hiển thị danh sách điểm danh lớp (chỉ lọc UI, KHÔNG ảnh hưởng `pendingChanges`/lưu).
+enum TeacherAttendanceFilter { all, unmarked, present, late, absent, absentPermission }
+
+/// Lát cắt dữ liệu riêng từng dòng để `context.select` chỉ dựng lại đúng học sinh vừa đổi trạng thái.
+final class TeacherAttendanceRowSlice extends Equatable {
+  const TeacherAttendanceRowSlice({required this.row, required this.enabled, this.rowResult});
+
+  final AttendanceRow row;
+  final bool enabled;
+  final RowSaveResult? rowResult;
+
+  @override
+  List<Object?> get props => [row, enabled, rowResult];
+}
+
 final class TeacherAttendanceState extends Equatable {
   const TeacherAttendanceState({
     this.classroomId,
     this.dateKey,
     this.status = LoadStatus.initial,
     this.rows = const [],
+    this.searchQuery = '',
+    this.filter = TeacherAttendanceFilter.all,
+    this.bulkUndoSnapshot,
     this.failure,
     this.lastUpdated,
     this.submitStatus = SubmitStatus.idle,
@@ -20,6 +38,13 @@ final class TeacherAttendanceState extends Equatable {
   final String? dateKey;
   final LoadStatus status;
   final List<AttendanceRow> rows;
+
+  /// Từ khóa tìm theo tên hoặc mã học sinh (đã trim, không phân biệt hoa thường khi lọc).
+  final String searchQuery;
+  final TeacherAttendanceFilter filter;
+
+  /// Bản chụp trạng thái nháp trước thao tác chọn nhanh "Có mặt" để hoàn tác 1 chạm trước khi lưu.
+  final Map<String, AttendanceStatus?>? bulkUndoSnapshot;
 
   /// Lỗi tải (hoặc lỗi tải lại sau khi lưu) — hiện SnackBar khi đã có dữ liệu.
   final Failure? failure;
@@ -42,18 +67,82 @@ final class TeacherAttendanceState extends Equatable {
   int get unmarkedCount => rows.where((r) => r.draftStatus == null).length;
   List<AttendanceChange> get pendingChanges => rows.map((r) => r.toChange()).whereType<AttendanceChange>().toList();
 
+  List<AttendanceRow> get visibleRows {
+    final q = searchQuery.trim().toLowerCase();
+    return [
+      for (final r in rows)
+        if (_matchesFilter(r, filter) && _matchesQuery(r, q)) r,
+    ];
+  }
+
+  int countForFilter(TeacherAttendanceFilter target) => switch (target) {
+    TeacherAttendanceFilter.all => rows.length,
+    TeacherAttendanceFilter.unmarked => unmarkedCount,
+    TeacherAttendanceFilter.present => rows.where((r) => r.draftStatus == AttendanceStatus.present).length,
+    TeacherAttendanceFilter.late => rows.where((r) => r.draftStatus == AttendanceStatus.late).length,
+    TeacherAttendanceFilter.absent => rows.where((r) => r.draftStatus == AttendanceStatus.absent).length,
+    TeacherAttendanceFilter.absentPermission =>
+      rows.where((r) => r.draftStatus == AttendanceStatus.absentPermission).length,
+  };
+
+  TeacherAttendanceRowSlice? rowSliceFor(String studentId) {
+    for (final r in rows) {
+      if (r.studentId == studentId) {
+        return TeacherAttendanceRowSlice(row: r, enabled: !isSubmitting, rowResult: rowResults[studentId]);
+      }
+    }
+    return null;
+  }
+
+  static bool _matchesFilter(AttendanceRow r, TeacherAttendanceFilter f) => switch (f) {
+    TeacherAttendanceFilter.all => true,
+    TeacherAttendanceFilter.unmarked => r.draftStatus == null,
+    TeacherAttendanceFilter.present => r.draftStatus == AttendanceStatus.present,
+    TeacherAttendanceFilter.late => r.draftStatus == AttendanceStatus.late,
+    TeacherAttendanceFilter.absent => r.draftStatus == AttendanceStatus.absent,
+    TeacherAttendanceFilter.absentPermission => r.draftStatus == AttendanceStatus.absentPermission,
+  };
+
+  static bool _matchesQuery(AttendanceRow r, String q) {
+    if (q.isEmpty) return true;
+    return r.student.fullName.toLowerCase().contains(q) || r.student.studentCode.toLowerCase().contains(q);
+  }
+
   bool isScope(String classroomId, String dateKey) => this.classroomId == classroomId && this.dateKey == dateKey;
 
-  TeacherAttendanceState updateRow(String studentId, AttendanceRow Function(AttendanceRow) update) {
+  TeacherAttendanceState updateRow(
+    String studentId,
+    AttendanceRow Function(AttendanceRow) update, {
+    bool dropFromBulkUndo = false,
+  }) {
     final nextResults = rowResults.containsKey(studentId)
         ? (Map<String, RowSaveResult>.of(rowResults)..remove(studentId))
         : rowResults;
-    return copyWith(rows: [for (final r in rows) r.studentId == studentId ? update(r) : r], rowResults: nextResults);
+    Map<String, AttendanceStatus?>? nextUndo = bulkUndoSnapshot;
+    var clearUndo = false;
+    if (dropFromBulkUndo && nextUndo != null && nextUndo.containsKey(studentId)) {
+      final copy = Map<String, AttendanceStatus?>.of(nextUndo)..remove(studentId);
+      if (copy.isEmpty) {
+        clearUndo = true;
+      } else {
+        nextUndo = copy;
+      }
+    }
+    return copyWith(
+      rows: [for (final r in rows) r.studentId == studentId ? update(r) : r],
+      rowResults: nextResults,
+      bulkUndoSnapshot: nextUndo,
+      clearBulkUndoSnapshot: clearUndo,
+    );
   }
 
   TeacherAttendanceState copyWith({
     LoadStatus? status,
     List<AttendanceRow>? rows,
+    String? searchQuery,
+    TeacherAttendanceFilter? filter,
+    Map<String, AttendanceStatus?>? bulkUndoSnapshot,
+    bool clearBulkUndoSnapshot = false,
     Failure? failure,
     DateTime? lastUpdated,
     SubmitStatus? submitStatus,
@@ -67,6 +156,9 @@ final class TeacherAttendanceState extends Equatable {
       dateKey: dateKey,
       status: status ?? this.status,
       rows: rows ?? this.rows,
+      searchQuery: searchQuery ?? this.searchQuery,
+      filter: filter ?? this.filter,
+      bulkUndoSnapshot: clearBulkUndoSnapshot ? null : (bulkUndoSnapshot ?? this.bulkUndoSnapshot),
       failure: failure,
       lastUpdated: lastUpdated ?? this.lastUpdated,
       submitStatus: submitStatus ?? this.submitStatus,
@@ -82,6 +174,9 @@ final class TeacherAttendanceState extends Equatable {
     dateKey,
     status,
     rows,
+    searchQuery,
+    filter,
+    bulkUndoSnapshot,
     failure,
     lastUpdated,
     submitStatus,

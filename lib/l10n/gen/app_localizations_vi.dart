@@ -13031,6 +13031,363 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdProfReqFieldBirthPlace => 'Nơi sinh';
 
   @override
+  String get ptUpPersonalNotRecorded => 'Chưa có ghi nhận riêng cho bé';
+
+  @override
+  String get ptUpClassCareSharedTitle => 'Thông tin chung của lớp';
+
+  @override
+  String ptUpClassCareSharedBy(String name, String time) {
+    return '$name gửi lúc $time';
+  }
+
+  @override
+  String get ptUpPersonalCareLoadError => 'Chưa tải được nhật ký riêng của bé';
+
+  @override
+  String get ptUpClassCareLoadError => 'Chưa tải được báo cáo chung của lớp';
+
+  @override
+  String get ptUpHandoverConfirmedTitle => 'Đã đón về';
+
+  @override
+  String ptUpHandoverConfirmedSub(String picker, String time) {
+    return '$picker đón lúc $time';
+  }
+
+  @override
+  String ptUpScheduledPickupSub(String picker, String time) {
+    return 'Lịch đón hôm nay: $picker ($time)';
+  }
+
+  @override
+  String get ptUpPickupStatusUnverified => 'Chưa xác minh được trạng thái bàn giao hôm nay';
+
+  @override
+  String get ptUpOpenChildProfile => 'Xem hồ sơ bé';
+
+  @override
+  String get ptUpCareFilterToday => 'Hôm nay';
+
+  @override
+  String get ptUpCareFilterYesterday => 'Hôm qua';
+
+  @override
+  String get ptUpCareFilterPickDate => 'Chọn ngày';
+
+  @override
+  String get ptUpCareFilterHistory => 'Lịch sử';
+
+  @override
+  String get ptUpCareEmptyTodayTitle => 'Hôm nay chưa có ghi nhận chăm sóc cho bé';
+
+  @override
+  String get ptUpCareEmptyTodaySub =>
+      'Giáo viên sẽ cập nhật sau giờ ăn, ngủ hoặc sinh hoạt. Bạn có thể xem lại các ngày trước.';
+
+  @override
+  String get ptUpCareViewHistoryBtn => 'Xem lịch sử các ngày trước';
+
+  @override
+  String ptUpCareProgressDateTitle(String date) {
+    return 'Ghi nhận ngày $date';
+  }
+
+  @override
+  String ptUpCarePersonalCountBadge(int count) {
+    return 'Nhật ký riêng: $count/4 mục';
+  }
+
+  @override
+  String get ptUpCareClassAvailableBadge => 'Đã có sổ chung của lớp';
+
+  @override
+  String get ptUpCareClassPendingBadge => 'Chưa có sổ chung của lớp';
+
+  @override
+  String get ptUpAttFutureDay => 'Chưa đến ngày học';
+
+  @override
+  String get ptUpAttWeekendDay => 'Ngày nghỉ cuối tuần';
+
+  @override
+  String get ptUpAttOpenSameDayCare => 'Xem Sổ bé ngày này';
+
+  @override
+  String get ptUpAttViewLeaveList => 'Đơn xin nghỉ đã gửi';
+
+  @override
+  String get ptUpLeaveContactSchoolToCancel =>
+      'Cần hủy hoặc đổi ngày nghỉ? Vui lòng liên hệ giáo viên lớp hoặc văn phòng nhà trường.';
+
+  @override
+  String get ptUpLeaveReviewTitle => 'Kiểm tra đơn xin nghỉ trước khi gửi';
+
+  @override
+  String get ptUpLeaveConfirmSubmit => 'Xác nhận gửi đơn';
+
+  @override
+  String get ptUpPickupSectionToday => 'Lịch đón & bàn giao hôm nay';
+
+  @override
+  String get ptUpPickupSectionScheduleCta => 'Đăng ký người đón hộ';
+
+  @override
+  String get ptUpPickupSectionHistory => 'Lịch sử bàn giao gần đây';
+
+  @override
+  String get ptUpPickupVerifiedOtpBadge => 'Đã xác minh OTP';
+
+  @override
+  String ptUpPickupHandoverNote(String note) {
+    return 'Ghi chú bàn giao: $note';
+  }
+
+  @override
+  String get ptUpMenuAllergyUnverifiedTitle => 'Chưa xác minh được hồ sơ dị ứng của bé';
+
+  @override
+  String get ptUpMenuAllergyUnverifiedBody =>
+      'Không tải được dữ liệu dị ứng. Vui lòng trao đổi trực tiếp với giáo viên lớp trước bữa ăn hoặc bấm Thử lại.';
+
+  @override
+  String get ptUpMenuNoAllergyRecorded => 'Hồ sơ hiện tại chưa ghi nhận dị ứng thực phẩm cho bé.';
+
+  @override
+  String get ptUpHealthTodaySectionTitle => 'Ghi nhận sức khỏe hôm nay';
+
+  @override
+  String get ptUpHealthTodayEmpty => 'Hôm nay chưa có lưu ý sức khỏe riêng cho bé.';
+
+  @override
+  String get ptUpHealthTodayLoadError => 'Chưa tải được ghi nhận sức khỏe trong ngày.';
+
+  @override
+  String get ptUpTuitionAllPeriods => 'Tất cả các kỳ';
+
+  @override
+  String ptUpProfileReviewerMeta(String reviewer, String time) {
+    return 'Người xử lý: $reviewer • $time';
+  }
+
+  @override
+  String get ptUpMenuParentGroupChild => 'Thông tin của bé';
+
+  @override
+  String get ptUpMenuParentGroupDaily => 'Sinh hoạt và học tập';
+
+  @override
+  String get ptUpMenuParentGroupFinance => 'Tài chính';
+
+  @override
+  String get ptUpMenuParentGroupComms => 'Trao đổi và hỗ trợ';
+
+  @override
+  String get ptUpMenuParentGroupAccount => 'Tài khoản';
+
+  @override
+  String get ptUpMenuTeacherGroupAccount => 'Tài khoản';
+
+  @override
+  String get ptUpTeacherChecklistCareTitle => 'Gửi sổ chăm sóc lớp';
+
+  @override
+  String ptUpTeacherChecklistCareDoneSub(String time, int count) {
+    return 'Đã gửi sổ lớp lúc $time ($count/4 mục chung)';
+  }
+
+  @override
+  String get ptUpTeacherChecklistCareTodoSub => 'Chưa gửi báo cáo chăm sóc chung hôm nay';
+
+  @override
+  String get ptUpTeacherChecklistUnverifiedSub => 'Chưa kiểm tra được — chạm để mở hoặc thử lại';
+
+  @override
+  String get ptUpTeacherTagUnverified => 'Chưa xác minh';
+
+  @override
+  String ptUpTeacherTagUnmarked(int count) {
+    return 'Chưa ĐD $count';
+  }
+
+  @override
+  String get ptUpTeacherTagAllAbsent => 'Cả lớp nghỉ';
+
+  @override
+  String ptUpTeacherChecklistPartialSummary(int todo, int unverified) {
+    return 'Còn $todo việc • $unverified mục chưa xác minh';
+  }
+
+  @override
+  String ptUpTeacherHeadcountRecordedOnly(int recorded) {
+    return 'Đã ghi nhận $recorded bé (chưa tải được tổng sĩ số)';
+  }
+
+  @override
+  String ptUpTeacherDepartedBadge(int count) {
+    return 'Đã đón về: $count';
+  }
+
+  @override
+  String ptUpTeacherLateIncludedNote(int count) {
+    return 'Trong đó $count bé đi muộn';
+  }
+
+  @override
+  String get ptUpTeacherPendingLeavesCrossCheckTitle => 'Đơn nghỉ học sinh cần đối chiếu';
+
+  @override
+  String ptUpTeacherPendingLeavesCrossCheckSub(int count) {
+    return '$count đơn đang chờ BGH xem xét — đối chiếu sĩ số lớp';
+  }
+
+  @override
+  String get ptUpTeacherDietaryStaleWarning =>
+      'Không làm mới được cảnh báo dị ứng — đang hiển thị dữ liệu lần trước. Hãy tải lại trước giờ ăn.';
+
+  @override
+  String get ptUpRosterDietaryErrorTitle => 'Chưa tải được danh sách dị ứng của lớp';
+
+  @override
+  String get ptUpStudentEmergencySection => 'Liên hệ khẩn cấp & người đón';
+
+  @override
+  String get ptUpAttSearchHint => 'Tìm theo tên hoặc mã học sinh...';
+
+  @override
+  String ptUpAttFilterUnmarked(int count) {
+    return 'Chưa điểm danh ($count)';
+  }
+
+  @override
+  String ptUpAttMarkUnmarkedPresent(int count) {
+    return 'Đánh dấu Có mặt ($count bé chưa ghi)';
+  }
+
+  @override
+  String get ptUpAttUndoBulkDraft => 'Hoàn tác chọn nhanh';
+
+  @override
+  String get ptUpAttEmptyFilter => 'Không có học sinh khớp bộ lọc hiện tại.';
+
+  @override
+  String get ptUpLeaveAttLoadFailed => 'Chưa tải được điểm danh hôm nay để đối chiếu.';
+
+  @override
+  String get ptUpLeaveApprovedNeedsSync =>
+      'Đơn đã được BGH duyệt — cần đối chiếu và ghi nhận Nghỉ có phép trên bảng điểm danh.';
+
+  @override
+  String ptUpLeaveApprovedMismatch(String status) {
+    return 'Đơn đã duyệt nghỉ nhưng điểm danh đang ghi: $status — cần kiểm tra lại.';
+  }
+
+  @override
+  String get ptUpLeaveOpenClassAttendance => 'Mở điểm danh lớp';
+
+  @override
+  String get ptUpCareQuickLabel => 'Gợi ý nhập nhanh (chạm để chèn, có thể sửa tự do):';
+
+  @override
+  String get ptUpCareQuickClassMeals1 => 'Đa số bé ăn hết suất';
+
+  @override
+  String get ptUpCareQuickClassMeals2 => 'Lớp ăn ngon miệng';
+
+  @override
+  String get ptUpCareQuickClassMeals3 => 'Lưu ý bé ăn chậm ở mục riêng';
+
+  @override
+  String get ptUpCareQuickClassSleep1 => 'Lớp ngủ trưa đúng giờ';
+
+  @override
+  String get ptUpCareQuickClassSleep2 => 'Đa số bé ngủ sâu giấc';
+
+  @override
+  String get ptUpCareQuickClassAct1 => 'Hoạt động tạo hình';
+
+  @override
+  String get ptUpCareQuickClassAct2 => 'Vận động ngoài trời';
+
+  @override
+  String get ptUpCareQuickClassAct3 => 'Âm nhạc & kể chuyện';
+
+  @override
+  String get ptUpCareQuickClassHealth1 => 'Sinh hoạt trong lớp ổn định';
+
+  @override
+  String get ptUpCareQuickClassHealth2 => 'Theo dõi thân nhiệt trong ngày';
+
+  @override
+  String get ptUpCareQuickPersonalMeals1 => 'Ăn hết suất';
+
+  @override
+  String get ptUpCareQuickPersonalMeals2 => 'Ăn ít hơn mọi ngày';
+
+  @override
+  String get ptUpCareQuickPersonalMeals3 => 'Bỏ bữa / biếng ăn';
+
+  @override
+  String get ptUpCareQuickPersonalSleep1 => 'Ngủ ngon giấc';
+
+  @override
+  String get ptUpCareQuickPersonalSleep2 => 'Khó vào giấc';
+
+  @override
+  String get ptUpCareQuickPersonalSleep3 => 'Ngủ ít / không ngủ';
+
+  @override
+  String get ptUpCareQuickPersonalAct1 => 'Hào hứng tham gia hoạt động';
+
+  @override
+  String get ptUpCareQuickPersonalAct2 => 'Chơi hòa đồng cùng bạn';
+
+  @override
+  String get ptUpCareQuickPersonalHealth1 => 'Tỉnh táo, vui vẻ';
+
+  @override
+  String get ptUpCareQuickPersonalHealth2 => 'Cần theo dõi thêm tại nhà';
+
+  @override
+  String get ptUpCareAllergyUnverifiedNotice =>
+      'Chưa tải được nguồn dị ứng tự động — vui lòng đối chiếu hồ sơ sức khỏe của bé trước giờ ăn.';
+
+  @override
+  String ptUpCareNoteActionFor(String name) {
+    return 'Lưu ý riêng cho $name';
+  }
+
+  @override
+  String ptUpCarePersonalLogActionFor(String name) {
+    return 'Nhật ký chăm sóc riêng của $name';
+  }
+
+  @override
+  String ptUpPickupScheduledPickerLabel(String name, String relation) {
+    return 'Dự kiến đón: $name ($relation)';
+  }
+
+  @override
+  String get ptUpMealDailyLoadFailed => 'Chưa tải được số liệu suất ăn chi tiết của ngày này.';
+
+  @override
+  String ptUpAnnouncementAudienceNote(String className) {
+    return 'Đối tượng nhận: Phụ huynh lớp $className';
+  }
+
+  @override
+  String get ptUpChatSentConfirmed => 'Đã gửi';
+
+  @override
+  String get ptUpMenuTeacherStaffTimekeeping => 'Chấm công giáo viên';
+
+  @override
+  String get ptUpMenuTeacherStaffLeave => 'Xin nghỉ cá nhân';
+
+  @override
+  String get ptUpSectionRefreshFailed => 'Chưa làm mới được mục này — đang hiển thị dữ liệu trước đó.';
+
+  @override
   String get settingsRoleParent => 'Phụ huynh';
 
   @override

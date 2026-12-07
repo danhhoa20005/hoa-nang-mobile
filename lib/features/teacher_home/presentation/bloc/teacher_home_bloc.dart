@@ -14,7 +14,7 @@ import '../../domain/repositories/teacher_home_repository.dart';
 part 'teacher_home_event.dart';
 part 'teacher_home_state.dart';
 
-/// Tổng quan ngày học của giáo viên: tải song song 6 nguồn độc lập với
+/// Tổng quan ngày học của giáo viên: tải song song các nguồn độc lập với
 /// `restartable` + [Cancellation] + bộ đếm thế hệ để đổi lớp hoặc làm mới
 /// luôn hủy mọi request toàn trang lẫn thử lại từng section cũ.
 class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
@@ -39,15 +39,24 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
   Cancellation? _cancellation;
   final Map<TeacherHomeSection, Cancellation> _sectionCancels = {};
   final Map<TeacherHomeSection, int> _sectionGens = {};
+  int? _fallbackStudentCount;
+  String _className = '';
   int _loadGen = 0;
 
   Future<void> _onLoad(TeacherHomeLoadEvent event, Emitter<TeacherHomeState> emit) async {
     if (event is TeacherHomeCleared) {
       _loadGen++;
+      _fallbackStudentCount = null;
+      _className = '';
       _cancellation?.cancel();
       _cancelAllSections();
       emit(const TeacherHomeState());
       return;
+    }
+
+    if (event is TeacherHomeStarted) {
+      _fallbackStudentCount = event.fallbackStudentCount;
+      _className = event.className;
     }
 
     final (classroomId, isNewScope) = switch (event) {
@@ -69,6 +78,7 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
               classroomId: classroomId,
               unreadCount: state.unreadCount,
               classOverview: const SectionSlice(status: LoadStatus.loading),
+              todayCare: const SectionSlice(status: LoadStatus.loading),
               pickup: const SectionSlice(status: LoadStatus.loading),
               pendingLeaves: const SectionSlice(status: LoadStatus.loading),
               dietaryAlerts: const SectionSlice(status: LoadStatus.loading),
@@ -78,6 +88,7 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
               isRefreshing: true,
               clearRefreshFailure: true,
               classOverview: _markBusy(state.classOverview),
+              todayCare: _markBusy(state.todayCare),
               pickup: _markBusy(state.pickup),
               pendingLeaves: _markBusy(state.pendingLeaves),
               dietaryAlerts: _markBusy(state.dietaryAlerts),
@@ -86,13 +97,14 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
     );
 
     final todayKey = SchoolTime.todayKey(_clock());
-    final (unreadResult, classResult, pickupResult, leavesResult, dietaryResult, alertsResult) = await (
+    final (unreadResult, classResult, careResult, pickupResult, leavesResult, dietaryResult, alertsResult) = await (
       _isModuleEnabled(TenantModules.notifications)
           ? _repository.getUnreadNotificationCount(cancellation: cancellation)
           : Future<Result<int>>.value(const Result.success(0)),
-      _isModuleEnabled(TenantModules.reports)
-          ? _repository.getClassOverview(classroomId, cancellation: cancellation)
-          : Future<Result<ClassOverview>>.value(const Result.failure(_moduleDisabled)),
+      _fetchClassOverview(classroomId, dateKey: todayKey, cancellation: cancellation),
+      _isModuleEnabled(TenantModules.dailyCare)
+          ? _repository.getTodayCareOverview(classroomId, dateKey: todayKey, cancellation: cancellation)
+          : Future<Result<TodayCareOverview>>.value(const Result.failure(_moduleDisabled)),
       _isModuleEnabled(TenantModules.pickups)
           ? _repository.getPickupOverview(classroomId, dateKey: todayKey, cancellation: cancellation)
           : Future<Result<PickupOverview>>.value(const Result.failure(_moduleDisabled)),
@@ -116,6 +128,7 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
       isNewScope: isNewScope,
       stampedAt: stampedAt,
     );
+    final (nextCare, fCare) = _mergeSlice(previous.todayCare, careResult, isNewScope: isNewScope, stampedAt: stampedAt);
     final (nextPickup, f2) = _mergeSlice(previous.pickup, pickupResult, isNewScope: isNewScope, stampedAt: stampedAt);
     final (nextLeaves, f3) = _mergeSlice(
       previous.pendingLeaves,
@@ -138,32 +151,49 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
       isEmpty: (list) => list.isEmpty,
     );
 
-    final anySucceeded =
-        classResult.isSuccess ||
-        pickupResult.isSuccess ||
-        leavesResult.isSuccess ||
-        dietaryResult.isSuccess ||
-        alertsResult.isSuccess;
     final refreshFailure =
-        (_isModuleEnabled(TenantModules.reports) ? f1 : null) ??
-        (_isModuleEnabled(TenantModules.pickups) ? f2 : null) ??
-        (_isModuleEnabled(TenantModules.attendance) ? f3 : null) ??
-        (_isModuleEnabled(TenantModules.nutrition) ? f4 : null) ??
-        (_isModuleEnabled(TenantModules.reports) ? f5 : null);
-    emit(
-      state.copyWith(
-        isRefreshing: false,
-        unreadCount: unreadResult.valueOrNull ?? state.unreadCount,
-        classOverview: nextClass,
-        pickup: nextPickup,
-        pendingLeaves: nextLeaves,
-        dietaryAlerts: nextDietary,
-        operationalAlerts: nextAlerts,
-        refreshFailure: refreshFailure,
-        clearRefreshFailure: refreshFailure == null,
-        lastUpdated: anySucceeded ? stampedAt : previous.lastUpdated,
-      ),
+        (_isSectionModuleEnabled(TeacherHomeSection.classOverview) ? f1 : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.todayCare) ? fCare : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.pickup) ? f2 : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.pendingLeaves) ? f3 : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.dietaryAlerts) ? f4 : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.operationalAlerts) ? f5 : null);
+
+    final candidate = state.copyWith(
+      isRefreshing: false,
+      unreadCount: unreadResult.valueOrNull ?? state.unreadCount,
+      classOverview: nextClass,
+      todayCare: nextCare,
+      pickup: nextPickup,
+      pendingLeaves: nextLeaves,
+      dietaryAlerts: nextDietary,
+      operationalAlerts: nextAlerts,
+      refreshFailure: refreshFailure,
+      clearRefreshFailure: refreshFailure == null,
     );
+    final allHealthy = _allEnabledSlicesHealthy(candidate);
+    emit(candidate.copyWith(lastUpdated: allHealthy ? stampedAt : previous.lastUpdated));
+  }
+
+  Future<Result<ClassOverview>> _fetchClassOverview(
+    String classroomId, {
+    required String dateKey,
+    required Cancellation cancellation,
+  }) {
+    if (_isModuleEnabled(TenantModules.reports)) {
+      return _repository.getClassOverview(classroomId, cancellation: cancellation);
+    }
+    if (_isModuleEnabled(TenantModules.attendance)) {
+      return _repository.getAttendanceClassOverview(
+        classroomId,
+        dateKey: dateKey,
+        canReadStudents: _isModuleEnabled(TenantModules.students),
+        fallbackStudentCount: _fallbackStudentCount,
+        className: _className,
+        cancellation: cancellation,
+      );
+    }
+    return Future<Result<ClassOverview>>.value(const Result.failure(_moduleDisabled));
   }
 
   Future<void> _onRetrySection(TeacherHomeSectionRetried event, Emitter<TeacherHomeState> emit) async {
@@ -184,118 +214,15 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
     final todayKey = SchoolTime.todayKey(_clock());
 
     try {
-      switch (section) {
-        case TeacherHomeSection.classOverview:
-          final previous = state.classOverview;
-          emit(state.copyWith(classOverview: const SectionSlice(status: LoadStatus.loading)));
-          final res = await _repository.getClassOverview(classroomId, cancellation: cancellation);
-          if (_isRetryStale(
-            section: section,
-            c: cancellation,
-            gen: gen,
-            loadGen: loadGen,
-            emit: emit,
-            id: classroomId,
-          )) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              classOverview: _singleSlice(res, previous: previous, stampedAt: stampedAt),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-        case TeacherHomeSection.pickup:
-          final previous = state.pickup;
-          emit(state.copyWith(pickup: const SectionSlice(status: LoadStatus.loading)));
-          final res = await _repository.getPickupOverview(classroomId, dateKey: todayKey, cancellation: cancellation);
-          if (_isRetryStale(
-            section: section,
-            c: cancellation,
-            gen: gen,
-            loadGen: loadGen,
-            emit: emit,
-            id: classroomId,
-          )) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              pickup: _singleSlice(res, previous: previous, stampedAt: stampedAt),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-        case TeacherHomeSection.pendingLeaves:
-          final previous = state.pendingLeaves;
-          emit(state.copyWith(pendingLeaves: const SectionSlice(status: LoadStatus.loading)));
-          final res = await _repository.getPendingLeaves(classroomId, cancellation: cancellation);
-          if (_isRetryStale(
-            section: section,
-            c: cancellation,
-            gen: gen,
-            loadGen: loadGen,
-            emit: emit,
-            id: classroomId,
-          )) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              pendingLeaves: _singleSlice(res, previous: previous, stampedAt: stampedAt, isEmpty: (l) => l.isEmpty),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-        case TeacherHomeSection.dietaryAlerts:
-          final previous = state.dietaryAlerts;
-          emit(state.copyWith(dietaryAlerts: const SectionSlice(status: LoadStatus.loading)));
-          final res = await _repository.getDietaryAlerts(classroomId, cancellation: cancellation);
-          if (_isRetryStale(
-            section: section,
-            c: cancellation,
-            gen: gen,
-            loadGen: loadGen,
-            emit: emit,
-            id: classroomId,
-          )) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              dietaryAlerts: _singleSlice(res, previous: previous, stampedAt: stampedAt),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-        case TeacherHomeSection.operationalAlerts:
-          final previous = state.operationalAlerts;
-          emit(state.copyWith(operationalAlerts: const SectionSlice(status: LoadStatus.loading)));
-          final res = await _repository.getOperationalAlerts(cancellation: cancellation);
-          if (_isRetryStale(
-            section: section,
-            c: cancellation,
-            gen: gen,
-            loadGen: loadGen,
-            emit: emit,
-            id: classroomId,
-          )) {
-            return;
-          }
-          final stampedAt = _clock();
-          emit(
-            state.copyWith(
-              operationalAlerts: _singleSlice(res, previous: previous, stampedAt: stampedAt, isEmpty: (l) => l.isEmpty),
-              lastUpdated: res.isSuccess ? stampedAt : null,
-              clearRefreshFailure: res.isSuccess,
-            ),
-          );
-      }
+      await _executeSectionRetry(
+        section: section,
+        classroomId: classroomId,
+        todayKey: todayKey,
+        cancellation: cancellation,
+        gen: gen,
+        loadGen: loadGen,
+        emit: emit,
+      );
     } finally {
       if (identical(_sectionCancels[section], cancellation)) {
         _sectionCancels.remove(section);
@@ -303,8 +230,152 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
     }
   }
 
+  Future<void> _executeSectionRetry({
+    required TeacherHomeSection section,
+    required String classroomId,
+    required String todayKey,
+    required Cancellation cancellation,
+    required int gen,
+    required int loadGen,
+    required Emitter<TeacherHomeState> emit,
+  }) async {
+    switch (section) {
+      case TeacherHomeSection.classOverview:
+        final previous = state.classOverview;
+        emit(state.copyWith(classOverview: _markBusy(previous)));
+        final res = await _fetchClassOverview(classroomId, dateKey: todayKey, cancellation: cancellation);
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: classroomId)) {
+          return;
+        }
+        final stampedAt = _clock();
+        _emitRetriedState(
+          emit,
+          state.copyWith(
+            classOverview: _singleSlice(res, previous: previous, stampedAt: stampedAt),
+          ),
+          stampedAt,
+        );
+      case TeacherHomeSection.todayCare:
+        final previous = state.todayCare;
+        emit(state.copyWith(todayCare: _markBusy(previous)));
+        final res = await _repository.getTodayCareOverview(classroomId, dateKey: todayKey, cancellation: cancellation);
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: classroomId)) {
+          return;
+        }
+        final stampedAt = _clock();
+        _emitRetriedState(
+          emit,
+          state.copyWith(
+            todayCare: _singleSlice(res, previous: previous, stampedAt: stampedAt),
+          ),
+          stampedAt,
+        );
+      case TeacherHomeSection.pickup:
+        final previous = state.pickup;
+        emit(state.copyWith(pickup: _markBusy(previous)));
+        final res = await _repository.getPickupOverview(classroomId, dateKey: todayKey, cancellation: cancellation);
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: classroomId)) {
+          return;
+        }
+        final stampedAt = _clock();
+        _emitRetriedState(
+          emit,
+          state.copyWith(
+            pickup: _singleSlice(res, previous: previous, stampedAt: stampedAt),
+          ),
+          stampedAt,
+        );
+      case TeacherHomeSection.pendingLeaves:
+        final previous = state.pendingLeaves;
+        emit(state.copyWith(pendingLeaves: _markBusy(previous)));
+        final res = await _repository.getPendingLeaves(classroomId, cancellation: cancellation);
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: classroomId)) {
+          return;
+        }
+        final stampedAt = _clock();
+        _emitRetriedState(
+          emit,
+          state.copyWith(
+            pendingLeaves: _singleSlice(res, previous: previous, stampedAt: stampedAt, isEmpty: (l) => l.isEmpty),
+          ),
+          stampedAt,
+        );
+      case TeacherHomeSection.dietaryAlerts:
+        final previous = state.dietaryAlerts;
+        emit(state.copyWith(dietaryAlerts: _markBusy(previous)));
+        final res = await _repository.getDietaryAlerts(classroomId, cancellation: cancellation);
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: classroomId)) {
+          return;
+        }
+        final stampedAt = _clock();
+        _emitRetriedState(
+          emit,
+          state.copyWith(
+            dietaryAlerts: _singleSlice(res, previous: previous, stampedAt: stampedAt),
+          ),
+          stampedAt,
+        );
+      case TeacherHomeSection.operationalAlerts:
+        final previous = state.operationalAlerts;
+        emit(state.copyWith(operationalAlerts: _markBusy(previous)));
+        final res = await _repository.getOperationalAlerts(cancellation: cancellation);
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: classroomId)) {
+          return;
+        }
+        final stampedAt = _clock();
+        _emitRetriedState(
+          emit,
+          state.copyWith(
+            operationalAlerts: _singleSlice(res, previous: previous, stampedAt: stampedAt, isEmpty: (l) => l.isEmpty),
+          ),
+          stampedAt,
+        );
+    }
+  }
+
+  void _emitRetriedState(Emitter<TeacherHomeState> emit, TeacherHomeState next, DateTime stampedAt) {
+    final remainingFailure = _firstEnabledSliceFailure(next);
+    final allHealthy = _allEnabledSlicesHealthy(next);
+    emit(
+      next.copyWith(
+        lastUpdated: allHealthy ? stampedAt : state.lastUpdated,
+        clearRefreshFailure: remainingFailure == null,
+      ),
+    );
+  }
+
+  Failure? _firstEnabledSliceFailure(TeacherHomeState s) {
+    return (_isSectionModuleEnabled(TeacherHomeSection.classOverview) ? s.classOverview.failure : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.todayCare) ? s.todayCare.failure : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.pickup) ? s.pickup.failure : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.pendingLeaves) ? s.pendingLeaves.failure : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.dietaryAlerts) ? s.dietaryAlerts.failure : null) ??
+        (_isSectionModuleEnabled(TeacherHomeSection.operationalAlerts) ? s.operationalAlerts.failure : null);
+  }
+
+  bool _allEnabledSlicesHealthy(TeacherHomeState s) {
+    var anyEnabled = false;
+    for (final (section, status, failure) in [
+      (TeacherHomeSection.classOverview, s.classOverview.status, s.classOverview.failure),
+      (TeacherHomeSection.todayCare, s.todayCare.status, s.todayCare.failure),
+      (TeacherHomeSection.pickup, s.pickup.status, s.pickup.failure),
+      (TeacherHomeSection.pendingLeaves, s.pendingLeaves.status, s.pendingLeaves.failure),
+      (TeacherHomeSection.dietaryAlerts, s.dietaryAlerts.status, s.dietaryAlerts.failure),
+      (TeacherHomeSection.operationalAlerts, s.operationalAlerts.status, s.operationalAlerts.failure),
+    ]) {
+      if (!_isSectionModuleEnabled(section)) continue;
+      anyEnabled = true;
+      if (failure != null || (status != LoadStatus.success && status != LoadStatus.empty)) {
+        return false;
+      }
+    }
+    return anyEnabled;
+  }
+
   bool _isSectionModuleEnabled(TeacherHomeSection section) => switch (section) {
-    TeacherHomeSection.classOverview => _isModuleEnabled(TenantModules.reports),
+    TeacherHomeSection.classOverview =>
+      _isModuleEnabled(TenantModules.reports) || _isModuleEnabled(TenantModules.attendance),
+    TeacherHomeSection.todayCare => _isModuleEnabled(TenantModules.dailyCare),
     TeacherHomeSection.pickup => _isModuleEnabled(TenantModules.pickups),
     TeacherHomeSection.pendingLeaves => _isModuleEnabled(TenantModules.attendance),
     TeacherHomeSection.dietaryAlerts => _isModuleEnabled(TenantModules.nutrition),
@@ -314,6 +385,9 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
   TeacherHomeState _withSectionFailure(TeacherHomeSection section, Failure failure) => switch (section) {
     TeacherHomeSection.classOverview => state.copyWith(
       classOverview: SectionSlice(status: LoadStatus.failure, failure: failure),
+    ),
+    TeacherHomeSection.todayCare => state.copyWith(
+      todayCare: SectionSlice(status: LoadStatus.failure, failure: failure),
     ),
     TeacherHomeSection.pickup => state.copyWith(
       pickup: SectionSlice(status: LoadStatus.failure, failure: failure),
@@ -382,7 +456,11 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
     bool Function(T)? isEmpty,
   }) {
     return result.fold(
-      (f) => f is CancelledFailure ? previous : SectionSlice<T>(status: LoadStatus.failure, failure: f),
+      (f) {
+        if (f is CancelledFailure) return previous;
+        if (previous.hasData) return previous.copyWith(status: LoadStatus.success, failure: f);
+        return SectionSlice<T>(status: LoadStatus.failure, failure: f);
+      },
       (data) => SectionSlice<T>(
         status: (isEmpty?.call(data) ?? false) ? LoadStatus.empty : LoadStatus.success,
         data: data,

@@ -20,11 +20,13 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
     this._getLeaveRequests, {
     CancelLeaveRequest? cancelLeaveRequest,
     LeaveRequestRepository? repository,
+    bool canCancelPendingLeave = false,
     DateTime Function()? clock,
   }) : _cancelLeaveRequest = cancelLeaveRequest,
        _repository = repository,
+       _canCancelPendingLeave = canCancelPendingLeave,
        _clock = clock ?? DateTime.now,
-       super(const LeaveRequestListState()) {
+       super(LeaveRequestListState(canCancelPendingLeave: canCancelPendingLeave)) {
     on<LeaveRequestLoadEvent>(_onLoad, transformer: restartable());
     on<LeaveRequestStatusFilterChanged>(_onFilterChanged);
     on<LeaveRequestMonthFilterChanged>(_onMonthFilterChanged);
@@ -34,6 +36,7 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
   final GetLeaveRequests _getLeaveRequests;
   final CancelLeaveRequest? _cancelLeaveRequest;
   final LeaveRequestRepository? _repository;
+  final bool _canCancelPendingLeave;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
   int _generation = 0;
@@ -62,6 +65,7 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
               classroomId: classroomId,
               statusFilter: initialStatusFilter,
               monthFilter: initialMonthFilter,
+              canCancelPendingLeave: _canCancelPendingLeave,
               cancelTick: state.cancelTick,
               cancelSuccessTick: state.cancelSuccessTick,
             ),
@@ -73,10 +77,10 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
     final listFuture = _getLeaveRequests(studentId: studentId, classroomId: classroomId, cancellation: cancellation);
     final attFuture = todayKey.isNotEmpty
         ? _fetchAttendanceStatuses(classroomId: classroomId!, dateKey: todayKey, cancellation: cancellation)
-        : Future.value(const <String, String>{});
+        : Future.value((byStudent: const <String, String>{}, failure: null));
 
     final result = await listFuture;
-    final attendanceMap = await attFuture;
+    final attOutcome = await attFuture;
     if (emit.isDone || cancellation.isCancelled || generation != _generation) return;
 
     // NOTE: Đọc bộ lọc SAU `await` để không ghi đè lựa chọn mà người dùng vừa chạm trong lúc tải.
@@ -102,11 +106,13 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
           statusFilter: currentStatusFilter,
           monthFilter: currentMonthFilter,
           lastUpdated: _clock(),
+          canCancelPendingLeave: _canCancelPendingLeave,
           cancellingId: state.cancellingId,
           cancelFailure: clearUnknownCancel ? null : state.cancelFailure,
           cancelTick: state.cancelTick,
           cancelSuccessTick: state.cancelSuccessTick,
-          attendanceByStudent: attendanceMap,
+          attendanceByStudent: attOutcome.byStudent,
+          attendanceFailure: attOutcome.failure,
           attendanceDateKey: todayKey,
         );
         emit(nextState.copyWith(status: nextState.visibleItems.isEmpty ? LoadStatus.empty : LoadStatus.success));
@@ -114,19 +120,22 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
     );
   }
 
-  Future<Map<String, String>> _fetchAttendanceStatuses({
+  Future<({Map<String, String> byStudent, Failure? failure})> _fetchAttendanceStatuses({
     required String classroomId,
     required String dateKey,
     required Cancellation cancellation,
   }) async {
     final repo = _repository;
-    if (repo == null) return const <String, String>{};
+    if (repo == null) return (byStudent: const <String, String>{}, failure: null);
     final res = await repo.getClassAttendanceStatuses(
       classroomId: classroomId,
       dateKey: dateKey,
       cancellation: cancellation,
     );
-    return res.valueOrNull ?? const <String, String>{};
+    return res.fold(
+      (failure) => (byStudent: const <String, String>{}, failure: failure is CancelledFailure ? null : failure),
+      (map) => (byStudent: map, failure: null),
+    );
   }
 
   void _onFilterChanged(LeaveRequestStatusFilterChanged event, Emitter<LeaveRequestListState> emit) {
@@ -146,7 +155,7 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
 
   Future<void> _onCancelRequested(LeaveRequestCancelRequested event, Emitter<LeaveRequestListState> emit) async {
     final cancelUseCase = _cancelLeaveRequest;
-    if (cancelUseCase == null || state.cancellingId != null) return;
+    if (!state.canCancelPendingLeave || cancelUseCase == null || state.cancellingId != null) return;
 
     emit(state.copyWith(cancellingId: event.id, clearCancelFailure: true));
     final result = await cancelUseCase(event.id);

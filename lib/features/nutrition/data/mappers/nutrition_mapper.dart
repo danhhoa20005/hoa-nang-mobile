@@ -61,11 +61,11 @@ abstract final class NutritionMapper {
       id: json.id('_id') ?? '',
       dateKey: json.strOr('dateKey'),
       classroomId: json.id('classroomId') ?? '',
-      plannedAtCook: json.intOr('plannedAtCook'),
-      cookedCount: json.intOr('cookedCount'),
-      deliveredCount: json.integer('deliveredCount'),
+      plannedAtCook: _nonNegativeIntOrNull(json, 'plannedAtCook'),
+      cookedCount: _nonNegativeIntOrNull(json, 'cookedCount'),
+      deliveredCount: _nonNegativeIntOrNull(json, 'deliveredCount'),
       deliveredAt: json.dateTime('deliveredAt'),
-      receivedCount: json.integer('receivedCount'),
+      receivedCount: _nonNegativeIntOrNull(json, 'receivedCount'),
       receivedAt: json.dateTime('receivedAt'),
       history: history,
     );
@@ -76,10 +76,16 @@ abstract final class NutritionMapper {
     final data = requireDataMap(body);
     for (final row in data.objList('classBreakdown')) {
       if (row.id('classroomId') == classroomId) {
-        return row.integer('recommendedServings') ?? row.intOr('recommendedServings');
+        return _nonNegativeIntOrNull(row, 'recommendedServings');
       }
     }
     return null;
+  }
+
+  static int? _nonNegativeIntOrNull(JsonMap json, String key) {
+    final value = json.integer(key);
+    if (value == null || value < 0) return null;
+    return value;
   }
 
   static MealServingHistoryEntry _servingHistoryEntry(JsonMap json) {

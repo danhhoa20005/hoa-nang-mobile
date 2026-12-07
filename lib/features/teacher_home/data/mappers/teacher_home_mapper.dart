@@ -1,10 +1,14 @@
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/teacher_home_entities.dart';
 
 /// Mapper DTO cho các khối dashboard giáo viên — đối chiếu trực tiếp
 /// `reportController`, `pickupController`, `attendanceController`,
-/// `nutritionController`, `notificationController`.
+/// `classCommunicationController`, `nutritionController`, `notificationController`.
 abstract final class TeacherHomeMapper {
+  static final RegExp _plainDatePattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+  static const List<String> _careFields = ['activities', 'meals', 'sleep', 'health'];
+
   /// Top-level `unread` từ `GET /notifications?limit=1`.
   static int unreadCount(Object? body) => requireMap(body).intOr('unread');
 
@@ -18,15 +22,167 @@ abstract final class TeacherHomeMapper {
     absentPermission: data.integer('absentPermission') ?? data.intOr('absent_permission'),
   );
 
-  /// `GET /pickups/class-roster/:classroomId` → `data.summary`.
+  /// `GET /attendance/class/:classroomId?date=:date` (+ tổng sĩ số từ `/students` nếu có) khi `reports=OFF`.
+  static ClassOverview attendanceClassOverview(
+    List<JsonMap> records, {
+    String className = '',
+    int? exactStudentTotal,
+    int? fallbackStudentCount,
+  }) {
+    var present = 0;
+    var late = 0;
+    var absent = 0;
+    var absentPermission = 0;
+    final seenStudents = <String>{};
+    for (final json in records) {
+      final sid = json.id('studentId') ?? '';
+      if (sid.isNotEmpty && !seenStudents.add(sid)) continue;
+      final status = json.strOr('status').trim().toLowerCase();
+      switch (status) {
+        case 'present':
+          present++;
+        case 'late':
+          late++;
+        case 'absent' || 'absent_no_permission':
+          absent++;
+        case 'absent_permission':
+          absentPermission++;
+      }
+    }
+    final recorded = present + late + absent + absentPermission;
+    if (exactStudentTotal != null) {
+      return ClassOverview(
+        className: className,
+        totalStudents: exactStudentTotal > recorded ? exactStudentTotal : recorded,
+        present: present,
+        late: late,
+        absent: absent,
+        absentPermission: absentPermission,
+        hasExactHeadcount: true,
+      );
+    }
+    if (fallbackStudentCount != null && fallbackStudentCount > 0) {
+      return ClassOverview(
+        className: className,
+        totalStudents: fallbackStudentCount > recorded ? fallbackStudentCount : recorded,
+        present: present,
+        late: late,
+        absent: absent,
+        absentPermission: absentPermission,
+        hasExactHeadcount: true,
+      );
+    }
+    return ClassOverview(
+      className: className,
+      totalStudents: recorded,
+      present: present,
+      late: late,
+      absent: absent,
+      absentPermission: absentPermission,
+      hasExactHeadcount: false,
+    );
+  }
+
+  /// `GET /class-communication/care-reports?classroomId=:id` lọc đúng `classroomId` + `SchoolTime.dateKey == dateKey`.
+  static TodayCareOverview todayCareOverview(
+    List<JsonMap> items, {
+    required String classroomId,
+    required String dateKey,
+  }) {
+    JsonMap? matched;
+    DateTime? matchedAt;
+    for (final json in items) {
+      final itemClassId = json.id('classroomId') ?? '';
+      if (itemClassId != classroomId || _careDateKey(json) != dateKey) continue;
+      final stamp = json.dateTime('sentAt') ?? json.dateTime('updatedAt');
+      if (matched == null || (stamp != null && (matchedAt == null || stamp.isAfter(matchedAt)))) {
+        matched = json;
+        matchedAt = stamp;
+      }
+    }
+    if (matched == null) return const TodayCareOverview(hasSentClassReport: false);
+    final filled = _careFields.where((k) => matched!.strOr(k).trim().isNotEmpty).length;
+    final notesCount = matched
+        .objList('studentNotes')
+        .where((n) => (n.id('studentId') ?? '').isNotEmpty && n.strOr('note').trim().isNotEmpty)
+        .length;
+    final author = matched.str('recordedByName') ?? matched.obj('recordedBy')?.str('fullName') ?? '';
+    return TodayCareOverview(
+      hasSentClassReport: true,
+      filledCommonCount: filled,
+      studentNotesCount: notesCount,
+      recordedByName: author.trim(),
+      sentAt: matchedAt,
+    );
+  }
+
+  /// `GET /pickups/class-roster/:classroomId` — ưu tiên phân hoạch rời nhau trực tiếp trên `data['roster']`
+  /// để 1 bé đã về + 24 bé chưa điểm danh KHÔNG BAO GIỜ tạo `isAllHandedOver == true`.
   static PickupOverview pickupOverview(JsonMap data) {
+    final rawRoster = data['roster'];
+    if (rawRoster is List<Object?>) {
+      return _pickupFromRoster(rawRoster.whereType<JsonMap>().toList(growable: false));
+    }
     final summary = data.obj('summary') ?? data;
     return PickupOverview(
       totalStudents: summary.intOr('totalStudents'),
       presentCount: summary.intOr('presentCount'),
       departedCount: summary.intOr('departedCount'),
       waitingCount: summary.intOr('waitingCount'),
+      unmarkedCount: summary.intOr('unmarkedCount'),
+      absentCount: summary.intOr('absentCount'),
     );
+  }
+
+  static PickupOverview _pickupFromRoster(List<JsonMap> roster) {
+    var presentCount = 0;
+    var departedCount = 0;
+    var waitingCount = 0;
+    var unmarkedCount = 0;
+    var absentCount = 0;
+    for (final item in roster) {
+      final departed = item.boolOr('departed') || item.obj('confirmedPickup')?.strOr('status') == 'confirmed';
+      final att = item.strOr('attendanceStatus', 'unmarked').trim().toLowerCase();
+      final isPresent = item.boolOr('isPresentToday') || att == 'present' || att == 'late';
+      final isAbsent = att == 'absent' || att == 'absent_permission' || att == 'absent_no_permission';
+      if (departed) {
+        departedCount++;
+        if (isPresent) presentCount++;
+      } else if (isPresent) {
+        presentCount++;
+        waitingCount++;
+      } else if (isAbsent) {
+        absentCount++;
+      } else {
+        unmarkedCount++;
+      }
+    }
+    return PickupOverview(
+      totalStudents: roster.length,
+      presentCount: presentCount,
+      departedCount: departedCount,
+      waitingCount: waitingCount,
+      unmarkedCount: unmarkedCount,
+      absentCount: absentCount,
+    );
+  }
+
+  static String _careDateKey(JsonMap json) {
+    final fromKey = _parseSchoolDateKey(json.str('dateKey'));
+    return fromKey.isNotEmpty ? fromKey : _parseSchoolDateKey(json.str('reportDate'));
+  }
+
+  static String _parseSchoolDateKey(String? raw) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return '';
+    if (_plainDatePattern.hasMatch(trimmed)) {
+      final parsed = SchoolTime.parseDateKey(trimmed);
+      return parsed == null ? '' : SchoolTime.dateKey(parsed);
+    }
+    final iso = DateTime.tryParse(trimmed);
+    if (iso != null) return SchoolTime.dateKey(iso);
+    final fallback = SchoolTime.parseDateKey(trimmed);
+    return fallback == null ? '' : SchoolTime.dateKey(fallback);
   }
 
   /// `GET /attendance/leave-requests?status=pending` — lọc đúng lớp đang chọn.

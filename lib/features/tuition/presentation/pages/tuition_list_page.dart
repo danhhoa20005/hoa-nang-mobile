@@ -119,19 +119,28 @@ class _InvoiceList extends StatefulWidget {
 }
 
 class _InvoiceListState extends State<_InvoiceList> {
-  late String? _selectedPeriod = widget.state.selectedPeriod;
+  bool _explicitAllPeriods = false;
+  late String? _selectedPeriod =
+      widget.state.selectedPeriod ??
+      TuitionListState.resolveDefaultPeriod(widget.state.invoices, widget.state.lastUpdated);
   late TuitionStatusFilter _statusFilter = widget.state.statusFilter;
 
   @override
   void didUpdateWidget(covariant _InvoiceList oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.state.studentId != oldWidget.state.studentId) {
-      _selectedPeriod = widget.state.selectedPeriod;
+      _explicitAllPeriods = false;
+      _selectedPeriod =
+          widget.state.selectedPeriod ??
+          TuitionListState.resolveDefaultPeriod(widget.state.invoices, widget.state.lastUpdated);
       _statusFilter = widget.state.statusFilter;
       return;
     }
     if (widget.state.selectedPeriod != oldWidget.state.selectedPeriod) {
-      _selectedPeriod = widget.state.selectedPeriod;
+      _selectedPeriod = _explicitAllPeriods && widget.state.selectedPeriod == null
+          ? null
+          : (widget.state.selectedPeriod ??
+                TuitionListState.resolveDefaultPeriod(widget.state.invoices, widget.state.lastUpdated));
     }
     if (widget.state.statusFilter != oldWidget.state.statusFilter) {
       _statusFilter = widget.state.statusFilter;
@@ -139,7 +148,10 @@ class _InvoiceListState extends State<_InvoiceList> {
   }
 
   void _selectPeriod(String? period) {
-    setState(() => _selectedPeriod = period);
+    setState(() {
+      _explicitAllPeriods = period == null;
+      _selectedPeriod = period;
+    });
     context.read<TuitionListBloc>().add(TuitionPeriodSelected(period));
   }
 
@@ -150,6 +162,7 @@ class _InvoiceListState extends State<_InvoiceList> {
 
   void _clearAllFilters() {
     setState(() {
+      _explicitAllPeriods = true;
       _selectedPeriod = null;
       _statusFilter = TuitionStatusFilter.all;
     });
@@ -229,7 +242,7 @@ class _InvoiceListState extends State<_InvoiceList> {
         ),
         const SizedBox(height: AppSpacing.xs),
         LastUpdatedLabel(time: state.lastUpdated),
-        if (periods.length > 1) ...[
+        if (periods.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -238,7 +251,7 @@ class _InvoiceListState extends State<_InvoiceList> {
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.xs),
                   child: AppFilterChip(
-                    label: l10n.rdTuitionAllPeriods,
+                    label: l10n.ptUpTuitionAllPeriods,
                     selected: _selectedPeriod == null,
                     onSelected: (_) => _selectPeriod(null),
                   ),
@@ -247,7 +260,7 @@ class _InvoiceListState extends State<_InvoiceList> {
                   Padding(
                     padding: const EdgeInsets.only(right: AppSpacing.xs),
                     child: AppFilterChip(
-                      label: period,
+                      label: Formatters.period(period),
                       selected: _selectedPeriod == period,
                       onSelected: (_) => _selectPeriod(period),
                     ),
@@ -302,7 +315,7 @@ class _InvoiceListState extends State<_InvoiceList> {
           items: [
             if (latest != null)
               LucianAccordionItem(
-                title: l10n.tuitionBreakdownAccordionTitle(l10n.tuitionPeriod(latest.period)),
+                title: l10n.tuitionBreakdownAccordionTitle(l10n.tuitionPeriod(Formatters.period(latest.period))),
                 subtitle: l10n.tuitionBreakdownTotalSubtitle(Formatters.money(latest.totalAmount, locale)),
                 body: _buildBreakdown(context, latest, locale),
               ),
@@ -379,7 +392,7 @@ class _InvoiceGroupedRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.tuitionPeriod(invoice.period),
+                      l10n.tuitionPeriod(Formatters.period(invoice.period)),
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: AppSpacing.xs),

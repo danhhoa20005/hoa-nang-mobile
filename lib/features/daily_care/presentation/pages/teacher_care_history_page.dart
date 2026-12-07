@@ -19,6 +19,7 @@ import '../../../../core/widgets/async_content.dart';
 import '../../domain/entities/care_entities.dart';
 import '../bloc/teacher_care_bloc.dart';
 import '../widgets/care_content_card.dart';
+import '../widgets/care_quick_chips.dart';
 
 /// Màn lịch sử sổ chăm sóc đã gửi (`/teacher/care/history`).
 class TeacherCareHistoryPage extends StatelessWidget {
@@ -186,7 +187,11 @@ class _TeacherCareHistoryViewState extends State<TeacherCareHistoryView> {
                                   AppReadableText(snippet, preferSingleLine: false),
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
-                                    l10n.dailyCareSentInfo(Formatters.time(report.sentAt), report.recordedByName),
+                                    formatCareSentBanner(
+                                      l10n,
+                                      sentAt: report.sentAt,
+                                      recordedByName: report.recordedByName,
+                                    ),
                                     style: Theme.of(
                                       ctx,
                                     ).textTheme.bodySmall?.copyWith(color: Theme.of(ctx).colorScheme.onSurfaceVariant),

@@ -6,6 +6,7 @@ final class TeacherHomeState extends Equatable {
     this.unreadCount = 0,
     this.isRefreshing = false,
     this.classOverview = const SectionSlice(),
+    this.todayCare = const SectionSlice(),
     this.pickup = const SectionSlice(),
     this.pendingLeaves = const SectionSlice(),
     this.dietaryAlerts = const SectionSlice(),
@@ -18,6 +19,7 @@ final class TeacherHomeState extends Equatable {
   final int unreadCount;
   final bool isRefreshing;
   final SectionSlice<ClassOverview> classOverview;
+  final SectionSlice<TodayCareOverview> todayCare;
   final SectionSlice<PickupOverview> pickup;
   final SectionSlice<List<PendingLeaveItem>> pendingLeaves;
   final SectionSlice<DietaryAlertsOverview> dietaryAlerts;
@@ -28,6 +30,7 @@ final class TeacherHomeState extends Equatable {
   bool get isBusy =>
       isRefreshing ||
       classOverview.isBusy ||
+      todayCare.isBusy ||
       pickup.isBusy ||
       pendingLeaves.isBusy ||
       dietaryAlerts.isBusy ||
@@ -38,6 +41,7 @@ final class TeacherHomeState extends Equatable {
     int? unreadCount,
     bool? isRefreshing,
     SectionSlice<ClassOverview>? classOverview,
+    SectionSlice<TodayCareOverview>? todayCare,
     SectionSlice<PickupOverview>? pickup,
     SectionSlice<List<PendingLeaveItem>>? pendingLeaves,
     SectionSlice<DietaryAlertsOverview>? dietaryAlerts,
@@ -51,6 +55,7 @@ final class TeacherHomeState extends Equatable {
       unreadCount: unreadCount ?? this.unreadCount,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       classOverview: classOverview ?? this.classOverview,
+      todayCare: todayCare ?? this.todayCare,
       pickup: pickup ?? this.pickup,
       pendingLeaves: pendingLeaves ?? this.pendingLeaves,
       dietaryAlerts: dietaryAlerts ?? this.dietaryAlerts,
@@ -66,6 +71,7 @@ final class TeacherHomeState extends Equatable {
     unreadCount,
     isRefreshing,
     classOverview,
+    todayCare,
     pickup,
     pendingLeaves,
     dietaryAlerts,

@@ -10,7 +10,7 @@ abstract final class RedactedLogger {
   static final RegExp _jwtPattern = RegExp(r'eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}');
   static final RegExp _bearerPattern = RegExp(r'Bearer\s+[A-Za-z0-9._~+/-]+=*', caseSensitive: false);
   static final RegExp _secretFieldPattern = RegExp(
-    r'((?:password|currentPassword|newPassword|token|authorization|otp|cookie|secret)\s*["=: ]+\s*)("[^"]*"|[^\s,&}]+)',
+    r'((?:password|currentPassword|newPassword|token|authorization|otp|pickupCode|pickupQrPayload|cookie|secret)\s*["=: ]+\s*)("[^"]*"|[^\s,&}]+)',
     caseSensitive: false,
   );
   static final RegExp _vnPhonePattern = RegExp(r'(?<!\d)(?:\+84|84|0)[35789]\d{8}(?!\d)');

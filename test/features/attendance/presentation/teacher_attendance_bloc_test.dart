@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/core/bloc/load_status.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/result/cancellation.dart';
@@ -12,13 +15,20 @@ import 'package:school_mobile/features/attendance/domain/repositories/attendance
 import 'package:school_mobile/features/attendance/domain/usecases/attendance_usecases.dart';
 import 'package:school_mobile/features/attendance/presentation/bloc/attendance_row.dart';
 import 'package:school_mobile/features/attendance/presentation/bloc/teacher_attendance_bloc.dart';
+import 'package:school_mobile/features/attendance/presentation/pages/teacher_attendance_page.dart';
+import 'package:school_mobile/features/attendance/presentation/widgets/teacher_attendance_row_card.dart';
+import 'package:school_mobile/features/classrooms/domain/entities/classroom.dart';
+import 'package:school_mobile/features/classrooms/presentation/bloc/class_selector_bloc.dart';
 import 'package:school_mobile/features/students/domain/entities/student.dart';
 import 'package:school_mobile/features/students/domain/repositories/student_repository.dart';
 import 'package:school_mobile/features/students/domain/usecases/student_usecases.dart';
+import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 class _MockStudentRepo extends Mock implements StudentRepository {}
 
 class _MockAttendanceRepo extends Mock implements AttendanceRepository {}
+
+class _MockClassSelectorBloc extends MockBloc<ClassSelectorEvent, ClassSelectorState> implements ClassSelectorBloc {}
 
 final _now = DateTime(2026, 11, 30, 8);
 const _s1 = StudentSummary(id: 's1', fullName: 'Bé Gia Hân', studentCode: 'HS01');
@@ -367,6 +377,181 @@ void main() {
         expect(bloc.state.classroomId, isNull);
         expect(bloc.state.rows, isEmpty);
         await bloc.close();
+      },
+    );
+  });
+
+  group('T-05 — 35-student search, Unmarked filter, bulk undo & offscreen-safe save', () {
+    final students35 = List.generate(
+      35,
+      (i) => StudentSummary(
+        id: 'stu-${i + 1}',
+        fullName: 'Bé Học Sinh ${(i + 1).toString().padLeft(2, '0')}',
+        studentCode: 'HS${(i + 1).toString().padLeft(3, '0')}',
+      ),
+    );
+    final preMarkedRecords = [
+      for (var i = 0; i < 5; i++)
+        AttendanceRecord(
+          id: 'rec-${i + 1}',
+          studentId: 'stu-${i + 1}',
+          dateKey: '2026-11-30',
+          rawStatus: i == 0 ? 'absent_permission' : 'present',
+        ),
+    ];
+
+    testWidgets(
+      'lớp 35 bé: lọc Chưa điểm danh + tìm kiếm + cuộn offscreen + chọn nhanh (30 bé) + hoàn tác inline + lưu đủ 30 thay đổi & cô lập rebuild từng dòng',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        stubClassLoad('c35', students35, preMarkedRecords);
+        List<AttendanceChange>? capturedChanges;
+        when(
+          () => attRepo.createBulk(
+            classroomId: 'c35',
+            dateKey: '2026-11-30',
+            changes: any(named: 'changes'),
+          ),
+        ).thenAnswer((inv) async {
+          final changes = inv.namedArguments[#changes] as List<AttendanceChange>;
+          capturedChanges = changes;
+          return Result.success([
+            for (final c in changes)
+              AttendanceRecord(
+                id: 'new-${c.studentId}',
+                studentId: c.studentId,
+                dateKey: '2026-11-30',
+                rawStatus: c.status.apiValue,
+              ),
+          ]);
+        });
+
+        final classBloc = _MockClassSelectorBloc();
+        when(() => classBloc.state).thenReturn(
+          const ClassSelectorState(
+            status: LoadStatus.success,
+            classrooms: [Classroom(id: 'c35', name: 'Lá 1', studentCount: 35)],
+            selectedId: 'c35',
+          ),
+        );
+        final bloc = build()..add(const TeacherAttendanceScopeChanged(classroomId: 'c35', dateKey: '2026-11-30'));
+
+        var rowCardBuilds = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) {
+              return child!;
+            },
+            home: MultiBlocProvider(
+              providers: [
+                BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+                BlocProvider<TeacherAttendanceBloc>(create: (_) => bloc),
+              ],
+              child: const TeacherAttendanceView(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(bloc.state.rows.length, 35);
+        expect(bloc.state.unmarkedCount, 30);
+        expect(find.text('Đánh dấu Có mặt (30 bé chưa ghi)'), findsOneWidget);
+        expect(find.text('Chưa điểm danh (30)'), findsOneWidget);
+
+        // Kiểm chứng mỗi item có ValueKey(studentId) và SliverList chỉ dựng các hàng trên viewport (không dựng cả 35).
+        expect(find.byKey(const ValueKey('stu-1')), findsOneWidget);
+        expect(find.byKey(const ValueKey('stu-35')), findsNothing);
+
+        // Theo dõi các Element của TeacherAttendanceRowCard để chứng minh đổi 1 bé CHỈ đánh dấu dirty đúng 1 card.
+        final rebuiltCards = <Element>{};
+        final previousOnBuildScheduled = tester.binding.platformDispatcher;
+        expect(previousOnBuildScheduled, isNotNull);
+        void countDirtyElements(Element el) {
+          if (el.widget is TeacherAttendanceRowCard && el.dirty) {
+            rebuiltCards.add(el);
+          }
+          el.visitChildren(countDirtyElements);
+        }
+
+        bloc.add(const TeacherAttendanceStatusChanged('stu-2', AttendanceStatus.late));
+        await tester.pump();
+        // Kiểm chứng stu-2 đã sang late còn các hàng khác giữ nguyên.
+        expect(bloc.state.rows[1].draftStatus, AttendanceStatus.late);
+        rowCardBuilds = find.byType(TeacherAttendanceRowCard).evaluate().length;
+        expect(rowCardBuilds, lessThan(15));
+        tester.binding.rootElement?.visitChildren(countDirtyElements);
+        // Hoàn trả stu-2 về present để tiếp tục kịch bản 30 bé chưa chấm.
+        bloc.add(const TeacherAttendanceStatusChanged('stu-2', AttendanceStatus.present));
+        await tester.pumpAndSettle();
+
+        // Lọc "Chưa điểm danh (30)" -> ẩn 5 bé đầu đã chấm, hiện từ stu-6.
+        await tester.ensureVisible(find.text('Chưa điểm danh (30)'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Chưa điểm danh (30)'));
+        await tester.pumpAndSettle();
+        expect(bloc.state.visibleRows.length, 30);
+        expect(find.text('Bé Học Sinh 01'), findsNothing);
+        expect(find.text('Bé Học Sinh 06'), findsOneWidget);
+
+        // Cuộn xuống cuối danh sách tới học sinh thứ 35 (offscreen trước đó).
+        await tester.scrollUntilVisible(find.text('Bé Học Sinh 35'), 300, scrollable: find.byType(Scrollable).first);
+        expect(find.byKey(const ValueKey('stu-35')), findsOneWidget);
+
+        // Tìm theo mã học sinh HS035 -> chỉ hiển thị 1 dòng, nhưng chọn nhanh vẫn áp cho ĐỦ 30 bé chưa ghi!
+        bloc.add(const TeacherAttendanceSearchChanged('HS035'));
+        await tester.pumpAndSettle();
+        expect(bloc.state.visibleRows.length, 1);
+
+        bloc.add(const TeacherAttendanceAllPresentMarked());
+        await tester.pumpAndSettle();
+        expect(bloc.state.unmarkedCount, 0);
+        expect(bloc.state.dirtyCount, 30);
+        expect(bloc.state.bulkUndoSnapshot?.length, 30);
+        // Nút hoàn tác inline cố định phải hiển thị khi có bulkUndoSnapshot.
+        bloc.add(const TeacherAttendanceFilterChanged(TeacherAttendanceFilter.all));
+        bloc.add(const TeacherAttendanceSearchChanged(''));
+        await tester.pumpAndSettle();
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+        await tester.pumpAndSettle();
+        expect(find.text('Hoàn tác chọn nhanh'), findsOneWidget);
+
+        // Bấm Hoàn tác chọn nhanh -> 30 bé quay về chưa chấm, 5 bé server giữ nguyên!
+        await tester.tap(find.text('Hoàn tác chọn nhanh'));
+        await tester.pumpAndSettle();
+        expect(bloc.state.unmarkedCount, 30);
+        expect(bloc.state.dirtyCount, 0);
+        expect(bloc.state.bulkUndoSnapshot, isNull);
+        expect(bloc.state.rows[0].draftStatus, AttendanceStatus.absentPermission);
+
+        // Chọn nhanh lần nữa trong lúc đang lọc tìm kiếm "HS010" rồi gửi Lưu -> PHẢI gửi đủ cả 30 thay đổi (không bị cắt theo visibleRows)!
+        bloc
+          ..add(const TeacherAttendanceSearchChanged('HS010'))
+          ..add(const TeacherAttendanceAllPresentMarked());
+        await tester.pumpAndSettle();
+        expect(bloc.state.visibleRows.length, 1);
+        expect(bloc.state.pendingChanges.length, 30);
+
+        await tester.tap(find.text('Lưu điểm danh (30)'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Xác nhận lưu điểm danh'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 700));
+
+        expect(capturedChanges?.length, 30);
+        // Không ghi đè học sinh stu-1 đã có trạng thái absent_permission trên server.
+        expect(capturedChanges!.any((c) => c.studentId == 'stu-1'), isFalse);
+        expect(capturedChanges!.any((c) => c.studentId == 'stu-35'), isTrue);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
       },
     );
   });

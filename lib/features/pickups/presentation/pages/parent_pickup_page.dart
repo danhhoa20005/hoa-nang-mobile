@@ -194,6 +194,7 @@ class _ParentPickupViewState extends State<ParentPickupView> {
                       builder: (ctx) => ParentPickupSections(
                         state: state,
                         onRequestChangePickers: () => ctx.push(_profileRequestNewPath),
+                        onSchedulePickup: _openCreatePickup,
                         onDateChanged: (date) => ctx.read<ParentPickupBloc>().add(ParentPickupDateChanged(date)),
                         onPickDate: () => _pickScheduleDate(state.selectedDate),
                         onCancelPickup: _cancelPickup,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_assets.dart';
@@ -11,11 +10,11 @@ import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
-import '../../../auth/domain/entities/auth_entities.dart';
 import '../../teacher_home_routes.dart';
+import 'teacher_home_sections.dart';
 
-/// Khối "Thao tác nhanh" dạng lưới 3×2 thẻ trắng sắc nét ([HnQuickTileGrid])
-/// với bộ icon 3D PNG Hoa Nắng (`HnIconPod`) cho 6 nghiệp vụ chính của giáo viên.
+/// Khối "Thao tác nhanh" giới hạn tối đa 6 nghiệp vụ lớp học (`T-03`),
+/// khớp `1:1` cấu hình phân hệ với `RouteGuard` và tách riêng công việc cá nhân sang Menu.
 class TeacherQuickActionsSection extends StatelessWidget {
   const TeacherQuickActionsSection({super.key});
 
@@ -32,9 +31,20 @@ class TeacherQuickActionsSection extends StatelessWidget {
           imageAsset: AppAssets.featureAttendance,
           tintContainer: act.care.container,
           tintForeground: act.care.foreground,
-          onTap: () => context.push(TeacherHomePaths.attendance),
+          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.attendance),
         ),
         const [TenantModules.attendance],
+      ),
+      (
+        HnQuickTileItem(
+          label: l10n.teacherHomeQuickPickups,
+          icon: Icons.directions_walk_rounded,
+          imageAsset: AppAssets.featurePickup,
+          tintContainer: act.sleep.container,
+          tintForeground: act.sleep.foreground,
+          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.pickups),
+        ),
+        const [TenantModules.pickups],
       ),
       (
         HnQuickTileItem(
@@ -49,23 +59,12 @@ class TeacherQuickActionsSection extends StatelessWidget {
       ),
       (
         HnQuickTileItem(
-          label: l10n.teacherHomeQuickPickups,
-          icon: Icons.directions_walk_rounded,
-          imageAsset: AppAssets.featurePickup,
-          tintContainer: act.sleep.container,
-          tintForeground: act.sleep.foreground,
-          onTap: () => context.push(TeacherHomePaths.pickups),
-        ),
-        const [TenantModules.pickups],
-      ),
-      (
-        HnQuickTileItem(
           label: l10n.teacherHomeQuickClassMenu,
           icon: Icons.restaurant_menu_rounded,
           imageAsset: HoaNangKitAssets.moduleMeal,
           tintContainer: act.meal.container,
           tintForeground: act.meal.foreground,
-          onTap: () => context.push(TeacherHomePaths.menu),
+          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.menu),
         ),
         const [TenantModules.nutrition],
       ),
@@ -76,7 +75,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
           imageAsset: HoaNangKitAssets.moduleCalendar,
           tintContainer: act.sleep.container,
           tintForeground: act.sleep.foreground,
-          onTap: () => context.push(TeacherHomePaths.leaveRequests),
+          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.leaveRequests),
         ),
         const [TenantModules.attendance],
       ),
@@ -87,42 +86,9 @@ class TeacherQuickActionsSection extends StatelessWidget {
           imageAsset: AppAssets.featureAnnouncements,
           tintContainer: act.learning.container,
           tintForeground: act.learning.foreground,
-          onTap: () => context.push(TeacherHomePaths.announcementNew),
+          onTap: () => pushFromTeacherHome(context, TeacherHomePaths.announcementNew),
         ),
         TenantModules.announcementsAnyOf,
-      ),
-      (
-        HnQuickTileItem(
-          label: l10n.teacherHomeQuickStudentList,
-          icon: Icons.groups_rounded,
-          imageAsset: AppAssets.careActivity,
-          tintContainer: act.attendance.container,
-          tintForeground: act.attendance.foreground,
-          onTap: () => context.go(AppPaths.teacherClass),
-        ),
-        const [TenantModules.students, TenantModules.classrooms],
-      ),
-      (
-        HnQuickTileItem(
-          label: l10n.teacherHomeQuickTimekeeping,
-          icon: Icons.fingerprint_rounded,
-          imageAsset: AppAssets.featureStaffTimekeeping,
-          tintContainer: act.emotion.container,
-          tintForeground: act.emotion.foreground,
-          onTap: () => context.push(TeacherHomePaths.timekeeping),
-        ),
-        const [TenantModules.timekeeping, TenantModules.hr],
-      ),
-      (
-        HnQuickTileItem(
-          label: l10n.teacherHomeQuickWorkSchedule,
-          icon: Icons.calendar_month_rounded,
-          imageAsset: HoaNangKitAssets.moduleSchool,
-          tintContainer: act.care.container,
-          tintForeground: act.care.foreground,
-          onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.teacher)),
-        ),
-        const [TenantModules.hr],
       ),
     ];
 

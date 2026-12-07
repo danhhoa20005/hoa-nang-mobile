@@ -139,19 +139,21 @@ class _ReceiptContent extends StatelessWidget {
         if (receipt.className.isNotEmpty)
           InfoRow(icon: Icons.groups_outlined, label: l10n.tuitionReceiptClass, value: receipt.className),
         if (receipt.period.isNotEmpty)
-          InfoRow(icon: Icons.calendar_month_outlined, label: l10n.tuitionPeriodLabel, value: receipt.period),
-        if (receipt.totalAmount > 0)
           InfoRow(
-            icon: Icons.payments_outlined,
-            label: l10n.tuitionTotalAmount,
-            value: Formatters.money(receipt.totalAmount, locale),
+            icon: Icons.calendar_month_outlined,
+            label: l10n.tuitionPeriodLabel,
+            value: Formatters.period(receipt.period),
           ),
-        if (receipt.paidAmount > 0)
-          InfoRow(
-            icon: Icons.check_circle_outline,
-            label: l10n.tuitionPaidAmount,
-            value: Formatters.money(receipt.paidAmount, locale),
-          ),
+        InfoRow(
+          icon: Icons.payments_outlined,
+          label: l10n.tuitionTotalAmount,
+          value: Formatters.money(receipt.totalAmount, locale),
+        ),
+        InfoRow(
+          icon: Icons.check_circle_outline,
+          label: l10n.tuitionPaidAmount,
+          value: Formatters.money(receipt.paidAmount, locale),
+        ),
         if (feeLines.isNotEmpty) ...[
           const Divider(height: AppSpacing.lg),
           Text(l10n.tuitionBreakdownTitle, style: theme.textTheme.titleSmall),

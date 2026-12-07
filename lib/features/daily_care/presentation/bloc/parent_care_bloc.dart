@@ -6,48 +6,83 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/result/cancellation.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../domain/entities/care_entities.dart';
 import '../../domain/usecases/daily_care_usecases.dart';
 
 part 'parent_care_event.dart';
 part 'parent_care_state.dart';
 
-/// Sổ bé của phụ huynh: gộp sổ lớp + nhật ký riêng của con đang chọn.
+/// Sổ bé của phụ huynh: gộp sổ lớp + nhật ký riêng của con đang chọn (`P-04`).
 ///
-/// NOTE: Hai nguồn tải song song và lỗi ĐỘC LẬP (một nguồn lỗi vẫn hiển thị
-/// nguồn còn lại). Đổi con → hủy request cũ (Cancellation + restartable) và
-/// bỏ qua response thuộc trẻ khác.
+/// NOTE:
+/// - Mặc định lọc `Hôm nay` (`SchoolTime.todayKey`) khi mở lần đầu; bảo toàn `filterDateKey`
+///   hợp lệ (hoặc chế độ Lịch sử `null`) khi phụ huynh chuyển đổi qua lại giữa các con.
+/// - Nguồn nhật ký riêng (`/students/:id/daily-reports`) tuân thủ cổng `TenantModules.students`.
+/// - Chỉ tăng `lastUpdated` khi tất cả các nguồn được bật đều tải thành công (`PT-04`).
 class ParentCareBloc extends Bloc<ParentCareEvent, ParentCareState> {
   ParentCareBloc({
     required GetClassCareReports getClassReports,
     required GetStudentDailyReports getDailyReports,
     DateTime Function()? now,
+    bool Function(String module)? isModuleEnabled,
   }) : _getClassReports = getClassReports,
        _getDailyReports = getDailyReports,
        _now = now ?? DateTime.now,
+       _isModuleEnabled = isModuleEnabled ?? _allEnabled,
        super(const ParentCareState()) {
     on<ParentCareStudentChanged>(_onStudentChanged, transformer: restartable());
     on<ParentCareRefreshed>(_onRefreshed, transformer: restartable());
     on<ParentCareFilterChanged>(_onFilterChanged);
   }
 
+  static bool _allEnabled(String _) => true;
+
   final GetClassCareReports _getClassReports;
   final GetStudentDailyReports _getDailyReports;
   final DateTime Function() _now;
+  final bool Function(String module) _isModuleEnabled;
+  bool? _studentsModuleOverride;
   Cancellation? _cancellation;
   int _generation = 0;
 
+  String get _todayKey => SchoolTime.todayKey(_now());
+
+  bool get _canReadPersonal => (_studentsModuleOverride ?? true) && _isModuleEnabled(TenantModules.students);
+
+  String? _normalizeOrDefaultFilter(String? rawKey, {required bool preserveNull}) {
+    if (rawKey == null) return preserveNull ? null : _todayKey;
+    final parsed = SchoolTime.parseDateKey(rawKey);
+    return parsed == null ? _todayKey : SchoolTime.dateKey(parsed);
+  }
+
   Future<void> _onStudentChanged(ParentCareStudentChanged event, Emitter<ParentCareState> emit) async {
+    if (event.studentsModuleEnabled != null) {
+      _studentsModuleOverride = event.studentsModuleEnabled;
+    }
     if (event.studentId == state.studentId &&
         event.classroomId == state.classroomId &&
         state.status.hasContent &&
         !event.force) {
       return;
     }
+    final preservedFilter = state.filterInitialized
+        ? _normalizeOrDefaultFilter(state.filterDateKey, preserveNull: true)
+        : _todayKey;
+
     _generation++;
     _cancellation?.cancel();
-    emit(ParentCareState(studentId: event.studentId, classroomId: event.classroomId, status: LoadStatus.loading));
+    emit(
+      ParentCareState(
+        studentId: event.studentId,
+        classroomId: event.classroomId,
+        status: LoadStatus.loading,
+        filterDateKey: preservedFilter,
+        filterInitialized: true,
+      ),
+    );
     await _load(emit);
   }
 
@@ -58,7 +93,8 @@ class ParentCareBloc extends Bloc<ParentCareEvent, ParentCareState> {
   }
 
   void _onFilterChanged(ParentCareFilterChanged event, Emitter<ParentCareState> emit) {
-    emit(state.copyWith(filterDateKey: () => event.dateKey));
+    final normalized = _normalizeOrDefaultFilter(event.dateKey, preserveNull: true);
+    emit(state.copyWith(filterDateKey: () => normalized, filterInitialized: true));
   }
 
   Future<void> _load(Emitter<ParentCareState> emit) async {
@@ -68,37 +104,49 @@ class ParentCareBloc extends Bloc<ParentCareEvent, ParentCareState> {
     if (studentId == null) return;
     final classroomId = state.classroomId;
     final gen = ++_generation;
-    final classFuture = classroomId == null || classroomId.isEmpty
-        ? null
-        : _getClassReports(classroomId, cancellation: cancellation);
-    final dailyFuture = _getDailyReports(studentId, cancellation: cancellation);
+
+    final classEnabled = classroomId != null && classroomId.isNotEmpty;
+    final personalEnabled = _canReadPersonal;
+
+    final classFuture = classEnabled ? _getClassReports(classroomId, cancellation: cancellation) : null;
+    final dailyFuture = personalEnabled ? _getDailyReports(studentId, cancellation: cancellation) : null;
+
     final classResult = classFuture == null ? null : await classFuture;
-    final dailyResult = await dailyFuture;
+    final dailyResult = dailyFuture == null ? null : await dailyFuture;
+
     // NOTE: response của trẻ cũ (đã đổi con), request cũ hoặc khi BLoC đóng thì bỏ qua.
     final scopeChanged = state.studentId != studentId || state.classroomId != classroomId || _generation != gen;
     if (emit.isDone || isClosed || cancellation.isCancelled || scopeChanged) return;
 
     final classFailure = classResult?.failureOrNull;
-    final dailyFailure = dailyResult.failureOrNull;
+    final dailyFailure = dailyResult?.failureOrNull;
     if (classFailure is CancelledFailure || dailyFailure is CancelledFailure) return;
+
     final classReports = classResult == null
         ? const <ClassCareReport>[]
         : classResult.valueOrNull ?? state.classReports;
-    final personal = dailyResult.valueOrNull ?? state.personalReports;
+    final personal = dailyResult == null
+        ? const <StudentDailyReport>[]
+        : dailyResult.valueOrNull ?? state.personalReports;
+
+    final hasEnabledSource = classEnabled || personalEnabled;
+    final bothSucceeded = hasEnabledSource && classFailure == null && dailyFailure == null;
+
     final next = state.copyWith(
       classReports: classReports,
       personalReports: personal,
       classFailure: () => classFailure,
       personalFailure: () => dailyFailure,
-      lastUpdated: (classFailure == null || dailyFailure == null) ? _now() : state.lastUpdated,
+      lastUpdated: bothSucceeded ? _now() : state.lastUpdated,
       hasLoadedOnce: true,
     );
-    final allFailed = (classFuture == null || classFailure != null) && dailyFailure != null;
+    final allFailed =
+        hasEnabledSource && (!classEnabled || classFailure != null) && (!personalEnabled || dailyFailure != null);
     emit(next.copyWith(status: _resolveStatus(next, allFailed)));
   }
 
-  LoadStatus _resolveStatus(ParentCareState s, bool bothFailed) {
-    if (bothFailed && s.classReports.isEmpty && s.personalReports.isEmpty) return LoadStatus.failure;
+  LoadStatus _resolveStatus(ParentCareState s, bool allFailed) {
+    if (allFailed && s.classReports.isEmpty && s.personalReports.isEmpty) return LoadStatus.failure;
     if (s.timeline.isEmpty && s.classFailure == null && s.personalFailure == null) return LoadStatus.empty;
     return LoadStatus.success;
   }
