@@ -4,7 +4,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/theme/app_text_scale.dart';
 import 'package:school_mobile/core/widgets/app_dialogs.dart';
+import 'package:school_mobile/core/widgets/app_readable_text.dart';
+import 'package:school_mobile/core/widgets/lucian_toast_card.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 Widget _app({
@@ -160,11 +163,15 @@ void main() {
       ),
     );
 
-    // Mở toast có Hoàn tác → bấm Hoàn tác chuyển nhãn sang "Đã hoàn tác".
+    // Mở toast có Hoàn tác → neo ở góc trên sát bên phải màn hình, bấm Hoàn tác chuyển nhãn sang "Đã hoàn tác".
     await tester.tap(find.text('Toast'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Đã lưu thay đổi'), findsOneWidget);
+    final screenWidth = tester.getSize(find.byType(MaterialApp)).width;
+    final toastRect = tester.getRect(find.byType(LucianToastCard));
+    expect(toastRect.top, lessThan(80));
+    expect(screenWidth - toastRect.right, lessThanOrEqualTo(8.5));
 
     await tester.tap(find.text('Hoàn tác'));
     await tester.pump();
@@ -210,6 +217,38 @@ void main() {
     expect(find.text('Cảnh báo kết nối'), findsOneWidget);
     // Reduced Motion ẩn thanh đếm ngược FractionallySizedBox.
     expect(find.byType(FractionallySizedBox), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Lucian #435: Toast thông báo nổi dùng cỡ bodyMedium 14sp và không bao giờ nhỏ hơn AppTextScale.small', (
+    tester,
+  ) async {
+    const longMsg = 'Đã cập nhật thông báo mới cho lớp Mầm 1 và đồng bộ danh sách phụ huynh thành công.';
+    await tester.pumpWidget(
+      _app(
+        disableAnimations: true,
+        textScale: 0.60, // Thấp hơn cỡ Nhỏ (0.88) -> phải được kẹp lên tối thiểu 0.88.
+        child: Builder(
+          builder: (ctx) => ElevatedButton(
+            onPressed: () => showLucianPopupToast(ctx, message: longMsg, tone: LucianToastTone.info),
+            child: const Text('Mở Toast Dài'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Mở Toast Dài'));
+    await tester.pump();
+
+    final textWidget = tester.widget<Text>(find.text(longMsg));
+    expect(textWidget.style?.fontSize, greaterThanOrEqualTo(14.0));
+
+    final readableFinder = find.ancestor(of: find.text(longMsg), matching: find.byType(AppReadableText));
+    final effectiveScaler = MediaQuery.textScalerOf(tester.element(readableFinder));
+    expect(effectiveScaler.scale(14.0), closeTo(14.0 * AppTextScale.small.factor, 1e-3));
+
+    final cardSize = tester.getSize(find.byType(LucianToastCard));
+    expect(cardSize.height, greaterThanOrEqualTo(kLucianToastHeight));
     expect(tester.takeException(), isNull);
   });
 }

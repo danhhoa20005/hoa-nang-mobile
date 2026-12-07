@@ -82,7 +82,20 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
   bool _hasChatBaseline = false;
   bool _hasNotifBaseline = false;
   final Map<String, _ChatWatermark> _chatWatermarks = <String, _ChatWatermark>{};
+  static const int _maxSeenNotificationIds = 256;
   final Set<String> _seenNotificationIds = <String>{};
+
+  void _rememberSeenNotificationId(String id) {
+    if (id.isEmpty) return;
+    if (_seenNotificationIds.remove(id)) {
+      _seenNotificationIds.add(id);
+      return;
+    }
+    while (_seenNotificationIds.length >= _maxSeenNotificationIds) {
+      _seenNotificationIds.remove(_seenNotificationIds.first);
+    }
+    _seenNotificationIds.add(id);
+  }
 
   static final RegExp _sixDigitCodePattern = RegExp(r'(?<!\d)\d{6}(?!\d)');
   static final RegExp _otpKeywordPattern = RegExp(
@@ -140,7 +153,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
       nextNotif = _clampCount(page?.unreadCount ?? 0);
       nextNotifLoaded = true;
       if (page != null) {
-        unawaited(_processSchoolAlerts(page.items));
+        await _processSchoolAlerts(page.items, cancellation);
       }
     }
 
@@ -156,7 +169,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
       nextChat = clamped;
       nextChatLoaded = true;
       if (snapshot != null) {
-        final changed = await _processChatAlerts(snapshot);
+        final changed = await _processChatAlerts(snapshot, cancellation);
         if (changed && nextChatTick == state.chatChangeTick) {
           nextChatTick = state.chatChangeTick + 1;
         }
@@ -177,7 +190,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
     _scheduleNextPoll();
   }
 
-  Future<bool> _processChatAlerts(UnreadChatSnapshot snapshot) async {
+  Future<bool> _processChatAlerts(UnreadChatSnapshot snapshot, Cancellation cancellation) async {
     final nextMap = <String, _ChatWatermark>{
       for (final c in snapshot.conversations)
         if (c.conversationId.isNotEmpty && c.count > 0) c.conversationId: (count: c.count, latestAt: c.latestAt),
@@ -198,6 +211,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
 
     // Hủy thông báo ngoài màn hình của các cuộc trò chuyện đã được đọc hết.
     for (final oldId in _chatWatermarks.keys) {
+      if (isClosed || cancellation.isCancelled) return false;
       if (!nextMap.containsKey(oldId)) {
         changed = true;
         if (service != null) {
@@ -208,6 +222,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
 
     final locale = AppLocale.languageCode;
     for (final summary in snapshot.conversations) {
+      if (isClosed || cancellation.isCancelled) return false;
       final id = summary.conversationId;
       if (id.isEmpty || summary.count <= 0) continue;
       final prev = _chatWatermarks[id];
@@ -217,7 +232,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
       if (isNewerTimestamp || isHigherCount) {
         changed = true;
         final isViewingThread = service?.activeConversationId == id;
-        if (canNotify && !isViewingThread && _role.canUseChat) {
+        if (canNotify && !isViewingThread && _role.canUseChat && !isClosed && !cancellation.isCancelled) {
           final sender = summary.senderName.trim().isEmpty ? PureL10n.pCoreAppName(locale) : summary.senderName.trim();
           final title = PureL10n.pPushChatTitle(sender, locale);
           final student = summary.studentName.trim();
@@ -237,17 +252,19 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
       }
     }
 
+    if (isClosed || cancellation.isCancelled) return false;
     _chatWatermarks
       ..clear()
       ..addAll(nextMap);
     return changed;
   }
 
-  Future<void> _processSchoolAlerts(List<AppNotification> items) async {
+  Future<void> _processSchoolAlerts(List<AppNotification> items, Cancellation cancellation) async {
+    if (isClosed || cancellation.isCancelled) return;
     if (!_hasNotifBaseline) {
       _hasNotifBaseline = true;
       for (final item in items) {
-        if (item.id.isNotEmpty) _seenNotificationIds.add(item.id);
+        _rememberSeenNotificationId(item.id);
       }
       return;
     }
@@ -259,6 +276,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
     final locale = AppLocale.languageCode;
 
     for (final item in items.reversed) {
+      if (isClosed || cancellation.isCancelled) return;
       if (item.id.isEmpty || _seenNotificationIds.contains(item.id)) continue;
       // SECURITY (ISS-UAT-003): Nếu thông báo gắn studentId cụ thể cho Phụ huynh, chỉ xử lý khi
       // danh sách con đã tải xong và chứa đúng studentId đó.
@@ -267,12 +285,12 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
         final allowed = _allowedStudentIds;
         if (allowed == null) continue;
         if (!allowed.contains(linkedStudentId)) {
-          _seenNotificationIds.add(item.id);
+          _rememberSeenNotificationId(item.id);
           continue;
         }
       }
-      _seenNotificationIds.add(item.id);
-      if (!canNotify || item.isRead || _role == UserRole.unsupported) continue;
+      _rememberSeenNotificationId(item.id);
+      if (!canNotify || item.isRead || _role == UserRole.unsupported || isClosed || cancellation.isCancelled) continue;
 
       final rawTitle = item.title.trim();
       final rawBody = item.message.trim();

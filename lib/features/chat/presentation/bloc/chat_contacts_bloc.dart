@@ -19,8 +19,7 @@ class ChatContactsBloc extends Bloc<ChatContactsEvent, ChatContactsState> {
     Duration searchDebounce = const Duration(milliseconds: 280),
   }) : _searchDebounce = searchDebounce,
        super(const ChatContactsState()) {
-    on<ChatContactsStarted>(_load, transformer: restartable());
-    on<ChatContactsSearchChanged>(_onSearch, transformer: restartable());
+    on<ChatContactsLoadEvent>(_onLoadEvent, transformer: restartable());
     on<ChatContactsClassFilterChanged>(_onClassFilterChanged);
     on<ChatContactsStudentFilterChanged>(_onStudentFilterChanged);
     // NOTE: droppable chặn bấm liên tiếp tạo nhiều request mở hội thoại.
@@ -33,17 +32,20 @@ class ChatContactsBloc extends Bloc<ChatContactsEvent, ChatContactsState> {
   Cancellation? _cancellation;
   int _generation = 0;
 
-  Future<void> _load(ChatContactsStarted event, Emitter<ChatContactsState> emit) {
-    return _fetch(query: state.query, emit: emit);
-  }
-
-  Future<void> _onSearch(ChatContactsSearchChanged event, Emitter<ChatContactsState> emit) async {
-    emit(state.copyWith(query: event.query));
-    if (_searchDebounce > Duration.zero) {
-      await Future<void>.delayed(_searchDebounce);
-      if (emit.isDone) return;
+  Future<void> _onLoadEvent(ChatContactsLoadEvent event, Emitter<ChatContactsState> emit) async {
+    _cancellation?.cancel();
+    _generation++;
+    switch (event) {
+      case ChatContactsStarted():
+        await _fetch(query: state.query, emit: emit);
+      case ChatContactsSearchChanged(:final query):
+        emit(state.copyWith(query: query));
+        if (_searchDebounce > Duration.zero) {
+          await Future<void>.delayed(_searchDebounce);
+          if (emit.isDone) return;
+        }
+        await _fetch(query: query, emit: emit);
     }
-    await _fetch(query: event.query, emit: emit);
   }
 
   void _onClassFilterChanged(ChatContactsClassFilterChanged event, Emitter<ChatContactsState> emit) {

@@ -57,7 +57,9 @@ app.*.map.json
 .env*
 /test/app/failures/
 
-# SECURITY (M2 / HN-005): Chặn tuyệt đối commit khóa ký, APNs .p8, Service Account và cấu hình Firebase Dev cục bộ
+# SECURITY (M2 / HN-005): Chặn tuyệt đối commit khóa ký, APNs .p8, Service Account, tài khoản QA cục bộ và cấu hình Firebase Dev cục bộ
+.local/
+*.local.md
 *.p8
 *.jks
 *.keystore

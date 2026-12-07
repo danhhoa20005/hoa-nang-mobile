@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Kênh phát hành APK nội bộ: cho phép mở trình cài đặt gói hệ thống sau khi tải bản cập nhật chính thức.
+         Tự động loại bỏ khỏi bản build App Bundle (.aab) nộp Google Play qua android/app/build.gradle.kts. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+</manifest>

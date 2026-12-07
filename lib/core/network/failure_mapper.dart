@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 
+import '../errors/app_exception.dart';
 import '../errors/failure.dart';
 
 /// Chuyển [DioException] thành [Failure] đã chuẩn hóa.
@@ -32,7 +33,9 @@ Failure mapDioException(DioException error, {DateTime Function()? now}) {
         now: now,
       );
     case DioExceptionType.unknown:
-      return error.error is FormatException ? const MalformedResponseFailure() : const NetworkFailure();
+      final inner = error.error;
+      if (inner is AppException) return inner.failure;
+      return inner is FormatException ? const MalformedResponseFailure() : const NetworkFailure();
   }
 }
 

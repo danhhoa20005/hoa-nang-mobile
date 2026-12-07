@@ -7,8 +7,11 @@ import '../../domain/entities/expense_payroll_entities.dart';
 abstract final class ExpensePayrollMapper {
   static double _doubleOr(JsonMap json, String key, [double fallback = 0]) {
     final v = json[key];
-    if (v is num && v.isFinite) return v.toDouble();
-    if (v is String) return double.tryParse(v.trim()) ?? fallback;
+    if (v is num) return v.isFinite ? v.toDouble() : fallback;
+    if (v is String) {
+      final parsed = double.tryParse(v.trim());
+      return parsed != null && parsed.isFinite ? parsed : fallback;
+    }
     return fallback;
   }
 
@@ -16,8 +19,8 @@ abstract final class ExpensePayrollMapper {
     id: json.str('_id') ?? json.strOr('id'),
     orderCode: json.strOr('orderCode'),
     supplierName: json.strOr('supplierName'),
-    totalAmount: json.requireMoney('totalAmount'),
-    paidAmount: json.optionalMoney('paidAmount'),
+    totalAmount: json.requireNonNegativeMoney('totalAmount'),
+    paidAmount: json.optionalNonNegativeMoney('paidAmount'),
     orderDate: json.dateTime('orderDate'),
     status: json.strOr('status', 'unknown'),
   );
@@ -27,7 +30,7 @@ abstract final class ExpensePayrollMapper {
     orderId: json.id('orderId') ?? '',
     orderCode: json.strOr('orderCode'),
     supplierName: json.strOr('supplierName'),
-    amount: json.requireMoney('amount'),
+    amount: json.requireNonNegativeMoney('amount'),
     paidAt: json.dateTime('paidAt'),
     method: json.strOr('method', 'cash'),
     transactionRef: json.strOr('transactionRef'),
@@ -42,7 +45,7 @@ abstract final class ExpensePayrollMapper {
     return PurchaseExpensePageData(
       items: items,
       count: summary?.intOr('count') ?? items.length,
-      total: summary?.optionalMoney('total') ?? 0,
+      total: summary?.optionalNonNegativeMoney('total') ?? 0,
     );
   }
 
@@ -51,7 +54,7 @@ abstract final class ExpensePayrollMapper {
     category: json.strOr('category', 'other'),
     payee: json.strOr('payee'),
     description: json.strOr('description'),
-    amount: json.requireMoney('amount'),
+    amount: json.requireNonNegativeMoney('amount'),
     status: json.strOr('status', 'pending'),
     requestedByName: json.strOr('requestedByName'),
     reviewedByName: json.strOr('reviewedByName'),
@@ -67,7 +70,7 @@ abstract final class ExpensePayrollMapper {
     category: json.strOr('category', 'other'),
     payee: json.strOr('payee'),
     description: json.strOr('description'),
-    amount: json.requireMoney('amount'),
+    amount: json.requireNonNegativeMoney('amount'),
     paidAt: json.dateTime('paidAt'),
     method: json.strOr('method', 'cash'),
     transactionRef: json.strOr('transactionRef'),
@@ -83,7 +86,7 @@ abstract final class ExpensePayrollMapper {
     return OperatingExpensePageData(
       items: items,
       count: summary?.intOr('count') ?? items.length,
-      total: summary?.optionalMoney('total') ?? 0,
+      total: summary?.optionalNonNegativeMoney('total') ?? 0,
     );
   }
 
@@ -101,24 +104,24 @@ abstract final class ExpensePayrollMapper {
       payrollRole: json.strOr('payrollRole'),
       month: json.intOr('month'),
       year: json.intOr('year'),
-      baseSalary: json.requireMoney('baseSalary'),
+      baseSalary: json.requireNonNegativeMoney('baseSalary'),
       standardWorkDays: json.intOr('standardWorkDays', 26),
       actualWorkDays: _doubleOr(json, 'actualWorkDays'),
       paidLeaveDays: _doubleOr(json, 'paidLeaveDays'),
       unpaidLeaveDays: _doubleOr(json, 'unpaidLeaveDays'),
       overtimeMinutes: json.intOr('overtimeMinutes'),
-      overtimePay: json.optionalMoney('overtimePay'),
-      positionAllowance: allowances?.optionalMoney('position') ?? 0,
-      lunchAllowance: allowances?.optionalMoney('lunch') ?? 0,
-      otherAllowance: allowances?.optionalMoney('other') ?? 0,
-      insuranceDeduction: deductions?.optionalMoney('insurance') ?? 0,
-      advancePayment: deductions?.optionalMoney('advancePayment') ?? 0,
-      otherDeduction: deductions?.optionalMoney('other') ?? 0,
+      overtimePay: json.optionalNonNegativeMoney('overtimePay'),
+      positionAllowance: allowances?.optionalNonNegativeMoney('position') ?? 0,
+      lunchAllowance: allowances?.optionalNonNegativeMoney('lunch') ?? 0,
+      otherAllowance: allowances?.optionalNonNegativeMoney('other') ?? 0,
+      insuranceDeduction: deductions?.optionalNonNegativeMoney('insurance') ?? 0,
+      advancePayment: deductions?.optionalNonNegativeMoney('advancePayment') ?? 0,
+      otherDeduction: deductions?.optionalNonNegativeMoney('other') ?? 0,
       insuranceConfirmed: json.boolOr('insuranceConfirmed'),
       insuranceBasisNote: json.strOr('insuranceBasisNote'),
-      deductionShortfall: json.optionalMoney('deductionShortfall'),
-      grossSalary: json.optionalMoney('grossSalary'),
-      netSalary: json.requireMoney('netSalary'),
+      deductionShortfall: json.optionalNonNegativeMoney('deductionShortfall'),
+      grossSalary: json.optionalNonNegativeMoney('grossSalary'),
+      netSalary: json.requireNonNegativeMoney('netSalary'),
       status: json.strOr('status', 'draft'),
       paidAt: json.dateTime('paidAt'),
       paymentMethod: json.strOr('paymentMethod'),
@@ -133,7 +136,7 @@ abstract final class ExpensePayrollMapper {
     return PayrollMonthSummary(
       payrolls: payrolls,
       totalEmployees: summary?.intOr('totalEmployees') ?? payrolls.length,
-      totalNet: summary?.optionalMoney('totalNet') ?? 0,
+      totalNet: summary?.optionalNonNegativeMoney('totalNet') ?? 0,
       salaryReviewCount: summary?.intOr('salaryReviewCount') ?? 0,
     );
   }

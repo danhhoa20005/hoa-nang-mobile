@@ -12,7 +12,7 @@ abstract final class HrPayrollCommsMapper {
     final computedNet = payrolls.fold<int>(0, (sum, e) => sum + e.netSalary);
     return HrPayrollReport(
       totalEmployees: summary?.intOr('totalEmployees', payrolls.length) ?? payrolls.length,
-      totalNet: summary?.optionalMoney('totalNet', computedNet) ?? computedNet,
+      totalNet: summary?.optionalNonNegativeMoney('totalNet', computedNet) ?? computedNet,
       salaryReviewCount: summary?.intOr('salaryReviewCount', 0) ?? 0,
       payrolls: payrolls,
     );
@@ -22,8 +22,7 @@ abstract final class HrPayrollCommsMapper {
     final allowances = json.obj('allowances');
     final deductions = json.obj('deductions');
     final empObj = json.obj('employeeId');
-    final rawWorkDays = json['actualWorkDays'];
-    final actualWorkDays = rawWorkDays is num ? rawWorkDays.toDouble() : double.tryParse('$rawWorkDays') ?? 0;
+    final actualWorkDays = _doubleOr(json['actualWorkDays']);
 
     return HrPayrollEntry(
       id: json.strOr('_id'),
@@ -35,24 +34,24 @@ abstract final class HrPayrollCommsMapper {
       payrollRole: json.strOr('payrollRole', 'teacher'),
       month: json.intOr('month', 1),
       year: json.intOr('year', SchoolTime.now().year),
-      baseSalary: json.optionalMoney('baseSalary', 0),
+      baseSalary: json.optionalNonNegativeMoney('baseSalary', 0),
       standardWorkDays: json.intOr('standardWorkDays', 26),
       actualWorkDays: actualWorkDays,
       paidLeaveDays: _doubleOr(json['paidLeaveDays']),
       unpaidLeaveDays: _doubleOr(json['unpaidLeaveDays']),
-      positionAllowance: allowances?.optionalMoney('position', 0) ?? 0,
-      lunchAllowance: allowances?.optionalMoney('lunch', 0) ?? 0,
-      otherAllowance: allowances?.optionalMoney('other', 0) ?? 0,
+      positionAllowance: allowances?.optionalNonNegativeMoney('position', 0) ?? 0,
+      lunchAllowance: allowances?.optionalNonNegativeMoney('lunch', 0) ?? 0,
+      otherAllowance: allowances?.optionalNonNegativeMoney('other', 0) ?? 0,
       overtimeMinutes: json.intOr('overtimeMinutes', 0),
-      overtimePay: json.optionalMoney('overtimePay', 0),
-      grossSalary: json.optionalMoney('grossSalary', 0),
-      netSalary: json.requireMoney('netSalary'),
-      insuranceDeduction: deductions?.optionalMoney('insurance', 0) ?? 0,
-      advancePayment: deductions?.optionalMoney('advancePayment', 0) ?? 0,
-      otherDeduction: deductions?.optionalMoney('other', 0) ?? 0,
+      overtimePay: json.optionalNonNegativeMoney('overtimePay', 0),
+      grossSalary: json.optionalNonNegativeMoney('grossSalary', 0),
+      netSalary: json.requireNonNegativeMoney('netSalary'),
+      insuranceDeduction: deductions?.optionalNonNegativeMoney('insurance', 0) ?? 0,
+      advancePayment: deductions?.optionalNonNegativeMoney('advancePayment', 0) ?? 0,
+      otherDeduction: deductions?.optionalNonNegativeMoney('other', 0) ?? 0,
       insuranceConfirmed: json.boolOr('insuranceConfirmed', false),
       insuranceBasisNote: json.strOr('insuranceBasisNote'),
-      deductionShortfall: json.optionalMoney('deductionShortfall', 0),
+      deductionShortfall: json.optionalNonNegativeMoney('deductionShortfall', 0),
       reviewedAt: json.dateTime('reviewedAt'),
       confirmedAt: json.dateTime('confirmedAt'),
       paidAt: json.dateTime('paidAt'),
@@ -98,8 +97,7 @@ abstract final class HrPayrollCommsMapper {
 
   static HrMonthlyTimesheet _timesheetFromJson(JsonMap json) {
     final empObj = json.obj('employeeId');
-    final rawTotal = json['totalWorkdays'];
-    final totalWorkdays = rawTotal is num ? rawTotal.toDouble() : double.tryParse(rawTotal?.toString() ?? '') ?? 0;
+    final totalWorkdays = _doubleOr(json['totalWorkdays']);
     return HrMonthlyTimesheet(
       id: json.strOr('_id'),
       employeeId: json.id('employeeId') ?? '',
@@ -157,5 +155,9 @@ abstract final class HrPayrollCommsMapper {
     occurredAt: json.dateTime('occurredAt'),
   );
 
-  static double _doubleOr(Object? raw) => raw is num ? raw.toDouble() : double.tryParse('$raw') ?? 0;
+  static double _doubleOr(Object? raw) {
+    if (raw is num) return raw.isFinite && raw >= 0 ? raw.toDouble() : 0;
+    final parsed = double.tryParse('${raw ?? ''}'.trim());
+    return parsed != null && parsed.isFinite && parsed >= 0 ? parsed : 0;
+  }
 }

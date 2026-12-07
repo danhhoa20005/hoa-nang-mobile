@@ -64,9 +64,11 @@ class _ParentLeaveRequestsView extends StatelessWidget {
   Future<void> _create(BuildContext context) async {
     if (GoRouter.maybeOf(context) == null) return;
     final created = await context.push<bool>(LeaveRequestsPaths.parentNew);
-    if (created != true || !context.mounted) return;
+    if (created == null || !context.mounted) return;
     context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed());
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.leaveRequestsSubmitted)));
+    if (created) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.leaveRequestsSubmitted)));
+    }
   }
 
   Future<void> _refresh(BuildContext context) async {

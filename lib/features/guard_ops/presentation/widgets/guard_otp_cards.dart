@@ -25,6 +25,9 @@ class GuardOtpRequestCard extends StatelessWidget {
     required this.plateCtrl,
     required this.busy,
     required this.onSubmit,
+    this.nameError,
+    this.phoneError,
+    this.onFieldChanged,
   });
 
   final List<GuardStudentSummary> students;
@@ -37,6 +40,9 @@ class GuardOtpRequestCard extends StatelessWidget {
   final TextEditingController plateCtrl;
   final bool busy;
   final VoidCallback onSubmit;
+  final String? nameError;
+  final String? phoneError;
+  final VoidCallback? onFieldChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -62,9 +68,20 @@ class GuardOtpRequestCard extends StatelessWidget {
               },
             ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: l10n.guardOtpProxyNameField, controller: nameCtrl),
+            AppTextField(
+              label: l10n.guardOtpProxyNameField,
+              controller: nameCtrl,
+              errorText: nameError,
+              onChanged: onFieldChanged == null ? null : (_) => onFieldChanged!(),
+            ),
             const SizedBox(height: AppSpacing.xs),
-            AppTextField(label: l10n.guardOtpProxyPhoneField, controller: phoneCtrl, keyboardType: TextInputType.phone),
+            AppTextField(
+              label: l10n.guardOtpProxyPhoneField,
+              controller: phoneCtrl,
+              keyboardType: TextInputType.phone,
+              errorText: phoneError,
+              onChanged: onFieldChanged == null ? null : (_) => onFieldChanged!(),
+            ),
             const SizedBox(height: AppSpacing.xs),
             AppTextField(label: l10n.guardPickerRelationField, controller: relationCtrl),
             const SizedBox(height: AppSpacing.xs),
@@ -103,6 +120,8 @@ class GuardOtpVerifyCard extends StatelessWidget {
     required this.busy,
     required this.onVerify,
     required this.onReset,
+    this.errorText,
+    this.onChanged,
   });
 
   final GuardPickupOtpChallenge challenge;
@@ -110,6 +129,8 @@ class GuardOtpVerifyCard extends StatelessWidget {
   final bool busy;
   final VoidCallback onVerify;
   final VoidCallback onReset;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +156,8 @@ class GuardOtpVerifyCard extends StatelessWidget {
             controller: otpCtrl,
             keyboardType: TextInputType.number,
             maxLength: 6,
+            errorText: errorText,
+            onChanged: onChanged,
           ),
           const SizedBox(height: AppSpacing.sm),
           AppButton(

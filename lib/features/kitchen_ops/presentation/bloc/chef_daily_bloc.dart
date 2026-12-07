@@ -68,7 +68,12 @@ class ChefDailyBloc extends Bloc<ChefDailyEvent, ChefDailyState> {
       state.copyWith(
         status: LoadStatus.loading,
         dateKey: targetDate,
+        clearServingPlan: dateChanged,
         operationsByClass: dateChanged ? const {} : null,
+        allergyByClass: dateChanged ? const {} : null,
+        failedAllergyClassroomIds: dateChanged ? const [] : null,
+        failedAllergyClassroomNames: dateChanged ? const [] : null,
+        clearTodayMenu: dateChanged,
         clearOperationsFailure: true,
         clearReconciliation: dateChanged,
         clearWriteRecoveryFailure: dateChanged,

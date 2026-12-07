@@ -6,8 +6,9 @@ import '../../domain/entities/principal_drilldown_entities.dart';
 /// Mapper thuần cho dữ liệu thực đơn chi tiết, lịch sử duyệt, điểm danh lớp và nhân sự (`PR03`, `PR08`, `PR09`, `PR12`).
 abstract final class PrincipalDrilldownMapper {
   static double _doubleOf(Object? raw) {
-    if (raw is num) return raw.toDouble();
-    return double.tryParse(raw?.toString() ?? '') ?? 0;
+    if (raw is num) return raw.isFinite ? raw.toDouble() : 0;
+    final parsed = double.tryParse(raw?.toString().trim() ?? '');
+    return parsed != null && parsed.isFinite ? parsed : 0;
   }
 
   static PrincipalDecisionRecord decisionFromJson(JsonMap json) => PrincipalDecisionRecord(

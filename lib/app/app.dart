@@ -135,8 +135,11 @@ class _SchoolAppState extends State<SchoolApp> {
     if (_authBloc.state.status != AuthStatus.authenticated) return;
     _appUpdateBloc?.add(const AppUpdateAutoCheckRequested());
     final now = DateTime.now();
-    if (_lastRevalidateAt != null && now.difference(_lastRevalidateAt!) < _revalidateThrottle) {
-      return;
+    if (_lastRevalidateAt != null) {
+      final diff = now.difference(_lastRevalidateAt!);
+      if (!diff.isNegative && diff < _revalidateThrottle) {
+        return;
+      }
     }
     _lastRevalidateAt = now;
     _authBloc.add(const AuthSessionRevalidated());
@@ -283,6 +286,7 @@ class _SchoolAppState extends State<SchoolApp> {
           navCtx,
           release: release,
           currentVersion: updateState.currentVersion,
+          updateBloc: updateBloc,
           onRemindLater: () => updateBloc.add(AppUpdateDismissed(release.version)),
         ).whenComplete(() => _updateDialogOpen = false),
       );
@@ -336,7 +340,6 @@ class _SchoolAppState extends State<SchoolApp> {
             if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
           ],
         );
-        if (settings.textScale == AppTextScale.medium) return shell;
         return _AppTextScaleScope(factor: settings.textScale.factor, child: shell);
       },
     );
@@ -352,7 +355,12 @@ class _AppTextScaleScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final effective = TextScaler.linear((media.textScaler.scale(14) / 14 * factor).clamp(0.75, 2.6));
+    final currentFactor = media.textScaler.scale(14.0) / 14.0;
+    final effective = AppTextScale.clampToMinimum(media.textScaler, extraFactor: factor);
+    final targetFactor = effective.scale(14.0) / 14.0;
+    if ((targetFactor - currentFactor).abs() < 1e-6) {
+      return child;
+    }
     return MediaQuery(
       data: media.copyWith(textScaler: effective),
       child: child,

@@ -11,16 +11,24 @@ import '../../domain/repositories/app_update_repository.dart';
 part 'app_update_event.dart';
 part 'app_update_state.dart';
 
-/// Quản lý kiểm tra phiên bản ứng dụng tự động (giới hạn 6 giờ/lần, im lặng khi lỗi mạng)
-/// và kiểm tra thủ công từ màn Tài khoản/Menu.
+/// Quản lý kiểm tra phiên bản ứng dụng tự động (giới hạn 6 giờ/lần, im lặng khi lỗi mạng),
+/// kiểm tra thủ công từ màn Tài khoản/Menu và tải/cài đặt trực tiếp gói `.apk` trên Android.
 class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   AppUpdateBloc({required AppUpdateRepository repository, DateTime Function()? now})
     : _repository = repository,
       _now = now ?? DateTime.now,
-      super(AppUpdateState(currentVersion: repository.currentVersion, dismissedVersion: repository.dismissedVersion)) {
+      super(
+        AppUpdateState(
+          currentVersion: repository.currentVersion,
+          supportsDirectInstall: repository.supportsDirectInstall,
+          dismissedVersion: repository.dismissedVersion,
+        ),
+      ) {
     on<AppUpdateAutoCheckRequested>(_onAutoCheck, transformer: droppable());
     on<AppUpdateManualCheckRequested>(_onManualCheck, transformer: droppable());
     on<AppUpdateDismissed>(_onDismissed, transformer: sequential());
+    on<AppUpdateInstallRequested>(_onInstallRequested, transformer: droppable());
+    on<AppUpdateInstallCancelled>(_onInstallCancelled);
   }
 
   static const Duration autoCheckThrottle = Duration(hours: 6);
@@ -28,12 +36,19 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   final AppUpdateRepository _repository;
   final DateTime Function() _now;
   Cancellation? _activeCancellation;
+  Cancellation? _downloadCancellation;
 
   Future<void> _onAutoCheck(AppUpdateAutoCheckRequested event, Emitter<AppUpdateState> emit) async {
+    // Không bao giờ hủy lượt kiểm tra thủ công hoặc lượt đang tải cập nhật của người dùng.
+    if (state.isChecking || state.isDownloading) return;
+
     final checkedAt = _now();
     final lastCheck = _repository.lastAutoCheckAt;
-    if (lastCheck != null && checkedAt.difference(lastCheck) < autoCheckThrottle) {
-      return;
+    if (lastCheck != null) {
+      final diff = checkedAt.difference(lastCheck);
+      if (!diff.isNegative && diff < autoCheckThrottle) {
+        return;
+      }
     }
 
     _activeCancellation?.cancel();
@@ -41,7 +56,7 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
     _activeCancellation = cancellation;
 
     final result = await _repository.checkLatestRelease(cancellation: cancellation);
-    if (cancellation.isCancelled) return;
+    if (cancellation.isCancelled || emit.isDone) return;
 
     switch (result) {
       case Err<AppReleaseInfo?>(:final failure):
@@ -51,6 +66,7 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
         return;
       case Success<AppReleaseInfo?>(:final value):
         await _repository.markAutoChecked(checkedAt);
+        if (cancellation.isCancelled || emit.isDone) return;
         if (value == null || !value.isNewerThan(_repository.currentVersion)) {
           return;
         }
@@ -76,15 +92,19 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
 
     emit(state.copyWith(isChecking: true, clearManualFailure: true));
     final result = await _repository.checkLatestRelease(cancellation: cancellation);
-    if (cancellation.isCancelled) {
-      emit(state.copyWith(isChecking: false));
+    if (cancellation.isCancelled || emit.isDone) {
+      if (identical(_activeCancellation, cancellation) && !emit.isDone) {
+        emit(state.copyWith(isChecking: false));
+      }
       return;
     }
 
     switch (result) {
       case Err<AppReleaseInfo?>(:final failure):
         if (failure is CancelledFailure) {
-          emit(state.copyWith(isChecking: false));
+          if (identical(_activeCancellation, cancellation) && !emit.isDone) {
+            emit(state.copyWith(isChecking: false));
+          }
           return;
         }
         emit(
@@ -97,13 +117,18 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
         );
       case Success<AppReleaseInfo?>(:final value):
         await _repository.markAutoChecked(_now());
+        if (cancellation.isCancelled || emit.isDone) return;
         if (value != null && value.isNewerThan(_repository.currentVersion)) {
+          final sameVersion = state.availableRelease?.version == value.version;
           emit(
             state.copyWith(
               isChecking: false,
               availableRelease: value,
               manualStatus: AppUpdateManualStatus.updateAvailable,
               clearManualFailure: true,
+              installStatus: sameVersion ? state.installStatus : AppUpdateInstallStatus.idle,
+              clearDownloadedApkPath: !sameVersion,
+              clearInstallFailure: true,
               manualCheckResultTick: state.manualCheckResultTick + 1,
             ),
           );
@@ -115,6 +140,9 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
             clearAvailableRelease: true,
             manualStatus: AppUpdateManualStatus.upToDate,
             clearManualFailure: true,
+            installStatus: AppUpdateInstallStatus.idle,
+            clearDownloadedApkPath: true,
+            clearInstallFailure: true,
             manualCheckResultTick: state.manualCheckResultTick + 1,
           ),
         );
@@ -124,12 +152,96 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   Future<void> _onDismissed(AppUpdateDismissed event, Emitter<AppUpdateState> emit) async {
     final normalized = AppReleaseInfo.normalizeVersion(event.version);
     await _repository.dismissVersion(normalized);
+    if (emit.isDone) return;
     emit(state.copyWith(dismissedVersion: normalized));
+  }
+
+  Future<void> _onInstallRequested(AppUpdateInstallRequested event, Emitter<AppUpdateState> emit) async {
+    final targetRelease = event.release ?? state.availableRelease;
+    if (targetRelease == null || !_repository.supportsDirectInstall || !targetRelease.hasDirectApk) {
+      return;
+    }
+
+    _downloadCancellation?.cancel();
+    final cancellation = Cancellation();
+    _downloadCancellation = cancellation;
+
+    emit(
+      state.copyWith(
+        availableRelease: targetRelease,
+        installStatus: AppUpdateInstallStatus.downloading,
+        downloadReceivedBytes: 0,
+        downloadTotalBytes: targetRelease.apkSizeBytes ?? -1,
+        clearInstallFailure: true,
+      ),
+    );
+
+    var lastEmittedPercent = -1;
+    final downloadResult = await _repository.downloadReleaseApk(
+      targetRelease,
+      cancellation: cancellation,
+      onProgress: (received, total) {
+        if (cancellation.isCancelled || emit.isDone) return;
+        final percent = total > 0 ? ((received * 100) ~/ total) : -1;
+        if (percent != lastEmittedPercent || received == total) {
+          lastEmittedPercent = percent;
+          emit(
+            state.copyWith(
+              installStatus: AppUpdateInstallStatus.downloading,
+              downloadReceivedBytes: received,
+              downloadTotalBytes: total,
+            ),
+          );
+        }
+      },
+    );
+    if (cancellation.isCancelled || emit.isDone) return;
+
+    switch (downloadResult) {
+      case Err<String>(:final failure):
+        if (failure is CancelledFailure) {
+          emit(state.copyWith(installStatus: AppUpdateInstallStatus.idle, clearInstallFailure: true));
+          return;
+        }
+        emit(state.copyWith(installStatus: AppUpdateInstallStatus.failed, installFailure: failure));
+      case Success<String>(:final value):
+        final installResult = await _repository.launchApkInstaller(value);
+        if (cancellation.isCancelled || emit.isDone) return;
+        installResult.fold(
+          (failure) => emit(
+            state.copyWith(
+              downloadedApkPath: value,
+              installStatus: AppUpdateInstallStatus.failed,
+              installFailure: failure,
+            ),
+          ),
+          (outcome) => emit(
+            state.copyWith(
+              downloadedApkPath: value,
+              installStatus: outcome == ApkInstallOutcome.permissionRequired
+                  ? AppUpdateInstallStatus.permissionRequired
+                  : AppUpdateInstallStatus.installerLaunched,
+              clearInstallFailure: true,
+            ),
+          ),
+        );
+    }
+  }
+
+  void _onInstallCancelled(AppUpdateInstallCancelled event, Emitter<AppUpdateState> emit) {
+    _downloadCancellation?.cancel();
+    _downloadCancellation = null;
+    if (state.isDownloading) {
+      emit(
+        state.copyWith(installStatus: AppUpdateInstallStatus.idle, downloadReceivedBytes: 0, clearInstallFailure: true),
+      );
+    }
   }
 
   @override
   Future<void> close() {
     _activeCancellation?.cancel();
+    _downloadCancellation?.cancel();
     return super.close();
   }
 }

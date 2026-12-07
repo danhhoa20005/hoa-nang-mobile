@@ -196,10 +196,19 @@ class _LeaveRequestFormState extends State<_LeaveRequestForm> {
 
   void _reconcileUnknownWrite(BuildContext context) {
     context.read<LeaveRequestFormBloc>().add(const LeaveRequestFormUnknownWriteCleared());
+    final router = GoRouter.maybeOf(context);
+    if (router != null && router.canPop()) {
+      router.pop(false);
+      return;
+    }
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop(false);
+      return;
+    }
     try {
       context.read<LeaveRequestListBloc>().add(const LeaveRequestListRefreshed());
     } on ProviderNotFoundException {
-      // NOTE: màn biểu mẫu được đẩy trên route độc lập nên có thể không bọc sẵn LeaveRequestListBloc.
+      // NOTE: màn biểu mẫu dựng độc lập trong widget test không bọc Navigator/LeaveRequestListBloc.
     }
   }
 

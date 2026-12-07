@@ -142,8 +142,10 @@ class TeacherCareBloc extends Bloc<TeacherCareEvent, TeacherCareState> {
           submitFailure: wasUnknownWrite ? () => null : null,
           lastUpdated: _now(),
         );
-        final reconciledFromServer = wasUnknownWrite && next.reportFor(next.dateKey) != null;
-        emit(next.withDraftFor(next.dateKey!, keepDirty: !reconciledFromServer));
+        // Bảo toàn bản nháp hiện tại khi tải lại sau lỗi timeout/mất mạng: nếu PUT trước đó đã lên server,
+        // `base.sameContentAs(draft)` là true nên `isDirty` tự về false; nếu server mới chỉ có bản lưu đầu ngày,
+        // toàn bộ nội dung cô giáo vừa soạn thêm được giữ nguyên không bị ghi đè mất.
+        emit(next.withDraftFor(next.dateKey!, keepDirty: true));
       },
     );
   }

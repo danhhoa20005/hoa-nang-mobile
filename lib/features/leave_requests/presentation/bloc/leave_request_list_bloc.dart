@@ -157,9 +157,18 @@ class LeaveRequestListBloc extends Bloc<LeaveRequestListEvent, LeaveRequestListS
     final cancelUseCase = _cancelLeaveRequest;
     if (!state.canCancelPendingLeave || cancelUseCase == null || state.cancellingId != null) return;
 
+    final expectedGen = _generation;
+    final expectedStudentId = state.studentId;
+    final expectedClassroomId = state.classroomId;
     emit(state.copyWith(cancellingId: event.id, clearCancelFailure: true));
     final result = await cancelUseCase(event.id);
-    if (emit.isDone || isClosed) return;
+    if (emit.isDone ||
+        isClosed ||
+        expectedGen != _generation ||
+        state.studentId != expectedStudentId ||
+        state.classroomId != expectedClassroomId) {
+      return;
+    }
 
     result.fold(
       (failure) {

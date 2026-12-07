@@ -23,6 +23,8 @@ class TeacherPickupOtpVerifyStep extends StatefulWidget {
     required this.otpController,
     required this.verifying,
     required this.isExpired,
+    this.unknownOutcome = false,
+    this.onReconcile,
     this.now,
   });
 
@@ -30,6 +32,8 @@ class TeacherPickupOtpVerifyStep extends StatefulWidget {
   final TextEditingController otpController;
   final bool verifying;
   final bool isExpired;
+  final bool unknownOutcome;
+  final VoidCallback? onReconcile;
   final DateTime Function()? now;
 
   @override
@@ -160,14 +164,17 @@ class _TeacherPickupOtpVerifyStepState extends State<TeacherPickupOtpVerifyStep>
           hasError: expired,
         ),
         const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: l10n.pickupsOtpVerifyAction,
-          icon: Icons.verified_outlined,
-          loading: widget.verifying,
-          onPressed: (widget.verifying || expired)
-              ? null
-              : () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpVerified(widget.otpController.text)),
-        ),
+        if (widget.unknownOutcome && widget.onReconcile != null)
+          AppButton(label: l10n.attendanceReloadStatus, icon: Icons.refresh_rounded, onPressed: widget.onReconcile)
+        else
+          AppButton(
+            label: l10n.pickupsOtpVerifyAction,
+            icon: Icons.verified_outlined,
+            loading: widget.verifying,
+            onPressed: (widget.verifying || expired || widget.unknownOutcome)
+                ? null
+                : () => context.read<TeacherPickupOtpBloc>().add(TeacherPickupOtpVerified(widget.otpController.text)),
+          ),
         const SizedBox(height: AppSpacing.xs),
         TextButton(
           onPressed: widget.verifying

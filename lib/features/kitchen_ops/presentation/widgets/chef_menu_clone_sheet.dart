@@ -107,7 +107,11 @@ class _MenuCloneBodyState extends State<_MenuCloneBody> {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          AppButton(label: l10n.kitchBtnCloneMenu, icon: Icons.copy_rounded, onPressed: _submit),
+          AppButton(
+            label: l10n.kitchBtnCloneMenu,
+            icon: Icons.copy_rounded,
+            onPressed: _targetClassId.isEmpty ? null : _submit,
+          ),
         ],
       ),
     );

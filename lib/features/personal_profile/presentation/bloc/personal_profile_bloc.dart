@@ -35,15 +35,17 @@ class PersonalProfileBloc extends Bloc<PersonalProfileEvent, PersonalProfileStat
   final UpdatePersonalProfile _updateProfile;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
+  int _generation = 0;
 
   Future<void> _onLoad(PersonalProfileLoadEvent event, Emitter<PersonalProfileState> emit) async {
     _cancellation?.cancel();
     final cancel = _cancellation = Cancellation();
+    final gen = ++_generation;
     final keepContent = event is PersonalProfileRefreshed && state.profile != null;
     emit(state.copyWith(status: keepContent ? LoadStatus.refreshing : LoadStatus.loading, clearFailure: true));
 
     final result = await _getProfile(cancellation: cancel);
-    if (emit.isDone || cancel.isCancelled) return;
+    if (emit.isDone || cancel.isCancelled || gen != _generation) return;
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
@@ -55,12 +57,17 @@ class PersonalProfileBloc extends Bloc<PersonalProfileEvent, PersonalProfileStat
   }
 
   Future<void> _onSubmit(PersonalProfileSubmitted event, Emitter<PersonalProfileState> emit) async {
+    // Hủy mọi GET cũ đang bay để không thể ghi đè hồ sơ vừa được PUT xác nhận.
+    _cancellation?.cancel();
+    _generation++;
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true));
     final result = await _updateProfile(event.input);
     if (emit.isDone) return;
-    result.fold(
-      (failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure)),
-      (updated) => emit(
+    result.fold((failure) => emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure)), (
+      updated,
+    ) {
+      _generation++;
+      emit(
         state.copyWith(
           status: LoadStatus.success,
           profile: updated,
@@ -68,8 +75,8 @@ class PersonalProfileBloc extends Bloc<PersonalProfileEvent, PersonalProfileStat
           submitStatus: SubmitStatus.success,
           clearSubmitFailure: true,
         ),
-      ),
-    );
+      );
+    });
   }
 
   @override

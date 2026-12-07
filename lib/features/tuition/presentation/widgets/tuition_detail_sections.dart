@@ -140,7 +140,8 @@ class TuitionPaymentsSection extends StatelessWidget {
           for (var i = 0; i < state.payments.length; i++) ...[
             if (i > 0) const SizedBox(height: AppSpacing.xs),
             AppCard(
-              onTap: () => showTuitionReceiptSheet(context, paymentId: state.payments[i].id),
+              onTap: () =>
+                  showTuitionReceiptSheet(context, paymentId: state.payments[i].id, expectedInvoiceId: state.invoiceId),
               child: Row(
                 children: [
                   Expanded(

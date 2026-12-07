@@ -184,6 +184,8 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                         otpController: _otp,
                         verifying: verifying,
                         isExpired: state.isExpired,
+                        unknownOutcome: state.unknownOutcome,
+                        onReconcile: () => Navigator.of(context).pop(true),
                         now: widget.now,
                       )
                     else
@@ -313,26 +315,33 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
             enabled: !requesting,
           ),
           const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: l10n.pickupsOtpSendAction,
-            icon: Icons.sms_outlined,
-            loading: requesting,
-            onPressed: requesting
-                ? null
-                : () => context.read<TeacherPickupOtpBloc>().add(
-                    TeacherPickupOtpRequested(
-                      RequestPickupOtpParams(
-                        studentId: selected.id,
-                        fullName: _fullName.text,
-                        phone: _phone.text,
-                        relationship: _relationship,
-                        identityCardLast4: _idLast4.text,
-                        vehicleType: _vehicleType,
-                        vehiclePlate: _vehiclePlate.text,
+          if (state.unknownOutcome)
+            AppButton(
+              label: l10n.attendanceReloadStatus,
+              icon: Icons.refresh_rounded,
+              onPressed: () => Navigator.of(context).pop(true),
+            )
+          else
+            AppButton(
+              label: l10n.pickupsOtpSendAction,
+              icon: Icons.sms_outlined,
+              loading: requesting,
+              onPressed: requesting
+                  ? null
+                  : () => context.read<TeacherPickupOtpBloc>().add(
+                      TeacherPickupOtpRequested(
+                        RequestPickupOtpParams(
+                          studentId: selected.id,
+                          fullName: _fullName.text,
+                          phone: _phone.text,
+                          relationship: _relationship,
+                          identityCardLast4: _idLast4.text,
+                          vehicleType: _vehicleType,
+                          vehiclePlate: _vehiclePlate.text,
+                        ),
                       ),
                     ),
-                  ),
-          ),
+            ),
         ],
       ],
     );

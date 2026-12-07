@@ -331,5 +331,56 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+      'AppReadableText không bao giờ thu nhỏ chữ xuống dưới cỡ Nhỏ nhất (AppTextScale.small = 0.88) ở mọi chế độ',
+      (tester) async {
+        const longPhrase = 'Thông báo mới từ lớp Mầm Non Hoa Hướng Dương hôm nay';
+        const baseStyle = TextStyle(fontSize: 14, height: 1.4);
+
+        // Đo chiều cao 1 dòng chuẩn ở đúng cỡ chữ Nhỏ nhất (0.88).
+        final refPainter = TextPainter(
+          text: const TextSpan(text: 'Thông báo', style: baseStyle),
+          textDirection: TextDirection.ltr,
+          textScaler: TextScaler.linear(AppTextScale.small.factor),
+        )..layout();
+        final minSingleLineHeightAtSmall = refPainter.height;
+        refPainter.dispose();
+
+        for (final scale in AppTextScale.values) {
+          await tester.pumpWidget(
+            _harness(
+              width: 150,
+              textScale: scale,
+              child: const SizedBox(
+                width: 150,
+                child: AppReadableText(
+                  longPhrase,
+                  style: baseStyle,
+                  singleLineOnly: true,
+                  minSingleLineScale: 0.50,
+                  minWordFitScale: 0.40,
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final lines = _renderedLines(tester, longPhrase);
+          // Chuỗi dài trong khung 150px bắt buộc xuống dòng theo dấu cách thay vì ép 1 dòng siêu nhỏ < 0.88.
+          expect(lines.length, greaterThanOrEqualTo(2));
+          expect(lines.map((l) => l.trim()).join(' '), longPhrase);
+
+          final renderedBoxSize = tester.getSize(find.byType(AppReadableText));
+          final perLineVisualHeight = renderedBoxSize.height / lines.length;
+          expect(perLineVisualHeight, greaterThanOrEqualTo(minSingleLineHeightAtSmall - 0.5));
+        }
+
+        expect(
+          AppTextScale.clampToMinimum(const TextScaler.linear(0.60)).scale(14.0),
+          closeTo(14.0 * AppTextScale.small.factor, 1e-4),
+        );
+      },
+    );
   });
 }

@@ -30,7 +30,8 @@ class SecureTokenStorage implements TokenStorage {
     : _storage =
           storage ??
           const FlutterSecureStorage(
-            // NOTE: Không đồng bộ token qua iCloud Keychain.
+            // NOTE: Không đồng bộ token qua iCloud Keychain / Android Backup; tự xóa entry hỏng Keystore.
+            aOptions: AndroidOptions.defaultOptions,
             iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
           );
 

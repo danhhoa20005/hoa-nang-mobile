@@ -117,9 +117,9 @@ class _FeedbackFormState extends State<_FeedbackForm> {
                     context.read<FeedbackFormBloc>().add(const FeedbackFormUnknownCleared());
                     final router = GoRouter.maybeOf(context);
                     if (router != null && router.canPop()) {
-                      router.pop(true);
+                      router.pop(false);
                     } else if (Navigator.of(context).canPop()) {
-                      Navigator.of(context).pop(true);
+                      Navigator.of(context).pop(false);
                     }
                   },
                 ),

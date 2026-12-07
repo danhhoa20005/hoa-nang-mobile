@@ -72,6 +72,7 @@ class PrincipalDecisionHistoryBloc extends Bloc<PrincipalDecisionHistoryEvent, P
   }
 
   final PrincipalDrilldownRepository _repo;
+  int _loadGen = 0;
 
   Future<void> _onLoad(DecisionHistoryLoaded e, Emitter<PrincipalDecisionHistoryState> emit) async {
     emit(state.copyWith(status: LoadStatus.loading, clearFailure: true));
@@ -84,8 +85,9 @@ class PrincipalDecisionHistoryBloc extends Bloc<PrincipalDecisionHistoryEvent, P
   }
 
   Future<void> _fetch(int limit, Emitter<PrincipalDecisionHistoryState> emit) async {
+    final gen = ++_loadGen;
     final res = await _repo.getPrincipalDecisions(limit: limit);
-    if (emit.isDone) return;
+    if (emit.isDone || gen != _loadGen) return;
     res.fold(
       (f) => emit(state.copyWith(status: LoadStatus.failure, failure: f)),
       (rows) => emit(

@@ -3,12 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../theme/app_text_scale.dart';
+
 /// Văn bản dễ đọc chuẩn Hoa Nắng:
 /// - **Không cắt dấu ba chấm (`...`)**: luôn hiển thị trọn vẹn nội dung.
-/// - **Ưu tiên 1 dòng**: nếu vừa 1 dòng hoặc chỉ dư nhẹ trong ngưỡng [minSingleLineScale],
+/// - **Không bao giờ thu nhỏ dưới cỡ chữ Nhỏ nhất (`AppTextScale.small = 0.88`)**:
+///   mọi bước co chữ để vừa 1 dòng hoặc vừa từ đơn đều dừng ở ngưỡng cỡ chữ Nhỏ nhất trong 3 cỡ.
+/// - **Ưu tiên 1 dòng**: nếu vừa 1 dòng hoặc chỉ dư nhẹ trong ngưỡng [minSingleLineScale] (>= cỡ Nhỏ),
 ///   thu nhỏ mượt để giữ trọn vẹn trên 1 dòng gọn gàng.
 /// - **Chỉ xuống dòng ở dấu cách, tuyệt đối không gãy từng chữ**: khi cần xuống dòng,
-///   đảm bảo từ dài nhất luôn nằm trọn trong khung (thu nhỏ vừa đủ nếu 1 từ đơn dài hơn chiều rộng).
+///   đảm bảo từ dài nhất luôn nằm trọn trong khung.
 /// - Hỗ trợ đầy đủ `IntrinsicHeight` / `IntrinsicWidth` (ví dụ `HnCardGrid`) và giữ nguyên
 ///   widget [Text] thật bên trong để tương thích `Semantics`, `DefaultTextStyle` và `find.text`.
 class AppReadableText extends StatelessWidget {
@@ -19,8 +23,8 @@ class AppReadableText extends StatelessWidget {
     this.textAlign,
     this.preferSingleLine = true,
     this.singleLineOnly = false,
-    this.minSingleLineScale = 0.85,
-    this.minWordFitScale = 0.58,
+    this.minSingleLineScale = AppTextScale.minAllowedFactor,
+    this.minWordFitScale = AppTextScale.minAllowedFactor,
     this.textScaler,
     this.semanticsLabel,
   });
@@ -223,6 +227,9 @@ class _RenderReadableText extends RenderProxyBox {
     _maxWordWidth = widest;
   }
 
+  double _minAllowedScale() =>
+      AppTextScale.minShrinkScaleFor(_config.textScaler, baseFontSize: _config.effectiveStyle.fontSize ?? 14.0);
+
   _LayoutPlan _planForWidth(double maxWidth) {
     _ensureFullWidth();
     if (_config.data.isEmpty || maxWidth.isInfinite || maxWidth <= 0) {
@@ -234,16 +241,31 @@ class _RenderReadableText extends RenderProxyBox {
       return _LayoutPlan(layoutWidth: maxWidth, scale: 1.0, forceSingleLine: false);
     }
 
-    // 2. Bắt buộc 1 dòng -> thu nhỏ trực tiếp trên 1 dòng, không cần đo từng từ.
+    final minScaleFloor = _minAllowedScale();
+    final effectiveMinSingleLine = math.max(_config.minSingleLineScale, minScaleFloor);
+    final effectiveMinWordFit = math.max(_config.minWordFitScale, minScaleFloor);
+
+    // 2. Bắt buộc 1 dòng -> chỉ giữ 1 dòng nếu không phải thu nhỏ xuống dưới cỡ chữ Nhỏ nhất;
+    //    nếu cụm nhiều từ quá dài khiến chữ nhỏ hơn cỡ Nhỏ, tự động chuyển sang xuống dòng theo dấu cách.
     if (_config.singleLineOnly) {
-      final fitScale = _fullWidth > 0 && _fullWidth.isFinite ? (maxWidth / _fullWidth).clamp(0.1, 1.0) : 1.0;
-      return _LayoutPlan(layoutWidth: double.infinity, scale: fitScale, forceSingleLine: true);
+      final singleLineRatio = _fullWidth > 0 && _fullWidth.isFinite ? (maxWidth / _fullWidth) : 1.0;
+      if (singleLineRatio >= minScaleFloor) {
+        return _LayoutPlan(
+          layoutWidth: double.infinity,
+          scale: singleLineRatio.clamp(minScaleFloor, 1.0),
+          forceSingleLine: true,
+        );
+      }
+      _ensureWordMetrics();
+      if (_wordCount <= 1 && !_hasExplicitNewline) {
+        return _LayoutPlan(layoutWidth: double.infinity, scale: minScaleFloor, forceSingleLine: true);
+      }
     }
 
-    // 3. Ưu tiên 1 dòng nếu chỉ tràn nhẹ trong ngưỡng cho phép (minSingleLineScale) -> không cần đo từng từ.
-    if (_config.preferSingleLine && !_hasExplicitNewline && _fullWidth > 0) {
+    // 3. Ưu tiên 1 dòng nếu chỉ tràn nhẹ trong ngưỡng cho phép (>= cỡ chữ Nhỏ nhất).
+    if (!_config.singleLineOnly && _config.preferSingleLine && !_hasExplicitNewline && _fullWidth > 0) {
       final singleLineRatio = maxWidth / _fullWidth;
-      if (singleLineRatio >= _config.minSingleLineScale) {
+      if (singleLineRatio >= effectiveMinSingleLine) {
         return _LayoutPlan(layoutWidth: double.infinity, scale: singleLineRatio, forceSingleLine: true);
       }
     }
@@ -252,7 +274,7 @@ class _RenderReadableText extends RenderProxyBox {
     _ensureWordMetrics();
     final hasSpaces = _wordCount > 1;
     if (!hasSpaces && !_hasExplicitNewline) {
-      final fitScale = _fullWidth > 0 ? (maxWidth / _fullWidth).clamp(0.1, 1.0) : 1.0;
+      final fitScale = _fullWidth > 0 ? (maxWidth / _fullWidth).clamp(minScaleFloor, 1.0) : 1.0;
       return _LayoutPlan(layoutWidth: double.infinity, scale: fitScale, forceSingleLine: true);
     }
 
@@ -261,9 +283,9 @@ class _RenderReadableText extends RenderProxyBox {
       return _LayoutPlan(layoutWidth: maxWidth, scale: 1.0, forceSingleLine: false);
     }
 
-    // 6. Có từ đơn dài hơn khung -> mở rộng khung đo vừa bằng từ dài nhất rồi thu nhỏ đồng đều.
+    // 6. Có từ đơn dài hơn khung -> mở rộng khung đo vừa bằng từ dài nhất rồi thu nhỏ không dưới cỡ Nhỏ.
     final safeLayoutWidth = _maxWordWidth + 1.0;
-    final wordScale = (maxWidth / safeLayoutWidth).clamp(_config.minWordFitScale, 1.0);
+    final wordScale = (maxWidth / safeLayoutWidth).clamp(effectiveMinWordFit, 1.0);
     return _LayoutPlan(layoutWidth: safeLayoutWidth, scale: wordScale, forceSingleLine: false);
   }
 
@@ -366,15 +388,16 @@ class _RenderReadableText extends RenderProxyBox {
 
     c.layout(childConstraints, parentUsesSize: true);
     final raw = c.size;
-    var scale = plan.scale;
+    final minScaleFloor = _minAllowedScale();
+    var scale = math.max(plan.scale, minScaleFloor);
     if (raw.width > 0 && raw.width * scale > maxW + 0.5) {
-      scale = (maxW / raw.width).clamp(0.1, 1.0);
+      scale = (maxW / raw.width).clamp(minScaleFloor, 1.0);
     }
     if (constraints.hasBoundedHeight &&
         constraints.maxHeight > 0 &&
         raw.height > 0 &&
         raw.height * scale > constraints.maxHeight + 0.5) {
-      final heightScale = (constraints.maxHeight / raw.height).clamp(0.1, 1.0);
+      final heightScale = (constraints.maxHeight / raw.height).clamp(minScaleFloor, 1.0);
       if (heightScale < scale) scale = heightScale;
     }
 

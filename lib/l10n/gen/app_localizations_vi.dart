@@ -13677,7 +13677,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsOfficialLinksNotConfigured =>
-      'Các đường dẫn web công khai (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) chưa được cấu hình trong bản dựng này. Vui lòng liên hệ văn phòng nhà trường khi cần bản đầy đủ.';
+      'Các trang thông tin trực tuyến (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) hiện chưa được cấu hình. Vui lòng liên hệ văn phòng nhà trường khi cần văn bản đầy đủ.';
 
   @override
   String get settingsLinkPrivacyPolicy => 'Chính sách quyền riêng tư (Web)';
@@ -14326,6 +14326,38 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsUpdateRemindLater => 'Để sau';
 
   @override
+  String get settingsUpdateNowAction => 'Cập nhật ngay';
+
+  @override
+  String get settingsUpdateCancelDownload => 'Hủy tải';
+
+  @override
+  String get settingsUpdateInstallNowAction => 'Cài đặt bản cập nhật';
+
+  @override
+  String get settingsUpdateRetryAction => 'Tải lại bản cập nhật';
+
+  @override
+  String settingsUpdateDownloadingProgress(int percent) {
+    return 'Đang tải bản cập nhật... $percent%';
+  }
+
+  @override
+  String get settingsUpdateDownloadingIndeterminate => 'Đang tải gói cập nhật từ máy chủ chính thức...';
+
+  @override
+  String get settingsUpdatePermissionRequired =>
+      'Vui lòng bật quyền cho phép cài đặt cập nhật từ Hoa Nắng School trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.';
+
+  @override
+  String get settingsUpdateInstallerLaunched =>
+      'Đã mở trình cài đặt của thiết bị. Hãy nhấn \"Cập nhật\" trên hộp thoại hệ thống để hoàn tất.';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Tải gói cập nhật chưa thành công. Vui lòng kiểm tra kết nối mạng và thử lại.';
+
+  @override
   String settingsUpdateUpToDate(String version) {
     return 'Bạn đang sử dụng phiên bản mới nhất ($version).';
   }
@@ -14340,14 +14372,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsPushStatusGranted => 'Đang bật cảnh báo trên thiết bị khi mở ứng dụng';
 
   @override
-  String get settingsPushStatusServerConnected => 'Đã kết nối thông báo đẩy từ máy chủ nhà trường';
+  String get settingsPushStatusServerConnected => 'Đã kết nối thông báo từ nhà trường';
 
   @override
-  String get settingsPushStatusDevTransportReady => 'Chế độ kiểm thử FCM Dev (chưa liên kết máy chủ nhà trường)';
+  String get settingsPushStatusDevTransportReady => 'Đang bật cảnh báo trên thiết bị này';
 
   @override
   String get settingsPushRemoteUnavailableNote =>
-      'Thông báo đẩy từ xa khi đóng ứng dụng sẽ hoạt động sau khi máy chủ nhà trường kích hoạt dịch vụ push.';
+      'Thông báo khi đóng ứng dụng sẽ tự động hoạt động ngay khi nhà trường bật dịch vụ thông báo từ xa.';
 
   @override
   String get settingsPushStatusDisabledApp => 'Đang tạm tắt trong ứng dụng';
@@ -14378,14 +14410,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsPushOpenOsBtn => 'Mở cài đặt thông báo của máy';
-
-  @override
-  String settingsPushCopyDevFidBtn(String tail) {
-    return 'Sao chép FID thử nghiệm ($tail)';
-  }
-
-  @override
-  String get settingsPushDevFidCopiedToast => 'Đã sao chép FID thử nghiệm vào bộ nhớ tạm.';
 
   @override
   String get payrollTitle => 'Phiếu lương của tôi';

@@ -32,7 +32,23 @@ class TuitionReceiptBloc extends Bloc<TuitionReceiptEvent, TuitionReceiptState> 
         if (failure is CancelledFailure) return;
         emit(TuitionReceiptState(status: LoadStatus.failure, paymentId: event.paymentId, failure: failure));
       },
-      (receipt) => emit(TuitionReceiptState(status: LoadStatus.success, paymentId: event.paymentId, receipt: receipt)),
+      (receipt) {
+        final expectedInv = event.expectedInvoiceId?.trim();
+        if (expectedInv != null &&
+            expectedInv.isNotEmpty &&
+            receipt.invoiceId.isNotEmpty &&
+            receipt.invoiceId != expectedInv) {
+          emit(
+            TuitionReceiptState(
+              status: LoadStatus.failure,
+              paymentId: event.paymentId,
+              failure: const ForbiddenFailure(code: 'INVOICE_SCOPE_MISMATCH'),
+            ),
+          );
+          return;
+        }
+        emit(TuitionReceiptState(status: LoadStatus.success, paymentId: event.paymentId, receipt: receipt));
+      },
     );
   }
 

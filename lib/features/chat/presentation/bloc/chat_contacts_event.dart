@@ -7,11 +7,15 @@ sealed class ChatContactsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-final class ChatContactsStarted extends ChatContactsEvent {
+sealed class ChatContactsLoadEvent extends ChatContactsEvent {
+  const ChatContactsLoadEvent();
+}
+
+final class ChatContactsStarted extends ChatContactsLoadEvent {
   const ChatContactsStarted();
 }
 
-final class ChatContactsSearchChanged extends ChatContactsEvent {
+final class ChatContactsSearchChanged extends ChatContactsLoadEvent {
   const ChatContactsSearchChanged(this.query);
 
   final String query;

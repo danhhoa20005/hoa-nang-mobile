@@ -33,15 +33,15 @@ abstract final class StaffPayrollMapper {
       id: json.id('_id') ?? '',
       month: json.intOr('month', fallbackMonth),
       year: json.intOr('year', fallbackYear),
-      baseSalary: json.requireMoney('baseSalary'),
-      netSalary: json.requireMoney('netSalary'),
+      baseSalary: json.requireNonNegativeMoney('baseSalary'),
+      netSalary: json.requireNonNegativeMoney('netSalary'),
       actualWorkDays: _toDouble(json['actualWorkDays'], 0),
       standardWorkDays: _toDouble(json['standardWorkDays'], 26),
       allowances: _allowances(json['allowances']),
       deductions: _deductions(json['deductions']),
-      overtimePay: json.optionalMoney('overtimePay'),
+      overtimePay: json.optionalNonNegativeMoney('overtimePay'),
       overtimeMinutes: json.intOr('overtimeMinutes'),
-      grossSalary: json.optionalMoney('grossSalary'),
+      grossSalary: json.optionalNonNegativeMoney('grossSalary'),
       status: json.strOr('status'),
       note: json.strOr('note'),
       paymentMethod: json.strOr('paymentMethod'),
@@ -74,16 +74,16 @@ abstract final class StaffPayrollMapper {
   static PayrollAllowances _allowances(Object? raw) {
     if (raw == null) return const PayrollAllowances();
     if (raw is num) {
-      if (!raw.isFinite) {
+      if (!raw.isFinite || raw < 0) {
         throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field allowances'));
       }
       return PayrollAllowances(other: raw.round());
     }
     if (raw is Map<String, Object?>) {
       return PayrollAllowances(
-        position: raw.optionalMoney('position'),
-        lunch: raw.optionalMoney('lunch'),
-        other: raw.optionalMoney('other'),
+        position: raw.optionalNonNegativeMoney('position'),
+        lunch: raw.optionalNonNegativeMoney('lunch'),
+        other: raw.optionalNonNegativeMoney('other'),
       );
     }
     throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field allowances'));
@@ -92,16 +92,16 @@ abstract final class StaffPayrollMapper {
   static PayrollDeductions _deductions(Object? raw) {
     if (raw == null) return const PayrollDeductions();
     if (raw is num) {
-      if (!raw.isFinite) {
+      if (!raw.isFinite || raw < 0) {
         throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field deductions'));
       }
       return PayrollDeductions(other: raw.round());
     }
     if (raw is Map<String, Object?>) {
       return PayrollDeductions(
-        insurance: raw.optionalMoney('insurance'),
-        advancePayment: raw.optionalMoney('advancePayment'),
-        other: raw.optionalMoney('other'),
+        insurance: raw.optionalNonNegativeMoney('insurance'),
+        advancePayment: raw.optionalNonNegativeMoney('advancePayment'),
+        other: raw.optionalNonNegativeMoney('other'),
       );
     }
     throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field deductions'));

@@ -97,14 +97,18 @@ class GuardSafetyBloc extends Bloc<GuardSafetyEvent, GuardSafetyState> {
 
     final activeEmergency = emergencyRes.valueOrNull;
     final emergencyOk = emergencyRes.isSuccess;
+    final partialFailure =
+        emergencyRes.failureOrNull ??
+        (incidentsRes.failureOrNull is CancelledFailure ? null : incidentsRes.failureOrNull) ??
+        (handoversRes.failureOrNull is CancelledFailure ? null : handoversRes.failureOrNull);
     emit(
       state.copyWith(
         status: LoadStatus.success,
         dateKey: dateKey,
         activeEmergency: emergencyOk && activeEmergency != null && activeEmergency.isActive ? activeEmergency : null,
         clearEmergency: emergencyOk && (activeEmergency == null || !activeEmergency.isActive),
-        emergencyFailure: emergencyRes.failureOrNull,
-        clearEmergencyFailure: emergencyOk,
+        emergencyFailure: partialFailure,
+        clearEmergencyFailure: partialFailure == null,
         incidents: incidents ?? state.incidents,
         handovers: handovers ?? (dateChanged ? const [] : state.handovers),
         receivers: receiversRes.valueOrNull ?? state.receivers,

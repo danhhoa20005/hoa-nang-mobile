@@ -122,11 +122,16 @@ class PrincipalOperationsBloc extends Bloc<PrincipalOperationsEvent, PrincipalOp
   }
 
   Future<void> _onFilterChanged(OperationsStudentFilterChanged event, Emitter<PrincipalOperationsState> emit) async {
+    final nextClass = event.clearClassroom ? null : (event.classroomId ?? state.selectedClassroomId);
+    final classroomChanged = nextClass != state.selectedClassroomId;
+    _loadCancel?.cancel();
+    _loadGen++;
     emit(
       state.copyWith(
         selectedClassroomId: event.classroomId,
         clearSelectedClassroom: event.clearClassroom,
         searchQuery: event.search ?? state.searchQuery,
+        students: classroomChanged ? const [] : state.students,
       ),
     );
     _filterCancel?.cancel();

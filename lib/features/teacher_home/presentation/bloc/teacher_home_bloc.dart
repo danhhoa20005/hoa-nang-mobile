@@ -183,10 +183,16 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
     if (_isModuleEnabled(TenantModules.reports)) {
       final reportRes = await _repository.getClassOverview(classroomId, cancellation: cancellation);
       final err = reportRes.failureOrNull;
+      final isDeadTransportOrSession =
+          err is TimeoutFailure ||
+          err is NetworkFailure ||
+          err is MaintenanceFailure ||
+          err is CancelledFailure ||
+          (err?.isSessionInvalidated ?? false);
+      final canFallbackToAttendance = err != null && !isDeadTransportOrSession;
       if (reportRes.isSuccess ||
           cancellation.isCancelled ||
-          err is CancelledFailure ||
-          err is UnauthorizedFailure ||
+          !canFallbackToAttendance ||
           !_isModuleEnabled(TenantModules.attendance)) {
         return reportRes;
       }

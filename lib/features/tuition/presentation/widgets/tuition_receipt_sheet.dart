@@ -17,20 +17,22 @@ import '../bloc/tuition_receipt_bloc.dart';
 import 'tuition_cards.dart';
 
 /// Mở bottom sheet hiển thị biên lai thu tiền (`GET /finance/receipt/:paymentId`).
-Future<void> showTuitionReceiptSheet(BuildContext context, {required String paymentId}) {
+Future<void> showTuitionReceiptSheet(BuildContext context, {required String paymentId, String? expectedInvoiceId}) {
   return showAppBottomSheet<void>(
     context,
     builder: (_) => BlocProvider(
-      create: (_) => sl<TuitionReceiptBloc>()..add(TuitionReceiptStarted(paymentId)),
-      child: TuitionReceiptSheetBody(paymentId: paymentId),
+      create: (_) =>
+          sl<TuitionReceiptBloc>()..add(TuitionReceiptStarted(paymentId, expectedInvoiceId: expectedInvoiceId)),
+      child: TuitionReceiptSheetBody(paymentId: paymentId, expectedInvoiceId: expectedInvoiceId),
     ),
   );
 }
 
 class TuitionReceiptSheetBody extends StatelessWidget {
-  const TuitionReceiptSheetBody({super.key, required this.paymentId});
+  const TuitionReceiptSheetBody({super.key, required this.paymentId, this.expectedInvoiceId});
 
   final String paymentId;
+  final String? expectedInvoiceId;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +54,9 @@ class TuitionReceiptSheetBody extends StatelessWidget {
                   LoadStatus.loading => const AppSkeleton(lines: 4, showAvatar: false, itemCount: 1),
                   LoadStatus.failure when state.failure != null => AppErrorState(
                     failure: state.failure!,
-                    onRetry: () => context.read<TuitionReceiptBloc>().add(TuitionReceiptStarted(paymentId)),
+                    onRetry: () => context.read<TuitionReceiptBloc>().add(
+                      TuitionReceiptStarted(paymentId, expectedInvoiceId: expectedInvoiceId),
+                    ),
                   ),
                   LoadStatus.success when state.receipt != null => _ReceiptContent(receipt: state.receipt!),
                   _ => const SizedBox.shrink(),

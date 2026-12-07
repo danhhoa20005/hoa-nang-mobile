@@ -28,23 +28,30 @@ class SessionEvents {
 
   /// Gọi bởi ApiClient khi server báo phiên không còn hợp lệ (401/403 thu hồi).
   void notifyExpired(Failure failure) {
-    if (_expiryInFlight) return;
+    if (_expiryInFlight || _expired.isClosed) return;
     _expiryInFlight = true;
     _expired.add(failure);
   }
 
   /// Gọi khi API trả `403 MODULE_DISABLED_BY_SUPERADMIN` để đồng bộ lại `enabledModules`.
   void notifyModuleGateDesync() {
+    if (_moduleDesync.isClosed) return;
     final now = _clock();
-    if (_lastModuleResyncAt != null && now.difference(_lastModuleResyncAt!) < _moduleResyncThrottle) {
-      return;
+    if (_lastModuleResyncAt != null) {
+      final diff = now.difference(_lastModuleResyncAt!);
+      if (!diff.isNegative && diff < _moduleResyncThrottle) {
+        return;
+      }
     }
     _lastModuleResyncAt = now;
     _moduleDesync.add(null);
   }
 
   /// Gọi khi API trả `503 MAINTENANCE_MODE`.
-  void notifyMaintenance(Failure failure) => _maintenance.add(failure);
+  void notifyMaintenance(Failure failure) {
+    if (_maintenance.isClosed) return;
+    _maintenance.add(failure);
+  }
 
   /// Gọi sau khi đăng nhập thành công để cho phép phát hiện hết hạn lần sau.
   void resetExpiry() {

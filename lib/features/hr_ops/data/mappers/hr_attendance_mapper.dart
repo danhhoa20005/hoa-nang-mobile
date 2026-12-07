@@ -118,7 +118,8 @@ abstract final class HrAttendanceMapper {
 
   static HrLeaveRequestItem leaveRequestFromJson(JsonMap json) {
     final rawTotal = json['totalDays'];
-    final totalDays = rawTotal is num ? rawTotal.toDouble() : double.tryParse(rawTotal?.toString() ?? '') ?? 0;
+    final parsedTotal = rawTotal is num ? rawTotal.toDouble() : double.tryParse(rawTotal?.toString().trim() ?? '');
+    final totalDays = parsedTotal != null && parsedTotal.isFinite && parsedTotal >= 0 ? parsedTotal : 0.0;
     return HrLeaveRequestItem(
       id: json.strOr('_id'),
       employeeId: json.id('employeeId') ?? '',

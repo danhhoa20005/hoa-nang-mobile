@@ -61,7 +61,8 @@ class RetryPolicyInterceptor extends Interceptor {
     final wait = _computeBackoff(attempt, err);
     // RELIABILITY (HN-R10): Nếu server yêu cầu đợi lâu hơn deadline tổng còn lại,
     // tôn trọng server bằng cách dừng retry ngay thay vì nén xuống 10s.
-    if (wait > remaining) {
+    final budgetAfterWait = remaining - wait;
+    if (wait > remaining || budgetAfterWait <= Duration.zero) {
       return handler.next(err);
     }
 
@@ -72,13 +73,28 @@ class RetryPolicyInterceptor extends Interceptor {
       );
     }
 
+    final postWaitRemaining = _totalDeadline - _now().toUtc().difference(startedAt);
+    final effectiveBudget = postWaitRemaining <= Duration.zero ? Duration.zero : postWaitRemaining;
+    if (effectiveBudget <= Duration.zero) {
+      return handler.next(err);
+    }
+
     options.extra[_attemptKey] = attempt + 1;
+    options.connectTimeout = _clampTimeout(options.connectTimeout, effectiveBudget);
+    options.receiveTimeout = _clampTimeout(options.receiveTimeout, effectiveBudget);
     try {
       final response = await _dio.fetch<Object?>(options);
       return handler.resolve(response);
     } on DioException catch (e) {
       return handler.next(e);
+    } on Object catch (e, st) {
+      return handler.next(DioException(requestOptions: options, error: e, stackTrace: st));
     }
+  }
+
+  static Duration _clampTimeout(Duration? current, Duration maxBudget) {
+    if (current == null || current <= Duration.zero) return maxBudget;
+    return current < maxBudget ? current : maxBudget;
   }
 
   /// Chỉ retry GET khi lỗi mạng tạm thời, 429 hoặc 5xx (trừ 501 và 503 MAINTENANCE_MODE).

@@ -61,9 +61,14 @@ class NotificationsView extends StatelessWidget {
   }
 
   bool _isAllowedForParent(AppNotification item, ChildSelectorState? childState, UserRole role) {
-    if (role != UserRole.parent || childState == null || childState.status != LoadStatus.success) return true;
+    if (role != UserRole.parent) return true;
     final studentId = item.metadata['studentId']?.trim() ?? '';
     if (studentId.isEmpty) return true;
+    // NOTE: Widget dựng độc lập trong test có thể không bọc ChildSelectorBloc.
+    if (childState == null) return true;
+    if (childState.status != LoadStatus.success && childState.status != LoadStatus.refreshing) {
+      return false;
+    }
     return childState.children.any((c) => c.id == studentId);
   }
 
@@ -217,7 +222,7 @@ class NotificationsView extends StatelessWidget {
         builder: (context, state) {
           final bloc = context.read<NotificationsBloc>();
           final childState = role == UserRole.parent ? _watchChildSelectorState(context) : null;
-          final visibleItems = role == UserRole.parent && childState != null && childState.status == LoadStatus.success
+          final visibleItems = role == UserRole.parent && childState != null
               ? state.items.where((it) => _isAllowedForParent(it, childState, role)).toList(growable: false)
               : state.items;
           final effectiveStatus = state.status == LoadStatus.success && visibleItems.isEmpty && !state.hasMore

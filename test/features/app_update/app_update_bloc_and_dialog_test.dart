@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -28,11 +32,23 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState> implements SettingsBloc {}
 
-class _FakeAppUpdateRepository implements AppUpdateRepository {
-  _FakeAppUpdateRepository({this.dismissedVersion, this.lastAutoCheckAt, required this.onCheck});
+class _FakeAppUpdateRepository extends AppUpdateRepository {
+  _FakeAppUpdateRepository({
+    this.dismissedVersion,
+    this.lastAutoCheckAt,
+    this.directInstallSupported = false,
+    this.onDownloadApk,
+    this.onLaunchInstaller,
+    required this.onCheck,
+  });
 
   @override
   String get currentVersion => '0.1.0';
+
+  @override
+  bool get supportsDirectInstall => directInstallSupported;
+
+  final bool directInstallSupported;
 
   @override
   String? dismissedVersion;
@@ -41,7 +57,11 @@ class _FakeAppUpdateRepository implements AppUpdateRepository {
   DateTime? lastAutoCheckAt;
 
   int checkCalls = 0;
+  int downloadCalls = 0;
+  int installCalls = 0;
   Future<Result<AppReleaseInfo?>> Function(Cancellation? cancellation) onCheck;
+  Future<Result<String>> Function(AppReleaseInfo release, ApkDownloadProgressCallback? onProgress)? onDownloadApk;
+  Future<Result<ApkInstallOutcome>> Function(String filePath)? onLaunchInstaller;
 
   @override
   Future<Result<AppReleaseInfo?>> checkLatestRelease({Cancellation? cancellation}) {
@@ -57,6 +77,26 @@ class _FakeAppUpdateRepository implements AppUpdateRepository {
   @override
   Future<void> markAutoChecked(DateTime at) async {
     lastAutoCheckAt = at;
+  }
+
+  @override
+  Future<Result<String>> downloadReleaseApk(
+    AppReleaseInfo release, {
+    ApkDownloadProgressCallback? onProgress,
+    Cancellation? cancellation,
+  }) {
+    downloadCalls++;
+    final handler = onDownloadApk;
+    if (handler != null) return handler(release, onProgress);
+    return super.downloadReleaseApk(release, onProgress: onProgress, cancellation: cancellation);
+  }
+
+  @override
+  Future<Result<ApkInstallOutcome>> launchApkInstaller(String filePath) {
+    installCalls++;
+    final handler = onLaunchInstaller;
+    if (handler != null) return handler(filePath);
+    return super.launchApkInstaller(filePath);
   }
 }
 
@@ -87,9 +127,11 @@ const _parentSession = AuthSession(
 
 void main() {
   setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
     registerFallbackValue(RequestOptions(path: ''));
     registerFallbackValue(CancelToken());
     registerFallbackValue(Options());
+    registerFallbackValue(Uri.parse('https://github.com'));
   });
 
   group('FR-020: AppReleaseInfo SemVer & HTTPS Release URL Validation', () {
@@ -236,6 +278,155 @@ void main() {
       final res = await repo.checkLatestRelease();
       expect(res.failureOrNull, isA<MalformedResponseFailure>());
     });
+
+    test(
+      'trích xuất asset .apk hợp lệ, theo dõi redirect HTTPS allowlist, kiểm tra magic PK và gọi installer',
+      () async {
+        final tempDir = await Directory.systemTemp.createTemp('hoanang_apk_test_');
+        addTearDown(() async {
+          if (tempDir.existsSync()) await tempDir.delete(recursive: true);
+        });
+
+        const channel = MethodChannel(AppUpdateRepositoryImpl.installerChannelName);
+        String? methodCalled;
+        String? installedPath;
+        String nextNativeStatus = 'launched';
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+          call,
+        ) async {
+          methodCalled = call.method;
+          final args = call.arguments as Map<Object?, Object?>?;
+          installedPath = args?['filePath'] as String?;
+          return nextNativeStatus;
+        });
+        addTearDown(
+          () =>
+              TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null),
+        );
+
+        final repo = AppUpdateRepositoryImpl(
+          preferences: prefs,
+          dio: dio,
+          fallbackCacheDirPath: tempDir.path,
+          isAndroidOverride: true,
+        );
+
+        const apkUrl =
+            'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.2/hoa-nang-mobile-v0.2.2.apk';
+        const cdnUrl =
+            'https://objects.githubusercontent.com/github-production-release-asset/hoa-nang-mobile-v0.2.2.apk';
+        final validZipPayload = Uint8List.fromList(<int>[0x50, 0x4B, 0x03, 0x04, 0x01, 0x02, 0x03, 0x04]);
+
+        when(
+          () => dio.get<Object?>(
+            AppUpdateRepositoryImpl.latestReleaseEndpoint,
+            cancelToken: any(named: 'cancelToken'),
+            options: any(named: 'options'),
+          ),
+        ).thenAnswer(
+          (_) async => Response<Object?>(
+            requestOptions: RequestOptions(path: AppUpdateRepositoryImpl.latestReleaseEndpoint),
+            statusCode: 200,
+            data: {
+              'tag_name': 'v0.2.2',
+              'body': 'Bản phát hành có đính kèm APK',
+              'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.2',
+              'draft': false,
+              'prerelease': false,
+              'assets': [
+                {'name': 'checksums.txt', 'browser_download_url': '$apkUrl.sha256', 'size': 64},
+                {'name': 'hoa-nang-mobile-v0.2.2.apk', 'browser_download_url': apkUrl, 'size': validZipPayload.length},
+              ],
+            },
+          ),
+        );
+
+        final checkRes = await repo.checkLatestRelease();
+        final parsedRelease = checkRes.valueOrNull!;
+        expect(parsedRelease.hasDirectApk, isTrue);
+        expect(parsedRelease.apkDownloadUrl, apkUrl);
+        expect(parsedRelease.apkSizeBytes, validZipPayload.length);
+
+        when(
+          () => dio.getUri<ResponseBody>(
+            Uri.parse(apkUrl),
+            cancelToken: any(named: 'cancelToken'),
+            options: any(named: 'options'),
+          ),
+        ).thenAnswer(
+          (_) async => Response<ResponseBody>(
+            requestOptions: RequestOptions(path: apkUrl),
+            statusCode: 302,
+            headers: Headers.fromMap({
+              'location': [cdnUrl],
+            }),
+          ),
+        );
+
+        when(
+          () => dio.getUri<ResponseBody>(
+            Uri.parse(cdnUrl),
+            cancelToken: any(named: 'cancelToken'),
+            options: any(named: 'options'),
+          ),
+        ).thenAnswer(
+          (_) async => Response<ResponseBody>(
+            requestOptions: RequestOptions(path: cdnUrl),
+            statusCode: 200,
+            headers: Headers.fromMap({
+              Headers.contentLengthHeader: ['${validZipPayload.length}'],
+            }),
+            data: ResponseBody(Stream<Uint8List>.fromIterable([validZipPayload]), 200),
+          ),
+        );
+
+        final progressSteps = <(int, int)>[];
+        final dlRes = await repo.downloadReleaseApk(
+          parsedRelease,
+          onProgress: (received, total) => progressSteps.add((received, total)),
+        );
+        expect(dlRes.isSuccess, isTrue);
+        expect(progressSteps.last, (validZipPayload.length, validZipPayload.length));
+        final savedFile = File(dlRes.valueOrNull!);
+        expect(savedFile.existsSync(), isTrue);
+
+        final installRes = await repo.launchApkInstaller(savedFile.path);
+        expect(installRes.valueOrNull, ApkInstallOutcome.launched);
+        expect(methodCalled, 'installApk');
+        expect(installedPath, savedFile.path);
+
+        nextNativeStatus = 'permission_required';
+        final permRes = await repo.launchApkInstaller(savedFile.path);
+        expect(permRes.valueOrNull, ApkInstallOutcome.permissionRequired);
+
+        // Redirect sang domain không nằm trong allowlist hoặc payload HTML giả mạo đều bị chặn.
+        const untrustedRelease = AppReleaseInfo(
+          tagName: 'v0.2.3',
+          version: '0.2.3',
+          releaseNotes: '',
+          htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.3',
+          apkDownloadUrl:
+              'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.3/hoa-nang-mobile-v0.2.3.apk',
+        );
+        when(
+          () => dio.getUri<ResponseBody>(
+            Uri.parse(untrustedRelease.apkDownloadUrl!),
+            cancelToken: any(named: 'cancelToken'),
+            options: any(named: 'options'),
+          ),
+        ).thenAnswer(
+          (_) async => Response<ResponseBody>(
+            requestOptions: RequestOptions(path: untrustedRelease.apkDownloadUrl!),
+            statusCode: 302,
+            headers: Headers.fromMap({
+              'location': ['https://evil-cdn.example.com/payload.apk'],
+            }),
+          ),
+        );
+        final blockedRedirect = await repo.downloadReleaseApk(untrustedRelease);
+        expect(blockedRedirect.failureOrNull, isA<MalformedResponseFailure>());
+      },
+    );
   });
 
   group('FR-020: AppUpdateBloc (6h throttle, dismissed version, silent auto error & manual check)', () {
@@ -425,6 +616,77 @@ void main() {
       await tester.tap(find.text('Để sau'));
       await tester.pumpAndSettle();
       expect(repo.dismissedVersion, '0.2.0');
+    });
+
+    testWidgets('Android có gói .apk chính thức hiển thị nút Cập nhật ngay, tiến trình tải và tự mở trình cài đặt', (
+      tester,
+    ) async {
+      const apkRelease = AppReleaseInfo(
+        tagName: 'v0.2.2',
+        version: '0.2.2',
+        releaseNotes: 'Tự động tải và cài đặt bản mới',
+        htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.2',
+        apkDownloadUrl:
+            'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.2/hoa-nang-mobile-v0.2.2.apk',
+        apkFileName: 'hoa-nang-mobile-v0.2.2.apk',
+        apkSizeBytes: 100 * 1024 * 1024,
+      );
+      String? launchedPath;
+      final finishDownload = Completer<void>();
+      final repo = _FakeAppUpdateRepository(
+        directInstallSupported: true,
+        onCheck: (_) async => const Result.success(apkRelease),
+        onDownloadApk: (rel, onProgress) async {
+          onProgress?.call(50 * 1024 * 1024, 100 * 1024 * 1024);
+          await finishDownload.future;
+          onProgress?.call(100 * 1024 * 1024, 100 * 1024 * 1024);
+          return const Result.success('/cache/app_updates/hoa-nang-mobile-v0.2.2.apk');
+        },
+        onLaunchInstaller: (path) async {
+          launchedPath = path;
+          return const Result.success(ApkInstallOutcome.launched);
+        },
+      );
+      final bloc = AppUpdateBloc(repository: repo);
+
+      await tester.pumpWidget(
+        BlocProvider<AppUpdateBloc>(
+          create: (_) => bloc,
+          child: MaterialApp(
+            theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+            locale: const Locale('vi'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (ctx) => Scaffold(
+                body: Center(
+                  child: FilledButton(
+                    onPressed: () =>
+                        showAppUpdateDialog(ctx, release: apkRelease, currentVersion: '0.2.1', updateBloc: bloc),
+                    child: const Text('Mở hộp thoại'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Mở hộp thoại'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cập nhật ngay'), findsOneWidget);
+      await tester.tap(find.text('Cập nhật ngay'));
+      await tester.pump();
+      expect(find.textContaining('50%'), findsOneWidget);
+
+      finishDownload.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(repo.downloadCalls, 1);
+      expect(repo.installCalls, 1);
+      expect(launchedPath, '/cache/app_updates/hoa-nang-mobile-v0.2.2.apk');
+      expect(bloc.state.installStatus, AppUpdateInstallStatus.installerLaunched);
     });
   });
 }

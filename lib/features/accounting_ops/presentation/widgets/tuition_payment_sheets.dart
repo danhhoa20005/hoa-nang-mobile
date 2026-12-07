@@ -128,7 +128,8 @@ class _RecordPaymentForm extends StatefulWidget {
 }
 
 class _RecordPaymentFormState extends State<_RecordPaymentForm> {
-  late final String _idempotencyKey;
+  late String _idempotencyKey;
+  String? _lastSubmittedSignature;
   late final _amountCtrl = TextEditingController(text: '${widget.invoice.remainingAmount}');
   final _txnRefCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
@@ -179,12 +180,21 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
     if (_method != 'cash' && _txnRefCtrl.text.trim().isEmpty) {
       return _failValidation(l10n.acctErrNonCashRefRequired);
     }
+    final cleanRef = _method == 'cash' ? '' : _txnRefCtrl.text.trim();
+    final cleanNote = _noteCtrl.text.trim();
+    final signature = '${widget.invoice.id}|$amount|$_method|$cleanRef|$cleanNote';
+    if (widget.pinnedIdempotencyKey == null &&
+        _lastSubmittedSignature != null &&
+        _lastSubmittedSignature != signature) {
+      _idempotencyKey = generateIdempotencyKey();
+    }
+    _lastSubmittedSignature = signature;
     final input = RecordPaymentInput(
       invoiceId: widget.invoice.id,
       amount: amount,
       method: _method,
-      txnRef: _method == 'cash' ? '' : _txnRefCtrl.text.trim(),
-      note: _noteCtrl.text.trim(),
+      txnRef: cleanRef,
+      note: cleanNote,
       idempotencyKey: _idempotencyKey,
     );
     final bloc = widget.bloc;

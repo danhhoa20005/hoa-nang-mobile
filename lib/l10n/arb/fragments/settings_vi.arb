@@ -71,7 +71,7 @@
   "settingsPrivacyDeletionTitle": "Quyền dữ liệu & xóa tài khoản",
   "settingsPrivacyDeletionBody": "Tài khoản người lớn (phụ huynh, giáo viên, nhân sự) do nhà trường cấp có thể yêu cầu khóa hoặc xóa qua văn phòng nhà trường hoặc đường dẫn xóa tài khoản chính thức. Hồ sơ học sinh, điểm danh và sức khỏe do nhà trường quản lý theo quy định lưu trữ giáo dục và không tự động bị xóa khi khóa tài khoản phụ huynh.",
   "settingsOfficialLinksTitle": "Liên kết chính thức của nhà trường",
-  "settingsOfficialLinksNotConfigured": "Các đường dẫn web công khai (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) chưa được cấu hình trong bản dựng này. Vui lòng liên hệ văn phòng nhà trường khi cần bản đầy đủ.",
+  "settingsOfficialLinksNotConfigured": "Các trang thông tin trực tuyến (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) hiện chưa được cấu hình. Vui lòng liên hệ văn phòng nhà trường khi cần văn bản đầy đủ.",
   "settingsLinkPrivacyPolicy": "Chính sách quyền riêng tư (Web)",
   "settingsLinkTerms": "Điều khoản sử dụng (Web)",
   "settingsLinkSupport": "Trung tâm hỗ trợ (Web)",
@@ -317,6 +317,22 @@
   "settingsUpdateNoReleaseNotes": "Cải thiện độ ổn định và trải nghiệm sử dụng hằng ngày.",
   "settingsUpdateReleaseUrlLabel": "Liên kết bản phát hành chính thức (HTTPS)",
   "settingsUpdateRemindLater": "Để sau",
+  "settingsUpdateNowAction": "Cập nhật ngay",
+  "settingsUpdateCancelDownload": "Hủy tải",
+  "settingsUpdateInstallNowAction": "Cài đặt bản cập nhật",
+  "settingsUpdateRetryAction": "Tải lại bản cập nhật",
+  "settingsUpdateDownloadingProgress": "Đang tải bản cập nhật... {percent}%",
+  "@settingsUpdateDownloadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsUpdateDownloadingIndeterminate": "Đang tải gói cập nhật từ máy chủ chính thức...",
+  "settingsUpdatePermissionRequired": "Vui lòng bật quyền cho phép cài đặt cập nhật từ Hoa Nắng School trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.",
+  "settingsUpdateInstallerLaunched": "Đã mở trình cài đặt của thiết bị. Hãy nhấn \"Cập nhật\" trên hộp thoại hệ thống để hoàn tất.",
+  "settingsUpdateDownloadFailed": "Tải gói cập nhật chưa thành công. Vui lòng kiểm tra kết nối mạng và thử lại.",
   "settingsUpdateUpToDate": "Bạn đang sử dụng phiên bản mới nhất ({version}).",
   "@settingsUpdateUpToDate": {
     "placeholders": {
@@ -328,9 +344,9 @@
   "settingsUpdateCheckFailed": "Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau.",
   "settingsPushTitle": "Thông báo đẩy ngoài màn hình",
   "settingsPushStatusGranted": "Đang bật cảnh báo trên thiết bị khi mở ứng dụng",
-  "settingsPushStatusServerConnected": "Đã kết nối thông báo đẩy từ máy chủ nhà trường",
-  "settingsPushStatusDevTransportReady": "Chế độ kiểm thử FCM Dev (chưa liên kết máy chủ nhà trường)",
-  "settingsPushRemoteUnavailableNote": "Thông báo đẩy từ xa khi đóng ứng dụng sẽ hoạt động sau khi máy chủ nhà trường kích hoạt dịch vụ push.",
+  "settingsPushStatusServerConnected": "Đã kết nối thông báo từ nhà trường",
+  "settingsPushStatusDevTransportReady": "Đang bật cảnh báo trên thiết bị này",
+  "settingsPushRemoteUnavailableNote": "Thông báo khi đóng ứng dụng sẽ tự động hoạt động ngay khi nhà trường bật dịch vụ thông báo từ xa.",
   "settingsPushStatusDisabledApp": "Đang tạm tắt trong ứng dụng",
   "settingsPushStatusNotRequested": "Chưa cấp quyền thông báo hệ thống",
   "settingsPushStatusDeniedOs": "Đang bị chặn trong Cài đặt thiết bị — chạm để mở",
@@ -340,14 +356,5 @@
   "settingsPushSchoolChannel": "Thông báo trường học & Đón trả",
   "settingsPushSchoolChannelSub": "Cảnh báo trên thiết bị này cho cập nhật lớp học và đón trả",
   "settingsPushGrantBtn": "Cấp quyền thông báo",
-  "settingsPushOpenOsBtn": "Mở cài đặt thông báo của máy",
-  "settingsPushCopyDevFidBtn": "Sao chép FID thử nghiệm ({tail})",
-  "@settingsPushCopyDevFidBtn": {
-    "placeholders": {
-      "tail": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsPushDevFidCopiedToast": "Đã sao chép FID thử nghiệm vào bộ nhớ tạm."
+  "settingsPushOpenOsBtn": "Mở cài đặt thông báo của máy"
 }

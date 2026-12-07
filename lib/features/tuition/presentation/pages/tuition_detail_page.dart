@@ -33,13 +33,14 @@ class TuitionDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final childState = _readChildSelectorState(context);
     final candidateInitial = initialInvoice;
-    final verifiedInitial =
-        (candidateInitial != null &&
-            childState != null &&
-            childState.status == LoadStatus.success &&
-            !childState.children.any((c) => c.id == candidateInitial.studentId))
-        ? null
-        : candidateInitial;
+    final hasValidChildLink =
+        childState == null ||
+        ((childState.status == LoadStatus.success || childState.status == LoadStatus.refreshing) &&
+            candidateInitial != null &&
+            childState.children.any((c) => c.id == candidateInitial.studentId));
+    final verifiedInitial = (candidateInitial != null && candidateInitial.id == invoiceId && hasValidChildLink)
+        ? candidateInitial
+        : null;
     final studentId = verifiedInitial?.studentId ?? childState?.selectedId;
     return BlocProvider(
       lazy: false,
@@ -50,16 +51,21 @@ class TuitionDetailPage extends StatelessWidget {
         }
         return bloc;
       },
-      child: _TuitionDetailView(invoiceId: invoiceId, initialInvoice: verifiedInitial),
+      child: _TuitionDetailView(
+        invoiceId: invoiceId,
+        hasChildSelector: childState != null,
+        hasVerifiedInitial: verifiedInitial != null,
+      ),
     );
   }
 }
 
 class _TuitionDetailView extends StatelessWidget {
-  const _TuitionDetailView({required this.invoiceId, this.initialInvoice});
+  const _TuitionDetailView({required this.invoiceId, required this.hasChildSelector, required this.hasVerifiedInitial});
 
   final String invoiceId;
-  final TuitionInvoice? initialInvoice;
+  final bool hasChildSelector;
+  final bool hasVerifiedInitial;
 
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<TuitionDetailBloc>()..add(const TuitionDetailRefreshed());
@@ -84,7 +90,7 @@ class _TuitionDetailView extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.tuitionDetailTitle)),
-      body: initialInvoice != null
+      body: !hasChildSelector && hasVerifiedInitial
           ? content
           : ChildScope(
               onChanged: (child) => context.read<TuitionDetailBloc>().add(

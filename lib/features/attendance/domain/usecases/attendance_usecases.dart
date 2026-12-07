@@ -55,20 +55,39 @@ class SaveClassAttendance {
   }) async {
     final results = <RowSaveResult>[];
     final creates = changes.where((c) => c.isCreate).toList(growable: false);
+    final updates = changes.where((c) => !c.isCreate).toList(growable: false);
+    Failure? abortFailure;
+
     if (creates.isNotEmpty) {
-      results.addAll(await _create(classroomId, dateKey, creates));
+      final createdRows = await _create(classroomId, dateKey, creates);
+      results.addAll(createdRows);
+      final firstCreateFailure = createdRows.firstOrNull?.failure;
+      if (firstCreateFailure != null && _shouldAbortRemainingWrites(firstCreateFailure)) {
+        abortFailure = firstCreateFailure;
+      }
     }
-    for (final change in changes.where((c) => !c.isCreate)) {
+
+    for (var i = 0; i < updates.length; i++) {
+      final change = updates[i];
+      if (abortFailure != null) {
+        results.add(RowSaveResult(studentId: change.studentId, status: RowSaveStatus.failed, failure: abortFailure));
+        continue;
+      }
       final result = await _repository.update(change.recordId!, status: change.status, note: change.note);
-      results.add(
-        result.fold(
-          (f) => RowSaveResult(studentId: change.studentId, status: _failedStatus(f), failure: f),
-          (_) => RowSaveResult(studentId: change.studentId, status: RowSaveStatus.saved),
-        ),
-      );
+      result.fold((f) {
+        results.add(RowSaveResult(studentId: change.studentId, status: _failedStatus(f), failure: f));
+        if (_shouldAbortRemainingWrites(f)) abortFailure = f;
+      }, (_) => results.add(RowSaveResult(studentId: change.studentId, status: RowSaveStatus.saved)));
     }
     return AttendanceSaveOutcome(results);
   }
+
+  static bool _shouldAbortRemainingWrites(Failure f) =>
+      f is TimeoutFailure ||
+      f is NetworkFailure ||
+      f is MaintenanceFailure ||
+      f is CancelledFailure ||
+      f.isSessionInvalidated;
 
   Future<List<RowSaveResult>> _create(String classroomId, String dateKey, List<AttendanceChange> creates) async {
     final result = await _repository.createBulk(classroomId: classroomId, dateKey: dateKey, changes: creates);

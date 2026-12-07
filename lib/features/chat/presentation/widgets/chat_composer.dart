@@ -41,12 +41,14 @@ class _ChatComposerState extends State<ChatComposer> {
   late final TextEditingController _controller;
   final FocusNode _focusNode = FocusNode();
   late bool _quickRepliesOpen;
+  late int _draftGeneration;
 
   bool get _isEditing => widget.editingMessageId != null && widget.editingMessageId!.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
+    _draftGeneration = ChatDraftMemory.generation;
     _quickRepliesOpen = widget.showQuickRepliesInitially;
     final initialText = _isEditing ? (widget.editingInitialBody ?? '') : ChatDraftMemory.read(widget.conversationId);
     _controller = TextEditingController(text: initialText);
@@ -72,6 +74,7 @@ class _ChatComposerState extends State<ChatComposer> {
       }
       setState(() {});
     } else if (oldWidget.conversationId != widget.conversationId && !_isEditing) {
+      _draftGeneration = ChatDraftMemory.generation;
       final restored = ChatDraftMemory.read(widget.conversationId);
       _controller.text = restored;
       setState(() {});
@@ -87,7 +90,7 @@ class _ChatComposerState extends State<ChatComposer> {
 
   void _onTextChanged(String value) {
     if (!_isEditing) {
-      ChatDraftMemory.write(widget.conversationId, value);
+      ChatDraftMemory.write(widget.conversationId, value, expectedGeneration: _draftGeneration);
     }
     setState(() {});
   }
@@ -101,7 +104,7 @@ class _ChatComposerState extends State<ChatComposer> {
       selection: TextSelection.collapsed(offset: next.length),
     );
     if (!_isEditing) {
-      ChatDraftMemory.write(widget.conversationId, next);
+      ChatDraftMemory.write(widget.conversationId, next, expectedGeneration: _draftGeneration);
     }
     _focusNode.requestFocus();
     setState(() {});

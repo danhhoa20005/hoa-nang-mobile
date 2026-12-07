@@ -30,6 +30,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
   Cancellation? _loadCancel;
   Cancellation? _entriesMoreCancel;
   Cancellation? _auditMoreCancel;
+  int _loadGen = 0;
 
   @override
   Future<void> close() {
@@ -101,6 +102,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
   }
 
   Future<void> _load(AccountingMonth month, Emitter<AccountantCashbookState> emit) async {
+    final gen = ++_loadGen;
     _loadCancel?.cancel();
     _entriesMoreCancel?.cancel();
     _auditMoreCancel?.cancel();
@@ -111,7 +113,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
       _repo.getAccountingPeriod(month.monthKey, cancellation: c),
       _repo.getPayrollAuditLogs(cancellation: c),
     ).wait;
-    if (emit.isDone || c.isCancelled) return;
+    if (emit.isDone || c.isCancelled || gen != _loadGen) return;
 
     final failures = [
       cashRes.failureOrNull,
@@ -164,25 +166,28 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
     AccountantCashbookMoreEntriesLoaded event,
     Emitter<AccountantCashbookState> emit,
   ) async {
-    final current = state.cashbook;
-    if (current == null || state.loadingMoreEntries || !state.hasMoreEntries) return;
+    if (state.cashbook == null || state.loadingMoreEntries || !state.hasMoreEntries) return;
+    final expectedGen = _loadGen;
+    final expectedMonth = state.month;
     emit(state.copyWith(loadingMoreEntries: true, clearSubmitFailure: true));
     _entriesMoreCancel?.cancel();
     final c = _entriesMoreCancel = Cancellation();
     final res = await _repo.getCashbook(
-      fromDateKey: state.month.fromDateKey,
-      toDateKey: state.month.toDateKey,
+      fromDateKey: expectedMonth.fromDateKey,
+      toDateKey: expectedMonth.toDateKey,
       page: state.cashbookPage + 1,
       cancellation: c,
     );
-    if (emit.isDone) return;
+    if (emit.isDone || expectedGen != _loadGen || state.month != expectedMonth) return;
     if (c.isCancelled || res.failureOrNull is CancelledFailure) {
       if (state.loadingMoreEntries) emit(state.copyWith(loadingMoreEntries: false));
       return;
     }
+    final freshCurrent = state.cashbook;
+    if (freshCurrent == null) return;
     res.fold(
       (f) => emit(state.copyWith(loadingMoreEntries: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
-      (nextSnap) => _emitMergedCashbook(emit, current, nextSnap),
+      (nextSnap) => _emitMergedCashbook(emit, freshCurrent, nextSnap),
     );
   }
 

@@ -73,7 +73,6 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
     _prefillCancellation = cancellation;
     final gen = ++_generation;
 
-    emit(state.copyWith(submitStatus: SubmitStatus.idle, clearSubmitFailure: true));
     final result = await _getStudentDetail(event.studentId, cancellation: cancellation);
     if (emit.isDone ||
         isClosed ||
@@ -83,8 +82,19 @@ class ProfileRequestFormBloc extends Bloc<ProfileRequestFormEvent, ProfileReques
       return;
     }
     result.fold(
-      (_) {},
-      (detail) => emit(state.copyWith(prefillStatus: LoadStatus.success, baseline: detail, clearPrefillFailure: true)),
+      (failure) {
+        if (failure is CancelledFailure) return;
+        emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: failure));
+      },
+      (detail) => emit(
+        state.copyWith(
+          prefillStatus: LoadStatus.success,
+          baseline: detail,
+          clearPrefillFailure: true,
+          submitStatus: SubmitStatus.idle,
+          clearSubmitFailure: true,
+        ),
+      ),
     );
   }
 

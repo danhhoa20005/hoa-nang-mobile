@@ -13725,7 +13725,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOfficialLinksNotConfigured =>
-      'Official public web links (Privacy Policy, Terms, Support, Account Deletion) are not yet configured in this build. Please contact the school office for full documents.';
+      'Official online pages (Privacy Policy, Terms, Support, Account Deletion) are not yet configured. Please contact the school office for full documents.';
 
   @override
   String get settingsLinkPrivacyPolicy => 'Privacy Policy (Web)';
@@ -14374,6 +14374,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsUpdateRemindLater => 'Remind later';
 
   @override
+  String get settingsUpdateNowAction => 'Update now';
+
+  @override
+  String get settingsUpdateCancelDownload => 'Cancel download';
+
+  @override
+  String get settingsUpdateInstallNowAction => 'Install update';
+
+  @override
+  String get settingsUpdateRetryAction => 'Retry update';
+
+  @override
+  String settingsUpdateDownloadingProgress(int percent) {
+    return 'Downloading update... $percent%';
+  }
+
+  @override
+  String get settingsUpdateDownloadingIndeterminate => 'Downloading update package from official server...';
+
+  @override
+  String get settingsUpdatePermissionRequired =>
+      'Please allow installing updates from Hoa Nang School in the Settings screen that opened. Installation will resume automatically when you return.';
+
+  @override
+  String get settingsUpdateInstallerLaunched =>
+      'System installer opened. Tap \"Update\" on the Android prompt to finish.';
+
+  @override
+  String get settingsUpdateDownloadFailed =>
+      'Could not download the update package. Please check your connection and try again.';
+
+  @override
   String settingsUpdateUpToDate(String version) {
     return 'You are using the latest version ($version).';
   }
@@ -14388,14 +14420,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPushStatusGranted => 'On-device alerts active while app is running';
 
   @override
-  String get settingsPushStatusServerConnected => 'Connected to school server push notifications';
+  String get settingsPushStatusServerConnected => 'Connected to school notifications';
 
   @override
-  String get settingsPushStatusDevTransportReady => 'FCM Dev transport ready (not linked to school server)';
+  String get settingsPushStatusDevTransportReady => 'On-device alerts active on this device';
 
   @override
   String get settingsPushRemoteUnavailableNote =>
-      'Remote background push while the app is closed will activate once the school server enables push delivery.';
+      'Remote background alerts while the app is closed will activate once your school enables remote notifications.';
 
   @override
   String get settingsPushStatusDisabledApp => 'Paused in app settings';
@@ -14426,14 +14458,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPushOpenOsBtn => 'Open device notification settings';
-
-  @override
-  String settingsPushCopyDevFidBtn(String tail) {
-    return 'Copy Dev test FID ($tail)';
-  }
-
-  @override
-  String get settingsPushDevFidCopiedToast => 'Copied Dev test FID to clipboard.';
 
   @override
   String get payrollTitle => 'My Payslip';

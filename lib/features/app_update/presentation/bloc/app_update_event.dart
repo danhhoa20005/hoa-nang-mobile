@@ -26,3 +26,18 @@ final class AppUpdateDismissed extends AppUpdateEvent {
   @override
   List<Object?> get props => [version];
 }
+
+/// Người dùng bấm "Cập nhật ngay" để tải gói `.apk` chính thức và mở trình cài đặt thiết bị.
+final class AppUpdateInstallRequested extends AppUpdateEvent {
+  const AppUpdateInstallRequested([this.release]);
+
+  final AppReleaseInfo? release;
+
+  @override
+  List<Object?> get props => [release];
+}
+
+/// Người dùng bấm "Hủy tải" trong lúc gói cập nhật đang tải về.
+final class AppUpdateInstallCancelled extends AppUpdateEvent {
+  const AppUpdateInstallCancelled();
+}

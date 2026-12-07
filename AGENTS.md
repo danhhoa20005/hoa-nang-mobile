@@ -92,3 +92,4 @@ TZ=UTC bash tools/run_quality_gates.sh --full
 | Xác thực, mạng, PII, đón trả trẻ, phát hành | Skill `flutter-security-audit` + [docs/engineering/SECURITY_GUIDELINES.md](docs/engineering/SECURITY_GUIDELINES.md) |
 | Chạy cổng chất lượng / quản lý baseline ratchet | Skill `flutter-quality-gates` |
 | Tra cứu nguồn upstream & lý do chọn/bỏ quy tắc | [docs/engineering/UPSTREAM_RESEARCH_AND_CONFLICTS.md](docs/engineering/UPSTREAM_RESEARCH_AND_CONFLICTS.md) |
+| Tra cứu tài khoản kiểm thử & kịch bản QA cục bộ (git-ignored, không commit) | [.local/HOA_NANG_TEST_ACCOUNTS.local.md](.local/HOA_NANG_TEST_ACCOUNTS.local.md) |

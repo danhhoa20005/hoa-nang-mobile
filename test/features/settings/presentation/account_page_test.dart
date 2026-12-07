@@ -8,6 +8,8 @@ import 'package:school_mobile/app/theme/app_tokens.dart';
 import 'package:school_mobile/core/config/app_build_info.dart';
 import 'package:school_mobile/core/session/tenant_modules.dart';
 import 'package:school_mobile/core/theme/app_text_scale.dart';
+import 'package:school_mobile/core/widgets/lucian_day_night_toggle.dart';
+import 'package:school_mobile/core/widgets/lucian_stretchy_switch.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
 import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.dart';
@@ -468,4 +470,25 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+
+  testWidgets('AccountPreferencesCard dùng đồng nhất nút gạt xanh LucianStretchySwitch cho Giao diện (0 DayNight)', (
+    tester,
+  ) async {
+    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _parentSession));
+
+    await tester.pumpWidget(wrap(const AccountPage()));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Giao diện'), 200);
+    await tester.ensureVisible(find.text('Giao diện'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LucianDayNightToggle), findsNothing);
+    final switches = find.byType(LucianStretchySwitch);
+    expect(switches, findsWidgets);
+
+    await tester.tap(switches.first);
+    await tester.pump(const Duration(seconds: 5));
+    verify(() => settingsBloc.add(const SettingsThemeModeChanged(ThemeMode.dark))).called(1);
+  });
 }

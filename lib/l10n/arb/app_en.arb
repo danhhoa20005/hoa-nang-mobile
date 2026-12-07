@@ -10412,7 +10412,7 @@
   "settingsPrivacyDeletionTitle": "Data rights & account deletion",
   "settingsPrivacyDeletionBody": "Adult accounts (parents, teachers, staff) are provisioned by the school and may be deactivated or deleted by contacting the school office or using the official deletion link. School-managed student, attendance, and health records are retained per educational and legal obligations and are not automatically erased when a parent account is removed.",
   "settingsOfficialLinksTitle": "Official school links",
-  "settingsOfficialLinksNotConfigured": "Official public web links (Privacy Policy, Terms, Support, Account Deletion) are not yet configured in this build. Please contact the school office for full documents.",
+  "settingsOfficialLinksNotConfigured": "Official online pages (Privacy Policy, Terms, Support, Account Deletion) are not yet configured. Please contact the school office for full documents.",
   "settingsLinkPrivacyPolicy": "Privacy Policy (Web)",
   "settingsLinkTerms": "Terms of Use (Web)",
   "settingsLinkSupport": "Support Center (Web)",
@@ -10658,6 +10658,22 @@
   "settingsUpdateNoReleaseNotes": "Stability and everyday experience improvements.",
   "settingsUpdateReleaseUrlLabel": "Official release link (HTTPS)",
   "settingsUpdateRemindLater": "Remind later",
+  "settingsUpdateNowAction": "Update now",
+  "settingsUpdateCancelDownload": "Cancel download",
+  "settingsUpdateInstallNowAction": "Install update",
+  "settingsUpdateRetryAction": "Retry update",
+  "settingsUpdateDownloadingProgress": "Downloading update... {percent}%",
+  "@settingsUpdateDownloadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsUpdateDownloadingIndeterminate": "Downloading update package from official server...",
+  "settingsUpdatePermissionRequired": "Please allow installing updates from Hoa Nang School in the Settings screen that opened. Installation will resume automatically when you return.",
+  "settingsUpdateInstallerLaunched": "System installer opened. Tap \"Update\" on the Android prompt to finish.",
+  "settingsUpdateDownloadFailed": "Could not download the update package. Please check your connection and try again.",
   "settingsUpdateUpToDate": "You are using the latest version ({version}).",
   "@settingsUpdateUpToDate": {
     "placeholders": {
@@ -10669,9 +10685,9 @@
   "settingsUpdateCheckFailed": "Unable to check for updates right now. Please try again later.",
   "settingsPushTitle": "System push notifications",
   "settingsPushStatusGranted": "On-device alerts active while app is running",
-  "settingsPushStatusServerConnected": "Connected to school server push notifications",
-  "settingsPushStatusDevTransportReady": "FCM Dev transport ready (not linked to school server)",
-  "settingsPushRemoteUnavailableNote": "Remote background push while the app is closed will activate once the school server enables push delivery.",
+  "settingsPushStatusServerConnected": "Connected to school notifications",
+  "settingsPushStatusDevTransportReady": "On-device alerts active on this device",
+  "settingsPushRemoteUnavailableNote": "Remote background alerts while the app is closed will activate once your school enables remote notifications.",
   "settingsPushStatusDisabledApp": "Paused in app settings",
   "settingsPushStatusNotRequested": "Permission not yet granted",
   "settingsPushStatusDeniedOs": "Blocked in device Settings — tap to open",
@@ -10682,15 +10698,6 @@
   "settingsPushSchoolChannelSub": "On-device status-bar alert for classroom notices and pickup updates",
   "settingsPushGrantBtn": "Grant permission",
   "settingsPushOpenOsBtn": "Open device notification settings",
-  "settingsPushCopyDevFidBtn": "Copy Dev test FID ({tail})",
-  "@settingsPushCopyDevFidBtn": {
-    "placeholders": {
-      "tail": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsPushDevFidCopiedToast": "Copied Dev test FID to clipboard.",
   "payrollTitle": "My Payslip",
   "payrollPeriodLabel": "{month}/{year}",
   "@payrollPeriodLabel": {

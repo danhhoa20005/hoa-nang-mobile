@@ -73,13 +73,24 @@ class MyPayrollBloc extends Bloc<MyPayrollEvent, MyPayrollState> {
         }
       },
       (data) {
+        final slip = data.payroll;
+        if (slip != null && (slip.month != month || slip.year != year)) {
+          emit(
+            state.copyWith(
+              status: LoadStatus.failure,
+              failure: const MalformedResponseFailure(message: 'Payroll period mismatch'),
+              clearPayroll: true,
+            ),
+          );
+          return;
+        }
         emit(
           MyPayrollState(
-            status: data.payroll == null ? LoadStatus.empty : LoadStatus.success,
+            status: slip == null ? LoadStatus.empty : LoadStatus.success,
             month: month,
             year: year,
             employee: data.employee,
-            payroll: data.payroll,
+            payroll: slip,
             lastUpdated: _clock(),
           ),
         );

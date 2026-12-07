@@ -23,7 +23,18 @@ class AuthInterceptor extends Interceptor {
       options.headers['Accept-Language'] ??= AppLocale.languageCode;
     }
     if (sameOrigin && options.extra['skipAuth'] != true) {
-      final token = await _tokenStorage.readToken();
+      final String? rawToken;
+      try {
+        rawToken = await _tokenStorage.readToken();
+      } on Object catch (error, stackTrace) {
+        return handler.reject(DioException(requestOptions: options, error: error, stackTrace: stackTrace));
+      }
+      if (options.cancelToken?.isCancelled ?? false) {
+        return handler.reject(
+          DioException.requestCancelled(requestOptions: options, reason: options.cancelToken?.cancelError?.error),
+        );
+      }
+      final token = rawToken?.replaceAll(RegExp(r'[\r\n]'), '').trim();
       if (token != null && token.isNotEmpty) {
         options.headers['Authorization'] = 'Bearer $token';
       } else {

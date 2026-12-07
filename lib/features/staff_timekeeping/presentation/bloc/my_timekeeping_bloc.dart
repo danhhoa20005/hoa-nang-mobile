@@ -57,12 +57,13 @@ class MyTimekeepingBloc extends Bloc<MyTimekeepingEvent, MyTimekeepingState> {
     final generation = ++_generation;
 
     final hasContent = !state.data.isEmpty || state.adjustments.isNotEmpty;
+    final keepSubmitting = state.submitStatus == SubmitStatus.submitting;
     emit(
       state.copyWith(
         status: isRefresh && hasContent ? LoadStatus.refreshing : LoadStatus.loading,
         clearFailure: true,
-        submitStatus: SubmitStatus.idle,
-        clearSubmitFailure: true,
+        submitStatus: keepSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
+        clearSubmitFailure: !keepSubmitting,
       ),
     );
 

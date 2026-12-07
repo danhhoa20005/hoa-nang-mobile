@@ -9,7 +9,7 @@ import '../../domain/entities/tuition_ops_entities.dart';
 abstract final class TuitionOpsMapper {
   static List<FeeItemLine> _additionalItems(JsonMap json) => json
       .objList('additionalItems')
-      .map((item) => FeeItemLine(name: item.strOr('name'), amount: item.requireMoney('amount')))
+      .map((item) => FeeItemLine(name: item.strOr('name'), amount: item.requireNonNegativeMoney('amount')))
       .toList(growable: false);
 
   static AccountantInvoice invoiceFromJson(JsonMap json) => AccountantInvoice(
@@ -19,15 +19,15 @@ abstract final class TuitionOpsMapper {
     classroomId: json.id('classroomId') ?? '',
     className: json.strOr('className'),
     period: json.strOr('period'),
-    tuitionBase: json.optionalMoney('tuitionBase'),
-    mealFee: json.optionalMoney('mealFee'),
-    busFee: json.optionalMoney('busFee'),
-    extraFee: json.optionalMoney('extraFee'),
+    tuitionBase: json.optionalNonNegativeMoney('tuitionBase'),
+    mealFee: json.optionalNonNegativeMoney('mealFee'),
+    busFee: json.optionalNonNegativeMoney('busFee'),
+    extraFee: json.optionalNonNegativeMoney('extraFee'),
     additionalItems: _additionalItems(json),
-    discount: json.optionalMoney('discount'),
+    discount: json.optionalNonNegativeMoney('discount'),
     totalAmount: json.requireMoney('totalAmount'),
-    paidAmount: json.optionalMoney('paidAmount'),
-    remainingAmount: json['remainingAmount'] == null ? null : json.optionalMoney('remainingAmount'),
+    paidAmount: json.optionalNonNegativeMoney('paidAmount'),
+    remainingAmount: json['remainingAmount'] == null ? null : json.optionalNonNegativeMoney('remainingAmount'),
     status: json.strOr('status', 'unpaid'),
     dueDate: json.dateTime('dueDate'),
     note: json.strOr('note'),
@@ -37,7 +37,7 @@ abstract final class TuitionOpsMapper {
     id: json.str('_id') ?? json.strOr('id'),
     invoiceId: json.id('invoiceId') ?? '',
     receiptNumber: json.strOr('receiptNumber'),
-    amount: json.requireMoney('amount'),
+    amount: json.requireNonNegativeMoney('amount'),
     method: json.strOr('method', 'cash'),
     paidAt: json.dateTime('paidAt'),
     txnRef: json.strOr('txnRef'),
@@ -47,7 +47,7 @@ abstract final class TuitionOpsMapper {
   static InvoiceReceiptDetail receiptFromJson(JsonMap json) => InvoiceReceiptDetail(
     receiptNumber: json.strOr('receiptNumber'),
     paidAt: json.dateTime('paidAt'),
-    amount: json.requireMoney('amount'),
+    amount: json.requireNonNegativeMoney('amount'),
     method: json.strOr('method', 'cash'),
     txnRef: json.strOr('txnRef'),
     note: json.strOr('note'),
@@ -55,14 +55,14 @@ abstract final class TuitionOpsMapper {
     className: json.strOr('className'),
     period: json.strOr('period'),
     invoiceId: json.id('invoiceId') ?? '',
-    totalAmount: json.optionalMoney('totalAmount'),
-    paidAmount: json.optionalMoney('paidAmount'),
-    tuitionBase: json.optionalMoney('tuitionBase'),
-    mealFee: json.optionalMoney('mealFee'),
-    busFee: json.optionalMoney('busFee'),
-    extraFee: json.optionalMoney('extraFee'),
+    totalAmount: json.optionalNonNegativeMoney('totalAmount'),
+    paidAmount: json.optionalNonNegativeMoney('paidAmount'),
+    tuitionBase: json.optionalNonNegativeMoney('tuitionBase'),
+    mealFee: json.optionalNonNegativeMoney('mealFee'),
+    busFee: json.optionalNonNegativeMoney('busFee'),
+    extraFee: json.optionalNonNegativeMoney('extraFee'),
     additionalItems: _additionalItems(json),
-    discount: json.optionalMoney('discount'),
+    discount: json.optionalNonNegativeMoney('discount'),
   );
 
   static InvoicePageData invoicePageFromJson(JsonMap root) {
@@ -85,7 +85,7 @@ abstract final class TuitionOpsMapper {
           final invoice = invoiceFromJson(m);
           return DebtInvoiceItem(
             invoice: invoice,
-            remainingAmount: m.optionalMoney('remainingAmount', invoice.remainingAmount),
+            remainingAmount: m.optionalNonNegativeMoney('remainingAmount', invoice.remainingAmount),
             overdue: m.boolOr('overdue'),
           );
         })
@@ -94,8 +94,8 @@ abstract final class TuitionOpsMapper {
     return DebtReportData(
       items: items,
       totalInvoices: summary?.intOr('invoices') ?? pageInfo.total,
-      totalDebt: summary?.optionalMoney('totalDebt') ?? 0,
-      overdueDebt: summary?.optionalMoney('overdueDebt') ?? 0,
+      totalDebt: summary?.optionalNonNegativeMoney('totalDebt') ?? 0,
+      overdueDebt: summary?.optionalNonNegativeMoney('overdueDebt') ?? 0,
       page: pageInfo.page < 1 ? 1 : pageInfo.page,
       limit: pageInfo.limit > 0 ? pageInfo.limit : (items.isEmpty ? 50 : items.length),
       totalPages: pageInfo.totalPages < 1 ? 1 : pageInfo.totalPages,
@@ -118,25 +118,25 @@ abstract final class TuitionOpsMapper {
     period: json.strOr('period'),
     classroomId: json.id('classroomId'),
     classroomName: json.strOr('classroomName'),
-    tuitionBase: json.requireMoney('tuitionBase'),
-    mealFee: json.optionalMoney('mealFee'),
-    busFee: json.optionalMoney('busFee'),
-    extraFee: json.optionalMoney('extraFee'),
+    tuitionBase: json.requireNonNegativeMoney('tuitionBase'),
+    mealFee: json.optionalNonNegativeMoney('mealFee'),
+    busFee: json.optionalNonNegativeMoney('busFee'),
+    extraFee: json.optionalNonNegativeMoney('extraFee'),
     additionalItems: _additionalItems(json),
-    discount: json.optionalMoney('discount'),
+    discount: json.optionalNonNegativeMoney('discount'),
     dueDate: json.dateTime('dueDate'),
     note: json.strOr('note'),
   );
 
   static BulkTuitionPreview bulkPreviewFromJson(JsonMap json) => BulkTuitionPreview(
     period: json.strOr('period'),
-    perStudent: json.requireMoney('perStudent'),
+    perStudent: json.requireNonNegativeMoney('perStudent'),
     studentCount: json.intOr('studentCount'),
     existingCount: json.intOr('existingCount'),
-    totalAmount: json.requireMoney('totalAmount'),
+    totalAmount: json.requireNonNegativeMoney('totalAmount'),
     mealCreditPeriod: json.strOr('mealCreditPeriod'),
     mealCreditStudents: json.intOr('mealCreditStudents'),
-    totalMealCreditDeduction: json.optionalMoney('totalMealCreditDeduction'),
+    totalMealCreditDeduction: json.optionalNonNegativeMoney('totalMealCreditDeduction'),
     canCreate: json.boolOr('canCreate'),
     byClass: json
         .objList('byClass')
@@ -159,8 +159,8 @@ abstract final class TuitionOpsMapper {
       studentName: inv?.strOr('studentName') ?? '',
       className: inv?.strOr('className') ?? '',
       period: inv?.strOr('period') ?? '',
-      invoicePaidAmount: inv?.optionalMoney('paidAmount') ?? 0,
-      amount: json.requireMoney('amount'),
+      invoicePaidAmount: inv?.optionalNonNegativeMoney('paidAmount') ?? 0,
+      amount: json.requireNonNegativeMoney('amount'),
       reason: json.strOr('reason'),
       status: json.strOr('status', 'pending'),
       requestedByName: json.strOr('requestedByName'),

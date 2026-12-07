@@ -80,8 +80,9 @@ class ProfileRequestsView extends StatelessWidget {
                   builder: (context, child) {
                     return BlocBuilder<ProfileRequestsBloc, ProfileRequestsState>(
                       builder: (context, state) {
+                        final synced = state.studentId == null || state.studentId == child.id;
                         return AsyncContent(
-                          status: state.status,
+                          status: synced ? state.status : LoadStatus.loading,
                           failure: state.failure,
                           lastUpdated: state.lastUpdated,
                           emptyTitle: l10n.profileReqEmptyTitle,

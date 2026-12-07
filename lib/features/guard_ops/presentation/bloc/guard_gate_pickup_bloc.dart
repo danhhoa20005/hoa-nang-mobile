@@ -162,6 +162,8 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
   }
 
   Future<void> _onClassroomSelected(GuardGateClassroomSelected event, Emitter<GuardGatePickupState> emit) async {
+    _loadCancel?.cancel();
+    _loadEpoch++;
     final dateKey = _effectiveDateKey();
     final classroomChanged = state.selectedClassroomId != event.classroomId;
     emit(

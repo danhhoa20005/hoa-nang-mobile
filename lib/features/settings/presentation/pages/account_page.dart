@@ -194,6 +194,7 @@ class _AccountPageState extends State<AccountPage> {
             context,
             release: release,
             currentVersion: updateState.currentVersion,
+            updateBloc: bloc,
             onRemindLater: () => bloc.add(AppUpdateDismissed(release.version)),
           ),
         );

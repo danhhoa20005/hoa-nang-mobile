@@ -24047,7 +24047,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsOfficialLinksNotConfigured.
   ///
   /// In vi, this message translates to:
-  /// **'Các đường dẫn web công khai (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) chưa được cấu hình trong bản dựng này. Vui lòng liên hệ văn phòng nhà trường khi cần bản đầy đủ.'**
+  /// **'Các trang thông tin trực tuyến (Chính sách quyền riêng tư, Điều khoản, Hỗ trợ, Yêu cầu xóa tài khoản) hiện chưa được cấu hình. Vui lòng liên hệ văn phòng nhà trường khi cần văn bản đầy đủ.'**
   String get settingsOfficialLinksNotConfigured;
 
   /// No description provided for @settingsLinkPrivacyPolicy.
@@ -25310,6 +25310,60 @@ abstract class AppLocalizations {
   /// **'Để sau'**
   String get settingsUpdateRemindLater;
 
+  /// No description provided for @settingsUpdateNowAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cập nhật ngay'**
+  String get settingsUpdateNowAction;
+
+  /// No description provided for @settingsUpdateCancelDownload.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy tải'**
+  String get settingsUpdateCancelDownload;
+
+  /// No description provided for @settingsUpdateInstallNowAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cài đặt bản cập nhật'**
+  String get settingsUpdateInstallNowAction;
+
+  /// No description provided for @settingsUpdateRetryAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải lại bản cập nhật'**
+  String get settingsUpdateRetryAction;
+
+  /// No description provided for @settingsUpdateDownloadingProgress.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải bản cập nhật... {percent}%'**
+  String settingsUpdateDownloadingProgress(int percent);
+
+  /// No description provided for @settingsUpdateDownloadingIndeterminate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tải gói cập nhật từ máy chủ chính thức...'**
+  String get settingsUpdateDownloadingIndeterminate;
+
+  /// No description provided for @settingsUpdatePermissionRequired.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vui lòng bật quyền cho phép cài đặt cập nhật từ Hoa Nắng School trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.'**
+  String get settingsUpdatePermissionRequired;
+
+  /// No description provided for @settingsUpdateInstallerLaunched.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã mở trình cài đặt của thiết bị. Hãy nhấn \"Cập nhật\" trên hộp thoại hệ thống để hoàn tất.'**
+  String get settingsUpdateInstallerLaunched;
+
+  /// No description provided for @settingsUpdateDownloadFailed.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải gói cập nhật chưa thành công. Vui lòng kiểm tra kết nối mạng và thử lại.'**
+  String get settingsUpdateDownloadFailed;
+
   /// No description provided for @settingsUpdateUpToDate.
   ///
   /// In vi, this message translates to:
@@ -25337,19 +25391,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPushStatusServerConnected.
   ///
   /// In vi, this message translates to:
-  /// **'Đã kết nối thông báo đẩy từ máy chủ nhà trường'**
+  /// **'Đã kết nối thông báo từ nhà trường'**
   String get settingsPushStatusServerConnected;
 
   /// No description provided for @settingsPushStatusDevTransportReady.
   ///
   /// In vi, this message translates to:
-  /// **'Chế độ kiểm thử FCM Dev (chưa liên kết máy chủ nhà trường)'**
+  /// **'Đang bật cảnh báo trên thiết bị này'**
   String get settingsPushStatusDevTransportReady;
 
   /// No description provided for @settingsPushRemoteUnavailableNote.
   ///
   /// In vi, this message translates to:
-  /// **'Thông báo đẩy từ xa khi đóng ứng dụng sẽ hoạt động sau khi máy chủ nhà trường kích hoạt dịch vụ push.'**
+  /// **'Thông báo khi đóng ứng dụng sẽ tự động hoạt động ngay khi nhà trường bật dịch vụ thông báo từ xa.'**
   String get settingsPushRemoteUnavailableNote;
 
   /// No description provided for @settingsPushStatusDisabledApp.
@@ -25411,18 +25465,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mở cài đặt thông báo của máy'**
   String get settingsPushOpenOsBtn;
-
-  /// No description provided for @settingsPushCopyDevFidBtn.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sao chép FID thử nghiệm ({tail})'**
-  String settingsPushCopyDevFidBtn(String tail);
-
-  /// No description provided for @settingsPushDevFidCopiedToast.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã sao chép FID thử nghiệm vào bộ nhớ tạm.'**
-  String get settingsPushDevFidCopiedToast;
 
   /// No description provided for @payrollTitle.
   ///

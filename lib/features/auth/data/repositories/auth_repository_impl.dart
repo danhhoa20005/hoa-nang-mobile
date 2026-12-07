@@ -19,28 +19,38 @@ class AuthRepositoryImpl implements AuthRepository {
     required PreferencesStorage preferences,
     required ApiClient apiClient,
     required SessionEvents sessionEvents,
+    Duration logoutTimeout = defaultLogoutTimeout,
   }) : _remote = remote,
        _tokens = tokenStorage,
        _prefs = preferences,
        _client = apiClient,
-       _events = sessionEvents;
+       _events = sessionEvents,
+       _logoutTimeout = logoutTimeout;
+
+  static const Duration defaultLogoutTimeout = Duration(seconds: 5);
 
   final AuthRemoteDataSource _remote;
   final TokenStorage _tokens;
   final PreferencesStorage _prefs;
   final ApiClient _client;
   final SessionEvents _events;
+  final Duration _logoutTimeout;
+  int _authGeneration = 0;
 
   @override
   Future<Result<AuthSession>> login(LoginCredentials credentials) {
     return guardResult(() async {
       // SECURITY: xóa phiên cũ trước khi đăng nhập tài khoản khác.
       await _resetLocal();
+      final loginGen = _authGeneration;
       final json = await _remote.login(
         username: credentials.username,
         password: credentials.password,
         schoolCode: credentials.schoolCode,
       );
+      if (_authGeneration != loginGen) {
+        throw const AppException(CancelledFailure());
+      }
       final token = json.str('token');
       final userMap = json.obj('user');
       final tenantMap = json.obj('tenant');
@@ -48,6 +58,9 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const AppException(MalformedResponseFailure(message: 'Missing token or user information'));
       }
       final session = AuthMapper.session(userMap: userMap, tenantMap: tenantMap);
+      if (_authGeneration != loginGen) {
+        throw const AppException(CancelledFailure());
+      }
       await _tokens.writeToken(token);
       if (session.tenant.code.isNotEmpty) {
         // NOTE (HN-R04): Mã trường gần nhất chỉ là tiện ích UX; lỗi lưu SharedPreferences
@@ -58,16 +71,22 @@ class AuthRepositoryImpl implements AuthRepository {
           // Bỏ qua có chủ đích.
         }
       }
-      _events.resetExpiry();
+      if (_authGeneration == loginGen) {
+        _events.resetExpiry();
+      }
       return session;
     });
   }
 
   @override
   Future<Result<AuthSession?>> restoreSession() async {
+    final startGen = _authGeneration;
     // SECURITY (HN-R04): Bọc cả đọc Keychain/Keystore trong guardResult để
     // PlatformException không làm sập luồng khởi động ứng dụng.
     final tokenResult = await guardResult(_tokens.readToken);
+    if (_authGeneration != startGen) {
+      return const Result.failure(CancelledFailure());
+    }
     final tokenFailure = tokenResult.failureOrNull;
     if (tokenFailure != null) return Result.failure(tokenFailure);
     final token = tokenResult.valueOrNull;
@@ -77,6 +96,9 @@ class AuthRepositoryImpl implements AuthRepository {
       final json = await _remote.me();
       return AuthMapper.session(userMap: requireDataMap(json), tenantMap: json.obj('tenant'));
     });
+    if (_authGeneration != startGen) {
+      return const Result.failure(CancelledFailure());
+    }
     // SECURITY: xóa token khi server báo 401 hết hạn/thu hồi HOẶC 403 khóa trường/
     // thu hồi phiên toàn trường; lỗi mạng tạm thời thì giữ token để thử lại.
     if (result.failureOrNull?.isSessionInvalidated ?? false) await _resetLocal();
@@ -91,13 +113,17 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<LogoutOutcome> logout({bool allDevices = false}) async {
-    // SECURITY: hủy ngay mọi request đọc/ghi đang chạy trước khi gọi /auth/logout
-    // để response cũ không còn kịp ghi đè state sau khi người dùng bấm đăng xuất.
+    // SECURITY: hủy ngay mọi request đọc/ghi đang chạy và xóa cache RAM trước khi gọi /auth/logout
+    // để dữ liệu nháp nhạy cảm không tồn tại trong lúc chờ mạng.
+    final logoutGen = ++_authGeneration;
     _client.cancelAll();
+    _events.clearSessionCaches();
     var remoteStatus = RemoteRevocationStatus.failed;
     Failure? remoteFailure;
     try {
-      await _remote.logout(allDevices: allDevices);
+      await _remote
+          .logout(allDevices: allDevices)
+          .timeout(_logoutTimeout, onTimeout: () => throw const AppException(TimeoutFailure(isMutation: true)));
       remoteStatus = RemoteRevocationStatus.confirmed;
     } on AppException catch (e) {
       remoteFailure = e.failure;
@@ -108,7 +134,9 @@ class AuthRepositoryImpl implements AuthRepository {
       remoteFailure = const UnknownFailure();
       remoteStatus = RemoteRevocationStatus.failed;
     }
-    final localCleared = await _resetLocal();
+    // SECURITY: Nếu một phiên đăng nhập mới đã hình thành trong lúc /auth/logout treo mạng,
+    // không gọi _resetLocal() đè lên JWT mới của phiên kế tiếp.
+    final localCleared = _authGeneration == logoutGen ? await _resetLocal() : true;
     return LogoutOutcome(
       localSessionCleared: localCleared,
       remoteRevocation: remoteStatus,
@@ -121,6 +149,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<bool> clearLocalSession() => _resetLocal();
 
   Future<bool> _resetLocal() async {
+    _authGeneration++;
     _client.cancelAll();
     _events.clearSessionCaches();
     try {

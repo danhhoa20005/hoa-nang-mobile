@@ -143,6 +143,10 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     );
     if (emit.isDone) return;
 
+    RedactedLogger.log(
+      'Push initialized: config=${configStatus.name}, permission=${permission.name}, sdk=${regStatus.name}',
+      name: 'push',
+    );
     emit(
       state.copyWith(
         configStatus: configStatus,
@@ -471,6 +475,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       );
       if (emit.isDone || observedGeneration != _deduplicator.generation) return;
     }
+    RedactedLogger.log('Push installation active: tail=$maskedTail, backend=${bindingStatus.name}', name: 'push');
     emit(
       state.copyWith(
         sdkRegistrationStatus: PushSdkRegistrationStatus.registered,

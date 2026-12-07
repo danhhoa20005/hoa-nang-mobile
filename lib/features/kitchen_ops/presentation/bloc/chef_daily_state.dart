@@ -67,6 +67,7 @@ class ChefDailyState extends Equatable {
     LoadStatus? status,
     String? dateKey,
     DailyServingPlan? servingPlan,
+    bool clearServingPlan = false,
     Map<String, MealServingOperation>? operationsByClass,
     Failure? operationsFailure,
     bool clearOperationsFailure = false,
@@ -91,7 +92,7 @@ class ChefDailyState extends Equatable {
   }) => ChefDailyState(
     status: status ?? this.status,
     dateKey: dateKey ?? this.dateKey,
-    servingPlan: servingPlan ?? this.servingPlan,
+    servingPlan: clearServingPlan ? null : (servingPlan ?? this.servingPlan),
     operationsByClass: operationsByClass ?? this.operationsByClass,
     operationsFailure: clearOperationsFailure ? null : (operationsFailure ?? this.operationsFailure),
     reconciliation: clearReconciliation ? null : (reconciliation ?? this.reconciliation),

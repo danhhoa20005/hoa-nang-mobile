@@ -17,21 +17,25 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
-/// MainActivity bật edge-to-edge (HN-004), bật/tắt `FLAG_SECURE` theo trạng thái phiên (HN-R11)
-/// và quản lý kênh thông báo hệ thống ngoài màn hình (`POST_NOTIFICATIONS` + deep-link vào cuộc trò chuyện).
+/// MainActivity bật edge-to-edge (HN-004), bật/tắt `FLAG_SECURE` theo trạng thái phiên (HN-R11),
+/// hỗ trợ cài đặt gói cập nhật `.apk` nội bộ qua `FileProvider` và quản lý kênh thông báo hệ thống.
 class MainActivity : FlutterActivity() {
   private val privacyChannel = "vn.hoanang.school/privacy_shield"
   private val notificationsChannelName = "vn.hoanang.school/system_notifications"
+  private val appInstallerChannelName = "vn.hoanang.school/app_installer"
 
   private var notificationsChannel: MethodChannel? = null
   private var pendingPermissionResult: MethodChannel.Result? = null
   private var pendingInitialRoute: String? = null
+  private var pendingInstallApkPath: String? = null
 
   companion object {
     private const val REQ_POST_NOTIFICATIONS = 90431
@@ -57,6 +61,18 @@ class MainActivity : FlutterActivity() {
     captureRouteFromIntent(intent, dispatchImmediately = true)
   }
 
+  override fun onResume() {
+    super.onResume()
+    val pendingPath = pendingInstallApkPath ?: return
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()) {
+      pendingInstallApkPath = null
+      val apkFile = File(pendingPath)
+      if (apkFile.exists()) {
+        runCatching { launchPackageInstaller(apkFile) }
+      }
+    }
+  }
+
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, privacyChannel)
@@ -80,6 +96,62 @@ class MainActivity : FlutterActivity() {
       MethodChannel(flutterEngine.dartExecutor.binaryMessenger, notificationsChannelName).also { ch ->
         ch.setMethodCallHandler { call, result -> handleNotificationCall(call, result) }
       }
+
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appInstallerChannelName)
+      .setMethodCallHandler { call, result -> handleAppInstallerCall(call, result) }
+  }
+
+  private fun handleAppInstallerCall(call: MethodCall, result: MethodChannel.Result) {
+    when (call.method) {
+      "getUpdateCacheDir" -> {
+        val dir = File(cacheDir, "app_updates").apply { mkdirs() }
+        result.success(dir.absolutePath)
+      }
+      "installApk" -> {
+        val rawPath = call.argument<String>("filePath")?.trim()
+        if (rawPath.isNullOrEmpty() || !rawPath.lowercase().endsWith(".apk")) {
+          result.error("INVALID_APK_PATH", "Invalid APK file path", null)
+          return
+        }
+        val updateDir = File(cacheDir, "app_updates").apply { mkdirs() }
+        val apkFile = File(rawPath)
+        val canonicalDir = runCatching { updateDir.canonicalFile.path }.getOrNull()
+        val canonicalApk = runCatching { apkFile.canonicalFile.path }.getOrNull()
+        if (canonicalDir == null ||
+          canonicalApk == null ||
+          !canonicalApk.startsWith("$canonicalDir${File.separator}") ||
+          !apkFile.exists()
+        ) {
+          result.error("UNTRUSTED_APK_PATH", "APK must reside inside app_updates cache", null)
+          return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+          pendingInstallApkPath = apkFile.absolutePath
+          val settingsIntent =
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")).apply {
+              addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+          runCatching { startActivity(settingsIntent) }
+          result.success("permission_required")
+          return
+        }
+        pendingInstallApkPath = null
+        runCatching { launchPackageInstaller(apkFile) }
+          .onSuccess { result.success("launched") }
+          .onFailure { err -> result.error("INSTALL_LAUNCH_FAILED", err.message, null) }
+      }
+      else -> result.notImplemented()
+    }
+  }
+
+  private fun launchPackageInstaller(apkFile: File) {
+    val contentUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apkFile)
+    val installIntent =
+      Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(contentUri, "application/vnd.android.package-archive")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+    startActivity(installIntent)
   }
 
   private fun handleNotificationCall(call: MethodCall, result: MethodChannel.Result) {

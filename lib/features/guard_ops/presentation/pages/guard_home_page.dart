@@ -49,6 +49,7 @@ class GuardHomePage extends StatelessWidget {
     final guardModuleEnabled = isTenantModuleEnabled(context, TenantModules.guard);
 
     return BlocProvider(
+      key: ValueKey('${user?.id}:${user?.position}:$guardModuleEnabled'),
       create: (_) =>
           sl<GuardDashboardBloc>()
             ..add(GuardDashboardLoaded(supportStaffOnly: isSupportStaff, guardModuleEnabled: guardModuleEnabled)),

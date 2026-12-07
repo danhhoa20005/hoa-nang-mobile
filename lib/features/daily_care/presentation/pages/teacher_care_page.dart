@@ -195,6 +195,9 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     final bloc = context.read<TeacherCareBloc>();
     final cur = bloc.state.classroomId;
     if (cur == room.id) return;
+    if (cur != null && bloc.state.submitStatus == SubmitStatus.submitting) {
+      return selectClassroom(context, cur);
+    }
     if (cur != null && bloc.state.isDirty) {
       _confirmingClassSwitch = true;
       final ok = await _confirm(context.l10n.dailyCareChangeClassTitle, context.l10n.dailyCareChangeClassMessage);

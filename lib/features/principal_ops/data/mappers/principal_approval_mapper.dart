@@ -4,6 +4,15 @@ import '../../domain/entities/principal_approval_entities.dart';
 
 /// Mapper thuần cho mọi hàng đợi Phê duyệt của Hiệu trưởng & Phó Hiệu trưởng.
 abstract final class PrincipalApprovalMapper {
+  static double _finiteNonNegativeDouble(Object? raw) {
+    if (raw is num) return raw.isFinite && raw >= 0 ? raw.toDouble() : 0;
+    if (raw is String) {
+      final parsed = double.tryParse(raw.trim());
+      return parsed != null && parsed.isFinite && parsed >= 0 ? parsed : 0;
+    }
+    return 0;
+  }
+
   static PayrollApprovalItem payrollFromJson(JsonMap json) {
     final empObj = json.obj('employeeId');
     final empUserId = json.id('employeeUserId') ?? empObj?.id('userId') ?? '';
@@ -16,8 +25,8 @@ abstract final class PrincipalApprovalMapper {
       payrollRole: json.strOr('payrollRole'),
       month: json.intOr('month'),
       year: json.intOr('year'),
-      grossSalary: json.optionalMoney('grossSalary'),
-      netSalary: json.optionalMoney('netSalary'),
+      grossSalary: json.optionalNonNegativeMoney('grossSalary'),
+      netSalary: json.optionalNonNegativeMoney('netSalary'),
       status: json.strOr('status', 'draft'),
       employeeUserId: empUserId,
       actualWorkDays: json.intOr('actualWorkDays'),
@@ -30,7 +39,7 @@ abstract final class PrincipalApprovalMapper {
     category: json.strOr('category', 'other'),
     payee: json.strOr('payee'),
     description: json.strOr('description'),
-    amount: json.optionalMoney('amount'),
+    amount: json.optionalNonNegativeMoney('amount'),
     status: json.strOr('status', 'pending'),
     requestedById: json.id('requestedBy') ?? '',
     requestedByName: json.strOr('requestedByName'),
@@ -45,7 +54,7 @@ abstract final class PrincipalApprovalMapper {
       studentName: inv?.strOr('studentName') ?? json.strOr('studentName', PureL10n.pPrinFallbackStudent()),
       className: inv?.strOr('className') ?? json.strOr('className'),
       period: inv?.strOr('period') ?? '',
-      amount: json.optionalMoney('amount'),
+      amount: json.optionalNonNegativeMoney('amount'),
       reason: json.strOr('reason'),
       status: json.strOr('status', 'pending'),
       requestedById: json.id('requestedBy') ?? '',
@@ -68,8 +77,7 @@ abstract final class PrincipalApprovalMapper {
   }
 
   static StaffLeaveApprovalItem staffLeaveFromJson(JsonMap json) {
-    final rawDays = json['totalDays'];
-    final totalDays = rawDays is num ? rawDays.toDouble() : double.tryParse(rawDays?.toString() ?? '') ?? 0;
+    final totalDays = _finiteNonNegativeDouble(json['totalDays']);
     return StaffLeaveApprovalItem(
       id: json.id('_id') ?? '',
       employeeCode: json.strOr('employeeCode'),
@@ -125,7 +133,7 @@ abstract final class PrincipalApprovalMapper {
       requestType: json.strOr('requestType'),
       title: json.strOr('title'),
       requestedByName: json.strOr('requestedByName'),
-      totalEstimatedCost: json.optionalMoney('totalEstimatedCost'),
+      totalEstimatedCost: json.optionalNonNegativeMoney('totalEstimatedCost'),
       priority: json.strOr('priority', 'medium'),
       status: json.strOr('status', 'pending'),
       itemCount: items.length,
@@ -143,7 +151,7 @@ abstract final class PrincipalApprovalMapper {
       requesterDepartment: json.strOr('requesterDepartment'),
       category: json.strOr('category'),
       reason: json.strOr('reason'),
-      totalEstimatedCost: json.optionalMoney('totalEstimatedCost'),
+      totalEstimatedCost: json.optionalNonNegativeMoney('totalEstimatedCost'),
       urgency: json.strOr('urgency', 'normal'),
       status: json.strOr('status', 'pending'),
       itemCount: items.length,
@@ -154,11 +162,12 @@ abstract final class PrincipalApprovalMapper {
   }
 
   static ApprovalLineItem _lineItemFromJson(JsonMap e) {
-    final rawQty = e['quantity'];
-    final qty = rawQty is num ? rawQty.toDouble() : double.tryParse(rawQty?.toString() ?? '') ?? 0;
+    final qty = _finiteNonNegativeDouble(e['quantity']);
     final cost = e['totalEstimated'] != null
-        ? e.optionalMoney('totalEstimated')
-        : (e['estimatedCost'] != null ? e.optionalMoney('estimatedCost') : e.optionalMoney('estimatedPrice'));
+        ? e.optionalNonNegativeMoney('totalEstimated')
+        : (e['estimatedCost'] != null
+              ? e.optionalNonNegativeMoney('estimatedCost')
+              : e.optionalNonNegativeMoney('estimatedPrice'));
     return ApprovalLineItem(
       name: e.strOr('name', e.strOr('itemName', PureL10n.pPrinFallbackLineItem())),
       quantity: qty,

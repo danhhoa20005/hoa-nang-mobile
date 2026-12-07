@@ -50,14 +50,15 @@ class MyTimesheetsBloc extends Bloc<MyTimesheetsEvent, MyTimesheetsState> {
     final generation = ++_generation;
 
     final hasContent = state.items.isNotEmpty;
+    final keepResponding = state.respondStatus == SubmitStatus.submitting;
     emit(
       state.copyWith(
         status: isRefresh && hasContent ? LoadStatus.refreshing : LoadStatus.loading,
         loadingMore: false,
         clearFailure: true,
-        respondStatus: SubmitStatus.idle,
-        clearRespondingId: true,
-        clearRespondFailure: true,
+        respondStatus: keepResponding ? SubmitStatus.submitting : SubmitStatus.idle,
+        clearRespondingId: !keepResponding,
+        clearRespondFailure: !keepResponding,
       ),
     );
 

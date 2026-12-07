@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../app/config/app_config.dart';
-import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/platform/fcm_push_messaging_adapter.dart';
@@ -12,7 +10,6 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/hn_segmented_tabs.dart';
-import '../../../../core/widgets/lucian_day_night_toggle.dart';
 import '../../../../core/widgets/lucian_stretchy_switch.dart';
 import '../../../notifications/presentation/bloc/push_notification_bloc.dart';
 import '../bloc/settings_bloc.dart';
@@ -73,26 +70,35 @@ class AccountPreferencesCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          ListTile(
-            minTileHeight: AppSizes.minTouch + 8,
-            contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
-            leading: badge(Icons.palette_outlined, act.learning),
-            title: AppReadableText(
-              l10n.settingsTheme,
-              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+          Semantics(
+            toggled: isDarkEffective,
+            child: ListTile(
+              minTileHeight: AppSizes.minTouch + 8,
+              contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+              leading: badge(Icons.palette_outlined, act.learning),
+              title: AppReadableText(
+                l10n.settingsTheme,
+                style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              subtitle: AppReadableText(themeLabel),
+              trailing: ExcludeSemantics(
+                child: LucianStretchySwitch(
+                  value: isDarkEffective,
+                  semanticLabel: '${l10n.settingsTheme}: $themeLabel',
+                  onChanged: (nextDark) {
+                    final nextMode = nextDark ? ThemeMode.dark : ThemeMode.light;
+                    final nextLabel = nextDark ? l10n.settingsThemeDark : l10n.settingsThemeLight;
+                    bloc.add(SettingsThemeModeChanged(nextMode));
+                    showLucianPopupToast(
+                      context,
+                      message: '${l10n.settingsTheme}: $nextLabel',
+                      tone: LucianToastTone.info,
+                    );
+                  },
+                ),
+              ),
+              onTap: () => _pickTheme(context, bloc),
             ),
-            subtitle: AppReadableText(themeLabel),
-            trailing: LucianDayNightToggle(
-              isDark: isDarkEffective,
-              semanticLabel: '${l10n.settingsTheme}: $themeLabel',
-              onChanged: (nextDark) {
-                final nextMode = nextDark ? ThemeMode.dark : ThemeMode.light;
-                final nextLabel = nextDark ? l10n.settingsThemeDark : l10n.settingsThemeLight;
-                bloc.add(SettingsThemeModeChanged(nextMode));
-                showLucianPopupToast(context, message: '${l10n.settingsTheme}: $nextLabel', tone: LucianToastTone.info);
-              },
-            ),
-            onTap: () => _pickTheme(context, bloc),
           ),
           const Divider(height: 1, thickness: 1, indent: 66, endIndent: AppSpacing.md),
           ListTile(
@@ -217,7 +223,9 @@ class AccountPreferencesCard extends StatelessWidget {
                 for (final opt in options)
                   Builder(
                     builder: (_) {
-                      final optionScaler = TextScaler.linear((baseScale * opt.$1.factor).clamp(0.85, 2.4));
+                      final optionScaler = TextScaler.linear(
+                        (baseScale * opt.$1.factor).clamp(AppTextScale.minAllowedFactor, 2.4),
+                      );
                       return ListTile(
                         minTileHeight: AppSizes.minTouch + 4,
                         leading: ConstrainedBox(
@@ -350,188 +358,153 @@ class _AccountPushPreferencesSection extends StatelessWidget {
     final bloc = _maybePushBloc(context);
     if (bloc == null) return const SizedBox.shrink();
 
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<PushNotificationBloc, PushNotificationState>(
-          bloc: bloc,
-          listenWhen: (a, b) => a.grantedTick != b.grantedTick,
-          listener: (ctx, _) {
-            showLucianPopupToast(ctx, message: ctx.l10n.pushGrantedToast, tone: LucianToastTone.success);
+    return BlocConsumer<PushNotificationBloc, PushNotificationState>(
+      bloc: bloc,
+      listenWhen: (a, b) => a.grantedTick != b.grantedTick,
+      listener: (ctx, _) {
+        showLucianPopupToast(ctx, message: ctx.l10n.pushGrantedToast, tone: LucianToastTone.success);
+      },
+      builder: (context, state) {
+        final l10n = context.l10n;
+        final theme = Theme.of(context);
+        final act = context.activityColors;
+        final statusText = switch (state.permission) {
+          final p when p.isGranted => switch (state.pushEnabled) {
+            false => l10n.settingsPushStatusDisabledApp,
+            true when state.isServerPushConnected => l10n.settingsPushStatusServerConnected,
+            true
+                when state.configStatus == PushConfigStatus.devReady &&
+                    state.sdkRegistrationStatus == PushSdkRegistrationStatus.registered =>
+              l10n.settingsPushStatusDevTransportReady,
+            true => l10n.settingsPushStatusGranted,
           },
-        ),
-        BlocListener<PushNotificationBloc, PushNotificationState>(
-          bloc: bloc,
-          listenWhen: (a, b) => a.devFidCopiedTick != b.devFidCopiedTick,
-          listener: (ctx, _) {
-            showLucianPopupToast(ctx, message: ctx.l10n.settingsPushDevFidCopiedToast, tone: LucianToastTone.info);
-          },
-        ),
-      ],
-      child: BlocBuilder<PushNotificationBloc, PushNotificationState>(
-        bloc: bloc,
-        builder: (context, state) {
-          final l10n = context.l10n;
-          final theme = Theme.of(context);
-          final act = context.activityColors;
-          final statusText = switch (state.permission) {
-            final p when p.isGranted => switch (state.pushEnabled) {
-              false => l10n.settingsPushStatusDisabledApp,
-              true when state.isServerPushConnected => l10n.settingsPushStatusServerConnected,
-              true
-                  when state.configStatus == PushConfigStatus.devReady &&
-                      state.sdkRegistrationStatus == PushSdkRegistrationStatus.registered =>
-                l10n.settingsPushStatusDevTransportReady,
-              true => l10n.settingsPushStatusGranted,
-            },
-            final p when p.needsSystemSettings => l10n.settingsPushStatusDeniedOs,
-            final p when p.canRequestDialog => l10n.settingsPushStatusNotRequested,
-            _ => l10n.settingsPushStatusUnsupported,
-          };
-          final showRemoteServerPendingNote =
-              state.isEffectivelyActive && state.backendBindingStatus == PushBackendBindingStatus.unavailable;
-          final canInteract =
-              state.permission.isGranted || state.permission.canRequestDialog || state.permission.needsSystemSettings;
-          final maskedTail = state.maskedRegistrationTail;
-          final devTestEnabled = sl.isRegistered<AppConfig>() && sl<AppConfig>().fcmDevTest;
-          final showDevFidCopyButton = devTestEnabled && state.hasActiveRegistration && maskedTail != null;
+          final p when p.needsSystemSettings => l10n.settingsPushStatusDeniedOs,
+          final p when p.canRequestDialog => l10n.settingsPushStatusNotRequested,
+          _ => l10n.settingsPushStatusUnsupported,
+        };
+        final showRemoteServerPendingNote =
+            state.isEffectivelyActive && state.backendBindingStatus == PushBackendBindingStatus.unavailable;
+        final canInteract =
+            state.permission.isGranted || state.permission.canRequestDialog || state.permission.needsSystemSettings;
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Divider(height: 1, thickness: 1, indent: 66, endIndent: AppSpacing.md),
-              Semantics(
-                toggled: state.isEffectivelyActive,
-                child: ListTile(
-                  minTileHeight: AppSizes.minTouch + 8,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
-                  leading: ExcludeSemantics(
-                    child: Container(
-                      width: 38,
-                      height: 38,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: act.attendance.container,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(Icons.notifications_active_outlined, size: 20, color: act.attendance.foreground),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Divider(height: 1, thickness: 1, indent: 66, endIndent: AppSpacing.md),
+            Semantics(
+              toggled: state.isEffectivelyActive,
+              child: ListTile(
+                minTileHeight: AppSizes.minTouch + 8,
+                contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+                leading: ExcludeSemantics(
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: act.attendance.container, borderRadius: BorderRadius.circular(12)),
+                    child: Icon(Icons.notifications_active_outlined, size: 20, color: act.attendance.foreground),
+                  ),
+                ),
+                title: AppReadableText(
+                  l10n.settingsPushTitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                subtitle: AppReadableText(statusText, preferSingleLine: false),
+                trailing: canInteract
+                    ? ExcludeSemantics(
+                        child: LucianStretchySwitch(
+                          value: state.isEffectivelyActive,
+                          semanticLabel: l10n.settingsPushTitle,
+                          onChanged: state.requesting
+                              ? null
+                              : (enabled) => bloc.add(PushNotificationMasterToggled(enabled)),
+                        ),
+                      )
+                    : null,
+                onTap: !canInteract || state.requesting
+                    ? null
+                    : () => bloc.add(PushNotificationMasterToggled(!state.isEffectivelyActive)),
+              ),
+            ),
+            if (state.permission.canRequestDialog || state.permission.needsSystemSettings)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, AppSpacing.sm),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    onPressed: state.requesting
+                        ? null
+                        : () => bloc.add(
+                            state.permission.needsSystemSettings
+                                ? const PushNotificationOpenSettingsRequested()
+                                : const PushNotificationPermissionRequested(),
+                          ),
+                    icon: Icon(
+                      state.permission.needsSystemSettings ? Icons.open_in_new_rounded : Icons.notifications_outlined,
+                      size: AppSizes.iconSm,
+                    ),
+                    label: Text(
+                      state.permission.needsSystemSettings ? l10n.settingsPushOpenOsBtn : l10n.settingsPushGrantBtn,
                     ),
                   ),
-                  title: AppReadableText(
-                    l10n.settingsPushTitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: AppReadableText(statusText, preferSingleLine: false),
-                  trailing: canInteract
-                      ? ExcludeSemantics(
-                          child: LucianStretchySwitch(
-                            value: state.isEffectivelyActive,
-                            semanticLabel: l10n.settingsPushTitle,
-                            onChanged: state.requesting
-                                ? null
-                                : (enabled) => bloc.add(PushNotificationMasterToggled(enabled)),
-                          ),
-                        )
-                      : null,
-                  onTap: !canInteract || state.requesting
-                      ? null
-                      : () => bloc.add(PushNotificationMasterToggled(!state.isEffectivelyActive)),
                 ),
               ),
-              if (state.permission.canRequestDialog || state.permission.needsSystemSettings)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, AppSpacing.sm),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: OutlinedButton.icon(
-                      onPressed: state.requesting
-                          ? null
-                          : () => bloc.add(
-                              state.permission.needsSystemSettings
-                                  ? const PushNotificationOpenSettingsRequested()
-                                  : const PushNotificationPermissionRequested(),
-                            ),
-                      icon: Icon(
-                        state.permission.needsSystemSettings ? Icons.open_in_new_rounded : Icons.notifications_outlined,
-                        size: AppSizes.iconSm,
-                      ),
-                      label: Text(
-                        state.permission.needsSystemSettings ? l10n.settingsPushOpenOsBtn : l10n.settingsPushGrantBtn,
-                      ),
+            if (showRemoteServerPendingNote)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, AppSpacing.xs),
+                child: AppReadableText(
+                  l10n.settingsPushRemoteUnavailableNote,
+                  preferSingleLine: false,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ),
+            if (state.isEffectivelyActive) ...[
+              Semantics(
+                toggled: state.chatPushEnabled,
+                child: ListTile(
+                  dense: true,
+                  minTileHeight: AppSizes.minTouch,
+                  contentPadding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, 0),
+                  title: AppReadableText(
+                    l10n.settingsPushChatChannel,
+                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: AppReadableText(l10n.settingsPushChatChannelSub, preferSingleLine: false),
+                  trailing: ExcludeSemantics(
+                    child: LucianStretchySwitch(
+                      value: state.chatPushEnabled,
+                      semanticLabel: l10n.settingsPushChatChannel,
+                      onChanged: (v) => bloc.add(PushNotificationChannelToggled(chatEnabled: v)),
                     ),
                   ),
+                  onTap: () => bloc.add(PushNotificationChannelToggled(chatEnabled: !state.chatPushEnabled)),
                 ),
-              if (showRemoteServerPendingNote)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, AppSpacing.xs),
-                  child: AppReadableText(
-                    l10n.settingsPushRemoteUnavailableNote,
-                    preferSingleLine: false,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              Semantics(
+                toggled: state.schoolPushEnabled,
+                child: ListTile(
+                  dense: true,
+                  minTileHeight: AppSizes.minTouch,
+                  contentPadding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, AppSpacing.xs),
+                  title: AppReadableText(
+                    l10n.settingsPushSchoolChannel,
+                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                ),
-              if (showDevFidCopyButton)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, AppSpacing.sm),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-                      child: OutlinedButton.icon(
-                        onPressed: () => bloc.add(const PushDevFidCopyRequested()),
-                        icon: const Icon(Icons.content_copy_rounded, size: AppSizes.iconSm),
-                        label: Text(l10n.settingsPushCopyDevFidBtn(maskedTail)),
-                      ),
+                  subtitle: AppReadableText(l10n.settingsPushSchoolChannelSub, preferSingleLine: false),
+                  trailing: ExcludeSemantics(
+                    child: LucianStretchySwitch(
+                      value: state.schoolPushEnabled,
+                      semanticLabel: l10n.settingsPushSchoolChannel,
+                      onChanged: (v) => bloc.add(PushNotificationChannelToggled(schoolEnabled: v)),
                     ),
                   ),
+                  onTap: () => bloc.add(PushNotificationChannelToggled(schoolEnabled: !state.schoolPushEnabled)),
                 ),
-              if (state.isEffectivelyActive) ...[
-                Semantics(
-                  toggled: state.chatPushEnabled,
-                  child: ListTile(
-                    dense: true,
-                    minTileHeight: AppSizes.minTouch,
-                    contentPadding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, 0),
-                    title: AppReadableText(
-                      l10n.settingsPushChatChannel,
-                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: AppReadableText(l10n.settingsPushChatChannelSub, preferSingleLine: false),
-                    trailing: ExcludeSemantics(
-                      child: LucianStretchySwitch(
-                        value: state.chatPushEnabled,
-                        semanticLabel: l10n.settingsPushChatChannel,
-                        onChanged: (v) => bloc.add(PushNotificationChannelToggled(chatEnabled: v)),
-                      ),
-                    ),
-                    onTap: () => bloc.add(PushNotificationChannelToggled(chatEnabled: !state.chatPushEnabled)),
-                  ),
-                ),
-                Semantics(
-                  toggled: state.schoolPushEnabled,
-                  child: ListTile(
-                    dense: true,
-                    minTileHeight: AppSizes.minTouch,
-                    contentPadding: const EdgeInsets.fromLTRB(66, 0, AppSpacing.md, AppSpacing.xs),
-                    title: AppReadableText(
-                      l10n.settingsPushSchoolChannel,
-                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: AppReadableText(l10n.settingsPushSchoolChannelSub, preferSingleLine: false),
-                    trailing: ExcludeSemantics(
-                      child: LucianStretchySwitch(
-                        value: state.schoolPushEnabled,
-                        semanticLabel: l10n.settingsPushSchoolChannel,
-                        onChanged: (v) => bloc.add(PushNotificationChannelToggled(schoolEnabled: v)),
-                      ),
-                    ),
-                    onTap: () => bloc.add(PushNotificationChannelToggled(schoolEnabled: !state.schoolPushEnabled)),
-                  ),
-                ),
-              ],
+              ),
             ],
-          );
-        },
-      ),
+          ],
+        );
+      },
     );
   }
 }

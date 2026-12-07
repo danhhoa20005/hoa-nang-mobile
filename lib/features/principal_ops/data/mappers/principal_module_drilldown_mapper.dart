@@ -5,8 +5,9 @@ import '../../domain/entities/principal_module_drilldown_entities.dart';
 /// Mapper thuần cho các báo cáo drill-down Tài chính, Bếp/Kho, Báo cáo lưu trữ & Chỉ đạo đã gửi (`PR10`, `PR11`, `PR13`, `PR15`).
 abstract final class PrincipalModuleDrilldownMapper {
   static double _doubleOf(Object? raw) {
-    if (raw is num) return raw.toDouble();
-    return double.tryParse(raw?.toString() ?? '') ?? 0;
+    if (raw is num) return raw.isFinite ? raw.toDouble() : 0;
+    final parsed = double.tryParse(raw?.toString().trim() ?? '');
+    return parsed != null && parsed.isFinite ? parsed : 0;
   }
 
   static FinanceDebtsReport financeDebtsFromBody(Object? body) {
@@ -15,8 +16,8 @@ abstract final class PrincipalModuleDrilldownMapper {
     final rows = requireDataList(body).map(_debtItemFromJson).toList(growable: false);
     return FinanceDebtsReport(
       totalInvoices: summary.intOr('invoices', rows.length),
-      totalDebt: summary.optionalMoney('totalDebt'),
-      overdueDebt: summary.optionalMoney('overdueDebt'),
+      totalDebt: summary.optionalNonNegativeMoney('totalDebt'),
+      overdueDebt: summary.optionalNonNegativeMoney('overdueDebt'),
       items: rows,
     );
   }
@@ -26,9 +27,9 @@ abstract final class PrincipalModuleDrilldownMapper {
     studentName: e.strOr('studentName', PureL10n.pPrinFallbackStudent()),
     className: e.strOr('className'),
     period: e.strOr('period'),
-    totalAmount: e.optionalMoney('totalAmount'),
-    paidAmount: e.optionalMoney('paidAmount'),
-    remainingAmount: e.optionalMoney('remainingAmount'),
+    totalAmount: e.optionalNonNegativeMoney('totalAmount'),
+    paidAmount: e.optionalNonNegativeMoney('paidAmount'),
+    remainingAmount: e.optionalNonNegativeMoney('remainingAmount'),
     status: e.strOr('status', 'unpaid'),
     overdue: e.boolOr('overdue'),
     dueDate: e.dateTime('dueDate'),

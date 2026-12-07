@@ -173,20 +173,31 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       return;
     }
 
+    final sameDate = state.dateKey == dateKey && state.summary != null;
+    Failure? partialWarning = emergencyRes.failureOrNull;
+    partialWarning ??= _nonIgnoredAuxFailure(pickupsRes.failureOrNull);
+    partialWarning ??= _nonIgnoredAuxFailure(deliveriesRes.failureOrNull);
+
     _emitSecurityLoaded(
       emit,
       dateKey: dateKey,
       summary: summary,
       emergencyOk: emergencyRes.isSuccess,
-      emergencyFailure: emergencyRes.failureOrNull,
+      emergencyFailure: partialWarning,
       activeEmergency: emergencyRes.valueOrNull,
-      visitors: visitorsRes.valueOrNull ?? summary.visitorsInside,
-      incidents: incidentsRes.valueOrNull ?? summary.incidents,
-      deliveries: deliveriesRes.valueOrNull ?? const <GuardSupplierDelivery>[],
-      liveEvents: liveEventsRes.valueOrNull ?? const <GuardLiveScanEvent>[],
-      scheduledPickups: pickupsRes.valueOrNull ?? const <GuardPickupRecord>[],
-      handovers: handoversRes.valueOrNull ?? summary.handovers,
+      visitors: visitorsRes.valueOrNull ?? (sameDate ? state.visitorsInside : summary.visitorsInside),
+      incidents: incidentsRes.valueOrNull ?? (sameDate ? state.openIncidents : summary.incidents),
+      deliveries: deliveriesRes.valueOrNull ?? (sameDate ? state.todayDeliveries : const <GuardSupplierDelivery>[]),
+      liveEvents: liveEventsRes.valueOrNull ?? (sameDate ? state.liveEvents : const <GuardLiveScanEvent>[]),
+      scheduledPickups: pickupsRes.valueOrNull ?? (sameDate ? state.scheduledPickups : const <GuardPickupRecord>[]),
+      handovers: handoversRes.valueOrNull ?? (sameDate ? state.handovers : summary.handovers),
     );
+  }
+
+  static Failure? _nonIgnoredAuxFailure(Failure? f) {
+    if (f == null || f is CancelledFailure) return null;
+    if (f is ForbiddenFailure && f.isModuleDisabled) return null;
+    return f;
   }
 
   void _emitSecurityLoaded(
@@ -210,7 +221,7 @@ class GuardDashboardBloc extends Bloc<GuardDashboardEvent, GuardDashboardState> 
       activeEmergency: emergencyOk && activeEmergency != null && activeEmergency.isActive ? activeEmergency : null,
       clearEmergency: emergencyOk && (activeEmergency == null || !activeEmergency.isActive),
       emergencyFailure: emergencyFailure,
-      clearEmergencyFailure: emergencyOk,
+      clearEmergencyFailure: emergencyFailure == null,
       summary: summary,
       visitorsInside: List.unmodifiable(visitors.where((v) => v.isInside)),
       openIncidents: List.unmodifiable(incidents.where((inc) => !inc.isClosed)),

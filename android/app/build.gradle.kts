@@ -32,6 +32,11 @@ val hasReleaseKeystore =
 // khi truyền tường minh `-PallowDebugReleaseSigning=true`. Mặc định fail-closed.
 val allowDebugReleaseSigning =
     (project.findProperty("allowDebugReleaseSigning")?.toString()?.equals("true", ignoreCase = true) == true)
+val isPlayStoreBundleRequested =
+    gradle.startParameter.taskNames.any { taskName -> taskName.lowercase().contains("bundle") }
+val enableSelfUpdateInstaller =
+    (project.findProperty("enableSelfUpdateInstaller")?.toString()?.lowercase())?.let { it == "true" }
+        ?: !isPlayStoreBundleRequested
 
 gradle.taskGraph.whenReady {
     val isReleaseTaskRequested = allTasks.any { task ->
@@ -69,6 +74,14 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = false
+        }
+    }
+
+    if (enableSelfUpdateInstaller) {
+        sourceSets {
+            getByName("release") {
+                manifest.srcFile("src/selfupdate/AndroidManifest.xml")
+            }
         }
     }
 

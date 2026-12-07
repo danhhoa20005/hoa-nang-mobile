@@ -45,6 +45,7 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
             statusFilter != state.statusFilter ||
             departmentFilter != state.departmentFilter ||
             priorityFilter != state.priorityFilter;
+        final keepSubmitting = state.submitStatus == SubmitStatus.submitting;
         emit(
           state.copyWith(
             status: LoadStatus.loading,
@@ -56,8 +57,8 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
             priorityFilter: priorityFilter,
             clearPriorityFilter: priorityFilter == null,
             clearFailure: true,
-            submitStatus: SubmitStatus.idle,
-            clearSubmitFailure: true,
+            submitStatus: keepSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
+            clearSubmitFailure: !keepSubmitting,
           ),
         );
         await _fetch(
@@ -69,12 +70,13 @@ class StaffTasksBloc extends Bloc<StaffTasksEvent, StaffTasksState> {
           c: cancellation,
         );
       case StaffTasksRefreshed():
+        final keepSubmitting = state.submitStatus == SubmitStatus.submitting;
         emit(
           state.copyWith(
             status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
             clearFailure: true,
-            submitStatus: SubmitStatus.idle,
-            clearSubmitFailure: true,
+            submitStatus: keepSubmitting ? SubmitStatus.submitting : SubmitStatus.idle,
+            clearSubmitFailure: !keepSubmitting,
           ),
         );
         await _fetch(

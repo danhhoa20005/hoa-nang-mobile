@@ -146,5 +146,5 @@ final class StorageFailure extends Failure {
 
 /// Lỗi chưa phân loại.
 final class UnknownFailure extends Failure {
-  const UnknownFailure({super.message});
+  const UnknownFailure({super.message, super.code});
 }

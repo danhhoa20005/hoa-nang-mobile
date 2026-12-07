@@ -1,3 +1,4 @@
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -16,7 +17,9 @@ class TuitionRepositoryImpl implements TuitionRepository {
   @override
   Future<Result<List<TuitionInvoice>>> getStudentInvoices(String studentId, {Cancellation? cancellation}) {
     final targetStudentId = studentId.trim();
-    if (targetStudentId.isEmpty) return Future.value(const Result.success([]));
+    if (targetStudentId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'EMPTY_STUDENT_ID')));
+    }
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.tuitionByStudent(targetStudentId), cancellation: cancellation);
       return requireDataList(
@@ -27,24 +30,42 @@ class TuitionRepositoryImpl implements TuitionRepository {
 
   @override
   Future<Result<List<TuitionPayment>>> getInvoicePayments(String invoiceId, {Cancellation? cancellation}) {
+    final targetInvoiceId = invoiceId.trim();
+    if (targetInvoiceId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'EMPTY_INVOICE_ID')));
+    }
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.paymentsByInvoice(invoiceId), cancellation: cancellation);
-      return requireDataList(body).map(TuitionMapper.paymentFromJson).toList(growable: false);
+      final body = await _client.get(ApiEndpoints.paymentsByInvoice(targetInvoiceId), cancellation: cancellation);
+      return requireDataList(body)
+          .map(TuitionMapper.paymentFromJson)
+          .where((p) => p.invoiceId.isEmpty || p.invoiceId == targetInvoiceId)
+          .toList(growable: false);
     });
   }
 
   @override
   Future<Result<List<TuitionAdjustment>>> getInvoiceAdjustments(String invoiceId, {Cancellation? cancellation}) {
+    final targetInvoiceId = invoiceId.trim();
+    if (targetInvoiceId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'EMPTY_INVOICE_ID')));
+    }
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.invoiceAdjustments(invoiceId), cancellation: cancellation);
-      return requireDataList(body).map(TuitionMapper.adjustmentFromJson).toList(growable: false);
+      final body = await _client.get(ApiEndpoints.invoiceAdjustments(targetInvoiceId), cancellation: cancellation);
+      return requireDataList(body)
+          .map(TuitionMapper.adjustmentFromJson)
+          .where((a) => a.invoiceId.isEmpty || a.invoiceId == targetInvoiceId)
+          .toList(growable: false);
     });
   }
 
   @override
   Future<Result<TuitionReceipt>> getPaymentReceipt(String paymentId, {Cancellation? cancellation}) {
+    final targetPaymentId = paymentId.trim();
+    if (targetPaymentId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'EMPTY_PAYMENT_ID')));
+    }
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.receipt(paymentId), cancellation: cancellation);
+      final body = await _client.get(ApiEndpoints.receipt(targetPaymentId), cancellation: cancellation);
       return TuitionMapper.receiptFromJson(requireDataMap(body));
     });
   }

@@ -35,7 +35,8 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     on<AccountantTuitionClassroomChanged>(_onClassroomChanged, transformer: restartable());
     on<AccountantTuitionStatusFilterChanged>(_onStatusFilterChanged, transformer: restartable());
     on<AccountantTuitionSearchChanged>((e, emit) async {
-      emit(state.copyWith(searchQuery: e.query));
+      _loadCancel?.cancel();
+      emit(state.copyWith(searchQuery: e.query, invoicePage: 1, loadingMoreInvoices: false));
       await _loadInvoicesOnly(emit);
     }, transformer: restartable());
     on<AccountantTuitionPaymentRecorded>(
@@ -140,11 +141,18 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   }
 
   Future<void> _onClassroomChanged(AccountantTuitionClassroomChanged e, Emitter<AccountantTuitionState> emit) async {
+    final changed = e.classroomId != state.classroomFilter;
     emit(
       state.copyWith(
         classroomFilter: e.classroomId,
         clearClassroomFilter: e.classroomId == null,
-        status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
+        invoices: changed ? const [] : null,
+        invoicePage: changed ? 1 : null,
+        invoiceTotalPages: changed ? 1 : null,
+        invoiceTotal: changed ? 0 : null,
+        loadingMoreInvoices: changed ? false : null,
+        clearDebtReport: changed,
+        status: changed || !state.status.hasContent ? LoadStatus.loading : LoadStatus.refreshing,
       ),
     );
     await _loadAll(emit, month: state.month);
@@ -154,10 +162,13 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
     AccountantTuitionStatusFilterChanged e,
     Emitter<AccountantTuitionState> emit,
   ) async {
+    _loadCancel?.cancel();
     emit(
       state.copyWith(
         statusFilter: e.statusFilter,
         clearStatusFilter: e.statusFilter == null,
+        invoicePage: 1,
+        loadingMoreInvoices: false,
         status: state.status.hasContent ? LoadStatus.refreshing : LoadStatus.loading,
       ),
     );
@@ -336,9 +347,10 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
   }
 
   Future<void> _onBulkPreviewed(AccountantTuitionBulkPreviewed event, Emitter<AccountantTuitionState> emit) async {
+    final requestedPeriod = event.input.period;
     emit(state.copyWith(bulkPreviewLoading: true, clearSubmitFailure: true));
     final res = await _repo.previewBulkTuition(event.input);
-    if (emit.isDone) return;
+    if (emit.isDone || requestedPeriod != state.month.periodKey) return;
     res.fold(
       (f) => emit(state.copyWith(bulkPreviewLoading: false, submitStatus: SubmitStatus.failure, submitFailure: f)),
       (preview) => emit(state.copyWith(bulkPreviewLoading: false, bulkPreview: preview)),

@@ -8,10 +8,11 @@ sealed class TuitionReceiptEvent extends Equatable {
 }
 
 final class TuitionReceiptStarted extends TuitionReceiptEvent {
-  const TuitionReceiptStarted(this.paymentId);
+  const TuitionReceiptStarted(this.paymentId, {this.expectedInvoiceId});
 
   final String paymentId;
+  final String? expectedInvoiceId;
 
   @override
-  List<Object?> get props => [paymentId];
+  List<Object?> get props => [paymentId, expectedInvoiceId];
 }

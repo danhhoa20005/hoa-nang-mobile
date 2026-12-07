@@ -220,13 +220,21 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
         ),
         body: ClassScope(
           onChanged: (room) {
+            final bloc = context.read<TeacherPickupBloc>();
+            final cur = bloc.state.classroomId;
+            if (cur != null && cur != room.id && bloc.state.actionStatus == SubmitStatus.submitting) {
+              selectClassroom(context, cur);
+              return;
+            }
             _searchController.clear();
-            context.read<TeacherPickupBloc>().add(TeacherPickupClassChanged(room.id));
+            bloc.add(TeacherPickupClassChanged(room.id));
           },
           builder: (context, room) {
             final multi = context.select<ClassSelectorBloc, bool>((b) => b.state.hasMultiple);
             return BlocBuilder<TeacherPickupBloc, TeacherPickupState>(
               builder: (context, state) {
+                final synced = state.classroomId == null || state.classroomId == room.id;
+                final effectiveStatus = synced ? state.status : LoadStatus.loading;
                 final todayKey = SchoolTime.todayKey();
                 final activeDateKey = state.effectiveDateKey(todayKey);
                 final isToday = !state.isReadOnlyDate(todayKey);
@@ -268,7 +276,7 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                       ),
                     Expanded(
                       child: AsyncContent(
-                        status: state.status,
+                        status: effectiveStatus,
                         failure: state.failure,
                         onRetry: () => context.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed()),
                         onRefresh: _refresh,

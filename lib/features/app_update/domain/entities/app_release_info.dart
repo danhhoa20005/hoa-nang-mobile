@@ -1,9 +1,15 @@
 import 'package:equatable/equatable.dart';
 
-/// Thông tin bản phát hành mới công khai (Store-compliant, chỉ chứa siêu dữ liệu và liên kết HTTPS).
-///
-/// SECURITY (FR-020): Tuyệt đối không chứa đường dẫn tải trực tiếp tệp nhị phân (`.apk`/`.ipa`)
-/// và không kích hoạt cài đặt gói ngoài cửa hàng ứng dụng.
+/// Kết quả kích hoạt trình cài đặt gói cập nhật cấp hệ điều hành.
+enum ApkInstallOutcome {
+  /// Đã mở hộp thoại trình cài đặt gói của Android (`PackageInstaller`).
+  launched,
+
+  /// Cần người dùng bật quyền "Cài đặt ứng dụng không xác định" lần đầu; sẽ tự tiếp tục khi quay lại.
+  permissionRequired,
+}
+
+/// Thông tin bản phát hành mới công khai từ kho chính thức của Hoa Nắng School.
 class AppReleaseInfo extends Equatable {
   const AppReleaseInfo({
     required this.tagName,
@@ -11,9 +17,14 @@ class AppReleaseInfo extends Equatable {
     required this.releaseNotes,
     required this.htmlUrl,
     this.publishedAt,
+    this.apkDownloadUrl,
+    this.apkFileName,
+    this.apkSizeBytes,
   });
 
   static const String officialRepoHttpsPrefix = 'https://github.com/danhhoa20005/hoa-nang-mobile/';
+  static const String officialDownloadHttpsPrefix =
+      'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/';
 
   final String tagName;
   final String version;
@@ -21,13 +32,20 @@ class AppReleaseInfo extends Equatable {
   final String htmlUrl;
   final DateTime? publishedAt;
 
+  /// Đường dẫn HTTPS chính thức của tệp `.apk` đính kèm trên GitHub Release (chỉ có khi kênh tự cập nhật bật).
+  final String? apkDownloadUrl;
+  final String? apkFileName;
+  final int? apkSizeBytes;
+
+  bool get hasDirectApk => apkDownloadUrl != null && apkDownloadUrl!.isNotEmpty;
+
   /// Chuẩn hóa chuỗi phiên bản (bỏ tiền tố `v`/`V` và hậu tố build `+...`) để hiển thị và lưu đối chiếu.
   static String normalizeVersion(String raw) {
     final withoutPrefix = raw.trim().replaceFirst(RegExp(r'^[vV]'), '');
     return withoutPrefix.split('+').first.trim();
   }
 
-  /// Kiểm tra nghiêm ngặt liên kết phát hành phải là HTTPS thuộc kho chính thức, không trỏ tới tệp cài đặt.
+  /// Kiểm tra nghiêm ngặt liên kết trang phát hành phải là HTTPS thuộc kho chính thức, không trỏ tới tệp nhị phân.
   static bool isValidOfficialReleaseUrl(String rawUrl) {
     final trimmed = rawUrl.trim();
     if (!trimmed.startsWith(officialRepoHttpsPrefix)) return false;
@@ -43,6 +61,25 @@ class AppReleaseInfo extends Equatable {
     }
     final lowerPath = uri.path.toLowerCase();
     return !lowerPath.endsWith('.apk') && !lowerPath.endsWith('.aab') && !lowerPath.endsWith('.ipa');
+  }
+
+  /// Kiểm tra nghiêm ngặt đường dẫn tải gói `.apk` phải là HTTPS thuộc đúng `releases/download/` của kho chính thức.
+  static bool isValidOfficialApkDownloadUrl(String rawUrl) {
+    final trimmed = rawUrl.trim();
+    if (!trimmed.startsWith(officialDownloadHttpsPrefix)) return false;
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || uri.scheme != 'https' || uri.host != 'github.com') return false;
+    if (uri.userInfo.isNotEmpty || uri.pathSegments.contains('..') || uri.pathSegments.contains('.')) {
+      return false;
+    }
+    if (uri.pathSegments.length < 6 ||
+        uri.pathSegments[0] != 'danhhoa20005' ||
+        uri.pathSegments[1] != 'hoa-nang-mobile' ||
+        uri.pathSegments[2] != 'releases' ||
+        uri.pathSegments[3] != 'download') {
+      return false;
+    }
+    return uri.path.toLowerCase().endsWith('.apk');
   }
 
   /// So sánh hai chuỗi phiên bản theo chuẩn SemVer (`major.minor.patch`).
@@ -86,5 +123,14 @@ class AppReleaseInfo extends Equatable {
   }
 
   @override
-  List<Object?> get props => [tagName, version, releaseNotes, htmlUrl, publishedAt];
+  List<Object?> get props => [
+    tagName,
+    version,
+    releaseNotes,
+    htmlUrl,
+    publishedAt,
+    apkDownloadUrl,
+    apkFileName,
+    apkSizeBytes,
+  ];
 }

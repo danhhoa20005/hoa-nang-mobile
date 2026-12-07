@@ -59,12 +59,16 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
       return;
     }
     if (event is ClassStudentsSearchChanged) {
+      final trimmed = event.query.trim();
+      if (state.classroomId == null || (trimmed == state.search && !state.status.isBusy)) return;
+      _cancellation?.cancel();
+      _loadMoreCancellation?.cancel();
+      _generation++;
       if (_debounceDuration > Duration.zero) {
         await Future<void>.delayed(_debounceDuration);
         if (emit.isDone) return;
       }
-      final trimmed = event.query.trim();
-      if (state.classroomId == null || trimmed == state.search) return;
+      if (state.classroomId == null || (trimmed == state.search && !state.status.isBusy)) return;
     }
 
     switch (event) {

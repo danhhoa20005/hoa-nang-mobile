@@ -1054,6 +1054,10 @@ void main() {
         // Cấp quyền -> Settings phải ghi rõ thông báo đẩy từ xa đang chờ máy chủ trường (MTEST-07 / MTEST-25),
         // tuyệt đối không hiện "Connected to school server push notifications" giả.
         const grantedPushState = PushNotificationState(
+          configStatus: PushConfigStatus.devReady,
+          sdkRegistrationStatus: PushSdkRegistrationStatus.registered,
+          hasActiveRegistration: true,
+          maskedRegistrationTail: '••••7wZ0',
           permission: SystemNotificationPermission.granted,
           promptDismissed: true,
           grantedTick: 1,
@@ -1065,8 +1069,12 @@ void main() {
         clearLucianPopupToasts();
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('Remote background push'), findsOneWidget);
-        expect(find.text('Connected to school server push notifications'), findsNothing);
+        expect(find.textContaining('Remote background alerts'), findsOneWidget);
+        expect(find.text('Connected to school notifications'), findsNothing);
+        // Tuyệt đối không lộ từ ngữ kiểm thử / dev / FCM / FID trên giao diện người dùng.
+        for (final forbiddenUiWord in ['FCM', 'FID', 'Dev', 'kiểm thử', 'thử nghiệm']) {
+          expect(find.textContaining(forbiddenUiWord), findsNothing, reason: 'UI leaked $forbiddenUiWord');
+        }
 
         // MTEST-25: Hộp thoại an toàn Chat chỉ hướng dẫn kênh nhà trường & lưu trữ, không có nút Report/Block giả.
         final navContext = tester.element(find.byType(AccountPreferencesCard));
@@ -1221,7 +1229,11 @@ void main() {
       expect(settingsGradle.contains('id("com.google.gms.google-services")'), isTrue);
       expect(appGradle.contains('if (file("google-services.json").exists())'), isTrue);
 
-      // 3. Sao chép FID qua clipboard trong RAM: state chỉ lộ 4 ký tự cuối, xóa sạch ngay khi đăng xuất.
+      // 3. Ghi chẩn đoán vào RedactedLogger (chỉ hiện đuôi 4 ký tự đã che trong log, không lộ FID thô).
+      final logs = <String>[];
+      RedactedLogger.debugSink = ({required message, required name, error, stackTrace}) {
+        logs.add('$name:$message');
+      };
       final copiedFids = <String>[];
       final adapter = _FakePushMessagingAdapter();
       addTearDown(adapter.dispose);
@@ -1246,6 +1258,8 @@ void main() {
       expect(bloc.state.hasActiveRegistration, isTrue);
       expect(bloc.state.maskedRegistrationTail, '••••7wZ0');
       expect(bloc.state.toString().contains(rawSecretFid), isFalse);
+      expect(logs.join('\n').contains('tail=••••7wZ0'), isTrue);
+      expect(logs.join('\n').contains(rawSecretFid), isFalse);
 
       bloc.add(const PushDevFidCopyRequested());
       await Future<void>.delayed(const Duration(milliseconds: 15));

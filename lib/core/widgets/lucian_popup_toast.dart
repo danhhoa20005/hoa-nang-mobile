@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_text_scale.dart';
 import '../theme/app_tokens.dart';
 import 'lucian_toast_card.dart';
 
@@ -152,57 +153,69 @@ class _LucianToastDeckViewState extends State<_LucianToastDeckView> {
       builder: (context, _, _) {
         final items = List<LucianToastEntry>.of(widget.controller._items);
         if (items.isEmpty) return const SizedBox.shrink();
-        final reducedMotion = MediaQuery.disableAnimationsOf(context);
+        final media = MediaQuery.of(context);
+        final safeScaler = AppTextScale.clampToMinimum(media.textScaler);
         final open = widget.controller._expanded && items.length > 1;
-        final deckHeight = open
-            ? items.length * kLucianToastHeight + (items.length - 1) * _kToastGap + 8
-            : kLucianToastHeight + 28;
-        final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+        final backPad = open ? 0.0 : (items.length - 1) * 8.0;
+
+        Widget buildCard(int index, LucianToastEntry item) => LucianToastCard(
+          key: ValueKey(item.id),
+          item: item,
+          depthFromFront: items.length - 1 - index,
+          expanded: open,
+          canExpand: items.length > 1,
+          onToggleExpand: () => widget.controller.toggleExpanded(),
+          onUndo: () => widget.controller.markUndone(item.id),
+          onDismiss: () => widget.controller.dismiss(item.id),
+        );
+
+        final Widget deckChild;
+        if (open) {
+          deckChild = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var idx = items.length - 1; idx >= 0; idx--) ...[
+                buildCard(idx, items[idx]),
+                if (idx > 0) const SizedBox(height: _kToastGap),
+              ],
+            ],
+          );
+        } else {
+          deckChild = Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topRight,
+            children: [
+              for (var idx = 0; idx < items.length - 1; idx++)
+                Positioned(
+                  key: ValueKey('back-${items[idx].id}'),
+                  left: 0,
+                  right: 0,
+                  top: (items.length - 1 - idx) * 8.0,
+                  child: buildCard(idx, items[idx]),
+                ),
+              Padding(
+                padding: EdgeInsets.only(bottom: backPad),
+                child: buildCard(items.length - 1, items.last),
+              ),
+            ],
+          );
+        }
 
         return Positioned(
+          top: AppSpacing.xs,
           left: AppSpacing.md,
-          right: AppSpacing.md,
-          bottom: AppSpacing.md + bottomInset,
-          child: SafeArea(
-            top: false,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Semantics(
-                  liveRegion: true,
-                  label: items.last.message,
-                  child: AnimatedContainer(
-                    duration: reducedMotion ? Duration.zero : kLucianToastExitDuration,
-                    curve: Curves.easeOut,
-                    height: deckHeight,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.bottomCenter,
-                      children: [
-                        for (final (k, item) in items.indexed)
-                          AnimatedPositioned(
-                            key: ValueKey(item.id),
-                            duration: reducedMotion ? Duration.zero : kLucianToastEnterDuration,
-                            curve: kLucianToastEnterCurve,
-                            left: 0,
-                            right: 0,
-                            bottom: open
-                                ? (items.length - 1 - k) * (kLucianToastHeight + _kToastGap)
-                                : (items.length - 1 - k) * 11.0,
-                            child: LucianToastCard(
-                              item: item,
-                              depthFromFront: items.length - 1 - k,
-                              expanded: open,
-                              canExpand: items.length > 1,
-                              onToggleExpand: () => widget.controller.toggleExpanded(),
-                              onUndo: () => widget.controller.markUndone(item.id),
-                              onDismiss: () => widget.controller.dismiss(item.id),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
+          right: AppSpacing.xxs,
+          child: MediaQuery(
+            data: media.copyWith(textScaler: safeScaler),
+            child: SafeArea(
+              bottom: false,
+              left: false,
+              child: Align(
+                alignment: Alignment.topRight,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 348),
+                  child: Semantics(liveRegion: true, label: items.last.message, child: deckChild),
                 ),
               ),
             ),
