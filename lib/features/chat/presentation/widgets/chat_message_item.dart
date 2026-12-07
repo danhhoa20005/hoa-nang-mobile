@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/domain_cards.dart';
 import '../../../../core/widgets/lucian_send_button.dart';
 import '../bloc/chat_thread_bloc.dart';
 
-/// Một dòng tin nhắn kèm trạng thái gửi (đang gửi / chưa rõ kết quả / gửi lỗi + nút hành động).
+/// Một dòng tin nhắn kèm trạng thái gửi/đã xem (đang gửi / đã gửi / đã xem / chưa rõ kết quả / gửi lỗi).
 class ChatMessageItem extends StatelessWidget {
   const ChatMessageItem({
     super.key,
@@ -32,6 +33,11 @@ class ChatMessageItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final readAt = item.message.readAt;
+    final isSeen = readAt != null;
+    final receiptColor = isSeen ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant;
+    final receiptLabel = isSeen ? l10n.chatSeenAt(Formatters.time(readAt)) : l10n.ptUpChatSentConfirmed;
+
     return Column(
       crossAxisAlignment: isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
@@ -56,11 +62,14 @@ class ChatMessageItem extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.done_rounded, size: 12, color: theme.colorScheme.onSurfaceVariant),
+                Icon(isSeen ? Icons.done_all_rounded : Icons.done_rounded, size: 13, color: receiptColor),
                 const SizedBox(width: 3),
                 Text(
-                  l10n.ptUpChatSentConfirmed,
-                  style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  receiptLabel,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: receiptColor,
+                    fontWeight: isSeen ? FontWeight.w700 : FontWeight.w400,
+                  ),
                 ),
               ],
             ),
@@ -110,10 +119,26 @@ class _DeliveryControls extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(
-            reason,
-            textAlign: TextAlign.end,
-            style: theme.textTheme.labelSmall?.copyWith(color: color),
+          Semantics(
+            liveRegion: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isUnknown ? Icons.help_outline_rounded : Icons.error_outline_rounded,
+                  size: AppSizes.iconMetadata,
+                  color: color,
+                ),
+                const SizedBox(width: AppSpacing.xxs),
+                Flexible(
+                  child: Text(
+                    reason,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
           ),
           Wrap(
             alignment: WrapAlignment.end,

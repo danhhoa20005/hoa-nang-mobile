@@ -30,7 +30,7 @@ class _LucianErrorShakeState extends State<LucianErrorShake> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+    _controller = AnimationController(vsync: this, duration: AppDurations.springSlow);
     const curve = Cubic(0.36, 0.07, 0.19, 0.97);
     final curved = CurvedAnimation(parent: _controller, curve: curve);
     _dx = TweenSequence<double>([
@@ -98,11 +98,7 @@ class _LucianBlinkingEyeState extends State<LucianBlinkingEye> with SingleTicker
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 420),
-      value: widget.revealed ? 1.0 : 0.0,
-    );
+    _controller = AnimationController(vsync: this, duration: AppDurations.spring, value: widget.revealed ? 1.0 : 0.0);
     _open = CurvedAnimation(parent: _controller, curve: const Cubic(0.34, 1.35, 0.5, 1.0));
   }
 
@@ -223,7 +219,7 @@ class LucianFocusHalo extends StatelessWidget {
         : (focused ? accent.withValues(alpha: 0.16) : Colors.transparent);
 
     return AnimatedContainer(
-      duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 240),
+      duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.medium,
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         borderRadius: AppRadius.buttonRadius,

@@ -2386,6 +2386,93 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rdChatEmptyArchivedTitle => 'No archived conversations';
 
   @override
+  String chatFilterUnread(int count) {
+    return 'Unread ($count)';
+  }
+
+  @override
+  String get chatSeen => 'Seen';
+
+  @override
+  String chatSeenAt(String time) {
+    return 'Seen · $time';
+  }
+
+  @override
+  String get chatCopyAction => 'Copy message';
+
+  @override
+  String get chatCopiedToast => 'Message copied to clipboard';
+
+  @override
+  String get chatEditingBanner => 'Editing message';
+
+  @override
+  String get chatCancelEdit => 'Cancel edit';
+
+  @override
+  String chatDraftBadge(String draft) {
+    return '[Draft] $draft';
+  }
+
+  @override
+  String get chatRoleHomeroomTeacher => 'Homeroom teacher';
+
+  @override
+  String chatRoleParentOf(String student) {
+    return 'Parent of $student';
+  }
+
+  @override
+  String get chatUnreadDivider => 'New messages';
+
+  @override
+  String get chatJumpToLatest => 'Latest';
+
+  @override
+  String chatJumpToNewCount(int count) {
+    return '$count new';
+  }
+
+  @override
+  String get chatArchivedThreadBanner => 'This conversation is currently archived.';
+
+  @override
+  String get chatQuickRepliesLabel => 'Quick replies';
+
+  @override
+  String get chatQuickRepliesToggle => 'Toggle quick replies';
+
+  @override
+  String get chatQuickParent1 => 'Please keep an extra eye on my child today';
+
+  @override
+  String get chatQuickParent2 => 'We will pick up a little later today';
+
+  @override
+  String get chatQuickParent3 => 'My child ate and slept well at home this morning';
+
+  @override
+  String get chatQuickParent4 => 'Received, thank you teacher';
+
+  @override
+  String get chatQuickTeacher1 => 'Received your message, thank you';
+
+  @override
+  String get chatQuickTeacher2 => 'Settled into class happily today';
+
+  @override
+  String get chatQuickTeacher3 => 'Finished lunch well and napped soundly';
+
+  @override
+  String get chatQuickTeacher4 => 'Please check today\'s Care Book for full details';
+
+  @override
+  String chatCharCount(int current, int max) {
+    return '$current/$max';
+  }
+
+  @override
   String get classroomsSwitchClass => 'Choose class';
 
   @override
@@ -9346,6 +9433,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsDetailTitle => 'Notification details';
 
   @override
+  String get pushBannerTitle => 'Enable system notifications';
+
+  @override
+  String get pushBannerBody =>
+      'Receive instant teacher/parent messages and child pickup alerts on your status bar and lock screen.';
+
+  @override
+  String get pushBannerAllowAction => 'Allow notifications';
+
+  @override
+  String get pushBannerLaterAction => 'Not now';
+
+  @override
+  String get pushBannerDeniedTitle => 'System notifications are turned off';
+
+  @override
+  String get pushBannerDeniedBody => 'Open device notification settings to re-enable message and pickup alerts.';
+
+  @override
+  String get pushOpenSettingsAction => 'Open settings';
+
+  @override
+  String get pushGrantedToast => 'System notifications enabled.';
+
+  @override
   String get nutritionTitle => 'Weekly Menu';
 
   @override
@@ -14268,6 +14380,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpdateCheckFailed => 'Unable to check for updates right now. Please try again later.';
+
+  @override
+  String get settingsPushTitle => 'System push notifications';
+
+  @override
+  String get settingsPushStatusGranted => 'On-device alerts active while app is running';
+
+  @override
+  String get settingsPushStatusServerConnected => 'Connected to school server push notifications';
+
+  @override
+  String get settingsPushStatusDevTransportReady => 'FCM Dev transport ready (not linked to school server)';
+
+  @override
+  String get settingsPushRemoteUnavailableNote =>
+      'Remote background push while the app is closed will activate once the school server enables push delivery.';
+
+  @override
+  String get settingsPushStatusDisabledApp => 'Paused in app settings';
+
+  @override
+  String get settingsPushStatusNotRequested => 'Permission not yet granted';
+
+  @override
+  String get settingsPushStatusDeniedOs => 'Blocked in device Settings — tap to open';
+
+  @override
+  String get settingsPushStatusUnsupported => 'Not supported on this platform';
+
+  @override
+  String get settingsPushChatChannel => 'Teacher & Parent messages';
+
+  @override
+  String get settingsPushChatChannelSub => 'On-device status-bar alert when new messages arrive about your child';
+
+  @override
+  String get settingsPushSchoolChannel => 'School & pickup alerts';
+
+  @override
+  String get settingsPushSchoolChannelSub => 'On-device status-bar alert for classroom notices and pickup updates';
+
+  @override
+  String get settingsPushGrantBtn => 'Grant permission';
+
+  @override
+  String get settingsPushOpenOsBtn => 'Open device notification settings';
+
+  @override
+  String settingsPushCopyDevFidBtn(String tail) {
+    return 'Copy Dev test FID ($tail)';
+  }
+
+  @override
+  String get settingsPushDevFidCopiedToast => 'Copied Dev test FID to clipboard.';
 
   @override
   String get payrollTitle => 'My Payslip';

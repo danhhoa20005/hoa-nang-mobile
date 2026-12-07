@@ -7,5 +7,13 @@
   "notificationsEmptyTitle": "Chưa có thông báo nào",
   "notificationsEmptyUnreadTitle": "Không có thông báo chưa đọc",
   "notificationsEmptyMessage": "Thông báo mới từ nhà trường và lớp học sẽ hiển thị tại đây.",
-  "notificationsDetailTitle": "Chi tiết thông báo"
+  "notificationsDetailTitle": "Chi tiết thông báo",
+  "pushBannerTitle": "Bật thông báo đẩy ngoài màn hình",
+  "pushBannerBody": "Nhận ngay tin nhắn từ giáo viên/phụ huynh và thông báo đón trả của bé trên thanh trạng thái và màn hình khóa.",
+  "pushBannerAllowAction": "Cho phép thông báo",
+  "pushBannerLaterAction": "Để sau",
+  "pushBannerDeniedTitle": "Thông báo hệ thống đang tắt",
+  "pushBannerDeniedBody": "Mở Cài đặt thông báo của thiết bị để bật lại chuông báo tin nhắn và đón trả trẻ.",
+  "pushOpenSettingsAction": "Mở cài đặt máy",
+  "pushGrantedToast": "Đã bật thông báo đẩy ngoài màn hình."
 }

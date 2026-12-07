@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../../l10n/gen/pure_l10n.dart';
@@ -199,15 +200,20 @@ class MessageBubble extends StatelessWidget {
     final bg = isMine ? scheme.primary : scheme.surface;
     final fg = isMine ? scheme.onPrimary : scheme.onSurface;
     final meta = [Formatters.time(time), if (edited && editedLabel != null) editedLabel!].join(' · ');
-    return Align(
-      alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
-        child: Semantics(
-          onLongPressHint: onLongPress != null
-              ? (Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonMessageOptions ??
-                    PureL10n.pCoreMessageOptions())
-              : null,
+    final optionsHint = onLongPress != null
+        ? (Localizations.of<AppLocalizations>(context, AppLocalizations)?.commonMessageOptions ??
+              PureL10n.pCoreMessageOptions())
+        : null;
+    return Semantics(
+      container: true,
+      onLongPressHint: optionsHint,
+      customSemanticsActions: onLongPress != null && optionsHint != null
+          ? <CustomSemanticsAction, VoidCallback>{CustomSemanticsAction(label: optionsHint): onLongPress!}
+          : null,
+      child: Align(
+        alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
           child: GestureDetector(
             onLongPress: onLongPress,
             child: Container(
@@ -237,7 +243,7 @@ class MessageBubble extends StatelessWidget {
                   Text(
                     meta,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: (failed ? scheme.onErrorContainer : fg).withValues(alpha: 0.75),
+                      color: failed ? scheme.onErrorContainer : (isMine ? fg : scheme.onSurfaceVariant),
                     ),
                   ),
                 ],

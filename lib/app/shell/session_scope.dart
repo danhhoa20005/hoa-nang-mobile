@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/bloc/load_status.dart';
 import '../../core/session/tenant_modules.dart';
 import '../../features/auth/domain/entities/auth_entities.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/classrooms/presentation/bloc/class_selector_bloc.dart';
+import '../../features/notifications/domain/usecases/push_payload_parser.dart';
+import '../../features/notifications/presentation/bloc/push_notification_bloc.dart';
 import '../../features/students/presentation/bloc/child_selector_bloc.dart';
 import '../di/injector.dart';
 import 'unread_badges_bloc.dart';
@@ -40,10 +43,14 @@ void syncNotificationsUnread(BuildContext context, int count) {
   }
 }
 
-/// Yêu cầu `UnreadBadgesBloc` tải lại số chưa đọc từ máy chủ.
-void refreshUnreadBadges(BuildContext context) {
+/// Yêu cầu `UnreadBadgesBloc` tải lại số chưa đọc từ máy chủ (kèm hủy thông báo của hội thoại vừa đọc nếu có).
+void refreshUnreadBadges(BuildContext context, {String? clearedConversationId}) {
   try {
-    context.read<UnreadBadgesBloc>().add(const UnreadBadgesRefreshed());
+    final bloc = context.read<UnreadBadgesBloc>();
+    if (clearedConversationId != null && clearedConversationId.isNotEmpty) {
+      bloc.add(UnreadChatSynced(bloc.state.chatUnread, clearedConversationId: clearedConversationId));
+    }
+    bloc.add(const UnreadBadgesRefreshed());
   } on ProviderNotFoundException {
     // Widget dựng độc lập trong test không có SessionScope.
   }
@@ -71,6 +78,7 @@ class _SessionScopeState extends State<SessionScope> {
   late ChildSelectorBloc _childBloc;
   late ClassSelectorBloc _classBloc;
   UnreadBadgesBloc? _unreadBloc;
+  StreamSubscription<ChildSelectorState>? _childSub;
   String? _sessionKey;
   String? _modulesKey;
 
@@ -83,6 +91,7 @@ class _SessionScopeState extends State<SessionScope> {
     final session = _currentSession(context.read<AuthBloc>().state);
     _sessionKey = _keyFor(session);
     _modulesKey = _modulesKeyFor(session);
+    _bindChildScopeListener(session);
     _startFor(session);
     widget.resumeListenable?.addListener(_onAppResumed);
   }
@@ -106,9 +115,64 @@ class _SessionScopeState extends State<SessionScope> {
     return '${s.tenant.moduleGateConfigured}:${sorted.join(',')}';
   }
 
+  void _bindChildScopeListener(AuthSession? session) {
+    unawaited(_childSub?.cancel());
+    _childSub = null;
+    if (session == null || session.user.role != UserRole.parent || _unreadBloc == null) return;
+    _childSub = _childBloc.stream.listen((childState) {
+      if (!mounted) return;
+      final currentSession = _currentSession(context.read<AuthBloc>().state);
+      if (currentSession == null) return;
+      final loaded = childState.status == LoadStatus.success || childState.status == LoadStatus.empty;
+      if (!loaded) return;
+      final ids = childState.children.map((c) => c.id).where((id) => id.isNotEmpty).toSet();
+      _syncUnreadSessionContext(currentSession, allowedStudentIds: ids);
+    });
+  }
+
+  PushNotificationBloc? _maybePushBloc(BuildContext context) {
+    try {
+      return context.read<PushNotificationBloc>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  void _syncUnreadSessionContext(AuthSession? session, {Set<String>? allowedStudentIds}) {
+    if (session == null) return;
+    final enabledSet = session.tenant.enabledModules.toSet();
+    _unreadBloc?.add(
+      UnreadSessionContextUpdated(
+        role: session.user.role,
+        position: session.user.position,
+        allowedStudentIds: allowedStudentIds,
+        enabledModules: enabledSet,
+        moduleGateConfigured: session.tenant.moduleGateConfigured,
+      ),
+    );
+    _maybePushBloc(context)?.add(
+      PushNotificationSessionUpdated(
+        PushSessionContext(
+          tenantId: session.tenant.id,
+          userId: session.user.id,
+          role: session.user.role,
+          position: session.user.position,
+          enabledModules: enabledSet,
+          moduleGateConfigured: session.tenant.moduleGateConfigured,
+          allowedStudentIds: allowedStudentIds,
+        ),
+      ),
+    );
+  }
+
   void _refreshBadgesFor(AuthSession? session) {
     final unread = _unreadBloc;
     if (unread == null || session == null) return;
+    final childLoaded = _childBloc.state.status == LoadStatus.success || _childBloc.state.status == LoadStatus.empty;
+    final allowedIds = session.user.role == UserRole.parent && childLoaded
+        ? _childBloc.state.children.map((c) => c.id).where((id) => id.isNotEmpty).toSet()
+        : null;
+    _syncUnreadSessionContext(session, allowedStudentIds: allowedIds);
     final notifEnabled = session.tenant.isModuleEnabled(TenantModules.notifications);
     final chatEnabled = session.user.role.canUseChat && session.tenant.isModuleEnabled(TenantModules.chat);
     unread.add(UnreadBadgesRefreshed(notificationsEnabled: notifEnabled, chatEnabled: chatEnabled));
@@ -151,6 +215,7 @@ class _SessionScopeState extends State<SessionScope> {
       _childBloc = sl<ChildSelectorBloc>();
       _classBloc = sl<ClassSelectorBloc>();
       _unreadBloc = sl.isRegistered<UnreadBadgesBloc>() ? sl<UnreadBadgesBloc>() : null;
+      _bindChildScopeListener(session);
       _startFor(session);
     });
     // NOTE: Đóng BLoC cũ sau khi cây widget đã ngắt lắng nghe ở frame này.
@@ -164,6 +229,7 @@ class _SessionScopeState extends State<SessionScope> {
   @override
   void dispose() {
     widget.resumeListenable?.removeListener(_onAppResumed);
+    unawaited(_childSub?.cancel());
     unawaited(_childBloc.close());
     unawaited(_classBloc.close());
     if (_unreadBloc != null) unawaited(_unreadBloc!.close());
@@ -172,11 +238,22 @@ class _SessionScopeState extends State<SessionScope> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (a, b) =>
-          _keyFor(_currentSession(a)) != _keyFor(_currentSession(b)) ||
-          _modulesKeyFor(_currentSession(a)) != _modulesKeyFor(_currentSession(b)),
-      listener: (_, state) => _syncSession(state),
+    final pushBloc = _maybePushBloc(context);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (a, b) =>
+              _keyFor(_currentSession(a)) != _keyFor(_currentSession(b)) ||
+              _modulesKeyFor(_currentSession(a)) != _modulesKeyFor(_currentSession(b)),
+          listener: (_, state) => _syncSession(state),
+        ),
+        if (pushBloc != null)
+          BlocListener<PushNotificationBloc, PushNotificationState>(
+            bloc: pushBloc,
+            listenWhen: (a, b) => a.badgeRefreshTick != b.badgeRefreshTick,
+            listener: (context, _) => _refreshBadgesFor(_currentSession(context.read<AuthBloc>().state)),
+          ),
+      ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider<ChildSelectorBloc>.value(value: _childBloc),

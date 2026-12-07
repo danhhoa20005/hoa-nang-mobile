@@ -47,7 +47,49 @@ extension PreferencesStorageAppUpdateX on PreferencesStorage {
       : Future.value();
 }
 
-class SharedPreferencesStorage implements PreferencesStorage, AppUpdatePreferences {
+/// Giao diện mở rộng lưu tùy chọn bật/tắt thông báo đẩy ngoài màn hình (không nhạy cảm).
+abstract interface class PushNotificationPreferences {
+  bool get pushNotificationsEnabled;
+  bool get chatPushEnabled;
+  bool get schoolPushEnabled;
+  bool get pushPromptDismissed;
+  Future<void> setPushNotificationsEnabled(bool value);
+  Future<void> setChatPushEnabled(bool value);
+  Future<void> setSchoolPushEnabled(bool value);
+  Future<void> setPushPromptDismissed(bool value);
+}
+
+extension PreferencesStoragePushX on PreferencesStorage {
+  bool get pushNotificationsEnabled =>
+      this is PushNotificationPreferences ? (this as PushNotificationPreferences).pushNotificationsEnabled : true;
+
+  bool get chatPushEnabled =>
+      this is PushNotificationPreferences ? (this as PushNotificationPreferences).chatPushEnabled : true;
+
+  bool get schoolPushEnabled =>
+      this is PushNotificationPreferences ? (this as PushNotificationPreferences).schoolPushEnabled : true;
+
+  bool get pushPromptDismissed =>
+      this is PushNotificationPreferences ? (this as PushNotificationPreferences).pushPromptDismissed : false;
+
+  Future<void> setPushNotificationsEnabled(bool value) => this is PushNotificationPreferences
+      ? (this as PushNotificationPreferences).setPushNotificationsEnabled(value)
+      : Future.value();
+
+  Future<void> setChatPushEnabled(bool value) => this is PushNotificationPreferences
+      ? (this as PushNotificationPreferences).setChatPushEnabled(value)
+      : Future.value();
+
+  Future<void> setSchoolPushEnabled(bool value) => this is PushNotificationPreferences
+      ? (this as PushNotificationPreferences).setSchoolPushEnabled(value)
+      : Future.value();
+
+  Future<void> setPushPromptDismissed(bool value) => this is PushNotificationPreferences
+      ? (this as PushNotificationPreferences).setPushPromptDismissed(value)
+      : Future.value();
+}
+
+class SharedPreferencesStorage implements PreferencesStorage, AppUpdatePreferences, PushNotificationPreferences {
   SharedPreferencesStorage(this._prefs);
 
   final SharedPreferences _prefs;
@@ -60,6 +102,10 @@ class SharedPreferencesStorage implements PreferencesStorage, AppUpdatePreferenc
   static const _onboardingSeen = 'app.onboardingSeen';
   static const _dismissedUpdateVersion = 'app_update.dismissedVersion';
   static const _lastUpdateAutoCheckMs = 'app_update.lastAutoCheckMs';
+  static const _pushMaster = 'push.enabled';
+  static const _pushChat = 'push.chatEnabled';
+  static const _pushSchool = 'push.schoolEnabled';
+  static const _pushPromptDismissed = 'push.promptDismissed';
 
   @override
   String? get themeMode => _prefs.getString(_theme);
@@ -77,6 +123,14 @@ class SharedPreferencesStorage implements PreferencesStorage, AppUpdatePreferenc
   String? get dismissedUpdateVersion => _prefs.getString(_dismissedUpdateVersion);
   @override
   int? get lastUpdateAutoCheckMs => _prefs.getInt(_lastUpdateAutoCheckMs);
+  @override
+  bool get pushNotificationsEnabled => _prefs.getBool(_pushMaster) ?? true;
+  @override
+  bool get chatPushEnabled => _prefs.getBool(_pushChat) ?? true;
+  @override
+  bool get schoolPushEnabled => _prefs.getBool(_pushSchool) ?? true;
+  @override
+  bool get pushPromptDismissed => _prefs.getBool(_pushPromptDismissed) ?? false;
 
   @override
   Future<void> setThemeMode(String value) => _prefs.setString(_theme, value);
@@ -108,4 +162,12 @@ class SharedPreferencesStorage implements PreferencesStorage, AppUpdatePreferenc
 
   @override
   Future<void> setLastUpdateAutoCheckMs(int value) => _prefs.setInt(_lastUpdateAutoCheckMs, value);
+  @override
+  Future<void> setPushNotificationsEnabled(bool value) => _prefs.setBool(_pushMaster, value);
+  @override
+  Future<void> setChatPushEnabled(bool value) => _prefs.setBool(_pushChat, value);
+  @override
+  Future<void> setSchoolPushEnabled(bool value) => _prefs.setBool(_pushSchool, value);
+  @override
+  Future<void> setPushPromptDismissed(bool value) => _prefs.setBool(_pushPromptDismissed, value);
 }

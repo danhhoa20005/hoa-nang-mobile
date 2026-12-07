@@ -142,7 +142,16 @@ _LinkMatch? _resolveCareAndAcademic(
     };
   }
   if ((clean == '/chat' || clean.startsWith('/chat/')) && role.canUseChat) {
-    return _go(role == UserRole.teacher ? '/teacher/messages' : '/parent/messages', const [TenantModules.chat]);
+    final prefix = role == UserRole.teacher ? '/teacher/messages' : '/parent/messages';
+    final metaConvId = (notification.metadata['conversationId']?.toString() ?? '').trim();
+    final pathConvId = clean.startsWith('/chat/conversations/')
+        ? uri.pathSegments.last.trim()
+        : (clean.startsWith('/chat/') && uri.pathSegments.length == 2 ? uri.pathSegments.last.trim() : '');
+    final convId = metaConvId.isNotEmpty ? metaConvId : pathConvId;
+    if (convId.isNotEmpty && RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(convId)) {
+      return _push('$prefix/$convId', const [TenantModules.chat]);
+    }
+    return _go(prefix, const [TenantModules.chat]);
   }
   if (clean == '/attendance') {
     return switch (role) {

@@ -58,7 +58,7 @@ class LucianApprovalCard extends StatelessWidget {
 
     final content = isCollapsed ? _CollapsedPill(this) : _ExpandedCard(this);
     return AnimatedContainer(
-      duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 480),
+      duration: reducedMotion ? Duration.zero : AppDurations.springSlow,
       curve: _spring,
       decoration: BoxDecoration(
         color: scheme.surface,
@@ -66,9 +66,7 @@ class LucianApprovalCard extends StatelessWidget {
         border: Border.all(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
         boxShadow: [BoxShadow(color: tactile.secondaryDepth, offset: const Offset(0, 3))],
       ),
-      child: reducedMotion
-          ? content
-          : AnimatedSize(duration: const Duration(milliseconds: 460), curve: _ease, child: content),
+      child: reducedMotion ? content : AnimatedSize(duration: AppDurations.springSlow, curve: _ease, child: content),
     );
   }
 }

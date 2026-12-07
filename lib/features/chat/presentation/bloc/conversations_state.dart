@@ -4,6 +4,7 @@ final class ConversationsState extends Equatable {
   const ConversationsState({
     this.status = LoadStatus.initial,
     this.showArchived = false,
+    this.unreadOnly = false,
     this.items = const [],
     this.page = 1,
     this.hasMore = false,
@@ -22,6 +23,7 @@ final class ConversationsState extends Equatable {
 
   final LoadStatus status;
   final bool showArchived;
+  final bool unreadOnly;
   final List<Conversation> items;
   final int page;
   final bool hasMore;
@@ -38,6 +40,9 @@ final class ConversationsState extends Equatable {
 
   /// Trạng thái `archived` của thao tác lưu trữ/bỏ lưu trữ gần nhất (`true` = lưu trữ, `false` = khôi phục).
   final bool? lastArchivedState;
+
+  /// Số cuộc trò chuyện đang có tin nhắn chưa đọc trong danh sách hiện tại.
+  int get unreadConversationsCount => items.where((c) => c.unreadCount > 0).length;
 
   /// Danh sách tên lớp có trong dữ liệu hiện tại (dùng cho chip lọc Giáo viên).
   List<String> get availableClasses {
@@ -61,11 +66,12 @@ final class ConversationsState extends Equatable {
     return sorted;
   }
 
-  /// Hội thoại khớp từ khóa tìm kiếm và chip lọc bé/lớp (ưu tiên hội thoại chưa đọc lên đầu).
+  /// Hội thoại khớp từ khóa tìm kiếm, lọc chưa đọc và chip lọc bé/lớp (ưu tiên hội thoại chưa đọc lên đầu).
   List<Conversation> get visible {
     final unread = <Conversation>[];
     final read = <Conversation>[];
     for (final c in items) {
+      if (unreadOnly && c.unreadCount <= 0) continue;
       if (studentFilter != null && studentFilter!.isNotEmpty) {
         if (c.studentName.trim() != studentFilter && c.studentId != studentFilter) continue;
       }
@@ -85,6 +91,7 @@ final class ConversationsState extends Equatable {
   ConversationsState copyWith({
     LoadStatus? status,
     bool? showArchived,
+    bool? unreadOnly,
     List<Conversation>? items,
     int? page,
     bool? hasMore,
@@ -107,6 +114,7 @@ final class ConversationsState extends Equatable {
     return ConversationsState(
       status: status ?? this.status,
       showArchived: showArchived ?? this.showArchived,
+      unreadOnly: unreadOnly ?? this.unreadOnly,
       items: items ?? this.items,
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
@@ -128,6 +136,7 @@ final class ConversationsState extends Equatable {
   List<Object?> get props => [
     status,
     showArchived,
+    unreadOnly,
     items,
     page,
     hasMore,

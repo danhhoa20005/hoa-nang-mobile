@@ -95,7 +95,7 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
               const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: AnimatedSwitcher(
-                  duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 260),
+                  duration: reducedMotion ? Duration.zero : AppDurations.navigation,
                   switchInCurve: _swellCurve,
                   switchOutCurve: _ease,
                   child: active == null
@@ -167,10 +167,10 @@ class _LucianSegmentedMeterState extends State<LucianSegmentedMeter> {
                                 padding: const EdgeInsets.symmetric(horizontal: 1.2),
                                 child: Center(
                                   child: AnimatedOpacity(
-                                    duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 260),
+                                    duration: reducedMotion ? Duration.zero : AppDurations.navigation,
                                     opacity: _activeIndex == null || _activeIndex == i ? 1.0 : 0.38,
                                     child: AnimatedContainer(
-                                      duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 460),
+                                      duration: reducedMotion ? Duration.zero : AppDurations.springSlow,
                                       curve: _swellCurve,
                                       height: _activeIndex == i ? 20 : 11,
                                       decoration: BoxDecoration(
@@ -238,7 +238,7 @@ class _LegendChip extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: AnimatedContainer(
-          duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 220),
+          duration: reducedMotion ? Duration.zero : AppDurations.settled,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.xxs),
           decoration: BoxDecoration(
             color: active ? scheme.surfaceContainerHigh : Colors.transparent,
@@ -249,7 +249,7 @@ class _LegendChip extends StatelessWidget {
             children: [
               AnimatedScale(
                 scale: active ? 1.35 : 1.0,
-                duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 360),
+                duration: reducedMotion ? Duration.zero : AppDurations.emphasis,
                 curve: const Cubic(0.34, 1.7, 0.5, 1.0),
                 child: Container(
                   width: 8,

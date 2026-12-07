@@ -51,7 +51,7 @@ class _LucianAnnouncementPillState extends State<LucianAnnouncementPill> {
     return Align(
       alignment: Alignment.centerLeft,
       child: AnimatedSize(
-        duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 420),
+        duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.spring,
         curve: const Cubic(0.3, 1.18, 0.45, 1.0),
         alignment: Alignment.centerLeft,
         child: Container(

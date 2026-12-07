@@ -81,7 +81,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
         ? const SizedBox.shrink()
         : AnimatedSlide(
             offset: _dismissed ? const Offset(0.14, 0) : Offset.zero,
-            duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 360),
+            duration: reducedMotion ? Duration.zero : AppDurations.emphasis,
             curve: _ease,
             child: Semantics(
               liveRegion: widget.tone == LucianAlertTone.danger,
@@ -192,7 +192,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                           const SizedBox(width: AppSpacing.xxs),
                                           AnimatedRotation(
                                             turns: _expanded ? 0.5 : 0.0,
-                                            duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 350),
+                                            duration: reducedMotion ? Duration.zero : AppDurations.emphasis,
                                             curve: _spring,
                                             child: Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: accent),
                                           ),
@@ -201,7 +201,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
                                     ),
                                   ),
                                   AnimatedCrossFade(
-                                    duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 380),
+                                    duration: reducedMotion ? Duration.zero : AppDurations.emphasis,
                                     sizeCurve: _ease,
                                     crossFadeState: _expanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                                     firstChild: const SizedBox.shrink(),
@@ -249,7 +249,7 @@ class _LucianInlineAlertState extends State<LucianInlineAlert> {
             ),
           );
     if (reducedMotion) return body;
-    return AnimatedSize(duration: const Duration(milliseconds: 450), curve: _ease, child: body);
+    return AnimatedSize(duration: AppDurations.spring, curve: _ease, child: body);
   }
 
   Color _accentColor(BuildContext context) {

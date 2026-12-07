@@ -2,7 +2,21 @@ part of 'chat_thread_bloc.dart';
 
 /// Phần polling foreground có backoff mũ và đánh dấu đã đọc an toàn của [ChatThreadBloc] (HN-R09).
 extension _ChatThreadPollingHandlers on ChatThreadBloc {
-  Future<void> _onPollTicked(ChatPollTicked event, Emitter<ChatThreadState> emit) async {
+  Future<void> _onPollTicked(ChatPollTicked event, Emitter<ChatThreadState> emit) {
+    return _syncLatestQuietly(emit);
+  }
+
+  Future<void> _onExternalInvalidated(ChatThreadExternalInvalidated event, Emitter<ChatThreadState> emit) async {
+    final targetConvId = event.conversationId?.trim();
+    if (targetConvId != null && targetConvId.isNotEmpty && targetConvId != state.conversationId) {
+      return;
+    }
+    _pollTimer?.cancel();
+    _pollTimer = null;
+    await _syncLatestQuietly(emit);
+  }
+
+  Future<void> _syncLatestQuietly(Emitter<ChatThreadState> emit) async {
     if (!_visible || state.conversationId.isEmpty) return;
     if (state.status == LoadStatus.loading || state.status == LoadStatus.failure) return;
 
@@ -67,10 +81,9 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
     _pollTimer = null;
     if (!_visible || isClosed || state.conversationId.isEmpty) return;
     final factor = 1 << _consecutivePollErrors.clamp(0, 4);
-    final delayMs = (_pollInterval.inMilliseconds * factor).clamp(
-      _pollInterval.inMilliseconds,
-      _maxPollInterval.inMilliseconds,
-    );
+    final minMs = _pollInterval.inMilliseconds;
+    final maxMs = _maxPollInterval.inMilliseconds < minMs ? minMs : _maxPollInterval.inMilliseconds;
+    final delayMs = (minMs * factor).clamp(minMs, maxMs);
     _pollTimer = Timer(Duration(milliseconds: delayMs), () {
       if (!isClosed && _visible) add(const ChatPollTicked());
     });
@@ -141,13 +154,47 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
     final convId = state.conversationId;
     final generation = _generation;
     emit(state.copyWith(archiving: true, actionStatus: SubmitStatus.submitting, clearActionFailure: true));
-    final result = await repo.setArchived(convId, archived: true);
+    final result = await repo.setArchived(convId, archived: event.archived);
     if (generation != _generation || convId != state.conversationId || emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(archiving: false, actionStatus: SubmitStatus.failure, actionFailure: failure)),
       (_) {
-        _stopPolling();
-        emit(state.copyWith(archiving: false, archived: true, actionStatus: SubmitStatus.success));
+        final currentConv = state.conversation;
+        final updatedConv = currentConv == null
+            ? null
+            : Conversation(
+                id: currentConv.id,
+                otherUserId: currentConv.otherUserId,
+                otherName: currentConv.otherName,
+                studentId: currentConv.studentId,
+                studentName: currentConv.studentName,
+                className: currentConv.className,
+                lastMessageText: currentConv.lastMessageText,
+                lastMessageAt: currentConv.lastMessageAt,
+                unreadCount: currentConv.unreadCount,
+                archived: event.archived,
+              );
+        if (event.archived) {
+          _stopPolling();
+          emit(
+            state.copyWith(
+              archiving: false,
+              archived: true,
+              conversation: updatedConv,
+              actionStatus: SubmitStatus.success,
+            ),
+          );
+          return;
+        }
+        emit(
+          state.copyWith(
+            archiving: false,
+            archived: false,
+            conversation: updatedConv,
+            unarchivedTick: state.unarchivedTick + 1,
+            actionStatus: SubmitStatus.success,
+          ),
+        );
       },
     );
   }

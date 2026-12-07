@@ -62,19 +62,10 @@ class ChefDailyKpiBanner extends StatelessWidget {
           tone: HnHeroTone.warm,
           eyebrow: l10n.kitchHeroEyebrow,
           headline: headlineText,
-          headlineWidget: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: LucianRollingMetric(
-              value: headlineText,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontSize: 23,
-                height: 1.18,
-                fontWeight: FontWeight.w800,
-                color: heroTitleColor,
-                letterSpacing: -0.45,
-              ),
-            ),
+          headlineWidget: LucianRollingMetric(
+            value: headlineText,
+            maxLines: 3,
+            style: theme.textTheme.titleLarge?.copyWith(color: heroTitleColor),
           ),
           subtitle: l10n.kitchHeroSubtitle(delivered, received, allergyHeroText),
           badge: AppStatusChip(

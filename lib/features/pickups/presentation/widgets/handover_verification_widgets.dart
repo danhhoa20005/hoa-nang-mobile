@@ -67,7 +67,7 @@ class HandoverAbsentBanner extends StatelessWidget {
           Expanded(
             child: Text(
               context.l10n.pickupsAbsentWarningBanner,
-              style: theme.textTheme.bodySmall?.copyWith(color: semantic.warning),
+              style: theme.textTheme.bodyMedium?.copyWith(color: semantic.warning, fontWeight: FontWeight.w600),
             ),
           ),
         ],

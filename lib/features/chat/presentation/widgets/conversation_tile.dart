@@ -6,6 +6,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../domain/entities/chat_entities.dart';
+import '../bloc/chat_draft_memory.dart';
 
 /// Một dòng hội thoại trong danh sách tin nhắn.
 class ConversationTile extends StatelessWidget {
@@ -13,6 +14,7 @@ class ConversationTile extends StatelessWidget {
     super.key,
     required this.conversation,
     required this.onTap,
+    this.isParentViewer = true,
     this.onArchive,
     this.onUnarchive,
     this.onOpenSafety,
@@ -22,6 +24,7 @@ class ConversationTile extends StatelessWidget {
 
   final Conversation conversation;
   final VoidCallback onTap;
+  final bool isParentViewer;
   final VoidCallback? onArchive;
   final VoidCallback? onUnarchive;
   final VoidCallback? onOpenSafety;
@@ -36,7 +39,12 @@ class ConversationTile extends StatelessWidget {
     final subtitle = conversation.className.isNotEmpty
         ? l10n.chatStudentClass(conversation.studentName, conversation.className)
         : conversation.studentName;
-    final preview = conversation.lastMessageText.isNotEmpty ? conversation.lastMessageText : l10n.chatNoMessagesPreview;
+    final draft = ChatDraftMemory.read(conversation.id).trim();
+    final hasDraft = draft.isNotEmpty;
+    final preview = hasDraft
+        ? l10n.chatDraftBadge(draft)
+        : (conversation.lastMessageText.isNotEmpty ? conversation.lastMessageText : l10n.chatNoMessagesPreview);
+    final rolePill = isParentViewer ? l10n.chatRoleHomeroomTeacher : null;
 
     return Opacity(
       opacity: archiving ? 0.6 : 1,
@@ -78,11 +86,34 @@ class ConversationTile extends StatelessWidget {
                       ],
                     ],
                   ),
-                  if (subtitle.isNotEmpty) ...[
+                  if (subtitle.isNotEmpty || rolePill != null) ...[
                     const SizedBox(height: AppSpacing.xxs),
-                    AppReadableText(
-                      subtitle,
-                      style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (rolePill != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.secondaryContainer,
+                              borderRadius: AppRadius.chip,
+                            ),
+                            child: Text(
+                              rolePill,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSecondaryContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        if (subtitle.isNotEmpty)
+                          AppReadableText(
+                            subtitle,
+                            style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.primary),
+                          ),
+                      ],
                     ),
                   ],
                   const SizedBox(height: AppSpacing.xxs),
@@ -93,8 +124,10 @@ class ConversationTile extends StatelessWidget {
                           preview,
                           preferSingleLine: false,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: hasUnread ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
-                            fontWeight: hasUnread ? FontWeight.w600 : FontWeight.w400,
+                            color: hasDraft
+                                ? theme.colorScheme.secondary
+                                : (hasUnread ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant),
+                            fontWeight: (hasUnread || hasDraft) ? FontWeight.w600 : FontWeight.w400,
                           ),
                         ),
                       ),

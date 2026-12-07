@@ -1,8 +1,8 @@
 # 08. BÁO CÁO HIỆU NĂNG, KÍCH THƯỚC BUILD & TÀI NGUYÊN (PERFORMANCE REPORT)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.1.0+1`)  
-**Ngày kiểm định:** `2026-12-04`  
-**Baseline Commit:** Monorepo `4a8d02d8361b67f6c7fee3ed2cc6facfdc4f1329` (`feat/green-sunshine-rebuild-v3`) · Standalone `hoa-nang-mobile` (`main`) `e704df6b408260b2c7fafae631e9fb57a31e50ad`  
+**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Ngày kiểm định:** `2026-12-07`  
+**Baseline Commit:** Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2`) · Standalone `hoa-nang-mobile` (`main`) `12c098c26b1bc560fdc0296401283c5d9eda237e`  
 **Toolchain:** Flutter `3.44.4` (stable), Dart `3.12.2`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / `ndk=28.2.13676358`, AGP `9.0.1`, Gradle `9.1.0`, Xcode `26.6` / iOS SDK `26.5`
 
 > [!IMPORTANT]
@@ -26,8 +26,8 @@ Bản build đo kích thước được thực hiện cục bộ bằng cờ `-P
 
 | Artifact | Thời gian build | Kết quả kiểm định | SHA-256 / Ghi chú |
 |---|---:|---|---|
-| Android Debug APK (`app-debug.apk`) | `82.4s` | `aapt2`: `compileSdk=36`, `targetSdk=36`, `minSdk=24`; quyền tối thiểu; 16 KB ELF `7/7` PASS | `3e4fc2a6381faf29b3f6d4b59eb5ffee78cdf1c2658eed95ec46dd9425340765` |
-| iOS Simulator `Runner.app` (`--no-codesign`) | `82.6s` | Build sạch Xcode `26.6` / iOS SDK `26.5`; `PrivacyInfo.xcprivacy` (`3,258 B`) đã nhúng; `swiftc -typecheck` `0` lỗi | Không phải signed IPA |
+| Android Debug APK (`app-debug.apk`, `v0.2.0+2`) | `20.6s` | `aapt2`: `compileSdk=36`, `targetSdk=36`, `minSdk=24`; quyền tối thiểu (`INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `VIBRATE`); 16 KB ELF `7/7` PASS | `f73cecd843692a2acce7d4a0a06d34a357d7eb0eac1ebb167dbfef4b5255952c` |
+| iOS Simulator `Runner.app` (`--no-codesign`, `v0.2.0+2`) | `18.5s` | Build sạch Xcode `26.6` / iOS SDK `26.5`; `PrivacyInfo.xcprivacy` (`4,029 B`, `9` nhóm dữ liệu) đã nhúng & `plutil -lint` OK | Không phải signed IPA |
 | Signed Android AAB (`app-release.aab`) | — | **`NOT_BUILT / BLOCKED_EXTERNAL`** (fail-closed đúng thiết kế khi thiếu production keystore) | Xem `HN-015` |
 | Signed iOS IPA (`Runner.ipa`) | — | **`NOT_BUILT / BLOCKED_EXTERNAL`** (chưa có Apple Distribution cert / provisioning profile) | Xem `HN-005`, `HN-015` |
 

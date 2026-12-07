@@ -180,13 +180,6 @@ class _StaffTasksViewState extends State<StaffTasksView> {
               title: widget.isExecutive ? l10n.staffTasksExecutiveTopBar : l10n.staffTasksStaffTopBar,
               showBrandLogo: false,
               leading: canPop ? const BackButton() : null,
-              actions: [
-                HnTopBarIconButton(
-                  icon: Icons.campaign_outlined,
-                  tooltip: l10n.rdTaskOpenInternalNotices,
-                  onTap: () => _openInternalNotices(context),
-                ),
-              ],
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs, gutter, AppSpacing.xs),

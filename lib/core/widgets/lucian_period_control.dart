@@ -160,7 +160,7 @@ class _LucianPeriodControlState extends State<LucianPeriodControl> {
               child: TweenAnimationBuilder<double>(
                 key: ValueKey('trend-${current.key}'),
                 tween: Tween(begin: 0, end: 1),
-                duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 750),
+                duration: reducedMotion ? Duration.zero : AppDurations.wave,
                 curve: Curves.easeOutQuart,
                 builder: (_, t, _) => CustomPaint(
                   painter: _TrendLinePainter(

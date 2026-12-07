@@ -21,7 +21,7 @@ class LucianCopyButton extends StatefulWidget {
     this.tooltip,
     this.copiedTooltip,
     this.onCopied,
-    this.resetDelay = const Duration(milliseconds: 1800),
+    this.resetDelay = AppDurations.copyReset,
   });
 
   final String text;
@@ -46,7 +46,7 @@ class _LucianCopyButtonState extends State<LucianCopyButton> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _checkController = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    _checkController = AnimationController(vsync: this, duration: AppDurations.spring);
   }
 
   @override
@@ -110,10 +110,10 @@ class _LucianCopyButtonState extends State<LucianCopyButton> with SingleTickerPr
             child: Center(
               child: AnimatedScale(
                 scale: _pressed ? 0.88 : 1.0,
-                duration: reduced ? Duration.zero : const Duration(milliseconds: 220),
+                duration: reduced ? Duration.zero : AppDurations.settled,
                 curve: _spring,
                 child: AnimatedContainer(
-                  duration: reduced ? Duration.zero : const Duration(milliseconds: 350),
+                  duration: reduced ? Duration.zero : AppDurations.emphasis,
                   curve: _ease,
                   width: 38,
                   height: 38,
@@ -127,15 +127,15 @@ class _LucianCopyButtonState extends State<LucianCopyButton> with SingleTickerPr
                     children: [
                       AnimatedOpacity(
                         opacity: _copied ? 0.0 : 1.0,
-                        duration: reduced ? Duration.zero : const Duration(milliseconds: 250),
+                        duration: reduced ? Duration.zero : AppDurations.dialog,
                         curve: _ease,
                         child: AnimatedRotation(
                           turns: _copied ? 0.08 : 0.0,
-                          duration: reduced ? Duration.zero : const Duration(milliseconds: 400),
+                          duration: reduced ? Duration.zero : AppDurations.spring,
                           curve: _spring,
                           child: AnimatedScale(
                             scale: _copied ? 0.4 : 1.0,
-                            duration: reduced ? Duration.zero : const Duration(milliseconds: 400),
+                            duration: reduced ? Duration.zero : AppDurations.spring,
                             curve: _spring,
                             child: Icon(Icons.content_copy_rounded, size: 17, color: idleFg),
                           ),
@@ -143,7 +143,7 @@ class _LucianCopyButtonState extends State<LucianCopyButton> with SingleTickerPr
                       ),
                       AnimatedOpacity(
                         opacity: _copied ? 1.0 : 0.0,
-                        duration: reduced ? Duration.zero : const Duration(milliseconds: 250),
+                        duration: reduced ? Duration.zero : AppDurations.dialog,
                         curve: _ease,
                         child: AnimatedBuilder(
                           animation: _checkController,

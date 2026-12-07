@@ -42,7 +42,7 @@ Future<void> showLucianAccountMenu(
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.black.withValues(alpha: 0.18),
-    transitionDuration: reducedMotion ? Duration.zero : const Duration(milliseconds: 360),
+    transitionDuration: reducedMotion ? Duration.zero : AppDurations.emphasis,
     pageBuilder: (dialogCtx, _, _) =>
         _LucianAccountMenuSurface(name: name, subtitle: subtitle, items: items, reducedMotion: reducedMotion),
     transitionBuilder: (dialogCtx, anim, _, child) {

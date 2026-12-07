@@ -46,6 +46,7 @@ class AppUpdateRepositoryImpl implements AppUpdateRepository {
         receiveTimeout: _networkTimeout,
         sendTimeout: _networkTimeout,
         responseType: ResponseType.json,
+        followRedirects: false,
         headers: const {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
       ),
     );

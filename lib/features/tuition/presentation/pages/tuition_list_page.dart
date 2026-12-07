@@ -393,7 +393,7 @@ class _InvoiceGroupedRow extends StatelessWidget {
                   children: [
                     Text(
                       l10n.tuitionPeriod(Formatters.period(invoice.period)),
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     TuitionStatusChips(invoice: invoice),
@@ -401,8 +401,8 @@ class _InvoiceGroupedRow extends StatelessWidget {
                     Text(
                       '${l10n.tuitionRemainingAmount}: ${Formatters.money(invoice.remainingAmount, locale)}',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: invoice.isOutstanding ? context.tactile.actionStrong : context.semantic.success,
+                        fontWeight: FontWeight.w700,
+                        color: invoice.isOutstanding ? context.semantic.warning : context.semantic.success,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),

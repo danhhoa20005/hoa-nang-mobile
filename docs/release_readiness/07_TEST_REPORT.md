@@ -1,9 +1,9 @@
 # 07. BÁO CÁO KIỂM THỬ & ĐỘ PHỦ MÃ NGUỒN (TEST & COVERAGE REPORT)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.1.0+1`)  
-**Ngày kiểm định:** `2026-12-04`  
-**Baseline Commit:** Monorepo `4a8d02d8361b67f6c7fee3ed2cc6facfdc4f1329` (`feat/green-sunshine-rebuild-v3`) · Standalone `hoa-nang-mobile` (`main`) `e704df6b408260b2c7fafae631e9fb57a31e50ad`  
-**Tổng kết bộ test tự động cục bộ:** **`884` PASS / `0` FAIL / `0` SKIP** (thoát mã `0`)
+**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Ngày kiểm định:** `2026-12-07`  
+**Baseline Commit:** Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2`) · Standalone `hoa-nang-mobile` (`main`) `12c098c26b1bc560fdc0296401283c5d9eda237e`  
+**Tổng kết bộ test tự động cục bộ:** **`1,264` PASS / `0` FAIL / `0` SKIP** (thoát mã `0`)
 
 ---
 
@@ -15,7 +15,7 @@
 | Flutter SDK | `3.44.4` (channel `stable`) |
 | Dart SDK | `3.12.2` |
 | Android Toolchain | `compileSdk=36`, `targetSdk=36`, `minSdk=24`, `ndk=28.2.13676358`, AGP `9.0.1`, Gradle `9.1.0` |
-| iOS Toolchain | Xcode `26.6` (Build `17F113`), iOS SDK `26.5`, Swift `6.3.3`, `IPHONEOS_DEPLOYMENT_TARGET=13.0` |
+| iOS Toolchain | Xcode `26.6` (Build `17F113`), iOS SDK `26.5`, Swift `6.3.3`, `IPHONEOS_DEPLOYMENT_TARGET=15.0` |
 | Biến múi giờ kiểm thử | `TZ=UTC` (mặc định CI), `TZ=Asia/Ho_Chi_Minh`, `TZ=America/Los_Angeles` |
 | Cấu hình tag test | `dart_test.yaml` khai báo tag `golden` để tách chạy macOS arm64 (`0.00%` pixel diff) |
 
@@ -27,27 +27,26 @@
 
 | Bộ kiểm thử | Lệnh thực thi chính xác | Môi trường | PASS | FAIL | SKIP | Exit |
 |---|---|---|---:|---:|---:|---:|
-| Unit, Mapper, Repository, BLoC, Widget & Gate Tests | `TZ=UTC flutter test --exclude-tags=golden --coverage -r compact` | macOS arm64 (`TZ=UTC`) | **870** | **0** | **0** | `0` |
-| Golden Visual Regression Suite (`0.00%` pixel diff) | `TZ=UTC flutter test --tags=golden -r compact` | macOS arm64 (`TZ=UTC`) | **14** | **0** | **0** | `0` |
+| Unit, Mapper, Repository, BLoC, Widget, Security, XUI & FCM `MTEST-01..27` + `M2-READY` Gate Tests | `TZ=UTC flutter test --exclude-tags=golden -r compact` | macOS arm64 (`TZ=UTC`) | **1,250** | **0** | **0** | `0` |
+| Golden Visual Regression Suite (`0.00%` pixel diff — 16 macOS + 16 Linux PNGs) | `TZ=UTC flutter test --tags=golden -r compact` | macOS arm64 (`TZ=UTC`) | **14** | **0** | **0** | `0` |
 | Timezone Invariance — UTC | `TZ=UTC flutter test test/core/formatting/formatters_timezone_test.dart -r compact` | `TZ=UTC` | **5** | **0** | **0** | `0` |
 | Timezone Invariance — Trường học (ICT) | `TZ=Asia/Ho_Chi_Minh flutter test test/core/formatting/formatters_timezone_test.dart -r compact` | `TZ=Asia/Ho_Chi_Minh` | **5** | **0** | **0** | `0` |
 | Timezone Invariance — Âm giờ (PST/PDT) | `TZ=America/Los_Angeles flutter test test/core/formatting/formatters_timezone_test.dart -r compact` | `TZ=America/Los_Angeles` | **5** | **0** | **0** | `0` |
-| **Tổng bộ kiểm thử tự động hợp nhất** *(870 non-golden + 14 golden; bộ timezone nằm trong 870)* | — | — | **884** | **0** | **0** | **`0`** |
+| **Tổng bộ kiểm thử tự động hợp nhất (`tools/run_quality_gates.sh --full`)** | `TZ=UTC bash tools/run_quality_gates.sh --full` | macOS arm64 (`TZ=UTC`) | **1,264** | **0** | **0** | **`0`** |
 
 > [!NOTE]
 > Cổng `tools/check_architecture.dart` tự động quét toàn bộ thư mục `test/` để chặn `skip: true` hoặc `skip: '...'` (`SKIPPED_TEST`). Mọi test trong con số `884` đều thực chạy và đạt mà không bỏ qua bất kỳ ca kiểm thử nào.
 
 ### 2.2. Cổng phân tích tĩnh, kiến trúc, bản địa hóa & tài nguyên (Tất cả thoát mã `0`)
 
-| Cổng kiểm định | Lệnh thực thi | Kết quả đo được | Exit |
+| Cổng kiểm định | Lệnh thực thi | Kết quả đo được (`2026-12-07`) | Exit |
 |---|---|---|---:|
-| Đồng bộ L10n ARB | `dart run tools/merge_arb.dart && flutter gen-l10n` | `1,139` khóa trong `app_vi.arb` & `app_en.arb` (**100% tương đương khóa**) | `0` |
-| Định dạng mã nguồn | `dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools` | `1,114` tệp được quét, `0` tệp sai định dạng | `0` |
+| Đồng bộ L10n ARB & Thuần khiết ngôn ngữ | `dart run tools/merge_arb.dart && flutter gen-l10n` + `localization_purity_test.dart` | `4,588` khóa trong `app_vi.arb` & `app_en.arb` + `808` `PureL10n` (**100% tương đương khóa, `0` chuỗi rò rỉ**) | `0` |
+| Định dạng mã nguồn | `dart format -l 120 --output=none --set-exit-if-changed lib test integration_test tools` | `1,196` tệp được quét, `0` tệp sai định dạng | `0` |
 | Phân tích tĩnh nghiêm ngặt | `flutter analyze --fatal-infos --fatal-warnings` | `0` vấn đề | `0` |
-| Giới hạn độ dài tệp (≤ 350 dòng) | `bash tools/check_file_length.sh` | `0` tệp vượt quá 350 dòng | `0` |
-| Kiến trúc, Zero-Cubit, Cycle & Bảo mật tĩnh | `dart run tools/check_architecture.dart --graph` | `0` vi phạm, `0` chu trình tệp/feature, `0` Cubit, bật cổng `RAW_DEV_LOG` | `0` |
-| Ratchet chỉ số chất lượng | `dart run tools/check_quality_metrics.dart` | `0` vi phạm mới hoặc thoái lui | `0` |
-| Asset Pipeline Validation & Registry | `validate --all` & `registry --check --strict-unused` | `25/25` SVG trong manifest PASS; registry & pubspec sạch | `0` |
+| Kiến trúc, Zero-Cubit, Cycle & Bảo mật tĩnh | `dart run tools/check_architecture.dart` | `966` lib + `220` test, `0` vi phạm, `0` chu trình tệp/feature, `0` Cubit, bật cổng `RAW_DEV_LOG` | `0` |
+| Ratchet chỉ số chất lượng *(LOC là advisory)* | `dart run tools/check_quality_metrics.dart` | `13` chỉ số cải thiện, `0` vi phạm mới hoặc thoái lui | `0` |
+| Kiểm định `XUI-01..24` & `A2-P0` | `flutter test test/qa/a2_p0_security_and_mutation_safety_test.dart test/qa/xui_ui_ux_release_audit_test.dart` | `16/16` ca kiểm thử bảo mật P0, tương phản WCAG 2.2 AA, `320×568 @ 200%`, `ReducedMotion` & `Semantics` PASS | `0` |
 
 ### 2.3. Các nhóm kiểm thử mới bổ sung trong Wave 1
 
@@ -63,6 +62,7 @@
 | `test/features/personal_profile/data/personal_profile_mapper_contract_test.dart` | `HN-027` | Trích xuất tên lớp cho `linkedChildren` từ object lồng `classroomId.fullName`/`name`. |
 | `test/features/parent_home/data/parent_home_mapper_safety_test.dart` | `HN-024` | Xác nhận `ParentHomeMapper.todayAttendance` không bao giờ fallback sang bản ghi ngày hôm qua khi hôm nay chưa có điểm danh. |
 | `test/features/guard_ops/presentation/ops_bloc_cancellation_test.dart` | `HN-031`, `HN-032` | Xác nhận hủy `Cancellation` khi reload và `close()` trên toàn bộ **18 ops BLoC** (6 GuardOps, 7 AccountingOps, 4 KitchenOps, 1 StaffTasks). |
+| `test/features/notifications/fcm_mobile_first_mtest_suite_test.dart` | `HN-021`, `HN-028` (`M1`) | Kiểm chứng trọn bộ **`MTEST-01..27`**: khởi tạo FCM có điều kiện (`FCM_ENABLED=false` mặc định, khóa cứng production), đăng ký FID theo phiên, khử trùng `eventId`, chống rò cross-tenant/cross-student, cold-start tap trước auth, gộp poll+push Chat không trùng tin, `320dp @ 200%` VI/EN Light/Dark và UI trung thực. |
 
 ---
 
@@ -100,33 +100,41 @@ Số liệu dưới đây được trích xuất trực tiếp từ `mobile/cove
 
 ### 4.1. Đối chiếu với mục tiêu nội bộ (Master Plan §8)
 
-| Phạm vi đo | Dòng phủ / Tổng dòng (`LH / LF`) | Độ phủ thực tế | Mục tiêu nội bộ | Chênh lệch (Gap) | Trạng thái cổng nội bộ |
+| Phạm vi đo | Dòng phủ / Tổng dòng (`LH / LF`) | Độ phủ thực tế (`2026-12-07`) | Mục tiêu nội bộ | Chênh lệch (Gap) | Trạng thái cổng nội bộ |
 |---|---:|---:|---:|---:|---|
-| **Tổng LCOV toàn dự án** *(gồm cả `l10n/gen`)* | `37,752 / 58,380` | **64.67%** *(baseline `63.84%`, `+0.83%`)* | Theo dõi | — | Cải thiện so với baseline |
-| **Mã nguồn viết tay** *(loại trừ `l10n/gen`)* | `36,745 / 55,890` | **65.75%** | `≥ 80.00%` | **`-14.25%`** | **CHƯA ĐẠT mục tiêu nội bộ** |
-| **Logic nghiệp vụ (`domain` + `data` + `bloc`)** | `13,006 / 19,776` | **65.77%** | `≥ 85.00%` | **`-19.23%`** | **CHƯA ĐẠT mục tiêu nội bộ** |
-| **Lõi bảo mật & nghiệp vụ trọng yếu** *(Auth / Network / Storage / Pickup)* | `1,342 / 1,654` | **81.14%** | `≥ 90.00%` | **`-8.86%`** | **CHƯA ĐẠT mục tiêu nội bộ** |
+| **Tổng LCOV toàn dự án** *(gồm cả `4,583` khóa VI/EN `l10n/gen`)* | `52,838 / 81,850` | **64.55%** | Theo dõi | — | Đúng thực tế song ngữ đầy đủ |
+| **Mã nguồn viết tay** *(loại trừ `l10n/gen`)* | `48,872 / 69,901` | **69.92%** *(tăng `+4.17%` từ `65.75%`)* | `≥ 80.00%` | **`-10.08%`** | **CHƯA ĐẠT mục tiêu nội bộ** |
+| **Logic nghiệp vụ (`domain` + `data` + `bloc`)** | `15,847 / 22,988` | **68.94%** *(tăng `+3.17%` từ `65.77%`)* | `≥ 85.00%` | **`-16.06%`** | **CHƯA ĐẠT mục tiêu nội bộ** |
+| **Lõi bảo mật & nghiệp vụ trọng yếu** *(Auth / Network / Storage / Pickup)* | `1,674 / 2,117` | **79.07%** *(+332 dòng phủ mới)* | `≥ 90.00%` | **`-10.93%`** | **CHƯA ĐẠT mục tiêu nội bộ** |
 
 > [!WARNING]
 > Độ phủ mã nguồn là **chỉ tiêu chất lượng nội bộ**, không phải điều kiện xét duyệt của Apple/Google. Tuy nhiên, báo cáo ghi nhận trung thực khoảng trống hiện tại (đặc biệt ở các phân hệ vận hành mới bổ sung như `hr_ops`, `kitchen_ops`, `principal_ops`, `accounting_ops`) để ưu tiên bổ sung test thực chất trong đợt tiếp theo thay vì làm đẹp số liệu.
 
 ### 4.2. Phân rã độ phủ theo tầng & các phân hệ nổi bật
 
-| Tầng / Phân hệ | Dòng phủ / Tổng dòng | Độ phủ thực | Ghi chú |
+| Tầng / Phân hệ | Dòng phủ / Tổng dòng | Độ phủ thực (`2026-12-07`) | Ghi chú |
 |---|---:|---:|---|
-| `lib/core/` | `5,142 / 5,542` | **92.78%** | Rất tốt (mạng, lưu trữ, formatters, logging, core widgets) |
-| `lib/app/` | `768 / 1,089` | **70.52%** | Router, DI, `RoleNavRegistry`, shells, theme |
-| `features/settings` | `1,065 / 1,173` | **90.79%** | Đạt cao (Privacy, Terms, Account, Settings) |
-| `features/teacher_home` | `711 / 834` | **85.25%** | Đạt mục tiêu |
-| `features/health` | `422 / 496` | **85.08%** | Đạt mục tiêu |
-| `features/students` | `290 / 344` | **84.30%** | Cao |
-| `features/leave_requests` | `481 / 572` | **84.09%** | Cao |
-| `features/notifications` | `405 / 484` | **83.68%** | Cao |
-| `features/auth` | `1,030 / 1,233` | **83.54%** | Cần tăng test edge-case hướng tới `≥ 90%` |
-| `features/accounting_ops` | `3,157 / 5,739` | **55.01%** | Ưu tiên tăng test mapper/sheet/BLoC |
-| `features/principal_ops` | `3,884 / 7,215` | **53.83%** | Ưu tiên tăng test màn điều hành & phê duyệt |
-| `features/kitchen_ops` | `2,759 / 5,552` | **49.69%** | Ưu tiên tăng test kho/an toàn thực phẩm |
-| `features/hr_ops` | `2,681 / 5,779` | **46.39%** | Thấp nhất — ưu tiên số 1 cho đợt tăng coverage tiếp theo |
+| `lib/core/` | `5,994 / 6,467` | **92.69%** | Mạng, lưu trữ, formatters, logging, system notifications, core widgets |
+| `features/settings` | `1,581 / 1,738` | **90.97%** | Privacy, Terms, Account, Preferences |
+| `features/health` | `735 / 822` | **89.42%** | Hồ sơ sức khỏe, biểu đồ tăng trưởng, mã BHYT che PII |
+| `features/leave_requests` | `841 / 952` | **88.34%** | Đơn nghỉ học sinh (Parent + Teacher) |
+| `features/attendance` | `1,285 / 1,482` | **86.71%** | Điểm danh lịch tháng & điểm danh lớp |
+| `features/announcements` | `498 / 583` | **85.42%** | Thông báo lớp & nhà trường |
+| `features/app_update` | `210 / 246` | **85.37%** | Cổng `ENABLE_GITHUB_SELF_UPDATE=false` trên Store build |
+| `features/teacher_home` | `1,008 / 1,189` | **84.78%** | Trang chủ Giáo viên |
+| `features/auth` | `1,042 / 1,242` | **83.90%** | Xác thực, đổi mật khẩu, fail-closed tenant |
+| `features/profile_requests` | `1,146 / 1,368` | **83.77%** | Yêu cầu cập nhật hồ sơ trẻ |
+| `features/notifications` | `627 / 753` | **83.27%** | Trung tâm thông báo & xin quyền đẩy |
+| `features/tuition` | `785 / 957` | **82.03%** | Học phí Phụ huynh (chỉ đọc) |
+| `features/parent_home` | `1,262 / 1,557` | **81.05%** | Trang chủ Phụ huynh |
+| `features/nutrition` | `1,467 / 1,815` | **80.83%** | Thực đơn & dị ứng |
+| `lib/app/` | `1,055 / 1,358` | **77.69%** | Router, DI, `RoleNavRegistry`, `UnreadBadgesBloc`, shells, theme |
+| `features/chat` | `1,495 / 1,999` | **74.79%** | Chat Phụ huynh ↔ Giáo viên, nháp RAM, sửa/xóa/lưu trữ |
+| `features/guard_ops` | `3,445 / 5,264` | **65.44%** | Tăng mạnh nhờ bộ test G01–G12 & che PII |
+| `features/accounting_ops` | `3,687 / 6,393` | **57.67%** | Đã bổ sung test ghim `Idempotency-Key` cấp trang (`A2-P0-04`) |
+| `features/principal_ops` | `4,501 / 8,086` | **55.66%** | Điều hành & phê duyệt Ban Giám hiệu |
+| `features/kitchen_ops` | `3,238 / 6,195` | **52.27%** | Kho & an toàn thực phẩm |
+| `features/hr_ops` | `3,286 / 6,547` | **50.19%** | Nhân sự, lịch trực & audit |
 
 ---
 

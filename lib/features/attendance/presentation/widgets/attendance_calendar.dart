@@ -75,7 +75,7 @@ class AttendanceCalendar extends StatelessWidget {
     }
     final scheme = Theme.of(context).colorScheme;
     if (isFuture) {
-      return (Colors.transparent, scheme.onSurfaceVariant.withValues(alpha: 0.55));
+      return (Colors.transparent, scheme.onSurfaceVariant);
     }
     if (isSunday) {
       return (scheme.surfaceContainerHighest.withValues(alpha: 0.45), scheme.onSurfaceVariant);
@@ -91,7 +91,7 @@ class AttendanceCalendar extends StatelessWidget {
   }) {
     if (isSelected) return scheme.secondary;
     if (isToday) return scheme.primary;
-    if (isUnrecordedSchoolDay) return scheme.outlineVariant;
+    if (isUnrecordedSchoolDay) return scheme.outline;
     return null;
   }
 

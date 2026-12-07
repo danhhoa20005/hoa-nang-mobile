@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_tokens.dart';
 import '../utils/app_haptics.dart';
 
 /// Công tắc chuyển giao diện Ngày – Đêm vẽ bầu trời theo Lucian #447:
@@ -38,11 +39,7 @@ class _LucianDayNightToggleState extends State<LucianDayNightToggle> with Single
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 620),
-      value: widget.isDark ? 1.0 : 0.0,
-    );
+    _controller = AnimationController(vsync: this, duration: AppDurations.morph, value: widget.isDark ? 1.0 : 0.0);
     _t = CurvedAnimation(parent: _controller, curve: const Cubic(0.34, 1.18, 0.48, 1.0));
   }
 
@@ -89,7 +86,7 @@ class _LucianDayNightToggleState extends State<LucianDayNightToggle> with Single
           padding: const EdgeInsets.symmetric(vertical: 7),
           child: AnimatedScale(
             scale: (!reducedMotion && _pressed) ? 0.94 : 1.0,
-            duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 120),
+            duration: reducedMotion ? Duration.zero : AppDurations.release,
             curve: Curves.easeOutCubic,
             child: RepaintBoundary(
               child: AnimatedBuilder(

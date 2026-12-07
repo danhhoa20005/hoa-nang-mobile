@@ -12,8 +12,8 @@ import 'lucian_trash_painter.dart';
 /// Đường cong lò xo vào/ra chuẩn Lucian #436 (`cubic-bezier(.3, 1.45, .5, 1)` & `cubic-bezier(.5, 0, .75, 0)`).
 const _kEnterCurve = Cubic(0.3, 1.45, 0.5, 1.0);
 const _kExitCurve = Cubic(0.5, 0.0, 0.75, 0.0);
-const _kEnterDuration = Duration(milliseconds: 550);
-const _kTrashDuration = Duration(milliseconds: 1250);
+const _kEnterDuration = AppDurations.morph;
+const _kTrashDuration = AppDurations.pulseHold;
 
 /// Mở popup hộp thoại chuẩn Lucian #436 với chuyển động lò xo mượt, tự tắt dưới Reduced Motion.
 Future<T?> showLucianDialog<T>({

@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_inline_alert.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
+import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
 import 'guard_picker_photo_card.dart';
@@ -160,16 +162,24 @@ class _ConfirmPickupSheetBodyState extends State<_ConfirmPickupSheetBody> {
   }
 }
 
-class _PickerSummaryBox extends StatelessWidget {
+class _PickerSummaryBox extends StatefulWidget {
   const _PickerSummaryBox({required this.picker, required this.isOtp});
 
   final GuardPickupPicker picker;
   final bool isOtp;
 
   @override
+  State<_PickerSummaryBox> createState() => _PickerSummaryBoxState();
+}
+
+class _PickerSummaryBoxState extends State<_PickerSummaryBox> {
+  bool _phoneRevealed = false;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final picker = widget.picker;
     final vehicleInfo =
         '${picker.vehicleType.isEmpty ? l10n.guardVehicleShortFallback : picker.vehicleType} · ${picker.vehiclePlate}';
     return Container(
@@ -191,11 +201,29 @@ class _PickerSummaryBox extends StatelessWidget {
               Text(picker.fullName, style: theme.textTheme.titleSmall),
               if (picker.relationship.isNotEmpty)
                 AppStatusChip(label: picker.relationship, tone: StatusTone.info, dense: true),
-              if (isOtp) AppStatusChip(label: l10n.guardOtpProxyChip, tone: StatusTone.warning, dense: true),
+              if (widget.isOtp) AppStatusChip(label: l10n.guardOtpProxyChip, tone: StatusTone.warning, dense: true),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
-          if (picker.phone.isNotEmpty) Text(l10n.guardPhonePrefix(picker.phone), style: theme.textTheme.bodySmall),
+          if (picker.phone.isNotEmpty)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.guardPhonePrefix(PrivacyMask.phone(picker.phone, revealed: _phoneRevealed)),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+                PrivacyRevealButton(
+                  revealed: _phoneRevealed,
+                  onToggle: () => setState(() => _phoneRevealed = !_phoneRevealed),
+                  onAutoHide: () => setState(() => _phoneRevealed = false),
+                  showLabel: l10n.privacyShowSensitive,
+                  hideLabel: l10n.privacyHideSensitive,
+                  compact: true,
+                ),
+              ],
+            ),
           if (picker.identityCardLast4.isNotEmpty)
             Text(l10n.guardConfirmIdLast4Line(picker.identityCardLast4), style: theme.textTheme.bodySmall),
           if (picker.vehiclePlate.isNotEmpty)

@@ -115,3 +115,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// M2 (MF-13 / MF-16): Chỉ kích hoạt Google Services plugin khi có tệp google-services.json cục bộ (Dev/CI được cấp),
+// giữ bản build mặc định hoạt động 100% mà không phụ thuộc khóa ngoài.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}

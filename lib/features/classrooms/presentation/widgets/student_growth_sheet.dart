@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
@@ -245,7 +247,12 @@ class _StudentGrowthSheetState extends State<_StudentGrowthSheet> {
                               reconcileLabel: l10n.attendanceReloadStatus,
                               onReconcile: () => context.read<StudentDetailBloc>()
                                 ..add(const StudentDetailMutationCleared())
-                                ..add(const StudentDetailRefreshed()),
+                                ..add(
+                                  StudentDetailRefreshed(
+                                    attendanceEnabled: readTenantModuleEnabled(context, TenantModules.attendance),
+                                    nutritionEnabled: readTenantModuleEnabled(context, TenantModules.nutrition),
+                                  ),
+                                ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
                           ],

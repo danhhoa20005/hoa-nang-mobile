@@ -1,7 +1,7 @@
 # 09. HỒ SƠ ĐỆ TRÌNH STORE (STORE SUBMISSION PACK — DRAFT)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.1.0+1`)  
-**Ngày soạn thảo:** `2026-12-04`  
+**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Ngày soạn thảo:** `2026-12-07`  
 **Trạng thái:** **`DRAFT — PENDING OWNER CONFIRMATION & EXTERNAL PREREQUISITES`**
 
 > [!CAUTION]

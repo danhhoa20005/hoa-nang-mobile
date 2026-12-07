@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
 
 /// Chuyển động trạng thái rỗng nổi nhẹ & lấp lánh 3 ngôi sao chuẩn **Lucian #440**
 /// (`First-run empty state`): hữu hạn (`900ms`) để không treo `pumpAndSettle`, tự tắt khi bật giảm chuyển động.
@@ -27,7 +28,7 @@ class _LucianEmptyFloatMotionState extends State<LucianEmptyFloatMotion> with Si
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _controller = AnimationController(vsync: this, duration: AppDurations.celebration);
     _float = TweenSequence<double>([
       TweenSequenceItem(
         tween: Tween<double>(begin: 10, end: -6).chain(CurveTween(curve: const Cubic(0.3, 1.4, 0.5, 1.0))),
@@ -156,7 +157,7 @@ class _LucianErrorPlugMotionState extends State<LucianErrorPlugMotion> with Sing
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 550));
+    _controller = AnimationController(vsync: this, duration: AppDurations.morph);
     _scale = Tween<double>(
       begin: 0.9,
       end: 1.0,

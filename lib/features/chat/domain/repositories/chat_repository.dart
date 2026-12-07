@@ -42,3 +42,21 @@ abstract interface class ChatRepository {
   /// Lưu trữ hoặc khôi phục cuộc trò chuyện (`PATCH /chat/conversations/:id/archive`).
   Future<Result<bool>> setArchived(String conversationId, {bool archived = true});
 }
+
+/// Hợp đồng mở rộng trả đầy đủ danh sách tóm tắt hội thoại chưa đọc từ `GET /chat/unread`.
+///
+/// NOTE: Tách sub-interface + extension fallback để tương thích 100% với các test double
+/// chỉ triển khai [ChatRepository].
+abstract interface class ChatUnreadDetailsRepository {
+  Future<Result<UnreadChatSnapshot>> getUnreadSnapshot({Cancellation? cancellation});
+}
+
+extension ChatRepositoryUnreadX on ChatRepository {
+  Future<Result<UnreadChatSnapshot>> getUnreadSnapshotOrFallback({Cancellation? cancellation}) async {
+    if (this is ChatUnreadDetailsRepository) {
+      return (this as ChatUnreadDetailsRepository).getUnreadSnapshot(cancellation: cancellation);
+    }
+    final countResult = await getUnreadCount(cancellation: cancellation);
+    return countResult.map((total) => UnreadChatSnapshot(total: total));
+  }
+}

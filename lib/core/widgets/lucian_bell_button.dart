@@ -40,7 +40,7 @@ class _LucianBellButtonState extends State<LucianBellButton> with TickerProvider
   @override
   void initState() {
     super.initState();
-    _ringController = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _ringController = AnimationController(vsync: this, duration: AppDurations.celebration);
     _ringAngle = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0.0, end: 18.0), weight: 10),
       TweenSequenceItem(tween: Tween(begin: 18.0, end: -16.0), weight: 15),
@@ -50,7 +50,7 @@ class _LucianBellButtonState extends State<LucianBellButton> with TickerProvider
       TweenSequenceItem(tween: Tween(begin: 4.0, end: 0.0), weight: 30),
     ]).animate(CurvedAnimation(parent: _ringController, curve: Curves.easeOutCubic));
 
-    _badgeController = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
+    _badgeController = AnimationController(vsync: this, duration: AppDurations.spring);
     _badgePop = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 0.7, end: 1.42).chain(CurveTween(curve: Curves.easeOutCubic)), weight: 48),
       TweenSequenceItem(

@@ -99,9 +99,12 @@ class CareAllergyCallout extends StatelessWidget {
         _AllergyStudentsCard(data: data, stale: false),
         if (data.blockedAllergens.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xxs),
-          Text(
-            '${l10n.nutritionBlockedAllergens}: ${data.blockedAllergens.join(', ')}',
-            style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.error, fontWeight: FontWeight.w700),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              '${l10n.nutritionBlockedAllergens}: ${data.blockedAllergens.join(', ')}',
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error, fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ],

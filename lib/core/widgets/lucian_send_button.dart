@@ -40,7 +40,7 @@ class _LucianSendButtonState extends State<LucianSendButton> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _flight = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _flight = AnimationController(vsync: this, duration: AppDurations.morph);
   }
 
   @override
@@ -68,18 +68,18 @@ class _LucianSendButtonState extends State<LucianSendButton> with SingleTickerPr
     final reduced = MediaQuery.disableAnimationsOf(context);
     final canTap = widget.enabled && !widget.sending && widget.onPressed != null;
 
-    final activeBg = isDark ? AppPalette.darkActionStrong : AppPalette.macawBlue;
-    final activeDepth = isDark ? AppPalette.actionStrong : AppPalette.macawDepth;
-    final activeFg = isDark ? AppPalette.darkOnActionStrong : Colors.white;
-    final doneBg = isDark ? AppPalette.darkBrandGreen : AppPalette.brandGreen;
-    final doneFg = isDark ? AppPalette.darkOnBrand : AppPalette.onBrand;
+    final activeBg = tactile.actionStrong;
+    final activeDepth = isDark ? AppPalette.macawDepth : AppPalette.buttonDepth;
+    final activeFg = tactile.onActionStrong;
 
     return Semantics(
       button: true,
       enabled: canTap,
       label: widget.tooltip,
+      excludeSemantics: true,
       child: Tooltip(
         message: widget.tooltip,
+        excludeFromSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapDown: canTap ? (_) => setState(() => _pressed = true) : null,
@@ -94,23 +94,16 @@ class _LucianSendButtonState extends State<LucianSendButton> with SingleTickerPr
                 animation: _flight,
                 builder: (context, _) {
                   final v = _flight.isAnimating ? _flight.value : 0.0;
-                  final isFlying = v > 0.0 && v < 0.48;
-                  final isDone = v >= 0.48 && v < 0.78;
-                  final isReturning = v >= 0.78 && v < 1.0;
+                  final isFlying = v > 0.0 && v < 0.55;
+                  final isReturning = v >= 0.55 && v < 1.0;
 
-                  final bg = !canTap && !widget.sending && v == 0.0
-                      ? tactile.disabledFace
-                      : (isDone ? doneBg : activeBg);
-                  final fg = !canTap && !widget.sending && v == 0.0
-                      ? tactile.onDisabledFace
-                      : (isDone ? doneFg : activeFg);
-                  final lip = !canTap && !widget.sending && v == 0.0
-                      ? tactile.outlineSubtle
-                      : (isDone ? tactile.brandDepth : activeDepth);
+                  final bg = !canTap && !widget.sending && v == 0.0 ? tactile.disabledFace : activeBg;
+                  final fg = !canTap && !widget.sending && v == 0.0 ? tactile.onDisabledFace : activeFg;
+                  final lip = !canTap && !widget.sending && v == 0.0 ? tactile.outlineSubtle : activeDepth;
 
                   return AnimatedScale(
                     scale: _pressed ? 0.90 : 1.0,
-                    duration: reduced ? Duration.zero : const Duration(milliseconds: 220),
+                    duration: reduced ? Duration.zero : AppDurations.settled,
                     curve: _spring,
                     child: SizedBox.square(
                       dimension: 42,
@@ -119,7 +112,7 @@ class _LucianSendButtonState extends State<LucianSendButton> with SingleTickerPr
                         alignment: Alignment.center,
                         children: [
                           AnimatedContainer(
-                            duration: reduced ? Duration.zero : const Duration(milliseconds: 260),
+                            duration: reduced ? Duration.zero : AppDurations.navigation,
                             width: 42,
                             height: 42,
                             decoration: BoxDecoration(
@@ -132,26 +125,21 @@ class _LucianSendButtonState extends State<LucianSendButton> with SingleTickerPr
                           ),
                           if (isFlying)
                             CustomPaint(
-                              size: const Size.square(48),
-                              painter: _FlightRingPainter(progress: _flyCurve.transform(v / 0.48), color: activeBg),
+                              size: const Size.square(AppSizes.minTouch),
+                              painter: _FlightRingPainter(progress: _flyCurve.transform(v / 0.55), color: activeBg),
                             ),
                           if (widget.sending)
                             SizedBox.square(
                               dimension: 18,
                               child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
                             )
-                          else if (isDone)
-                            Transform.scale(
-                              scale: 0.75 + 0.25 * _spring.transform(((v - 0.48) / 0.30).clamp(0.0, 1.0)),
-                              child: Icon(Icons.check_rounded, size: 20, color: fg),
-                            )
                           else
                             _buildPlane(
                               color: fg,
                               isFlying: isFlying,
                               isReturning: isReturning,
-                              flyT: isFlying ? _flyCurve.transform(v / 0.48) : 0.0,
-                              retT: isReturning ? _returnCurve.transform(((v - 0.78) / 0.22).clamp(0.0, 1.0)) : 1.0,
+                              flyT: isFlying ? _flyCurve.transform(v / 0.55) : 0.0,
+                              retT: isReturning ? _returnCurve.transform(((v - 0.55) / 0.45).clamp(0.0, 1.0)) : 1.0,
                             ),
                         ],
                       ),
@@ -249,7 +237,7 @@ class _LucianMessagePopState extends State<LucianMessagePop> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+    _controller = AnimationController(vsync: this, duration: AppDurations.spring);
     _curve = CurvedAnimation(parent: _controller, curve: const Cubic(0.3, 1.35, 0.5, 1.0));
   }
 

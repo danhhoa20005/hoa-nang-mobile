@@ -18,6 +18,7 @@ abstract final class ChatMapper {
       lastMessageText: json.strOr('lastMessageText'),
       lastMessageAt: json.dateTime('lastMessageAt'),
       unreadCount: json.intOr('unreadCount'),
+      archived: json.boolOr('archived'),
     );
   }
 
@@ -40,6 +41,33 @@ abstract final class ChatMapper {
       readAt: json.dateTime('readAt'),
       edited: json.boolOr('edited') || json['editedAt'] != null,
       deleted: deleted,
+    );
+  }
+
+  static UnreadConversationSummary unreadSummary(JsonMap json) => UnreadConversationSummary(
+    conversationId: json.id('conversationId') ?? json.id('_id') ?? '',
+    count: json.intOr('count'),
+    latestAt: json.dateTime('latestAt'),
+    senderName: json.strOr('senderName'),
+    studentName: json.strOr('studentName'),
+  );
+
+  static UnreadChatSnapshot unreadSnapshot(JsonMap json) {
+    final rawItems = json['data'];
+    final summaries = <UnreadConversationSummary>[];
+    if (rawItems is List) {
+      for (final raw in rawItems) {
+        if (raw is JsonMap) {
+          final parsed = unreadSummary(raw);
+          if (parsed.conversationId.isNotEmpty && parsed.count > 0) {
+            summaries.add(parsed);
+          }
+        }
+      }
+    }
+    return UnreadChatSnapshot(
+      total: json.intOr('total'),
+      conversations: List<UnreadConversationSummary>.unmodifiable(summaries),
     );
   }
 }

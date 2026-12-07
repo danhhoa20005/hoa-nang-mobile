@@ -93,7 +93,7 @@ class _HrTimetableSheet extends StatelessWidget {
                       child: Text(
                         '${Formatters.date(state.startDate)} – ${Formatters.date(endDate)}',
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                        style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     IconButton(
@@ -184,14 +184,14 @@ class _DayPill extends StatelessWidget {
             children: [
               Text(
                 HrStatusDisplay.weekdayShortLabel(day.weekday),
-                style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               Text(shortDate, style: theme.textTheme.bodySmall),
               if (day.hasShortage) ...[
                 const SizedBox(height: AppSpacing.xxs),
                 Text(
                   l10n.hrOpsTriageShortageChip(day.shortages),
-                  style: theme.textTheme.labelSmall?.copyWith(color: sem.danger, fontWeight: FontWeight.w800),
+                  style: theme.textTheme.labelSmall?.copyWith(color: sem.danger, fontWeight: FontWeight.w700),
                 ),
               ],
             ],
@@ -233,7 +233,7 @@ class _TimetableDayDetails extends StatelessWidget {
               child: AppCardHeader(
                 title: Text(
                   '${duty.name} (${duty.startTime}–${duty.endTime})',
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
                   '${duty.employeeName} · ${HrHierarchyGuard.roleLabel(duty.role)}'
@@ -279,7 +279,7 @@ class _TimetableClassRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppCardHeader(
-            title: Text(cls.name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+            title: Text(cls.name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
             subtitle: Text(
               l10n.hrOpsPresentTeachersRatio(cls.presentTeachers, cls.requiredTeachers),
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

@@ -42,7 +42,10 @@ class AppOfflineBanner extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 context.l10n.commonOffline,
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.semantic.warning),
+                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: context.semantic.warning,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],

@@ -241,9 +241,9 @@ class _BarColumn extends StatelessWidget {
                   alignment: Alignment.bottomCenter,
                   child: AnimatedOpacity(
                     opacity: dimmed ? 0.48 : 1.0,
-                    duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 220),
+                    duration: reducedMotion ? Duration.zero : AppDurations.settled,
                     child: AnimatedContainer(
-                      duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 620),
+                      duration: reducedMotion ? Duration.zero : AppDurations.morph,
                       curve: spring,
                       height: barHeight,
                       decoration: BoxDecoration(

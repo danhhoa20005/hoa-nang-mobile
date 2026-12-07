@@ -52,7 +52,7 @@ class _LucianNotchedNavBarState extends State<LucianNotchedNavBar> with SingleTi
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 240));
+    _controller = AnimationController(vsync: this, duration: AppDurations.medium);
     _pos = AlwaysStoppedAnimation<double>(_safeIndex(widget.selectedIndex, widget.items.length).toDouble());
   }
 
@@ -222,7 +222,7 @@ class _NavTabSlotState extends State<_NavTabSlot> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
-    final duration = widget.reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 200);
+    final duration = widget.reducedMotion ? AppDurations.reducedMotion : AppDurations.standard;
     final badgeText = widget.item.badgeCount > 99 ? '99+' : '${widget.item.badgeCount}';
     final semanticLabel = widget.item.badgeCount > 0
         ? (l10n?.navTabBadgeSemantic(widget.item.label, badgeText) ??

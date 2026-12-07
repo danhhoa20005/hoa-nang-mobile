@@ -156,6 +156,10 @@ class _AuditDiffSection extends StatelessWidget {
       );
     }
 
+    final stackDiffVertically =
+        MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
+        MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -166,23 +170,28 @@ class _AuditDiffSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(diff.field, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
+                Text(diff.field, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: AppSpacing.xxs),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _DiffValueBox(label: l10n.hrOpsAuditBefore, value: diff.beforeValue, accent: sem.danger),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
-                      child: Icon(Icons.arrow_forward_rounded, size: 16),
-                    ),
-                    Expanded(
-                      child: _DiffValueBox(label: l10n.hrOpsAuditAfter, value: diff.afterValue, accent: sem.success),
-                    ),
-                  ],
-                ),
+                if (stackDiffVertically) ...[
+                  _DiffValueBox(label: l10n.hrOpsAuditBefore, value: diff.beforeValue, accent: sem.danger),
+                  const SizedBox(height: AppSpacing.xxs),
+                  _DiffValueBox(label: l10n.hrOpsAuditAfter, value: diff.afterValue, accent: sem.success),
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: _DiffValueBox(label: l10n.hrOpsAuditBefore, value: diff.beforeValue, accent: sem.danger),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
+                        child: Icon(Icons.arrow_forward_rounded, size: 16),
+                      ),
+                      Expanded(
+                        child: _DiffValueBox(label: l10n.hrOpsAuditAfter, value: diff.afterValue, accent: sem.success),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),
@@ -215,7 +224,7 @@ class _DiffValueBox extends StatelessWidget {
         children: [
           Text(
             label,
-            style: theme.textTheme.labelSmall?.copyWith(color: accent, fontWeight: FontWeight.w800),
+            style: theme.textTheme.labelSmall?.copyWith(color: accent, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: AppSpacing.xxs),
           Text(value, style: theme.textTheme.bodySmall),
@@ -285,7 +294,7 @@ class _HrApprovalHistorySheet extends StatelessWidget {
                     onTap: () => showHrAuditDetailSheet(context, entry: row, bloc: bloc),
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: AppCardHeader(
-                      title: Text(row.action, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                      title: Text(row.action, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       subtitle: Text(
                         '${row.actorName} · ${Formatters.dateTime(row.occurredAt)}',
                         style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),

@@ -284,40 +284,58 @@ class _ProfileRequestCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             for (final change in request.changes)
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: Text(
-                        ProfileChangeDisplayHelper.fieldLabel(context, change.field),
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Builder(
+                  builder: (context) {
+                    final labelText = ProfileChangeDisplayHelper.fieldLabel(context, change.field);
+                    final compareText = l10n.rdProfReqCompare(
+                      ProfileChangeDisplayHelper.currentValueForField(
+                        context,
+                        field: change.field,
+                        student: currentStudent,
+                        locale: locale,
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      flex: 3,
-                      child: Text(
-                        l10n.rdProfReqCompare(
-                          ProfileChangeDisplayHelper.currentValueForField(
-                            context,
-                            field: change.field,
-                            student: currentStudent,
-                            locale: locale,
+                      ProfileChangeDisplayHelper.proposedValueForEntry(
+                        context,
+                        field: change.field,
+                        rawDisplayValue: change.displayValue,
+                        locale: locale,
+                      ),
+                    );
+                    final stackVertically =
+                        MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
+                        MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+                    if (stackVertically) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            labelText,
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                           ),
-                          ProfileChangeDisplayHelper.proposedValueForEntry(
-                            context,
-                            field: change.field,
-                            rawDisplayValue: change.displayValue,
-                            locale: locale,
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(compareText, style: theme.textTheme.bodyMedium),
+                        ],
+                      );
+                    }
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            labelText,
+                            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                           ),
                         ),
-                        style: theme.textTheme.bodyMedium,
-                        textAlign: TextAlign.end,
-                      ),
-                    ),
-                  ],
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          flex: 3,
+                          child: Text(compareText, style: theme.textTheme.bodyMedium, textAlign: TextAlign.end),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
           ],

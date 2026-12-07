@@ -61,5 +61,75 @@
   "rdChatUnarchivedNotice": "Conversation restored to inbox.",
   "rdChatFilterAllChildren": "All children",
   "rdChatFilterAllClasses": "All classes",
-  "rdChatEmptyArchivedTitle": "No archived conversations"
+  "rdChatEmptyArchivedTitle": "No archived conversations",
+  "chatFilterUnread": "Unread ({count})",
+  "@chatFilterUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSeen": "Seen",
+  "chatSeenAt": "Seen · {time}",
+  "@chatSeenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCopyAction": "Copy message",
+  "chatCopiedToast": "Message copied to clipboard",
+  "chatEditingBanner": "Editing message",
+  "chatCancelEdit": "Cancel edit",
+  "chatDraftBadge": "[Draft] {draft}",
+  "@chatDraftBadge": {
+    "placeholders": {
+      "draft": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRoleHomeroomTeacher": "Homeroom teacher",
+  "chatRoleParentOf": "Parent of {student}",
+  "@chatRoleParentOf": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnreadDivider": "New messages",
+  "chatJumpToLatest": "Latest",
+  "chatJumpToNewCount": "{count} new",
+  "@chatJumpToNewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatArchivedThreadBanner": "This conversation is currently archived.",
+  "chatQuickRepliesLabel": "Quick replies",
+  "chatQuickRepliesToggle": "Toggle quick replies",
+  "chatQuickParent1": "Please keep an extra eye on my child today",
+  "chatQuickParent2": "We will pick up a little later today",
+  "chatQuickParent3": "My child ate and slept well at home this morning",
+  "chatQuickParent4": "Received, thank you teacher",
+  "chatQuickTeacher1": "Received your message, thank you",
+  "chatQuickTeacher2": "Settled into class happily today",
+  "chatQuickTeacher3": "Finished lunch well and napped soundly",
+  "chatQuickTeacher4": "Please check today's Care Book for full details",
+  "chatCharCount": "{current}/{max}",
+  "@chatCharCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

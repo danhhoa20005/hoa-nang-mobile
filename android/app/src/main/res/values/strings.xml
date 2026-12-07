@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hn_channel_general_name">Thông báo trường học &amp; đón trả</string>
+    <string name="hn_channel_general_desc">Thông báo vận hành lớp học, đón trả trẻ và thông tin từ nhà trường</string>
+    <string name="hn_channel_chat_name">Tin nhắn Phụ huynh &amp; Giáo viên</string>
+    <string name="hn_channel_chat_desc">Thông báo tin nhắn trao đổi trực tiếp giữa phụ huynh và giáo viên chủ nhiệm</string>
+</resources>

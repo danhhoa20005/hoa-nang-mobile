@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Cần để gọi API trường học. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Xin quyền hiển thị thông báo đẩy ngoài màn hình trên Android 13+ (API 33+). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <application
         android:label="Hoa Nắng School"
         android:allowBackup="false"
@@ -39,6 +42,22 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- MF-13 / MF-15: Tắt FCM auto-init & Analytics mặc định; opt-in FID mode và khai báo default channel/icon đơn sắc. -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="hn_general_v1" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_hoanang" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

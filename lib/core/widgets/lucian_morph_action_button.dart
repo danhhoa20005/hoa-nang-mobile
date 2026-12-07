@@ -67,11 +67,10 @@ class LucianMorphActionButton extends StatelessWidget {
             enabled: enabled,
             label: label,
             child: AnimatedContainer(
-              duration: reducedMotion ? Duration.zero : Duration(milliseconds: compact ? 460 : 600),
+              duration: reducedMotion ? Duration.zero : (compact ? AppDurations.springSlow : AppDurations.morph),
               curve: compact ? _shrinkCurve : _growCurve,
               width: targetWidth,
               constraints: BoxConstraints(minHeight: compact ? AppSizes.minTouch : idleMinHeight),
-              height: compact ? AppSizes.minTouch : null,
               decoration: BoxDecoration(
                 color: bg,
                 borderRadius: BorderRadius.circular(compact ? 24 : AppRadius.button),
@@ -95,7 +94,7 @@ class LucianMorphActionButton extends StatelessWidget {
                     child: Center(
                       heightFactor: 1.0,
                       child: AnimatedSwitcher(
-                        duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 240),
+                        duration: reducedMotion ? Duration.zero : AppDurations.medium,
                         child: switch (phase) {
                           LucianActionButtonPhase.busy => SizedBox.square(
                             key: const ValueKey('busy'),

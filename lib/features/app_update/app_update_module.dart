@@ -1,11 +1,15 @@
 import 'package:get_it/get_it.dart';
 
+import '../../app/config/app_config.dart';
 import '../../core/storage/preferences_storage.dart';
 import 'data/repositories/app_update_repository_impl.dart';
 import 'domain/repositories/app_update_repository.dart';
 import 'presentation/bloc/app_update_bloc.dart';
 
 void registerAppUpdateModule(GetIt sl) {
+  if (sl.isRegistered<AppConfig>() && !sl<AppConfig>().enableGitHubSelfUpdate) {
+    return;
+  }
   sl
     ..registerLazySingleton<AppUpdateRepository>(
       () => AppUpdateRepositoryImpl(preferences: sl<PreferencesStorage>()),

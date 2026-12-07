@@ -476,6 +476,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Anh Khánh'));
     await tester.pumpAndSettle();
+    // SĐT mặc định được che PII, bấm biểu tượng hiện để đối chiếu đầy đủ.
+    expect(find.text('0905111222'), findsNothing);
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.pumpAndSettle();
     expect(find.text('0905111222'), findsOneWidget);
     expect(find.text('Phòng kỹ thuật'), findsOneWidget);
     expect(find.text('****7766'), findsOneWidget);

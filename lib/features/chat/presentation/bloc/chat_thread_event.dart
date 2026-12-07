@@ -89,6 +89,19 @@ final class ChatPollTicked extends ChatThreadEvent {
   const ChatPollTicked();
 }
 
+/// Tín hiệu làm mới từ bên ngoài (push foreground `onMessage` hoặc luồng realtime sau này — MF-19/MF-25).
+///
+/// NOTE: Chỉ kích hoạt đồng bộ REST đã gộp (coalesced) khi màn hình đang hiển thị và khớp
+/// [conversationId] (hoặc [conversationId] rỗng = làm mới hội thoại đang mở).
+final class ChatThreadExternalInvalidated extends ChatThreadEvent {
+  const ChatThreadExternalInvalidated({this.conversationId});
+
+  final String? conversationId;
+
+  @override
+  List<Object?> get props => [conversationId];
+}
+
 /// Màn hình hiện/ẩn (app foreground/background) — dừng hoặc tiếp tục polling.
 final class ChatThreadVisibilityChanged extends ChatThreadEvent {
   const ChatThreadVisibilityChanged({required this.visible});
@@ -99,9 +112,14 @@ final class ChatThreadVisibilityChanged extends ChatThreadEvent {
   List<Object?> get props => [visible];
 }
 
-/// Lưu trữ cuộc trò chuyện hiện tại qua API thật (HN-009).
+/// Lưu trữ hoặc khôi phục cuộc trò chuyện hiện tại qua API thật (HN-009).
 final class ChatConversationArchived extends ChatThreadEvent {
-  const ChatConversationArchived();
+  const ChatConversationArchived({this.archived = true});
+
+  final bool archived;
+
+  @override
+  List<Object?> get props => [archived];
 }
 
 /// Nội bộ: xác nhận đánh dấu đã đọc thành công để đồng bộ badge chưa đọc (HN-021).

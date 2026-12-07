@@ -13,7 +13,7 @@ import '../mappers/chat_mapper.dart';
 /// Triển khai [ChatRepository] qua `/chat/*`.
 ///
 /// SECURITY: Không lưu tin nhắn xuống đĩa và không log nội dung tin nhắn.
-class ChatRepositoryImpl implements ChatRepository {
+class ChatRepositoryImpl implements ChatRepository, ChatUnreadDetailsRepository {
   const ChatRepositoryImpl(this._client);
 
   final ApiClient _client;
@@ -124,10 +124,16 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
-  Future<Result<int>> getUnreadCount({Cancellation? cancellation}) {
+  Future<Result<int>> getUnreadCount({Cancellation? cancellation}) async {
+    final snapshot = await getUnreadSnapshot(cancellation: cancellation);
+    return snapshot.map((s) => s.total);
+  }
+
+  @override
+  Future<Result<UnreadChatSnapshot>> getUnreadSnapshot({Cancellation? cancellation}) {
     return guardResult(() async {
       final res = await _client.get(ApiEndpoints.chatUnread, cancellation: cancellation);
-      return requireMap(res).intOr('total');
+      return ChatMapper.unreadSnapshot(requireMap(res));
     });
   }
 

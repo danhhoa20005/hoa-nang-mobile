@@ -4202,6 +4202,156 @@ abstract class AppLocalizations {
   /// **'Chưa có hội thoại lưu trữ'**
   String get rdChatEmptyArchivedTitle;
 
+  /// No description provided for @chatFilterUnread.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc ({count})'**
+  String chatFilterUnread(int count);
+
+  /// No description provided for @chatSeen.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xem'**
+  String get chatSeen;
+
+  /// No description provided for @chatSeenAt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xem · {time}'**
+  String chatSeenAt(String time);
+
+  /// No description provided for @chatCopyAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép tin nhắn'**
+  String get chatCopyAction;
+
+  /// No description provided for @chatCopiedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép nội dung tin nhắn'**
+  String get chatCopiedToast;
+
+  /// No description provided for @chatEditingBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang chỉnh sửa tin nhắn'**
+  String get chatEditingBanner;
+
+  /// No description provided for @chatCancelEdit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hủy sửa'**
+  String get chatCancelEdit;
+
+  /// No description provided for @chatDraftBadge.
+  ///
+  /// In vi, this message translates to:
+  /// **'[Nháp] {draft}'**
+  String chatDraftBadge(String draft);
+
+  /// No description provided for @chatRoleHomeroomTeacher.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giáo viên chủ nhiệm'**
+  String get chatRoleHomeroomTeacher;
+
+  /// No description provided for @chatRoleParentOf.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ huynh bé {student}'**
+  String chatRoleParentOf(String student);
+
+  /// No description provided for @chatUnreadDivider.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn chưa đọc'**
+  String get chatUnreadDivider;
+
+  /// No description provided for @chatJumpToLatest.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mới nhất'**
+  String get chatJumpToLatest;
+
+  /// No description provided for @chatJumpToNewCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} tin mới'**
+  String chatJumpToNewCount(int count);
+
+  /// No description provided for @chatArchivedThreadBanner.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cuộc trò chuyện này đang ở mục Đã lưu trữ.'**
+  String get chatArchivedThreadBanner;
+
+  /// No description provided for @chatQuickRepliesLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gợi ý nhắn nhanh'**
+  String get chatQuickRepliesLabel;
+
+  /// No description provided for @chatQuickRepliesToggle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ẩn/hiện gợi ý nhắn nhanh'**
+  String get chatQuickRepliesToggle;
+
+  /// No description provided for @chatQuickParent1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhờ cô lưu ý giúp bé hôm nay ạ'**
+  String get chatQuickParent1;
+
+  /// No description provided for @chatQuickParent2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay gia đình đón bé muộn một chút ạ'**
+  String get chatQuickParent2;
+
+  /// No description provided for @chatQuickParent3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sáng nay ở nhà bé ăn ngủ bình thường ạ'**
+  String get chatQuickParent3;
+
+  /// No description provided for @chatQuickParent4.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gia đình đã nhận thông tin, cảm ơn cô ạ'**
+  String get chatQuickParent4;
+
+  /// No description provided for @chatQuickTeacher1.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cô đã nhận thông tin của gia đình ạ'**
+  String get chatQuickTeacher1;
+
+  /// No description provided for @chatQuickTeacher2.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay bé vào lớp ngoan và vui vẻ ạ'**
+  String get chatQuickTeacher2;
+
+  /// No description provided for @chatQuickTeacher3.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trưa nay bé ăn hết suất và ngủ ngon ạ'**
+  String get chatQuickTeacher3;
+
+  /// No description provided for @chatQuickTeacher4.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phụ huynh xem thêm Sổ bé hôm nay giúp cô nhé'**
+  String get chatQuickTeacher4;
+
+  /// No description provided for @chatCharCount.
+  ///
+  /// In vi, this message translates to:
+  /// **'{current}/{max}'**
+  String chatCharCount(int current, int max);
+
   /// No description provided for @classroomsSwitchClass.
   ///
   /// In vi, this message translates to:
@@ -16430,6 +16580,54 @@ abstract class AppLocalizations {
   /// **'Chi tiết thông báo'**
   String get notificationsDetailTitle;
 
+  /// No description provided for @pushBannerTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật thông báo đẩy ngoài màn hình'**
+  String get pushBannerTitle;
+
+  /// No description provided for @pushBannerBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhận ngay tin nhắn từ giáo viên/phụ huynh và thông báo đón trả của bé trên thanh trạng thái và màn hình khóa.'**
+  String get pushBannerBody;
+
+  /// No description provided for @pushBannerAllowAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cho phép thông báo'**
+  String get pushBannerAllowAction;
+
+  /// No description provided for @pushBannerLaterAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để sau'**
+  String get pushBannerLaterAction;
+
+  /// No description provided for @pushBannerDeniedTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo hệ thống đang tắt'**
+  String get pushBannerDeniedTitle;
+
+  /// No description provided for @pushBannerDeniedBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở Cài đặt thông báo của thiết bị để bật lại chuông báo tin nhắn và đón trả trẻ.'**
+  String get pushBannerDeniedBody;
+
+  /// No description provided for @pushOpenSettingsAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt máy'**
+  String get pushOpenSettingsAction;
+
+  /// No description provided for @pushGrantedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bật thông báo đẩy ngoài màn hình.'**
+  String get pushGrantedToast;
+
   /// No description provided for @nutritionTitle.
   ///
   /// In vi, this message translates to:
@@ -25123,6 +25321,108 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau.'**
   String get settingsUpdateCheckFailed;
+
+  /// No description provided for @settingsPushTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo đẩy ngoài màn hình'**
+  String get settingsPushTitle;
+
+  /// No description provided for @settingsPushStatusGranted.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật cảnh báo trên thiết bị khi mở ứng dụng'**
+  String get settingsPushStatusGranted;
+
+  /// No description provided for @settingsPushStatusServerConnected.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã kết nối thông báo đẩy từ máy chủ nhà trường'**
+  String get settingsPushStatusServerConnected;
+
+  /// No description provided for @settingsPushStatusDevTransportReady.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chế độ kiểm thử FCM Dev (chưa liên kết máy chủ nhà trường)'**
+  String get settingsPushStatusDevTransportReady;
+
+  /// No description provided for @settingsPushRemoteUnavailableNote.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo đẩy từ xa khi đóng ứng dụng sẽ hoạt động sau khi máy chủ nhà trường kích hoạt dịch vụ push.'**
+  String get settingsPushRemoteUnavailableNote;
+
+  /// No description provided for @settingsPushStatusDisabledApp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tạm tắt trong ứng dụng'**
+  String get settingsPushStatusDisabledApp;
+
+  /// No description provided for @settingsPushStatusNotRequested.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa cấp quyền thông báo hệ thống'**
+  String get settingsPushStatusNotRequested;
+
+  /// No description provided for @settingsPushStatusDeniedOs.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bị chặn trong Cài đặt thiết bị — chạm để mở'**
+  String get settingsPushStatusDeniedOs;
+
+  /// No description provided for @settingsPushStatusUnsupported.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thiết bị hiện tại không hỗ trợ kênh thông báo này'**
+  String get settingsPushStatusUnsupported;
+
+  /// No description provided for @settingsPushChatChannel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin nhắn Giáo viên & Phụ huynh'**
+  String get settingsPushChatChannel;
+
+  /// No description provided for @settingsPushChatChannelSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo trên thiết bị này khi phát hiện tin nhắn mới về bé'**
+  String get settingsPushChatChannelSub;
+
+  /// No description provided for @settingsPushSchoolChannel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông báo trường học & Đón trả'**
+  String get settingsPushSchoolChannel;
+
+  /// No description provided for @settingsPushSchoolChannelSub.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cảnh báo trên thiết bị này cho cập nhật lớp học và đón trả'**
+  String get settingsPushSchoolChannelSub;
+
+  /// No description provided for @settingsPushGrantBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấp quyền thông báo'**
+  String get settingsPushGrantBtn;
+
+  /// No description provided for @settingsPushOpenOsBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở cài đặt thông báo của máy'**
+  String get settingsPushOpenOsBtn;
+
+  /// No description provided for @settingsPushCopyDevFidBtn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép FID thử nghiệm ({tail})'**
+  String settingsPushCopyDevFidBtn(String tail);
+
+  /// No description provided for @settingsPushDevFidCopiedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép FID thử nghiệm vào bộ nhớ tạm.'**
+  String get settingsPushDevFidCopiedToast;
 
   /// No description provided for @payrollTitle.
   ///

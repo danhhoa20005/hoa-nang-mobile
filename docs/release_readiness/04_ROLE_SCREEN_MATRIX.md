@@ -1,7 +1,7 @@
-# 04 — MA TRẬN VAI TRÒ, MÀN HÌNH & BOTTOM SHEET (`68` PAGES + `92` SHEETS)
+# 04 — MA TRẬN VAI TRÒ, MÀN HÌNH & BOTTOM SHEET (`68` PAGES + `109` SHEETS)
 
-**Ngày kiểm kê:** `2026-12-04`  
-**Phạm vi:** Toàn bộ `68` tệp `*_page.dart` (`69` lớp Widget trang, do `nutrition_menu_page.dart` chứa cả `ParentMenuPage` và `TeacherMenuPage`) và `92` tệp Bottom Sheet nghiệp vụ (+ `1` tệp phụ trợ `principal_alerts_sheet_sections.dart` + `1` khung lõi `lucian_bottom_sheet.dart`) của Hoa Nắng School.  
+**Ngày kiểm kê:** `2026-12-07` (`v0.2.0+2`)  
+**Phạm vi:** Toàn bộ `68` tệp `*_page.dart` (`69` lớp Widget trang, do `nutrition_menu_page.dart` chứa cả `ParentMenuPage` và `TeacherMenuPage`), **`109` tệp Bottom Sheet** (`lib/features/*/presentation/widgets/*sheet*.dart` + khung lõi `lucian_bottom_sheet.dart`) và **`6` tệp Dialog** (`app_dialogs.dart`, `lucian_confirm_dialog.dart`, `chat_safety_dialog.dart`, `app_update_dialog.dart`, v.v.) trên **`28` feature modules** và **`83` BLoCs (`0` Cubits)**.  
 **Nguồn sự thật điều hướng & cổng phân hệ:** `lib/app/navigation/role_nav_registry.dart` (`RoleNavRegistry`), `lib/app/router/route_guard.dart`, `lib/app/router/app_router.dart`, `lib/app/router/feature_routes.dart` và `lib/features/settings/presentation/widgets/facebook_menu_catalog.dart`.
 
 ---
@@ -177,4 +177,4 @@
 | **`nutrition`** | `1` | `meal_receipt_sheet.dart` |
 | **`staff_timekeeping`** | `1` | `correction_request_sheet.dart` |
 | **`tuition`** | `1` | `tuition_receipt_sheet.dart` |
-| **Tổng cộng** | **`92`** *(+1 helper + 1 core)* | Khớp 100% cây mã nguồn ngày `2026-12-04`. |
+| **Tổng cộng (Wave 1 gốc + mở rộng `v0.2.0+2`)** | **`109`** *(gồm 92 sheet gốc + 17 sheet nâng cấp mới: `student_growth_sheet.dart`, `student_vaccination_sheet.dart`, `schedule_shift_detail_sheet.dart`, `attendance_day_detail_sheet.dart`, `meal_day_detail_sheet.dart`, `leave_detail_sheet.dart`, `pickup_detail_sheet.dart`, `care_report_detail_sheet.dart`, `chat_message_actions.dart`, v.v. + `lucian_bottom_sheet.dart`)* | Khớp 100% cây mã nguồn ngày `2026-12-07` (`v0.2.0+2`). |

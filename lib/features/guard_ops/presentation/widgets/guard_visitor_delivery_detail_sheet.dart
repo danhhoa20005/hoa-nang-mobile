@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
+import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../domain/entities/guard_logs_entities.dart';
 
 /// **G06 — Chi tiết khách ra vào trường**: hiển thị đầy đủ trường tối giản đã tải
@@ -96,7 +98,7 @@ class _GuardVisitorDetailBody extends StatelessWidget {
                 _DetailFieldRow(label: l10n.guardPurposeField, value: visitor.purpose),
                 _DetailFieldRow(label: l10n.guardVisitorHostDetailField, value: visitor.hostName),
                 _DetailFieldRow(label: l10n.guardOrgField, value: visitor.organization),
-                _DetailFieldRow(label: l10n.guardPhoneLabel, value: visitor.phone),
+                _MaskedPhoneFieldRow(label: l10n.guardPhoneLabel, phone: visitor.phone),
                 _DetailFieldRow(label: l10n.guardVisitorAllowedAreaDetailField, value: visitor.allowedArea),
                 _DetailFieldRow(
                   label: l10n.guardIdLast4DetailField,
@@ -174,7 +176,7 @@ class _GuardDeliveryDetailBody extends StatelessWidget {
               children: [
                 _DetailFieldRow(label: l10n.guardDeliveryPoCodeField, value: delivery.orderCode),
                 _DetailFieldRow(label: l10n.guardDeliveryDriverDetailField, value: delivery.driverName),
-                _DetailFieldRow(label: l10n.guardPhoneLabel, value: delivery.phone),
+                _MaskedPhoneFieldRow(label: l10n.guardPhoneLabel, phone: delivery.phone),
                 _DetailFieldRow(label: l10n.guardVehiclePlateLabel, value: delivery.vehiclePlate),
                 _DetailFieldRow(label: l10n.guardDeliveryItemsDetailField, value: delivery.itemsDescription),
                 _DetailFieldRow(label: l10n.guardDeliveryRecipientDetailField, value: delivery.recipientName),
@@ -227,6 +229,56 @@ class _DetailFieldRow extends StatelessWidget {
           Text(label, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: AppSpacing.xxs),
           Text(clean, style: theme.textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class _MaskedPhoneFieldRow extends StatefulWidget {
+  const _MaskedPhoneFieldRow({required this.label, required this.phone});
+
+  final String label;
+  final String phone;
+
+  @override
+  State<_MaskedPhoneFieldRow> createState() => _MaskedPhoneFieldRowState();
+}
+
+class _MaskedPhoneFieldRowState extends State<_MaskedPhoneFieldRow> {
+  bool _revealed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final clean = widget.phone.trim();
+    if (clean.isEmpty || clean == '—') return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.label,
+                  style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                Text(PrivacyMask.phone(clean, revealed: _revealed), style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+          PrivacyRevealButton(
+            revealed: _revealed,
+            onToggle: () => setState(() => _revealed = !_revealed),
+            onAutoHide: () => setState(() => _revealed = false),
+            showLabel: l10n.privacyShowSensitive,
+            hideLabel: l10n.privacyHideSensitive,
+            compact: true,
+          ),
         ],
       ),
     );

@@ -78,6 +78,7 @@ class _ChatContactsViewState extends State<ChatContactsView> {
         builder: (context, state) {
           final bloc = context.read<ChatContactsBloc>();
           final teacherClasses = isTeacher ? state.availableClasses : const <String>[];
+          final parentStudents = !isTeacher ? state.availableStudentNames : const <String>[];
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,6 +117,32 @@ class _ChatContactsViewState extends State<ChatContactsView> {
                     ],
                   ),
                 ),
+              if (!isTeacher && parentStudents.length > 1)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xxs),
+                  child: Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: AppFilterChip(
+                          label: l10n.rdChatFilterAllChildren,
+                          selected: state.studentFilter == null,
+                          onSelected: (_) => bloc.add(const ChatContactsStudentFilterChanged(null)),
+                        ),
+                      ),
+                      for (final student in parentStudents)
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.xs),
+                          child: AppFilterChip(
+                            label: student,
+                            selected: state.studentFilter == student,
+                            onSelected: (_) => bloc.add(ChatContactsStudentFilterChanged(student)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               Expanded(
                 child: AsyncContent(
                   status: state.status,
@@ -145,8 +172,9 @@ sealed class _ContactListEntry {
 }
 
 final class _ContactClassHeader extends _ContactListEntry {
-  const _ContactClassHeader(this.className);
+  const _ContactClassHeader(this.className, this.count);
   final String className;
+  final int count;
 }
 
 final class _ContactRowEntry extends _ContactListEntry {
@@ -170,8 +198,9 @@ class _ContactsList extends StatelessWidget {
     final sortedKeys = grouped.keys.toList()..sort();
     final entries = <_ContactListEntry>[];
     for (final cls in sortedKeys) {
-      if (cls.isNotEmpty) entries.add(_ContactClassHeader(cls));
-      for (final c in grouped[cls]!) {
+      final list = grouped[cls]!;
+      if (cls.isNotEmpty) entries.add(_ContactClassHeader(cls, list.length));
+      for (final c in list) {
         entries.add(_ContactRowEntry(c));
       }
     }
@@ -199,8 +228,12 @@ class _ContactsList extends StatelessWidget {
       itemBuilder: (context, index) {
         final entry = entries[index];
         return switch (entry) {
-          _ContactClassHeader(:final className) => AppSectionHeader(title: className, topPadding: AppSpacing.xs),
+          _ContactClassHeader(:final className, :final count) => AppSectionHeader(
+            title: '$className ($count)',
+            topPadding: AppSpacing.xs,
+          ),
           _ContactRowEntry(:final contact) => _ContactCard(
+            key: ValueKey('contact-${contact.key}'),
             contact: contact,
             isTeacher: isTeacher,
             isOpening: state.openStatus == SubmitStatus.submitting && state.openingKey == contact.key,
@@ -215,6 +248,7 @@ class _ContactsList extends StatelessWidget {
 
 class _ContactCard extends StatelessWidget {
   const _ContactCard({
+    super.key,
     required this.contact,
     required this.isTeacher,
     required this.isOpening,
@@ -257,6 +291,13 @@ class _ContactCard extends StatelessWidget {
                         label: contact.className.trim(),
                         tone: StatusTone.primary,
                         icon: Icons.groups_outlined,
+                        dense: true,
+                      ),
+                    if (!isTeacher)
+                      AppStatusChip(
+                        label: l10n.chatRoleHomeroomTeacher,
+                        tone: StatusTone.primary,
+                        icon: Icons.school_outlined,
                         dense: true,
                       ),
                   ],

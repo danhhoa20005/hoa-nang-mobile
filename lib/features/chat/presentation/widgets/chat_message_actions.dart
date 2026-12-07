@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/localization/l10n.dart';
@@ -6,12 +7,15 @@ import '../../../../core/widgets/app_dialogs.dart';
 import '../../domain/usecases/chat_usecases.dart';
 import '../bloc/chat_thread_bloc.dart';
 
-/// Hành động nhấn giữ trên tin nhắn của chính mình (sửa hoặc xóa).
+/// Hành động nhấn giữ trên tin nhắn: hỗ trợ sao chép cho cả hai phía, sửa/xóa cho tin của chính mình.
 Future<void> showChatMessageActions(
   BuildContext context, {
   required ThreadItem item,
   required ChatThreadBloc bloc,
+  required bool canEditOrDelete,
+  ValueChanged<ThreadItem>? onStartInlineEdit,
 }) async {
+  if (item.message.deleted) return;
   final l10n = context.l10n;
   final action = await showAppBottomSheet<String>(
     context,
@@ -21,23 +25,39 @@ Future<void> showChatMessageActions(
         children: [
           ListTile(
             minTileHeight: AppSizes.minTouch + 4,
-            leading: const Icon(Icons.edit_outlined),
-            title: Text(l10n.chatEditAction),
-            onTap: () => Navigator.of(sheetCtx).pop('edit'),
+            leading: const Icon(Icons.copy_rounded),
+            title: Text(l10n.chatCopyAction),
+            onTap: () => Navigator.of(sheetCtx).pop('copy'),
           ),
-          ListTile(
-            minTileHeight: AppSizes.minTouch + 4,
-            leading: Icon(Icons.delete_outline, color: Theme.of(sheetCtx).colorScheme.error),
-            title: Text(l10n.chatDeleteAction, style: TextStyle(color: Theme.of(sheetCtx).colorScheme.error)),
-            onTap: () => Navigator.of(sheetCtx).pop('delete'),
-          ),
+          if (canEditOrDelete) ...[
+            ListTile(
+              minTileHeight: AppSizes.minTouch + 4,
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(l10n.chatEditAction),
+              onTap: () => Navigator.of(sheetCtx).pop('edit'),
+            ),
+            ListTile(
+              minTileHeight: AppSizes.minTouch + 4,
+              leading: Icon(Icons.delete_outline, color: Theme.of(sheetCtx).colorScheme.error),
+              title: Text(l10n.chatDeleteAction, style: TextStyle(color: Theme.of(sheetCtx).colorScheme.error)),
+              onTap: () => Navigator.of(sheetCtx).pop('delete'),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xs),
         ],
       ),
     ),
   );
   if (!context.mounted || action == null) return;
-  if (action == 'edit') {
+  if (action == 'copy') {
+    await Clipboard.setData(ClipboardData(text: item.message.body));
+    if (!context.mounted) return;
+    showLucianPopupToast(context, message: l10n.chatCopiedToast, tone: LucianToastTone.info);
+  } else if (action == 'edit' && canEditOrDelete) {
+    if (onStartInlineEdit != null) {
+      onStartInlineEdit(item);
+      return;
+    }
     final edited = await showDialog<String>(
       context: context,
       builder: (_) => _EditMessageDialog(initialText: item.message.body),
@@ -45,7 +65,7 @@ Future<void> showChatMessageActions(
     if (edited != null && edited != item.message.body && context.mounted) {
       bloc.add(ChatMessageEdited(item.message.id, edited));
     }
-  } else if (action == 'delete') {
+  } else if (action == 'delete' && canEditOrDelete) {
     final confirmed = await showAppConfirmDialog(
       context,
       title: l10n.chatDeleteConfirmTitle,

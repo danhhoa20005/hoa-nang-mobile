@@ -12,6 +12,7 @@ class Conversation extends Equatable {
     this.lastMessageText = '',
     this.lastMessageAt,
     this.unreadCount = 0,
+    this.archived = false,
   });
 
   final String id;
@@ -23,14 +24,16 @@ class Conversation extends Equatable {
   final String lastMessageText;
   final DateTime? lastMessageAt;
   final int unreadCount;
+  final bool archived;
 
-  /// Tìm kiếm phía client theo tên người nhận, tên bé, lớp (không phân biệt hoa thường).
+  /// Tìm kiếm phía client theo tên người nhận, tên bé, lớp hoặc đoạn xem trước tin nhắn.
   bool matches(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return true;
     return otherName.toLowerCase().contains(q) ||
         studentName.toLowerCase().contains(q) ||
-        className.toLowerCase().contains(q);
+        className.toLowerCase().contains(q) ||
+        lastMessageText.toLowerCase().contains(q);
   }
 
   @override
@@ -44,6 +47,7 @@ class Conversation extends Equatable {
     lastMessageText,
     lastMessageAt,
     unreadCount,
+    archived,
   ];
 }
 
@@ -57,6 +61,40 @@ class ConversationPage extends Equatable {
 
   @override
   List<Object?> get props => [items, page, hasMore];
+}
+
+/// Tóm tắt một cuộc trò chuyện đang có tin nhắn chưa đọc từ `GET /chat/unread`.
+///
+/// SECURITY: Chỉ mang tên người gửi, tên học sinh, số lượng chưa đọc và thời điểm mới nhất
+/// (không mang nội dung tin nhắn nhạy cảm ra màn hình khóa hệ điều hành).
+class UnreadConversationSummary extends Equatable {
+  const UnreadConversationSummary({
+    required this.conversationId,
+    required this.count,
+    this.latestAt,
+    this.senderName = '',
+    this.studentName = '',
+  });
+
+  final String conversationId;
+  final int count;
+  final DateTime? latestAt;
+  final String senderName;
+  final String studentName;
+
+  @override
+  List<Object?> get props => [conversationId, count, latestAt, senderName, studentName];
+}
+
+/// Ảnh chụp tổng hợp tin nhắn chưa đọc toàn phiên (`total` + tối đa 10 hội thoại mới nhất).
+class UnreadChatSnapshot extends Equatable {
+  const UnreadChatSnapshot({required this.total, this.conversations = const []});
+
+  final int total;
+  final List<UnreadConversationSummary> conversations;
+
+  @override
+  List<Object?> get props => [total, conversations];
 }
 
 /// Người có thể nhắn tin (giáo viên chủ nhiệm hoặc phụ huynh) theo từng học sinh.

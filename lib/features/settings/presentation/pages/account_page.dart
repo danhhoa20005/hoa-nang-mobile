@@ -277,7 +277,8 @@ class _AccountPageState extends State<AccountPage> {
         l.settingsSupport,
         () => _showSupportDialog(c, session?.tenant),
       ),
-      _act(Icons.system_update_alt_rounded, null, l.settingsCheckForUpdates, () => _handleCheckForUpdates(c)),
+      if (!sl.isRegistered<AppConfig>() || sl<AppConfig>().enableGitHubSelfUpdate)
+        _act(Icons.system_update_alt_rounded, null, l.settingsCheckForUpdates, () => _handleCheckForUpdates(c)),
     ];
   }
 

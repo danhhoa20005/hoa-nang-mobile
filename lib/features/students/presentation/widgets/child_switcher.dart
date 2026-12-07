@@ -97,6 +97,7 @@ class ChildSwitcher extends StatelessWidget {
 /// Bottom sheet chọn con (P02) dùng [HnSelectionCard] phẳng chuẩn Green & Sunshine.
 Future<void> showChildPicker(BuildContext context) {
   final bloc = context.read<ChildSelectorBloc>();
+  final l10n = context.l10n;
   return showAppBottomSheet<void>(
     context,
     builder: (sheetContext) => SafeArea(
@@ -106,25 +107,45 @@ Future<void> showChildPicker(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.l10n.studentsSwitchChild, style: Theme.of(sheetContext).textTheme.headlineSmall),
-            const SizedBox(height: AppSpacing.md),
-            for (var i = 0; i < bloc.state.children.length; i++) ...[
-              if (i > 0) const SizedBox(height: AppSpacing.xs),
-              HnSelectionCard(
-                title: bloc.state.children[i].fullName,
-                subtitle: bloc.state.children[i].className,
-                leading: AppAvatar(
-                  name: bloc.state.children[i].fullName,
-                  photoUrl: bloc.state.children[i].avatarUrl,
-                  size: AppSizes.avatarSm,
+            Row(
+              children: [
+                Expanded(child: Text(l10n.studentsSwitchChild, style: Theme.of(sheetContext).textTheme.headlineSmall)),
+                IconButton(
+                  tooltip: l10n.commonClose,
+                  constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                  icon: const Icon(Icons.close_rounded),
                 ),
-                selected: bloc.state.children[i].id == bloc.state.selectedId,
-                onTap: () {
-                  bloc.add(ChildSelected(bloc.state.children[i].id));
-                  Navigator.of(sheetContext).pop();
-                },
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < bloc.state.children.length; i++) ...[
+                      if (i > 0) const SizedBox(height: AppSpacing.xs),
+                      HnSelectionCard(
+                        title: bloc.state.children[i].fullName,
+                        subtitle: bloc.state.children[i].className,
+                        leading: AppAvatar(
+                          name: bloc.state.children[i].fullName,
+                          photoUrl: bloc.state.children[i].avatarUrl,
+                          size: AppSizes.avatarSm,
+                        ),
+                        selected: bloc.state.children[i].id == bloc.state.selectedId,
+                        onTap: () {
+                          bloc.add(ChildSelected(bloc.state.children[i].id));
+                          Navigator.of(sheetContext).pop();
+                        },
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ],
+            ),
           ],
         ),
       ),

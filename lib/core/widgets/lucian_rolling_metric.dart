@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_tokens.dart';
 import 'app_readable_text.dart';
 
 /// Hiển thị chỉ số dạng đồng hồ số cuộn từng chữ số (odometer) theo Lucian #098:
@@ -32,7 +33,7 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 680));
+    _controller = AnimationController(vsync: this, duration: AppDurations.success);
   }
 
   @override
@@ -40,7 +41,8 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (!_hasDigits || MediaQuery.disableAnimationsOf(context)) {
+    final largeScale = MediaQuery.textScalerOf(context).scale(1) >= 1.35;
+    if (!_hasDigits || largeScale || MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1.0;
     } else {
       _prev = widget.value.replaceAll(_digitRe, '0');
@@ -52,7 +54,8 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
   void didUpdateWidget(covariant LucianRollingMetric oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.value == oldWidget.value) return;
-    if (!_hasDigits || MediaQuery.disableAnimationsOf(context)) {
+    final largeScale = MediaQuery.textScalerOf(context).scale(1) >= 1.35;
+    if (!_hasDigits || largeScale || MediaQuery.disableAnimationsOf(context)) {
       _controller.value = 1.0;
     } else {
       _prev = oldWidget.value;
@@ -71,9 +74,12 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
     final resolvedStyle = (widget.style ?? Theme.of(context).textTheme.titleMedium)?.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    final staticText = AppReadableText(widget.value, style: resolvedStyle, singleLineOnly: widget.maxLines == 1);
+    final staticText = widget.maxLines > 1
+        ? AppReadableText(widget.value, style: resolvedStyle, preferSingleLine: false)
+        : AppReadableText(widget.value, style: resolvedStyle, singleLineOnly: true);
 
-    if (!_hasDigits || MediaQuery.disableAnimationsOf(context)) return staticText;
+    final largeScale = MediaQuery.textScalerOf(context).scale(1) >= 1.35;
+    if (!_hasDigits || largeScale || MediaQuery.disableAnimationsOf(context)) return staticText;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -87,23 +93,27 @@ class _LucianRollingMetricState extends State<LucianRollingMetric> with SingleTi
         return Semantics(
           label: widget.value,
           excludeSemantics: true,
-          child: ClipRect(
-            child: SizedBox(
-              height: lineH,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < chars.length; i++)
-                    _RollingCharSlot(
-                      char: chars[i],
-                      prevChar: i < prevChars.length ? prevChars[i] : '0',
-                      index: i,
-                      controller: _controller,
-                      lineHeight: lineH,
-                      style: resolvedStyle,
-                    ),
-                ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: ClipRect(
+              child: SizedBox(
+                height: lineH,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < chars.length; i++)
+                      _RollingCharSlot(
+                        char: chars[i],
+                        prevChar: i < prevChars.length ? prevChars[i] : '0',
+                        index: i,
+                        controller: _controller,
+                        lineHeight: lineH,
+                        style: resolvedStyle,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -1777,6 +1777,76 @@
   "rdChatFilterAllChildren": "All children",
   "rdChatFilterAllClasses": "All classes",
   "rdChatEmptyArchivedTitle": "No archived conversations",
+  "chatFilterUnread": "Unread ({count})",
+  "@chatFilterUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSeen": "Seen",
+  "chatSeenAt": "Seen · {time}",
+  "@chatSeenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCopyAction": "Copy message",
+  "chatCopiedToast": "Message copied to clipboard",
+  "chatEditingBanner": "Editing message",
+  "chatCancelEdit": "Cancel edit",
+  "chatDraftBadge": "[Draft] {draft}",
+  "@chatDraftBadge": {
+    "placeholders": {
+      "draft": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRoleHomeroomTeacher": "Homeroom teacher",
+  "chatRoleParentOf": "Parent of {student}",
+  "@chatRoleParentOf": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnreadDivider": "New messages",
+  "chatJumpToLatest": "Latest",
+  "chatJumpToNewCount": "{count} new",
+  "@chatJumpToNewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatArchivedThreadBanner": "This conversation is currently archived.",
+  "chatQuickRepliesLabel": "Quick replies",
+  "chatQuickRepliesToggle": "Toggle quick replies",
+  "chatQuickParent1": "Please keep an extra eye on my child today",
+  "chatQuickParent2": "We will pick up a little later today",
+  "chatQuickParent3": "My child ate and slept well at home this morning",
+  "chatQuickParent4": "Received, thank you teacher",
+  "chatQuickTeacher1": "Received your message, thank you",
+  "chatQuickTeacher2": "Settled into class happily today",
+  "chatQuickTeacher3": "Finished lunch well and napped soundly",
+  "chatQuickTeacher4": "Please check today's Care Book for full details",
+  "chatCharCount": "{current}/{max}",
+  "@chatCharCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "classroomsSwitchClass": "Choose class",
   "classroomsStudentCount": "{count, plural, =1{1 student} other{{count} students}}",
   "@classroomsStudentCount": {
@@ -6956,6 +7026,14 @@
   "notificationsEmptyUnreadTitle": "No unread notifications",
   "notificationsEmptyMessage": "New updates from the school and classroom will appear here.",
   "notificationsDetailTitle": "Notification details",
+  "pushBannerTitle": "Enable system notifications",
+  "pushBannerBody": "Receive instant teacher/parent messages and child pickup alerts on your status bar and lock screen.",
+  "pushBannerAllowAction": "Allow notifications",
+  "pushBannerLaterAction": "Not now",
+  "pushBannerDeniedTitle": "System notifications are turned off",
+  "pushBannerDeniedBody": "Open device notification settings to re-enable message and pickup alerts.",
+  "pushOpenSettingsAction": "Open settings",
+  "pushGrantedToast": "System notifications enabled.",
   "nutritionTitle": "Weekly Menu",
   "nutritionWeekLabel": "Week {week}",
   "@nutritionWeekLabel": {
@@ -10589,6 +10667,30 @@
     }
   },
   "settingsUpdateCheckFailed": "Unable to check for updates right now. Please try again later.",
+  "settingsPushTitle": "System push notifications",
+  "settingsPushStatusGranted": "On-device alerts active while app is running",
+  "settingsPushStatusServerConnected": "Connected to school server push notifications",
+  "settingsPushStatusDevTransportReady": "FCM Dev transport ready (not linked to school server)",
+  "settingsPushRemoteUnavailableNote": "Remote background push while the app is closed will activate once the school server enables push delivery.",
+  "settingsPushStatusDisabledApp": "Paused in app settings",
+  "settingsPushStatusNotRequested": "Permission not yet granted",
+  "settingsPushStatusDeniedOs": "Blocked in device Settings — tap to open",
+  "settingsPushStatusUnsupported": "Not supported on this platform",
+  "settingsPushChatChannel": "Teacher & Parent messages",
+  "settingsPushChatChannelSub": "On-device status-bar alert when new messages arrive about your child",
+  "settingsPushSchoolChannel": "School & pickup alerts",
+  "settingsPushSchoolChannelSub": "On-device status-bar alert for classroom notices and pickup updates",
+  "settingsPushGrantBtn": "Grant permission",
+  "settingsPushOpenOsBtn": "Open device notification settings",
+  "settingsPushCopyDevFidBtn": "Copy Dev test FID ({tail})",
+  "@settingsPushCopyDevFidBtn": {
+    "placeholders": {
+      "tail": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPushDevFidCopiedToast": "Copied Dev test FID to clipboard.",
   "payrollTitle": "My Payslip",
   "payrollPeriodLabel": "{month}/{year}",
   "@payrollPeriodLabel": {

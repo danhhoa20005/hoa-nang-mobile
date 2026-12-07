@@ -97,7 +97,7 @@ class AppUpdateDialog extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               Text(
                 l10n.settingsUpdateReleaseNotesLabel,
-                style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.xxs),
               Container(
@@ -132,8 +132,17 @@ class AppUpdateDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        if (onRemindLater != null) TextButton(onPressed: onRemindLater, child: Text(l10n.settingsUpdateRemindLater)),
-        FilledButton(onPressed: onClose, child: Text(l10n.commonClose)),
+        if (onRemindLater != null)
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+            onPressed: onRemindLater,
+            child: Text(l10n.settingsUpdateRemindLater),
+          ),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+          onPressed: onClose,
+          child: Text(l10n.commonClose),
+        ),
       ],
     );
   }

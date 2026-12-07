@@ -131,19 +131,10 @@ class _OverviewBody extends StatelessWidget {
                 tone: HnHeroTone.warm,
                 eyebrow: l10n.acctHeroCollectedEyebrow,
                 headline: totalPaid == null ? l10n.acctNotLoaded : Formatters.money(totalPaid),
-                headlineWidget: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: LucianRollingMetric(
-                    value: totalPaid == null ? l10n.acctNotLoaded : Formatters.money(totalPaid),
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontSize: 23,
-                      height: 1.18,
-                      fontWeight: FontWeight.w800,
-                      color: heroTitleColor,
-                      letterSpacing: -0.45,
-                    ),
-                  ),
+                headlineWidget: LucianRollingMetric(
+                  value: totalPaid == null ? l10n.acctNotLoaded : Formatters.money(totalPaid),
+                  maxLines: 3,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(color: heroTitleColor),
                 ),
                 subtitle: finance != null
                     ? l10n.acctHeroInvoiceSummary(finance.paidCount, finance.totalInvoices, finance.partialCount)

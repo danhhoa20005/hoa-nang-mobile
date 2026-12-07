@@ -60,7 +60,9 @@ final class ChatThreadState extends Equatable {
     this.lastUpdated,
     this.archiving = false,
     this.archived = false,
+    this.unarchivedTick = 0,
     this.markReadTick = 0,
+    this.initialFirstUnreadId,
   });
 
   final String conversationId;
@@ -82,7 +84,11 @@ final class ChatThreadState extends Equatable {
   final DateTime? lastUpdated;
   final bool archiving;
   final bool archived;
+  final int unarchivedTick;
   final int markReadTick;
+
+  /// ID tin nhắn đến chưa đọc đầu tiên tại thời điểm vừa mở cuộc trò chuyện (hiển thị vạch "Tin nhắn chưa đọc").
+  final String? initialFirstUnreadId;
 
   bool get isSending => items.any((i) => i.delivery == DeliveryState.sending);
 
@@ -120,7 +126,10 @@ final class ChatThreadState extends Equatable {
     DateTime? lastUpdated,
     bool? archiving,
     bool? archived,
+    int? unarchivedTick,
     int? markReadTick,
+    String? initialFirstUnreadId,
+    bool clearInitialFirstUnreadId = false,
   }) {
     return ChatThreadState(
       conversationId: conversationId ?? this.conversationId,
@@ -136,7 +145,9 @@ final class ChatThreadState extends Equatable {
       lastUpdated: lastUpdated ?? this.lastUpdated,
       archiving: archiving ?? this.archiving,
       archived: archived ?? this.archived,
+      unarchivedTick: unarchivedTick ?? this.unarchivedTick,
       markReadTick: markReadTick ?? this.markReadTick,
+      initialFirstUnreadId: clearInitialFirstUnreadId ? null : (initialFirstUnreadId ?? this.initialFirstUnreadId),
     );
   }
 
@@ -155,6 +166,8 @@ final class ChatThreadState extends Equatable {
     lastUpdated,
     archiving,
     archived,
+    unarchivedTick,
     markReadTick,
+    initialFirstUnreadId,
   ];
 }

@@ -61,7 +61,7 @@ class _LucianDetentSheetShellState extends State<_LucianDetentSheetShell> {
         context: context,
         removeBottom: true,
         child: AnimatedContainer(
-          duration: reducedMotion ? AppDurations.reducedMotion : const Duration(milliseconds: 340),
+          duration: reducedMotion ? AppDurations.reducedMotion : AppDurations.emphasis,
           curve: const Cubic(0.3, 1.15, 0.45, 1.0),
           constraints: BoxConstraints(maxHeight: maxH),
           decoration: BoxDecoration(

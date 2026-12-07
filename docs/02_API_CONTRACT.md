@@ -1,7 +1,12 @@
-# 02 — API Contract (mobile scope)
+# 02 — API Contract (Mobile Scope — `v0.2.0+2`)
 
-Baseline: `Loc5783/school-management-api@Khoa` commit `e89df50`, branch làm việc `feature/flutter-mobile`.
-Base path: `/api/v1` (alias `/api` cũng được mount trong `assembleSaasApp.js`).
+> [!IMPORTANT]
+> **Nguồn sự thật đầy đủ hiện hành (`2026-12-07`, `v0.2.0+2`):** Xem ma trận toàn bộ **`239` endpoint SaaS** cho đủ **7 vai trò** (`parent`, `teacher`, `principal`, `accountant`, `chef`, `hr`, `guard` + nhân viên hỗ trợ) tại [05_API_CONTRACT_MATRIX.md](./release_readiness/05_API_CONTRACT_MATRIX.md).  
+> Tài liệu dưới đây giữ lại đặc tả envelope/shape cốt lõi đã kiểm chứng từ giai đoạn nền tảng (`Parent` + `Teacher`) và cập nhật các điểm thay đổi ở `v0.2.0+2`.
+
+- **Nhánh hiện hành:** `feat/green-sunshine-rebuild-v3` (Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` + bản sửa `v0.2.0+2` / Standalone `main` `12c098c26b1bc560fdc0296401283c5d9eda237e`).
+- **Base path:** `/api/v1` (alias `/api` cũng được mount trong `assembleSaasApp.js`).
+- **Điểm gọi ngoài SaaS duy nhất (tắt mặc định trên Store build — `HN-REL-09`):** `GET https://api.github.com/repos/danhhoa20005/hoa-nang-mobile/releases/latest` chỉ hoạt động khi truyền tường minh `--dart-define=ENABLE_GITHUB_SELF_UPDATE=true` cho kênh nội bộ; trên Store build (`production` / `kReleaseMode` mặc định `false`), `AppUpdateBloc` không được đăng ký và không gửi bất kỳ request nào tới `api.github.com`.
 
 ## Trạng thái kiểm chứng
 
@@ -42,7 +47,7 @@ Không có refresh token. JWT `exp` mặc định 8h (`JWT_EXPIRES_IN`).
 - `GET /students/:id` — thêm `address,bloodType,healthInsuranceCode,vaccinations[],growthRecords[],allergies[],disease{},emergencyContact{},authorizedPickers[{_id,fullName,phone,relationship,photoURL,vehicleType,vehiclePlate,isActive}],notes,parents[]` (teacher). Trái quyền/khác tenant ⇒ **404** (không lộ tồn tại) hoặc 403.
 - `GET /students/:id/daily-reports` (parent/teacher) → `data:[{_id,reportDate,activities,meals,sleep,health,photos[],recordedByName,sentAt}]`.
 - `PUT /students/:id/daily-reports` (teacher) body `{reportDate,activities,meals,sleep,health}` (≤1000 ký tự, không ngày tương lai) → 200.
-- `POST /students/:id/growth-records`, `POST /students/:id/vaccinations` (teacher) — SOURCE.
+- `POST /students/:id/growth-records`, `POST /students/:id/vaccinations` (teacher) — đã nối thật trên `StudentGrowthSheet` & `StudentVaccinationSheet` (`v0.2.0+2`).
 
 ## Classrooms — VERIFIED-LOCAL (teacher)
 
@@ -80,7 +85,7 @@ Không có refresh token. JWT `exp` mặc định 8h (`JWT_EXPIRES_IN`).
 - `PATCH /pickups/:id/confirm` (teacher) `{confirmationNote?,photoCompared?,vehicleCompared?,forceAbsentHandover?}`.
 - `POST /pickups/direct-handover` (teacher) `{studentId,pickupDate=today,pickerId|pickerKey|pickerFullName+pickerPhone+pickerRelationship,note?,forceAbsentHandover?}` → 201; 409 đã bàn giao / học sinh vắng (trừ khi `forceAbsentHandover:true`) / ngày khác hôm nay.
 - `POST /pickups/:id/undo-handover` (teacher) `{reason}` → 200; chỉ trong ngày, chỉ khi `confirmed`.
-- QR/OTP: `pickupQrPayload` có trong response nhưng route OTP chỉ dành guard ⇒ mobile **không** sinh/hiển thị QR/OTP.
+- `POST /pickups/pickup-otp`, `POST /pickups/pickup-otp/:id/verify`, `GET /pickups/students-search` (teacher/guard/principal) — xác minh người đón hộ bằng OTP 6 số (`TeacherPickupOtpSheet` / `GuardOps`). `pickupQrPayload` của phụ huynh vẫn bị lọc/ẩn trên client.
 
 ## Nutrition — VERIFIED-LOCAL (đọc)
 
@@ -104,8 +109,8 @@ Không có refresh token. JWT `exp` mặc định 8h (`JWT_EXPIRES_IN`).
 - `GET /chat/conversations/:id/messages?limit=&before=<messageId>` → `{data:[{_id,senderId,body,createdAt,readAt,edited,deleted}],hasMore}` (cursor `before`).
 - `POST /chat/conversations/:id/messages` `{body:1..2000}` → 201 `{data}`.
 - `PATCH /chat/conversations/:id/read` `{upTo?}` → `{success,unreadCount}`.
-- PATCH/DELETE message của chính mình — SOURCE.
-- Không có realtime/push ⇒ polling foreground có backoff.
+- `PATCH /chat/conversations/:id/messages/:messageId`, `DELETE /chat/conversations/:id/messages/:messageId` (sửa/thu hồi tin nhắn của chính mình trong cửa sổ cho phép), `PATCH /chat/conversations/:id/archive` (`{archived: bool}`).
+- Chưa có endpoint FCM/APNS push hay WebSocket trên backend (`HN-028`) ⇒ polling foreground thích ứng (`ChatThreadBloc` / `UnreadBadgesBloc`) kết hợp thông báo hệ điều hành cục bộ (`SystemNotificationService`) có che PII/OTP và cầu nối `PushTokenProvider` sẵn sàng cho FCM sau này.
 
 ## Notifications — VERIFIED-LOCAL
 

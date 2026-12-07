@@ -107,7 +107,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
         _reducedMotion) {
       return;
     }
-    _timer = Timer.periodic(const Duration(milliseconds: 4000), (_) {
+    _timer = Timer.periodic(AppDurations.bannerAutoAdvance, (_) {
       if (mounted && !_closed && !_paused && !_hasFocus && !_backgrounded && !_reducedMotion) {
         setState(() => _index = (_index + 1) % widget.messages.length);
       }
@@ -192,7 +192,7 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
                         const SizedBox(width: 9),
                         Expanded(
                           child: AnimatedSwitcher(
-                            duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 480),
+                            duration: reducedMotion ? Duration.zero : AppDurations.springSlow,
                             switchInCurve: _ease,
                             switchOutCurve: _ease,
                             transitionBuilder: (child, anim) => FadeTransition(
@@ -300,6 +300,6 @@ class _LucianRollingBannerState extends State<LucianRollingBanner> {
             ),
           );
     if (reducedMotion) return body;
-    return AnimatedSize(duration: const Duration(milliseconds: 420), curve: _ease, child: body);
+    return AnimatedSize(duration: AppDurations.spring, curve: _ease, child: body);
   }
 }

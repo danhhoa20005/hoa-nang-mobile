@@ -325,5 +325,29 @@
       }
     }
   },
-  "settingsUpdateCheckFailed": "Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau."
+  "settingsUpdateCheckFailed": "Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau.",
+  "settingsPushTitle": "Thông báo đẩy ngoài màn hình",
+  "settingsPushStatusGranted": "Đang bật cảnh báo trên thiết bị khi mở ứng dụng",
+  "settingsPushStatusServerConnected": "Đã kết nối thông báo đẩy từ máy chủ nhà trường",
+  "settingsPushStatusDevTransportReady": "Chế độ kiểm thử FCM Dev (chưa liên kết máy chủ nhà trường)",
+  "settingsPushRemoteUnavailableNote": "Thông báo đẩy từ xa khi đóng ứng dụng sẽ hoạt động sau khi máy chủ nhà trường kích hoạt dịch vụ push.",
+  "settingsPushStatusDisabledApp": "Đang tạm tắt trong ứng dụng",
+  "settingsPushStatusNotRequested": "Chưa cấp quyền thông báo hệ thống",
+  "settingsPushStatusDeniedOs": "Đang bị chặn trong Cài đặt thiết bị — chạm để mở",
+  "settingsPushStatusUnsupported": "Thiết bị hiện tại không hỗ trợ kênh thông báo này",
+  "settingsPushChatChannel": "Tin nhắn Giáo viên & Phụ huynh",
+  "settingsPushChatChannelSub": "Cảnh báo trên thiết bị này khi phát hiện tin nhắn mới về bé",
+  "settingsPushSchoolChannel": "Thông báo trường học & Đón trả",
+  "settingsPushSchoolChannelSub": "Cảnh báo trên thiết bị này cho cập nhật lớp học và đón trả",
+  "settingsPushGrantBtn": "Cấp quyền thông báo",
+  "settingsPushOpenOsBtn": "Mở cài đặt thông báo của máy",
+  "settingsPushCopyDevFidBtn": "Sao chép FID thử nghiệm ({tail})",
+  "@settingsPushCopyDevFidBtn": {
+    "placeholders": {
+      "tail": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPushDevFidCopiedToast": "Đã sao chép FID thử nghiệm vào bộ nhớ tạm."
 }

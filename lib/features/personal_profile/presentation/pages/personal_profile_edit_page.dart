@@ -12,6 +12,7 @@ import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/personal_profile_entities.dart';
@@ -194,170 +195,193 @@ class _PersonalProfileEditPageState extends State<PersonalProfileEditPage> {
         }
       },
       builder: (context, state) {
+        final locale = Localizations.localeOf(context).languageCode;
         final saving = state.submitStatus == SubmitStatus.submitting;
+        final isUnknownWrite =
+            state.submitStatus == SubmitStatus.failure &&
+            (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
         final ethnicityOptions = PreschoolEnums.ethnicities.contains(_ethnicity)
             ? PreschoolEnums.ethnicities
             : [...PreschoolEnums.ethnicities, _ethnicity];
         return FormGuardScope(
           isDirty: _dirty,
           showUnsavedBar: true,
-          onSave: _submit,
+          onSave: isUnknownWrite ? null : _submit,
           saving: saving,
           child: Scaffold(
             appBar: AppBar(title: Text(l10n.personalProfileEditTitle)),
-            body: ListView(
-              padding: AppSpacing.page,
-              children: [
-                AppTextField(label: l10n.personalProfileFullName, controller: _fullName, enabled: !saving),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(
-                  label: l10n.settingsPhoneLabel,
-                  controller: _phone,
-                  keyboardType: TextInputType.phone,
-                  enabled: !saving,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(
-                  label: l10n.settingsEmailLabel,
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  enabled: !saving,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                DropdownButtonFormField<String>(
-                  initialValue: const {'', 'male', 'female', 'other'}.contains(_gender) ? _gender : '',
-                  decoration: InputDecoration(labelText: l10n.personalProfileGender),
-                  items: [
-                    DropdownMenuItem(value: '', child: Text(l10n.commonNotAvailable)),
-                    DropdownMenuItem(value: 'male', child: Text(l10n.personalProfileGenderMale)),
-                    DropdownMenuItem(value: 'female', child: Text(l10n.personalProfileGenderFemale)),
-                    DropdownMenuItem(value: 'other', child: Text(l10n.personalProfileGenderOther)),
-                  ],
-                  onChanged: saving
-                      ? null
-                      : (v) => setState(() {
-                          _gender = v ?? '';
-                          _dirty = true;
-                        }),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.cake_outlined),
-                  title: Text(l10n.personalProfileBirthDate),
-                  subtitle: Text(
-                    _birthDateKey.isEmpty ? l10n.commonNotAvailable : Formatters.dateKeyDisplay(_birthDateKey),
-                  ),
-                  trailing: const Icon(Icons.calendar_today_outlined),
-                  onTap: saving ? null : _pickBirthDate,
-                ),
-                DropdownButtonFormField<String>(
-                  initialValue: _ethnicity,
-                  decoration: InputDecoration(labelText: l10n.personalProfileEthnicity),
-                  items: [
-                    for (final e in ethnicityOptions)
-                      DropdownMenuItem(value: e, child: Text(PreschoolEnums.ethnicityLabel(e))),
-                  ],
-                  onChanged: saving
-                      ? null
-                      : (v) => setState(() {
-                          _ethnicity = v ?? 'Kinh';
-                          _dirty = true;
-                        }),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(label: l10n.personalProfileAddress, controller: _address, enabled: !saving),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(label: l10n.personalProfileHometown, controller: _hometown, enabled: !saving),
-                const SizedBox(height: AppSpacing.md),
-                DropdownButtonFormField<String>(
-                  initialValue: PreschoolEnums.maritalStatusLabels.containsKey(_maritalStatus) ? _maritalStatus : '',
-                  decoration: InputDecoration(labelText: l10n.personalProfileMaritalStatus),
-                  items: [
-                    DropdownMenuItem(value: '', child: Text(l10n.commonNotAvailable)),
-                    for (final e in PreschoolEnums.maritalStatusLabels.entries)
-                      DropdownMenuItem(value: e.key, child: Text(e.value)),
-                  ],
-                  onChanged: saving
-                      ? null
-                      : (v) => setState(() {
-                          _maritalStatus = v ?? '';
-                          _dirty = true;
-                        }),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(label: l10n.personalProfileSpouseName, controller: _spouseName, enabled: !saving),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(
-                  label: l10n.personalProfileSpousePhone,
-                  controller: _spousePhone,
-                  keyboardType: TextInputType.phone,
-                  enabled: !saving,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(label: l10n.personalProfileEmergencyName, controller: _emergencyName, enabled: !saving),
-                const SizedBox(height: AppSpacing.sm),
-                DropdownButtonFormField<String>(
-                  initialValue: PreschoolEnums.familyRelationLabels.containsKey(_emergencyRelation)
-                      ? _emergencyRelation
-                      : '',
-                  decoration: InputDecoration(labelText: l10n.personalProfileEmergencyRelation),
-                  items: [
-                    DropdownMenuItem(value: '', child: Text(l10n.commonNotAvailable)),
-                    for (final e in PreschoolEnums.familyRelationLabels.entries)
-                      DropdownMenuItem(value: e.key, child: Text(e.value)),
-                  ],
-                  onChanged: saving
-                      ? null
-                      : (v) => setState(() {
-                          _emergencyRelation = v ?? '';
-                          _dirty = true;
-                        }),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                AppTextField(
-                  label: l10n.personalProfileEmergencyPhone,
-                  controller: _emergencyPhone,
-                  keyboardType: TextInputType.phone,
-                  enabled: !saving,
-                ),
-                if (hasEmployee) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  DropdownButtonFormField<String>(
-                    initialValue: PreschoolEnums.bankLabels.containsKey(_bankName) ? _bankName : '',
-                    decoration: InputDecoration(labelText: l10n.personalProfileBankName),
-                    items: [
-                      DropdownMenuItem(value: '', child: Text(l10n.commonNotAvailable)),
-                      for (final e in PreschoolEnums.bankLabels.entries)
-                        DropdownMenuItem(value: e.key, child: Text(e.value)),
+            body: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: AppSizes.maxFormWidth),
+                child: ListView(
+                  padding: AppSpacing.page,
+                  children: [
+                    if (isUnknownWrite) ...[
+                      AppUnknownWriteState(
+                        title: l10n.acctUnknownWriteTitle,
+                        message: l10n.acctUnknownWriteFallback,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () => context.read<PersonalProfileBloc>()
+                          ..add(const PersonalProfileSubmitCleared())
+                          ..add(const PersonalProfileRefreshed()),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
                     ],
-                    onChanged: saving
-                        ? null
-                        : (v) => setState(() {
-                            _bankName = v ?? '';
-                            _dirty = true;
-                          }),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(label: l10n.personalProfileBankAccount, controller: _bankNumber, enabled: !saving),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppTextField(
-                    label: l10n.personalProfileBankHolder,
-                    controller: _bankHolder,
-                    textCapitalization: TextCapitalization.characters,
-                    enabled: !saving,
-                  ),
-                ],
-                if (state.submitFailure != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    _errorMessage(context, state.submitFailure!),
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.lg),
-                AppButton(label: l10n.commonSave, onPressed: _submit, loading: saving),
-              ],
+                    AppTextField(label: l10n.personalProfileFullName, controller: _fullName, enabled: !saving),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.settingsPhoneLabel,
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      enabled: !saving,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.settingsEmailLabel,
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      enabled: !saving,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    DropdownButtonFormField<String>(
+                      initialValue: const {'', 'male', 'female', 'other'}.contains(_gender) ? _gender : '',
+                      decoration: InputDecoration(labelText: l10n.personalProfileGender),
+                      items: [
+                        DropdownMenuItem(value: '', child: Text(l10n.commonNotAvailable)),
+                        DropdownMenuItem(value: 'male', child: Text(l10n.personalProfileGenderMale)),
+                        DropdownMenuItem(value: 'female', child: Text(l10n.personalProfileGenderFemale)),
+                        DropdownMenuItem(value: 'other', child: Text(l10n.personalProfileGenderOther)),
+                      ],
+                      onChanged: saving
+                          ? null
+                          : (v) => setState(() {
+                              _gender = v ?? '';
+                              _dirty = true;
+                            }),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.cake_outlined),
+                      title: Text(l10n.personalProfileBirthDate),
+                      subtitle: Text(
+                        _birthDateKey.isEmpty ? l10n.commonNotAvailable : Formatters.dateKeyDisplay(_birthDateKey),
+                      ),
+                      trailing: const Icon(Icons.calendar_today_outlined),
+                      onTap: saving ? null : _pickBirthDate,
+                    ),
+                    DropdownButtonFormField<String>(
+                      initialValue: _ethnicity,
+                      decoration: InputDecoration(labelText: l10n.personalProfileEthnicity),
+                      items: [
+                        for (final e in ethnicityOptions)
+                          DropdownMenuItem(value: e, child: Text(PreschoolEnums.ethnicityLabel(e, locale))),
+                      ],
+                      onChanged: saving
+                          ? null
+                          : (v) => setState(() {
+                              _ethnicity = v ?? 'Kinh';
+                              _dirty = true;
+                            }),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(label: l10n.personalProfileAddress, controller: _address, enabled: !saving),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(label: l10n.personalProfileHometown, controller: _hometown, enabled: !saving),
+                    const SizedBox(height: AppSpacing.md),
+                    DropdownButtonFormField<String>(
+                      initialValue: PreschoolEnums.maritalStatusLabelsFor(locale).containsKey(_maritalStatus)
+                          ? _maritalStatus
+                          : '',
+                      decoration: InputDecoration(labelText: l10n.personalProfileMaritalStatus),
+                      items: [
+                        DropdownMenuItem(value: '', child: Text(l10n.commonNotAvailable)),
+                        for (final e in PreschoolEnums.maritalStatusLabelsFor(locale).entries)
+                          DropdownMenuItem(value: e.key, child: Text(e.value)),
+                      ],
+                      onChanged: saving
+                          ? null
+                          : (v) => setState(() {
+                              _maritalStatus = v ?? '';
+                              _dirty = true;
+                            }),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(label: l10n.personalProfileSpouseName, controller: _spouseName, enabled: !saving),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.personalProfileSpousePhone,
+                      controller: _spousePhone,
+                      keyboardType: TextInputType.phone,
+                      enabled: !saving,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.personalProfileEmergencyName,
+                      controller: _emergencyName,
+                      enabled: !saving,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    DropdownButtonFormField<String>(
+                      initialValue: PreschoolEnums.familyRelationLabelsFor(locale).containsKey(_emergencyRelation)
+                          ? _emergencyRelation
+                          : '',
+                      decoration: InputDecoration(labelText: l10n.personalProfileEmergencyRelation),
+                      items: [
+                        DropdownMenuItem(value: '', child: Text(l10n.commonNotAvailable)),
+                        for (final e in PreschoolEnums.familyRelationLabelsFor(locale).entries)
+                          DropdownMenuItem(value: e.key, child: Text(e.value)),
+                      ],
+                      onChanged: saving
+                          ? null
+                          : (v) => setState(() {
+                              _emergencyRelation = v ?? '';
+                              _dirty = true;
+                            }),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    AppTextField(
+                      label: l10n.personalProfileEmergencyPhone,
+                      controller: _emergencyPhone,
+                      keyboardType: TextInputType.phone,
+                      enabled: !saving,
+                    ),
+                    if (hasEmployee) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      DropdownButtonFormField<String>(
+                        initialValue: PreschoolEnums.bankLabelsFor(locale).containsKey(_bankName) ? _bankName : '',
+                        decoration: InputDecoration(labelText: l10n.personalProfileBankName),
+                        items: [
+                          DropdownMenuItem(value: '', child: Text(l10n.commonNotAvailable)),
+                          for (final e in PreschoolEnums.bankLabelsFor(locale).entries)
+                            DropdownMenuItem(value: e.key, child: Text(e.value)),
+                        ],
+                        onChanged: saving
+                            ? null
+                            : (v) => setState(() {
+                                _bankName = v ?? '';
+                                _dirty = true;
+                              }),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppTextField(label: l10n.personalProfileBankAccount, controller: _bankNumber, enabled: !saving),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppTextField(
+                        label: l10n.personalProfileBankHolder,
+                        controller: _bankHolder,
+                        textCapitalization: TextCapitalization.characters,
+                        enabled: !saving,
+                      ),
+                    ],
+                    if (state.submitFailure != null && !isUnknownWrite) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      AppInlineErrorText(message: _errorMessage(context, state.submitFailure!)),
+                    ],
+                    const SizedBox(height: AppSpacing.lg),
+                    AppButton(label: l10n.commonSave, onPressed: isUnknownWrite ? null : _submit, loading: saving),
+                  ],
+                ),
+              ),
             ),
           ),
         );

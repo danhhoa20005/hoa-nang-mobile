@@ -3,17 +3,20 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/errors/failure.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_config.dart';
 import '../../core/network/auth_interceptor.dart';
 import '../../core/network/network_info.dart';
 import '../../core/network/redacted_log_interceptor.dart';
 import '../../core/network/retry_policy.dart';
+import '../../core/platform/system_notification_service.dart';
 import '../../core/session/session_events.dart';
 import '../../core/storage/preferences_storage.dart';
 import '../../core/storage/token_storage.dart';
 import '../../features/chat/domain/repositories/chat_repository.dart';
 import '../../features/notifications/domain/repositories/notifications_repository.dart';
+import '../../features/notifications/presentation/bloc/push_notification_bloc.dart';
 import '../config/app_config.dart';
 import '../shell/unread_badges_bloc.dart';
 import 'feature_modules.dart';
@@ -62,10 +65,32 @@ Future<void> configureDependencies(AppConfig config, {TokenStorage? tokenStorage
 
   registerFeatureModules(sl);
 
-  // HN-021: BLoC đếm chưa đọc cấp phiên (thông báo + tin nhắn) cho tất cả shell và thanh chuông.
+  // MF-21 / MTEST-18: Xác minh quyền đọc cuộc trò chuyện qua REST API thật trước khi mở màn hội thoại từ push.
+  if (sl.isRegistered<PushConversationAccessVerifier>()) {
+    sl.unregister<PushConversationAccessVerifier>();
+  }
+  sl.registerLazySingleton<PushConversationAccessVerifier>(() {
+    return (conversationId) async {
+      final result = await sl<ChatRepository>().getConversation(conversationId);
+      final failure = result.failureOrNull;
+      if (failure == null) return PushTargetAccessResult.allowed;
+      if (failure.isSessionInvalidated) return PushTargetAccessResult.sessionInvalidated;
+      if (failure is ForbiddenFailure || failure is NotFoundFailure) {
+        return PushTargetAccessResult.forbiddenOrMissing;
+      }
+      return PushTargetAccessResult.allowed;
+    };
+  });
+
+  // HN-021: BLoC đếm chưa đọc cấp phiên (thông báo + tin nhắn) + thông báo đẩy ngoài màn hình.
   if (sl.isRegistered<UnreadBadgesBloc>()) sl.unregister<UnreadBadgesBloc>();
   sl.registerFactory<UnreadBadgesBloc>(
-    () =>
-        UnreadBadgesBloc(notificationsRepository: sl<NotificationsRepository>(), chatRepository: sl<ChatRepository>()),
+    () => UnreadBadgesBloc(
+      notificationsRepository: sl<NotificationsRepository>(),
+      chatRepository: sl<ChatRepository>(),
+      notificationService: sl.isRegistered<SystemNotificationService>() ? sl<SystemNotificationService>() : null,
+      preferences: sl<PreferencesStorage>(),
+      pollInterval: const Duration(seconds: 25),
+    ),
   );
 }

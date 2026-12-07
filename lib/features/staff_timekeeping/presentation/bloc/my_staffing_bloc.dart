@@ -62,14 +62,34 @@ class MyStaffingBloc extends Bloc<MyStaffingEvent, MyStaffingState> {
     if (emit.isDone || cancellation.isCancelled || SchoolTime.dateKey(state.selectedDate) != dateKey) return;
 
     final resolvedNotices = _resolveNotices(noticesResult, fallback: state.notices);
+    final Failure? resolvedNoticesFailure = noticesResult == null
+        ? state.noticesFailure
+        : noticesResult.fold((f) => f is CancelledFailure ? state.noticesFailure : f, (_) => null);
+    final clearNoticesFailure = noticesResult != null && resolvedNoticesFailure == null;
 
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
         if (isRefresh && hasContent) {
-          emit(state.copyWith(status: LoadStatus.success, notices: resolvedNotices, failure: failure));
+          emit(
+            state.copyWith(
+              status: LoadStatus.success,
+              notices: resolvedNotices,
+              noticesFailure: resolvedNoticesFailure,
+              clearNoticesFailure: clearNoticesFailure,
+              failure: failure,
+            ),
+          );
         } else {
-          emit(state.copyWith(status: LoadStatus.failure, notices: resolvedNotices, failure: failure));
+          emit(
+            state.copyWith(
+              status: LoadStatus.failure,
+              notices: resolvedNotices,
+              noticesFailure: resolvedNoticesFailure,
+              clearNoticesFailure: clearNoticesFailure,
+              failure: failure,
+            ),
+          );
         }
       },
       (data) {
@@ -78,6 +98,8 @@ class MyStaffingBloc extends Bloc<MyStaffingEvent, MyStaffingState> {
             status: data.isEmpty ? LoadStatus.empty : LoadStatus.success,
             data: data,
             notices: resolvedNotices,
+            noticesFailure: resolvedNoticesFailure,
+            clearNoticesFailure: clearNoticesFailure,
             clearFailure: true,
             lastUpdated: _clock(),
           ),

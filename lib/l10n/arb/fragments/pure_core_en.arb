@@ -141,5 +141,13 @@
   "pTaskSourceIncident": "Incident",
   "pTaskSourceGeneral": "General task",
   "pTaskCreatedFeedback": "New task assigned to the department.",
-  "pTaskUpdatedFeedback": "Task progress updated."
+  "pTaskUpdatedFeedback": "Task progress updated.",
+  "pPushChatTitle": "New message from {sender}",
+  "@pPushChatTitle": {"placeholders": {"sender": {"type": "String"}}},
+  "pPushChatBodyWithStudent": "Regarding {student} ({count} unread)",
+  "@pPushChatBodyWithStudent": {"placeholders": {"student": {"type": "String"}, "count": {"type": "int"}}},
+  "pPushChatBodyGeneric": "You have {count} unread messages",
+  "@pPushChatBodyGeneric": {"placeholders": {"count": {"type": "int"}}},
+  "pPushSchoolDefaultTitle": "Update from Hoa Nang School",
+  "pPushOtpMaskedNotice": "Pickup verification code ready — tap to view securely in the app."
 }

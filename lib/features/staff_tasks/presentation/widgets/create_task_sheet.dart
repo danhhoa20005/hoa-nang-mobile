@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/bloc/load_status.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_inputs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lucian_morph_action_button.dart';
 import '../../domain/entities/principal_task.dart';
@@ -36,14 +40,39 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
   PrincipalTaskPriority _priority = PrincipalTaskPriority.normal;
   DateTime? _dueDate;
   LucianActionButtonPhase _phase = LucianActionButtonPhase.idle;
+  bool _submitted = false;
+  bool _allowPop = false;
 
   static const _departments = ['teacher', 'chef', 'accountant', 'hr', 'guard'];
+
+  bool get _isDirty =>
+      _title.text.trim().isNotEmpty || _description.text.trim().isNotEmpty || _dueDate != null || _assignedTo != null;
 
   @override
   void dispose() {
     _title.dispose();
     _description.dispose();
     super.dispose();
+  }
+
+  Future<void> _requestClose() async {
+    if (_phase == LucianActionButtonPhase.busy) return;
+    if (!_isDirty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final l10n = context.l10n;
+    final discard = await showAppConfirmDialog(
+      context,
+      title: l10n.commonDiscardTitle,
+      message: l10n.commonDiscardMessage,
+      confirmLabel: l10n.commonDiscard,
+      destructive: true,
+    );
+    if (discard && mounted) {
+      setState(() => _allowPop = true);
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _pickDueDate() async {
@@ -58,8 +87,11 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
   }
 
   void _submit() {
-    if (_title.text.trim().isEmpty) return;
-    setState(() => _phase = LucianActionButtonPhase.busy);
+    if (_title.text.trim().isEmpty || _phase == LucianActionButtonPhase.busy) return;
+    setState(() {
+      _submitted = true;
+      _phase = LucianActionButtonPhase.busy;
+    });
     context.read<StaffTasksBloc>().add(
       StaffTaskCreated(
         title: _title.text.trim(),
@@ -70,7 +102,6 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
         priority: _priority,
       ),
     );
-    Navigator.of(context).pop();
   }
 
   @override
@@ -79,95 +110,152 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
     final theme = Theme.of(context);
     final staff = context.select<StaffTasksBloc, List<DepartmentStaffOption>>((b) => b.state.staffOptions);
     final staffFailure = context.select<StaffTasksBloc, Failure?>((b) => b.state.staffFailure);
+    final submitFailure = context.select<StaffTasksBloc, Failure?>((b) => b.state.submitFailure);
     final selectedAssigned = staff.any((s) => s.id == _assignedTo) ? _assignedTo : null;
-    final canSubmit = _title.text.trim().isNotEmpty;
+    final canSubmit = _title.text.trim().isNotEmpty && _phase != LucianActionButtonPhase.busy;
+    final hasUnknownWrite = _submitted && (submitFailure is TimeoutFailure || submitFailure is NetworkFailure);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm,
-        AppSpacing.md,
-        MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.staffTasksCreateTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: l10n.staffTasksCreateTitleLabel,
-              hint: l10n.staffTasksCreateTitleHint,
-              controller: _title,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            DropdownButtonFormField<String>(
-              initialValue: _department,
-              decoration: InputDecoration(labelText: l10n.staffTasksCreateDepartmentLabel),
-              items: [
-                for (final dept in _departments)
-                  DropdownMenuItem(value: dept, child: Text(PrincipalTask.departmentLabel(dept))),
+    return BlocListener<StaffTasksBloc, StaffTasksState>(
+      listenWhen: (a, b) => a.submitStatus != b.submitStatus,
+      listener: (context, state) {
+        if (!_submitted) return;
+        if (state.submitStatus == SubmitStatus.success) {
+          setState(() => _allowPop = true);
+          Navigator.of(context).pop();
+        } else if (state.submitStatus == SubmitStatus.failure) {
+          setState(() => _phase = LucianActionButtonPhase.idle);
+        }
+      },
+      child: PopScope(
+        canPop: _allowPop || (!_isDirty && _phase != LucianActionButtonPhase.busy),
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) unawaited(_requestClose());
+        },
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.staffTasksCreateTitle,
+                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.commonClose,
+                      onPressed: _phase == LucianActionButtonPhase.busy ? null : _requestClose,
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                if (hasUnknownWrite) ...[
+                  AppUnknownWriteState(
+                    title: l10n.acctUnknownWriteTitle,
+                    message: l10n.acctUnknownWriteFallback,
+                    reconcileLabel: l10n.attendanceReloadStatus,
+                    onReconcile: () {
+                      setState(() => _allowPop = true);
+                      context.read<StaffTasksBloc>().add(const StaffTasksRefreshed());
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ] else if (_submitted && submitFailure != null) ...[
+                  AppInlineErrorText(message: failureMessage(l10n, submitFailure)),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                AppTextField(
+                  label: l10n.staffTasksCreateTitleLabel,
+                  hint: l10n.staffTasksCreateTitleHint,
+                  controller: _title,
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: _department,
+                  decoration: InputDecoration(labelText: l10n.staffTasksCreateDepartmentLabel),
+                  items: [
+                    for (final dept in _departments)
+                      DropdownMenuItem(value: dept, child: Text(PrincipalTask.departmentLabel(dept))),
+                  ],
+                  onChanged: (v) {
+                    if (v == null) return;
+                    setState(() {
+                      _department = v;
+                      _assignedTo = null;
+                    });
+                    context.read<StaffTasksBloc>().add(StaffTasksDepartmentStaffLoaded(department: v));
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                DropdownButtonFormField<String?>(
+                  isExpanded: true,
+                  initialValue: selectedAssigned,
+                  decoration: InputDecoration(
+                    labelText: l10n.staffTasksCreateAssigneeLabel,
+                    helperText: staffFailure != null ? failureMessage(l10n, staffFailure) : null,
+                    helperMaxLines: 2,
+                  ),
+                  items: [
+                    DropdownMenuItem<String?>(value: null, child: Text(l10n.staffTasksCreateWholeDepartment)),
+                    for (final item in staff) DropdownMenuItem<String?>(value: item.id, child: Text(item.name)),
+                  ],
+                  onChanged: (v) => setState(() => _assignedTo = v),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                DropdownButtonFormField<PrincipalTaskPriority>(
+                  isExpanded: true,
+                  initialValue: _priority,
+                  decoration: InputDecoration(labelText: l10n.staffTasksCreatePriorityLabel),
+                  items: [
+                    for (final p in PrincipalTaskPriority.values) DropdownMenuItem(value: p, child: Text(p.label)),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _priority = v);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
+                  onPressed: _pickDueDate,
+                  icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
+                  label: Text(
+                    _dueDate == null
+                        ? l10n.staffTasksCreatePickDueDate
+                        : l10n.staffTasksCreateDueDateValue(Formatters.date(_dueDate)),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  label: l10n.staffTasksCreateDescriptionLabel,
+                  hint: l10n.staffTasksCreateDescriptionHint,
+                  controller: _description,
+                  onChanged: (_) => setState(() {}),
+                  maxLines: 3,
+                  maxLength: 500,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                LucianMorphActionButton(
+                  label: l10n.staffTasksCreateSubmitAction,
+                  icon: Icons.send_outlined,
+                  phase: _phase,
+                  onPressed: canSubmit ? _submit : null,
+                ),
               ],
-              onChanged: (v) {
-                if (v == null) return;
-                setState(() {
-                  _department = v;
-                  _assignedTo = null;
-                });
-                context.read<StaffTasksBloc>().add(StaffTasksDepartmentStaffLoaded(department: v));
-              },
             ),
-            const SizedBox(height: AppSpacing.sm),
-            DropdownButtonFormField<String?>(
-              initialValue: selectedAssigned,
-              decoration: InputDecoration(
-                labelText: l10n.staffTasksCreateAssigneeLabel,
-                helperText: staffFailure != null ? failureMessage(l10n, staffFailure) : null,
-                helperMaxLines: 2,
-              ),
-              items: [
-                DropdownMenuItem<String?>(value: null, child: Text(l10n.staffTasksCreateWholeDepartment)),
-                for (final item in staff) DropdownMenuItem<String?>(value: item.id, child: Text(item.name)),
-              ],
-              onChanged: (v) => setState(() => _assignedTo = v),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            DropdownButtonFormField<PrincipalTaskPriority>(
-              initialValue: _priority,
-              decoration: InputDecoration(labelText: l10n.staffTasksCreatePriorityLabel),
-              items: [for (final p in PrincipalTaskPriority.values) DropdownMenuItem(value: p, child: Text(p.label))],
-              onChanged: (v) {
-                if (v != null) setState(() => _priority = v);
-              },
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            OutlinedButton.icon(
-              onPressed: _pickDueDate,
-              icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
-              label: Text(
-                _dueDate == null
-                    ? l10n.staffTasksCreatePickDueDate
-                    : l10n.staffTasksCreateDueDateValue(Formatters.date(_dueDate)),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            AppTextField(
-              label: l10n.staffTasksCreateDescriptionLabel,
-              hint: l10n.staffTasksCreateDescriptionHint,
-              controller: _description,
-              maxLines: 3,
-              maxLength: 500,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            LucianMorphActionButton(
-              label: l10n.staffTasksCreateSubmitAction,
-              icon: Icons.send_outlined,
-              phase: _phase,
-              onPressed: canSubmit ? _submit : null,
-            ),
-          ],
+          ),
         ),
       ),
     );

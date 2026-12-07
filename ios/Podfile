@@ -1,5 +1,5 @@
-# Khai báo phiên bản iOS tối thiểu khớp IPHONEOS_DEPLOYMENT_TARGET (HN-005).
-platform :ios, '13.0'
+# Khai báo phiên bản iOS tối thiểu khớp IPHONEOS_DEPLOYMENT_TARGET & FlutterFire SDK (HN-005 / MF-14).
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'

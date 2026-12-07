@@ -124,14 +124,25 @@ abstract final class AppDurations {
   static const Duration release = Duration(milliseconds: 120);
   static const Duration selection = Duration(milliseconds: 150);
   static const Duration fast = Duration(milliseconds: 150);
+  static const Duration micro = Duration(milliseconds: 180);
   static const Duration standard = Duration(milliseconds: 200);
+  static const Duration settled = Duration(milliseconds: 220);
   static const Duration medium = Duration(milliseconds: 240);
   static const Duration dialog = Duration(milliseconds: 250);
   static const Duration navigation = Duration(milliseconds: 260);
   static const Duration sheet = Duration(milliseconds: 280);
   static const Duration progress = Duration(milliseconds: 320);
   static const Duration slow = Duration(milliseconds: 320);
+  static const Duration emphasis = Duration(milliseconds: 360);
+  static const Duration spring = Duration(milliseconds: 420);
+  static const Duration springSlow = Duration(milliseconds: 480);
+  static const Duration morph = Duration(milliseconds: 600);
   static const Duration success = Duration(milliseconds: 650);
   static const Duration wave = Duration(milliseconds: 800);
+  static const Duration celebration = Duration(milliseconds: 900);
+  static const Duration pulseHold = Duration(milliseconds: 1250);
+  static const Duration copyReset = Duration(milliseconds: 1800);
+  static const Duration bannerAutoAdvance = Duration(milliseconds: 4000);
+  static const Duration toastHold = Duration(milliseconds: 4500);
   static const Duration reducedMotion = Duration.zero;
 }

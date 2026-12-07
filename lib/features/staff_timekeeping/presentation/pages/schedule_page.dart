@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/bloc/load_status.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -46,7 +47,8 @@ class ScheduleView extends StatelessWidget {
         body: SafeArea(
           child: BlocBuilder<MyStaffingBloc, MyStaffingState>(
             builder: (context, state) {
-              final showEmptyWithNotices = state.status == LoadStatus.empty && state.notices.isNotEmpty;
+              final showEmptyWithNotices =
+                  state.status == LoadStatus.empty && (state.notices.isNotEmpty || state.noticesFailure != null);
               return Column(
                 children: [
                   _ScheduleWeekHeader(
@@ -68,7 +70,11 @@ class ScheduleView extends StatelessWidget {
                                   title: l10n.timekeepingScheduleEmpty,
                                   icon: Icons.calendar_month_outlined,
                                 ),
-                                _SchoolNoticesSection(notices: state.notices),
+                                _SchoolNoticesSection(
+                                  notices: state.notices,
+                                  failure: state.noticesFailure,
+                                  onRetry: () => context.read<MyStaffingBloc>().add(const MyStaffingRefreshed()),
+                                ),
                               ],
                             ),
                           )
@@ -87,6 +93,8 @@ class ScheduleView extends StatelessWidget {
                               selectedDate: state.selectedDate,
                               data: state.data!,
                               notices: state.notices,
+                              noticesFailure: state.noticesFailure,
+                              onRetryNotices: () => context.read<MyStaffingBloc>().add(const MyStaffingRefreshed()),
                               lastUpdated: state.lastUpdated,
                             ),
                           ),
@@ -117,39 +125,53 @@ class _ScheduleWeekHeader extends StatelessWidget {
     final selectedKey = SchoolTime.dateKey(normalized);
     final shortDayFmt = DateFormat('EEE', locale);
 
+    final isCompactHeader =
+        MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
+        MediaQuery.textScalerOf(context).scale(1) >= 1.4;
+    final prevBtn = TextButton.icon(
+      style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+      onPressed: () => onDateSelected(normalized.subtract(const Duration(days: 7))),
+      icon: const Icon(Icons.chevron_left_rounded, size: AppSizes.iconSm),
+      label: Text(l10n.rdTkScheduleWeekPrev),
+    );
+    final rangeBtn = TextButton(
+      style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+      onPressed: () async {
+        final picked = await pickAppDate(context, initial: normalized);
+        if (picked != null) onDateSelected(picked);
+      },
+      child: Text(
+        '${Formatters.date(monday, locale)} – ${Formatters.date(sunday, locale)}',
+        textAlign: TextAlign.center,
+      ),
+    );
+    final nextBtn = TextButton.icon(
+      style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+      onPressed: () => onDateSelected(normalized.add(const Duration(days: 7))),
+      icon: const Icon(Icons.chevron_right_rounded, size: AppSizes.iconSm),
+      label: Text(l10n.rdTkScheduleWeekNext),
+    );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm, AppSpacing.xs),
       child: Column(
         children: [
-          Row(
-            children: [
-              TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
-                onPressed: () => onDateSelected(normalized.subtract(const Duration(days: 7))),
-                icon: const Icon(Icons.chevron_left_rounded, size: AppSizes.iconSm),
-                label: Text(l10n.rdTkScheduleWeekPrev),
-              ),
-              Expanded(
-                child: TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
-                  onPressed: () async {
-                    final picked = await pickAppDate(context, initial: normalized);
-                    if (picked != null) onDateSelected(picked);
-                  },
-                  child: Text(
-                    '${Formatters.date(monday, locale)} – ${Formatters.date(sunday, locale)}',
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-              TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
-                onPressed: () => onDateSelected(normalized.add(const Duration(days: 7))),
-                icon: const Icon(Icons.chevron_right_rounded, size: AppSizes.iconSm),
-                label: Text(l10n.rdTkScheduleWeekNext),
-              ),
-            ],
-          ),
+          if (isCompactHeader) ...[
+            rangeBtn,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xxs,
+              children: [prevBtn, nextBtn],
+            ),
+          ] else
+            Row(
+              children: [
+                prevBtn,
+                Expanded(child: rangeBtn),
+                nextBtn,
+              ],
+            ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -184,12 +206,16 @@ class _ScheduleBody extends StatelessWidget {
     required this.selectedDate,
     required this.data,
     required this.notices,
+    required this.noticesFailure,
+    required this.onRetryNotices,
     required this.lastUpdated,
   });
 
   final DateTime selectedDate;
   final MyStaffingData data;
   final List<InternalNotice> notices;
+  final Failure? noticesFailure;
+  final VoidCallback onRetryNotices;
   final DateTime? lastUpdated;
 
   @override
@@ -315,7 +341,7 @@ class _ScheduleBody extends StatelessWidget {
               ),
             ),
         ],
-        _SchoolNoticesSection(notices: notices),
+        _SchoolNoticesSection(notices: notices, failure: noticesFailure, onRetry: onRetryNotices),
       ],
     );
   }
@@ -331,31 +357,41 @@ class _ClassroomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final isCompact =
+        MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
+        MediaQuery.textScalerOf(context).scale(1) >= 1.4;
     final (quotaLabel, quotaTone) = switch (item.quotaStatus) {
       'shortage' => (l10n.timekeepingQuotaShortage, StatusTone.warning),
       'surplus' => (l10n.timekeepingQuotaSurplus, StatusTone.info),
       'off' => (l10n.timekeepingDayOffBadge, StatusTone.neutral),
       _ => (l10n.timekeepingQuotaSufficient, StatusTone.success),
     };
+    final roleChip = AppStatusChip(
+      label: item.isCovering ? l10n.rdTkScheduleSubBadge : l10n.rdTkScheduleMainBadge,
+      tone: item.isCovering ? StatusTone.info : StatusTone.primary,
+      icon: item.isCovering ? Icons.swap_horiz_rounded : Icons.school_outlined,
+      dense: true,
+    );
+    final quotaChip = AppStatusChip(label: quotaLabel, tone: quotaTone, dense: true);
 
     return AppCard(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(item.name, style: theme.textTheme.titleSmall)),
-              AppStatusChip(
-                label: item.isCovering ? l10n.rdTkScheduleSubBadge : l10n.rdTkScheduleMainBadge,
-                tone: item.isCovering ? StatusTone.info : StatusTone.primary,
-                icon: item.isCovering ? Icons.swap_horiz_rounded : Icons.school_outlined,
-                dense: true,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              AppStatusChip(label: quotaLabel, tone: quotaTone, dense: true),
-            ],
-          ),
+          if (isCompact) ...[
+            Text(item.name, style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xxs),
+            Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: [roleChip, quotaChip]),
+          ] else
+            Row(
+              children: [
+                Expanded(child: Text(item.name, style: theme.textTheme.titleSmall)),
+                roleChip,
+                const SizedBox(width: AppSpacing.xs),
+                quotaChip,
+              ],
+            ),
           if (item.assignedNames.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -370,9 +406,11 @@ class _ClassroomCard extends StatelessWidget {
 }
 
 class _SchoolNoticesSection extends StatelessWidget {
-  const _SchoolNoticesSection({required this.notices});
+  const _SchoolNoticesSection({required this.notices, this.failure, this.onRetry});
 
   final List<InternalNotice> notices;
+  final Failure? failure;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -383,7 +421,19 @@ class _SchoolNoticesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppSectionHeader(title: l10n.rdTkScheduleSchoolNotices),
-        if (notices.isEmpty)
+        if (failure != null && notices.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: AppNoticeBanner(
+              message: failureMessage(l10n, failure!),
+              tone: StatusTone.warning,
+              actionLabel: onRetry != null ? l10n.commonRetry : null,
+              onAction: onRetry,
+            ),
+          ),
+        if (notices.isEmpty && failure != null)
+          AppErrorState(failure: failure!, compact: true, onRetry: onRetry)
+        else if (notices.isEmpty)
           AppCard(
             child: Text(
               l10n.timekeepingNoticesEmpty,

@@ -56,3 +56,17 @@ app.*.map.json
 # Environment files & ephemeral golden failure diffs
 .env*
 /test/app/failures/
+
+# SECURITY (M2 / HN-005): Chặn tuyệt đối commit khóa ký, APNs .p8, Service Account và cấu hình Firebase Dev cục bộ
+*.p8
+*.jks
+*.keystore
+android/key.properties
+*firebase-adminsdk*.json
+*service-account*.json
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+ios/firebase_app_id_file.json
+lib/firebase_options.dart
+firebase.json
+.firebaserc

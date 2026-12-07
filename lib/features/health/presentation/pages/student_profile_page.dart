@@ -19,6 +19,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../../../core/widgets/status_presentation.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
@@ -232,11 +233,7 @@ class _ProfileBody extends StatelessWidget {
               if (detail.nationality.isNotEmpty)
                 InfoRow(icon: Icons.public_outlined, label: l10n.profileReqFieldNationality, value: detail.nationality),
               if (detail.healthInsuranceCode.isNotEmpty)
-                InfoRow(
-                  icon: Icons.health_and_safety_outlined,
-                  label: l10n.profileReqFieldHealthInsuranceCode,
-                  value: PrivacyMask.code(detail.healthInsuranceCode, revealed: false),
-                ),
+                _HealthInsuranceRow(label: l10n.profileReqFieldHealthInsuranceCode, code: detail.healthInsuranceCode),
               if (detail.ethnicity.isNotEmpty)
                 InfoRow(
                   icon: Icons.diversity_3_outlined,
@@ -569,6 +566,58 @@ class _PickerRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _HealthInsuranceRow extends StatefulWidget {
+  const _HealthInsuranceRow({required this.label, required this.code});
+
+  final String label;
+  final String code;
+
+  @override
+  State<_HealthInsuranceRow> createState() => _HealthInsuranceRowState();
+}
+
+class _HealthInsuranceRowState extends State<_HealthInsuranceRow> {
+  bool _revealed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          Icon(Icons.health_and_safety_outlined, size: AppSizes.iconSm, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.label,
+                  style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                Text(
+                  PrivacyMask.code(widget.code, revealed: _revealed, emptyText: l10n.commonNotAvailable),
+                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          ),
+          PrivacyRevealButton(
+            revealed: _revealed,
+            onToggle: () => setState(() => _revealed = !_revealed),
+            onAutoHide: () => setState(() => _revealed = false),
+            showLabel: l10n.privacyShowSensitive,
+            hideLabel: l10n.privacyHideSensitive,
+            compact: true,
+          ),
+        ],
+      ),
     );
   }
 }

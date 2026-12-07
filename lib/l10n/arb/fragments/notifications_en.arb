@@ -7,5 +7,13 @@
   "notificationsEmptyTitle": "No notifications yet",
   "notificationsEmptyUnreadTitle": "No unread notifications",
   "notificationsEmptyMessage": "New updates from the school and classroom will appear here.",
-  "notificationsDetailTitle": "Notification details"
+  "notificationsDetailTitle": "Notification details",
+  "pushBannerTitle": "Enable system notifications",
+  "pushBannerBody": "Receive instant teacher/parent messages and child pickup alerts on your status bar and lock screen.",
+  "pushBannerAllowAction": "Allow notifications",
+  "pushBannerLaterAction": "Not now",
+  "pushBannerDeniedTitle": "System notifications are turned off",
+  "pushBannerDeniedBody": "Open device notification settings to re-enable message and pickup alerts.",
+  "pushOpenSettingsAction": "Open settings",
+  "pushGrantedToast": "System notifications enabled."
 }

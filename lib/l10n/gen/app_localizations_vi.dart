@@ -2358,6 +2358,93 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rdChatEmptyArchivedTitle => 'Chưa có hội thoại lưu trữ';
 
   @override
+  String chatFilterUnread(int count) {
+    return 'Chưa đọc ($count)';
+  }
+
+  @override
+  String get chatSeen => 'Đã xem';
+
+  @override
+  String chatSeenAt(String time) {
+    return 'Đã xem · $time';
+  }
+
+  @override
+  String get chatCopyAction => 'Sao chép tin nhắn';
+
+  @override
+  String get chatCopiedToast => 'Đã sao chép nội dung tin nhắn';
+
+  @override
+  String get chatEditingBanner => 'Đang chỉnh sửa tin nhắn';
+
+  @override
+  String get chatCancelEdit => 'Hủy sửa';
+
+  @override
+  String chatDraftBadge(String draft) {
+    return '[Nháp] $draft';
+  }
+
+  @override
+  String get chatRoleHomeroomTeacher => 'Giáo viên chủ nhiệm';
+
+  @override
+  String chatRoleParentOf(String student) {
+    return 'Phụ huynh bé $student';
+  }
+
+  @override
+  String get chatUnreadDivider => 'Tin nhắn chưa đọc';
+
+  @override
+  String get chatJumpToLatest => 'Mới nhất';
+
+  @override
+  String chatJumpToNewCount(int count) {
+    return '$count tin mới';
+  }
+
+  @override
+  String get chatArchivedThreadBanner => 'Cuộc trò chuyện này đang ở mục Đã lưu trữ.';
+
+  @override
+  String get chatQuickRepliesLabel => 'Gợi ý nhắn nhanh';
+
+  @override
+  String get chatQuickRepliesToggle => 'Ẩn/hiện gợi ý nhắn nhanh';
+
+  @override
+  String get chatQuickParent1 => 'Nhờ cô lưu ý giúp bé hôm nay ạ';
+
+  @override
+  String get chatQuickParent2 => 'Hôm nay gia đình đón bé muộn một chút ạ';
+
+  @override
+  String get chatQuickParent3 => 'Sáng nay ở nhà bé ăn ngủ bình thường ạ';
+
+  @override
+  String get chatQuickParent4 => 'Gia đình đã nhận thông tin, cảm ơn cô ạ';
+
+  @override
+  String get chatQuickTeacher1 => 'Cô đã nhận thông tin của gia đình ạ';
+
+  @override
+  String get chatQuickTeacher2 => 'Hôm nay bé vào lớp ngoan và vui vẻ ạ';
+
+  @override
+  String get chatQuickTeacher3 => 'Trưa nay bé ăn hết suất và ngủ ngon ạ';
+
+  @override
+  String get chatQuickTeacher4 => 'Phụ huynh xem thêm Sổ bé hôm nay giúp cô nhé';
+
+  @override
+  String chatCharCount(int current, int max) {
+    return '$current/$max';
+  }
+
+  @override
   String get classroomsSwitchClass => 'Chọn lớp';
 
   @override
@@ -9303,6 +9390,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationsDetailTitle => 'Chi tiết thông báo';
 
   @override
+  String get pushBannerTitle => 'Bật thông báo đẩy ngoài màn hình';
+
+  @override
+  String get pushBannerBody =>
+      'Nhận ngay tin nhắn từ giáo viên/phụ huynh và thông báo đón trả của bé trên thanh trạng thái và màn hình khóa.';
+
+  @override
+  String get pushBannerAllowAction => 'Cho phép thông báo';
+
+  @override
+  String get pushBannerLaterAction => 'Để sau';
+
+  @override
+  String get pushBannerDeniedTitle => 'Thông báo hệ thống đang tắt';
+
+  @override
+  String get pushBannerDeniedBody => 'Mở Cài đặt thông báo của thiết bị để bật lại chuông báo tin nhắn và đón trả trẻ.';
+
+  @override
+  String get pushOpenSettingsAction => 'Mở cài đặt máy';
+
+  @override
+  String get pushGrantedToast => 'Đã bật thông báo đẩy ngoài màn hình.';
+
+  @override
   String get nutritionTitle => 'Thực đơn tuần';
 
   @override
@@ -14220,6 +14332,60 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsUpdateCheckFailed => 'Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau.';
+
+  @override
+  String get settingsPushTitle => 'Thông báo đẩy ngoài màn hình';
+
+  @override
+  String get settingsPushStatusGranted => 'Đang bật cảnh báo trên thiết bị khi mở ứng dụng';
+
+  @override
+  String get settingsPushStatusServerConnected => 'Đã kết nối thông báo đẩy từ máy chủ nhà trường';
+
+  @override
+  String get settingsPushStatusDevTransportReady => 'Chế độ kiểm thử FCM Dev (chưa liên kết máy chủ nhà trường)';
+
+  @override
+  String get settingsPushRemoteUnavailableNote =>
+      'Thông báo đẩy từ xa khi đóng ứng dụng sẽ hoạt động sau khi máy chủ nhà trường kích hoạt dịch vụ push.';
+
+  @override
+  String get settingsPushStatusDisabledApp => 'Đang tạm tắt trong ứng dụng';
+
+  @override
+  String get settingsPushStatusNotRequested => 'Chưa cấp quyền thông báo hệ thống';
+
+  @override
+  String get settingsPushStatusDeniedOs => 'Đang bị chặn trong Cài đặt thiết bị — chạm để mở';
+
+  @override
+  String get settingsPushStatusUnsupported => 'Thiết bị hiện tại không hỗ trợ kênh thông báo này';
+
+  @override
+  String get settingsPushChatChannel => 'Tin nhắn Giáo viên & Phụ huynh';
+
+  @override
+  String get settingsPushChatChannelSub => 'Cảnh báo trên thiết bị này khi phát hiện tin nhắn mới về bé';
+
+  @override
+  String get settingsPushSchoolChannel => 'Thông báo trường học & Đón trả';
+
+  @override
+  String get settingsPushSchoolChannelSub => 'Cảnh báo trên thiết bị này cho cập nhật lớp học và đón trả';
+
+  @override
+  String get settingsPushGrantBtn => 'Cấp quyền thông báo';
+
+  @override
+  String get settingsPushOpenOsBtn => 'Mở cài đặt thông báo của máy';
+
+  @override
+  String settingsPushCopyDevFidBtn(String tail) {
+    return 'Sao chép FID thử nghiệm ($tail)';
+  }
+
+  @override
+  String get settingsPushDevFidCopiedToast => 'Đã sao chép FID thử nghiệm vào bộ nhớ tạm.';
 
   @override
   String get payrollTitle => 'Phiếu lương của tôi';

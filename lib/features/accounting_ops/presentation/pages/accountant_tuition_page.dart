@@ -65,7 +65,7 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
       invoice: inv,
       isPeriodClosed: state.isPeriodClosed,
       onCollect: () async {
-        final input = await showRecordPaymentSheet(context, invoice: inv);
+        final input = await showRecordPaymentSheet(context, invoice: inv, bloc: bloc);
         if (input != null && context.mounted) bloc.add(AccountantTuitionPaymentRecorded(input));
       },
       onAdjust: () async {
@@ -126,9 +126,10 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
   }
 
   Future<void> _handlePayRefund(BuildContext context, TuitionRefundEntry refund) async {
-    final input = await showPayRefundSheet(context, refund: refund);
+    final bloc = context.read<AccountantTuitionBloc>();
+    final input = await showPayRefundSheet(context, refund: refund, bloc: bloc);
     if (input != null && context.mounted) {
-      context.read<AccountantTuitionBloc>().add(AccountantTuitionRefundPaid(input));
+      bloc.add(AccountantTuitionRefundPaid(input));
     }
   }
 

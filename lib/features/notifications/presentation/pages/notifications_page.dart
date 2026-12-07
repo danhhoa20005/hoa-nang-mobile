@@ -20,6 +20,7 @@ import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../domain/entities/notification_item.dart';
 import '../../domain/usecases/notifications_usecases.dart';
 import '../bloc/notifications_bloc.dart';
+import '../widgets/push_permission_banner.dart';
 
 /// Màn hình thông báo dùng chung cho Phụ huynh và Giáo viên (`/parent/notifications`, `/teacher/notifications`).
 class NotificationsPage extends StatelessWidget {
@@ -124,6 +125,7 @@ class NotificationsView extends StatelessWidget {
 
   void _showDetailSheet(BuildContext context, AppNotification item) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     showAppBottomSheet<void>(
       context,
       builder: (sheetCtx) => SafeArea(
@@ -133,18 +135,30 @@ class NotificationsView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(item.title, style: theme.textTheme.titleMedium),
-              const SizedBox(height: AppSpacing.xxs),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Text(item.title, style: theme.textTheme.titleMedium)),
+                  IconButton(
+                    tooltip: l10n.commonClose,
+                    constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                    onPressed: () => Navigator.of(sheetCtx).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
               Text(
                 Formatters.dateTime(item.createdAt),
                 style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(item.message, style: theme.textTheme.bodyMedium),
+              Flexible(
+                child: SingleChildScrollView(child: Text(item.message, style: theme.textTheme.bodyMedium)),
+              ),
               const SizedBox(height: AppSpacing.md),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton(onPressed: () => Navigator.of(sheetCtx).pop(), child: Text(context.l10n.commonClose)),
+                child: TextButton(onPressed: () => Navigator.of(sheetCtx).pop(), child: Text(l10n.commonClose)),
               ),
             ],
           ),
@@ -210,18 +224,24 @@ class NotificationsView extends StatelessWidget {
               ? LoadStatus.empty
               : state.status;
           final canMarkAll = state.unreadCount > 0 && state.markAllStatus != SubmitStatus.submitting;
+          final isCompactBar =
+              MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
+              MediaQuery.textScalerOf(context).scale(1) >= 1.35;
           return Scaffold(
             appBar: AppBar(
               title: Text(l10n.notificationsTitle),
               actions: [
-                TextButton(
-                  onPressed: canMarkAll ? () => bloc.add(const NotificationsAllMarkedRead()) : null,
-                  child: Text(l10n.notificationsMarkAllRead),
-                ),
+                if (!isCompactBar)
+                  TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+                    onPressed: canMarkAll ? () => bloc.add(const NotificationsAllMarkedRead()) : null,
+                    child: Text(l10n.notificationsMarkAllRead),
+                  ),
               ],
             ),
             body: Column(
               children: [
+                const PushPermissionBanner(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
                   child: Align(
@@ -229,6 +249,7 @@ class NotificationsView extends StatelessWidget {
                     child: Wrap(
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         AppFilterChip(
                           label: l10n.notificationsFilterAll,
@@ -241,6 +262,13 @@ class NotificationsView extends StatelessWidget {
                           selected: state.unreadOnly,
                           onSelected: (_) => bloc.add(const NotificationsFilterChanged(unreadOnly: true)),
                         ),
+                        if (isCompactBar)
+                          TextButton.icon(
+                            style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+                            onPressed: canMarkAll ? () => bloc.add(const NotificationsAllMarkedRead()) : null,
+                            icon: const Icon(Icons.done_all_rounded, size: AppSizes.iconSm),
+                            label: Text(l10n.notificationsMarkAllRead),
+                          ),
                       ],
                     ),
                   ),

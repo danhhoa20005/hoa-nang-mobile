@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_tokens.dart';
 
 /// Hiệu ứng bùng hạt 8 tia & vòng sóng ăn mừng chuẩn **Lucian #093**
 /// (`Celebration when every task is done`): kích hoạt đúng 1 nhịp hữu hạn (`520ms` / `900ms`)
@@ -46,7 +47,7 @@ class _LucianCelebrationBurstState extends State<LucianCelebrationBurst> with Si
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: widget.celebrationRing ? 900 : 520),
+      duration: (widget.celebrationRing ? AppDurations.celebration : AppDurations.springSlow),
     );
   }
 

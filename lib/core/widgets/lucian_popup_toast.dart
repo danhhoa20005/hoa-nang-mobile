@@ -19,7 +19,7 @@ void showLucianPopupToast(
   String? actionLabel,
   VoidCallback? onAction,
   String? undoneMessage,
-  Duration duration = const Duration(milliseconds: 4500),
+  Duration duration = AppDurations.toastHold,
 }) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null || !overlay.mounted) return;
@@ -169,27 +169,27 @@ class _LucianToastDeckViewState extends State<_LucianToastDeckView> {
               alignment: Alignment.bottomCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
-                child: AnimatedContainer(
-                  duration: reducedMotion ? Duration.zero : kLucianToastExitDuration,
-                  curve: Curves.easeOut,
-                  height: deckHeight,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.bottomCenter,
-                    children: [
-                      for (final (k, item) in items.indexed)
-                        AnimatedPositioned(
-                          key: ValueKey(item.id),
-                          duration: reducedMotion ? Duration.zero : kLucianToastEnterDuration,
-                          curve: kLucianToastEnterCurve,
-                          left: 0,
-                          right: 0,
-                          bottom: open
-                              ? (items.length - 1 - k) * (kLucianToastHeight + _kToastGap)
-                              : (items.length - 1 - k) * 11.0,
-                          child: Semantics(
-                            liveRegion: true,
-                            label: item.message,
+                child: Semantics(
+                  liveRegion: true,
+                  label: items.last.message,
+                  child: AnimatedContainer(
+                    duration: reducedMotion ? Duration.zero : kLucianToastExitDuration,
+                    curve: Curves.easeOut,
+                    height: deckHeight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.bottomCenter,
+                      children: [
+                        for (final (k, item) in items.indexed)
+                          AnimatedPositioned(
+                            key: ValueKey(item.id),
+                            duration: reducedMotion ? Duration.zero : kLucianToastEnterDuration,
+                            curve: kLucianToastEnterCurve,
+                            left: 0,
+                            right: 0,
+                            bottom: open
+                                ? (items.length - 1 - k) * (kLucianToastHeight + _kToastGap)
+                                : (items.length - 1 - k) * 11.0,
                             child: LucianToastCard(
                               item: item,
                               depthFromFront: items.length - 1 - k,
@@ -200,8 +200,8 @@ class _LucianToastDeckViewState extends State<_LucianToastDeckView> {
                               onDismiss: () => widget.controller.dismiss(item.id),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

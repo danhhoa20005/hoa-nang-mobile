@@ -1,12 +1,12 @@
-# 05 — MA TRẬN HỢP ĐỒNG API ĐẦY ĐỦ (`236` ENDPOINTS ĐÃ ĐỐI SOÁT)
+# 05 — MA TRẬN HỢP ĐỒNG API ĐẦY ĐỦ (`239` ENDPOINTS ĐÃ ĐỐI SOÁT)
 
-**Ngày cập nhật:** `2026-12-04`  
+**Ngày cập nhật:** `2026-12-07` (`v0.2.0+2`)  
 **Cơ sở kiểm toán:** Đối soát trực tiếp toàn bộ điểm gọi của Hoa Nắng Mobile với SaaS backend router thực tế (`backend/src/saas/assembleSaasApp.js` và `backend/src/saas/routes/school*.js`).  
 **Tổng hợp:**
 - **Baseline R3 Audit:** `234` cặp `(HTTP method, path)` duy nhất trên `303` điểm gọi → **`234/234` khớp tuyến SaaS `/api/v1/*`**.
-- **Bổ sung Wave 1 (Chat thật — `HN-021`, `HN-009`):** `+2` endpoint thật đã có sẵn trên `schoolChatRoutes.js` (`GET /chat/unread` tại dòng `35` & `PATCH /chat/conversations/:id/archive` tại dòng `44`) → **Tổng cộng `236/236` endpoint đang hoạt động khớp 100% backend SaaS**.
-- **Sửa lỗi phía Mobile (`HN-027`):** Đã sửa & kiểm thử **`5/5` vấn đề phía Mobile** (`HN-027-M1`, `M2`, `M3`, `M7`, `M8`) và ghim `Idempotency-Key` theo phiên modal cho toàn bộ tác vụ tài chính & chuyển lớp (`HN-012`).
-- **Tồn đọng phía Backend (được ghi rõ, không sửa backend ngoài phạm vi):** `HN-027-M4`, `HN-027-M5`, `HN-027-M6`, `HN-009` (Chat UGC moderation/report/block), `HN-028` (Refresh token, Push FCM/APNS, WebSocket, Upload ảnh).
+- **Bổ sung Wave 1 & `v0.2.0+2`:** `+5` endpoint SaaS thật đã có sẵn trên backend (`GET /chat/unread`, `PATCH /chat/conversations/:id/archive`, `PATCH /chat/conversations/:id/messages/:messageId`, `DELETE /chat/conversations/:id/messages/:messageId`, `POST /students/:id/growth-records` & `POST /students/:id/vaccinations`) → **Tổng cộng `239/239` endpoint SaaS đang hoạt động khớp 100% backend**. *(Ngoài ra `app_update` có 1 điểm gọi ngoài `GET https://api.github.com/repos/danhhoa20005/hoa-nang-mobile/releases/latest` đã bị khóa cứng `ENABLE_GITHUB_SELF_UPDATE=false` trên Store build theo `HN-REL-09`, chỉ bật khi truyền cờ nội bộ và đặt `followRedirects: false`).*
+- **Sửa lỗi phía Mobile (`HN-027` & `HN-012`):** Đã sửa & kiểm thử **`5/5` vấn đề phía Mobile** (`HN-027-M1`, `M2`, `M3`, `M7`, `M8`) và ghim `Idempotency-Key` theo phiên modal trên cả widget sheet lẫn trang gọi thực tế (`AccountantTuitionPage`, `AccountantExpensesPayrollPage`, `Principal` & `HR` `transferStudent`).
+- **Tồn đọng phía Backend (được ghi rõ, không sửa backend ngoài phạm vi):** `HN-027-M4`, `HN-027-M5`, `HN-027-M6`, `HN-009` (Chat UGC moderation/report/block), `HN-028` (Refresh token, Backend Device Binding `PUT /push/devices/current` & `DELETE /push/devices/:bindingId`, Server FCM Event Outbox, WebSocket/SSE, Upload ảnh — Mobile đã hoàn tất toàn bộ tầng client FCM FID & seam tại `M1` mà **không** thêm route giả vào `ApiEndpoints`; chi tiết bàn giao tại [`docs/handoff/CHAT_PUSH_BACKEND_CONTRACT.md`](../handoff/CHAT_PUSH_BACKEND_CONTRACT.md)).
 
 **Chú giải trạng thái:**
 - `OK`: Khớp hoàn toàn hợp đồng mobile ↔ backend.

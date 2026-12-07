@@ -67,13 +67,6 @@ class PrincipalReportsView extends StatelessWidget {
               HnManagementTopBar(
                 title: isVicePrincipal ? l10n.prinVpReportsBarTitle : l10n.prinReportsBarTitle,
                 showBrandLogo: false,
-                actions: [
-                  HnTopBarIconButton(
-                    icon: Icons.folder_copy_outlined,
-                    tooltip: l10n.prinSavedReportsTooltip,
-                    onTap: () => showPrincipalSavedReportsSheet(context, isVicePrincipal: isVicePrincipal),
-                  ),
-                ],
               ),
               Expanded(
                 child: AsyncContent(

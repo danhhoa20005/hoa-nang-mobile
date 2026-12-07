@@ -43,6 +43,16 @@ final class ConversationsSearchChanged extends ConversationsEvent {
   List<Object?> get props => [query];
 }
 
+/// Bật/tắt chế độ chỉ xem các cuộc trò chuyện đang có tin nhắn chưa đọc.
+final class ConversationsUnreadOnlyChanged extends ConversationsEvent {
+  const ConversationsUnreadOnlyChanged(this.unreadOnly);
+
+  final bool unreadOnly;
+
+  @override
+  List<Object?> get props => [unreadOnly];
+}
+
 /// Lọc hội thoại theo bé đang chọn dành cho Phụ huynh nhiều con (`null` = tất cả các bé).
 final class ConversationsStudentFilterChanged extends ConversationsEvent {
   const ConversationsStudentFilterChanged(this.studentFilter);

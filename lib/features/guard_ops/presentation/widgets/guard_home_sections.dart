@@ -144,19 +144,10 @@ class GuardKpiGrid extends StatelessWidget {
           tone: hasEmergency ? HnHeroTone.danger : HnHeroTone.mint,
           eyebrow: l10n.guardHeroEyebrow,
           headline: headlineText,
-          headlineWidget: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: LucianRollingMetric(
-              value: headlineText,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontSize: 22,
-                height: 1.18,
-                fontWeight: FontWeight.w800,
-                color: hasEmergency ? sem.danger : heroTitleColor,
-                letterSpacing: -0.45,
-              ),
-            ),
+          headlineWidget: LucianRollingMetric(
+            value: headlineText,
+            maxLines: 3,
+            style: theme.textTheme.titleLarge?.copyWith(color: hasEmergency ? sem.danger : heroTitleColor),
           ),
           subtitle: l10n.guardHeroSubtitle(
             state.waitingPickupsCount,

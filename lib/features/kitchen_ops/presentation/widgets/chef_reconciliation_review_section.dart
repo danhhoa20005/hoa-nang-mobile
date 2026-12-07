@@ -31,7 +31,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
         if (report.rows.isNotEmpty) ...[
           Text(
             l10n.kitchRecTableTitle(report.rows.length),
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: AppSpacing.xs),
           Container(
@@ -51,7 +51,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
         ],
         if (report.safety.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
-          Text(l10n.kitchRecSafetyTitle, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text(l10n.kitchRecSafetyTitle, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.xs,
@@ -75,7 +75,7 @@ class ChefReconciliationReviewSection extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             l10n.kitchRecStockTitle(report.stockMovements.length),
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: AppSpacing.xs),
           Container(
@@ -140,7 +140,7 @@ class _TableHeaderRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800);
+    final style = theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
@@ -207,7 +207,7 @@ class _VarianceDataRow extends StatelessWidget {
                 child: Text(
                   '${row.cooked ?? '—'}',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: hasDiff ? FontWeight.w800 : FontWeight.w500,
+                    fontWeight: hasDiff ? FontWeight.w700 : FontWeight.w500,
                     color: hasDiff ? sem.warning : null,
                   ),
                   textAlign: TextAlign.center,
@@ -217,7 +217,7 @@ class _VarianceDataRow extends StatelessWidget {
                 child: Text(
                   '${row.delivered ?? '—'}',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: hasDiff ? FontWeight.w800 : FontWeight.w500,
+                    fontWeight: hasDiff ? FontWeight.w700 : FontWeight.w500,
                     color: hasDiff ? sem.warning : null,
                   ),
                   textAlign: TextAlign.center,

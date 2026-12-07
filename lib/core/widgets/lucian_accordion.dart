@@ -103,7 +103,7 @@ class _AccordionTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tactile = context.tactile;
-    final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 480);
+    final duration = reducedMotion ? Duration.zero : AppDurations.springSlow;
 
     return AnimatedContainer(
       duration: duration,
@@ -179,7 +179,7 @@ class _AccordionTile extends StatelessWidget {
               ),
             ),
             AnimatedCrossFade(
-              duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 420),
+              duration: reducedMotion ? Duration.zero : AppDurations.spring,
               sizeCurve: ease,
               firstCurve: ease,
               secondCurve: ease,
@@ -207,7 +207,7 @@ class _PlusMinusButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final dur = reducedMotion ? Duration.zero : const Duration(milliseconds: 460);
+    final dur = reducedMotion ? Duration.zero : AppDurations.springSlow;
     final barColor = isOpen ? scheme.onPrimary : scheme.onSurface;
 
     return AnimatedContainer(

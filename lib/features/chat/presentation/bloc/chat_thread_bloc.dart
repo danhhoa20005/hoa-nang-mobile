@@ -49,6 +49,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     on<ChatConversationArchived>(_onArchived, transformer: droppable());
     on<_ChatMarkReadConfirmed>(_onMarkReadConfirmed);
     on<ChatPollTicked>(_onPollTicked, transformer: droppable());
+    on<ChatThreadExternalInvalidated>(_onExternalInvalidated, transformer: restartable());
     on<ChatThreadVisibilityChanged>(_onVisibilityChanged);
   }
 
@@ -113,7 +114,15 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
         emit(state.copyWith(status: LoadStatus.failure, conversation: conversation, failure: failure));
       },
       (batch) {
-        final items = batch.items.map(_serverItem).toList(growable: false);
+        final items = _dedupeAndOrderServerItems(batch.items.map(_serverItem));
+        String? firstUnreadId;
+        for (final entry in items) {
+          final m = entry.message;
+          if (m.id.isNotEmpty && m.senderId != event.myUserId && m.readAt == null && !m.deleted) {
+            firstUnreadId = m.id;
+            break;
+          }
+        }
         emit(
           state.copyWith(
             status: items.isEmpty ? LoadStatus.empty : LoadStatus.success,
@@ -122,6 +131,8 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             hasMore: batch.hasMore,
             loadingOlder: false,
             lastUpdated: DateTime.now(),
+            initialFirstUnreadId: firstUnreadId,
+            clearInitialFirstUnreadId: firstUnreadId == null,
             clearFailure: true,
           ),
         );
@@ -211,9 +222,18 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     result.fold(
       (failure) => emit(state.copyWith(loadingOlder: false, failure: failure is CancelledFailure ? null : failure)),
       (batch) {
-        final known = state.items.where((i) => !i.isLocal).map((i) => i.message.id).toSet();
+        final locals = state.items.where((i) => i.isLocal).toList(growable: false);
+        final server = state.items.where((i) => !i.isLocal).toList(growable: false);
+        final known = server.map((i) => i.message.id).toSet();
         final older = batch.items.where((m) => !known.contains(m.id)).map(_serverItem);
-        emit(state.copyWith(items: [...older, ...state.items], hasMore: batch.hasMore, loadingOlder: false));
+        final mergedServer = _dedupeAndOrderServerItems([...older, ...server]);
+        emit(
+          state.copyWith(
+            items: List<ThreadItem>.unmodifiable([...mergedServer, ...locals]),
+            hasMore: batch.hasMore,
+            loadingOlder: false,
+          ),
+        );
       },
     );
   }
@@ -273,7 +293,14 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             updated.add(item);
           }
         }
-        emit(state.copyWith(status: LoadStatus.success, items: updated, lastUpdated: DateTime.now()));
+        emit(
+          state.copyWith(
+            status: LoadStatus.success,
+            items: updated,
+            lastUpdated: DateTime.now(),
+            clearInitialFirstUnreadId: true,
+          ),
+        );
       },
     );
   }

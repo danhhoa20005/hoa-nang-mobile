@@ -7,6 +7,7 @@ final class MyStaffingState extends Equatable {
     required this.selectedDate,
     this.data,
     this.notices = const [],
+    this.noticesFailure,
     this.failure,
     this.lastUpdated,
   });
@@ -15,6 +16,7 @@ final class MyStaffingState extends Equatable {
   final DateTime selectedDate;
   final MyStaffingData? data;
   final List<InternalNotice> notices;
+  final Failure? noticesFailure;
   final Failure? failure;
   final DateTime? lastUpdated;
 
@@ -24,6 +26,8 @@ final class MyStaffingState extends Equatable {
     MyStaffingData? data,
     bool clearData = false,
     List<InternalNotice>? notices,
+    Failure? noticesFailure,
+    bool clearNoticesFailure = false,
     Failure? failure,
     bool clearFailure = false,
     DateTime? lastUpdated,
@@ -33,11 +37,12 @@ final class MyStaffingState extends Equatable {
       selectedDate: selectedDate ?? this.selectedDate,
       data: clearData ? null : (data ?? this.data),
       notices: notices ?? this.notices,
+      noticesFailure: clearNoticesFailure ? null : (noticesFailure ?? this.noticesFailure),
       failure: clearFailure ? null : (failure ?? this.failure),
       lastUpdated: lastUpdated ?? this.lastUpdated,
     );
   }
 
   @override
-  List<Object?> get props => [status, selectedDate, data, notices, failure, lastUpdated];
+  List<Object?> get props => [status, selectedDate, data, notices, noticesFailure, failure, lastUpdated];
 }

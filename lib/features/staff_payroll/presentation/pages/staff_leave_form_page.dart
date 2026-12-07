@@ -47,6 +47,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
   DateTime _endDate = SchoolTime.now();
   final _reason = TextEditingController();
   String? _localReasonError;
+  bool _metaDirty = false;
 
   int get _totalDays {
     final s = DateTime(_startDate.year, _startDate.month, _startDate.day);
@@ -88,6 +89,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
     if (picked == null || !mounted) return;
     setState(() {
       _startDate = picked;
+      _metaDirty = true;
       if (_endDate.isBefore(_startDate)) _endDate = _startDate;
     });
   }
@@ -99,7 +101,12 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
       first: _startDate,
       last: _startDate.add(const Duration(days: 365)),
     );
-    if (picked != null && mounted) setState(() => _endDate = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _endDate = picked;
+        _metaDirty = true;
+      });
+    }
   }
 
   Future<void> _reviewAndSubmit(String locale) async {
@@ -160,7 +167,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
         }
       },
       child: FormGuardScope(
-        isDirty: _reason.text.trim().isNotEmpty,
+        isDirty: _metaDirty || _reason.text.trim().isNotEmpty,
         saving: saving,
         child: Scaffold(
           appBar: AppBar(title: Text(l10n.staffLeaveCreateTitle)),
@@ -218,7 +225,12 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                       onChanged: busy
                           ? null
                           : (v) {
-                              if (v != null) setState(() => _leaveType = v);
+                              if (v != null) {
+                                setState(() {
+                                  _leaveType = v;
+                                  _metaDirty = true;
+                                });
+                              }
                             },
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -226,6 +238,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
                             onPressed: busy ? null : _pickStart,
                             icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
                             label: Text('${l10n.staffLeaveStartDate}: ${Formatters.date(_startDate, locale)}'),
@@ -238,6 +251,7 @@ class _StaffLeaveFormViewState extends State<StaffLeaveFormView> {
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSizes.minTouch)),
                             onPressed: busy ? null : _pickEnd,
                             icon: const Icon(Icons.event_outlined, size: AppSizes.iconSm),
                             label: Text('${l10n.staffLeaveEndDate}: ${Formatters.date(_endDate, locale)}'),

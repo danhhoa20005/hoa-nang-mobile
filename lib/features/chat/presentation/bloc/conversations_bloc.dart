@@ -20,6 +20,7 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
     on<ConversationsLoadEvent>(_load, transformer: restartable());
     on<ConversationsMoreRequested>(_loadMore, transformer: droppable());
     on<ConversationsSearchChanged>(_onSearch);
+    on<ConversationsUnreadOnlyChanged>(_onUnreadOnlyChanged);
     on<ConversationsStudentFilterChanged>(_onStudentFilterChanged);
     on<ConversationsClassFilterChanged>(_onClassFilterChanged);
     on<ConversationArchiveRequested>(_onArchive, transformer: sequential());
@@ -47,6 +48,7 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
       state.copyWith(
         status: hasData ? LoadStatus.refreshing : LoadStatus.loading,
         showArchived: targetArchived,
+        unreadOnly: targetArchived ? false : state.unreadOnly,
         items: switchedMode ? const [] : state.items,
         page: switchedMode ? 1 : state.page,
         hasMore: switchedMode ? false : state.hasMore,
@@ -106,6 +108,10 @@ class ConversationsBloc extends Bloc<ConversationsEvent, ConversationsState> {
 
   void _onSearch(ConversationsSearchChanged event, Emitter<ConversationsState> emit) {
     emit(state.copyWith(query: event.query));
+  }
+
+  void _onUnreadOnlyChanged(ConversationsUnreadOnlyChanged event, Emitter<ConversationsState> emit) {
+    emit(state.copyWith(unreadOnly: event.unreadOnly, showArchived: event.unreadOnly ? false : state.showArchived));
   }
 
   void _onStudentFilterChanged(ConversationsStudentFilterChanged event, Emitter<ConversationsState> emit) {

@@ -1777,6 +1777,76 @@
   "rdChatFilterAllChildren": "Tất cả các bé",
   "rdChatFilterAllClasses": "Tất cả các lớp",
   "rdChatEmptyArchivedTitle": "Chưa có hội thoại lưu trữ",
+  "chatFilterUnread": "Chưa đọc ({count})",
+  "@chatFilterUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSeen": "Đã xem",
+  "chatSeenAt": "Đã xem · {time}",
+  "@chatSeenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCopyAction": "Sao chép tin nhắn",
+  "chatCopiedToast": "Đã sao chép nội dung tin nhắn",
+  "chatEditingBanner": "Đang chỉnh sửa tin nhắn",
+  "chatCancelEdit": "Hủy sửa",
+  "chatDraftBadge": "[Nháp] {draft}",
+  "@chatDraftBadge": {
+    "placeholders": {
+      "draft": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRoleHomeroomTeacher": "Giáo viên chủ nhiệm",
+  "chatRoleParentOf": "Phụ huynh bé {student}",
+  "@chatRoleParentOf": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnreadDivider": "Tin nhắn chưa đọc",
+  "chatJumpToLatest": "Mới nhất",
+  "chatJumpToNewCount": "{count} tin mới",
+  "@chatJumpToNewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatArchivedThreadBanner": "Cuộc trò chuyện này đang ở mục Đã lưu trữ.",
+  "chatQuickRepliesLabel": "Gợi ý nhắn nhanh",
+  "chatQuickRepliesToggle": "Ẩn/hiện gợi ý nhắn nhanh",
+  "chatQuickParent1": "Nhờ cô lưu ý giúp bé hôm nay ạ",
+  "chatQuickParent2": "Hôm nay gia đình đón bé muộn một chút ạ",
+  "chatQuickParent3": "Sáng nay ở nhà bé ăn ngủ bình thường ạ",
+  "chatQuickParent4": "Gia đình đã nhận thông tin, cảm ơn cô ạ",
+  "chatQuickTeacher1": "Cô đã nhận thông tin của gia đình ạ",
+  "chatQuickTeacher2": "Hôm nay bé vào lớp ngoan và vui vẻ ạ",
+  "chatQuickTeacher3": "Trưa nay bé ăn hết suất và ngủ ngon ạ",
+  "chatQuickTeacher4": "Phụ huynh xem thêm Sổ bé hôm nay giúp cô nhé",
+  "chatCharCount": "{current}/{max}",
+  "@chatCharCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "classroomsSwitchClass": "Chọn lớp",
   "classroomsStudentCount": "{count} học sinh",
   "@classroomsStudentCount": {
@@ -6956,6 +7026,14 @@
   "notificationsEmptyUnreadTitle": "Không có thông báo chưa đọc",
   "notificationsEmptyMessage": "Thông báo mới từ nhà trường và lớp học sẽ hiển thị tại đây.",
   "notificationsDetailTitle": "Chi tiết thông báo",
+  "pushBannerTitle": "Bật thông báo đẩy ngoài màn hình",
+  "pushBannerBody": "Nhận ngay tin nhắn từ giáo viên/phụ huynh và thông báo đón trả của bé trên thanh trạng thái và màn hình khóa.",
+  "pushBannerAllowAction": "Cho phép thông báo",
+  "pushBannerLaterAction": "Để sau",
+  "pushBannerDeniedTitle": "Thông báo hệ thống đang tắt",
+  "pushBannerDeniedBody": "Mở Cài đặt thông báo của thiết bị để bật lại chuông báo tin nhắn và đón trả trẻ.",
+  "pushOpenSettingsAction": "Mở cài đặt máy",
+  "pushGrantedToast": "Đã bật thông báo đẩy ngoài màn hình.",
   "nutritionTitle": "Thực đơn tuần",
   "nutritionWeekLabel": "Tuần {week}",
   "@nutritionWeekLabel": {
@@ -10589,6 +10667,30 @@
     }
   },
   "settingsUpdateCheckFailed": "Chưa thể kiểm tra phiên bản mới lúc này. Vui lòng thử lại sau.",
+  "settingsPushTitle": "Thông báo đẩy ngoài màn hình",
+  "settingsPushStatusGranted": "Đang bật cảnh báo trên thiết bị khi mở ứng dụng",
+  "settingsPushStatusServerConnected": "Đã kết nối thông báo đẩy từ máy chủ nhà trường",
+  "settingsPushStatusDevTransportReady": "Chế độ kiểm thử FCM Dev (chưa liên kết máy chủ nhà trường)",
+  "settingsPushRemoteUnavailableNote": "Thông báo đẩy từ xa khi đóng ứng dụng sẽ hoạt động sau khi máy chủ nhà trường kích hoạt dịch vụ push.",
+  "settingsPushStatusDisabledApp": "Đang tạm tắt trong ứng dụng",
+  "settingsPushStatusNotRequested": "Chưa cấp quyền thông báo hệ thống",
+  "settingsPushStatusDeniedOs": "Đang bị chặn trong Cài đặt thiết bị — chạm để mở",
+  "settingsPushStatusUnsupported": "Thiết bị hiện tại không hỗ trợ kênh thông báo này",
+  "settingsPushChatChannel": "Tin nhắn Giáo viên & Phụ huynh",
+  "settingsPushChatChannelSub": "Cảnh báo trên thiết bị này khi phát hiện tin nhắn mới về bé",
+  "settingsPushSchoolChannel": "Thông báo trường học & Đón trả",
+  "settingsPushSchoolChannelSub": "Cảnh báo trên thiết bị này cho cập nhật lớp học và đón trả",
+  "settingsPushGrantBtn": "Cấp quyền thông báo",
+  "settingsPushOpenOsBtn": "Mở cài đặt thông báo của máy",
+  "settingsPushCopyDevFidBtn": "Sao chép FID thử nghiệm ({tail})",
+  "@settingsPushCopyDevFidBtn": {
+    "placeholders": {
+      "tail": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPushDevFidCopiedToast": "Đã sao chép FID thử nghiệm vào bộ nhớ tạm.",
   "payrollTitle": "Phiếu lương của tôi",
   "payrollPeriodLabel": "Tháng {month}/{year}",
   "@payrollPeriodLabel": {

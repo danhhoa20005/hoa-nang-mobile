@@ -20,10 +20,15 @@ import '../features/app_update/presentation/widgets/app_update_dialog.dart';
 import '../features/auth/domain/entities/auth_entities.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/widgets/brand_mark.dart';
+import '../features/chat/presentation/bloc/chat_draft_memory.dart';
+import '../features/notifications/domain/usecases/push_payload_parser.dart';
+import '../features/notifications/presentation/bloc/push_notification_bloc.dart';
 import '../features/settings/presentation/bloc/settings_bloc.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'di/injector.dart';
+import 'navigation/role_nav_registry.dart';
 import 'router/app_router.dart';
+import 'router/route_guard.dart';
 import 'shell/session_scope.dart';
 import 'theme/app_theme.dart';
 import 'theme/app_tokens.dart';
@@ -40,12 +45,13 @@ import 'theme/app_tokens.dart';
 bool shouldObscureAppForLifecycle(AppLifecycleState state) =>
     state == AppLifecycleState.hidden || state == AppLifecycleState.paused;
 
-/// Xóa sạch bộ đệm ảnh và avatar trong RAM khi đăng xuất hoặc đổi trực tiếp tài khoản/trường (`HN-010`).
+/// Xóa sạch bộ đệm ảnh, avatar và bản nháp tin nhắn trong RAM khi đăng xuất hoặc đổi tài khoản/trường (`HN-010`).
 void purgeSessionImageCaches() {
   PaintingBinding.instance.imageCache
     ..clear()
     ..clearLiveImages();
   AppAvatar.clearMemoryCache();
+  ChatDraftMemory.clearAll();
 }
 
 /// Kiểm tra xem phiên xác thực hoặc định danh `(tenantId, userId)` có thay đổi giữa 2 trạng thái [AuthState].
@@ -58,7 +64,7 @@ bool didAuthSessionIdentityChange(AuthState previous, AuthState current) {
 }
 
 /// Widget gốc: theme theo vai trò, bản địa hóa, router theo phiên,
-/// kiểm tra lại phiên khi resume và màn che quyền riêng tư khi vào nền.
+/// điều phối thông báo đẩy ngoài màn hình, kiểm tra lại phiên khi resume và màn che quyền riêng tư khi vào nền.
 class SchoolApp extends StatefulWidget {
   const SchoolApp({super.key});
 
@@ -71,6 +77,7 @@ class _SchoolAppState extends State<SchoolApp> {
 
   final AuthBloc _authBloc = sl<AuthBloc>();
   final AppUpdateBloc? _appUpdateBloc = sl.isRegistered<AppUpdateBloc>() ? sl<AppUpdateBloc>() : null;
+  final PushNotificationBloc? _pushBloc = sl.isRegistered<PushNotificationBloc>() ? sl<PushNotificationBloc>() : null;
   final NativePrivacyShield _privacyShield = NativePrivacyShield();
   (String, String)? _activeSessionIdentity;
   late final ValueNotifier<bool> _needsOnboarding = ValueNotifier<bool>(
@@ -108,10 +115,11 @@ class _SchoolAppState extends State<SchoolApp> {
   void initState() {
     super.initState();
     _activeSessionIdentity = _sessionIdentity(_authBloc.state);
-    // Khôi phục phiên ngay sau khung hình đầu tiên, không chèn độ trễ giả (HN-022).
+    // Khôi phục phiên và trạng thái quyền thông báo ngay sau khung hình đầu tiên, không chèn độ trễ giả (HN-022).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _authBloc.add(const AuthStarted());
+      _pushBloc?.add(const PushNotificationStarted());
       if (_authBloc.state.status == AuthStatus.authenticated) {
         _appUpdateBloc?.add(const AppUpdateAutoCheckRequested());
       }
@@ -120,9 +128,10 @@ class _SchoolAppState extends State<SchoolApp> {
     _lifecycle = AppLifecycleListener(onResume: _onAppResumed, onStateChange: _onLifecycleChanged);
   }
 
-  /// SECURITY: xác thực lại phiên + `enabledModules` và làm mới số chưa đọc khi mở lại
-  /// ứng dụng từ nền (có giới hạn tần suất 30 giây tránh gọi dồn dập).
+  /// SECURITY: xác thực lại phiên + `enabledModules`, đồng bộ lại quyền thông báo hệ thống
+  /// và làm mới số chưa đọc khi mở lại ứng dụng từ nền.
   void _onAppResumed() {
+    _pushBloc?.add(const PushNotificationStatusRefreshed());
     if (_authBloc.state.status != AuthStatus.authenticated) return;
     _appUpdateBloc?.add(const AppUpdateAutoCheckRequested());
     final now = DateTime.now();
@@ -155,17 +164,19 @@ class _SchoolAppState extends State<SchoolApp> {
   @override
   Widget build(BuildContext context) {
     final updateBloc = _appUpdateBloc;
+    final pushBloc = _pushBloc;
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>.value(value: _authBloc),
         BlocProvider<SettingsBloc>.value(value: sl<SettingsBloc>()),
         if (updateBloc != null) BlocProvider<AppUpdateBloc>.value(value: updateBloc),
+        if (pushBloc != null) BlocProvider<PushNotificationBloc>.value(value: pushBloc),
       ],
       child: MultiBlocListener(
         listeners: [
           BlocListener<AuthBloc, AuthState>(
             listenWhen: didAuthSessionIdentityChange,
-            listener: (_, state) => _onAuthSessionChanged(state, updateBloc),
+            listener: (_, state) => _onAuthSessionChanged(state, updateBloc, pushBloc),
           ),
           if (updateBloc != null)
             BlocListener<AppUpdateBloc, AppUpdateState>(
@@ -173,22 +184,49 @@ class _SchoolAppState extends State<SchoolApp> {
               listenWhen: (a, b) => a.autoPromptTick != b.autoPromptTick && b.availableRelease != null,
               listener: (_, updateState) => _onAutoUpdatePrompt(updateBloc, updateState),
             ),
+          if (pushBloc != null)
+            BlocListener<PushNotificationBloc, PushNotificationState>(
+              bloc: pushBloc,
+              listenWhen: (a, b) => a.pendingRoute != b.pendingRoute && b.pendingRoute != null,
+              listener: (_, pushState) => _handlePendingNotificationRoute(pushBloc, pushState.pendingRoute),
+            ),
         ],
         child: BlocBuilder<SettingsBloc, SettingsState>(builder: _buildMaterialRouter),
       ),
     );
   }
 
-  void _onAuthSessionChanged(AuthState state, AppUpdateBloc? updateBloc) {
+  void _onAuthSessionChanged(AuthState state, AppUpdateBloc? updateBloc, PushNotificationBloc? pushBloc) {
     final authed = state.status == AuthStatus.authenticated;
     final nextIdentity = _sessionIdentity(state);
-    final shouldPurgeCaches = !authed || (_activeSessionIdentity != null && _activeSessionIdentity != nextIdentity);
+    final hadActiveIdentity = _activeSessionIdentity != null;
+    final shouldPurgeCaches = !authed || (hadActiveIdentity && _activeSessionIdentity != nextIdentity);
     _activeSessionIdentity = nextIdentity;
     unawaited(_privacyShield.setProtected(authed));
     if (shouldPurgeCaches) {
       purgeSessionImageCaches();
+      if (hadActiveIdentity) {
+        pushBloc?.add(const PushNotificationSessionCleared());
+      } else if (state.status == AuthStatus.unauthenticated) {
+        pushBloc?.add(const PushNotificationSessionUpdated(null));
+      }
     }
     if (!authed) return;
+    final session = state.session;
+    if (session != null) {
+      pushBloc?.add(
+        PushNotificationSessionUpdated(
+          PushSessionContext(
+            tenantId: session.tenant.id,
+            userId: session.user.id,
+            role: session.user.role,
+            position: session.user.position,
+            enabledModules: session.tenant.enabledModules.toSet(),
+            moduleGateConfigured: session.tenant.moduleGateConfigured,
+          ),
+        ),
+      );
+    }
     if (_obscureForPrivacy && mounted) {
       final current = WidgetsBinding.instance.lifecycleState;
       if (current == null || !shouldObscureAppForLifecycle(current)) {
@@ -196,6 +234,38 @@ class _SchoolAppState extends State<SchoolApp> {
       }
     }
     updateBloc?.add(const AppUpdateAutoCheckRequested());
+    if (!shouldPurgeCaches) {
+      final pending = pushBloc?.state.pendingRoute;
+      if (pushBloc != null && pending != null) {
+        _handlePendingNotificationRoute(pushBloc, pending);
+      }
+    }
+  }
+
+  void _handlePendingNotificationRoute(PushNotificationBloc pushBloc, String? rawRoute) {
+    final route = rawRoute?.trim();
+    if (route == null || route.isEmpty) return;
+    final authState = _authBloc.state;
+    if (authState.status == AuthStatus.unknown) {
+      // Giữ lại `pendingRoute` cho tới khi khôi phục xong phiên đăng nhập ở Splash.
+      return;
+    }
+    pushBloc.add(const PushNotificationPendingRouteConsumed());
+    if (authState.status != AuthStatus.authenticated) return;
+    // SECURITY: Kiểm tra chặt qua `resolveRedirect` để chặn mọi route trái vai trò hoặc phân hệ đang tắt.
+    final redirect = resolveRedirect(authState, route);
+    if (redirect != null) return;
+    final role = authState.role;
+    final user = authState.session?.user;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _authBloc.state.status != AuthStatus.authenticated) return;
+      final isShellTab = role != null && RoleNavRegistry.destinationForPath(role, route, user: user) != null;
+      if (isShellTab) {
+        _router.go(route);
+      } else {
+        unawaited(_router.push(route));
+      }
+    });
   }
 
   void _onAutoUpdatePrompt(AppUpdateBloc updateBloc, AppUpdateState updateState) {
@@ -320,7 +390,9 @@ class _MaintenanceOverlayBanner extends StatelessWidget {
                 Expanded(
                   child: AppReadableText(
                     failureMessage(l10n, failure),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onErrorContainer),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: scheme.onErrorContainer, fontWeight: FontWeight.w600),
                     preferSingleLine: false,
                   ),
                 ),

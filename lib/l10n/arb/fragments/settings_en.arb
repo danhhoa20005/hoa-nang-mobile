@@ -325,5 +325,29 @@
       }
     }
   },
-  "settingsUpdateCheckFailed": "Unable to check for updates right now. Please try again later."
+  "settingsUpdateCheckFailed": "Unable to check for updates right now. Please try again later.",
+  "settingsPushTitle": "System push notifications",
+  "settingsPushStatusGranted": "On-device alerts active while app is running",
+  "settingsPushStatusServerConnected": "Connected to school server push notifications",
+  "settingsPushStatusDevTransportReady": "FCM Dev transport ready (not linked to school server)",
+  "settingsPushRemoteUnavailableNote": "Remote background push while the app is closed will activate once the school server enables push delivery.",
+  "settingsPushStatusDisabledApp": "Paused in app settings",
+  "settingsPushStatusNotRequested": "Permission not yet granted",
+  "settingsPushStatusDeniedOs": "Blocked in device Settings — tap to open",
+  "settingsPushStatusUnsupported": "Not supported on this platform",
+  "settingsPushChatChannel": "Teacher & Parent messages",
+  "settingsPushChatChannelSub": "On-device status-bar alert when new messages arrive about your child",
+  "settingsPushSchoolChannel": "School & pickup alerts",
+  "settingsPushSchoolChannelSub": "On-device status-bar alert for classroom notices and pickup updates",
+  "settingsPushGrantBtn": "Grant permission",
+  "settingsPushOpenOsBtn": "Open device notification settings",
+  "settingsPushCopyDevFidBtn": "Copy Dev test FID ({tail})",
+  "@settingsPushCopyDevFidBtn": {
+    "placeholders": {
+      "tail": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPushDevFidCopiedToast": "Copied Dev test FID to clipboard."
 }

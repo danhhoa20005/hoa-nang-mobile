@@ -293,7 +293,7 @@ class AccountantExpensesPayrollView extends StatelessWidget {
                             ExpensesSegment.operating => OperatingExpensesTab(
                               state: state,
                               onCreateRequest: () async {
-                                final input = await showCreateOperatingRequestSheet(context);
+                                final input = await showCreateOperatingRequestSheet(context, bloc: bloc);
                                 if (input != null && context.mounted) {
                                   bloc.add(AccountantOperatingRequestCreated(input));
                                 }

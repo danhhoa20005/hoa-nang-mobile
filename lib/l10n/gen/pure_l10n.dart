@@ -1114,6 +1114,17 @@ abstract final class PureL10n {
       ? 'Vice Principal is not authorized to approve finance or payroll.'
       : 'Phó Hiệu trưởng không có quyền phê duyệt tài chính/lương.';
   static String pPrinWeekSearchTerm(int week, [String? locale]) => _isEn(locale) ? 'week ${week}' : 'tuần ${week}';
+  static String pPushChatBodyGeneric(int count, [String? locale]) =>
+      _isEn(locale) ? 'You have ${count} unread messages' : 'Bạn có ${count} tin nhắn chưa đọc';
+  static String pPushChatBodyWithStudent(String student, int count, [String? locale]) =>
+      _isEn(locale) ? 'Regarding ${student} (${count} unread)' : 'Trao đổi về bé ${student} (${count} tin chưa đọc)';
+  static String pPushChatTitle(String sender, [String? locale]) =>
+      _isEn(locale) ? 'New message from ${sender}' : 'Tin nhắn mới từ ${sender}';
+  static String pPushOtpMaskedNotice([String? locale]) => _isEn(locale)
+      ? 'Pickup verification code ready — tap to view securely in the app.'
+      : 'Đã có mã xác nhận đón bé — chạm để mở an toàn trong ứng dụng.';
+  static String pPushSchoolDefaultTitle([String? locale]) =>
+      _isEn(locale) ? 'Update from Hoa Nang School' : 'Thông báo từ Hoa Nắng School';
   static String pTaskActionAccepted([String? locale]) => _isEn(locale) ? 'Accepted' : 'Tiếp nhận';
   static String pTaskActionAssigned([String? locale]) => _isEn(locale) ? 'Assigned' : 'Phân công';
   static String pTaskActionCompleted([String? locale]) => _isEn(locale) ? 'Completed' : 'Hoàn tất';

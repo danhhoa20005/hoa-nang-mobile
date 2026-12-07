@@ -61,5 +61,75 @@
   "rdChatUnarchivedNotice": "Đã khôi phục hội thoại về hộp thư.",
   "rdChatFilterAllChildren": "Tất cả các bé",
   "rdChatFilterAllClasses": "Tất cả các lớp",
-  "rdChatEmptyArchivedTitle": "Chưa có hội thoại lưu trữ"
+  "rdChatEmptyArchivedTitle": "Chưa có hội thoại lưu trữ",
+  "chatFilterUnread": "Chưa đọc ({count})",
+  "@chatFilterUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatSeen": "Đã xem",
+  "chatSeenAt": "Đã xem · {time}",
+  "@chatSeenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatCopyAction": "Sao chép tin nhắn",
+  "chatCopiedToast": "Đã sao chép nội dung tin nhắn",
+  "chatEditingBanner": "Đang chỉnh sửa tin nhắn",
+  "chatCancelEdit": "Hủy sửa",
+  "chatDraftBadge": "[Nháp] {draft}",
+  "@chatDraftBadge": {
+    "placeholders": {
+      "draft": {
+        "type": "String"
+      }
+    }
+  },
+  "chatRoleHomeroomTeacher": "Giáo viên chủ nhiệm",
+  "chatRoleParentOf": "Phụ huynh bé {student}",
+  "@chatRoleParentOf": {
+    "placeholders": {
+      "student": {
+        "type": "String"
+      }
+    }
+  },
+  "chatUnreadDivider": "Tin nhắn chưa đọc",
+  "chatJumpToLatest": "Mới nhất",
+  "chatJumpToNewCount": "{count} tin mới",
+  "@chatJumpToNewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chatArchivedThreadBanner": "Cuộc trò chuyện này đang ở mục Đã lưu trữ.",
+  "chatQuickRepliesLabel": "Gợi ý nhắn nhanh",
+  "chatQuickRepliesToggle": "Ẩn/hiện gợi ý nhắn nhanh",
+  "chatQuickParent1": "Nhờ cô lưu ý giúp bé hôm nay ạ",
+  "chatQuickParent2": "Hôm nay gia đình đón bé muộn một chút ạ",
+  "chatQuickParent3": "Sáng nay ở nhà bé ăn ngủ bình thường ạ",
+  "chatQuickParent4": "Gia đình đã nhận thông tin, cảm ơn cô ạ",
+  "chatQuickTeacher1": "Cô đã nhận thông tin của gia đình ạ",
+  "chatQuickTeacher2": "Hôm nay bé vào lớp ngoan và vui vẻ ạ",
+  "chatQuickTeacher3": "Trưa nay bé ăn hết suất và ngủ ngon ạ",
+  "chatQuickTeacher4": "Phụ huynh xem thêm Sổ bé hôm nay giúp cô nhé",
+  "chatCharCount": "{current}/{max}",
+  "@chatCharCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

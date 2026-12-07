@@ -17,6 +17,10 @@ class AppConfig {
     this.termsUrl,
     this.supportUrl,
     this.accountDeletionUrl,
+    this.enableGitHubSelfUpdate = false,
+    this.fcmEnabled = false,
+    this.fcmProdApproved = false,
+    this.fcmDevTest = false,
   });
 
   factory AppConfig.fromEnvironment() {
@@ -26,6 +30,10 @@ class AppConfig {
     const termsUrl = String.fromEnvironment('TERMS_URL');
     const supportUrl = String.fromEnvironment('SUPPORT_URL');
     const deletionUrl = String.fromEnvironment('ACCOUNT_DELETION_URL');
+    const selfUpdateFlag = String.fromEnvironment('ENABLE_GITHUB_SELF_UPDATE');
+    const fcmEnabledFlag = String.fromEnvironment('FCM_ENABLED');
+    const fcmProdApprovedFlag = String.fromEnvironment('FCM_PROD_APPROVED');
+    const fcmDevTestFlag = String.fromEnvironment('FCM_DEV_TEST');
     final env = rawEnv.isEmpty ? (kReleaseMode ? 'prod' : 'dev') : rawEnv;
     return AppConfig.parse(
       env: env,
@@ -35,6 +43,10 @@ class AppConfig {
       termsUrl: termsUrl,
       supportUrl: supportUrl,
       accountDeletionUrl: deletionUrl,
+      enableGitHubSelfUpdate: selfUpdateFlag,
+      fcmEnabled: fcmEnabledFlag,
+      fcmProdApproved: fcmProdApprovedFlag,
+      fcmDevTest: fcmDevTestFlag,
     );
   }
 
@@ -47,6 +59,10 @@ class AppConfig {
     String? termsUrl,
     String? supportUrl,
     String? accountDeletionUrl,
+    String? enableGitHubSelfUpdate,
+    String? fcmEnabled,
+    String? fcmProdApproved,
+    String? fcmDevTest,
   }) {
     final parsedEnv = switch (env.trim().toLowerCase()) {
       'prod' || 'production' => AppEnvironment.production,
@@ -69,6 +85,22 @@ class AppConfig {
     if ((isReleaseMode || environment != AppEnvironment.development) && uri.scheme != 'https') {
       throw const AppConfigException('Release/Staging/Production requires HTTPS');
     }
+    // HN-REL-09: Bản phát hành Store (production / kReleaseMode) mặc định TẮT kiểm tra tự cập nhật
+    // qua api.github.com trừ khi chủ động bật cho kênh phát hành nội bộ ngoài Store.
+    final resolvedSelfUpdate = switch ((enableGitHubSelfUpdate ?? '').trim().toLowerCase()) {
+      'true' || '1' || 'yes' => true,
+      'false' || '0' || 'no' => false,
+      _ => !isReleaseMode && environment != AppEnvironment.production,
+    };
+    // MF-16: FCM mặc định TẮT ở mọi bản build; ở production / kReleaseMode luôn khóa cứng
+    // trừ khi cả FCM_ENABLED=true và FCM_PROD_APPROVED=true được phê duyệt sau M3/M4.
+    final requestedFcm = _parseBoolFlag(fcmEnabled);
+    final prodApproved = _parseBoolFlag(fcmProdApproved);
+    final isProdLike = isReleaseMode || environment == AppEnvironment.production;
+    final resolvedFcmEnabled = requestedFcm && (!isProdLike || prodApproved);
+    // §6.1 / §11: Cờ hỗ trợ lấy FID kiểm thử M2 cô lập — chỉ cho phép ở bản dev không phải release.
+    final resolvedFcmDevTest =
+        !isReleaseMode && environment == AppEnvironment.development && resolvedFcmEnabled && _parseBoolFlag(fcmDevTest);
     return AppConfig(
       environment: environment,
       apiBaseUrl: trimmed,
@@ -76,8 +108,17 @@ class AppConfig {
       termsUrl: _parseOptionalHttps(termsUrl),
       supportUrl: _parseOptionalHttps(supportUrl),
       accountDeletionUrl: _parseOptionalHttps(accountDeletionUrl),
+      enableGitHubSelfUpdate: resolvedSelfUpdate,
+      fcmEnabled: resolvedFcmEnabled,
+      fcmProdApproved: isProdLike && resolvedFcmEnabled && prodApproved,
+      fcmDevTest: resolvedFcmDevTest,
     );
   }
+
+  static bool _parseBoolFlag(String? raw) => switch ((raw ?? '').trim().toLowerCase()) {
+    'true' || '1' || 'yes' => true,
+    _ => false,
+  };
 
   /// Chỉ chấp nhận URL công khai HTTPS hợp lệ cho các trang pháp lý/hỗ trợ (HN-007/HN-008).
   static String? _parseOptionalHttps(String? raw) {
@@ -102,6 +143,18 @@ class AppConfig {
 
   /// URL HTTPS công khai cho biểu mẫu yêu cầu quyền dữ liệu / xóa tài khoản.
   final String? accountDeletionUrl;
+
+  /// Cho phép kiểm tra bản phát hành qua GitHub Releases cho bản cài nội bộ (mặc định tắt ở bản Store).
+  final bool enableGitHubSelfUpdate;
+
+  /// Cho phép khởi tạo và đăng ký Firebase Cloud Messaging có điều kiện (mặc định `false` — MF-16).
+  final bool fcmEnabled;
+
+  /// Xác nhận bản production đã được phê duyệt hợp đồng Backend Push & DPO/Store (mặc định `false`).
+  final bool fcmProdApproved;
+
+  /// Cho phép nút sao chép FID đã che trong bản kiểm thử cô lập `APP_ENV=dev` (mặc định `false`, khóa cứng ở staging/prod/release).
+  final bool fcmDevTest;
 
   bool get isProduction => environment == AppEnvironment.production;
 

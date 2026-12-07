@@ -35,19 +35,10 @@ class PrincipalHomeHeroCard extends StatelessWidget {
       tone: HnHeroTone.mint,
       eyebrow: isVicePrincipal ? l10n.prinHeroVpEyebrow : l10n.prinHeroExecEyebrow,
       headline: headlineText,
-      headlineWidget: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: LucianRollingMetric(
-          value: headlineText,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontSize: 22,
-            height: 1.18,
-            fontWeight: FontWeight.w800,
-            color: heroTitleColor,
-            letterSpacing: -0.45,
-          ),
-        ),
+      headlineWidget: LucianRollingMetric(
+        value: headlineText,
+        maxLines: 3,
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: heroTitleColor),
       ),
       subtitle: isVicePrincipal
           ? l10n.prinHeroVpSubtitle(st.classesCompletedAttendance, st.totalClassrooms, boarding.activeMenuName)

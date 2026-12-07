@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/session_scope.dart';
+import '../../../../app/shell/unread_badges_bloc.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_assets.dart';
 import '../../../../core/bloc/load_status.dart';
@@ -18,6 +19,7 @@ import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../notifications/presentation/widgets/push_permission_banner.dart';
 import '../../../students/presentation/bloc/child_selector_bloc.dart';
 import '../../domain/entities/chat_entities.dart';
 import '../bloc/conversations_bloc.dart';
@@ -25,17 +27,24 @@ import '../widgets/chat_safety_dialog.dart';
 import '../widgets/conversation_tile.dart';
 
 List<String> _readParentChildrenNames(BuildContext context, List<String> fromConversations) {
-  final names = <String>{...fromConversations};
   try {
-    final children = context.select<ChildSelectorBloc, List<String>>(
-      (b) => b.state.children.map((c) => c.fullName.trim()).where((n) => n.isNotEmpty).toList(growable: false),
+    final childState = context.select<ChildSelectorBloc, (LoadStatus, List<String>)>(
+      (b) => (
+        b.state.status,
+        b.state.children.map((c) => c.fullName.trim()).where((n) => n.isNotEmpty).toList(growable: false),
+      ),
     );
-    names.addAll(children);
+    if (childState.$1 == LoadStatus.success || childState.$1 == LoadStatus.empty) {
+      final authorized = childState.$2.toSet().toList()..sort();
+      return authorized;
+    }
+    final combined = <String>{...fromConversations, ...childState.$2}.toList()..sort();
+    return combined;
   } on ProviderNotFoundException {
     // Cho phép chạy độc lập trong widget test không bọc ChildSelectorBloc.
+    final fallback = fromConversations.toSet().toList()..sort();
+    return fallback;
   }
-  final sorted = names.toList()..sort();
-  return sorted;
 }
 
 /// Tab tin nhắn dùng chung cho cả Phụ huynh (`/parent/messages`) và Giáo viên (`/teacher/messages`).
@@ -82,6 +91,14 @@ class _ConversationsViewState extends State<ConversationsView> {
     super.dispose();
   }
 
+  UnreadBadgesBloc? _maybeUnreadBloc(BuildContext context) {
+    try {
+      return context.read<UnreadBadgesBloc>();
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   Future<void> _refresh(BuildContext context) async {
     final bloc = context.read<ConversationsBloc>()..add(const ConversationsRefreshed());
     refreshUnreadBadges(context);
@@ -91,6 +108,7 @@ class _ConversationsViewState extends State<ConversationsView> {
   Future<void> _openRoute(BuildContext context, String path) async {
     await context.push(path);
     if (!context.mounted) return;
+    setState(() {});
     context.read<ConversationsBloc>().add(const ConversationsRefreshed());
     refreshUnreadBadges(context);
   }
@@ -117,8 +135,19 @@ class _ConversationsViewState extends State<ConversationsView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final role = context.select<AuthBloc, UserRole>((b) => b.state.role ?? UserRole.parent);
+    final unreadBloc = _maybeUnreadBloc(context);
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navMessages)),
+      appBar: AppBar(
+        title: Text(l10n.navMessages),
+        actions: [
+          IconButton(
+            tooltip: l10n.chatSafetyAction,
+            onPressed: () => showChatSafetyDialog(context),
+            icon: const Icon(Icons.shield_outlined),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openRoute(context, ChatPaths.contactsFor(role)),
         icon: const Icon(Icons.edit_outlined),
@@ -129,6 +158,7 @@ class _ConversationsViewState extends State<ConversationsView> {
           BlocListener<ConversationsBloc, ConversationsState>(
             listenWhen: (a, b) =>
                 (b.failure != null && b.failure != a.failure && b.status.hasContent) ||
+                (b.actionFailure != null && b.actionFailure != a.actionFailure) ||
                 (b.actionFailure != null && b.actionTick != a.actionTick),
             listener: (context, state) {
               final err = state.actionFailure ?? state.failure;
@@ -148,6 +178,17 @@ class _ConversationsViewState extends State<ConversationsView> {
                 ..showSnackBar(SnackBar(content: Text(notice)));
             },
           ),
+          if (unreadBloc != null)
+            BlocListener<UnreadBadgesBloc, UnreadBadgesState>(
+              bloc: unreadBloc,
+              listenWhen: (a, b) => a.chatChangeTick != b.chatChangeTick,
+              listener: (context, _) {
+                final convBloc = context.read<ConversationsBloc>();
+                if (!convBloc.state.status.isBusy) {
+                  convBloc.add(const ConversationsRefreshed());
+                }
+              },
+            ),
         ],
         child: BlocBuilder<ConversationsBloc, ConversationsState>(
           builder: (context, state) {
@@ -156,10 +197,12 @@ class _ConversationsViewState extends State<ConversationsView> {
                 ? _readParentChildrenNames(context, state.availableStudentNames)
                 : const <String>[];
             final teacherClasses = role == UserRole.teacher ? state.availableClasses : const <String>[];
+            final unreadConvCount = state.unreadConversationsCount;
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const PushPermissionBanner(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
                   child: AppSearchBar(
@@ -175,9 +218,23 @@ class _ConversationsViewState extends State<ConversationsView> {
                     children: [
                       AppFilterChip(
                         label: l10n.rdChatFilterInbox,
-                        selected: !state.showArchived,
-                        onSelected: (_) => bloc.add(const ConversationsArchiveFilterChanged(false)),
+                        selected: !state.showArchived && !state.unreadOnly,
+                        onSelected: (_) {
+                          if (state.showArchived) {
+                            bloc.add(const ConversationsArchiveFilterChanged(false));
+                          } else if (state.unreadOnly) {
+                            bloc.add(const ConversationsUnreadOnlyChanged(false));
+                          }
+                        },
                       ),
+                      if (!state.showArchived && (unreadConvCount > 0 || state.unreadOnly)) ...[
+                        const SizedBox(width: AppSpacing.xs),
+                        AppFilterChip(
+                          label: l10n.chatFilterUnread(unreadConvCount),
+                          selected: state.unreadOnly,
+                          onSelected: (_) => bloc.add(ConversationsUnreadOnlyChanged(!state.unreadOnly)),
+                        ),
+                      ],
                       const SizedBox(width: AppSpacing.xs),
                       AppFilterChip(
                         label: l10n.rdChatFilterArchived,
@@ -332,7 +389,8 @@ class _ConversationList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final visible = state.visible;
-    final hasFilter = state.query.trim().isNotEmpty || state.studentFilter != null || state.classFilter != null;
+    final hasFilter =
+        state.query.trim().isNotEmpty || state.unreadOnly || state.studentFilter != null || state.classFilter != null;
     if (visible.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -367,6 +425,7 @@ class _ConversationList extends StatelessWidget {
         return false;
       },
       child: ListView.separated(
+        key: PageStorageKey<String>('conversations-list-${state.showArchived ? 'archived' : 'inbox'}'),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, 88),
         itemCount: entries.length + 1 + (state.loadingMore ? 1 : 0),
@@ -389,7 +448,9 @@ class _ConversationList extends StatelessWidget {
           return switch (entry) {
             _ClassHeaderEntry(:final className) => AppSectionHeader(title: className, topPadding: AppSpacing.xs),
             _ConversationItemEntry(:final conversation) => ConversationTile(
+              key: ValueKey('conv-${conversation.id}'),
               conversation: conversation,
+              isParentViewer: role == UserRole.parent,
               isArchived: state.showArchived,
               archiving: state.archivingIds.contains(conversation.id),
               onTap: () => onOpenThread(conversation.id),

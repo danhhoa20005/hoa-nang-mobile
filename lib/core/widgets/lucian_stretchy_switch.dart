@@ -54,7 +54,7 @@ class _LucianStretchySwitchState extends State<LucianStretchySwitch> {
   void _triggerStretch() {
     _stretchTimer?.cancel();
     setState(() => _stretching = true);
-    _stretchTimer = Timer(const Duration(milliseconds: 170), () {
+    _stretchTimer = Timer(AppDurations.micro, () {
       if (mounted) setState(() => _stretching = false);
     });
   }
@@ -119,7 +119,7 @@ class _LucianStretchySwitchState extends State<LucianStretchySwitch> {
             child: Opacity(
               opacity: widget.enabled ? 1.0 : 0.45,
               child: AnimatedContainer(
-                duration: reduced ? Duration.zero : const Duration(milliseconds: 360),
+                duration: reduced ? Duration.zero : AppDurations.emphasis,
                 curve: _ease,
                 width: trackWidth,
                 height: trackHeight,
@@ -131,12 +131,12 @@ class _LucianStretchySwitchState extends State<LucianStretchySwitch> {
                 child: Stack(
                   children: [
                     AnimatedPositioned(
-                      duration: reduced ? Duration.zero : const Duration(milliseconds: 420),
+                      duration: reduced ? Duration.zero : AppDurations.spring,
                       curve: _spring,
                       top: pad - 2,
                       left: leftPos,
                       child: AnimatedContainer(
-                        duration: reduced ? Duration.zero : const Duration(milliseconds: 170),
+                        duration: reduced ? Duration.zero : AppDurations.micro,
                         curve: _ease,
                         width: knobWidth,
                         height: baseKnob,
@@ -149,7 +149,7 @@ class _LucianStretchySwitchState extends State<LucianStretchySwitch> {
                         ),
                         child: Center(
                           child: AnimatedSwitcher(
-                            duration: reduced ? Duration.zero : const Duration(milliseconds: 240),
+                            duration: reduced ? Duration.zero : AppDurations.medium,
                             child: Icon(
                               active ? Icons.check_rounded : Icons.close_rounded,
                               key: ValueKey(active),

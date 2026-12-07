@@ -82,7 +82,7 @@ class LucianChecklistCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     AnimatedSwitcher(
-                      duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 350),
+                      duration: reducedMotion ? Duration.zero : AppDurations.emphasis,
                       switchInCurve: _spring,
                       switchOutCurve: _ease,
                       child: Align(
@@ -169,7 +169,7 @@ class _ProgressRing extends StatelessWidget {
           children: [
             TweenAnimationBuilder<double>(
               tween: Tween(end: progress.clamp(0.0, 1.0)),
-              duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 700),
+              duration: reducedMotion ? Duration.zero : AppDurations.success,
               curve: LucianChecklistCard._spring,
               builder: (_, val, _) => CustomPaint(
                 size: const Size.square(48),
@@ -182,11 +182,11 @@ class _ProgressRing extends StatelessWidget {
             ),
             AnimatedScale(
               scale: allDone ? 0.4 : 1.0,
-              duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 450),
+              duration: reducedMotion ? Duration.zero : AppDurations.spring,
               curve: LucianChecklistCard._spring,
               child: AnimatedOpacity(
                 opacity: allDone ? 0.0 : 1.0,
-                duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 280),
+                duration: reducedMotion ? Duration.zero : AppDurations.sheet,
                 child: Text(
                   '$doneCount/$total',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -202,7 +202,7 @@ class _ProgressRing extends StatelessWidget {
               celebrationRing: true,
               child: AnimatedScale(
                 scale: allDone ? 1.0 : 0.0,
-                duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 550),
+                duration: reducedMotion ? Duration.zero : AppDurations.morph,
                 curve: LucianChecklistCard._spring,
                 child: Container(
                   width: 30,
@@ -238,7 +238,7 @@ class _ChecklistRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final tagColor = item.tagColor ?? scheme.primary;
     final done = item.completed;
-    final dur = reducedMotion ? Duration.zero : const Duration(milliseconds: 350);
+    final dur = reducedMotion ? Duration.zero : AppDurations.emphasis;
 
     return Container(
       decoration: BoxDecoration(
@@ -246,85 +246,89 @@ class _ChecklistRow extends StatelessWidget {
       ),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(12),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
-              child: Row(
-                children: [
-                  LucianCelebrationBurst(
-                    active: done,
-                    radius: 20,
-                    child: AnimatedContainer(
-                      duration: dur,
-                      curve: LucianChecklistCard._spring,
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: done ? scheme.primary : Colors.transparent,
-                        border: done ? null : Border.all(color: scheme.outline, width: 2),
-                      ),
-                      child: AnimatedScale(
-                        scale: done ? 1.0 : 0.0,
+        child: Semantics(
+          checked: done,
+          button: true,
+          child: InkWell(
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+                child: Row(
+                  children: [
+                    LucianCelebrationBurst(
+                      active: done,
+                      radius: 20,
+                      child: AnimatedContainer(
                         duration: dur,
                         curve: LucianChecklistCard._spring,
-                        child: Icon(Icons.check_rounded, size: 16, color: scheme.onPrimary),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AnimatedDefaultTextStyle(
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: done ? scheme.primary : Colors.transparent,
+                          border: done ? null : Border.all(color: scheme.outline, width: 2),
+                        ),
+                        child: AnimatedScale(
+                          scale: done ? 1.0 : 0.0,
                           duration: dur,
-                          style: (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: done ? scheme.onSurfaceVariant : scheme.onSurface,
-                            decoration: done ? TextDecoration.lineThrough : TextDecoration.none,
-                          ),
-                          child: AppReadableText(item.title, preferSingleLine: true),
-                        ),
-                        if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          AppReadableText(
-                            item.subtitle!,
-                            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                            preferSingleLine: false,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (item.tag != null && item.tag!.isNotEmpty) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 116),
-                      child: AnimatedOpacity(
-                        opacity: done ? 0.45 : 1.0,
-                        duration: dur,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: AppSpacing.xxs),
-                          decoration: BoxDecoration(
-                            color: tagColor.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: AppReadableText(
-                            item.tag!,
-                            style: theme.textTheme.labelSmall?.copyWith(color: tagColor, fontWeight: FontWeight.w800),
-                            preferSingleLine: true,
-                            minSingleLineScale: 0.76,
-                          ),
+                          curve: LucianChecklistCard._spring,
+                          child: Icon(Icons.check_rounded, size: 16, color: scheme.onPrimary),
                         ),
                       ),
                     ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AnimatedDefaultTextStyle(
+                            duration: dur,
+                            style: (theme.textTheme.bodyMedium ?? const TextStyle()).copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: done ? scheme.onSurfaceVariant : scheme.onSurface,
+                              decoration: done ? TextDecoration.lineThrough : TextDecoration.none,
+                            ),
+                            child: AppReadableText(item.title, preferSingleLine: true),
+                          ),
+                          if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            AppReadableText(
+                              item.subtitle!,
+                              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                              preferSingleLine: false,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    if (item.tag != null && item.tag!.isNotEmpty) ...[
+                      const SizedBox(width: AppSpacing.xs),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 116),
+                        child: AnimatedOpacity(
+                          opacity: done ? 0.45 : 1.0,
+                          duration: dur,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: AppSpacing.xxs),
+                            decoration: BoxDecoration(
+                              color: tagColor.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: AppReadableText(
+                              item.tag!,
+                              style: theme.textTheme.labelSmall?.copyWith(color: tagColor, fontWeight: FontWeight.w800),
+                              preferSingleLine: true,
+                              minSingleLineScale: 0.76,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

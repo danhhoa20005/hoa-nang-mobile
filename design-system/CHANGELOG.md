@@ -1,5 +1,13 @@
 # Design System Changelog — Hoa Nắng Green & Sunshine
 
+## 7.1.0 — 2026-12-07 (UI/UX Release Audit & Motion Token Parity Sync)
+
+- **Đồng bộ 1:1 toàn bộ 23 token chuyển động (`motion` ↔ `AppDurations`, đóng `HN-031`):**
+  - Chuẩn hóa toàn bộ 28 widget `lib/core/widgets/lucian_*.dart` sang `AppDurations.*` (`press`, `release`, `selection`, `micro`, `standard`, `settled`, `medium`, `dialog`, `navigation`, `sheet`, `progress`, `emphasis`, `spring`, `springSlow`, `morph`, `success`, `wave`, `celebration`, `pulseHold`, `copyReset`, `bannerAutoAdvance`, `toastHold`, `reducedMotion`), loại bỏ hoàn toàn `Duration(milliseconds: ...)` cứng.
+- **Chuẩn hóa tương phản WCAG 2.2 AA & khả năng tiếp cận cấp phát hành:**
+  - Nâng độ tương phản Light/Dark `>= 4.5:1` cho nhãn nháp `ConversationTile` (`5.14:1` / `7.15:1`), dấu thời gian `MessageBubble` (`5.14:1` / `8.05:1`), nền nút gửi hoạt động `LucianSendButton` (`5.14:1` / `8.15:1`), và ngày tương lai `AttendanceCalendar` (`5.92:1`); nâng đường biên ô chưa ghi nhận / ô OTP rỗng lên `outlineInteractive` (`4.48:1` / `4.58:1`, `>= 3.0:1`).
+  - Nâng cấp `LucianSlideConfirm` hỗ trợ thao tác chạm đơn 2 bước (WCAG 2.2 SC 2.5.7) + `Semantics.onTap/onIncrease`; ẩn `LucianUnsavedBar` khỏi cây ngữ nghĩa khi `visible == false`; bổ sung `CustomSemanticsAction` trên `MessageBubble` và trạng thái `checked` trên `LucianChecklistCard`; sửa lỗi nội suy ràng buộc chiều cao `LucianMorphActionButton` khi chuyển `idle ↔ busy` và cho phép `LucianRollingMetric` xuống dòng tự nhiên ở `>= 1.35x` text scale.
+
 ## 7.1.0 — 2026-12-04 (UI/UX Micro Design Standard v1.0 Adoption)
 
 - **Bổ sung chuẩn vi mô [HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md](./HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md)** cùng `AppTypography` (`ThemeExtension<AppTypography>` / `context.appText`) tại `lib/core/theme/app_typography.dart`:

@@ -48,8 +48,8 @@ class _LucianOtpInputState extends State<LucianOtpInput> with TickerProviderStat
   void initState() {
     super.initState();
     _lastValue = _digits(widget.controller.text);
-    _waveController = AnimationController(vsync: this, duration: const Duration(milliseconds: 640));
-    _shakeController = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
+    _waveController = AnimationController(vsync: this, duration: AppDurations.success);
+    _shakeController = AnimationController(vsync: this, duration: AppDurations.spring);
     widget.controller.addListener(_onTextChanged);
     _focusNode.addListener(_onFocusChanged);
   }
@@ -254,7 +254,7 @@ class _OtpCell extends StatelessWidget {
         ? danger
         : focused
         ? accent
-        : (digit.isNotEmpty ? accent.withValues(alpha: 0.65) : tactile.outlineSubtle);
+        : (digit.isNotEmpty ? accent.withValues(alpha: 0.75) : tactile.outlineInteractive);
     final fillColor = !enabled ? tactile.disabledFace : (isDark ? AppPalette.darkSurface : AppPalette.surface);
     final cellHeight = math.max(54.0, MediaQuery.textScalerOf(context).scale(24) + 30);
 
@@ -270,7 +270,7 @@ class _OtpCell extends StatelessWidget {
         return Transform.translate(offset: Offset(0, waveY), child: child);
       },
       child: AnimatedContainer(
-        duration: reduced ? Duration.zero : const Duration(milliseconds: 250),
+        duration: reduced ? Duration.zero : AppDurations.dialog,
         curve: ease,
         height: cellHeight,
         alignment: Alignment.center,
@@ -290,7 +290,7 @@ class _OtpCell extends StatelessWidget {
           ],
         ),
         child: AnimatedSwitcher(
-          duration: reduced ? Duration.zero : const Duration(milliseconds: 360),
+          duration: reduced ? Duration.zero : AppDurations.emphasis,
           switchInCurve: spring,
           switchOutCurve: ease,
           transitionBuilder: (child, anim) => FadeTransition(

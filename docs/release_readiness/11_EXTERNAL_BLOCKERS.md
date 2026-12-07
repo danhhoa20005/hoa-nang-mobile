@@ -1,7 +1,7 @@
 # 11. DANH SÁCH CHẶN NGOÀI & KẾ HOẠCH BÀN GIAO (EXTERNAL BLOCKERS HANDOVER)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.1.0+1`)  
-**Ngày bàn giao:** `2026-12-04`  
+**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Ngày bàn giao:** `2026-12-07`  
 **Mục tiêu tài liệu:** Phân công rõ từng hạng mục chặn ngoài theo đúng **Owner chịu trách nhiệm** cùng **Tiêu chí thoát (Exit Criteria)** bắt buộc để chuyển quyết định phát hành từ **`NO_GO`** → **`SUBMISSION_READY`**.
 
 ---
@@ -15,7 +15,7 @@
 | **`HN-010`** | **P0** | Hỗ trợ kiểm thử bảo mật đa tenant (Tenant A ↔ Tenant B) và xác nhận thực thi `403`/`404` phía server khi đổi trái phép `studentId`, `classroomId`, `invoiceId`, `conversationId`, thu hồi phiên, hoặc tắt `enabledModules`. | Báo cáo kiểm thử âm tính BOLA/IDOR trên staging đạt `0` lỗ hổng rò dữ liệu liên tenant / leo thang vai trò. |
 | **`HN-012`** | **P0** | Xác nhận phía server xử lý chống trùng (deduplication) header `Idempotency-Key` trên các endpoint ghi tài chính & chuyển lớp (`POST /finance/payment`, `POST /finance/refund-requests/:id/pay`, `POST /finance/operating-expense-requests`, `POST /students/:id/transfer`) và lưu audit trail. | Gửi lặp cùng `Idempotency-Key` sau timeout chỉ ghi nhận duy nhất 1 giao dịch trên DB staging; không phát sinh công nợ/chi trùng. |
 | **`HN-027`** *(M4–M6)* | **P1** | Xử lý 3 sai lệch phía backend đã ghi nhận trong `05_API_CONTRACT_MATRIX.md` (`M4`, `M5`, `M6`) và xác nhận tương thích ngược hợp đồng API với bản mobile `0.1.0+1`. | Ma trận API staging 7 vai trò đạt 100% không lỗi schema/status ngoài hợp đồng. |
-| **`HN-028`** | **P1** *(Post-v1 nếu chưa duyệt)* | Thiết kế & phát hành hợp đồng chính thức (nếu nằm trong roadmap sản phẩm) cho: Refresh Token, Push Notification (FCM/APNS với generic lock-screen payload & revoke khi logout), WebSocket/SSE realtime, và Upload ảnh có kiểm duyệt. | Có đặc tả OpenAPI + môi trường staging sẵn sàng trước khi mobile triển khai (mobile tuyệt đối không dựng stub giả). |
+| **`HN-028`** | **P1** *(Mobile `M1` + `M2-Ready` đã hoàn tất)* | Mobile đã hoàn tất tích hợp có điều kiện `firebase_core 5.2.0` + `firebase_messaging 17.1.0` (chế độ FID), plugin `com.google.gms.google-services 4.4.4` có điều kiện, kênh lấy FID kiểm thử đã che `FCM_DEV_TEST`, lifecycle theo phiên, kiểm định payload `v=1` (`MTEST-01..27` + `M2-READY` PASS) và xuất hợp đồng bàn giao [`docs/handoff/CHAT_PUSH_BACKEND_CONTRACT.md`](../handoff/CHAT_PUSH_BACKEND_CONTRACT.md) (`v1.1`). Backend & Infra cần bàn giao: (1) dự án Firebase Dev/Prod do công ty quản lý + chuyển Xcode khỏi Personal Team `8PH76Z79P7` sang Paid Organization Team có `aps-environment` + APNs `.p8` key để chạy `FTEST-01..12` (`M2`), (2) API `PUT /api/v1/push/devices/current` & `DELETE /api/v1/push/devices/:bindingId` + Transactional Outbox gửi FCM HTTP v1 FID để chạy `BTEST-01..12` (`M3`), và (3) hợp đồng Realtime Ticket / UGC Moderation (`HN-009`). | Đạt đủ 9 hạng mục bàn giao tại `CHAT_PUSH_BACKEND_CONTRACT.md` §8.2, hoàn tất `FTEST-01..12` với thông báo thật trên Android/iPhone vật lý và `BTEST-01..12` trên Staging trước khi bật `FCM_PROD_APPROVED=true`. |
 
 ---
 
