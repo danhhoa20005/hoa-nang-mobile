@@ -62,13 +62,20 @@ class ParentCareBloc extends Bloc<ParentCareEvent, ParentCareState> {
     if (event.studentsModuleEnabled != null) {
       _studentsModuleOverride = event.studentsModuleEnabled;
     }
+    final hasExplicitInitialDate = event.initialDateKey != null;
     if (event.studentId == state.studentId &&
         event.classroomId == state.classroomId &&
         state.status.hasContent &&
         !event.force) {
+      if (hasExplicitInitialDate) {
+        final target = _normalizeOrDefaultFilter(event.initialDateKey, preserveNull: false);
+        emit(state.copyWith(filterDateKey: () => target, filterInitialized: true));
+      }
       return;
     }
-    final preservedFilter = state.filterInitialized
+    final preservedFilter = hasExplicitInitialDate
+        ? _normalizeOrDefaultFilter(event.initialDateKey, preserveNull: false)
+        : state.filterInitialized
         ? _normalizeOrDefaultFilter(state.filterDateKey, preserveNull: true)
         : _todayKey;
 

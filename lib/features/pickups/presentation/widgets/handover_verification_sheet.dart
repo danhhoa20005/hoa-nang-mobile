@@ -23,7 +23,15 @@ Future<TeacherHandoverRequest?> showHandoverVerificationSheet(
 }) {
   return showAppBottomSheet<TeacherHandoverRequest>(
     context,
-    builder: (ctx) => HandoverVerificationSheet(item: item, onVerifyOtp: onVerifyOtp),
+    builder: (ctx) => HandoverVerificationSheet(
+      item: item,
+      onVerifyOtp: onVerifyOtp == null
+          ? null
+          : () {
+              Navigator.of(ctx).pop();
+              onVerifyOtp();
+            },
+    ),
   );
 }
 

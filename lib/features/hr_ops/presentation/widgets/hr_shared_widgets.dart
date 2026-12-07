@@ -159,26 +159,54 @@ class HrInfoLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final labelText = Text(
+      label,
+      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+    );
+    final valueText = Text(value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600));
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xxs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (icon != null) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-          ],
-          SizedBox(
-            width: 108,
-            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ),
-          Expanded(
-            child: Text(value, style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600)),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 260 || textScale >= 1.45) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (icon != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [labelText, valueText],
+                  ),
+                ),
+              ],
+            );
+          }
+          final labelWidth = (constraints.maxWidth * 0.36).clamp(88.0, 116.0);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (icon != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+              SizedBox(width: labelWidth, child: labelText),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(child: valueText),
+            ],
+          );
+        },
       ),
     );
   }

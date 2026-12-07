@@ -302,6 +302,14 @@ class _StudentAttendanceRowItem extends StatelessWidget {
 class _TeacherAttendanceSaveBar extends StatelessWidget {
   const _TeacherAttendanceSaveBar();
 
+  static LucianActionButtonPhase _resolveSubmitPhase(TeacherAttendanceState state) {
+    if (state.isSubmitting) return LucianActionButtonPhase.busy;
+    if (!state.isDirty && state.submitStatus == SubmitStatus.success && (state.outcome?.allSucceeded ?? false)) {
+      return LucianActionButtonPhase.done;
+    }
+    return LucianActionButtonPhase.idle;
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TeacherAttendanceBloc, TeacherAttendanceState>(
@@ -313,23 +321,16 @@ class _TeacherAttendanceSaveBar extends StatelessWidget {
       builder: (context, state) {
         final l10n = context.l10n;
         final label = state.isDirty ? l10n.attendanceSaveCount(state.dirtyCount) : l10n.attendanceNoChanges;
-        final phase = state.isSubmitting
-            ? LucianActionButtonPhase.busy
-            : (!state.isDirty && state.submitStatus == SubmitStatus.success && (state.outcome?.allSucceeded ?? false))
-            ? LucianActionButtonPhase.done
-            : LucianActionButtonPhase.idle;
+        final phase = _resolveSubmitPhase(state);
         return SafeArea(
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
-            child: SizedBox(
-              height: 48,
-              child: LucianMorphActionButton(
-                label: label,
-                icon: Icons.save_outlined,
-                phase: phase,
-                onPressed: state.isDirty ? () => _confirmAndSubmit(context) : null,
-              ),
+            child: LucianMorphActionButton(
+              label: label,
+              icon: Icons.save_outlined,
+              phase: phase,
+              onPressed: state.isDirty ? () => _confirmAndSubmit(context) : null,
             ),
           ),
         );

@@ -307,23 +307,37 @@ class _InfoLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final labelWidget = Text(
+      label,
+      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+    );
+    final valueWidget = AppReadableText(
+      value,
+      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+      preferSingleLine: true,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 96,
-            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-          ),
-          Expanded(
-            child: AppReadableText(
-              value,
-              style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-              preferSingleLine: true,
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 260 || textScale >= 1.45) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [labelWidget, valueWidget],
+            );
+          }
+          final labelWidth = (constraints.maxWidth * 0.36).clamp(84.0, 108.0);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: labelWidth, child: labelWidget),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(child: valueWidget),
+            ],
+          );
+        },
       ),
     );
   }

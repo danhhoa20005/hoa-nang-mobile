@@ -134,15 +134,21 @@ class BrandKitAssetGrid extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(entry.label, textAlign: TextAlign.center),
-        content: Container(
-          width: 240,
-          height: 220,
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: entry.darkBackdrop ? AppPalette.darkBackground : Theme.of(ctx).colorScheme.surfaceContainerLow,
-            borderRadius: AppRadius.card,
+        content: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 240, maxHeight: 220),
+            child: AspectRatio(
+              aspectRatio: 240 / 220,
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: entry.darkBackdrop ? AppPalette.darkBackground : Theme.of(ctx).colorScheme.surfaceContainerLow,
+                  borderRadius: AppRadius.card,
+                ),
+                child: AppKitImage(asset: entry.asset, fit: BoxFit.contain),
+              ),
+            ),
           ),
-          child: AppKitImage(asset: entry.asset, fit: BoxFit.contain),
         ),
         actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(ctx.l10n.commonClose))],
       ),
@@ -155,7 +161,9 @@ class BrandKitAssetGrid extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final effectiveCols = constraints.maxWidth < 340 ? (columns > 2 ? 2 : columns) : columns;
+        final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+        final effectiveCols = (constraints.maxWidth < 340 || textScale >= 1.5) ? (columns > 2 ? 2 : columns) : columns;
+        final scaledAspect = (aspectRatio / (1.0 + (textScale - 1.0) * 0.25)).clamp(0.55, aspectRatio);
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -164,7 +172,7 @@ class BrandKitAssetGrid extends StatelessWidget {
             crossAxisCount: effectiveCols,
             crossAxisSpacing: AppSpacing.xs,
             mainAxisSpacing: AppSpacing.xs,
-            childAspectRatio: aspectRatio,
+            childAspectRatio: scaledAspect,
           ),
           itemBuilder: (context, index) {
             final entry = entries[index];

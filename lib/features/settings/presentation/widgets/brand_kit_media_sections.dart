@@ -79,40 +79,47 @@ class BrandKitPatternsAndBackgrounds extends StatelessWidget {
           ],
         ),
         AppSectionHeader(title: l10n.brandKitSectionBackgrounds, topPadding: AppSpacing.md),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: backgrounds.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: AppSpacing.xs,
-            mainAxisSpacing: AppSpacing.xs,
-            childAspectRatio: 0.50,
-          ),
-          itemBuilder: (context, index) {
-            final item = backgrounds[index];
-            return AppCard(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(color: item.$3, borderRadius: BorderRadius.circular(14)),
-                      clipBehavior: Clip.antiAlias,
-                      alignment: Alignment.center,
-                      child: AppKitImage(asset: item.$2, fit: BoxFit.contain),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  AppReadableText(
-                    item.$1,
-                    style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
-                    textAlign: TextAlign.center,
-                    singleLineOnly: true,
-                  ),
-                ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+            final bgCols = constraints.maxWidth < 280 ? 1 : 2;
+            final bgAspect = (0.50 / (1.0 + (textScale - 1.0) * 0.15)).clamp(0.40, 0.50);
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: backgrounds.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: bgCols,
+                crossAxisSpacing: AppSpacing.xs,
+                mainAxisSpacing: AppSpacing.xs,
+                childAspectRatio: bgAspect,
               ),
+              itemBuilder: (context, index) {
+                final item = backgrounds[index];
+                return AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(color: item.$3, borderRadius: BorderRadius.circular(14)),
+                          clipBehavior: Clip.antiAlias,
+                          alignment: Alignment.center,
+                          child: AppKitImage(asset: item.$2, fit: BoxFit.contain),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      AppReadableText(
+                        item.$1,
+                        style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+                        textAlign: TextAlign.center,
+                        preferSingleLine: true,
+                      ),
+                    ],
+                  ),
+                );
+              },
             );
           },
         ),
@@ -150,47 +157,54 @@ class BrandKitColorAndShapes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppSectionHeader(title: l10n.brandKitSectionPalette, topPadding: AppSpacing.md),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: swatches.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: AppSpacing.xs,
-            mainAxisSpacing: AppSpacing.xs,
-            childAspectRatio: 1.05,
-          ),
-          itemBuilder: (context, index) {
-            final s = swatches[index];
-            return AppCard(
-              padding: const EdgeInsets.all(AppSpacing.xs),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: s.$3,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: context.tactile.outlineSubtle),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  AppReadableText(
-                    s.$1,
-                    style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
-                    textAlign: TextAlign.center,
-                    singleLineOnly: true,
-                  ),
-                  AppReadableText(
-                    s.$2,
-                    style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    textAlign: TextAlign.center,
-                    singleLineOnly: true,
-                  ),
-                ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+            final cols = (constraints.maxWidth < 360 || textScale >= 1.35) ? 2 : 3;
+            final swatchAspect = (1.05 / (1.0 + (textScale - 1.0) * 0.35)).clamp(0.68, 1.05);
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: swatches.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: cols,
+                crossAxisSpacing: AppSpacing.xs,
+                mainAxisSpacing: AppSpacing.xs,
+                childAspectRatio: swatchAspect,
               ),
+              itemBuilder: (context, index) {
+                final s = swatches[index];
+                return AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: s.$3,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: context.tactile.outlineSubtle),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      AppReadableText(
+                        s.$1,
+                        style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+                        textAlign: TextAlign.center,
+                        preferSingleLine: true,
+                      ),
+                      AppReadableText(
+                        s.$2,
+                        style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        textAlign: TextAlign.center,
+                        preferSingleLine: true,
+                      ),
+                    ],
+                  ),
+                );
+              },
             );
           },
         ),

@@ -391,25 +391,25 @@ class _TeacherCareViewState extends State<TeacherCareView> {
           ),
           builder: (context, footer) {
             if (!footer.hasContent) return const SizedBox.shrink();
-            final phase = footer.busy
-                ? LucianActionButtonPhase.busy
-                : (!footer.isDirty && footer.submitStatus == SubmitStatus.success)
-                ? LucianActionButtonPhase.done
-                : LucianActionButtonPhase.idle;
+            final LucianActionButtonPhase phase;
+            if (footer.busy) {
+              phase = LucianActionButtonPhase.busy;
+            } else if (!footer.isDirty && footer.submitStatus == SubmitStatus.success) {
+              phase = LucianActionButtonPhase.done;
+            } else {
+              phase = LucianActionButtonPhase.idle;
+            }
             return SafeArea(
               top: false,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                child: SizedBox(
-                  height: AppSpacing.touch,
-                  child: LucianMorphActionButton(
-                    label: l10n.dailyCarePreview,
-                    icon: Icons.visibility_outlined,
-                    phase: phase,
-                    onPressed: footer.hasUnknownWrite
-                        ? null
-                        : () => _previewAndSubmit(room.name, context.read<TeacherCareBloc>().state),
-                  ),
+                child: LucianMorphActionButton(
+                  label: l10n.dailyCarePreview,
+                  icon: Icons.visibility_outlined,
+                  phase: phase,
+                  onPressed: footer.hasUnknownWrite
+                      ? null
+                      : () => _previewAndSubmit(room.name, context.read<TeacherCareBloc>().state),
                 ),
               ),
             );

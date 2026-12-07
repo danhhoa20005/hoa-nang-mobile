@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -79,7 +77,6 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _syncChild(context.read<ChildSelectorBloc>().state.selected);
-      _applyPendingDateFilter();
     });
   }
 
@@ -87,10 +84,17 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
   void didUpdateWidget(covariant ParentCareBookView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.initialDateKey != oldWidget.initialDateKey) {
-      _pendingDateKey = _resolveInitialDeepLink(widget.initialDateKey);
-      if (_pendingDateKey != null) {
+      final resolved = _resolveInitialDeepLink(widget.initialDateKey);
+      _pendingDateKey = resolved;
+      if (resolved != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _applyPendingDateFilter();
+          if (!mounted || _pendingDateKey == null) return;
+          final bloc = context.read<ParentCareBloc>();
+          if (bloc.state.studentId != null) {
+            final target = _pendingDateKey!;
+            _pendingDateKey = null;
+            bloc.add(ParentCareFilterChanged(target));
+          }
         });
       }
     }
@@ -99,31 +103,15 @@ class _ParentCareBookViewState extends State<ParentCareBookView> {
   void _syncChild(StudentSummary? child) {
     if (child == null) return;
     final canReadPersonal = readTenantModuleEnabled(context, TenantModules.students);
+    final initialDate = _pendingDateKey;
+    _pendingDateKey = null;
     context.read<ParentCareBloc>().add(
       ParentCareStudentChanged(
         studentId: child.id,
         classroomId: child.classroomId,
         studentsModuleEnabled: canReadPersonal,
+        initialDateKey: initialDate,
       ),
-    );
-  }
-
-  void _applyPendingDateFilter() {
-    final target = _pendingDateKey;
-    if (target == null) return;
-    final bloc = context.read<ParentCareBloc>();
-    if (bloc.state.studentId != null) {
-      _pendingDateKey = null;
-      bloc.add(ParentCareFilterChanged(target));
-      return;
-    }
-    unawaited(
-      Future<void>.delayed(Duration.zero, () {
-        if (!mounted || _pendingDateKey == null) return;
-        final deferred = _pendingDateKey!;
-        _pendingDateKey = null;
-        context.read<ParentCareBloc>().add(ParentCareFilterChanged(deferred));
-      }),
     );
   }
 

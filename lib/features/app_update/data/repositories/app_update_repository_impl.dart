@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/config/app_build_info.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/logging/redacted_logger.dart';
 import '../../../../core/network/failure_mapper.dart';
@@ -28,7 +29,7 @@ class AppUpdateRepositoryImpl implements AppUpdateRepository {
        _ownsDio = dio == null,
        _currentVersion = AppReleaseInfo.normalizeVersion(currentVersion);
 
-  static const String defaultAppVersion = '0.1.0';
+  static const String defaultAppVersion = AppBuildInfo.appVersion;
   static const String latestReleaseEndpoint =
       'https://api.github.com/repos/danhhoa20005/hoa-nang-mobile/releases/latest';
   static const Duration _networkTimeout = Duration(seconds: 8);

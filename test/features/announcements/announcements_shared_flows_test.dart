@@ -335,7 +335,16 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(capturedCareDate, '2026-12-05');
-        verify(() => careBloc.add(const ParentCareFilterChanged('2026-12-05'))).called(greaterThanOrEqualTo(1));
+        verify(
+          () => careBloc.add(
+            const ParentCareStudentChanged(
+              studentId: 's1',
+              classroomId: 'cls-1',
+              studentsModuleEnabled: true,
+              initialDateKey: '2026-12-05',
+            ),
+          ),
+        ).called(1);
         expect(find.text('Tô màu hoa hướng dương'), findsOneWidget);
 
         // Nút xóa lọc ngày đưa về toàn bộ ngày.

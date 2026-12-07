@@ -51,15 +51,48 @@ class AttendanceCalendar extends StatelessWidget {
       for (var i = 0; i < leading; i++) const SizedBox.shrink(),
       for (var d = 1; d <= daysInMonth; d++) _cell(context, DateTime(month.year, month.month, d)),
     ];
+    final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final cellAspectRatio = (0.78 / (1.0 + (textScale - 1.0) * 0.28)).clamp(0.56, 0.78);
     return GridView.count(
       crossAxisCount: 7,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: AppSpacing.xxs,
       crossAxisSpacing: AppSpacing.xxs,
-      childAspectRatio: 0.78,
+      childAspectRatio: cellAspectRatio,
       children: cells,
     );
+  }
+
+  static (Color, Color) _resolveCellColors(
+    BuildContext context, {
+    required StatusPresentation? presentation,
+    required bool isFuture,
+    required bool isSunday,
+  }) {
+    if (presentation != null) {
+      return AppStatusChip.toneColors(context, presentation.tone);
+    }
+    final scheme = Theme.of(context).colorScheme;
+    if (isFuture) {
+      return (Colors.transparent, scheme.onSurfaceVariant.withValues(alpha: 0.55));
+    }
+    if (isSunday) {
+      return (scheme.surfaceContainerHighest.withValues(alpha: 0.45), scheme.onSurfaceVariant);
+    }
+    return (scheme.surfaceContainerLowest, scheme.onSurface);
+  }
+
+  static Color? _resolveCellBorderColor(
+    ColorScheme scheme, {
+    required bool isSelected,
+    required bool isToday,
+    required bool isUnrecordedSchoolDay,
+  }) {
+    if (isSelected) return scheme.secondary;
+    if (isToday) return scheme.primary;
+    if (isUnrecordedSchoolDay) return scheme.outlineVariant;
+    return null;
   }
 
   Widget _cell(BuildContext context, DateTime day) {
@@ -70,20 +103,15 @@ class AttendanceCalendar extends StatelessWidget {
     final isFuture = key.compareTo(todayKey) > 0;
     final isSunday = day.weekday == DateTime.sunday;
     final presentation = record == null ? null : StatusPresentation.attendance(context, record.rawStatus);
-    final (bg, fg) = presentation != null
-        ? AppStatusChip.toneColors(context, presentation.tone)
-        : isFuture
-        ? (Colors.transparent, theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55))
-        : isSunday
-        ? (theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45), theme.colorScheme.onSurfaceVariant)
-        : (theme.colorScheme.surfaceContainerLowest, theme.colorScheme.onSurface);
+    final (bg, fg) = _resolveCellColors(context, presentation: presentation, isFuture: isFuture, isSunday: isSunday);
     final isToday = key == todayKey;
     final isSelected = key == selectedDateKey;
-    final borderColor = isSelected
-        ? theme.colorScheme.secondary
-        : isToday
-        ? theme.colorScheme.primary
-        : (presentation == null && !isFuture && !isSunday ? theme.colorScheme.outlineVariant : null);
+    final borderColor = _resolveCellBorderColor(
+      theme.colorScheme,
+      isSelected: isSelected,
+      isToday: isToday,
+      isUnrecordedSchoolDay: presentation == null && !isFuture && !isSunday,
+    );
     final statusLabel =
         presentation?.label ??
         (isFuture ? l10n.ptUpAttFutureDay : (isSunday ? l10n.ptUpAttWeekendDay : l10n.statusNotRecorded));

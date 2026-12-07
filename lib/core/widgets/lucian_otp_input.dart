@@ -256,6 +256,7 @@ class _OtpCell extends StatelessWidget {
         ? accent
         : (digit.isNotEmpty ? accent.withValues(alpha: 0.65) : tactile.outlineSubtle);
     final fillColor = !enabled ? tactile.disabledFace : (isDark ? AppPalette.darkSurface : AppPalette.surface);
+    final cellHeight = math.max(54.0, MediaQuery.textScalerOf(context).scale(24) + 30);
 
     return AnimatedBuilder(
       animation: waveAnimation,
@@ -271,7 +272,7 @@ class _OtpCell extends StatelessWidget {
       child: AnimatedContainer(
         duration: reduced ? Duration.zero : const Duration(milliseconds: 250),
         curve: ease,
-        height: 54,
+        height: cellHeight,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: fillColor,

@@ -14,6 +14,7 @@ final class ParentCareStudentChanged extends ParentCareEvent {
     this.classroomId,
     this.force = false,
     this.studentsModuleEnabled,
+    this.initialDateKey,
   });
 
   final String studentId;
@@ -25,8 +26,11 @@ final class ParentCareStudentChanged extends ParentCareEvent {
   /// Trạng thái bật/tắt module `students` từ phiên hiện tại (nếu truyền từ UI).
   final bool? studentsModuleEnabled;
 
+  /// Ngày lọc khởi tạo từ deep-link `?date=` (nếu có), gộp nguyên tử cùng sự kiện chọn bé.
+  final String? initialDateKey;
+
   @override
-  List<Object?> get props => [studentId, classroomId, force, studentsModuleEnabled];
+  List<Object?> get props => [studentId, classroomId, force, studentsModuleEnabled, initialDateKey];
 }
 
 /// Kéo để tải lại / bấm thử lại.

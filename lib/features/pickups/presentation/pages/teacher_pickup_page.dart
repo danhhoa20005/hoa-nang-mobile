@@ -79,17 +79,10 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   Future<void> _startHandover(PickupRosterItem item) async {
-    var openOtpAfterClose = false;
-    final req = await showHandoverVerificationSheet(
-      context,
-      item: item,
-      onVerifyOtp: () {
-        openOtpAfterClose = true;
-        Navigator.of(context).pop();
-      },
-    );
+    var switchToOtp = false;
+    final req = await showHandoverVerificationSheet(context, item: item, onVerifyOtp: () => switchToOtp = true);
     if (!mounted) return;
-    if (openOtpAfterClose) {
+    if (switchToOtp) {
       await _openOtpForStudent(item);
       return;
     }
@@ -290,14 +283,11 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
                         top: false,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-                          child: SizedBox(
-                            height: AppSpacing.touch,
-                            child: LucianMorphActionButton(
-                              label: l10n.pickupsOtpTitle,
-                              icon: Icons.pin_outlined,
-                              phase: phase,
-                              onPressed: busy ? null : _openOtpVerification,
-                            ),
+                          child: LucianMorphActionButton(
+                            label: l10n.pickupsOtpTitle,
+                            icon: Icons.pin_outlined,
+                            phase: phase,
+                            onPressed: busy ? null : _openOtpVerification,
                           ),
                         ),
                       ),

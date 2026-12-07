@@ -160,44 +160,70 @@ class _CreateFoodSampleBodyState extends State<_CreateFoodSampleBody> {
           const SizedBox(height: AppSpacing.xs),
           AppTextField(label: l10n.kitchFieldSampleDishName, controller: _dishCtrl),
           const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: AppTextField(
-                  label: _unit == 'ml' ? l10n.kitchFieldSampleVolume : l10n.kitchFieldSampleWeight,
-                  controller: _weightCtrl,
-                  keyboardType: TextInputType.number,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final textScale = MediaQuery.textScalerOf(context).scale(1);
+              final stackTempRow = constraints.maxWidth < 380 || textScale >= 1.3;
+              final weightField = AppTextField(
+                label: _unit == 'ml' ? l10n.kitchFieldSampleVolume : l10n.kitchFieldSampleWeight,
+                controller: _weightCtrl,
+                keyboardType: TextInputType.number,
+              );
+              final unitDropdown = ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: 96,
+                  maxWidth: stackTempRow ? (constraints.maxWidth * 0.42).clamp(108.0, 140.0) : 108,
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              SizedBox(
-                width: 96,
                 child: DropdownButtonFormField<String>(
                   initialValue: _unit,
+                  isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.kitchFieldUnit),
                   items: const [
                     DropdownMenuItem(value: 'g', child: Text('g')),
                     DropdownMenuItem(value: 'ml', child: Text('ml')),
                   ],
                   onChanged: (v) {
-                    if (v != null) {
-                      setState(() {
-                        _unit = v;
-                        if (v == 'ml' && (double.tryParse(_weightCtrl.text) ?? 0) < 150) _weightCtrl.text = '150';
-                      });
-                    }
+                    if (v == null) return;
+                    setState(() {
+                      _unit = v;
+                      if (v == 'ml' && (double.tryParse(_weightCtrl.text) ?? 0) < 150) _weightCtrl.text = '150';
+                    });
                   },
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: AppTextField(
-                  label: l10n.kitchFieldSampleTemp,
-                  controller: _tempCtrl,
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-            ],
+              );
+              final tempField = AppTextField(
+                label: l10n.kitchFieldSampleTemp,
+                controller: _tempCtrl,
+                keyboardType: TextInputType.number,
+              );
+
+              if (stackTempRow) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: weightField),
+                        const SizedBox(width: AppSpacing.xs),
+                        unitDropdown,
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    tempField,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: weightField),
+                  const SizedBox(width: AppSpacing.xs),
+                  unitDropdown,
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(child: tempField),
+                ],
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.xs),
           AppTextField(label: l10n.kitchFieldSampleFridge, controller: _fridgeCtrl),

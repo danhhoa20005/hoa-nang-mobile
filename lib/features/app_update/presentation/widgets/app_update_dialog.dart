@@ -101,16 +101,13 @@ class AppUpdateDialog extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xxs),
               Container(
-                constraints: const BoxConstraints(maxHeight: 168),
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: notesBg,
                   borderRadius: AppRadius.input,
                   border: Border.all(color: context.tactile.outlineSubtle, width: AppSizes.borderWidth),
                 ),
-                child: SingleChildScrollView(
-                  child: SelectableText(notesText, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurface)),
-                ),
+                child: SelectableText(notesText, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurface)),
               ),
               const SizedBox(height: AppSpacing.md),
               Text(

@@ -1,5 +1,7 @@
 // Lucian UX/UI Prompt #438 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#438
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -55,7 +57,8 @@ class LucianMorphActionButton extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final fullWidth = expand && constraints.hasBoundedWidth ? constraints.maxWidth : 210.0;
-        final targetWidth = compact ? 48.0 : fullWidth;
+        final targetWidth = compact ? AppSizes.minTouch : fullWidth;
+        final idleMinHeight = math.max(AppSizes.minTouch, MediaQuery.textScalerOf(context).scale(16) + 32);
 
         return Center(
           heightFactor: 1.0,
@@ -67,7 +70,8 @@ class LucianMorphActionButton extends StatelessWidget {
               duration: reducedMotion ? Duration.zero : Duration(milliseconds: compact ? 460 : 600),
               curve: compact ? _shrinkCurve : _growCurve,
               width: targetWidth,
-              height: 48,
+              constraints: BoxConstraints(minHeight: compact ? AppSizes.minTouch : idleMinHeight),
+              height: compact ? AppSizes.minTouch : null,
               decoration: BoxDecoration(
                 color: bg,
                 borderRadius: BorderRadius.circular(compact ? 24 : AppRadius.button),
@@ -86,46 +90,52 @@ class LucianMorphActionButton extends StatelessWidget {
                           onPressed!();
                         }
                       : null,
-                  child: Center(
-                    child: AnimatedSwitcher(
-                      duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 240),
-                      child: switch (phase) {
-                        LucianActionButtonPhase.busy => SizedBox.square(
-                          key: const ValueKey('busy'),
-                          dimension: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(fg),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: compact ? AppSizes.minTouch : idleMinHeight),
+                    child: Center(
+                      heightFactor: 1.0,
+                      child: AnimatedSwitcher(
+                        duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 240),
+                        child: switch (phase) {
+                          LucianActionButtonPhase.busy => SizedBox.square(
+                            key: const ValueKey('busy'),
+                            dimension: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(fg),
+                            ),
                           ),
-                        ),
-                        LucianActionButtonPhase.done => Icon(
-                          Icons.check_rounded,
-                          key: const ValueKey('done'),
-                          size: 24,
-                          color: fg,
-                        ),
-                        LucianActionButtonPhase.idle => Padding(
-                          key: const ValueKey('idle'),
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (icon != null) ...[
-                                Icon(icon, size: 19, color: fg),
-                                const SizedBox(width: AppSpacing.xs),
-                              ],
-                              Flexible(
-                                child: AppReadableText(
-                                  label,
-                                  style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
-                                  singleLineOnly: true,
+                          LucianActionButtonPhase.done => Icon(
+                            Icons.check_rounded,
+                            key: const ValueKey('done'),
+                            size: 24,
+                            color: fg,
+                          ),
+                          LucianActionButtonPhase.idle => Padding(
+                            key: const ValueKey('idle'),
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (icon != null) ...[
+                                  Icon(icon, size: 19, color: fg),
+                                  const SizedBox(width: AppSpacing.xs),
+                                ],
+                                Flexible(
+                                  child: AppReadableText(
+                                    label,
+                                    style: theme.textTheme.labelLarge?.copyWith(color: fg, fontWeight: FontWeight.w800),
+                                    preferSingleLine: true,
+                                    minSingleLineScale: 0.78,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      },
+                        },
+                      ),
                     ),
                   ),
                 ),

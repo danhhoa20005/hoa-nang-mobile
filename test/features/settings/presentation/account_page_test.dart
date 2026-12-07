@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
 import 'package:school_mobile/app/theme/app_tokens.dart';
+import 'package:school_mobile/core/config/app_build_info.dart';
 import 'package:school_mobile/core/session/tenant_modules.dart';
 import 'package:school_mobile/core/theme/app_text_scale.dart';
 import 'package:school_mobile/features/auth/domain/entities/auth_entities.dart';
@@ -163,10 +164,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Đăng xuất phải qua hộp thoại xác nhận.
-      await tester.scrollUntilVisible(find.text('Phiên bản v0.1.0'), 200);
+      await tester.scrollUntilVisible(find.text('Phiên bản ${AppBuildInfo.displayVersion}'), 200);
       await tester.ensureVisible(find.text('Đăng xuất'));
       await tester.pumpAndSettle();
-      expect(find.text('Phiên bản v0.1.0'), findsOneWidget);
+      expect(find.text('Phiên bản ${AppBuildInfo.displayVersion}'), findsOneWidget);
       await tester.tap(find.text('Đăng xuất'));
       await tester.pumpAndSettle();
       expect(find.text('Bạn có chắc muốn đăng xuất khỏi thiết bị này?'), findsOneWidget);
@@ -462,7 +463,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(updateRow);
       await tester.pumpAndSettle();
-      expect(find.text('Bạn đang sử dụng phiên bản mới nhất (v0.1.0).'), findsOneWidget);
+      expect(find.text('Bạn đang sử dụng phiên bản mới nhất (${AppBuildInfo.displayVersion}).'), findsOneWidget);
       await tester.tap(find.text('Đóng'));
       await tester.pumpAndSettle();
     },

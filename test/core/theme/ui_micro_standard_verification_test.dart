@@ -4,7 +4,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/config/app_build_info.dart';
 import 'package:school_mobile/core/logging/redacted_logger.dart';
 import 'package:school_mobile/core/network/api_response.dart';
 import 'package:school_mobile/core/theme/app_colors.dart';
@@ -16,8 +18,15 @@ import 'package:school_mobile/core/widgets/app_states.dart';
 import 'package:school_mobile/core/widgets/app_status_chip.dart';
 import 'package:school_mobile/core/widgets/app_text_field.dart';
 import 'package:school_mobile/core/widgets/hn_segmented_tabs.dart';
+import 'package:school_mobile/core/widgets/lucian_morph_action_button.dart';
+import 'package:school_mobile/core/widgets/lucian_otp_input.dart';
+import 'package:school_mobile/features/app_update/domain/entities/app_release_info.dart';
+import 'package:school_mobile/features/app_update/presentation/widgets/app_update_dialog.dart';
+import 'package:school_mobile/features/attendance/domain/entities/attendance_entities.dart';
+import 'package:school_mobile/features/attendance/presentation/widgets/attendance_calendar.dart';
 import 'package:school_mobile/features/attendance/presentation/widgets/teacher_attendance_note_sheet.dart';
 import 'package:school_mobile/features/daily_care/presentation/widgets/student_note_sheet.dart';
+import 'package:school_mobile/features/settings/presentation/widgets/brand_kit_media_sections.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
 
 double _relativeLuminance(Color c) {
@@ -484,6 +493,117 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
+
+    test('AppBuildInfo đồng bộ tuyệt đối với version trong pubspec.yaml và nâng cấp SemVer hợp lệ', () {
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      final match = RegExp(r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\+([0-9]+)', multiLine: true).firstMatch(pubspec);
+      expect(match, isNotNull, reason: 'pubspec.yaml phải khai báo version chuẩn X.Y.Z+build');
+      expect(AppBuildInfo.appVersion, match!.group(1));
+      expect(AppBuildInfo.displayVersion, 'v${match.group(1)}');
+      expect(AppReleaseInfo.compareSemver(AppBuildInfo.appVersion, '0.1.0'), greaterThan(0));
+    });
+
+    testWidgets(
+      'Rà soát co giãn v0.2.0: OTP, MorphButton, AttendanceCalendar, BrandKit & AppUpdateDialog không tràn ở 320x568 & 844x390 @ 200%',
+      (tester) async {
+        await initializeDateFormatting('vi');
+        final otpController = TextEditingController(text: '123456');
+        addTearDown(otpController.dispose);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        for (final viewport in const [Size(320, 568), Size(844, 390)]) {
+          tester.view.devicePixelRatio = 1.0;
+          tester.view.physicalSize = viewport;
+
+          late BuildContext hostCtx;
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
+              locale: const Locale('vi'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (ctx, child) => MediaQuery(
+                data: MediaQuery.of(ctx).copyWith(textScaler: const TextScaler.linear(2.0)),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: Builder(
+                  builder: (ctx) {
+                    hostCtx = ctx;
+                    return ListView(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      children: [
+                        LucianOtpInput(controller: otpController, label: 'Mã xác nhận bàn giao 6 số'),
+                        const SizedBox(height: AppSpacing.sm),
+                        AttendanceCalendar(
+                          month: DateTime(2026, 12),
+                          todayKey: '2026-12-07',
+                          selectedDateKey: '2026-12-07',
+                          byDateKey: const {
+                            '2026-12-01': AttendanceRecord(
+                              id: 'a1',
+                              studentId: 's1',
+                              dateKey: '2026-12-01',
+                              rawStatus: 'present',
+                            ),
+                            '2026-12-02': AttendanceRecord(
+                              id: 'a2',
+                              studentId: 's1',
+                              dateKey: '2026-12-02',
+                              rawStatus: 'late',
+                            ),
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        const BrandKitColorAndShapes(),
+                      ],
+                    );
+                  },
+                ),
+                bottomNavigationBar: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: LucianMorphActionButton(
+                      label: 'Lưu điểm danh',
+                      icon: Icons.check_circle_outline_rounded,
+                      onPressed: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'Không tràn bố cục chính ở $viewport @ 200%');
+          final morphSize = tester.getSize(find.byType(LucianMorphActionButton));
+          expect(morphSize.height, greaterThanOrEqualTo(AppSizes.minTouch));
+          expect(morphSize.height, lessThan(viewport.height * 0.4), reason: 'Nút đáy không tự giãn chiếm màn hình');
+
+          unawaitedCall(
+            () => showAppUpdateDialog(
+              hostCtx,
+              currentVersion: '0.1.0',
+              release: AppReleaseInfo(
+                tagName: 'v0.2.0',
+                version: '0.2.0',
+                releaseNotes: List<String>.filled(
+                  12,
+                  '- Cải thiện co giãn 200% font, màn hình hẹp 320dp và luồng tự kiểm tra cập nhật.',
+                ).join('\n'),
+                htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+              ),
+              onRemindLater: () {},
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'AppUpdateDialog không tràn ở $viewport @ 200%');
+          Navigator.of(hostCtx).pop();
+          await tester.pumpAndSettle();
+        }
+      },
+    );
   });
 }
 

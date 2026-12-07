@@ -69,24 +69,35 @@ class ChefTodayMenuCard extends StatelessWidget {
             for (final (mealLabel, dishes) in meals)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 72,
-                      child: Text(
-                        mealLabel,
-                        style: theme.textTheme.bodySmall?.copyWith(color: sem.muted, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    Expanded(
-                      child: AppReadableText(
-                        dishes,
-                        style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-                        preferSingleLine: false,
-                      ),
-                    ),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final textScale = MediaQuery.textScalerOf(context).scale(1);
+                    final labelWidget = Text(
+                      mealLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(color: sem.muted, fontWeight: FontWeight.w700),
+                    );
+                    final dishesWidget = AppReadableText(
+                      dishes,
+                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                      preferSingleLine: false,
+                    );
+                    if (constraints.maxWidth < 260 || textScale >= 1.45) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [labelWidget, dishesWidget],
+                      );
+                    }
+                    final labelWidth = (constraints.maxWidth * 0.28).clamp(72.0, 100.0);
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: labelWidth, child: labelWidget),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(child: dishesWidget),
+                      ],
+                    );
+                  },
                 ),
               ),
           ],

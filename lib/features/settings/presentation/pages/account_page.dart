@@ -10,6 +10,7 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/hoa_nang_kit_assets.dart';
+import '../../../../core/config/app_build_info.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -39,7 +40,7 @@ typedef _K = HoaNangKitAssets;
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
 
-  static const String appVersion = 'v0.1.0';
+  static const String appVersion = AppBuildInfo.displayVersion;
 
   @override
   State<AccountPage> createState() => _AccountPageState();

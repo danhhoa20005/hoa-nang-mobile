@@ -154,120 +154,121 @@ class _SchoolAppState extends State<SchoolApp> {
 
   @override
   Widget build(BuildContext context) {
-    Widget appShell = BlocBuilder<SettingsBloc, SettingsState>(
-      builder: (context, settings) {
-        AppLocale.setLanguageCode(settings.locale.languageCode);
-        final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
-        final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
-        final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);
-        final roleTheme = switch (role) {
-          UserRole.parent => RoleTheme.parent,
-          final r? when r.isInternalStaff => RoleTheme.teacher,
-          _ => RoleTheme.neutral,
-        };
-        return MaterialApp.router(
-          onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.build(roleTheme, Brightness.light),
-          darkTheme: AppTheme.build(roleTheme, Brightness.dark),
-          themeMode: settings.themeMode,
-          locale: settings.locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          routerConfig: _router,
-          // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
-          // Navigator để cả màn trong shell và màn toàn màn hình dùng chung;
-          // AppOfflineBanner đặt toàn cục để cả ~130 route (gồm màn push) đều hiển thị khi mất mạng.
-          builder: (context, child) {
-            final shell = Stack(
-              children: [
-                Column(
-                  children: [
-                    if (sl.isRegistered<NetworkInfo>())
-                      Material(
-                        type: MaterialType.transparency,
-                        child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
-                      ),
-                    Expanded(
-                      child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
-                    ),
-                  ],
-                ),
-                if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
-                if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
-              ],
-            );
-            if (settings.textScale == AppTextScale.medium) return shell;
-            return _AppTextScaleScope(factor: settings.textScale.factor, child: shell);
-          },
-        );
-      },
-    );
-
     final updateBloc = _appUpdateBloc;
-    if (updateBloc != null) {
-      appShell = BlocListener<AppUpdateBloc, AppUpdateState>(
-        bloc: updateBloc,
-        listenWhen: (a, b) => a.autoPromptTick != b.autoPromptTick && b.availableRelease != null,
-        listener: (_, updateState) {
-          final release = updateState.availableRelease;
-          if (release == null || _updateDialogOpen || _authBloc.state.status != AuthStatus.authenticated) {
-            return;
-          }
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted || _updateDialogOpen || _authBloc.state.status != AuthStatus.authenticated) return;
-            final navCtx = rootNavigatorKey.currentContext;
-            if (navCtx == null || !navCtx.mounted) return;
-            _updateDialogOpen = true;
-            unawaited(
-              showAppUpdateDialog(
-                navCtx,
-                release: release,
-                currentVersion: updateState.currentVersion,
-                onRemindLater: () => updateBloc.add(AppUpdateDismissed(release.version)),
-              ).whenComplete(() => _updateDialogOpen = false),
-            );
-          });
-        },
-        child: appShell,
-      );
-    }
-
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthBloc>.value(value: _authBloc),
         BlocProvider<SettingsBloc>.value(value: sl<SettingsBloc>()),
         if (updateBloc != null) BlocProvider<AppUpdateBloc>.value(value: updateBloc),
       ],
-      child: BlocListener<AuthBloc, AuthState>(
-        listenWhen: didAuthSessionIdentityChange,
-        listener: (_, state) {
-          final authed = state.status == AuthStatus.authenticated;
-          final nextIdentity = _sessionIdentity(state);
-          final shouldPurgeCaches =
-              !authed || (_activeSessionIdentity != null && _activeSessionIdentity != nextIdentity);
-          _activeSessionIdentity = nextIdentity;
-          unawaited(_privacyShield.setProtected(authed));
-          if (shouldPurgeCaches) {
-            purgeSessionImageCaches();
-          }
-          if (authed) {
-            if (_obscureForPrivacy && mounted) {
-              final current = WidgetsBinding.instance.lifecycleState;
-              if (current == null || !shouldObscureAppForLifecycle(current)) {
-                setState(() => _obscureForPrivacy = false);
-              }
-            }
-            updateBloc?.add(const AppUpdateAutoCheckRequested());
-          }
-        },
-        child: appShell,
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<AuthBloc, AuthState>(
+            listenWhen: didAuthSessionIdentityChange,
+            listener: (_, state) => _onAuthSessionChanged(state, updateBloc),
+          ),
+          if (updateBloc != null)
+            BlocListener<AppUpdateBloc, AppUpdateState>(
+              bloc: updateBloc,
+              listenWhen: (a, b) => a.autoPromptTick != b.autoPromptTick && b.availableRelease != null,
+              listener: (_, updateState) => _onAutoUpdatePrompt(updateBloc, updateState),
+            ),
+        ],
+        child: BlocBuilder<SettingsBloc, SettingsState>(builder: _buildMaterialRouter),
       ),
+    );
+  }
+
+  void _onAuthSessionChanged(AuthState state, AppUpdateBloc? updateBloc) {
+    final authed = state.status == AuthStatus.authenticated;
+    final nextIdentity = _sessionIdentity(state);
+    final shouldPurgeCaches = !authed || (_activeSessionIdentity != null && _activeSessionIdentity != nextIdentity);
+    _activeSessionIdentity = nextIdentity;
+    unawaited(_privacyShield.setProtected(authed));
+    if (shouldPurgeCaches) {
+      purgeSessionImageCaches();
+    }
+    if (!authed) return;
+    if (_obscureForPrivacy && mounted) {
+      final current = WidgetsBinding.instance.lifecycleState;
+      if (current == null || !shouldObscureAppForLifecycle(current)) {
+        setState(() => _obscureForPrivacy = false);
+      }
+    }
+    updateBloc?.add(const AppUpdateAutoCheckRequested());
+  }
+
+  void _onAutoUpdatePrompt(AppUpdateBloc updateBloc, AppUpdateState updateState) {
+    final release = updateState.availableRelease;
+    if (release == null || _updateDialogOpen || _authBloc.state.status != AuthStatus.authenticated) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _updateDialogOpen || _authBloc.state.status != AuthStatus.authenticated) return;
+      final navCtx = rootNavigatorKey.currentContext;
+      if (navCtx == null || !navCtx.mounted) return;
+      _updateDialogOpen = true;
+      unawaited(
+        showAppUpdateDialog(
+          navCtx,
+          release: release,
+          currentVersion: updateState.currentVersion,
+          onRemindLater: () => updateBloc.add(AppUpdateDismissed(release.version)),
+        ).whenComplete(() => _updateDialogOpen = false),
+      );
+    });
+  }
+
+  Widget _buildMaterialRouter(BuildContext context, SettingsState settings) {
+    AppLocale.setLanguageCode(settings.locale.languageCode);
+    final role = context.select<AuthBloc, UserRole?>((b) => b.state.role);
+    final isAuthenticated = context.select<AuthBloc, bool>((b) => b.state.status == AuthStatus.authenticated);
+    final maintenance = context.select<AuthBloc, Failure?>((b) => b.state.maintenanceFailure);
+    final roleTheme = switch (role) {
+      UserRole.parent => RoleTheme.parent,
+      final r? when r.isInternalStaff => RoleTheme.teacher,
+      _ => RoleTheme.neutral,
+    };
+    return MaterialApp.router(
+      onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.build(roleTheme, Brightness.light),
+      darkTheme: AppTheme.build(roleTheme, Brightness.dark),
+      themeMode: settings.themeMode,
+      locale: settings.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      routerConfig: _router,
+      // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
+      // Navigator để cả màn trong shell và màn toàn màn hình dùng chung;
+      // AppOfflineBanner đặt toàn cục để cả ~130 route (gồm màn push) đều hiển thị khi mất mạng.
+      builder: (context, child) {
+        final shell = Stack(
+          children: [
+            Column(
+              children: [
+                if (sl.isRegistered<NetworkInfo>())
+                  Material(
+                    type: MaterialType.transparency,
+                    child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
+                  ),
+                Expanded(
+                  child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
+                ),
+              ],
+            ),
+            if (maintenance != null && isAuthenticated) _MaintenanceOverlayBanner(failure: maintenance),
+            if (_obscureForPrivacy && isAuthenticated) const _PrivacyShieldOverlay(),
+          ],
+        );
+        if (settings.textScale == AppTextScale.medium) return shell;
+        return _AppTextScaleScope(factor: settings.textScale.factor, child: shell);
+      },
     );
   }
 }
