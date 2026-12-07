@@ -13,16 +13,33 @@ abstract final class TeacherHomeMapper {
   static int unreadCount(Object? body) => requireMap(body).intOr('unread');
 
   /// `GET /reports/class/:classroomId` → `data`.
-  static ClassOverview classOverview(JsonMap data) => ClassOverview(
-    className: data.strOr('className'),
-    totalStudents: data.intOr('totalStudents'),
-    present: data.intOr('present'),
-    late: data.intOr('late'),
-    absent: data.intOr('absent'),
-    absentPermission: data.integer('absentPermission') ?? data.intOr('absent_permission'),
-  );
+  ///
+  /// SAFETY (`GV-04`): Chỉ công nhận `hasExactHeadcount = true` khi máy chủ trả `totalStudents >= 0`
+  /// rõ ràng và không mâu thuẫn với số bản ghi đã điểm danh (`recorded <= totalStudents`).
+  static ClassOverview classOverview(JsonMap data) {
+    final rawTotal = data.integer('totalStudents');
+    final present = data.intOr('present');
+    final late = data.intOr('late');
+    final absent = data.intOr('absent');
+    final absentPermission = data.integer('absentPermission') ?? data.intOr('absent_permission');
+    final recorded = present + late + absent + absentPermission;
+    final hasValidExactTotal = rawTotal != null && rawTotal >= 0 && recorded <= rawTotal;
+    return ClassOverview(
+      className: data.strOr('className'),
+      totalStudents: hasValidExactTotal ? rawTotal : recorded,
+      present: present,
+      late: late,
+      absent: absent,
+      absentPermission: absentPermission,
+      hasExactHeadcount: hasValidExactTotal,
+    );
+  }
 
-  /// `GET /attendance/class/:classroomId?date=:date` (+ tổng sĩ số từ `/students` nếu có) khi `reports=OFF`.
+  /// `GET /attendance/class/:classroomId?date=:date` (+ tổng sĩ số từ `/students` nếu có) khi `reports=OFF` hoặc lỗi.
+  ///
+  /// SAFETY (`GV-04`): `fallbackStudentCount` từ bộ nhớ lớp chỉ là gợi ý tham khảo khi `/students`
+  /// không khả dụng — tuyệt đối không bật `hasExactHeadcount = true` nếu thiếu `exactStudentTotal`
+  /// hợp lệ từ `/students` hoặc khi `recorded > exactStudentTotal`.
   static ClassOverview attendanceClassOverview(
     List<JsonMap> records, {
     String className = '',
@@ -50,10 +67,10 @@ abstract final class TeacherHomeMapper {
       }
     }
     final recorded = present + late + absent + absentPermission;
-    if (exactStudentTotal != null) {
+    if (exactStudentTotal != null && exactStudentTotal >= 0 && recorded <= exactStudentTotal) {
       return ClassOverview(
         className: className,
-        totalStudents: exactStudentTotal > recorded ? exactStudentTotal : recorded,
+        totalStudents: exactStudentTotal,
         present: present,
         late: late,
         absent: absent,
@@ -61,20 +78,12 @@ abstract final class TeacherHomeMapper {
         hasExactHeadcount: true,
       );
     }
-    if (fallbackStudentCount != null && fallbackStudentCount > 0) {
-      return ClassOverview(
-        className: className,
-        totalStudents: fallbackStudentCount > recorded ? fallbackStudentCount : recorded,
-        present: present,
-        late: late,
-        absent: absent,
-        absentPermission: absentPermission,
-        hasExactHeadcount: true,
-      );
-    }
+    final unverifiedTotal = (fallbackStudentCount != null && fallbackStudentCount > recorded)
+        ? fallbackStudentCount
+        : recorded;
     return ClassOverview(
       className: className,
-      totalStudents: recorded,
+      totalStudents: unverifiedTotal,
       present: present,
       late: late,
       absent: absent,

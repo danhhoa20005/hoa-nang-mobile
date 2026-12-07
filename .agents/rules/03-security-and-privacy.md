@@ -5,7 +5,7 @@ description: "Quy chuẩn bảo mật, quyền riêng tư trẻ em, cô lập mu
 
 # Quy chuẩn Bảo mật & Quyền riêng tư (School Mobile & Monorepo)
 
-> **Phạm vi:** Xác thực, quản lý phiên, RBAC, mạng (`ApiClient`), lưu trữ cục bộ, đón trả trẻ, điểm danh, y tế, tài chính, lương, CI/CD và phát hành. Tham chiếu đầy đủ tại [mobile/docs/engineering/SECURITY_GUIDELINES.md](../../mobile/docs/engineering/SECURITY_GUIDELINES.md).
+> **Phạm vi:** Xác thực, quản lý phiên, RBAC, mạng (`ApiClient`), lưu trữ cục bộ, đón trả trẻ, điểm danh, y tế, tài chính, lương, CI/CD và phát hành. Tham chiếu đầy đủ tại `docs/engineering/SECURITY_GUIDELINES.md` (hoặc `mobile/docs/engineering/SECURITY_GUIDELINES.md` trong monorepo).
 
 ## 1. Xác thực, Phiên & Phân quyền (Bất biến)
 

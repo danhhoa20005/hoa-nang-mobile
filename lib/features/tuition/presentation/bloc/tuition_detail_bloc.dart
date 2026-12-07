@@ -33,7 +33,7 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
   Cancellation? _cancellation;
 
   Future<void> _onEvent(TuitionDetailEvent event, Emitter<TuitionDetailState> emit) async {
-    final (invoiceId, initialInvoice, studentId, isRefresh) = switch (event) {
+    final (invoiceId, rawInitialInvoice, studentId, isRefresh) = switch (event) {
       TuitionDetailStarted(:final invoiceId, :final initialInvoice, :final studentId) => (
         invoiceId,
         initialInvoice,
@@ -43,6 +43,15 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
       TuitionDetailRefreshed() => (state.invoiceId, state.invoice, state.studentId, true),
     };
     if (invoiceId.isEmpty) return;
+
+    // SECURITY (`PHX-10`): Không chấp nhận `initialInvoice` thuộc học sinh khác với `studentId` đang chọn.
+    final initialInvoice =
+        (studentId != null &&
+            studentId.isNotEmpty &&
+            rawInitialInvoice != null &&
+            rawInitialInvoice.studentId != studentId)
+        ? null
+        : rawInitialInvoice;
 
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
@@ -129,6 +138,7 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
       (list) => (list.isEmpty ? LoadStatus.empty : LoadStatus.success, list, null),
     );
 
+    final allHealthy = invoiceFailure == null && paymentsFailure == null && adjustmentsFailure == null;
     emit(
       TuitionDetailState(
         status: LoadStatus.success,
@@ -142,7 +152,7 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
         adjustmentsStatus: adjustmentsStatus,
         adjustments: adjustments,
         adjustmentsFailure: adjustmentsFailure,
-        lastUpdated: _clock(),
+        lastUpdated: allHealthy ? _clock() : state.lastUpdated,
       ),
     );
   }

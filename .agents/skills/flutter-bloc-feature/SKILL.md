@@ -13,7 +13,7 @@ Quy trình chuẩn cho mọi tính năng mới hoặc mở rộng trong `mobile/
 
 ## Điều kiện tiên quyết
 
-- Đọc [mobile/AGENTS.md](../../../mobile/AGENTS.md) và hợp đồng API liên quan trong `mobile/docs/02_API_CONTRACT.md` (không tự chế endpoint hay phân quyền chưa có ở backend).
+- Đọc `AGENTS.md` (`mobile/AGENTS.md` ở monorepo) và hợp đồng API liên quan trong `docs/02_API_CONTRACT.md` (`mobile/docs/02_API_CONTRACT.md` ở monorepo; không tự chế endpoint hay phân quyền chưa có ở backend).
 - Xác nhận module gating (`TenantModules`) và quyền vai trò (7 vai trò non-admin; `admin`/`superadmin` luôn bị chặn).
 
 ## Các bước thực hiện

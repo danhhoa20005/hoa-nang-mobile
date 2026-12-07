@@ -179,9 +179,17 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
     String classroomId, {
     required String dateKey,
     required Cancellation cancellation,
-  }) {
+  }) async {
     if (_isModuleEnabled(TenantModules.reports)) {
-      return _repository.getClassOverview(classroomId, cancellation: cancellation);
+      final reportRes = await _repository.getClassOverview(classroomId, cancellation: cancellation);
+      final err = reportRes.failureOrNull;
+      if (reportRes.isSuccess ||
+          cancellation.isCancelled ||
+          err is CancelledFailure ||
+          err is UnauthorizedFailure ||
+          !_isModuleEnabled(TenantModules.attendance)) {
+        return reportRes;
+      }
     }
     if (_isModuleEnabled(TenantModules.attendance)) {
       return _repository.getAttendanceClassOverview(
@@ -193,7 +201,7 @@ class TeacherHomeBloc extends Bloc<TeacherHomeEvent, TeacherHomeState> {
         cancellation: cancellation,
       );
     }
-    return Future<Result<ClassOverview>>.value(const Result.failure(_moduleDisabled));
+    return const Result.failure(_moduleDisabled);
   }
 
   Future<void> _onRetrySection(TeacherHomeSectionRetried event, Emitter<TeacherHomeState> emit) async {

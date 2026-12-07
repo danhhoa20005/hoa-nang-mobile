@@ -8,7 +8,7 @@ description: >-
 
 # Quy trình Code Review Chuẩn Kỹ thuật (Google Eng Practices + Flutter/BLoC)
 
-Quy trình review nghiêm túc, phản biện thẳng thắn (không khen xã giao), ưu tiên thiết kế, tính đúng đắn, bảo mật và chống overengineering. Đọc thêm [CODE_REVIEW_CHECKLIST.md](../../../mobile/docs/engineering/CODE_REVIEW_CHECKLIST.md) khi cần chi tiết từng hạng mục.
+Quy trình review nghiêm túc, phản biện thẳng thắn (không khen xã giao), ưu tiên thiết kế, tính đúng đắn, bảo mật và chống overengineering. Đọc thêm `docs/engineering/CODE_REVIEW_CHECKLIST.md` (`mobile/docs/engineering/CODE_REVIEW_CHECKLIST.md` ở monorepo) khi cần chi tiết từng hạng mục.
 
 ## Nguyên tắc quyết định
 

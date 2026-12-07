@@ -19,13 +19,18 @@ class DailyCareRepositoryImpl implements DailyCareRepository {
 
   @override
   Future<Result<List<ClassCareReport>>> getClassCareReports(String classroomId, {Cancellation? cancellation}) {
+    final targetClassId = classroomId.trim();
+    if (targetClassId.isEmpty) return Future.value(const Result.success([]));
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.careReports,
-        query: {'classroomId': classroomId},
+        query: {'classroomId': targetClassId},
         cancellation: cancellation,
       );
-      return requireDataList(body).map(CareMapper.classReport).toList(growable: false);
+      return requireDataList(body)
+          .map(CareMapper.classReport)
+          .where((r) => r.classroomId == targetClassId && r.dateKey.isNotEmpty)
+          .toList(growable: false);
     });
   }
 
@@ -39,9 +44,19 @@ class DailyCareRepositoryImpl implements DailyCareRepository {
 
   @override
   Future<Result<List<StudentDailyReport>>> getStudentDailyReports(String studentId, {Cancellation? cancellation}) {
+    final targetStudentId = studentId.trim();
+    if (targetStudentId.isEmpty) return Future.value(const Result.success([]));
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.studentDailyReports(studentId), cancellation: cancellation);
-      return requireDataList(body).map(CareMapper.dailyReport).toList(growable: false);
+      final body = await _client.get(ApiEndpoints.studentDailyReports(targetStudentId), cancellation: cancellation);
+      return requireDataList(body)
+          .where((json) {
+            if (json.containsKey('studentNotes')) return false;
+            final itemStudentId = json.id('studentId');
+            return itemStudentId == null || itemStudentId.isEmpty || itemStudentId == targetStudentId;
+          })
+          .map(CareMapper.dailyReport)
+          .where((r) => r.dateKey.isNotEmpty)
+          .toList(growable: false);
     });
   }
 

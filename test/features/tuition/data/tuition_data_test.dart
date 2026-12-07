@@ -188,7 +188,14 @@ void main() {
       ).thenAnswer(
         (_) async => {
           'data': [
-            {'_id': 'inv-1', 'period': '11-2026', 'totalAmount': 4300000, 'paidAmount': 4300000, 'status': 'paid'},
+            {
+              '_id': 'inv-1',
+              'studentId': 'stu-1',
+              'period': '11-2026',
+              'totalAmount': 4300000,
+              'paidAmount': 4300000,
+              'status': 'paid',
+            },
           ],
         },
       );

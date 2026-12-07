@@ -8,7 +8,7 @@ description: >-
 
 # Quy trình Tái cấu trúc An toàn (Fowler + Feathers + Ousterhout APoSD)
 
-Quy trình tái cấu trúc không làm thay đổi hành vi, không tạo wrapper nông và luôn có lưới kiểm thử bảo vệ. Đọc thêm [REFACTORING_GUIDELINES.md](../../../mobile/docs/engineering/REFACTORING_GUIDELINES.md).
+Quy trình tái cấu trúc không làm thay đổi hành vi, không tạo wrapper nông và luôn có lưới kiểm thử bảo vệ. Đọc thêm `docs/engineering/REFACTORING_GUIDELINES.md` (`mobile/docs/engineering/REFACTORING_GUIDELINES.md` ở monorepo).
 
 ## Quy tắc bất biến
 

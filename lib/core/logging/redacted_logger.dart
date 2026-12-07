@@ -13,6 +13,10 @@ abstract final class RedactedLogger {
     r'((?:password|currentPassword|newPassword|token|authorization|otp|pickupCode|pickupQrPayload|cookie|secret)\s*["=: ]+\s*)("[^"]*"|[^\s,&}]+)',
     caseSensitive: false,
   );
+  static final RegExp _otpPhrasePattern = RegExp(
+    r'((?:m\u00e3\s*(?:otp|x\u00e1c\s*nh\u1eadn|b\u00e0n\s*giao|\u0111\u00f3n)|otp\s*code|verification\s*code|pickup\s*code)[^0-9\n]{0,36})(?<!\d)\d{6}(?!\d)',
+    caseSensitive: false,
+  );
   static final RegExp _vnPhonePattern = RegExp(r'(?<!\d)(?:\+84|84|0)[35789]\d{8}(?!\d)');
   static final RegExp _cccdPattern = RegExp(r'(?<!\d)\d{12}(?!\d)');
   static final RegExp _emailPattern = RegExp(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}');
@@ -35,6 +39,7 @@ abstract final class RedactedLogger {
     var out = input.replaceAll(_bearerPattern, 'Bearer [REDACTED_JWT]');
     out = out.replaceAll(_jwtPattern, '[REDACTED_JWT]');
     out = out.replaceAllMapped(_secretFieldPattern, (m) => '${m.group(1)}[REDACTED]');
+    out = out.replaceAllMapped(_otpPhrasePattern, (m) => '${m.group(1)}[REDACTED_OTP]');
     out = out.replaceAll(_emailPattern, '[REDACTED_EMAIL]');
     out = out.replaceAll(_vnPhonePattern, '[REDACTED_PHONE]');
     out = out.replaceAll(_cccdPattern, '[REDACTED_ID]');

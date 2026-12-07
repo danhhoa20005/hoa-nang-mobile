@@ -8,7 +8,7 @@ description: >-
 
 # Quy trình Kiểm thử & Xác minh (`mobile/test/`)
 
-Quy trình chuẩn cho toàn bộ tầng kiểm thử trong `mobile/`, tuân thủ nguyên tắc **Falsifiability** (test phải fail được khi mã thật hỏng) và **không mock chính đối tượng đang kiểm thử**. Chi tiết xem [TESTING_GUIDELINES.md](../../../mobile/docs/engineering/TESTING_GUIDELINES.md).
+Quy trình chuẩn cho toàn bộ tầng kiểm thử trong `test/` (`mobile/test/` ở monorepo), tuân thủ nguyên tắc **Falsifiability** (test phải fail được khi mã thật hỏng) và **không mock chính đối tượng đang kiểm thử**. Chi tiết xem `docs/engineering/TESTING_GUIDELINES.md` (`mobile/docs/engineering/TESTING_GUIDELINES.md` ở monorepo).
 
 ## Nguyên tắc nền tảng
 

@@ -8,7 +8,7 @@ description: >-
 
 # Quy trình Kiểm toán Bảo mật & Quyền riêng tư (School Mobile)
 
-Quy trình kiểm toán lặp lại được theo OWASP MASVS và các bất biến an toàn trẻ em của Hoa Nắng School. Tham chiếu đầy đủ tại [SECURITY_GUIDELINES.md](../../../mobile/docs/engineering/SECURITY_GUIDELINES.md).
+Quy trình kiểm toán lặp lại được theo OWASP MASVS và các bất biến an toàn trẻ em của Hoa Nắng School. Tham chiếu đầy đủ tại `docs/engineering/SECURITY_GUIDELINES.md` (`mobile/docs/engineering/SECURITY_GUIDELINES.md` ở monorepo).
 
 ## Các bước thực hiện
 

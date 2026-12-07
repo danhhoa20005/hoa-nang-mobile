@@ -33,7 +33,7 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
         query: {'startDate': todayKey, 'endDate': todayKey},
         cancellation: cancellation,
       );
-      return ParentHomeMapper.todayAttendance(requireDataList(body), todayKey);
+      return ParentHomeMapper.todayAttendance(requireDataList(body), todayKey, studentId: studentId);
     });
   }
 
@@ -132,9 +132,10 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
 
   @override
   Future<Result<TuitionDueSummary>> getTuitionDue({required String studentId, Cancellation? cancellation}) {
+    final trimmedStudentId = studentId.trim();
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.tuitionByStudent(studentId), cancellation: cancellation);
-      return ParentHomeMapper.tuitionDue(requireDataList(body));
+      final body = await _client.get(ApiEndpoints.tuitionByStudent(trimmedStudentId), cancellation: cancellation);
+      return ParentHomeMapper.tuitionDue(requireDataList(body), studentId: trimmedStudentId);
     });
   }
 

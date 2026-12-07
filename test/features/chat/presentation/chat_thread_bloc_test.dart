@@ -244,20 +244,23 @@ void main() {
 
     test('polling lỗi kích hoạt backoff và không thay màn bằng lỗi', () async {
       var calls = 0;
+      final secondPoll = Completer<void>();
       when(() => repo.getMessages('c1', before: null, limit: 30, cancellation: any(named: 'cancellation'))).thenAnswer((
         _,
       ) async {
         calls++;
         if (calls == 1) return Result.success(MessageBatch(items: [_m1], hasMore: false));
+        if (!secondPoll.isCompleted) secondPoll.complete();
         return const Result.failure(NetworkFailure());
       });
 
       final bloc = build(
-        pollInterval: const Duration(milliseconds: 30),
+        pollInterval: const Duration(milliseconds: 20),
         maxPollInterval: const Duration(milliseconds: 120),
       );
       bloc.add(const ChatThreadStarted(conversationId: 'c1', myUserId: 'u1'));
-      await Future<void>.delayed(const Duration(milliseconds: 55));
+      await secondPoll.future.timeout(const Duration(seconds: 2));
+      await Future<void>.delayed(Duration.zero);
 
       expect(calls, greaterThanOrEqualTo(2));
       expect(bloc.state.status, LoadStatus.success);

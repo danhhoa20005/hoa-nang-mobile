@@ -77,13 +77,26 @@ abstract final class ParentHomeMapper {
     return map.intOr('unread').clamp(0, 9999);
   }
 
-  static TodayAttendance? todayAttendance(List<JsonMap> items, String todayKey) {
+  static TodayAttendance? todayAttendance(List<JsonMap> items, String todayKey, {String? studentId}) {
     if (items.isEmpty || todayKey.trim().isEmpty) return null;
+    final targetStudent = studentId?.trim();
     JsonMap? match;
+    DateTime? bestStamp;
     for (final item in items) {
-      if (_attendanceDateKeyOf(item) == todayKey) {
+      if (targetStudent != null && targetStudent.isNotEmpty) {
+        final itemStudentId = item.id('studentId');
+        if (itemStudentId != null && itemStudentId.isNotEmpty && itemStudentId != targetStudent) continue;
+      }
+      if (_attendanceDateKeyOf(item) != todayKey) continue;
+      final stamp =
+          item.dateTime('updatedAt') ??
+          item.dateTime('checkOutTime') ??
+          item.dateTime('checkInTime') ??
+          item.dateTime('createdAt');
+      final isNewer = match == null || (stamp != null && (bestStamp == null || !stamp.isBefore(bestStamp)));
+      if (isNewer) {
         match = item;
-        break;
+        bestStamp = stamp ?? bestStamp;
       }
     }
     if (match == null) return null;
@@ -109,8 +122,13 @@ abstract final class ParentHomeMapper {
       items,
       todayKey: todayKey,
       predicate: (item) {
-        if (targetStudent == null || targetStudent.isEmpty) return true;
+        if (item.containsKey('studentNotes')) return false;
         final itemStudentId = item.id('studentId');
+        final itemClassId = item.id('classroomId');
+        if (itemClassId != null && itemClassId.isNotEmpty && (itemStudentId == null || itemStudentId.isEmpty)) {
+          return false;
+        }
+        if (targetStudent == null || targetStudent.isEmpty) return true;
         return itemStudentId == null || itemStudentId.isEmpty || itemStudentId == targetStudent;
       },
     );
@@ -140,8 +158,7 @@ abstract final class ParentHomeMapper {
       todayKey: todayKey,
       predicate: (item) {
         if (targetClass == null || targetClass.isEmpty) return true;
-        final itemClassId = item.id('classroomId');
-        return itemClassId == null || itemClassId.isEmpty || itemClassId == targetClass;
+        return item.id('classroomId') == targetClass;
       },
     );
     if (report == null) return null;
@@ -168,8 +185,7 @@ abstract final class ParentHomeMapper {
     var bestRank = 0;
     DateTime? bestStamp;
     for (final item in items) {
-      final itemStudentId = item.id('studentId');
-      if (itemStudentId != null && itemStudentId.isNotEmpty && itemStudentId != targetStudent) continue;
+      if (item.id('studentId') != targetStudent) continue;
       final pickupDateKey = _parseSchoolDateKey(item.str('pickupDate'));
       if (pickupDateKey != todayKey) continue;
       final status = item.strOr('status').trim().toLowerCase();
@@ -275,11 +291,18 @@ abstract final class ParentHomeMapper {
     );
   }
 
-  static TuitionDueSummary tuitionDue(List<JsonMap> items) {
+  static TuitionDueSummary tuitionDue(List<JsonMap> items, {String? studentId}) {
+    final targetStudent = studentId?.trim();
     var totalRemaining = 0;
     var unpaidCount = 0;
+    var matchedInvoices = 0;
     DateTime? nearestDue;
     for (final item in items) {
+      if (targetStudent != null && targetStudent.isNotEmpty) {
+        final itemStudentId = item.id('studentId');
+        if (itemStudentId != null && itemStudentId.isNotEmpty && itemStudentId != targetStudent) continue;
+      }
+      matchedInvoices += 1;
       final status = item.strOr('status', 'unpaid');
       if (status == 'paid' || status == 'cancelled') continue;
       final total = item.requireMoney('totalAmount');
@@ -295,7 +318,7 @@ abstract final class ParentHomeMapper {
     return TuitionDueSummary(
       totalRemaining: totalRemaining,
       unpaidCount: unpaidCount,
-      totalInvoices: items.length,
+      totalInvoices: matchedInvoices,
       nearestDueDate: nearestDue,
     );
   }

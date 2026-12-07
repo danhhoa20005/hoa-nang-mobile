@@ -43,6 +43,29 @@ class NotificationsView extends StatelessWidget {
     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
   }
 
+  ChildSelectorState? _readChildSelectorState(BuildContext context) {
+    try {
+      return context.read<ChildSelectorBloc>().state;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  ChildSelectorState? _watchChildSelectorState(BuildContext context) {
+    try {
+      return context.watch<ChildSelectorBloc>().state;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
+  bool _isAllowedForParent(AppNotification item, ChildSelectorState? childState, UserRole role) {
+    if (role != UserRole.parent || childState == null || childState.status != LoadStatus.success) return true;
+    final studentId = item.metadata['studentId']?.trim() ?? '';
+    if (studentId.isEmpty) return true;
+    return childState.children.any((c) => c.id == studentId);
+  }
+
   void _syncSelectedChildIfLinked(BuildContext context, AppNotification item, UserRole role) {
     if (role != UserRole.parent) return;
     final studentId = item.metadata['studentId']?.trim() ?? '';
@@ -59,6 +82,7 @@ class NotificationsView extends StatelessWidget {
   }
 
   void _handleOpen(BuildContext context, AppNotification item, UserRole role, {AuthUser? user}) {
+    if (!_isAllowedForParent(item, _readChildSelectorState(context), role)) return;
     _syncSelectedChildIfLinked(context, item, role);
     final otpChallengeId = item.metadata['otpChallengeId']?.trim() ?? '';
     final pickupRecordId = item.metadata['pickupRecordId']?.trim() ?? '';
@@ -148,7 +172,11 @@ class NotificationsView extends StatelessWidget {
         ),
         BlocListener<NotificationsBloc, NotificationsState>(
           listenWhen: (a, b) => a.failedMarkSeq != b.failedMarkSeq && b.failedMarkNotification != null,
-          listener: (context, state) => _showDetailSheet(context, state.failedMarkNotification!),
+          listener: (context, state) {
+            final item = state.failedMarkNotification!;
+            if (!_isAllowedForParent(item, _readChildSelectorState(context), role)) return;
+            _showDetailSheet(context, item);
+          },
         ),
         BlocListener<NotificationsBloc, NotificationsState>(
           listenWhen: (a, b) => a.markAllStatus != b.markAllStatus && b.markAllStatus == SubmitStatus.success,
@@ -174,6 +202,13 @@ class NotificationsView extends StatelessWidget {
       child: BlocBuilder<NotificationsBloc, NotificationsState>(
         builder: (context, state) {
           final bloc = context.read<NotificationsBloc>();
+          final childState = role == UserRole.parent ? _watchChildSelectorState(context) : null;
+          final visibleItems = role == UserRole.parent && childState != null && childState.status == LoadStatus.success
+              ? state.items.where((it) => _isAllowedForParent(it, childState, role)).toList(growable: false)
+              : state.items;
+          final effectiveStatus = state.status == LoadStatus.success && visibleItems.isEmpty && !state.hasMore
+              ? LoadStatus.empty
+              : state.status;
           final canMarkAll = state.unreadCount > 0 && state.markAllStatus != SubmitStatus.submitting;
           return Scaffold(
             appBar: AppBar(
@@ -212,7 +247,7 @@ class NotificationsView extends StatelessWidget {
                 ),
                 Expanded(
                   child: AsyncContent(
-                    status: state.status,
+                    status: effectiveStatus,
                     failure: state.failure,
                     emptyTitle: state.unreadOnly ? l10n.notificationsEmptyUnreadTitle : l10n.notificationsEmptyTitle,
                     emptyMessage: l10n.notificationsEmptyMessage,
@@ -221,7 +256,9 @@ class NotificationsView extends StatelessWidget {
                     onRefresh: () => _refresh(context),
                     builder: (_) => _NotificationsList(
                       state: state,
+                      items: visibleItems,
                       onTapItem: (item) {
+                        if (!_isAllowedForParent(item, _readChildSelectorState(context), role)) return;
                         if (item.isRead) {
                           _handleOpen(context, item, role, user: user);
                         } else {
@@ -242,9 +279,15 @@ class NotificationsView extends StatelessWidget {
 }
 
 class _NotificationsList extends StatelessWidget {
-  const _NotificationsList({required this.state, required this.onTapItem, required this.onLoadMore});
+  const _NotificationsList({
+    required this.state,
+    required this.items,
+    required this.onTapItem,
+    required this.onLoadMore,
+  });
 
   final NotificationsState state;
+  final List<AppNotification> items;
   final ValueChanged<AppNotification> onTapItem;
   final VoidCallback onLoadMore;
 
@@ -290,7 +333,7 @@ class _NotificationsList extends StatelessWidget {
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: AppSpacing.page,
-        itemCount: state.items.length + 1 + (state.loadingMore ? 1 : 0),
+        itemCount: items.length + 1 + (state.loadingMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
         itemBuilder: (context, index) {
           if (index == 0) {
@@ -300,16 +343,16 @@ class _NotificationsList extends StatelessWidget {
             );
           }
           final itemIndex = index - 1;
-          if (itemIndex >= state.items.length) {
+          if (itemIndex >= items.length) {
             return const Padding(
               padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: Center(child: CircularProgressIndicator()),
             );
           }
-          final item = state.items[itemIndex];
+          final item = items[itemIndex];
           final currKey = item.createdAt == null ? '' : SchoolTime.dateKey(item.createdAt!);
-          final prevKey = itemIndex > 0 && state.items[itemIndex - 1].createdAt != null
-              ? SchoolTime.dateKey(state.items[itemIndex - 1].createdAt!)
+          final prevKey = itemIndex > 0 && items[itemIndex - 1].createdAt != null
+              ? SchoolTime.dateKey(items[itemIndex - 1].createdAt!)
               : null;
           final showDateHeader = itemIndex == 0 || currKey != prevKey;
           final marking = state.markingIds.contains(item.id);

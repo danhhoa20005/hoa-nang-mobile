@@ -21,19 +21,36 @@ class TuitionDetailPage extends StatelessWidget {
   final String invoiceId;
   final TuitionInvoice? initialInvoice;
 
+  static ChildSelectorState? _readChildSelectorState(BuildContext context) {
+    try {
+      return context.read<ChildSelectorBloc>().state;
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final studentId = initialInvoice?.studentId ?? context.read<ChildSelectorBloc>().state.selectedId;
+    final childState = _readChildSelectorState(context);
+    final candidateInitial = initialInvoice;
+    final verifiedInitial =
+        (candidateInitial != null &&
+            childState != null &&
+            childState.status == LoadStatus.success &&
+            !childState.children.any((c) => c.id == candidateInitial.studentId))
+        ? null
+        : candidateInitial;
+    final studentId = verifiedInitial?.studentId ?? childState?.selectedId;
     return BlocProvider(
       lazy: false,
       create: (_) {
         final bloc = sl<TuitionDetailBloc>();
-        if (initialInvoice != null || (studentId != null && studentId.isNotEmpty)) {
-          bloc.add(TuitionDetailStarted(invoiceId: invoiceId, initialInvoice: initialInvoice, studentId: studentId));
+        if (verifiedInitial != null || (studentId != null && studentId.isNotEmpty)) {
+          bloc.add(TuitionDetailStarted(invoiceId: invoiceId, initialInvoice: verifiedInitial, studentId: studentId));
         }
         return bloc;
       },
-      child: _TuitionDetailView(invoiceId: invoiceId, initialInvoice: initialInvoice),
+      child: _TuitionDetailView(invoiceId: invoiceId, initialInvoice: verifiedInitial),
     );
   }
 }

@@ -251,16 +251,15 @@ void main() {
           paymentsStatus: LoadStatus.loading,
           adjustmentsStatus: LoadStatus.loading,
         ),
-        TuitionDetailState(
+        const TuitionDetailState(
           status: LoadStatus.success,
           invoiceId: 'inv-1',
           studentId: 'stu-1',
           invoice: _inv1,
           paymentsStatus: LoadStatus.success,
-          payments: const [_payment],
+          payments: [_payment],
           adjustmentsStatus: LoadStatus.failure,
-          adjustmentsFailure: const NetworkFailure(),
-          lastUpdated: _fixedNow,
+          adjustmentsFailure: NetworkFailure(),
         ),
       ],
     );

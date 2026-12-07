@@ -15,9 +15,13 @@ class TuitionRepositoryImpl implements TuitionRepository {
 
   @override
   Future<Result<List<TuitionInvoice>>> getStudentInvoices(String studentId, {Cancellation? cancellation}) {
+    final targetStudentId = studentId.trim();
+    if (targetStudentId.isEmpty) return Future.value(const Result.success([]));
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.tuitionByStudent(studentId), cancellation: cancellation);
-      return requireDataList(body).map(TuitionMapper.invoiceFromJson).toList(growable: false);
+      final body = await _client.get(ApiEndpoints.tuitionByStudent(targetStudentId), cancellation: cancellation);
+      return requireDataList(
+        body,
+      ).map(TuitionMapper.invoiceFromJson).where((inv) => inv.studentId == targetStudentId).toList(growable: false);
     });
   }
 

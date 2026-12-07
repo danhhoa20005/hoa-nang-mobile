@@ -5,7 +5,7 @@ description: "Quy chuẩn kiểm thử (Unit, BLoC, Widget, Golden), Code Review
 
 # Quy chuẩn Kiểm thử, Code Review & Cổng Chất lượng
 
-> **Phạm vi:** Viết/sửa test trong `mobile/test/`, review mã nguồn/PR và chạy kiểm định trước khi bàn giao. Chi tiết xem [TESTING_GUIDELINES.md](../../mobile/docs/engineering/TESTING_GUIDELINES.md) và [CODE_REVIEW_CHECKLIST.md](../../mobile/docs/engineering/CODE_REVIEW_CHECKLIST.md).
+> **Phạm vi:** Viết/sửa test trong `test/` (`mobile/test/` ở monorepo), review mã nguồn/PR và chạy kiểm định trước khi bàn giao. Chi tiết xem `docs/engineering/TESTING_GUIDELINES.md` và `docs/engineering/CODE_REVIEW_CHECKLIST.md` (hoặc dưới tiền tố `mobile/` trong monorepo).
 
 ## 1. Nguyên tắc Kiểm thử (Falsifiability & Không giả lập sai)
 
