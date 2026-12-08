@@ -45,6 +45,12 @@ class ConversationTile extends StatelessWidget {
         ? l10n.chatDraftBadge(draft)
         : (conversation.lastMessageText.isNotEmpty ? conversation.lastMessageText : l10n.chatNoMessagesPreview);
     final rolePill = isParentViewer ? l10n.chatRoleHomeroomTeacher : null;
+    final isLargeText = MediaQuery.textScalerOf(context).scale(1) >= 1.35;
+    final timeStyle = theme.textTheme.labelSmall?.copyWith(
+      color: hasUnread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+      fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w400,
+    );
+    final formattedTime = conversation.lastMessageAt != null ? _formatTime(conversation.lastMessageAt!) : null;
 
     return Opacity(
       opacity: archiving ? 0.6 : 1,
@@ -64,28 +70,37 @@ class ConversationTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppReadableText(
-                          conversation.otherName,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: hasUnread ? FontWeight.w800 : FontWeight.w600,
-                          ),
-                        ),
+                  if (isLargeText) ...[
+                    AppReadableText(
+                      conversation.otherName,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: hasUnread ? FontWeight.w800 : FontWeight.w600,
                       ),
-                      if (conversation.lastMessageAt != null) ...[
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          _formatTime(conversation.lastMessageAt!),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: hasUnread ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-                            fontWeight: hasUnread ? FontWeight.w700 : FontWeight.w400,
+                    ),
+                    if (formattedTime != null) ...[
+                      const SizedBox(height: 2),
+                      Text(formattedTime, maxLines: 1, overflow: TextOverflow.ellipsis, style: timeStyle),
+                    ],
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AppReadableText(
+                            conversation.otherName,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: hasUnread ? FontWeight.w800 : FontWeight.w600,
+                            ),
                           ),
                         ),
+                        if (formattedTime != null) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            flex: 0,
+                            child: Text(formattedTime, maxLines: 1, overflow: TextOverflow.ellipsis, style: timeStyle),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
                   if (subtitle.isNotEmpty || rolePill != null) ...[
                     const SizedBox(height: AppSpacing.xxs),
                     Wrap(

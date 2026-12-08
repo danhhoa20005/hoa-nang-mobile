@@ -1,7 +1,7 @@
 name: school_mobile
 description: "Ứng dụng di động Hoa Nắng School cho Phụ huynh và Giáo viên."
 publish_to: 'none'
-version: 0.2.2+4
+version: 0.2.3+5
 
 environment:
   sdk: ^3.12.2
