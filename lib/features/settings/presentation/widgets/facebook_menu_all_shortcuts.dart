@@ -525,15 +525,16 @@ abstract final class FacebookAllShortcutsCatalog {
           onTap: () => c.push(_PR.payrollFor(role)),
           keywords: 'phieu luong payroll',
         ),
-        _entry(
-          title: l.settingsStaffLeave,
-          group: l.menuGroupPersonalLeave,
-          icon: Icons.event_busy_rounded,
-          imageAsset: _K.moduleCalendar,
-          accentColor: AppPalette.cardinalRed,
-          onTap: () => c.push(_PR.staffLeaveFor(role)),
-          keywords: 'don nghi ca nhan staff leave',
-        ),
+        if (role.canSubmitStaffLeave)
+          _entry(
+            title: l.settingsStaffLeave,
+            group: l.menuGroupPersonalLeave,
+            icon: Icons.event_busy_rounded,
+            imageAsset: _K.moduleCalendar,
+            accentColor: AppPalette.cardinalRed,
+            onTap: () => c.push(_PR.staffLeaveFor(role)),
+            keywords: 'don nghi ca nhan staff leave',
+          ),
       ],
       if (isAnyTenantModuleEnabled(c, TenantModules.hrInternalAnyOf))
         _entry(

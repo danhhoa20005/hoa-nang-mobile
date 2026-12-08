@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -18,13 +20,24 @@ class StaffPayrollRepositoryImpl implements StaffPayrollRepository {
 
   @override
   Future<Result<MyPayrollData>> getMyPayroll({required int month, required int year, Cancellation? cancellation}) {
+    if (month < 1 || month > 12 || year < 2000) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'INVALID_PAYROLL_PERIOD')));
+    }
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.myPayroll,
         query: {'month': month, 'year': year},
         cancellation: cancellation,
       );
-      return StaffPayrollMapper.myPayroll(requireDataMap(body));
+      final parsed = StaffPayrollMapper.myPayroll(requireDataMap(body));
+      if ((parsed.month != 0 && parsed.month != month) || (parsed.year != 0 && parsed.year != year)) {
+        throw const AppException(MalformedResponseFailure(message: 'Payroll response period mismatch'));
+      }
+      final slip = parsed.payroll;
+      if (slip != null && (slip.id.trim().isEmpty || slip.month != month || slip.year != year)) {
+        throw const AppException(MalformedResponseFailure(message: 'Payroll slip identifier or period mismatch'));
+      }
+      return parsed;
     });
   }
 

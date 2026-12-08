@@ -94,6 +94,7 @@ void main() {
           classroomId: 'c1',
           dateKey: '2026-12-05',
           changes: any(named: 'changes'),
+          cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
       // Giả lập server thực chất đã lưu được s1 nhưng chưa lưu được s2 trước khi mất kết nối:

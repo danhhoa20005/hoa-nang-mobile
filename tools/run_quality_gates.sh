@@ -12,6 +12,16 @@ if [[ "$MODE" != "--fast" && "$MODE" != "--full" ]]; then
   exit 2
 fi
 
+echo "=== [0/5] Redacted Secret & Credential Scan (OPS-01) ==="
+python3 tools/scan_secrets.py --self-test
+python3 tools/scan_secrets.py
+
+echo "=== [0b/5] Single-Source Version Provenance & Supply Chain Check (OPS-05 / OPS-08) ==="
+python3 tools/verify_version_provenance.py --self-test
+python3 tools/verify_version_provenance.py
+python3 tools/verify_supply_chain.py --self-test
+python3 tools/verify_supply_chain.py
+
 echo "=== [1/5] Dart Format Check (page_width=120) ==="
 dart format -l 120 --output=none --set-exit-if-changed lib test integration_test test_driver tools
 

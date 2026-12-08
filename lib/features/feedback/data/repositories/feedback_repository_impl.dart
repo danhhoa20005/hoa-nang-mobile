@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -15,13 +17,24 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
 
   @override
   Future<Result<List<ParentFeedback>>> getFeedback({String? studentId, Cancellation? cancellation}) {
+    final targetStudentId = studentId?.trim() ?? '';
+    if (targetStudentId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.parentFeedback,
-        query: {'studentId': studentId},
+        query: {'studentId': targetStudentId},
         cancellation: cancellation,
       );
-      return requireDataList(body).map(FeedbackMapper.fromJson).toList(growable: false);
+      final items = requireDataList(body).map(FeedbackMapper.fromJson).toList(growable: false);
+      for (final item in items) {
+        final itemSid = item.studentId?.trim() ?? '';
+        if (itemSid.isNotEmpty && itemSid != targetStudentId) {
+          throw const AppException(ForbiddenFailure());
+        }
+      }
+      return items;
     });
   }
 

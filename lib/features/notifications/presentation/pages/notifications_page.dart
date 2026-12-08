@@ -225,9 +225,44 @@ class NotificationsView extends StatelessWidget {
           final visibleItems = role == UserRole.parent && childState != null
               ? state.items.where((it) => _isAllowedForParent(it, childState, role)).toList(growable: false)
               : state.items;
-          final effectiveStatus = state.status == LoadStatus.success && visibleItems.isEmpty && !state.hasMore
-              ? LoadStatus.empty
-              : state.status;
+          final hasChildScopedItems =
+              role == UserRole.parent && state.items.any((it) => it.metadata['studentId']?.trim().isNotEmpty ?? false);
+          final isChildScopePending =
+              role == UserRole.parent &&
+              childState != null &&
+              (childState.status == LoadStatus.initial || childState.status == LoadStatus.loading);
+          final isChildScopeFailed =
+              role == UserRole.parent && childState != null && childState.status == LoadStatus.failure;
+          if (role == UserRole.parent &&
+              state.status == LoadStatus.success &&
+              visibleItems.length < 4 &&
+              state.hasMore &&
+              !state.loadingMore &&
+              !isChildScopePending &&
+              !isChildScopeFailed) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (context.mounted) {
+                bloc.add(const NotificationsMoreRequested());
+              }
+            });
+          }
+          final LoadStatus effectiveStatus;
+          if (state.status == LoadStatus.success && visibleItems.isEmpty) {
+            if (isChildScopePending && hasChildScopedItems) {
+              effectiveStatus = LoadStatus.loading;
+            } else if (isChildScopeFailed && hasChildScopedItems) {
+              effectiveStatus = LoadStatus.failure;
+            } else if (state.hasMore) {
+              effectiveStatus = LoadStatus.loading;
+            } else {
+              effectiveStatus = LoadStatus.empty;
+            }
+          } else {
+            effectiveStatus = state.status;
+          }
+          final effectiveFailure = isChildScopeFailed && effectiveStatus == LoadStatus.failure
+              ? (state.failure ?? childState.failure)
+              : state.failure;
           final canMarkAll = state.unreadCount > 0 && state.markAllStatus != SubmitStatus.submitting;
           final isCompactBar =
               MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
@@ -281,11 +316,20 @@ class NotificationsView extends StatelessWidget {
                 Expanded(
                   child: AsyncContent(
                     status: effectiveStatus,
-                    failure: state.failure,
+                    failure: effectiveFailure,
                     emptyTitle: state.unreadOnly ? l10n.notificationsEmptyUnreadTitle : l10n.notificationsEmptyTitle,
                     emptyMessage: l10n.notificationsEmptyMessage,
                     emptyIcon: Icons.notifications_none_rounded,
-                    onRetry: () => bloc.add(const NotificationsStarted()),
+                    onRetry: () {
+                      if (isChildScopeFailed) {
+                        try {
+                          context.read<ChildSelectorBloc>().add(const ChildSelectorStarted());
+                        } on ProviderNotFoundException {
+                          // Widget test không bọc ChildSelectorBloc.
+                        }
+                      }
+                      bloc.add(const NotificationsStarted());
+                    },
                     onRefresh: () => _refresh(context),
                     builder: (_) => _NotificationsList(
                       state: state,

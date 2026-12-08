@@ -8,6 +8,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/change_password_bloc.dart';
@@ -77,6 +78,7 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
       builder: (context, state) {
         final busy = state.status == SubmitStatus.submitting;
         final failure = state.status == SubmitStatus.failure ? state.failure : null;
+        final isUnknownWrite = failure is TimeoutFailure || failure is NetworkFailure;
         final currentErr = switch (failure) {
           ValidationFailure(code: 'CURRENT_REQUIRED') => l10n.commonRequiredField,
           BadRequestFailure() => l10n.passwordWrongCurrent,
@@ -89,7 +91,10 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
         };
         final confirmErr = switch (failure) {
           ValidationFailure(code: 'PASSWORD_MISMATCH') => l10n.passwordMismatch,
-          _ when failure != null && currentErr == null && newErr == null => failureMessage(l10n, failure),
+          _ when failure != null && !isUnknownWrite && currentErr == null && newErr == null => failureMessage(
+            l10n,
+            failure,
+          ),
           _ => null,
         };
         final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
@@ -103,6 +108,18 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(gutter, AppSpacing.md, gutter, AppSpacing.xl),
                   children: [
+                    if (isUnknownWrite) ...[
+                      AppUnknownWriteState(
+                        title: l10n.acctUnknownWriteTitle,
+                        message: l10n.acctUnknownWriteFallback,
+                        reconcileLabel: l10n.attendanceReloadStatus,
+                        onReconcile: () {
+                          context.read<ChangePasswordBloc>().add(const ChangePasswordUnknownCleared());
+                          context.read<AuthBloc>().add(const AuthSessionRevalidated());
+                        },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                     Text(l10n.passwordRule, style: Theme.of(context).textTheme.bodyMedium),
                     const SizedBox(height: AppSpacing.md),
                     AppTextField(
@@ -138,13 +155,15 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
                     AppButton(
                       label: l10n.passwordSubmit,
                       loading: busy,
-                      onPressed: () => context.read<ChangePasswordBloc>().add(
-                        ChangePasswordSubmitted(
-                          currentPassword: _current.text,
-                          newPassword: _new.text,
-                          confirmPassword: _confirm.text,
-                        ),
-                      ),
+                      onPressed: isUnknownWrite
+                          ? null
+                          : () => context.read<ChangePasswordBloc>().add(
+                              ChangePasswordSubmitted(
+                                currentPassword: _current.text,
+                                newPassword: _new.text,
+                                confirmPassword: _confirm.text,
+                              ),
+                            ),
                     ),
                   ],
                 ),

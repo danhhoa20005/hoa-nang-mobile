@@ -7,8 +7,17 @@ import '../../../auth/domain/entities/auth_entities.dart';
 import '../entities/notification_item.dart';
 import 'notifications_usecases.dart';
 
-/// Lý do kết quả phân tích gói `data` của thông báo đẩy (`MF-21` / `MTEST-13..14`).
-enum PushPayloadParseStatus { valid, unsupportedVersion, unknownType, malformedEventId, expired, unsafeTarget }
+/// Lý do kết quả phân tích gói `data` của thông báo đẩy (`MF-21` / `MTEST-13..14` / `AUD-06`).
+enum PushPayloadParseStatus {
+  valid,
+  unsupportedVersion,
+  unknownType,
+  malformedEventId,
+  malformedScope,
+  missingRequiredScope,
+  expired,
+  unsafeTarget,
+}
 
 /// Gói tín hiệu thông báo đẩy đã qua xác thực lược đồ `v = "1"` (thuần Dart, không giữ PII).
 final class PushPayloadEnvelope extends Equatable {
@@ -19,6 +28,7 @@ final class PushPayloadEnvelope extends Equatable {
     this.conversationId,
     this.notificationId,
     this.tenantId,
+    this.recipientUserId,
     this.studentId,
     this.expiresAt,
   });
@@ -29,13 +39,24 @@ final class PushPayloadEnvelope extends Equatable {
   final String? conversationId;
   final String? notificationId;
   final String? tenantId;
+  final String? recipientUserId;
   final String? studentId;
   final DateTime? expiresAt;
 
   bool get isChatEvent => type == 'chat.message.created' || type == 'chat.refresh';
 
   @override
-  List<Object?> get props => [version, type, eventId, conversationId, notificationId, tenantId, studentId, expiresAt];
+  List<Object?> get props => [
+    version,
+    type,
+    eventId,
+    conversationId,
+    notificationId,
+    tenantId,
+    recipientUserId,
+    studentId,
+    expiresAt,
+  ];
 }
 
 /// Kết quả phân tích gói `data` từ FCM.
@@ -56,7 +77,7 @@ final class PushPayloadParseResult extends Equatable {
   List<Object?> get props => [status, envelope];
 }
 
-/// Ngữ cảnh phiên đăng nhập hiện hành dùng để kiểm tra chéo phạm vi sự kiện push trong RAM (`§7.3..7.4`).
+/// Ngữ cảnh phiên đăng nhập hiện hành dùng để kiểm tra chéo phạm vi sự kiện push trong RAM (`§7.3..7.4` / `AUD-06`).
 final class PushSessionContext extends Equatable {
   const PushSessionContext({
     required this.tenantId,
@@ -66,7 +87,8 @@ final class PushSessionContext extends Equatable {
     this.enabledModules = const <String>{},
     this.moduleGateConfigured = false,
     this.allowedStudentIds,
-  });
+    bool? childScopeVerified,
+  }) : childScopeVerified = childScopeVerified ?? (allowedStudentIds != null);
 
   final String tenantId;
   final String userId;
@@ -75,8 +97,11 @@ final class PushSessionContext extends Equatable {
   final Set<String> enabledModules;
   final bool moduleGateConfigured;
   final Set<String>? allowedStudentIds;
+  final bool childScopeVerified;
 
   bool get isAuthenticated => tenantId.isNotEmpty && userId.isNotEmpty && role != UserRole.unsupported;
+
+  bool get isChildScopeVerified => childScopeVerified && allowedStudentIds != null;
 
   bool isModuleEnabled(String moduleKey) {
     if (!moduleGateConfigured) return true;
@@ -92,10 +117,11 @@ final class PushSessionContext extends Equatable {
     enabledModules,
     moduleGateConfigured,
     allowedStudentIds,
+    childScopeVerified,
   ];
 }
 
-/// Bộ phân tích nghiêm ngặt payload `data` phiên bản `v = "1"` (`§9.2`, `§9.3`, `MTEST-13`).
+/// Bộ phân tích nghiêm ngặt payload `data` phiên bản `v = "1"` (`§9.2`, `§9.3`, `MTEST-13`, `AUD-06`).
 abstract final class PushPayloadParser {
   static const Set<String> supportedTypes = {
     'notification.refresh',
@@ -111,6 +137,18 @@ abstract final class PushPayloadParser {
     'staff.notice',
   };
 
+  /// Nhóm tín hiệu làm mới tổng quát không chứa định danh tài nguyên con.
+  static const Set<String> genericRefreshTypes = {'notification.refresh', 'chat.refresh'};
+
+  /// Nhóm sự kiện gắn với hồ sơ học sinh cụ thể khi tài khoản đang ở vai trò Phụ huynh.
+  static const Set<String> parentChildScopedTypes = {
+    'attendance.updated',
+    'care.updated',
+    'pickup.updated',
+    'leave.reviewed',
+    'tuition.updated',
+  };
+
   static final RegExp _opaqueIdPattern = RegExp(r'^[A-Za-z0-9_.:-]{4,128}$');
   static final RegExp _shortOpaquePattern = RegExp(r'^[A-Za-z0-9_.:-]{1,64}$');
   static final RegExp _mongoObjectIdPattern = RegExp(r'^[a-fA-F0-9]{24}$');
@@ -121,7 +159,16 @@ abstract final class PushPayloadParser {
 
   static const List<String> _urlLikeKeys = ['link', 'url', 'route', 'redirect', 'deepLink', 'target'];
 
-  /// Xác thực lược đồ, hạn dùng `expiresAt` và từ chối mọi URL ngoài / path traversal.
+  static (String?, bool) _parseOptionalScopeId(Map<String, String> data, String key) {
+    if (!data.containsKey(key)) return (null, true);
+    final raw = (data[key] ?? '').trim();
+    if (raw.isEmpty || !_shortOpaquePattern.hasMatch(raw)) {
+      return (null, false);
+    }
+    return (raw, true);
+  }
+
+  /// Xác thực lược đồ, trường phạm vi bắt buộc, hạn dùng `expiresAt` và từ chối mọi URL ngoài / path traversal.
   static PushPayloadParseResult parse(Map<String, String> data, {DateTime? now}) {
     final version = (data['v'] ?? '').trim();
     if (version != '1') {
@@ -147,39 +194,56 @@ abstract final class PushPayloadParser {
     }
 
     DateTime? expiresAt;
-    final rawExpires = (data['expiresAt'] ?? '').trim();
-    if (rawExpires.isNotEmpty) {
+    if (data.containsKey('expiresAt')) {
+      final rawExpires = (data['expiresAt'] ?? '').trim();
+      if (rawExpires.isEmpty) {
+        return const PushPayloadParseResult.rejected(PushPayloadParseStatus.expired);
+      }
       final parsed = DateTime.tryParse(rawExpires)?.toUtc();
       if (parsed == null) {
         return const PushPayloadParseResult.rejected(PushPayloadParseStatus.expired);
       }
       final referenceNow = (now ?? DateTime.now()).toUtc();
-      if (parsed.isBefore(referenceNow)) {
+      if (!parsed.isAfter(referenceNow)) {
         return const PushPayloadParseResult.rejected(PushPayloadParseStatus.expired);
       }
       expiresAt = parsed;
     }
 
-    final rawConvId = (data['conversationId'] ?? '').trim();
-    if (rawConvId.isNotEmpty && !_mongoObjectIdPattern.hasMatch(rawConvId)) {
-      return const PushPayloadParseResult.rejected(PushPayloadParseStatus.unsafeTarget);
+    String? conversationId;
+    if (data.containsKey('conversationId')) {
+      final rawConvId = (data['conversationId'] ?? '').trim();
+      if (rawConvId.isEmpty || !_mongoObjectIdPattern.hasMatch(rawConvId)) {
+        return const PushPayloadParseResult.rejected(PushPayloadParseStatus.unsafeTarget);
+      }
+      conversationId = rawConvId;
     }
 
-    final rawNotifId = (data['notificationId'] ?? '').trim();
-    final notificationId = rawNotifId.isNotEmpty && _shortOpaquePattern.hasMatch(rawNotifId) ? rawNotifId : null;
-    final rawTenantId = (data['tenantId'] ?? '').trim();
-    final tenantId = rawTenantId.isNotEmpty && _shortOpaquePattern.hasMatch(rawTenantId) ? rawTenantId : null;
-    final rawStudentId = (data['studentId'] ?? '').trim();
-    final studentId = rawStudentId.isNotEmpty && _shortOpaquePattern.hasMatch(rawStudentId) ? rawStudentId : null;
+    final (notificationId, notifOk) = _parseOptionalScopeId(data, 'notificationId');
+    final (tenantId, tenantOk) = _parseOptionalScopeId(data, 'tenantId');
+    final (recipientUserId, recipientOk) = _parseOptionalScopeId(data, 'recipientUserId');
+    final (studentId, studentOk) = _parseOptionalScopeId(data, 'studentId');
+    if (!notifOk || !tenantOk || !recipientOk || !studentOk) {
+      return const PushPayloadParseResult.rejected(PushPayloadParseStatus.malformedScope);
+    }
+
+    final isGenericRefresh = genericRefreshTypes.contains(type);
+    if (!isGenericRefresh && tenantId == null) {
+      return const PushPayloadParseResult.rejected(PushPayloadParseStatus.missingRequiredScope);
+    }
+    if (type == 'chat.message.created' && conversationId == null) {
+      return const PushPayloadParseResult.rejected(PushPayloadParseStatus.missingRequiredScope);
+    }
 
     return PushPayloadParseResult.valid(
       PushPayloadEnvelope(
         version: version,
         type: type,
         eventId: eventId,
-        conversationId: rawConvId.isEmpty ? null : rawConvId,
+        conversationId: conversationId,
         notificationId: notificationId,
         tenantId: tenantId,
+        recipientUserId: recipientUserId,
         studentId: studentId,
         expiresAt: expiresAt,
       ),
@@ -187,18 +251,32 @@ abstract final class PushPayloadParser {
   }
 }
 
-/// Kiểm tra phạm vi âm tính (cross-tenant / sai học sinh của Phụ huynh) trước khi cho phép
-/// bất kỳ invalidation hay điều hướng nào xảy ra (`MTEST-14`).
+/// Kiểm tra xem sự kiện [envelope] có yêu cầu danh sách con đã xác minh khi người dùng là Phụ huynh hay không.
+bool requiresVerifiedParentChildScope(PushPayloadEnvelope envelope, PushSessionContext session) =>
+    session.role == UserRole.parent &&
+    (envelope.studentId != null || PushPayloadParser.parentChildScopedTypes.contains(envelope.type));
+
+/// Kiểm tra phạm vi âm tính (cross-tenant / sai người nhận / chưa xác minh hoặc sai học sinh của Phụ huynh)
+/// trước khi cho phép bất kỳ invalidation hay điều hướng nào xảy ra (`MTEST-14` / `AUD-06`).
 bool isPushEnvelopeAllowedInSession(PushPayloadEnvelope envelope, PushSessionContext session) {
   if (!session.isAuthenticated) return false;
+  final isGenericRefresh = PushPayloadParser.genericRefreshTypes.contains(envelope.type);
+  if (!isGenericRefresh && envelope.tenantId == null) {
+    return false;
+  }
   if (envelope.tenantId != null && envelope.tenantId != session.tenantId) {
     return false;
   }
-  if (session.role == UserRole.parent &&
-      envelope.studentId != null &&
-      session.allowedStudentIds != null &&
-      !session.allowedStudentIds!.contains(envelope.studentId)) {
+  if (envelope.recipientUserId != null && envelope.recipientUserId != session.userId) {
     return false;
+  }
+  if (requiresVerifiedParentChildScope(envelope, session)) {
+    if (!session.isChildScopeVerified) return false;
+    final allowed = session.allowedStudentIds;
+    if (allowed == null || allowed.isEmpty) return false;
+    if (envelope.studentId != null && !allowed.contains(envelope.studentId)) {
+      return false;
+    }
   }
   return true;
 }

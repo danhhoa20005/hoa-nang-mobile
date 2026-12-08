@@ -147,9 +147,7 @@ class _MealReceiptSheetState extends State<_MealReceiptSheet> {
                     message: failureMessage(l10n, failure!),
                     reconcileLabel: l10n.commonRetry,
                     onReconcile: () {
-                      context.read<NutritionBloc>()
-                        ..add(const NutritionMealReceiptStatusCleared())
-                        ..add(NutritionMealServingRefreshed(dateKey: widget.record.dateKey));
+                      context.read<NutritionBloc>().add(NutritionMealServingRefreshed(dateKey: widget.record.dateKey));
                     },
                   ),
                 ] else if (serverError != null && serverError.isNotEmpty) ...[

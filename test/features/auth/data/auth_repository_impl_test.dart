@@ -140,7 +140,13 @@ void main() {
     var cleared = false;
     events.registerCacheClearer(() => cleared = true);
     await tokens.writeToken('jwt-active');
-    when(() => client.post('/auth/logout', body: {'all': true})).thenThrow(const AppException(NetworkFailure()));
+    when(
+      () => client.post(
+        '/auth/logout',
+        body: {'all': true},
+        cancellation: any(named: 'cancellation'),
+      ),
+    ).thenThrow(const AppException(NetworkFailure()));
 
     final outcome = await repo.logout(allDevices: true);
     expect(outcome.localSessionCleared, isTrue);
@@ -151,7 +157,11 @@ void main() {
     expect(cleared, isTrue);
     verifyInOrder([
       () => client.cancelAll(),
-      () => client.post('/auth/logout', body: {'all': true}),
+      () => client.post(
+        '/auth/logout',
+        body: {'all': true},
+        cancellation: any(named: 'cancellation'),
+      ),
       () => client.cancelAll(),
     ]);
   });
@@ -168,7 +178,13 @@ void main() {
         sessionEvents: events,
       );
       await faulty.writeToken('jwt-active');
-      when(() => client.post('/auth/logout', body: {'all': true})).thenAnswer((_) async => {'success': true});
+      when(
+        () => client.post(
+          '/auth/logout',
+          body: {'all': true},
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer((_) async => {'success': true});
 
       final ok = await faultyRepo.logout(allDevices: true);
       expect(ok.isFullyConfirmed, isTrue);

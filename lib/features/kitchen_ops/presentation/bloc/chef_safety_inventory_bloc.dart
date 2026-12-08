@@ -18,8 +18,9 @@ part 'chef_safety_inventory_state.dart';
 
 /// BLoC quản lý Tab 3 **Kho FEFO, ATTP 3 bước, Lưu mẫu 24h & Đề xuất/Thiết bị** (`/chef/inventory`).
 class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyInventoryState> {
-  ChefSafetyInventoryBloc(this._repo, {DateTime Function()? clock})
+  ChefSafetyInventoryBloc(this._repo, {DateTime Function()? clock, bool isKitchenHelper = false})
     : _clock = clock ?? DateTime.now,
+      _isKitchenHelper = isKitchenHelper,
       super(const ChefSafetyInventoryState()) {
     on<ChefSafetyInventoryLoaded>(_onLoaded, transformer: restartable());
     on<ChefSafetyInventoryRefreshed>(_onRefreshed, transformer: droppable());
@@ -32,6 +33,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
         e.status == 'disposed_normal'
             ? PureL10n.pKitchMsgSampleDisposedNormal()
             : PureL10n.pKitchMsgSampleStatusUpdated(),
+        chefOnly: true,
       ),
       transformer: droppable(),
     );
@@ -59,6 +61,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
 
   final KitchenOpsRepository _repo;
   final DateTime Function() _clock;
+  final bool _isKitchenHelper;
   int _loadEpoch = 0;
   Cancellation? _loadCancel;
 
@@ -132,8 +135,14 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
   Future<void> _runWrite<T>(
     Emitter<ChefSafetyInventoryState> emit,
     Future<Result<T>> Function() action,
-    String successMessage,
-  ) async {
+    String successMessage, {
+    bool chefOnly = false,
+  }) async {
+    if (state.submitStatus == SubmitStatus.submitting) return;
+    if (chefOnly && _isKitchenHelper) {
+      emit(state.copyWith(submitStatus: SubmitStatus.failure, submitFailure: const ForbiddenFailure()));
+      return;
+    }
     final dateKey = state.dateKey.isNotEmpty ? state.dateKey : SchoolTime.todayKey(_clock());
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await action();
@@ -156,6 +165,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
       note: e.note,
     ),
     PureL10n.pKitchMsgSafetyStepSaved(e.step, e.mealType.label),
+    chefOnly: true,
   );
 
   Future<void> _onFoodSampleCreated(ChefFoodSampleCreated e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(
@@ -173,6 +183,7 @@ class ChefSafetyInventoryBloc extends Bloc<ChefSafetyInventoryEvent, ChefSafetyI
       notes: e.notes,
     ),
     PureL10n.pKitchMsgSampleCreated(e.dishName),
+    chefOnly: true,
   );
 
   Future<void> _onIngredientCreated(ChefIngredientCreated e, Emitter<ChefSafetyInventoryState> emit) => _runWrite(

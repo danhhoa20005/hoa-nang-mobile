@@ -357,31 +357,66 @@ class _ParentDayCard extends StatelessWidget {
           tintForeground: tone.foreground,
         );
 
+    final stackBadges =
+        (isToday || day.totalCalories > 0) &&
+        (MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
+            MediaQuery.textScalerOf(context).scale(1.0) >= 1.35);
+
     return HnGroupedCard(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: 2),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  day.date == null ? label : '$label · ${Formatters.date(day.date, locale)}',
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+          child: stackBadges
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      day.date == null ? label : '$label · ${Formatters.date(day.date, locale)}',
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
+                      children: [
+                        if (isToday)
+                          AppStatusChip(
+                            label: l.rdNutrTodayBadge,
+                            tone: StatusTone.primary,
+                            icon: Icons.today_rounded,
+                            dense: true,
+                          ),
+                        if (day.totalCalories > 0)
+                          AppStatusChip(
+                            label: l.nutritionCalories(day.totalCalories),
+                            tone: StatusTone.info,
+                            dense: true,
+                          ),
+                      ],
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        day.date == null ? label : '$label · ${Formatters.date(day.date, locale)}',
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    if (isToday) ...[
+                      AppStatusChip(
+                        label: l.rdNutrTodayBadge,
+                        tone: StatusTone.primary,
+                        icon: Icons.today_rounded,
+                        dense: true,
+                      ),
+                      if (day.totalCalories > 0) const SizedBox(width: AppSpacing.xs),
+                    ],
+                    if (day.totalCalories > 0)
+                      AppStatusChip(label: l.nutritionCalories(day.totalCalories), tone: StatusTone.info, dense: true),
+                  ],
                 ),
-              ),
-              if (isToday) ...[
-                AppStatusChip(
-                  label: l.rdNutrTodayBadge,
-                  tone: StatusTone.primary,
-                  icon: Icons.today_rounded,
-                  dense: true,
-                ),
-                if (day.totalCalories > 0) const SizedBox(width: AppSpacing.xs),
-              ],
-              if (day.totalCalories > 0)
-                AppStatusChip(label: l.nutritionCalories(day.totalCalories), tone: StatusTone.info, dense: true),
-            ],
-          ),
         ),
         if (!day.hasAnyMeal)
           Padding(

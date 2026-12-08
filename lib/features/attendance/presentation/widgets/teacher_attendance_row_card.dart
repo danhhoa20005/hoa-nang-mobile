@@ -425,6 +425,12 @@ class _RowResultBanner extends StatelessWidget {
         Icons.info_outline_rounded,
         l10n.attendanceRowAlreadyExists,
       ),
+      RowSaveStatus.notAttempted => (
+        semantic.infoContainer,
+        semantic.info,
+        Icons.pause_circle_outline_rounded,
+        l10n.attendanceUnsavedTag,
+      ),
       RowSaveStatus.failed => (
         semantic.dangerContainer,
         semantic.danger,

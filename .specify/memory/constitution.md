@@ -6,7 +6,7 @@
 - Every read and write operation MUST respect server-authoritative tenant (`tenantId`), role (`RBAC`), and feature-module (`TenantModules`) boundaries; client UI hiding is convenience only, never a substitute for server enforcement.
 - Personal data of children, medical/allergy records, pickup identities, tuition invoices, and staff payroll MUST reside in memory only; persisting sensitive domain records to local disk is strictly forbidden. Auth credentials MUST reside exclusively in OS-backed `FlutterSecureStorage`.
 - Private student care notes MUST be isolated to the exact linked child (`noteFor(studentId)`); sensitive identifiers (health insurance codes, payroll amounts) MUST be masked by default (`PrivacyMask`) with an app-switcher privacy shield (`_PrivacyShieldOverlay`).
-- `print()`, `debugPrint()`, `badCertificateCallback`, and hardcoded secrets or IP addresses are forbidden across production code.
+- `print()`, `debugPrint()`, `badCertificateCallback`, and hardcoded secrets, plaintext QA credentials in git-tracked docs, or IP addresses are forbidden across production code and tracked documentation (`tools/scan_secrets.py` gate).
 
 ### II. Feature-First Clean Architecture & 100% Full BLoC (Zero-Cubit)
 - Every feature under `lib/features/<feature>/` MUST maintain strict inward dependency direction: `presentation -> domain <- data`. `domain/` MUST remain pure Dart (`0` Flutter, HTTP, DTO, or UI imports); `presentation/` MUST NOT import `data/` or `ApiClient`.
@@ -38,6 +38,9 @@
 - **Supported Runtime**: Flutter `3.44.4` / Dart `3.12.2` targeting Android & iOS mobile clients for the 7 non-admin school roles (`parent`, `teacher`, `principal`, `accountant`, `hr`, `chef`, `guard`); `admin` and `superadmin` accounts MUST route to `/unsupported`.
 - **Role Boundaries**: Parents have strictly read-only access to tuition/receipts and official student records (requesting edits via reviewed change requests); Teachers have strictly read-only visibility into student leave approval status and personal payroll slips.
 - **Timezone Discipline**: All school business dates (`yyyy-MM-dd`) MUST resolve in school time (`Asia/Ho_Chi_Minh`, `UTC+7`) via `SchoolTime`, never via raw UTC string slicing.
+- **Distribution Channel & Artifact Integrity**: Store builds (`APP_CHANNEL=store`, the default for production/AAB) MUST fail-closed against external self-update permissions (`REQUEST_INSTALL_PACKAGES`), binary downloaders, and installer channels. Internal APK updates (`APP_CHANNEL=internal`) MUST verify streaming SHA-256 digest, package identity (`applicationId`), monotonic `versionCode`, and signing certificate lineage before invoking the system package installer.
+- **Cross-Process Logout Durability & Versioned Storage Migration**: Session revocation MUST persist a non-PII durable revocation marker in secure storage prior to or alongside token deletion so a failed keystore delete cannot silently resurrect a logged-out session after process restart. Device preferences (`SharedPreferencesStorage`) MUST guard against corrupted/legacy key types without wiping valid settings and commit schema migrations atomically only after write verification.
+- **Startup Fault Recovery & Single-Source Provenance**: Pre-`runApp()` bootstrap MUST fail-closed on invalid environment configuration and render a dependency-free bilingual recovery UI (`BootstrapRecoveryApp`) with single-flight DI reset/retry on recoverable local faults, never exposing stack traces, internal URLs, or PII. `pubspec.yaml`, `AppBuildInfo`, native manifests, and CI release tags MUST share verified single-source version and SHA-256 provenance (`tools/verify_version_provenance.py`).
 
 ## 9-Command SDD Completion Workflow
 
@@ -59,4 +62,4 @@ All specification-driven features and roadmaps MUST execute the complete 9-comma
 - Amendments require updating `.specify/memory/constitution.md` via `/speckit-constitution`, documenting rationale, and incrementing the semantic version (`MAJOR` for incompatible principle removals/redefinitions, `MINOR` for new principles or expanded obligations, `PATCH` for wording clarifications).
 - Runtime engineering guidance in `AGENTS.md` and `.agents/rules/*.md` MUST remain aligned with this Constitution.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05
+**Version**: 1.2.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-08

@@ -17,7 +17,11 @@ import '../bloc/tuition_receipt_bloc.dart';
 import 'tuition_cards.dart';
 
 /// Mở bottom sheet hiển thị biên lai thu tiền (`GET /finance/receipt/:paymentId`).
-Future<void> showTuitionReceiptSheet(BuildContext context, {required String paymentId, String? expectedInvoiceId}) {
+Future<void> showTuitionReceiptSheet(
+  BuildContext context, {
+  required String paymentId,
+  required String expectedInvoiceId,
+}) {
   return showAppBottomSheet<void>(
     context,
     builder: (_) => BlocProvider(

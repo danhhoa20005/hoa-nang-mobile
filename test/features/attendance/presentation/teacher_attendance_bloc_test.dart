@@ -149,6 +149,7 @@ void main() {
           classroomId: 'c1',
           dateKey: '2026-11-30',
           changes: any(named: 'changes'),
+          cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer(
         (_) async => const Result.success([
@@ -156,7 +157,12 @@ void main() {
         ]),
       );
       when(
-        () => attRepo.update('r2', status: AttendanceStatus.late, note: 'Muộn xe'),
+        () => attRepo.update(
+          'r2',
+          status: AttendanceStatus.late,
+          note: 'Muộn xe',
+          cancellation: any(named: 'cancellation'),
+        ),
       ).thenAnswer((_) async => const Result.failure(ServerFailure(message: 'Lỗi cập nhật')));
     },
     build: build,
@@ -185,9 +191,17 @@ void main() {
           classroomId: 'c1',
           dateKey: '2026-11-30',
           changes: any(named: 'changes'),
+          cancellation: any(named: 'cancellation'),
         ),
       ).called(1);
-      verify(() => attRepo.update('r2', status: AttendanceStatus.late, note: 'Muộn xe')).called(1);
+      verify(
+        () => attRepo.update(
+          'r2',
+          status: AttendanceStatus.late,
+          note: 'Muộn xe',
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).called(1);
     },
   );
 
@@ -204,6 +218,7 @@ void main() {
           classroomId: 'c1',
           dateKey: '2026-11-30',
           changes: any(named: 'changes'),
+          cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 30));
@@ -232,6 +247,7 @@ void main() {
           classroomId: 'c1',
           dateKey: '2026-11-30',
           changes: any(named: 'changes'),
+          cancellation: any(named: 'cancellation'),
         ),
       ).called(1);
     },
@@ -246,6 +262,7 @@ void main() {
           classroomId: 'c1',
           dateKey: '2026-11-30',
           changes: any(named: 'changes'),
+          cancellation: any(named: 'cancellation'),
         ),
       ).thenAnswer((_) async => const Result.failure(TimeoutFailure(isMutation: true)));
     },
@@ -337,6 +354,7 @@ void main() {
             classroomId: 'c1',
             dateKey: '2026-11-30',
             changes: any(named: 'changes'),
+            cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((_) => saveCompleter.future);
         stubClassLoad('c2', const [_s2], const []);
@@ -415,6 +433,7 @@ void main() {
             classroomId: 'c35',
             dateKey: '2026-11-30',
             changes: any(named: 'changes'),
+            cancellation: any(named: 'cancellation'),
           ),
         ).thenAnswer((inv) async {
           final changes = inv.namedArguments[#changes] as List<AttendanceChange>;

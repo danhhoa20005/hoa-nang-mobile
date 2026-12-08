@@ -61,9 +61,15 @@ app.*.map.json
 .local/
 *.local.md
 *.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.pem
+*.key
 *.jks
 *.keystore
 android/key.properties
+keystore.properties
 *firebase-adminsdk*.json
 *service-account*.json
 android/app/google-services.json

@@ -20,6 +20,7 @@ import 'package:school_mobile/core/storage/preferences_storage.dart';
 import 'package:school_mobile/core/storage/token_storage.dart';
 import 'package:school_mobile/core/widgets/app_feedback_states.dart';
 import 'package:school_mobile/features/accounting_ops/domain/entities/accounting_inputs.dart';
+import 'package:school_mobile/features/accounting_ops/domain/entities/accounting_period.dart';
 import 'package:school_mobile/features/accounting_ops/domain/entities/tuition_ops_entities.dart';
 import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_expenses_bloc.dart';
 import 'package:school_mobile/features/accounting_ops/presentation/bloc/accountant_tuition_bloc.dart';
@@ -342,12 +343,24 @@ void main() {
     await configureDependencies(prodConfig, tokenStorage: InMemoryTokenStorage(), networkInfo: _AlwaysOnline());
     expect(sl.isRegistered<AppUpdateBloc>(), isFalse);
 
+    expect(
+      () => AppConfig.parse(
+        env: 'prod',
+        baseUrl: 'https://api.hoanang.edu.vn/api/v1',
+        isReleaseMode: true,
+        enableGitHubSelfUpdate: 'true',
+      ),
+      throwsA(isA<AppConfigException>()),
+    );
+
     final internalConfig = AppConfig.parse(
       env: 'prod',
+      channel: 'internal',
       baseUrl: 'https://api.hoanang.edu.vn/api/v1',
       isReleaseMode: true,
       enableGitHubSelfUpdate: 'true',
     );
+    expect(internalConfig.channel, AppDistributionChannel.internal);
     expect(internalConfig.enableGitHubSelfUpdate, isTrue);
   });
 
@@ -377,6 +390,7 @@ void main() {
       );
       final baseTuitionState = AccountantTuitionState(
         status: LoadStatus.success,
+        periodInfo: const AccountingPeriodInfo(month: '2026-12', status: 'open'),
         segment: TuitionSegment.refunds,
         refundRequests: const [refund],
       );
@@ -453,7 +467,11 @@ void main() {
       final expBloc = _MockExpensesBloc();
       final expCtrl = StreamController<AccountantExpensesState>.broadcast();
       addTearDown(expCtrl.close);
-      final baseExpState = AccountantExpensesState(status: LoadStatus.success, segment: ExpensesSegment.operating);
+      final baseExpState = AccountantExpensesState(
+        status: LoadStatus.success,
+        periodInfo: const AccountingPeriodInfo(month: '2026-12', status: 'open'),
+        segment: ExpensesSegment.operating,
+      );
       whenListen(expBloc, expCtrl.stream, initialState: baseExpState);
       when(() => expBloc.state).thenReturn(baseExpState);
       final opKeys = <String?>[];

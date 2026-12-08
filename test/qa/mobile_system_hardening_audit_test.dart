@@ -488,10 +488,9 @@ void main() {
         },
       );
 
-      final payments = (await repo.getInvoicePayments('inv-1')).valueOrNull!;
-      final adjustments = (await repo.getInvoiceAdjustments('inv-1')).valueOrNull!;
-      expect(payments.map((p) => p.id), ['p1']);
-      expect(adjustments.map((a) => a.id), ['a1']);
+      // AUD-03 fail-closed upgrade: mixed response containing cross-invoice record MUST fail closed with ForbiddenFailure.
+      expect((await repo.getInvoicePayments('inv-1')).failureOrNull, isA<ForbiddenFailure>());
+      expect((await repo.getInvoiceAdjustments('inv-1')).failureOrNull, isA<ForbiddenFailure>());
     });
   });
 
@@ -826,7 +825,7 @@ void main() {
       expect(updateCalls, 1);
       expect(outcome.rows, hasLength(15));
       expect(outcome.rows.first.status, RowSaveStatus.unknown);
-      expect(outcome.rows.skip(1).every((r) => r.status == RowSaveStatus.failed), isTrue);
+      expect(outcome.rows.skip(1).every((r) => r.status == RowSaveStatus.notAttempted), isTrue);
     });
 
     test(

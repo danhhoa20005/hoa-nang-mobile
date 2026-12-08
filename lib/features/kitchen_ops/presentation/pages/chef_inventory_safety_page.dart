@@ -112,7 +112,11 @@ class _ChefInventorySafetyViewState extends State<ChefInventorySafetyView> {
                     await awaitBlocIdle(bloc, (s) => s.status.isBusy);
                   },
                   builder: (_) => switch (_segment) {
-                    _InventorySafetySegment.safety => ChefSafetyTab(state: state, now: widget.now),
+                    _InventorySafetySegment.safety => ChefSafetyTab(
+                      state: state,
+                      isKitchenHelper: widget.isKitchenHelper,
+                      now: widget.now,
+                    ),
                     _InventorySafetySegment.inventory => ChefInventoryTab(
                       state: state,
                       isKitchenHelper: widget.isKitchenHelper,

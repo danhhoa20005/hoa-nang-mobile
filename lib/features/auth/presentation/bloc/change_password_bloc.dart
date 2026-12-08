@@ -14,9 +14,16 @@ part 'change_password_state.dart';
 class ChangePasswordBloc extends Bloc<ChangePasswordEvent, ChangePasswordState> {
   ChangePasswordBloc(this._changePassword) : super(const ChangePasswordState()) {
     on<ChangePasswordSubmitted>(_onSubmitted, transformer: droppable());
+    on<ChangePasswordUnknownCleared>(_onUnknownCleared);
   }
 
   final ChangePasswordUseCase _changePassword;
+
+  void _onUnknownCleared(ChangePasswordUnknownCleared event, Emitter<ChangePasswordState> emit) {
+    if (state.status == SubmitStatus.failure && (state.failure is TimeoutFailure || state.failure is NetworkFailure)) {
+      emit(const ChangePasswordState());
+    }
+  }
 
   Future<void> _onSubmitted(ChangePasswordSubmitted event, Emitter<ChangePasswordState> emit) async {
     if (event.newPassword != event.confirmPassword) {

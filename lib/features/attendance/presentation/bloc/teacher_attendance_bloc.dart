@@ -19,8 +19,8 @@ part 'teacher_attendance_state.dart';
 /// Điểm danh lớp theo ngày (giáo viên).
 ///
 /// - Tải: `restartable` + [Cancellation]; response khác phạm vi (lớp, ngày) bị bỏ.
-/// - Lưu: `droppable` (chặn double submit), bulk cho dòng mới + PUT tuần tự,
-///   luôn tải lại từ server sau khi lưu. Không optimistic, không retry ghi.
+/// - Lưu: `droppable` (chặn double submit), bulk cho dòng mới + PUT tuần tự có truyền
+///   [_submitCancellation] (`AUD-07`), luôn tải lại từ server sau khi lưu. Không optimistic, không retry ghi.
 class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendanceState> {
   TeacherAttendanceBloc({
     required GetClassStudents getClassStudents,
@@ -49,11 +49,13 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
   final SaveClassAttendance _save;
   final DateTime Function() _clock;
   Cancellation? _cancellation;
+  Cancellation? _submitCancellation;
   int _generation = 0;
 
   Future<void> _onLoad(TeacherAttendanceLoadEvent event, Emitter<TeacherAttendanceState> emit) async {
     if (event is TeacherAttendanceScopeCleared) {
       _cancellation?.cancel();
+      _submitCancellation?.cancel();
       _generation++;
       emit(const TeacherAttendanceState());
       return;
@@ -80,6 +82,9 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
           ? state.copyWith(status: LoadStatus.refreshing)
           : TeacherAttendanceState(classroomId: classroomId, dateKey: safeKey, status: LoadStatus.loading),
     );
+    if (!sameScope) {
+      _submitCancellation?.cancel();
+    }
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
     final generation = ++_generation;
@@ -169,11 +174,24 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     final classroomId = state.classroomId;
     final dateKey = state.dateKey;
     final changes = state.pendingChanges;
-    if (classroomId == null || dateKey == null || changes.isEmpty || !state.status.hasContent) return;
+    if (classroomId == null || dateKey == null || changes.isEmpty || !state.status.hasContent) {
+      return;
+    }
     final submitGen = _generation;
+    _submitCancellation?.cancel();
+    final submitCancel = _submitCancellation = Cancellation();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, rowResults: const {}));
-    final outcome = await _save(classroomId: classroomId, dateKey: dateKey, changes: changes);
-    // NOTE: giáo viên đã đổi lớp/ngày trong lúc lưu ⇒ kết quả thuộc phạm vi cũ, bỏ qua.
+    final outcome = await _save(
+      classroomId: classroomId,
+      dateKey: dateKey,
+      changes: changes,
+      cancellation: submitCancel,
+      isScopeValid: () => !emit.isDone && submitGen == _generation && state.isScope(classroomId, dateKey),
+    );
+    if (identical(_submitCancellation, submitCancel)) {
+      _submitCancellation = null;
+    }
+    // NOTE: giáo viên đã đổi lớp/ngày hoặc đăng xuất trong lúc lưu ⇒ kết quả thuộc phạm vi cũ, bỏ qua.
     if (emit.isDone || submitGen != _generation || !state.isScope(classroomId, dateKey)) {
       if (!emit.isDone && state.isSubmitting && state.isScope(classroomId, dateKey)) {
         emit(state.copyWith(submitStatus: SubmitStatus.idle));
@@ -185,7 +203,12 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
     final reloadCancellation = _cancellation = Cancellation();
     final reloadGen = ++_generation;
     final reload = await _fetchRows(classroomId, dateKey, reloadCancellation);
-    final failedIds = {for (final r in outcome.rows.where((r) => r.status == RowSaveStatus.failed)) r.studentId};
+    final preserveDraftIds = {
+      for (final r in outcome.rows.where(
+        (r) => r.status == RowSaveStatus.failed || r.status == RowSaveStatus.notAttempted,
+      ))
+        r.studentId,
+    };
     final unknownIds = {for (final r in outcome.rows.where((r) => r.status == RowSaveStatus.unknown)) r.studentId};
     final nextSubmitStatus = outcome.allSucceeded ? SubmitStatus.success : SubmitStatus.failure;
     if (reloadCancellation.isCancelled ||
@@ -210,10 +233,10 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
         next.copyWith(
           status: _statusFor(rows),
           lastUpdated: _clock(),
-          // Giữ bản nháp cho dòng lỗi rõ ràng hoặc dòng unknown chưa được server phản ánh để không mất dữ liệu nhập.
+          // Giữ bản nháp cho dòng lỗi rõ ràng, dòng chưa gửi hoặc dòng unknown chưa được server phản ánh để không mất dữ liệu nhập.
           rows: [
             for (final r in rows)
-              if (failedIds.contains(r.studentId))
+              if (preserveDraftIds.contains(r.studentId))
                 _reapply(r, drafts[r.studentId])
               else if (unknownIds.contains(r.studentId) && !_isReflectedOnServer(r, drafts[r.studentId]))
                 _reapply(r, drafts[r.studentId])
@@ -265,6 +288,7 @@ class TeacherAttendanceBloc extends Bloc<TeacherAttendanceEvent, TeacherAttendan
   @override
   Future<void> close() {
     _cancellation?.cancel();
+    _submitCancellation?.cancel();
     return super.close();
   }
 }

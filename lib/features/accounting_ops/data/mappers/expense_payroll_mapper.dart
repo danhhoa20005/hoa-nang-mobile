@@ -5,12 +5,18 @@ import '../../domain/entities/expense_payroll_entities.dart';
 ///
 /// SECURITY (HN-014): Mọi trường tiền tệ dùng `requireMoney`/`optionalMoney`.
 abstract final class ExpensePayrollMapper {
-  static double _doubleOr(JsonMap json, String key, [double fallback = 0]) {
+  static double _nonNegativeWorkDays(JsonMap json, String key, [double fallback = 0]) {
     final v = json[key];
-    if (v is num) return v.isFinite ? v.toDouble() : fallback;
+    if (v == null) return fallback;
+    if (v is num) {
+      final d = v.toDouble();
+      return (!d.isFinite || d < 0) ? fallback : d;
+    }
     if (v is String) {
-      final parsed = double.tryParse(v.trim());
-      return parsed != null && parsed.isFinite ? parsed : fallback;
+      final trimmed = v.trim();
+      if (trimmed.isEmpty) return fallback;
+      final parsed = double.tryParse(trimmed);
+      return (parsed == null || !parsed.isFinite || parsed < 0) ? fallback : parsed;
     }
     return fallback;
   }
@@ -106,9 +112,9 @@ abstract final class ExpensePayrollMapper {
       year: json.intOr('year'),
       baseSalary: json.requireNonNegativeMoney('baseSalary'),
       standardWorkDays: json.intOr('standardWorkDays', 26),
-      actualWorkDays: _doubleOr(json, 'actualWorkDays'),
-      paidLeaveDays: _doubleOr(json, 'paidLeaveDays'),
-      unpaidLeaveDays: _doubleOr(json, 'unpaidLeaveDays'),
+      actualWorkDays: _nonNegativeWorkDays(json, 'actualWorkDays'),
+      paidLeaveDays: _nonNegativeWorkDays(json, 'paidLeaveDays'),
+      unpaidLeaveDays: _nonNegativeWorkDays(json, 'unpaidLeaveDays'),
       overtimeMinutes: json.intOr('overtimeMinutes'),
       overtimePay: json.optionalNonNegativeMoney('overtimePay'),
       positionAllowance: allowances?.optionalNonNegativeMoney('position') ?? 0,

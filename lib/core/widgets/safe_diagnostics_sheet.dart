@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../diagnostics/safe_diagnostics.dart';
+import '../errors/failure.dart';
+import '../localization/l10n.dart';
+import '../theme/app_tokens.dart';
+
+/// Mở bảng xem trước thông tin chẩn đoán đã lọc sạch PII/token trước khi người dùng chủ động sao chép (`OPS-11`).
+Future<void> showSafeDiagnosticsSheet(
+  BuildContext context, {
+  Failure? failure,
+  String? rawRoute,
+  String? channelOverride,
+}) {
+  const envChannel = String.fromEnvironment('APP_CHANNEL', defaultValue: 'store');
+  final summary = SafeDiagnosticSummary.fromContext(
+    failure: failure,
+    rawRoute: rawRoute ?? ModalRoute.of(context)?.settings.name,
+    channel: channelOverride ?? envChannel,
+  );
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => SafeDiagnosticsSheet(summary: summary),
+  );
+}
+
+class SafeDiagnosticsSheet extends StatelessWidget {
+  const SafeDiagnosticsSheet({super.key, required this.summary});
+
+  final SafeDiagnosticSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final report = summary.formatReport();
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xl),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.fact_check_outlined, color: scheme.primary, size: AppSizes.icon),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(child: Text(l10n.diagnosticsSheetTitle, style: theme.textTheme.titleMedium)),
+              IconButton(
+                tooltip: l10n.commonClose,
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.diagnosticsSheetSubtitle,
+            style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            key: const ValueKey<String>('diagnostics.preview'),
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: AppRadius.card,
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            child: SelectableText(report, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurface)),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSizes.buttonMinHeight),
+            child: FilledButton.icon(
+              key: const ValueKey<String>('diagnostics.copy'),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: report));
+                if (!context.mounted) return;
+                Navigator.of(context).pop();
+                ScaffoldMessenger.maybeOf(context)
+                  ?..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(content: Text(l10n.diagnosticsCopiedToast)));
+              },
+              icon: const Icon(Icons.copy_rounded),
+              label: Text(l10n.diagnosticsCopyAction),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

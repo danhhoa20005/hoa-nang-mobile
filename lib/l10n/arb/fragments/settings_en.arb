@@ -330,6 +330,8 @@
     }
   },
   "settingsUpdateDownloadingIndeterminate": "Downloading update package from official server...",
+  "settingsUpdateVerifying": "Verifying update package integrity and signature...",
+  "settingsUpdateCancelled": "Update download cancelled.",
   "settingsUpdatePermissionRequired": "Please allow installing updates from Hoa Nang School in the Settings screen that opened. Installation will resume automatically when you return.",
   "settingsUpdateInstallerLaunched": "System installer opened. Tap \"Update\" on the Android prompt to finish.",
   "settingsUpdateDownloadFailed": "Could not download the update package. Please check your connection and try again.",

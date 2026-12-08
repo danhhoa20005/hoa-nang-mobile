@@ -26,6 +26,7 @@ class ConnectivityNetworkInfo implements NetworkInfo {
     StreamSubscription<List<ConnectivityResult>>? sub;
     var last = true;
     var hasEmitted = false;
+    var eventEpoch = 0;
     void emit(bool online) {
       if (controller.isClosed) return;
       if (hasEmitted && online == last) return;
@@ -34,8 +35,21 @@ class ConnectivityNetworkInfo implements NetworkInfo {
       controller.add(online);
     }
 
-    sub = _connectivity.onConnectivityChanged.listen((results) => emit(_hasLink(results)), onError: (_) {});
-    unawaited(_connectivity.checkConnectivity().then((results) => emit(_hasLink(results))).catchError((_) {}));
+    sub = _connectivity.onConnectivityChanged.listen((results) {
+      eventEpoch++;
+      emit(_hasLink(results));
+    }, onError: (_) {});
+    final snapshotEpoch = eventEpoch;
+    unawaited(
+      _connectivity
+          .checkConnectivity()
+          .then((results) {
+            if (eventEpoch == snapshotEpoch) {
+              emit(_hasLink(results));
+            }
+          })
+          .catchError((_) {}),
+    );
     controller.onCancel = () => sub?.cancel();
   }, isBroadcast: true);
 

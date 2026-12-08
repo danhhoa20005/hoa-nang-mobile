@@ -30,6 +30,7 @@ String failureMessage(AppLocalizations l10n, Failure failure, {bool preferServer
     ConflictFailure() => l10n.errorConflict,
     ValidationFailure() => l10n.errorValidation,
     RateLimitedFailure() => l10n.errorRateLimited,
+    VersionIncompatibleFailure() => l10n.errorVersionIncompatible,
     ModuleUnavailableFailure() => l10n.errorModuleUnavailable,
     MaintenanceFailure() => l10n.errorMaintenance,
     ServerFailure() => l10n.errorServer,

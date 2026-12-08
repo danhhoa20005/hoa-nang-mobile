@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
@@ -12,7 +14,7 @@ part 'app_update_event.dart';
 part 'app_update_state.dart';
 
 /// Quản lý kiểm tra phiên bản ứng dụng tự động (giới hạn 6 giờ/lần, im lặng khi lỗi mạng),
-/// kiểm tra thủ công từ màn Tài khoản/Menu và tải/cài đặt trực tiếp gói `.apk` trên Android.
+/// kiểm tra thủ công từ màn Tài khoản/Menu và tải/cài đặt trực tiếp gói `.apk` đã xác thực trên Android.
 class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   AppUpdateBloc({required AppUpdateRepository repository, DateTime Function()? now})
     : _repository = repository,
@@ -27,7 +29,10 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
     on<AppUpdateAutoCheckRequested>(_onAutoCheck, transformer: droppable());
     on<AppUpdateManualCheckRequested>(_onManualCheck, transformer: droppable());
     on<AppUpdateDismissed>(_onDismissed, transformer: sequential());
-    on<AppUpdateInstallRequested>(_onInstallRequested, transformer: droppable());
+    // AUD-12: Dùng restartable kết hợp khóa `_downloadCancellation` đang hoạt động để
+    // vừa chặn bấm đúp khi đang tải, vừa cho phép bấm "Tải lại" ngay sau khi "Hủy tải"
+    // mà không bị droppable nuốt sự kiện trong lúc luồng cũ đang đóng socket.
+    on<AppUpdateInstallRequested>(_onInstallRequested, transformer: restartable());
     on<AppUpdateInstallCancelled>(_onInstallCancelled);
   }
 
@@ -37,10 +42,11 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   final DateTime Function() _now;
   Cancellation? _activeCancellation;
   Cancellation? _downloadCancellation;
+  int _installOpSeq = 0;
 
   Future<void> _onAutoCheck(AppUpdateAutoCheckRequested event, Emitter<AppUpdateState> emit) async {
-    // Không bao giờ hủy lượt kiểm tra thủ công hoặc lượt đang tải cập nhật của người dùng.
-    if (state.isChecking || state.isDownloading) return;
+    // Không bao giờ hủy lượt kiểm tra thủ công hoặc lượt đang tải/xác minh cập nhật của người dùng.
+    if (state.isChecking || state.isBusyInstalling) return;
 
     final checkedAt = _now();
     final lastCheck = _repository.lastAutoCheckAt;
@@ -120,6 +126,12 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
         if (cancellation.isCancelled || emit.isDone) return;
         if (value != null && value.isNewerThan(_repository.currentVersion)) {
           final sameVersion = state.availableRelease?.version == value.version;
+          if (!sameVersion) {
+            _downloadCancellation?.cancel();
+            _downloadCancellation = null;
+            _installOpSeq++;
+            unawaited(_repository.cancelPendingInstall());
+          }
           emit(
             state.copyWith(
               isChecking: false,
@@ -134,6 +146,10 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
           );
           return;
         }
+        _downloadCancellation?.cancel();
+        _downloadCancellation = null;
+        _installOpSeq++;
+        unawaited(_repository.cancelPendingInstall());
         emit(
           state.copyWith(
             isChecking: false,
@@ -157,14 +173,18 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   }
 
   Future<void> _onInstallRequested(AppUpdateInstallRequested event, Emitter<AppUpdateState> emit) async {
+    if (state.isBusyInstalling && _downloadCancellation != null && !_downloadCancellation!.isCancelled) {
+      return;
+    }
     final targetRelease = event.release ?? state.availableRelease;
-    if (targetRelease == null || !_repository.supportsDirectInstall || !targetRelease.hasDirectApk) {
+    if (targetRelease == null || !_repository.supportsDirectInstall || !targetRelease.hasVerifiedDirectApk) {
       return;
     }
 
     _downloadCancellation?.cancel();
     final cancellation = Cancellation();
     _downloadCancellation = cancellation;
+    final opId = ++_installOpSeq;
 
     emit(
       state.copyWith(
@@ -181,13 +201,15 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
       targetRelease,
       cancellation: cancellation,
       onProgress: (received, total) {
-        if (cancellation.isCancelled || emit.isDone) return;
+        if (cancellation.isCancelled || opId != _installOpSeq || emit.isDone) return;
         final percent = total > 0 ? ((received * 100) ~/ total) : -1;
         if (percent != lastEmittedPercent || received == total) {
           lastEmittedPercent = percent;
           emit(
             state.copyWith(
-              installStatus: AppUpdateInstallStatus.downloading,
+              installStatus: (total > 0 && received >= total)
+                  ? AppUpdateInstallStatus.verifying
+                  : AppUpdateInstallStatus.downloading,
               downloadReceivedBytes: received,
               downloadTotalBytes: total,
             ),
@@ -195,18 +217,25 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
         }
       },
     );
-    if (cancellation.isCancelled || emit.isDone) return;
+    if (cancellation.isCancelled || opId != _installOpSeq || emit.isDone) return;
 
     switch (downloadResult) {
       case Err<String>(:final failure):
+        if (identical(_downloadCancellation, cancellation)) {
+          _downloadCancellation = null;
+        }
         if (failure is CancelledFailure) {
-          emit(state.copyWith(installStatus: AppUpdateInstallStatus.idle, clearInstallFailure: true));
+          emit(state.copyWith(installStatus: AppUpdateInstallStatus.cancelled, clearInstallFailure: true));
           return;
         }
         emit(state.copyWith(installStatus: AppUpdateInstallStatus.failed, installFailure: failure));
       case Success<String>(:final value):
-        final installResult = await _repository.launchApkInstaller(value);
-        if (cancellation.isCancelled || emit.isDone) return;
+        emit(state.copyWith(downloadedApkPath: value, installStatus: AppUpdateInstallStatus.verifying));
+        final installResult = await _repository.launchApkInstaller(value, expectedSha256: targetRelease.apkSha256);
+        if (identical(_downloadCancellation, cancellation)) {
+          _downloadCancellation = null;
+        }
+        if (cancellation.isCancelled || opId != _installOpSeq || emit.isDone) return;
         installResult.fold(
           (failure) => emit(
             state.copyWith(
@@ -229,11 +258,18 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   }
 
   void _onInstallCancelled(AppUpdateInstallCancelled event, Emitter<AppUpdateState> emit) {
+    _installOpSeq++;
     _downloadCancellation?.cancel();
     _downloadCancellation = null;
-    if (state.isDownloading) {
+    unawaited(_repository.cancelPendingInstall());
+    if (state.isBusyInstalling || state.installStatus == AppUpdateInstallStatus.permissionRequired) {
       emit(
-        state.copyWith(installStatus: AppUpdateInstallStatus.idle, downloadReceivedBytes: 0, clearInstallFailure: true),
+        state.copyWith(
+          installStatus: AppUpdateInstallStatus.cancelled,
+          downloadReceivedBytes: 0,
+          clearDownloadedApkPath: true,
+          clearInstallFailure: true,
+        ),
       );
     }
   }
@@ -242,6 +278,7 @@ class AppUpdateBloc extends Bloc<AppUpdateEvent, AppUpdateState> {
   Future<void> close() {
     _activeCancellation?.cancel();
     _downloadCancellation?.cancel();
+    unawaited(_repository.cancelPendingInstall());
     return super.close();
   }
 }

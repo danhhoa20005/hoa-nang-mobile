@@ -71,6 +71,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
   int _consecutivePollErrors = 0;
   int _localSeq = 0;
   int _generation = 0;
+  int _scopeGeneration = 0;
   String? _confirmedMarkReadId;
   String? _inflightMarkReadId;
   String? _queuedMarkReadId;
@@ -85,6 +86,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     _olderCancellation?.cancel();
     final cancellation = _loadCancellation = Cancellation();
     final generation = ++_generation;
+    ++_scopeGeneration;
     _consecutivePollErrors = 0;
     _confirmedMarkReadId = null;
     _inflightMarkReadId = null;
@@ -99,6 +101,10 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     if (cancellation.isCancelled || generation != _generation || emit.isDone) return;
 
     final conversation = convResult.valueOrNull;
+    if (conversation != null && conversation.id.isNotEmpty && conversation.id != event.conversationId) {
+      emit(state.copyWith(status: LoadStatus.failure, failure: const ForbiddenFailure()));
+      return;
+    }
     final convFailure = convResult.failureOrNull;
     if (convFailure != null && convFailure is! CancelledFailure && msgResult.failureOrNull == null) {
       // Nếu không còn quyền/không tìm thấy hội thoại thì báo lỗi rõ.
@@ -149,6 +155,10 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     _olderCancellation?.cancel();
     final cancellation = _loadCancellation = Cancellation();
     final generation = ++_generation;
+    final unknownKeysBeforeRefresh = state.items
+        .where((i) => i.delivery == DeliveryState.unknown)
+        .map((i) => i.key)
+        .toSet();
     final hasLoaded = state.status.hasContent || state.status == LoadStatus.empty || state.conversation != null;
     emit(
       state.copyWith(
@@ -187,11 +197,20 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
       (batch) {
         _consecutivePollErrors = 0;
         final merged = _mergeLatestBatch(state.items, batch, state.hasMore);
+        final reconciledItems = unknownKeysBeforeRefresh.isEmpty
+            ? merged.items
+            : List<ThreadItem>.unmodifiable(
+                merged.items.map(
+                  (item) => item.delivery == DeliveryState.unknown && unknownKeysBeforeRefresh.contains(item.key)
+                      ? item.copyWith(delivery: DeliveryState.failed)
+                      : item,
+                ),
+              );
         emit(
           state.copyWith(
-            status: merged.items.isEmpty ? LoadStatus.empty : LoadStatus.success,
+            status: reconciledItems.isEmpty ? LoadStatus.empty : LoadStatus.success,
             conversation: conversation,
-            items: merged.items,
+            items: reconciledItems,
             hasMore: merged.hasMore,
             lastUpdated: DateTime.now(),
             clearFailure: true,
@@ -256,7 +275,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
         emit(state.copyWith(status: LoadStatus.success, items: [...state.items, pending], clearFailure: true));
         await _deliverLocal(localKey, trimmed, emit);
       case ChatMessageRetried(:final localKey):
-        final existing = state.items.where((i) => i.key == localKey && i.isFailedOrUnknown).firstOrNull;
+        final existing = state.items.where((i) => i.key == localKey && i.delivery == DeliveryState.failed).firstOrNull;
         if (existing == null) return;
         final updated = _replaceItem(
           state.items,
@@ -270,9 +289,9 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
 
   Future<void> _deliverLocal(String localKey, String body, Emitter<ChatThreadState> emit) async {
     final convId = state.conversationId;
-    final generation = _generation;
+    final scopeGen = _scopeGeneration;
     final result = await _sendMessage(convId, body);
-    if (generation != _generation || convId != state.conversationId || emit.isDone) return;
+    if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
     result.fold(
       // SECURITY/UX (HN-R08): Không tự gửi lại; tách biệt timeout (unknown — yêu cầu kiểm tra
       // trước khi gửi lại để tránh trùng tin) khỏi lỗi xác định (failed).
@@ -293,14 +312,36 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
             updated.add(item);
           }
         }
+        final wasArchived = state.archived || (state.conversation?.archived ?? false);
+        final currentConv = state.conversation;
+        final updatedConv = wasArchived && currentConv != null
+            ? Conversation(
+                id: currentConv.id,
+                otherUserId: currentConv.otherUserId,
+                otherName: currentConv.otherName,
+                studentId: currentConv.studentId,
+                studentName: currentConv.studentName,
+                className: currentConv.className,
+                lastMessageText: sent.body,
+                lastMessageAt: sent.createdAt ?? currentConv.lastMessageAt,
+                unreadCount: currentConv.unreadCount,
+                archived: false,
+              )
+            : currentConv;
         emit(
           state.copyWith(
             status: LoadStatus.success,
+            conversation: updatedConv,
+            archived: wasArchived ? false : null,
+            unarchivedTick: wasArchived ? state.unarchivedTick + 1 : null,
             items: updated,
             lastUpdated: DateTime.now(),
             clearInitialFirstUnreadId: true,
           ),
         );
+        if (wasArchived) {
+          _schedulePoll();
+        }
       },
     );
   }
@@ -314,13 +355,13 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
     if (state.conversationId.isEmpty) return;
     if (event is ChatMessageEdited && !ChatRules.isValidBody(event.body)) return;
     final convId = state.conversationId;
-    final generation = _generation;
+    final scopeGen = _scopeGeneration;
     emit(state.copyWith(actionStatus: SubmitStatus.submitting, clearActionFailure: true));
     final result = switch (event) {
       ChatMessageEdited(:final messageId, :final body) => await _editMessage(convId, messageId, body),
       ChatMessageDeleted(:final messageId) => await _deleteMessage(convId, messageId),
     };
-    if (generation != _generation || convId != state.conversationId || emit.isDone) return;
+    if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(actionStatus: SubmitStatus.failure, actionFailure: failure)),
       (updated) => emit(
@@ -335,6 +376,7 @@ class ChatThreadBloc extends Bloc<ChatThreadEvent, ChatThreadState> {
 
   @override
   Future<void> close() {
+    ++_scopeGeneration;
     _stopPolling();
     _loadCancellation?.cancel();
     _olderCancellation?.cancel();

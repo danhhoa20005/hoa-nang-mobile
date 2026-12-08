@@ -330,6 +330,8 @@
     }
   },
   "settingsUpdateDownloadingIndeterminate": "Đang tải gói cập nhật từ máy chủ chính thức...",
+  "settingsUpdateVerifying": "Đang xác minh chữ ký và toàn vẹn gói cập nhật...",
+  "settingsUpdateCancelled": "Đã hủy tải bản cập nhật.",
   "settingsUpdatePermissionRequired": "Vui lòng bật quyền cho phép cài đặt cập nhật từ Hoa Nắng School trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.",
   "settingsUpdateInstallerLaunched": "Đã mở trình cài đặt của thiết bị. Hãy nhấn \"Cập nhật\" trên hộp thoại hệ thống để hoàn tất.",
   "settingsUpdateDownloadFailed": "Tải gói cập nhật chưa thành công. Vui lòng kiểm tra kết nối mạng và thử lại.",

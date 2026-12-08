@@ -15,11 +15,14 @@ import '../../domain/usecases/push_payload_parser.dart';
 part 'push_notification_event.dart';
 part 'push_notification_state.dart';
 
-/// Điều phối vòng đời thông báo đẩy theo phiên xác thực (`MF-16..MF-24`):
+/// Điều phối vòng đời thông báo đẩy theo phiên xác thực (`MF-16..MF-24` / `AUD-05`, `AUD-06`, `AUD-10`):
 /// - Tách độc lập 5 trục trạng thái: Cấu hình FCM, Quyền OS, Đăng ký FID SDK, Liên kết Backend và Thế hệ phiên.
+/// - Tuần tự hóa toàn bộ side-effect SDK (`registerInstallation`/`unregisterInstallation`) và Backend binding
+///   (`upsertCurrentDevice`/`revokeCurrentDevice`) qua hàng đợi single-flight `_lifecycleChain` kèm `_sdkOpEpoch`
+///   để callback trễ của phiên A không bao giờ ghi đè hoặc thu hồi nhầm phiên B.
 /// - Chỉ giữ FID trong RAM riêng tư (`_registeredFid`), không lưu vào `SharedPreferences`, state hay log.
-/// - Mọi sự kiện push đều xác thực schema `v=1`, TTL, phạm vi `tenantId`/`studentId`, khử trùng `eventId` theo phiên
-///   và chỉ kích hoạt làm mới REST chuẩn xác (tuyệt đối không tự cộng badge `+1` hay tạo bản ghi giả).
+/// - Mọi sự kiện push đều xác thực schema `v=1`, TTL, phạm vi `tenantId`/`recipientUserId`/`studentId`, khử trùng
+///   `eventId` theo phiên và chỉ kích hoạt làm mới REST chuẩn xác (tuyệt đối không tự cộng badge `+1`).
 class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationState> {
   PushNotificationBloc({
     required SystemNotificationService notificationService,
@@ -29,6 +32,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     PushConversationAccessVerifier? verifyConversationAccess,
     PushDevFidClipboardWriter? copyDevFidToClipboard,
     DateTime Function()? clock,
+    Duration bindingTimeout = const Duration(seconds: 6),
   }) : _service = notificationService,
        _prefs = preferences,
        _messaging = messagingAdapter,
@@ -36,6 +40,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
        _verifyConversationAccess = verifyConversationAccess,
        _copyDevFid = copyDevFidToClipboard,
        _clock = clock ?? DateTime.now,
+       _bindingTimeout = bindingTimeout,
        super(
          PushNotificationState.fromPrefs(
            preferences,
@@ -47,12 +52,12 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
        ) {
     on<PushNotificationStarted>(_onStarted, transformer: restartable());
     on<PushNotificationStatusRefreshed>(_onStatusRefreshed, transformer: restartable());
-    on<PushNotificationPermissionRequested>(_onPermissionRequested, transformer: droppable());
-    on<PushNotificationOpenSettingsRequested>(_onOpenSettings, transformer: droppable());
+    on<PushNotificationPermissionRequested>(_onPermissionRequested, transformer: concurrent());
+    on<PushNotificationOpenSettingsRequested>((_, _) => _service.openNotificationSettings(), transformer: droppable());
     on<PushNotificationPromptDismissed>(_onPromptDismissed, transformer: sequential());
     on<PushNotificationMasterToggled>(_onMasterToggled, transformer: sequential());
     on<PushNotificationChannelToggled>(_onChannelToggled, transformer: sequential());
-    on<PushNotificationPendingRouteConsumed>(_onRouteConsumed);
+    on<PushNotificationPendingRouteConsumed>((_, emit) => emit(state.copyWith(clearPendingRoute: true)));
     on<PushNotificationSessionUpdated>(_onSessionUpdated, transformer: sequential());
     on<PushNotificationSessionCleared>(_onSessionCleared, transformer: sequential());
     on<PushTransportEvent>(_onTransportEvent, transformer: sequential());
@@ -61,10 +66,18 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       if (!isClosed) add(PushLocalRouteTapReceived(route));
     });
     _regSub = _messaging.onRegisteredFid.listen((fid) {
-      if (!isClosed) add(PushRegistrationChanged(fid: fid, observedGeneration: _deduplicator.generation));
+      final observedGen = _activeRegisterGen >= 0 ? _activeRegisterGen : -1;
+      final observedEpoch = _lastRegisterEpoch;
+      if (!isClosed) {
+        add(PushRegistrationChanged(fid: fid, observedGeneration: observedGen, observedSdkEpoch: observedEpoch));
+      }
     });
     _unregSub = _messaging.onUnregisteredFid.listen((_) {
-      if (!isClosed) add(PushRegistrationChanged(fid: null, observedGeneration: _deduplicator.generation));
+      final observedGen = _deduplicator.generation;
+      final observedEpoch = _lastUnregisterEpoch;
+      if (!isClosed) {
+        add(PushRegistrationChanged(fid: null, observedGeneration: observedGen, observedSdkEpoch: observedEpoch));
+      }
     });
     _fgSub = _messaging.onForegroundMessage.listen((msg) {
       if (!isClosed) add(PushForegroundMessageReceived(msg));
@@ -86,6 +99,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
   final PushConversationAccessVerifier? _verifyConversationAccess;
   final PushDevFidClipboardWriter? _copyDevFid;
   final DateTime Function() _clock;
+  final Duration _bindingTimeout;
   final PushEventDeduplicator _deduplicator = PushEventDeduplicator();
 
   StreamSubscription<String>? _tapSub;
@@ -94,6 +108,15 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
   StreamSubscription<RawPushMessage>? _fgSub;
   StreamSubscription<RawPushMessage>? _openSub;
 
+  Future<void> _lifecycleChain = Future<void>.value();
+  int _sdkOpEpoch = 0;
+  int _lastRegisterEpoch = 0;
+  int _lastUnregisterEpoch = 0;
+  int _activeRegisterGen = -1;
+
+  int? _activePermissionRequestGen;
+  int _permissionRequestSeq = 0;
+
   PushSessionContext? _session;
   bool _authResolved = false;
   bool _hasInitializedDeviceStatus = false;
@@ -101,6 +124,41 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
   String? _registeredFid;
   PushPayloadEnvelope? _deferredTapEnvelope;
   int _deferredTapGeneration = -1;
+
+  Future<T> _enqueueLifecycleOp<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _lifecycleChain = _lifecycleChain.then((_) async {
+      try {
+        completer.complete(await action());
+      } on Object catch (e, st) {
+        completer.completeError(e, st);
+      }
+    });
+    return completer.future;
+  }
+
+  void _invalidateActivePermissionRequests() {
+    _activePermissionRequestGen = null;
+    _permissionRequestSeq++;
+  }
+
+  void _enqueueSdkTeardown({required bool revokeBackendBinding}) {
+    _activeRegisterGen = -1;
+    _registeredFid = null;
+    _lastUnregisterEpoch = ++_sdkOpEpoch;
+    unawaited(
+      _enqueueLifecycleOp(() async {
+        await _messaging.unregisterInstallation();
+        if (revokeBackendBinding && _bindingGateway.isBackendSupported) {
+          try {
+            await _bindingGateway.revokeCurrentDevice().timeout(_bindingTimeout);
+          } on Object catch (e) {
+            RedactedLogger.log('Push device binding revoke deferred: ${e.runtimeType}', name: 'push');
+          }
+        }
+      }),
+    );
+  }
 
   Future<void> _onStarted(PushNotificationStarted event, Emitter<PushNotificationState> emit) async {
     final tapGeneration = _deduplicator.generation;
@@ -117,12 +175,14 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     String? resolvedRoute;
     var nextRefreshTick = state.badgeRefreshTick;
     if (tapGeneration == _deduplicator.generation) {
-      resolvedRoute = _sanitizeLocalPushRoute(localInitialRoute);
+      if (!_authResolved || (_session != null && _session!.isAuthenticated)) {
+        resolvedRoute = _sanitizeLocalPushRoute(localInitialRoute);
+      }
       if (remoteInitial != null) {
         final parsed = PushPayloadParser.parse(remoteInitial.data, now: _clock());
         final envelope = parsed.envelope;
         if (parsed.isValid && envelope != null && _deduplicator.tryMarkSeen(tapGeneration, 'tap:${envelope.eventId}')) {
-          if (!_authResolved) {
+          if (!_authResolved || (_session != null && _needsDeferredParentChildScope(envelope, _session!))) {
             _deferredTapEnvelope = envelope;
             _deferredTapGeneration = tapGeneration;
           } else if (_session != null && _session!.isAuthenticated) {
@@ -164,6 +224,27 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     final configStatus = await _messaging.ensureInitialized();
     if (emit.isDone || generation != _deduplicator.generation) return;
 
+    final lostPermission =
+        !permission.isGranted &&
+        (state.hasActiveRegistration ||
+            _registeredFid != null ||
+            state.sdkRegistrationStatus == PushSdkRegistrationStatus.registering ||
+            state.sdkRegistrationStatus == PushSdkRegistrationStatus.registered);
+    if (lostPermission) {
+      _enqueueSdkTeardown(revokeBackendBinding: true);
+      emit(
+        state.copyWith(
+          configStatus: configStatus,
+          permission: permission,
+          sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
+          hasActiveRegistration: false,
+          clearMaskedRegistrationTail: true,
+          backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
+        ),
+      );
+      return;
+    }
+
     final regStatus = await _syncRegistrationIfEligible(
       configStatus: configStatus,
       permission: permission,
@@ -172,19 +253,13 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     );
     if (emit.isDone || generation != _deduplicator.generation) return;
 
-    final lostPermission = !permission.isGranted && state.hasActiveRegistration;
-    if (lostPermission) {
-      _registeredFid = null;
-      unawaited(_messaging.unregisterInstallation());
-    }
-
     emit(
       state.copyWith(
         configStatus: configStatus,
         permission: permission,
-        sdkRegistrationStatus: lostPermission ? PushSdkRegistrationStatus.idle : regStatus,
-        hasActiveRegistration: lostPermission ? false : state.hasActiveRegistration,
-        clearMaskedRegistrationTail: lostPermission,
+        sdkRegistrationStatus: regStatus,
+        hasActiveRegistration: _registeredFid != null,
+        clearMaskedRegistrationTail: _registeredFid == null,
       ),
     );
   }
@@ -193,14 +268,34 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     PushNotificationPermissionRequested event,
     Emitter<PushNotificationState> emit,
   ) async {
-    if (state.requesting) return;
     final generation = _deduplicator.generation;
+    if (_activePermissionRequestGen == generation) return;
+    final requestSeq = ++_permissionRequestSeq;
+    _activePermissionRequestGen = generation;
     emit(state.copyWith(requesting: true));
-    final permission = await _service.requestPermission();
+
+    SystemNotificationPermission permission;
+    try {
+      permission = await _service.requestPermission();
+    } on Object catch (e, st) {
+      RedactedLogger.log('Notification permission request failed', name: 'push', error: e, stackTrace: st);
+      if (_permissionRequestSeq == requestSeq) {
+        _activePermissionRequestGen = null;
+        if (!emit.isDone && generation == _deduplicator.generation) {
+          emit(state.copyWith(requesting: false));
+        }
+      }
+      return;
+    }
+
+    if (_permissionRequestSeq != requestSeq) return;
+    _activePermissionRequestGen = null;
     if (emit.isDone || generation != _deduplicator.generation) return;
+
     if (permission.isGranted) {
       await _persistPushPref(() => _prefs.setPushNotificationsEnabled(true), 'pushEnabled');
       await _persistPushPref(() => _prefs.setPushPromptDismissed(true), 'pushPromptDismissed');
+      if (emit.isDone || generation != _deduplicator.generation || _permissionRequestSeq != requestSeq) return;
       final regStatus = await _syncRegistrationIfEligible(
         configStatus: state.configStatus,
         permission: permission,
@@ -223,10 +318,6 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     emit(state.copyWith(permission: permission, requesting: false));
   }
 
-  Future<void> _onOpenSettings(PushNotificationOpenSettingsRequested event, Emitter<PushNotificationState> emit) async {
-    await _service.openNotificationSettings();
-  }
-
   Future<void> _onPromptDismissed(PushNotificationPromptDismissed event, Emitter<PushNotificationState> emit) async {
     emit(state.copyWith(promptDismissed: true));
     await _persistPushPref(() => _prefs.setPushPromptDismissed(true), 'pushPromptDismissed');
@@ -234,10 +325,12 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
 
   Future<void> _onMasterToggled(PushNotificationMasterToggled event, Emitter<PushNotificationState> emit) async {
     if (!event.enabled) {
-      _registeredFid = null;
+      _invalidateActivePermissionRequests();
+      _enqueueSdkTeardown(revokeBackendBinding: true);
       emit(
         state.copyWith(
           pushEnabled: false,
+          requesting: false,
           sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
           hasActiveRegistration: false,
           clearMaskedRegistrationTail: true,
@@ -246,10 +339,6 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       );
       await _persistPushPref(() => _prefs.setPushNotificationsEnabled(false), 'pushEnabled');
       await _service.cancelAll();
-      await _messaging.unregisterInstallation();
-      if (_bindingGateway.isBackendSupported) {
-        await _bindingGateway.revokeCurrentDevice();
-      }
       return;
     }
     if (state.permission.canRequestDialog) {
@@ -284,10 +373,6 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     }
   }
 
-  void _onRouteConsumed(PushNotificationPendingRouteConsumed event, Emitter<PushNotificationState> emit) {
-    emit(state.copyWith(clearPendingRoute: true));
-  }
-
   Future<void> _onSessionUpdated(PushNotificationSessionUpdated event, Emitter<PushNotificationState> emit) async {
     final prev = _session;
     final next = event.session;
@@ -297,29 +382,49 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       _session = null;
       _deferredTapEnvelope = null;
       _deferredTapGeneration = -1;
+      _invalidateActivePermissionRequests();
+      final hadSdkActivity =
+          _registeredFid != null ||
+          _activeRegisterGen >= 0 ||
+          state.hasActiveRegistration ||
+          state.sdkRegistrationStatus != PushSdkRegistrationStatus.idle;
+      if (hadSdkActivity) {
+        _enqueueSdkTeardown(revokeBackendBinding: true);
+      }
+      if (state.pendingRoute != null || state.requesting || hadSdkActivity) {
+        emit(
+          state.copyWith(
+            sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
+            hasActiveRegistration: false,
+            clearMaskedRegistrationTail: true,
+            backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
+            requesting: false,
+            clearPendingRoute: true,
+          ),
+        );
+      }
       return;
     }
 
     final switchedActiveAccount =
-        prev != null && (prev.tenantId != next.tenantId || prev.userId != next.userId || prev.role != next.role);
+        prev != null &&
+        (prev.tenantId != next.tenantId ||
+            prev.userId != next.userId ||
+            prev.role != next.role ||
+            prev.position != next.position);
     final reloginAfterClear = prev == null && _wasClearedSinceLastSession;
     _wasClearedSinceLastSession = false;
-
-    // Bảo toàn _deferredTapEnvelope nếu đây là lần xác thực đầu tiên ngay sau cold-start Splash (`prev == null`).
-    final deferredFromColdStart =
-        prev == null && !reloginAfterClear && _deferredTapGeneration == _deduplicator.generation
-        ? _deferredTapEnvelope
-        : null;
-    _deferredTapEnvelope = null;
-    _deferredTapGeneration = -1;
 
     var generation = _deduplicator.generation;
     var clearPending = false;
     if (switchedActiveAccount || reloginAfterClear) {
       generation = _deduplicator.advanceGeneration();
+      _deferredTapEnvelope = null;
+      _deferredTapGeneration = -1;
+      _invalidateActivePermissionRequests();
       if (switchedActiveAccount) {
-        _registeredFid = null;
         clearPending = true;
+        _enqueueSdkTeardown(revokeBackendBinding: true);
         await _service.cancelAll();
       }
     }
@@ -334,17 +439,35 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       clearPending = true;
     }
 
+    // Bảo toàn _deferredTapEnvelope qua bước đồng bộ đầu tiên nếu Phụ huynh vẫn đang tải danh sách con.
+    PushPayloadEnvelope? deferredToResolve;
+    if (!switchedActiveAccount &&
+        !reloginAfterClear &&
+        _deferredTapEnvelope != null &&
+        _deferredTapGeneration == generation) {
+      if (!_isEnvelopeStillUnexpired(_deferredTapEnvelope!, _clock)) {
+        _deferredTapEnvelope = null;
+        _deferredTapGeneration = -1;
+      } else if (!_needsDeferredParentChildScope(_deferredTapEnvelope!, next)) {
+        deferredToResolve = _deferredTapEnvelope;
+        _deferredTapEnvelope = null;
+        _deferredTapGeneration = -1;
+      }
+    } else if (_deferredTapGeneration != generation) {
+      _deferredTapEnvelope = null;
+      _deferredTapGeneration = -1;
+    }
+
     String? deferredRoute;
     var nextRefreshTick = state.badgeRefreshTick;
-    if (deferredFromColdStart != null) {
-      deferredRoute = await _resolveAuthorizedTapPath(deferredFromColdStart, next, generation);
+    if (deferredToResolve != null) {
+      deferredRoute = await _resolveAuthorizedTapPath(deferredToResolve, next, generation);
       if (emit.isDone || generation != _deduplicator.generation) return;
       if (deferredRoute != null) nextRefreshTick++;
     }
 
     if (!chatEnabled && !notifEnabled) {
-      _registeredFid = null;
-      unawaited(_messaging.unregisterInstallation());
+      _enqueueSdkTeardown(revokeBackendBinding: true);
       emit(
         state.copyWith(
           sessionGeneration: generation,
@@ -352,6 +475,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
           hasActiveRegistration: false,
           clearMaskedRegistrationTail: true,
           backendBindingStatus: _defaultBindingStatusFor(_bindingGateway),
+          requesting: switchedActiveAccount || reloginAfterClear ? false : state.requesting,
           pendingRoute: deferredRoute,
           clearPendingRoute: clearPending && deferredRoute == null,
           badgeRefreshTick: nextRefreshTick,
@@ -377,6 +501,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
         sdkRegistrationStatus: regStatus,
         hasActiveRegistration: _registeredFid != null,
         clearMaskedRegistrationTail: _registeredFid == null,
+        requesting: switchedActiveAccount || reloginAfterClear ? false : state.requesting,
         pendingRoute: deferredRoute,
         clearPendingRoute: clearPending && deferredRoute == null,
         badgeRefreshTick: nextRefreshTick,
@@ -389,19 +514,17 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     _session = null;
     _authResolved = true;
     _wasClearedSinceLastSession = true;
-    _registeredFid = null;
     _deferredTapEnvelope = null;
     _deferredTapGeneration = -1;
+    _invalidateActivePermissionRequests();
     _service.activeConversationId = null;
+    _enqueueSdkTeardown(revokeBackendBinding: true);
     await _service.cancelAll();
-    unawaited(_messaging.unregisterInstallation());
-    if (_bindingGateway.isBackendSupported) {
-      unawaited(_bindingGateway.revokeCurrentDevice());
-    }
     if (emit.isDone) return;
     emit(
       state.copyWith(
         sessionGeneration: nextGen,
+        requesting: false,
         sdkRegistrationStatus: PushSdkRegistrationStatus.idle,
         hasActiveRegistration: false,
         clearMaskedRegistrationTail: true,
@@ -414,13 +537,19 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
 
   Future<void> _onTransportEvent(PushTransportEvent event, Emitter<PushNotificationState> emit) async {
     switch (event) {
-      case PushRegistrationChanged(:final fid, :final observedGeneration):
-        await _handleRegistrationChanged(fid, observedGeneration, emit);
+      case PushRegistrationChanged(:final fid, :final observedGeneration, :final observedSdkEpoch):
+        await _handleRegistrationChanged(
+          fid: fid,
+          observedGeneration: observedGeneration,
+          observedSdkEpoch: observedSdkEpoch,
+          emit: emit,
+        );
       case PushForegroundMessageReceived(:final message):
         _handleForegroundMessage(message, emit);
       case PushRemoteTapReceived(:final message):
         await _handleRemoteTap(message, emit);
       case PushLocalRouteTapReceived(:final route):
+        if (_authResolved && (_session == null || !_session!.isAuthenticated)) return;
         final safe = _sanitizeLocalPushRoute(route);
         if (safe != null) emit(state.copyWith(pendingRoute: safe));
       case PushDevFidCopyRequested():
@@ -433,14 +562,17 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     }
   }
 
-  Future<void> _handleRegistrationChanged(
-    String? fid,
-    int observedGeneration,
-    Emitter<PushNotificationState> emit,
-  ) async {
+  Future<void> _handleRegistrationChanged({
+    required String? fid,
+    required int observedGeneration,
+    required int? observedSdkEpoch,
+    required Emitter<PushNotificationState> emit,
+  }) async {
     if (observedGeneration != _deduplicator.generation) return;
     final cleanFid = fid?.trim() ?? '';
     if (cleanFid.isEmpty) {
+      // Nếu đã có lệnh registerInstallation() mới hơn chạy sau lần unregister cũ -> bỏ qua callback trễ.
+      if (observedSdkEpoch != null && observedSdkEpoch < _lastRegisterEpoch) return;
       _registeredFid = null;
       emit(
         state.copyWith(
@@ -452,8 +584,13 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       );
       return;
     }
-    final session = _session;
-    if (session == null || !session.isAuthenticated || !state.pushEnabled || !state.permission.isGranted) {
+    if (observedSdkEpoch != null && observedSdkEpoch < _lastUnregisterEpoch) return;
+    if (!_isPushSessionEligibleForSdk(
+      configStatus: state.configStatus,
+      permission: state.permission,
+      pushEnabled: state.pushEnabled,
+      session: _session,
+    )) {
       return;
     }
     _registeredFid = cleanFid;
@@ -468,11 +605,30 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
           backendBindingStatus: PushBackendBindingStatus.linking,
         ),
       );
-      bindingStatus = await _bindingGateway.upsertCurrentDevice(
-        registrationId: cleanFid,
-        localeCode: AppLocale.languageCode,
-        notificationsAuthorized: state.permission.isGranted,
-      );
+      bindingStatus = await _enqueueLifecycleOp(() async {
+        if (isClosed ||
+            observedGeneration != _deduplicator.generation ||
+            !_isPushSessionEligibleForSdk(
+              configStatus: state.configStatus,
+              permission: state.permission,
+              pushEnabled: state.pushEnabled,
+              session: _session,
+            )) {
+          return _defaultBindingStatusFor(_bindingGateway);
+        }
+        try {
+          return await _bindingGateway
+              .upsertCurrentDevice(
+                registrationId: cleanFid,
+                localeCode: AppLocale.languageCode,
+                notificationsAuthorized: state.permission.isGranted,
+              )
+              .timeout(_bindingTimeout);
+        } on Object catch (e) {
+          RedactedLogger.log('Push device binding upsert failed: ${e.runtimeType}', name: 'push');
+          return PushBackendBindingStatus.failure;
+        }
+      });
       if (emit.isDone || observedGeneration != _deduplicator.generation) return;
     }
     RedactedLogger.log('Push installation active: tail=$maskedTail, backend=${bindingStatus.name}', name: 'push');
@@ -532,6 +688,12 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     final session = _session;
     if (session == null || !session.isAuthenticated) return;
 
+    if (_needsDeferredParentChildScope(envelope, session)) {
+      _deferredTapEnvelope = envelope;
+      _deferredTapGeneration = generation;
+      return;
+    }
+
     final path = await _resolveAuthorizedTapPath(envelope, session, generation);
     if (emit.isDone || generation != _deduplicator.generation || path == null) return;
     emit(state.copyWith(pendingRoute: path, badgeRefreshTick: state.badgeRefreshTick + 1));
@@ -542,6 +704,7 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     PushSessionContext session,
     int generation,
   ) async {
+    if (!_isEnvelopeStillUnexpired(envelope, _clock)) return null;
     final target = resolvePushTarget(envelope, session);
     if (target == null) return null;
 
@@ -565,27 +728,58 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     required bool pushEnabled,
     required int generation,
   }) async {
-    final fcmReady = configStatus == PushConfigStatus.devReady || configStatus == PushConfigStatus.productionApproved;
-    final session = _session;
-    if (!fcmReady || session == null || !session.isAuthenticated || !permission.isGranted || !pushEnabled) {
+    if (!_isPushSessionEligibleForSdk(
+      configStatus: configStatus,
+      permission: permission,
+      pushEnabled: pushEnabled,
+      session: _session,
+    )) {
       return _registeredFid != null ? PushSdkRegistrationStatus.registered : PushSdkRegistrationStatus.idle;
     }
-    final anyPushModuleOn =
-        session.isModuleEnabled(TenantModules.notifications) ||
-        (session.role.canUseChat && session.isModuleEnabled(TenantModules.chat));
-    if (!anyPushModuleOn) return PushSdkRegistrationStatus.idle;
     if (_registeredFid != null && state.sdkRegistrationStatus == PushSdkRegistrationStatus.registered) {
       return PushSdkRegistrationStatus.registered;
     }
-    final next = await _messaging.registerInstallation();
-    if (generation != _deduplicator.generation) return PushSdkRegistrationStatus.idle;
-    // Nếu callback `onRegistered` đã bắn đồng bộ trong lúc `registerInstallation()` thực thi, giữ nguyên `registered`.
-    if (_registeredFid != null) return PushSdkRegistrationStatus.registered;
-    return next;
+    return _enqueueLifecycleOp(() async {
+      if (isClosed ||
+          generation != _deduplicator.generation ||
+          !_isPushSessionEligibleForSdk(
+            configStatus: configStatus,
+            permission: permission,
+            pushEnabled: pushEnabled,
+            session: _session,
+          )) {
+        return PushSdkRegistrationStatus.idle;
+      }
+      if (_registeredFid != null && _activeRegisterGen == generation) {
+        return PushSdkRegistrationStatus.registered;
+      }
+      _activeRegisterGen = generation;
+      _lastRegisterEpoch = ++_sdkOpEpoch;
+      final next = await _messaging.registerInstallation();
+      if (isClosed ||
+          generation != _deduplicator.generation ||
+          !_isPushSessionEligibleForSdk(
+            configStatus: configStatus,
+            permission: permission,
+            pushEnabled: pushEnabled,
+            session: _session,
+          )) {
+        if (_activeRegisterGen == generation) {
+          _activeRegisterGen = -1;
+          _registeredFid = null;
+          _lastUnregisterEpoch = ++_sdkOpEpoch;
+          await _messaging.unregisterInstallation();
+        }
+        return PushSdkRegistrationStatus.idle;
+      }
+      if (_registeredFid != null) return PushSdkRegistrationStatus.registered;
+      return next;
+    });
   }
 
   @override
   Future<void> close() async {
+    _invalidateActivePermissionRequests();
     await _tapSub?.cancel();
     await _regSub?.cancel();
     await _unregSub?.cancel();
@@ -593,6 +787,29 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
     await _openSub?.cancel();
     return super.close();
   }
+}
+
+bool _isPushSessionEligibleForSdk({
+  required PushConfigStatus configStatus,
+  required SystemNotificationPermission permission,
+  required bool pushEnabled,
+  required PushSessionContext? session,
+}) {
+  final fcmReady = configStatus == PushConfigStatus.devReady || configStatus == PushConfigStatus.productionApproved;
+  if (!fcmReady || session == null || !session.isAuthenticated || !permission.isGranted || !pushEnabled) {
+    return false;
+  }
+  return session.isModuleEnabled(TenantModules.notifications) ||
+      (session.role.canUseChat && session.isModuleEnabled(TenantModules.chat));
+}
+
+bool _needsDeferredParentChildScope(PushPayloadEnvelope envelope, PushSessionContext session) =>
+    requiresVerifiedParentChildScope(envelope, session) && !session.isChildScopeVerified;
+
+bool _isEnvelopeStillUnexpired(PushPayloadEnvelope envelope, DateTime Function() clock) {
+  final exp = envelope.expiresAt;
+  if (exp == null) return true;
+  return exp.isAfter(clock().toUtc());
 }
 
 PushBackendBindingStatus _defaultBindingStatusFor(PushDeviceBindingGateway gateway) =>

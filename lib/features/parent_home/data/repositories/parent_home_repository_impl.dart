@@ -1,3 +1,4 @@
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -27,13 +28,15 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     required String todayKey,
     Cancellation? cancellation,
   }) {
+    final trimmedStudentId = studentId.trim();
+    if (trimmedStudentId.isEmpty) return Future.value(const Result.success(null));
     return guardResult(() async {
       final body = await _client.get(
-        ApiEndpoints.attendanceByStudent(studentId),
+        ApiEndpoints.attendanceByStudent(trimmedStudentId),
         query: {'startDate': todayKey, 'endDate': todayKey},
         cancellation: cancellation,
       );
-      return ParentHomeMapper.todayAttendance(requireDataList(body), todayKey, studentId: studentId);
+      return ParentHomeMapper.todayAttendance(requireDataList(body), todayKey, studentId: trimmedStudentId);
     });
   }
 
@@ -119,20 +122,26 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     required DateTime today,
     Cancellation? cancellation,
   }) {
+    final trimmedClassId = classroomId?.trim();
+    if (trimmedClassId == null || trimmedClassId.isEmpty) {
+      return Future.value(const Result.success(null));
+    }
     return guardResult(() async {
-      final trimmedClassId = classroomId?.trim();
       final body = await _client.get(
         ApiEndpoints.menus,
-        query: (trimmedClassId != null && trimmedClassId.isNotEmpty) ? {'classroomId': trimmedClassId} : null,
+        query: {'classroomId': trimmedClassId},
         cancellation: cancellation,
       );
-      return ParentHomeMapper.todayMenu(requireDataList(body), classroomId: classroomId, today: today);
+      return ParentHomeMapper.todayMenu(requireDataList(body), classroomId: trimmedClassId, today: today);
     });
   }
 
   @override
   Future<Result<TuitionDueSummary>> getTuitionDue({required String studentId, Cancellation? cancellation}) {
     final trimmedStudentId = studentId.trim();
+    if (trimmedStudentId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.tuitionByStudent(trimmedStudentId), cancellation: cancellation);
       return ParentHomeMapper.tuitionDue(requireDataList(body), studentId: trimmedStudentId);
@@ -145,10 +154,14 @@ class ParentHomeRepositoryImpl implements ParentHomeRepository {
     int limit = 2,
     Cancellation? cancellation,
   }) {
+    final trimmedClassId = classroomId?.trim();
+    if (trimmedClassId == null || trimmedClassId.isEmpty) {
+      return Future.value(const Result.success(<HomeAnnouncementItem>[]));
+    }
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.announcements,
-        query: (classroomId != null && classroomId.isNotEmpty) ? {'classroomId': classroomId} : null,
+        query: {'classroomId': trimmedClassId},
         cancellation: cancellation,
       );
       return ParentHomeMapper.announcements(requireDataList(body), limit: limit);

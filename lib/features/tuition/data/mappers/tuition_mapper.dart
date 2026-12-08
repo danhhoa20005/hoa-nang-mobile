@@ -1,18 +1,40 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/tuition_entities.dart';
 
 /// Mapper các endpoint `/finance/*` (đã đối chiếu model và response backend local).
 ///
-/// SECURITY (HN-014 & P-09): Mọi trường số tiền dùng parser tài chính không âm nghiêm ngặt
-/// (`requireNonNegativeMoney` / `optionalNonNegativeMoney` / `nullableNonNegativeMoney`),
-/// tuyệt đối không biến dữ liệu sai kiểu hoặc thiếu trên biên lai thành `0 ₫`.
+/// SECURITY (`AUD-03`, `HN-014` & `P-09`):
+/// - Bắt buộc xác minh các khóa định danh phạm vi (`_id`, `studentId`, `invoiceId`, `receiptNumber`)
+///   theo đúng hợp đồng thật của `financeController.js` (fail-closed `MalformedResponseFailure`).
+/// - Với `GET /finance/tuition/:id/adjustments`, Backend lược bỏ `invoiceId` riêng cho vai trò `parent`
+///   (`.select('type amount reason paidAt createdAt')`); client chấp nhận trường hợp thiếu key `'invoiceId'`
+///   nhưng từ chối mọi giá trị `'invoiceId'` hiện diện mà rỗng/sai kiểu và không tự điền `invoiceId` giả.
+/// - Mọi trường số tiền dùng parser tài chính không âm nghiêm ngặt.
 abstract final class TuitionMapper {
+  static String _requireId(JsonMap json, String key) {
+    final value = json.id(key)?.trim() ?? '';
+    if (value.isEmpty) {
+      throw AppException(MalformedResponseFailure(message: 'Missing mandatory identifier: $key'));
+    }
+    return value;
+  }
+
+  static String _requireText(JsonMap json, String key) {
+    final value = json.str(key)?.trim() ?? '';
+    if (value.isEmpty) {
+      throw AppException(MalformedResponseFailure(message: 'Missing mandatory field: $key'));
+    }
+    return value;
+  }
+
   static AdditionalFeeItem additionalItemFromJson(JsonMap json) =>
       AdditionalFeeItem(name: json.strOr('name').trim(), amount: json.requireNonNegativeMoney('amount'));
 
   static TuitionInvoice invoiceFromJson(JsonMap json) => TuitionInvoice(
-    id: json.id('_id') ?? '',
-    studentId: json.id('studentId') ?? '',
+    id: _requireId(json, '_id'),
+    studentId: _requireId(json, 'studentId'),
     studentName: json.strOr('studentName').trim(),
     className: json.strOr('className').trim(),
     period: json.strOr('period').trim(),
@@ -32,8 +54,8 @@ abstract final class TuitionMapper {
   );
 
   static TuitionPayment paymentFromJson(JsonMap json) => TuitionPayment(
-    id: json.id('_id') ?? '',
-    invoiceId: json.id('invoiceId') ?? '',
+    id: _requireId(json, '_id'),
+    invoiceId: _requireId(json, 'invoiceId'),
     receiptNumber: json.strOr('receiptNumber').trim(),
     amount: json.requireNonNegativeMoney('amount'),
     method: json.strOr('method'),
@@ -42,19 +64,25 @@ abstract final class TuitionMapper {
     note: json.strOr('note').trim(),
   );
 
-  static TuitionAdjustment adjustmentFromJson(JsonMap json) => TuitionAdjustment(
-    id: json.id('_id') ?? '',
-    invoiceId: json.id('invoiceId') ?? '',
-    type: json.strOr('type'),
-    amount: json.requireNonNegativeMoney('amount'),
-    reason: json.strOr('reason').trim(),
-    recordedByName: json.strOr('recordedByName').trim(),
-    documentNumber: json.strOr('documentNumber').trim(),
-    createdAt: json.dateTime('createdAt') ?? json.dateTime('paidAt'),
-  );
+  static TuitionAdjustment adjustmentFromJson(JsonMap json) {
+    var parsedInvoiceId = '';
+    if (json.containsKey('invoiceId')) {
+      parsedInvoiceId = _requireId(json, 'invoiceId');
+    }
+    return TuitionAdjustment(
+      id: _requireId(json, '_id'),
+      invoiceId: parsedInvoiceId,
+      type: _requireText(json, 'type'),
+      amount: json.requireNonNegativeMoney('amount'),
+      reason: json.strOr('reason').trim(),
+      recordedByName: json.strOr('recordedByName').trim(),
+      documentNumber: json.strOr('documentNumber').trim(),
+      createdAt: json.dateTime('createdAt') ?? json.dateTime('paidAt'),
+    );
+  }
 
   static TuitionReceipt receiptFromJson(JsonMap json) => TuitionReceipt(
-    receiptNumber: json.strOr('receiptNumber').trim(),
+    receiptNumber: _requireText(json, 'receiptNumber'),
     paidAt: json.dateTime('paidAt'),
     amount: json.requireNonNegativeMoney('amount'),
     method: json.strOr('method'),
@@ -63,7 +91,7 @@ abstract final class TuitionMapper {
     studentName: json.strOr('studentName').trim(),
     className: json.strOr('className').trim(),
     period: json.strOr('period').trim(),
-    invoiceId: json.id('invoiceId') ?? '',
+    invoiceId: _requireId(json, 'invoiceId'),
     totalAmount: json.nullableNonNegativeMoney('totalAmount'),
     paidAmount: json.nullableNonNegativeMoney('paidAmount'),
     tuitionBase: json.optionalNonNegativeMoney('tuitionBase'),

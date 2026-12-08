@@ -2187,6 +2187,24 @@
   "privacyHideSensitive": "Ẩn thông tin nhạy cảm",
   "commonNotFoundRoute": "Không tìm thấy màn hình yêu cầu",
   "commonBackHome": "Về trang chủ",
+  "bootstrapRecoveryTitle": "Không thể hoàn tất khởi động",
+  "bootstrapRecoveryRecoverableBody": "Ứng dụng gặp sự cố tạm thời khi tải bộ nhớ thiết lập trên thiết bị. Dữ liệu của bạn vẫn an toàn — vui lòng bấm Thử lại.",
+  "bootstrapRecoveryConfigBody": "Cấu hình phiên bản hoặc môi trường không hợp lệ nên ứng dụng đã dừng an toàn. Vui lòng cập nhật bản chính thức hoặc liên hệ bộ phận kỹ thuật nhà trường.",
+  "bootstrapRecoveryCodeLabel": "Mã chẩn đoán: {code}",
+  "@bootstrapRecoveryCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorWidgetFallbackMessage": "Thành phần giao diện tạm thời gặp lỗi hiển thị.",
+  "errorVersionIncompatible": "Phiên bản ứng dụng hiện tại không còn tương thích với hệ thống nhà trường. Vui lòng cập nhật phiên bản mới nhất để tiếp tục.",
+  "diagnosticsButtonLabel": "Mã chẩn đoán hỗ trợ",
+  "diagnosticsSheetTitle": "Thông tin chẩn đoán an toàn",
+  "diagnosticsSheetSubtitle": "Nội dung dưới đây đã loại bỏ hoàn toàn mật khẩu, mã phiên và thông tin cá nhân của học sinh. Bạn có thể kiểm tra trước khi sao chép gửi bộ phận hỗ trợ.",
+  "diagnosticsCopyAction": "Sao chép mã chẩn đoán",
+  "diagnosticsCopiedToast": "Đã sao chép thông tin chẩn đoán an toàn",
   "dailyCareParentTitle": "Sổ bé",
   "dailyCareTeacherTitle": "Sổ chăm sóc lớp",
   "dailyCareFilterAll": "Tất cả",
@@ -10671,6 +10689,8 @@
     }
   },
   "settingsUpdateDownloadingIndeterminate": "Đang tải gói cập nhật từ máy chủ chính thức...",
+  "settingsUpdateVerifying": "Đang xác minh chữ ký và toàn vẹn gói cập nhật...",
+  "settingsUpdateCancelled": "Đã hủy tải bản cập nhật.",
   "settingsUpdatePermissionRequired": "Vui lòng bật quyền cho phép cài đặt cập nhật từ Hoa Nắng School trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.",
   "settingsUpdateInstallerLaunched": "Đã mở trình cài đặt của thiết bị. Hãy nhấn \"Cập nhật\" trên hộp thoại hệ thống để hoàn tất.",
   "settingsUpdateDownloadFailed": "Tải gói cập nhật chưa thành công. Vui lòng kiểm tra kết nối mạng và thử lại.",

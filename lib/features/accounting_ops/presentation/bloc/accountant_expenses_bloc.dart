@@ -95,7 +95,6 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
         clearFailure: true,
         clearPartialFailure: true,
         clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
       ),
     );
     await _load(state.month, emit);
@@ -166,6 +165,7 @@ class AccountantExpensesBloc extends Bloc<AccountantExpensesEvent, AccountantExp
         clearOperatingExpenses: !opExpRes.isSuccess,
         lastUpdated: DateTime.now(),
         clearFailure: true,
+        clearWriteRecoveryFailure: true,
         partialFailure: partial,
         clearPartialFailure: partial == null,
       ),

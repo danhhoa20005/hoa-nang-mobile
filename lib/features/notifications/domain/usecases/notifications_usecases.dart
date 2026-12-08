@@ -288,12 +288,25 @@ _LinkMatch? _resolveHr(String clean, UserRole role, {required bool isVp, require
 
 _LinkMatch? _resolveParentPortal(Map<String, String> meta, Map<String, String> query) {
   bool hasKey(String key) => (meta[key]?.isNotEmpty ?? false) || (query[key]?.isNotEmpty ?? false);
+  final tab = (query['tab'] ?? meta['tab'] ?? '').trim().toLowerCase();
 
-  if (hasKey('announcementId')) return _push('/parent/announcements', TenantModules.announcementsAnyOf);
-  if (hasKey('careReportId') || hasKey('dailyReportId')) return _go('/parent/care', const [TenantModules.dailyCare]);
-  if (hasKey('attendanceId')) return _push('/parent/attendance', const [TenantModules.attendance]);
-  if (hasKey('feedbackId')) return _push('/parent/feedback', const [TenantModules.feedback]);
-  if (hasKey('profileChangeRequestId')) return _push('/parent/profile-requests', TenantModules.profileRequestsAnyOf);
-  if (hasKey('invoiceId')) return _push('/parent/tuition', const [TenantModules.finance]);
+  if (hasKey('announcementId') || tab == 'announcements') {
+    return _push('/parent/announcements', TenantModules.announcementsAnyOf);
+  }
+  if (hasKey('careReportId') || hasKey('dailyReportId') || tab == 'care') {
+    return _go('/parent/care', const [TenantModules.dailyCare]);
+  }
+  if (hasKey('attendanceId') || tab == 'attendance') {
+    return _push('/parent/attendance', const [TenantModules.attendance]);
+  }
+  if (hasKey('feedbackId') || tab == 'feedback') {
+    return _push('/parent/feedback', const [TenantModules.feedback]);
+  }
+  if (hasKey('profileChangeRequestId') || tab == 'profile-requests') {
+    return _push('/parent/profile-requests', TenantModules.profileRequestsAnyOf);
+  }
+  if (hasKey('invoiceId') || tab == 'tuition' || tab == 'finance') {
+    return _push('/parent/tuition', const [TenantModules.finance]);
+  }
   return null;
 }

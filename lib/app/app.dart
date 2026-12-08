@@ -54,13 +54,25 @@ void purgeSessionImageCaches() {
   ChatDraftMemory.clearAll();
 }
 
-/// Kiểm tra xem phiên xác thực hoặc định danh `(tenantId, userId)` có thay đổi giữa 2 trạng thái [AuthState].
+typedef _SessionIdentity = ({String tenantId, String userId, UserRole role, String position});
+
+/// Kiểm tra xem phiên xác thực, định danh `(tenantId, userId)` hoặc vai trò/chức danh có thay đổi giữa 2 [AuthState].
 bool didAuthSessionIdentityChange(AuthState previous, AuthState current) {
   final prevAuthed = previous.status == AuthStatus.authenticated;
   final currAuthed = current.status == AuthStatus.authenticated;
   if (prevAuthed != currAuthed) return true;
-  return (previous.session?.tenant.id, previous.session?.user.id) !=
-      (current.session?.tenant.id, current.session?.user.id);
+  return (
+        previous.session?.tenant.id,
+        previous.session?.user.id,
+        previous.session?.user.role,
+        previous.session?.user.position,
+      ) !=
+      (
+        current.session?.tenant.id,
+        current.session?.user.id,
+        current.session?.user.role,
+        current.session?.user.position,
+      );
 }
 
 /// Widget gốc: theme theo vai trò, bản địa hóa, router theo phiên,
@@ -79,7 +91,8 @@ class _SchoolAppState extends State<SchoolApp> {
   final AppUpdateBloc? _appUpdateBloc = sl.isRegistered<AppUpdateBloc>() ? sl<AppUpdateBloc>() : null;
   final PushNotificationBloc? _pushBloc = sl.isRegistered<PushNotificationBloc>() ? sl<PushNotificationBloc>() : null;
   final NativePrivacyShield _privacyShield = NativePrivacyShield();
-  (String, String)? _activeSessionIdentity;
+  _SessionIdentity? _activeSessionIdentity;
+  int _sessionEpoch = 0;
   late final ValueNotifier<bool> _needsOnboarding = ValueNotifier<bool>(
     sl.isRegistered<PreferencesStorage>() ? !sl<PreferencesStorage>().onboardingSeen : false,
   );
@@ -93,14 +106,20 @@ class _SchoolAppState extends State<SchoolApp> {
   );
   late final AppLifecycleListener _lifecycle;
   final ValueNotifier<int> _resumeTick = ValueNotifier<int>(0);
+  final ValueNotifier<bool> _lifecyclePaused = ValueNotifier<bool>(false);
   DateTime? _lastRevalidateAt;
   bool _obscureForPrivacy = false;
   bool _updateDialogOpen = false;
 
-  static (String, String)? _sessionIdentity(AuthState state) {
+  static _SessionIdentity? _sessionIdentity(AuthState state) {
     final session = state.session;
     if (state.status != AuthStatus.authenticated || session == null) return null;
-    return (session.tenant.id, session.user.id);
+    return (
+      tenantId: session.tenant.id,
+      userId: session.user.id,
+      role: session.user.role,
+      position: session.user.position,
+    );
   }
 
   void _completeOnboarding() {
@@ -128,9 +147,12 @@ class _SchoolAppState extends State<SchoolApp> {
     _lifecycle = AppLifecycleListener(onResume: _onAppResumed, onStateChange: _onLifecycleChanged);
   }
 
-  /// SECURITY: xác thực lại phiên + `enabledModules`, đồng bộ lại quyền thông báo hệ thống
-  /// và làm mới số chưa đọc khi mở lại ứng dụng từ nền.
+  /// SECURITY: đồng bộ lại `SharedPreferences` xuyên isolate (`OPS-04`), xác thực lại phiên + `enabledModules`,
+  /// đồng bộ lại quyền thông báo hệ thống và làm mới số chưa đọc khi mở lại ứng dụng từ nền.
   void _onAppResumed() {
+    if (sl.isRegistered<PreferencesStorage>()) {
+      unawaited(sl<PreferencesStorage>().reload());
+    }
     _pushBloc?.add(const PushNotificationStatusRefreshed());
     if (_authBloc.state.status != AuthStatus.authenticated) return;
     _appUpdateBloc?.add(const AppUpdateAutoCheckRequested());
@@ -150,6 +172,7 @@ class _SchoolAppState extends State<SchoolApp> {
   /// (`hidden`/`paused`), tránh nháy lớp che ở các trạng thái `inactive` tạm lúc đăng nhập.
   void _onLifecycleChanged(AppLifecycleState state) {
     final shouldObscure = shouldObscureAppForLifecycle(state);
+    _lifecyclePaused.value = shouldObscure;
     if (shouldObscure == _obscureForPrivacy || !mounted) return;
     setState(() => _obscureForPrivacy = shouldObscure);
   }
@@ -161,6 +184,7 @@ class _SchoolAppState extends State<SchoolApp> {
     _authRefresh.dispose();
     _needsOnboarding.dispose();
     _resumeTick.dispose();
+    _lifecyclePaused.dispose();
     super.dispose();
   }
 
@@ -203,11 +227,17 @@ class _SchoolAppState extends State<SchoolApp> {
     final authed = state.status == AuthStatus.authenticated;
     final nextIdentity = _sessionIdentity(state);
     final hadActiveIdentity = _activeSessionIdentity != null;
-    final shouldPurgeCaches = !authed || (hadActiveIdentity && _activeSessionIdentity != nextIdentity);
+    final identityChanged = _activeSessionIdentity != nextIdentity;
+    final shouldPurgeCaches = !authed || (hadActiveIdentity && identityChanged);
+    if (identityChanged || shouldPurgeCaches) {
+      _sessionEpoch++;
+    }
     _activeSessionIdentity = nextIdentity;
     unawaited(_privacyShield.setProtected(authed));
     if (shouldPurgeCaches) {
       purgeSessionImageCaches();
+      // SECURITY (NEW-003 / AUD-12): Hủy tải APK & xóa pendingInstallRequest ở tầng native ngay khi kết thúc phiên.
+      updateBloc?.add(const AppUpdateInstallCancelled());
       if (hadActiveIdentity) {
         pushBloc?.add(const PushNotificationSessionCleared());
       } else if (state.status == AuthStatus.unauthenticated) {
@@ -226,6 +256,7 @@ class _SchoolAppState extends State<SchoolApp> {
             position: session.user.position,
             enabledModules: session.tenant.enabledModules.toSet(),
             moduleGateConfigured: session.tenant.moduleGateConfigured,
+            childScopeVerified: session.user.role != UserRole.parent,
           ),
         ),
       );
@@ -233,6 +264,7 @@ class _SchoolAppState extends State<SchoolApp> {
     if (_obscureForPrivacy && mounted) {
       final current = WidgetsBinding.instance.lifecycleState;
       if (current == null || !shouldObscureAppForLifecycle(current)) {
+        _lifecyclePaused.value = false;
         setState(() => _obscureForPrivacy = false);
       }
     }
@@ -255,14 +287,36 @@ class _SchoolAppState extends State<SchoolApp> {
     }
     pushBloc.add(const PushNotificationPendingRouteConsumed());
     if (authState.status != AuthStatus.authenticated) return;
-    // SECURITY: Kiểm tra chặt qua `resolveRedirect` để chặn mọi route trái vai trò hoặc phân hệ đang tắt.
+    if (!route.startsWith('/') || route.startsWith('//') || route.contains('://') || route.contains('..')) {
+      return;
+    }
+    // SECURITY (AUD-08): Kiểm tra chặt cả trước và NGAY TRONG post-frame callback với danh tính phiên bất biến.
     final redirect = resolveRedirect(authState, route);
     if (redirect != null) return;
-    final role = authState.role;
-    final user = authState.session?.user;
+    final capturedIdentity = _sessionIdentity(authState);
+    final capturedEpoch = _sessionEpoch;
+    final capturedPushGen = pushBloc.state.sessionGeneration;
+    if (capturedIdentity == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _authBloc.state.status != AuthStatus.authenticated) return;
-      final isShellTab = role != null && RoleNavRegistry.destinationForPath(role, route, user: user) != null;
+      if (!mounted) return;
+      final currentAuth = _authBloc.state;
+      if (currentAuth.status != AuthStatus.authenticated) return;
+      if (_sessionEpoch != capturedEpoch || _sessionIdentity(currentAuth) != capturedIdentity) return;
+      if (pushBloc.state.sessionGeneration != capturedPushGen) return;
+      if (resolveRedirect(currentAuth, route) != null) return;
+      final currentRole = currentAuth.role;
+      final currentUser = currentAuth.session?.user;
+      final currentTenant = currentAuth.session?.tenant;
+      final isShellTab =
+          currentRole != null &&
+          RoleNavRegistry.destinationForPath(
+                currentRole,
+                route,
+                user: currentUser,
+                tenant: currentTenant,
+                onlyVisible: true,
+              ) !=
+              null;
       if (isShellTab) {
         _router.go(route);
       } else {
@@ -273,11 +327,19 @@ class _SchoolAppState extends State<SchoolApp> {
 
   void _onAutoUpdatePrompt(AppUpdateBloc updateBloc, AppUpdateState updateState) {
     final release = updateState.availableRelease;
-    if (release == null || _updateDialogOpen || _authBloc.state.status != AuthStatus.authenticated) {
+    final authState = _authBloc.state;
+    if (release == null || _updateDialogOpen || authState.status != AuthStatus.authenticated) {
       return;
     }
+    final capturedIdentity = _sessionIdentity(authState);
+    final capturedEpoch = _sessionEpoch;
+    if (capturedIdentity == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _updateDialogOpen || _authBloc.state.status != AuthStatus.authenticated) return;
+      if (!mounted || _updateDialogOpen) return;
+      final currentAuth = _authBloc.state;
+      if (currentAuth.status != AuthStatus.authenticated) return;
+      if (_sessionEpoch != capturedEpoch || _sessionIdentity(currentAuth) != capturedIdentity) return;
+      if (updateBloc.state.availableRelease?.version != release.version) return;
       final navCtx = rootNavigatorKey.currentContext;
       if (navCtx == null || !navCtx.mounted) return;
       _updateDialogOpen = true;
@@ -332,7 +394,11 @@ class _SchoolAppState extends State<SchoolApp> {
                     child: AppOfflineBanner(networkInfo: sl<NetworkInfo>()),
                   ),
                 Expanded(
-                  child: SessionScope(resumeListenable: _resumeTick, child: child ?? const SizedBox.shrink()),
+                  child: SessionScope(
+                    resumeListenable: _resumeTick,
+                    pausedListenable: _lifecyclePaused,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
               ],
             ),
@@ -355,10 +421,8 @@ class _AppTextScaleScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final currentFactor = media.textScaler.scale(14.0) / 14.0;
     final effective = AppTextScale.clampToMinimum(media.textScaler, extraFactor: factor);
-    final targetFactor = effective.scale(14.0) / 14.0;
-    if ((targetFactor - currentFactor).abs() < 1e-6) {
+    if (effective == media.textScaler) {
       return child;
     }
     return MediaQuery(

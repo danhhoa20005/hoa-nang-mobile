@@ -1,5 +1,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Kênh phát hành APK nội bộ: cho phép mở trình cài đặt gói hệ thống sau khi tải bản cập nhật chính thức.
-         Tự động loại bỏ khỏi bản build App Bundle (.aab) nộp Google Play qua android/app/build.gradle.kts. -->
+    <!-- SECURITY (AUD-01): Quyền và FileProvider cài đặt APK chỉ tồn tại ở kênh internal/dev,
+         tách hoàn toàn khỏi bản Store (.aab / Store release APK). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+
+    <application>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/apk_installer_paths" />
+        </provider>
+    </application>
 </manifest>

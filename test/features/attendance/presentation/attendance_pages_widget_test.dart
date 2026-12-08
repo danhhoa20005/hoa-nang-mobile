@@ -206,8 +206,43 @@ void main() {
 
     expect(find.byType(AppUnknownWriteState), findsOneWidget);
     expect(find.text('Tải lại trạng thái'), findsOneWidget);
+    // NEW-020: Khi đang có hasUnknown, bấm Lưu bị khóa cho tới khi đối soát xong trạng thái máy chủ.
+    await tester.tap(find.text('Lưu điểm danh (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kiểm tra trước khi lưu'), findsNothing);
+
     await tester.tap(find.text('Tải lại trạng thái'));
     verify(() => teacherBloc.add(const TeacherAttendanceRefreshed())).called(1);
+
+    // Giả lập trạng thái sau khi đối soát máy chủ thành công (xóa outcome unknown, giữ nháp dirty):
+    const reconciledState = TeacherAttendanceState(
+      classroomId: 'c1',
+      dateKey: '2026-11-30',
+      status: LoadStatus.success,
+      rows: [
+        AttendanceRow(
+          student: StudentSummary(id: 's1', fullName: 'Bé Gia Hân'),
+          draftStatus: AttendanceStatus.present,
+        ),
+        AttendanceRow(
+          student: StudentSummary(id: 's2', fullName: 'Bé Minh Khôi'),
+          draftStatus: AttendanceStatus.absent,
+        ),
+      ],
+    );
+    whenListen(teacherBloc, Stream<TeacherAttendanceState>.value(reconciledState), initialState: reconciledState);
+    await tester.pumpWidget(
+      _wrap(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider<ClassSelectorBloc>.value(value: classBloc),
+            BlocProvider<TeacherAttendanceBloc>.value(value: teacherBloc),
+          ],
+          child: TeacherAttendanceView(key: UniqueKey()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Lưu điểm danh (2)'));
     await tester.pumpAndSettle();

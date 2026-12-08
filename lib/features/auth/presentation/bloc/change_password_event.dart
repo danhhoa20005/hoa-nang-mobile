@@ -25,3 +25,7 @@ final class ChangePasswordSubmitted extends ChangePasswordEvent {
   @override
   String toString() => 'ChangePasswordSubmitted(***)';
 }
+
+final class ChangePasswordUnknownCleared extends ChangePasswordEvent {
+  const ChangePasswordUnknownCleared();
+}

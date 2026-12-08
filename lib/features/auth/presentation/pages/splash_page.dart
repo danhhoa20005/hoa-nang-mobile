@@ -175,61 +175,58 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                     );
                   }
 
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                    child: Column(
-                      children: [
-                        SizedBox(height: headerTopGap),
-                        AnimatedBuilder(
-                          animation: _controller,
-                          builder: (context, child) {
-                            if (reducedMotion || _controller.isCompleted) return child!;
-                            return FadeTransition(
-                              opacity: _titleFade,
-                              child: Transform.translate(offset: Offset(0, _titleSlide.value), child: child),
-                            );
-                          },
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const StickerSparkleRays(width: 58, height: 22),
-                              const SizedBox(height: 2),
-                              StickerText(
-                                l10n.authSplashWelcomePrefix,
-                                color: AppPalette.splashStickerGreen,
-                                topColor: AppPalette.splashStickerGreenTop,
-                                fontSize: compact ? 27 : 30,
-                                strokeWidth: 9.5,
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(AppSpacing.lg, headerTopGap, AppSpacing.lg, AppSpacing.xl),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, child) {
+                          if (reducedMotion || _controller.isCompleted) return child!;
+                          return FadeTransition(
+                            opacity: _titleFade,
+                            child: Transform.translate(offset: Offset(0, _titleSlide.value), child: child),
+                          );
+                        },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const StickerSparkleRays(width: 58, height: 22),
+                            const SizedBox(height: 2),
+                            StickerText(
+                              l10n.authSplashWelcomePrefix,
+                              color: AppPalette.splashStickerGreen,
+                              topColor: AppPalette.splashStickerGreenTop,
+                              fontSize: compact ? 27 : 30,
+                              strokeWidth: 9.5,
+                            ),
+                            StickerText(
+                              l10n.authBrandShort,
+                              color: AppPalette.splashStickerAmber,
+                              topColor: AppPalette.splashStickerAmberTop,
+                              fontSize: compact ? 44 : 50,
+                              strokeWidth: 11.8,
+                              lineHeight: 1.04,
+                            ),
+                            const SizedBox(height: 2),
+                            const StickerSmileArc(width: 118, height: 11),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              l10n.authSplashTagline,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontSize: compact ? 14.5 : 15.5,
+                                height: 1.32,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? Colors.white : AppPalette.splashTaglineInk,
+                                shadows: isDark
+                                    ? const [Shadow(color: AppPalette.splashTaglineShadowDark, blurRadius: 8)]
+                                    : const [Shadow(color: AppPalette.splashTaglineShadowLight, blurRadius: 8)],
                               ),
-                              StickerText(
-                                l10n.authBrandShort,
-                                color: AppPalette.splashStickerAmber,
-                                topColor: AppPalette.splashStickerAmberTop,
-                                fontSize: compact ? 44 : 50,
-                                strokeWidth: 11.8,
-                                lineHeight: 1.04,
-                              ),
-                              const SizedBox(height: 2),
-                              const StickerSmileArc(width: 118, height: 11),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                l10n.authSplashTagline,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontSize: compact ? 14.5 : 15.5,
-                                  height: 1.32,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : AppPalette.splashTaglineInk,
-                                  shadows: isDark
-                                      ? const [Shadow(color: AppPalette.splashTaglineShadowDark, blurRadius: 8)]
-                                      : const [Shadow(color: AppPalette.splashTaglineShadowLight, blurRadius: 8)],
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const Spacer(),
-                      ],
+                      ),
                     ),
                   );
                 },

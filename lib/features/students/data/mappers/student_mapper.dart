@@ -82,7 +82,7 @@ abstract final class StudentMapper {
         ..sort((a, b) => (a.date ?? DateTime(0)).compareTo(b.date ?? DateTime(0))),
       vaccinations: json.objList('vaccinations').map(_vaccination).toList(growable: false),
       authorizedPickers: json
-          .objList('authorizedPickers')
+          .strictObjList('authorizedPickers')
           .map((item) => picker(item, baseOrigin: baseOrigin))
           .where((p) => p.isActive)
           .toList(growable: false),
@@ -136,10 +136,15 @@ abstract final class StudentMapper {
   }
 
   /// `allergies` có thể là mảng string cũ hoặc mảng `{allergen, severity, note}`.
+  /// SECURITY (`OPS-03` Child Safety): Không bao giờ âm thầm trả rỗng khi payload `allergies` bị hỏng kiểu.
   static List<StudentAllergyItem> _allergyItems(JsonMap json) {
+    if (!json.containsKey('allergies') || json['allergies'] == null) return const [];
     final raw = json['allergies'];
-    if (raw is! List<Object?>) return const [];
+    if (raw is! List<Object?>) {
+      throw const AppException(MalformedResponseFailure(message: 'Invalid allergies field type'));
+    }
     final items = <StudentAllergyItem>[];
+    var invalidCount = 0;
     for (final entry in raw) {
       if (entry is String) {
         final allergen = entry.trim();
@@ -155,7 +160,12 @@ abstract final class StudentMapper {
             note: allergen.isEmpty ? '' : note,
           ),
         );
+      } else if (entry != null) {
+        invalidCount++;
       }
+    }
+    if (items.isEmpty && invalidCount > 0) {
+      throw const AppException(MalformedResponseFailure(message: 'Corrupted allergy entries would hide allergies'));
     }
     return List<StudentAllergyItem>.unmodifiable(items);
   }

@@ -503,6 +503,7 @@ void main() {
             'type': 'chat.message.created',
             'eventId': 'evt_active_thread_01',
             'conversationId': _validConvId,
+            'tenantId': 'tenant-a',
           },
         ),
       );
@@ -590,7 +591,7 @@ void main() {
       // Trường hợp cold start nhưng người dùng CHƯA đăng nhập -> hủy đích chờ, ở lại Login.
       final adapterLoggedOut = _FakePushMessagingAdapter(
         initialMessage: const RawPushMessage(
-          data: {'v': '1', 'type': 'pickup.updated', 'eventId': 'evt_cold_logged_out'},
+          data: {'v': '1', 'type': 'pickup.updated', 'eventId': 'evt_cold_logged_out', 'tenantId': 'tenant-a'},
         ),
       );
       addTearDown(adapterLoggedOut.dispose);
@@ -609,7 +610,9 @@ void main() {
     });
 
     test('MTEST-12: getInitialMessage và onMessageOpenedApp đến cùng eventId chỉ điều hướng đúng 1 lần', () async {
-      const sameMsg = RawPushMessage(data: {'v': '1', 'type': 'pickup.updated', 'eventId': 'evt_dup_tap_01'});
+      const sameMsg = RawPushMessage(
+        data: {'v': '1', 'type': 'pickup.updated', 'eventId': 'evt_dup_tap_01', 'tenantId': 'tenant-a'},
+      );
       final adapter = _FakePushMessagingAdapter(initialMessage: sameMsg);
       addTearDown(adapter.dispose);
 
@@ -744,6 +747,7 @@ void main() {
             'type': 'chat.message.created',
             'eventId': 'evt_inflight_logout',
             'conversationId': _validConvId,
+            'tenantId': 'tenant-a',
           },
         ),
       );
@@ -824,7 +828,13 @@ void main() {
 
       adapter.foregroundCtrl.add(
         const RawPushMessage(
-          data: {'v': '1', 'type': 'chat.message.created', 'eventId': 'evt_chat_off', 'conversationId': _validConvId},
+          data: {
+            'v': '1',
+            'type': 'chat.message.created',
+            'eventId': 'evt_chat_off',
+            'conversationId': _validConvId,
+            'tenantId': 'tenant-a',
+          },
         ),
       );
       await Future<void>.delayed(const Duration(milliseconds: 15));
@@ -869,7 +879,13 @@ void main() {
       // 403/404 -> không mở thread trái quyền, lùi an toàn về danh sách tin nhắn `/parent/messages`.
       adapter.openedCtrl.add(
         const RawPushMessage(
-          data: {'v': '1', 'type': 'chat.message.created', 'eventId': 'evt_403_thread', 'conversationId': _otherConvId},
+          data: {
+            'v': '1',
+            'type': 'chat.message.created',
+            'eventId': 'evt_403_thread',
+            'conversationId': _otherConvId,
+            'tenantId': 'tenant-a',
+          },
         ),
       );
       await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -880,7 +896,13 @@ void main() {
       nextAccess = PushTargetAccessResult.sessionInvalidated;
       adapter.openedCtrl.add(
         const RawPushMessage(
-          data: {'v': '1', 'type': 'chat.message.created', 'eventId': 'evt_401_thread', 'conversationId': _validConvId},
+          data: {
+            'v': '1',
+            'type': 'chat.message.created',
+            'eventId': 'evt_401_thread',
+            'conversationId': _validConvId,
+            'tenantId': 'tenant-a',
+          },
         ),
       );
       await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -1148,9 +1170,24 @@ void main() {
     });
 
     test('MTEST-26: Hồi quy định tuyến push qua allowlist cho các vai trò và chức danh phụ (VP / Support)', () {
-      const pickupEvt = PushPayloadEnvelope(version: '1', type: 'pickup.updated', eventId: 'evt_role_pickup');
-      const leaveEvt = PushPayloadEnvelope(version: '1', type: 'leave.requested', eventId: 'evt_role_leave');
-      const financeEvt = PushPayloadEnvelope(version: '1', type: 'tuition.updated', eventId: 'evt_role_fin');
+      const pickupEvt = PushPayloadEnvelope(
+        version: '1',
+        type: 'pickup.updated',
+        eventId: 'evt_role_pickup',
+        tenantId: 't1',
+      );
+      const leaveEvt = PushPayloadEnvelope(
+        version: '1',
+        type: 'leave.requested',
+        eventId: 'evt_role_leave',
+        tenantId: 't1',
+      );
+      const financeEvt = PushPayloadEnvelope(
+        version: '1',
+        type: 'tuition.updated',
+        eventId: 'evt_role_fin',
+        tenantId: 't1',
+      );
 
       // Bảo vệ trực cổng -> /guard/gate; nhân sự y tế/hỗ trợ không trực cổng -> /guard/home.
       final guardGate = resolvePushTarget(

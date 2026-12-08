@@ -1,0 +1,32 @@
+# Operational Research & Root-Cause Analysis (`OPS-01..OPS-12`)
+
+## 1. Deduplication Against Prior Audits (`AUD-01..16`, `HARDEN`, `HN-001..018`)
+
+- **Already Fixed & Verified in Working Tree (`004-final-mobile-deep-audit`, `1,328/1,328 PASS`) — Do NOT Duplicate**:
+  - `AUD-01`: Store vs Internal channel fail-closed separation (`verify_distribution_channel.py`, `src/internal/` manifest isolation, `APP_CHANNEL=store` default).
+  - `AUD-02`: Streaming SHA-256 APK updater, ABI asset disambiguation, Android `PackageManager.getPackageArchiveInfo` preflight (package name, monotonic `versionCode`, signing certificate match).
+  - `AUD-04` & `AUD-05`: Isolated `SessionEvents.clearSessionCaches()`, durable `'auth.session_state'` marker in `SecureTokenStorage` before delete, `LogoutOutcome` banner.
+  - `AUD-06` & `AUD-07`: `Idempotency-Key` body-fingerprint pinning (`api_client.dart`), zero optimistic handover/attendance mutations (`AppUnknownWriteState`).
+  - `AUD-14`: Strict SemVer comparison in `AppUpdateInfo`.
+- **New Operational Gaps Identified for `005-production-reliability-ops-hardening` (`OPS-NEW-001..OPS-NEW-014`)**:
+  - **`OPS-NEW-001` (`OPS-01`, P0)**: `docs/handoff/INTERNAL_RELEASE_HANDOFF.md:59-69` (tracked since commit `b661a45`) exposes a 7-row plaintext QA account table; `.githooks/pre-commit` only scans filenames and `eyJ` JWTs.
+  - **`OPS-NEW-002` (`OPS-02`, P1)**: `lib/bootstrap.dart:31-40` runs `AppConfig.fromEnvironment()` and `configureDependencies()` before `RedactedLogger.installGlobalErrorHandlers()` and before `runApp()`; unhandled pre-`runApp` errors trap users on a permanent blank launch screen, and default `ErrorWidget.builder` is unguarded.
+  - **`OPS-NEW-003` (`OPS-02`, P1)**: `lib/app/di/injector.dart:30-66` lacks idempotent `resetDependencies()` and single-flight locking, causing `ArgumentError` (`already registered`) if bootstrap is retried after partial failure.
+  - **`OPS-NEW-004` (`OPS-03`, P1)**: `JsonReader.integer` (`api_response.dart:34`) rounds fractional `double`s (`3.7 -> 4`) instead of rejecting non-integers, and `_parseStrictMoney` (`L79, 86`) calls `.round()` on unbounded finite `double`s (`1e25`), risking overflow/exception.
+  - **`OPS-NEW-005` (`OPS-03`, P1)**: `PageInfo.fromJson` (`api_response.dart:148-163`) accepts non-positive `page`/`limit`, negative `total`, and allows `hasMore == true` when `total == 0` or an initial page is empty.
+  - **`OPS-NEW-006` (`OPS-03`, P0 Child Safety & Finance)**: `requireDataList` (`api_response.dart:128`) uses `data.whereType<Map<String, Object?>>().toList()`, silently dropping corrupt non-Map items in HTTP 200 arrays and presenting incomplete medical/allergy/tuition lists as complete.
+  - **`OPS-NEW-007` (`OPS-04`, P1)**: `SharedPreferencesStorage` (`preferences_storage.dart:111-133`) calls typed getters (`getString`/`getBool`/`getInt`) directly without guarding against legacy/corrupted value types (`TypeError`) and lacks versioned crash-safe schema migration.
+  - **`OPS-NEW-008` (`OPS-04`, P1)**: `SharedPreferencesStorage` lacks `reload()` when resuming from background (`AppLifecycleState.resumed`), risking stale in-memory cache when background isolates (e.g. FCM background handler) touch native preferences.
+  - **`OPS-NEW-009` (`OPS-05`, P1)**: `AppBuildInfo` (`app_build_info.dart:10`) only defines `appVersion = '0.2.4'`, missing `buildNumber` (`6`), `fullVersion` (`0.2.4+6`), hex-validated `gitSha`, and automated CI tag/version/provenance verification (`mobile-release.yml`).
+  - **`OPS-NEW-010` (`OPS-06`, P1)**: `Failure` and `failure_mapper.dart` neither extract sanitized server correlation IDs (`x-request-id` / `x-correlation-id`) nor map HTTP `426` / `CLIENT_UPDATE_REQUIRED` / `API_VERSION_UNSUPPORTED` to a dedicated non-retryable `VersionIncompatibleFailure`.
+  - **`OPS-NEW-011` (`OPS-07`, P1)**: `Formatters.time` and `Formatters.dateTime` (`formatters.dart:87, 93`) unconditionally apply `SchoolTime.toSchool(value)` (`toUtc() + 7h`), shifting naive school-wall-clock `DateTime`s (such as `SchoolTime.now()`) by `+7h` a second time when host/device `TZ=UTC`.
+  - **`OPS-NEW-012` (`OPS-07`, P1)**: `ClassScope` (`selection_scope.dart:70`) ignores in-place `schoolYear`/metadata changes on the active classroom (`a.selectedId != b.selectedId`), and `ChildScope` (`L31-32`) does not compare `selected` entity equality when child `status` (`enrolled` -> `withdrawn`/`transferred`) updates.
+  - **`OPS-NEW-013` (`OPS-08`, P1)**: `android/gradle/wrapper/gradle-wrapper.properties` fetches `gradle-9.1.0-all.zip` without `distributionSha256Sum`, and CI lacks an automated supply-chain script validating pinned Action SHAs, least-privilege `permissions`, lockfiles, and Gradle checksum integrity.
+  - **`OPS-NEW-014` (`OPS-07` & `OPS-11`, P0/P1)**: (a) `AuthBloc._onRevalidated` (`auth_bloc.dart:161-165`) silently ignores `/auth/me` responses whose `user.id` or `tenant.id` differs from the active session instead of failing closed; (b) `RedactedLogger` (`redacted_logger.dart`) redacts JWTs/phones/emails but not 24-hex Mongo ObjectIds or UUIDs in logged URLs/errors, and users have no preview-before-copy safe diagnostic summary.
+
+## 2. Official Upstream Standards Applied (§IX)
+
+- **Flutter Error Handling (`docs.flutter.dev/testing/errors`)**: Separate framework layout/build errors (`FlutterError.onError` + custom release-safe `ErrorWidget.builder`) from uncaught async/platform errors (`PlatformDispatcher.instance.onError`), and always call `runApp` (falling back to minimal dependency-free `BootstrapRecoveryApp` when pre-`runApp` initialization fails).
+- **SharedPreferences (`pub.dev/packages/shared_preferences`)**: `SharedPreferences` caches values in memory per isolate; calling `await prefs.reload()` on foreground resume synchronizes disk changes written by background engines without forcing a disruptive package migration.
+- **GitHub Leaked Secret Remediation & Artifact Attestations**: Removing a secret at `HEAD` stops current exposure, while historical commits (`b661a45`) require immediate credential rotation/session revocation first (`BLOCKED_EXTERNAL` owner action) plus an admin-approved `git filter-repo` plan.
+- **OWASP MASVS v2 (`MASVS-STORAGE`, `MASVS-RESILIENCE`, `MASVS-PRIVACY`)**: Zero PII in logs/clipboard diagnostics; preview-before-copy user consent for diagnostic summaries; fail-closed session identity verification.

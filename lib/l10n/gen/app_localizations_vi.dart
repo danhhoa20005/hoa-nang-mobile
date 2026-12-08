@@ -3265,6 +3265,45 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonBackHome => 'Về trang chủ';
 
   @override
+  String get bootstrapRecoveryTitle => 'Không thể hoàn tất khởi động';
+
+  @override
+  String get bootstrapRecoveryRecoverableBody =>
+      'Ứng dụng gặp sự cố tạm thời khi tải bộ nhớ thiết lập trên thiết bị. Dữ liệu của bạn vẫn an toàn — vui lòng bấm Thử lại.';
+
+  @override
+  String get bootstrapRecoveryConfigBody =>
+      'Cấu hình phiên bản hoặc môi trường không hợp lệ nên ứng dụng đã dừng an toàn. Vui lòng cập nhật bản chính thức hoặc liên hệ bộ phận kỹ thuật nhà trường.';
+
+  @override
+  String bootstrapRecoveryCodeLabel(String code) {
+    return 'Mã chẩn đoán: $code';
+  }
+
+  @override
+  String get errorWidgetFallbackMessage => 'Thành phần giao diện tạm thời gặp lỗi hiển thị.';
+
+  @override
+  String get errorVersionIncompatible =>
+      'Phiên bản ứng dụng hiện tại không còn tương thích với hệ thống nhà trường. Vui lòng cập nhật phiên bản mới nhất để tiếp tục.';
+
+  @override
+  String get diagnosticsButtonLabel => 'Mã chẩn đoán hỗ trợ';
+
+  @override
+  String get diagnosticsSheetTitle => 'Thông tin chẩn đoán an toàn';
+
+  @override
+  String get diagnosticsSheetSubtitle =>
+      'Nội dung dưới đây đã loại bỏ hoàn toàn mật khẩu, mã phiên và thông tin cá nhân của học sinh. Bạn có thể kiểm tra trước khi sao chép gửi bộ phận hỗ trợ.';
+
+  @override
+  String get diagnosticsCopyAction => 'Sao chép mã chẩn đoán';
+
+  @override
+  String get diagnosticsCopiedToast => 'Đã sao chép thông tin chẩn đoán an toàn';
+
+  @override
   String get dailyCareParentTitle => 'Sổ bé';
 
   @override
@@ -14344,6 +14383,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsUpdateDownloadingIndeterminate => 'Đang tải gói cập nhật từ máy chủ chính thức...';
+
+  @override
+  String get settingsUpdateVerifying => 'Đang xác minh chữ ký và toàn vẹn gói cập nhật...';
+
+  @override
+  String get settingsUpdateCancelled => 'Đã hủy tải bản cập nhật.';
 
   @override
   String get settingsUpdatePermissionRequired =>

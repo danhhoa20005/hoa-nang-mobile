@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/app/theme/app_theme.dart';
+import 'package:school_mobile/core/crypto/sha256_hasher.dart';
 import 'package:school_mobile/core/errors/failure.dart';
 import 'package:school_mobile/core/result/cancellation.dart';
 import 'package:school_mobile/core/result/result.dart';
@@ -92,11 +93,11 @@ class _FakeAppUpdateRepository extends AppUpdateRepository {
   }
 
   @override
-  Future<Result<ApkInstallOutcome>> launchApkInstaller(String filePath) {
+  Future<Result<ApkInstallOutcome>> launchApkInstaller(String filePath, {String? expectedSha256}) {
     installCalls++;
     final handler = onLaunchInstaller;
     if (handler != null) return handler(filePath);
-    return super.launchApkInstaller(filePath);
+    return super.launchApkInstaller(filePath, expectedSha256: expectedSha256);
   }
 }
 
@@ -316,6 +317,7 @@ void main() {
         const cdnUrl =
             'https://objects.githubusercontent.com/github-production-release-asset/hoa-nang-mobile-v0.2.2.apk';
         final validZipPayload = Uint8List.fromList(<int>[0x50, 0x4B, 0x03, 0x04, 0x01, 0x02, 0x03, 0x04]);
+        final validZipSha256 = Sha256Hasher.hexOfBytes(validZipPayload);
 
         when(
           () => dio.get<Object?>(
@@ -335,7 +337,12 @@ void main() {
               'prerelease': false,
               'assets': [
                 {'name': 'checksums.txt', 'browser_download_url': '$apkUrl.sha256', 'size': 64},
-                {'name': 'hoa-nang-mobile-v0.2.2.apk', 'browser_download_url': apkUrl, 'size': validZipPayload.length},
+                {
+                  'name': 'hoa-nang-mobile-v0.2.2.apk',
+                  'browser_download_url': apkUrl,
+                  'size': validZipPayload.length,
+                  'digest': 'sha256:$validZipSha256',
+                },
               ],
             },
           ),
@@ -407,6 +414,8 @@ void main() {
           htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.3',
           apkDownloadUrl:
               'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.3/hoa-nang-mobile-v0.2.3.apk',
+          apkSizeBytes: 128,
+          apkSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
         );
         when(
           () => dio.getUri<ResponseBody>(
@@ -630,6 +639,7 @@ void main() {
             'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.2/hoa-nang-mobile-v0.2.2.apk',
         apkFileName: 'hoa-nang-mobile-v0.2.2.apk',
         apkSizeBytes: 100 * 1024 * 1024,
+        apkSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
       );
       String? launchedPath;
       final finishDownload = Completer<void>();

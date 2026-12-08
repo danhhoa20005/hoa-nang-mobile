@@ -21,33 +21,50 @@ class TuitionReceiptBloc extends Bloc<TuitionReceiptEvent, TuitionReceiptState> 
   Cancellation? _cancellation;
 
   Future<void> _onStarted(TuitionReceiptStarted event, Emitter<TuitionReceiptState> emit) async {
-    if (event.paymentId.isEmpty) return;
+    final paymentId = event.paymentId.trim();
+    if (paymentId.isEmpty) {
+      emit(
+        const TuitionReceiptState(
+          status: LoadStatus.failure,
+          failure: ValidationFailure(code: 'EMPTY_PAYMENT_ID'),
+        ),
+      );
+      return;
+    }
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
-    emit(TuitionReceiptState(status: LoadStatus.loading, paymentId: event.paymentId));
-    final result = await _getReceipt(event.paymentId, cancellation: cancellation);
+    emit(TuitionReceiptState(status: LoadStatus.loading, paymentId: paymentId));
+    final result = await _getReceipt(paymentId, cancellation: cancellation);
     if (emit.isDone || cancellation.isCancelled) return;
     result.fold(
       (failure) {
         if (failure is CancelledFailure) return;
-        emit(TuitionReceiptState(status: LoadStatus.failure, paymentId: event.paymentId, failure: failure));
+        emit(TuitionReceiptState(status: LoadStatus.failure, paymentId: paymentId, failure: failure));
       },
       (receipt) {
-        final expectedInv = event.expectedInvoiceId?.trim();
-        if (expectedInv != null &&
-            expectedInv.isNotEmpty &&
-            receipt.invoiceId.isNotEmpty &&
-            receipt.invoiceId != expectedInv) {
+        final actualInvoiceId = receipt.invoiceId.trim();
+        if (actualInvoiceId.isEmpty) {
           emit(
             TuitionReceiptState(
               status: LoadStatus.failure,
-              paymentId: event.paymentId,
+              paymentId: paymentId,
+              failure: const MalformedResponseFailure(message: 'Missing receipt invoiceId'),
+            ),
+          );
+          return;
+        }
+        final expectedInv = event.expectedInvoiceId?.trim();
+        if (expectedInv != null && expectedInv.isNotEmpty && actualInvoiceId != expectedInv) {
+          emit(
+            TuitionReceiptState(
+              status: LoadStatus.failure,
+              paymentId: paymentId,
               failure: const ForbiddenFailure(code: 'INVOICE_SCOPE_MISMATCH'),
             ),
           );
           return;
         }
-        emit(TuitionReceiptState(status: LoadStatus.success, paymentId: event.paymentId, receipt: receipt));
+        emit(TuitionReceiptState(status: LoadStatus.success, paymentId: paymentId, receipt: receipt));
       },
     );
   }

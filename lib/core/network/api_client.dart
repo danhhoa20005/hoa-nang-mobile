@@ -5,7 +5,9 @@ import 'package:dio/dio.dart';
 import '../errors/app_exception.dart';
 import '../errors/failure.dart';
 import '../result/cancellation.dart';
+import 'api_config.dart';
 import 'failure_mapper.dart';
+import 'retry_policy.dart';
 
 /// Callback khi server báo phiên không còn hợp lệ (401 hoặc 403 thu hồi phiên).
 typedef UnauthorizedHandler = void Function(Failure failure);
@@ -13,13 +15,21 @@ typedef UnauthorizedHandler = void Function(Failure failure);
 /// Client HTTP duy nhất của ứng dụng, bọc Dio.
 ///
 /// - Trả body JSON đã decode hoặc ném [AppException] chứa [Failure].
+/// - SECURITY (`AUD-09`): áp đặt tổng hạn chót đơn điệu (monotonic deadline) cho toàn vòng đời
+///   request (connect + send + receive + backoff) bằng bộ hẹn giờ hủy chủ động trên `CancelToken` riêng,
+///   không ảnh hưởng request đồng thời khác.
 /// - SECURITY: theo dõi mọi request đang chạy để [cancelAll] khi đăng xuất /
 ///   đổi phiên, tránh response của phiên cũ ghi vào state của phiên mới.
-/// - Không log body/token; log debug chỉ gồm method, path, status.
 class ApiClient {
-  ApiClient(this._dio);
+  ApiClient(this._dio, {Duration? readTotalDeadline, Duration? mutationTotalDeadline})
+    : _readTotalDeadline = readTotalDeadline,
+      _mutationTotalDeadline = mutationTotalDeadline;
+
+  static const String _deadlineCancelReason = 'hn-total-deadline-exceeded';
 
   final Dio _dio;
+  final Duration? _readTotalDeadline;
+  final Duration? _mutationTotalDeadline;
   final Set<CancelToken> _inflight = <CancelToken>{};
   int _sessionGeneration = 0;
   UnauthorizedHandler? _onUnauthorized;
@@ -87,6 +97,23 @@ class ApiClient {
     _inflight.clear();
   }
 
+  Duration _resolveTotalDeadline(bool isMutation) {
+    if (!isMutation) {
+      if (_readTotalDeadline != null) return _readTotalDeadline;
+      for (final interceptor in _dio.interceptors) {
+        if (interceptor is RetryPolicyInterceptor) {
+          return interceptor.totalDeadline;
+        }
+      }
+      return ApiConfig.maxReadTotalDeadline;
+    }
+    if (_mutationTotalDeadline != null) return _mutationTotalDeadline;
+    final connect = _dio.options.connectTimeout ?? ApiConfig.connectTimeout;
+    final send = _dio.options.sendTimeout ?? ApiConfig.sendTimeout;
+    final receive = _dio.options.receiveTimeout ?? ApiConfig.receiveTimeout;
+    return connect + send + receive;
+  }
+
   Future<Object?> _send(
     String method,
     String path, {
@@ -97,31 +124,53 @@ class ApiClient {
     bool skipAuth = false,
   }) async {
     if (cancellation?.isCancelled ?? false) throw const AppException(CancelledFailure());
+    final upperMethod = method.toUpperCase();
+    final isMutation = upperMethod != 'GET';
     final generation = _sessionGeneration;
     final token = CancelToken();
     _inflight.add(token);
-    unawaited(cancellation?.whenCancelled.then((_) => token.cancel('scope-changed')));
+    var deadlineExceeded = false;
+
+    final totalDeadline = _resolveTotalDeadline(isMutation);
+    Timer? deadlineTimer;
+    if (totalDeadline > Duration.zero) {
+      deadlineTimer = Timer(totalDeadline, () {
+        if (!token.isCancelled && !(cancellation?.isCancelled ?? false) && generation == _sessionGeneration) {
+          deadlineExceeded = true;
+          token.cancel(_deadlineCancelReason);
+        }
+      });
+    }
+
+    unawaited(
+      cancellation?.whenCancelled.then((_) {
+        if (!token.isCancelled) token.cancel('scope-changed');
+      }),
+    );
+
     try {
       final response = await _dio.request<Object?>(
         path,
         data: body,
         queryParameters: _cleanQuery(query),
         cancelToken: token,
-        options: Options(method: method, headers: headers, extra: {'skipAuth': skipAuth}),
+        options: Options(method: upperMethod, headers: headers, extra: {'skipAuth': skipAuth}),
       );
       // SECURITY (HN-R03): Kiểm tra thế hệ phiên kể cả với skipAuth (ví dụ login)
       // để phản hồi login cũ đến sau khi cancelAll() không thể ghi đè phiên mới.
-      if (generation != _sessionGeneration) {
+      if (generation != _sessionGeneration || (cancellation?.isCancelled ?? false)) {
         throw const AppException(CancelledFailure());
       }
       return response.data;
     } on DioException catch (e) {
       // SECURITY (HN-008 / HN-R03): Request thuộc phiên cũ (trước khi cancelAll/đăng nhập mới)
       // không bao giờ được gọi onUnauthorized/onModuleGateDesync/onMaintenance lên phiên hiện tại.
-      if (generation != _sessionGeneration) {
+      if (generation != _sessionGeneration || (cancellation?.isCancelled ?? false)) {
         throw const AppException(CancelledFailure());
       }
-      final failure = mapDioException(e);
+      final isDeadlineCancel =
+          deadlineExceeded || (e.type == DioExceptionType.cancel && e.error == _deadlineCancelReason);
+      final failure = isDeadlineCancel ? TimeoutFailure(isMutation: isMutation) : mapDioException(e);
       if (!skipAuth && failure.isSessionInvalidated) {
         _onUnauthorized?.call(failure);
       } else if (!skipAuth && failure is ForbiddenFailure && failure.isModuleDisabled) {
@@ -131,6 +180,7 @@ class ApiClient {
       }
       throw AppException(failure);
     } finally {
+      deadlineTimer?.cancel();
       _inflight.remove(token);
     }
   }

@@ -1,3 +1,4 @@
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -17,6 +18,9 @@ class NutritionRepositoryImpl implements NutritionRepository {
 
   @override
   Future<Result<List<WeeklyMenu>>> getMenus({String? classroomId, Cancellation? cancellation}) {
+    if (classroomId != null && classroomId.trim().isEmpty) {
+      return Future.value(const Result.success(<WeeklyMenu>[]));
+    }
     return guardResult(() async {
       final trimmedClassId = classroomId?.trim();
       final body = await _client.get(
@@ -30,8 +34,12 @@ class NutritionRepositoryImpl implements NutritionRepository {
 
   @override
   Future<Result<ClassroomDietaryAlerts>> getClassroomDietaryAlerts(String classroomId, {Cancellation? cancellation}) {
+    final targetClassId = classroomId.trim();
+    if (targetClassId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'CLASSROOM_REQUIRED')));
+    }
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.dietaryAlerts(classroomId), cancellation: cancellation);
+      final body = await _client.get(ApiEndpoints.dietaryAlerts(targetClassId), cancellation: cancellation);
       return NutritionMapper.dietaryAlerts(requireMap(body));
     });
   }
@@ -54,13 +62,17 @@ class NutritionRepositoryImpl implements NutritionRepository {
     required String dateKey,
     Cancellation? cancellation,
   }) {
+    final targetClassId = classroomId.trim();
+    if (targetClassId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'CLASSROOM_REQUIRED')));
+    }
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.mealServingsDaily,
         query: {'date': dateKey},
         cancellation: cancellation,
       );
-      return NutritionMapper.plannedClassServings(body, classroomId: classroomId);
+      return NutritionMapper.plannedClassServings(body, classroomId: targetClassId);
     });
   }
 
@@ -71,9 +83,13 @@ class NutritionRepositoryImpl implements NutritionRepository {
     required int count,
     String note = '',
   }) {
+    final targetClassId = classroomId.trim();
+    if (targetClassId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'CLASSROOM_REQUIRED')));
+    }
     return guardResult(() async {
       final body = await _client.put(
-        ApiEndpoints.mealServingReceived(classroomId),
+        ApiEndpoints.mealServingReceived(targetClassId),
         body: {'date': dateKey, 'count': count, 'note': note.trim()},
       );
       return NutritionMapper.mealServing(requireDataMap(body));

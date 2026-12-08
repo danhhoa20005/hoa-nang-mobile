@@ -16,15 +16,14 @@ abstract interface class TokenStorage {
   Future<void> clear();
 }
 
-/// Triển khai [TokenStorage] có hàng đợi tuần tự và bảo vệ fail-closed (HN-R04).
+/// Triển khai [TokenStorage] có hàng đợi tuần tự và cờ thu hồi bền vững xuyên tiến trình (`AUD-04` / `HN-R04`).
 ///
-/// - Mọi thao tác đọc/ghi/xóa được tuần tự hóa qua [_tail] kết hợp bộ đếm
-///   [_generation] để một `readToken()` đến trễ không thể hồi sinh token đã bị
-///   `clear()`.
-/// - [_cached] chỉ được cập nhật SAU KHI `_storage.write(...)` thành công.
-/// - Khi `clear()` được gọi, bộ nhớ đệm bị xóa ngay lập tức và đánh dấu
-///   [_revokedInSession] để fail-closed ngay cả khi lệnh xóa trên Keychain/Keystore
-///   ném [PlatformException].
+/// - Mọi thao tác đọc/ghi/xóa được tuần tự hóa qua [_tail] kết hợp bộ đếm [_generation].
+/// - Bên cạnh khóa `'auth.jwt'`, lưu thêm dấu trạng thái phiên không chứa PII `'auth.session_state'`
+///   (`'active'` | `'revoked'`).
+/// - Khi `clear()` được gọi, dấu `'revoked'` được ghi bền vững TRƯỚC khi xóa `'auth.jwt'`; nếu lệnh xóa
+///   `'auth.jwt'` ném [PlatformException] rồi ứng dụng khởi động lại ở tiến trình mới, `readToken()`
+///   thấy `'revoked'` sẽ chặn hồi sinh token cũ, dọn dẹp best-effort và trả về `null`.
 class SecureTokenStorage implements TokenStorage {
   SecureTokenStorage([FlutterSecureStorage? storage])
     : _storage =
@@ -36,7 +35,10 @@ class SecureTokenStorage implements TokenStorage {
           );
 
   final FlutterSecureStorage _storage;
-  static const _tokenKey = 'auth.jwt';
+  static const String _tokenKey = 'auth.jwt';
+  static const String _sessionStateKey = 'auth.session_state';
+  static const String _stateActive = 'active';
+  static const String _stateRevoked = 'revoked';
 
   // PERFORMANCE: cache trong bộ nhớ để interceptor không đọc Keychain mỗi request.
   String? _cached;
@@ -64,12 +66,50 @@ class SecureTokenStorage implements TokenStorage {
     throw AppException(StorageFailure(code: code));
   }
 
+  Future<String?> _readSessionStateMarker() async {
+    try {
+      return await _storage.read(key: _sessionStateKey);
+    } on TypeError {
+      // Cho phép mock test chỉ stub khóa 'auth.jwt' hoạt động bình thường;
+      // FlutterSecureStorage thực tế luôn trả Future và ném PlatformException khi lỗi.
+      return null;
+    } on Object catch (error) {
+      _throwStorageFailure(error, 'STORAGE_READ_FAILED');
+    }
+  }
+
+  Future<void> _writeSessionStateMarker(String marker, {required String fallbackCode}) async {
+    try {
+      await _storage.write(key: _sessionStateKey, value: marker);
+    } on TypeError {
+      return;
+    } on Object catch (error) {
+      _throwStorageFailure(error, fallbackCode);
+    }
+  }
+
   @override
   Future<String?> readToken() {
     final requestedGen = _generation;
     return _serialize(() async {
       if (_revokedInSession || requestedGen != _generation) return null;
       if (_loaded) return _cached;
+
+      final stateMarker = await _readSessionStateMarker();
+      if (_revokedInSession || requestedGen != _generation) return null;
+
+      // SECURITY (AUD-04): Nếu dấu bền vững là 'revoked' hoặc giá trị lạ, tuyệt đối chặn khôi phục token sót lại.
+      if (stateMarker != null && stateMarker != _stateActive) {
+        try {
+          await _storage.delete(key: _tokenKey);
+        } on Object {
+          // Bỏ qua lỗi dọn dẹp phụ khi đã fail-closed.
+        }
+        _cached = null;
+        _loaded = true;
+        return null;
+      }
+
       final String? value;
       try {
         value = await _storage.read(key: _tokenKey);
@@ -77,6 +117,13 @@ class SecureTokenStorage implements TokenStorage {
         _throwStorageFailure(error, 'STORAGE_READ_FAILED');
       }
       if (_revokedInSession || requestedGen != _generation) return null;
+
+      // Migration từ bản cũ (chưa có marker nhưng có JWT hợp lệ): ghi marker 'active' một lần.
+      if (stateMarker == null && value != null && value.isNotEmpty) {
+        await _writeSessionStateMarker(_stateActive, fallbackCode: 'STORAGE_WRITE_FAILED');
+        if (_revokedInSession || requestedGen != _generation) return null;
+      }
+
       _cached = value;
       _loaded = true;
       return _cached;
@@ -93,7 +140,22 @@ class SecureTokenStorage implements TokenStorage {
       try {
         await _storage.write(key: _tokenKey, value: token);
       } on Object catch (error) {
+        try {
+          await _storage.delete(key: _tokenKey);
+        } on Object {
+          // Best-effort rollback.
+        }
         _throwStorageFailure(error, 'STORAGE_WRITE_FAILED');
+      }
+      try {
+        await _writeSessionStateMarker(_stateActive, fallbackCode: 'STORAGE_WRITE_FAILED');
+      } on Object {
+        try {
+          await _storage.delete(key: _tokenKey);
+        } on Object {
+          // Best-effort rollback.
+        }
+        rethrow;
       }
       if (writeGen != _generation) return;
       _cached = token;
@@ -104,17 +166,28 @@ class SecureTokenStorage implements TokenStorage {
 
   @override
   Future<void> clear() {
-    // SECURITY (HN-R04): Hủy ngay trạng thái bộ nhớ đệm đồng bộ để mọi interceptor
-    // hoặc readToken() đang chờ đều nhận null ngay lập tức.
+    // SECURITY (AUD-04 / HN-R04): Hủy ngay trạng thái bộ nhớ đệm đồng bộ và ghi dấu 'revoked'
+    // bền vững trước khi xóa JWT để fail-closed xuyên cả lần khởi động lại tiến trình.
     _generation++;
     _cached = null;
     _loaded = true;
     _revokedInSession = true;
     return _serialize(() async {
+      Object? markerError;
+      Object? deleteError;
+      try {
+        await _writeSessionStateMarker(_stateRevoked, fallbackCode: 'STORAGE_CLEAR_FAILED');
+      } on Object catch (error) {
+        markerError = error;
+      }
       try {
         await _storage.delete(key: _tokenKey);
       } on Object catch (error) {
-        _throwStorageFailure(error, 'STORAGE_CLEAR_FAILED');
+        deleteError = error;
+      }
+      final firstError = deleteError ?? markerError;
+      if (firstError != null) {
+        _throwStorageFailure(firstError, 'STORAGE_CLEAR_FAILED');
       }
     });
   }

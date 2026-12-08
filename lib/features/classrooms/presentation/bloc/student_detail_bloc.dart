@@ -57,6 +57,7 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   bool _attendanceEnabled = true;
   bool _nutritionEnabled = true;
   int _generation = 0;
+  int _scopeGeneration = 0;
 
   Future<void> _onLoad(StudentDetailLoadEvent event, Emitter<StudentDetailState> emit) async {
     switch (event) {
@@ -68,13 +69,18 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
         if (nutritionEnabled != null) _nutritionEnabled = nutritionEnabled;
     }
 
-    final studentId = switch (event) {
+    final rawStudentId = switch (event) {
       StudentDetailStarted(:final studentId) => studentId,
       StudentDetailRefreshed() => state.studentId,
     };
+    final studentId = rawStudentId?.trim();
     if (studentId == null || studentId.isEmpty) {
+      _scopeGeneration++;
       emit(const StudentDetailState(status: LoadStatus.failure, failure: NotFoundFailure()));
       return;
+    }
+    if (state.studentId != studentId) {
+      _scopeGeneration++;
     }
 
     final getTransfer = _getTransferHistory;
@@ -269,10 +275,10 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
   Future<void> _onHealthMutation(StudentHealthMutationEvent event, Emitter<StudentDetailState> emit) async {
     final studentId = state.studentId;
     if (studentId == null || studentId.isEmpty || state.mutationStatus == SubmitStatus.submitting) return;
-    final generation = _generation;
+    final scopeGen = _scopeGeneration;
     emit(state.copyWith(mutationStatus: SubmitStatus.submitting, clearMutationFailure: true));
     final result = await _dispatchHealthMutation(studentId, event);
-    if (result == null || generation != _generation || emit.isDone || state.studentId != studentId) return;
+    if (result == null || scopeGen != _scopeGeneration || emit.isDone || state.studentId != studentId) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -310,6 +316,8 @@ class StudentDetailBloc extends Bloc<StudentDetailEvent, StudentDetailState> {
 
   @override
   Future<void> close() {
+    _scopeGeneration++;
+    _generation++;
     _cancellation?.cancel();
     _attendanceCancellation?.cancel();
     _transferCancellation?.cancel();

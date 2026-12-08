@@ -33,25 +33,42 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
   Cancellation? _cancellation;
 
   Future<void> _onEvent(TuitionDetailEvent event, Emitter<TuitionDetailState> emit) async {
-    final (invoiceId, rawInitialInvoice, studentId, isRefresh) = switch (event) {
-      TuitionDetailStarted(:final invoiceId, :final initialInvoice, :final studentId) => (
-        invoiceId,
-        initialInvoice,
-        studentId ?? initialInvoice?.studentId,
-        false,
+    final (rawInvoiceId, rawInitialInvoice, rawStudentId, candidateIds, revalidateInitial, isRefresh) = switch (event) {
+      TuitionDetailStarted(
+        :final invoiceId,
+        :final initialInvoice,
+        :final studentId,
+        :final candidateStudentIds,
+        :final revalidateInitial,
+      ) =>
+        (
+          invoiceId.trim(),
+          initialInvoice,
+          (studentId ?? initialInvoice?.studentId)?.trim(),
+          candidateStudentIds,
+          revalidateInitial,
+          false,
+        ),
+      TuitionDetailRefreshed() => (
+        state.invoiceId.trim(),
+        state.invoice,
+        state.studentId?.trim(),
+        const <String>[],
+        true,
+        true,
       ),
-      TuitionDetailRefreshed() => (state.invoiceId, state.invoice, state.studentId, true),
     };
-    if (invoiceId.isEmpty) return;
+    if (rawInvoiceId.isEmpty) return;
 
-    // SECURITY (`PHX-10`): Không chấp nhận `initialInvoice` thuộc học sinh khác với `studentId` đang chọn.
-    final initialInvoice =
-        (studentId != null &&
-            studentId.isNotEmpty &&
-            rawInitialInvoice != null &&
-            rawInitialInvoice.studentId != studentId)
-        ? null
-        : rawInitialInvoice;
+    // SECURITY (`AUD-03` & `PHX-10`): Route extra không đủ quyền tự thân — chỉ dùng `initialInvoice`
+    // khi có đủ `id == invoiceId`, `studentId` không rỗng và khớp phạm vi học sinh đã xác minh.
+    final initialMatchesScope =
+        rawInitialInvoice != null &&
+        rawInitialInvoice.id.trim() == rawInvoiceId &&
+        rawInitialInvoice.studentId.trim().isNotEmpty &&
+        (rawStudentId != null && rawStudentId.isNotEmpty && rawInitialInvoice.studentId.trim() == rawStudentId) &&
+        (candidateIds.isEmpty || candidateIds.contains(rawInitialInvoice.studentId.trim()));
+    final initialInvoice = initialMatchesScope ? rawInitialInvoice : null;
 
     _cancellation?.cancel();
     final cancellation = _cancellation = Cancellation();
@@ -60,8 +77,8 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
     emit(
       TuitionDetailState(
         status: hasInvoice ? (isRefresh ? LoadStatus.refreshing : LoadStatus.success) : LoadStatus.loading,
-        invoiceId: invoiceId,
-        studentId: studentId,
+        invoiceId: rawInvoiceId,
+        studentId: rawStudentId,
         invoice: initialInvoice,
         paymentsStatus: state.paymentsStatus.hasContent && isRefresh ? LoadStatus.refreshing : LoadStatus.loading,
         payments: isRefresh ? state.payments : const [],
@@ -72,28 +89,32 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
     );
 
     TuitionInvoice? resolvedInvoice = initialInvoice;
+    var resolvedStudentId = rawStudentId;
     Failure? invoiceFailure;
 
-    // Fallback tải danh sách hóa đơn của con đang chọn khi không có `state.extra` hoặc khi refresh.
-    if ((!hasInvoice || isRefresh) && studentId != null && studentId.isNotEmpty) {
-      final invResult = await _getInvoices(studentId, cancellation: cancellation);
-      if (emit.isDone || cancellation.isCancelled) return;
-      invResult.fold(
-        (f) {
-          if (f is! CancelledFailure) invoiceFailure = f;
-        },
-        (list) {
-          TuitionInvoice? matched;
-          for (final inv in list) {
-            if (inv.id == invoiceId) {
-              matched = inv;
-              break;
-            }
-          }
-          resolvedInvoice = matched;
-          if (matched == null) invoiceFailure = const NotFoundFailure();
-        },
+    final orderedStudentIds = <String>[
+      if (rawStudentId != null && rawStudentId.isNotEmpty) rawStudentId,
+      for (final id in candidateIds)
+        if (id.trim().isNotEmpty && id.trim() != rawStudentId) id.trim(),
+    ];
+
+    if ((!hasInvoice || isRefresh || revalidateInitial) && orderedStudentIds.isNotEmpty) {
+      final lookup = await _findMatchingInvoice(
+        rawInvoiceId: rawInvoiceId,
+        orderedStudentIds: orderedStudentIds,
+        cancellation: cancellation,
+        emit: emit,
       );
+      if (lookup == null) return;
+      if (lookup.matched != null) {
+        resolvedInvoice = lookup.matched;
+        resolvedStudentId = lookup.matched!.studentId;
+      } else if (!hasInvoice || isRefresh) {
+        resolvedInvoice = null;
+        invoiceFailure = lookup.failure ?? const NotFoundFailure();
+      } else {
+        invoiceFailure = lookup.failure;
+      }
     } else if (!hasInvoice) {
       invoiceFailure = const NotFoundFailure();
     }
@@ -102,8 +123,8 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
       emit(
         TuitionDetailState(
           status: LoadStatus.failure,
-          invoiceId: invoiceId,
-          studentId: studentId,
+          invoiceId: rawInvoiceId,
+          studentId: resolvedStudentId,
           failure: invoiceFailure ?? const NotFoundFailure(),
         ),
       );
@@ -111,8 +132,8 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
     }
 
     final (paymentsRes, adjustmentsRes) = await (
-      _getPayments(invoiceId, cancellation: cancellation),
-      _getAdjustments(invoiceId, cancellation: cancellation),
+      _getPayments(rawInvoiceId, cancellation: cancellation),
+      _getAdjustments(rawInvoiceId, cancellation: cancellation),
     ).wait;
     if (emit.isDone || cancellation.isCancelled) return;
 
@@ -142,8 +163,8 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
     emit(
       TuitionDetailState(
         status: LoadStatus.success,
-        invoiceId: invoiceId,
-        studentId: studentId ?? resolvedInvoice!.studentId,
+        invoiceId: rawInvoiceId,
+        studentId: resolvedStudentId ?? resolvedInvoice.studentId,
         invoice: resolvedInvoice,
         failure: invoiceFailure,
         paymentsStatus: paymentsStatus,
@@ -155,6 +176,31 @@ class TuitionDetailBloc extends Bloc<TuitionDetailEvent, TuitionDetailState> {
         lastUpdated: allHealthy ? _clock() : state.lastUpdated,
       ),
     );
+  }
+
+  Future<({TuitionInvoice? matched, Failure? failure})?> _findMatchingInvoice({
+    required String rawInvoiceId,
+    required List<String> orderedStudentIds,
+    required Cancellation cancellation,
+    required Emitter<TuitionDetailState> emit,
+  }) async {
+    Failure? firstFailure;
+    for (final candidateStudentId in orderedStudentIds) {
+      final invResult = await _getInvoices(candidateStudentId, cancellation: cancellation);
+      if (emit.isDone || cancellation.isCancelled) return null;
+      final failure = invResult.failureOrNull;
+      if (failure != null) {
+        if (failure is! CancelledFailure) {
+          firstFailure ??= failure;
+          if (orderedStudentIds.length == 1) break;
+        }
+        continue;
+      }
+      final list = invResult.valueOrNull ?? const <TuitionInvoice>[];
+      final hit = list.where((inv) => inv.id == rawInvoiceId).firstOrNull;
+      if (hit != null) return (matched: hit, failure: null);
+    }
+    return (matched: null, failure: firstFailure);
   }
 
   @override

@@ -45,6 +45,7 @@ void main() {
 
       final cancelled = TuitionMapper.invoiceFromJson({
         '_id': 'inv-c',
+        'studentId': 'stu-1',
         'totalAmount': 4000000,
         'paidAmount': 0,
         'status': 'cancelled',
@@ -120,6 +121,7 @@ void main() {
 
       final receipt = TuitionMapper.receiptFromJson({
         'receiptNumber': 'PT-202611-0001',
+        'invoiceId': 'inv-1',
         'amount': 4300000,
         'method': 'bank_transfer',
         'studentName': 'Bé Gia Hân',
@@ -165,6 +167,7 @@ void main() {
       );
       final partialMetaReceipt = TuitionMapper.receiptFromJson({
         'receiptNumber': 'PT-NULL',
+        'invoiceId': 'inv-1',
         'amount': 2000000,
         'method': 'cash',
       });
@@ -214,7 +217,7 @@ void main() {
       when(() => client.get(ApiEndpoints.receipt('pay-1'), cancellation: any(named: 'cancellation'))).thenAnswer(
         (_) async => {
           'success': true,
-          'data': {'receiptNumber': 'PT-1', 'amount': 4300000, 'method': 'cash'},
+          'data': {'receiptNumber': 'PT-1', 'invoiceId': 'inv-1', 'amount': 4300000, 'method': 'cash'},
         },
       );
 

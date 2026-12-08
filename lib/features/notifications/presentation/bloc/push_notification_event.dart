@@ -90,13 +90,14 @@ sealed class PushTransportEvent extends PushNotificationEvent {
 
 /// Callback khi SDK FCM cấp mới/xoay vòng FID (`fid != null`) hoặc xác nhận đã hủy đăng ký (`fid == null`).
 final class PushRegistrationChanged extends PushTransportEvent {
-  const PushRegistrationChanged({required this.fid, required this.observedGeneration});
+  const PushRegistrationChanged({required this.fid, required this.observedGeneration, this.observedSdkEpoch});
 
   final String? fid;
   final int observedGeneration;
+  final int? observedSdkEpoch;
 
   @override
-  List<Object?> get props => [fid, observedGeneration];
+  List<Object?> get props => [fid, observedGeneration, observedSdkEpoch];
 }
 
 /// Nhận thông báo đẩy FCM khi ứng dụng đang mở ở foreground (`onMessage` — MF-19).

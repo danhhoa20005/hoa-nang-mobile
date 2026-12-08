@@ -247,13 +247,19 @@ class _SubtleHeroWarningRow extends StatelessWidget {
             InkWell(
               onTap: onRetry,
               borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: AppSpacing.xxs),
-                child: Text(
-                  context.l10n.commonRetry,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: AppSizes.minTouch, minHeight: AppSizes.minTouch),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(
+                      context.l10n.commonRetry,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -18,7 +18,11 @@ import 'pickup_record_card.dart';
 import 'teacher_pickup_otp_verify_step.dart';
 
 /// Mở bottom sheet xác minh người đón hộ bằng OTP 6 số (Khoa `/pickups/pickup-otp`).
-Future<PickupRecord?> showTeacherPickupOtpSheet(BuildContext context, {PickupRosterItem? preselected}) {
+Future<PickupRecord?> showTeacherPickupOtpSheet(
+  BuildContext context, {
+  PickupRosterItem? preselected,
+  VoidCallback? onReconcile,
+}) {
   return showAppBottomSheet<PickupRecord>(
     context,
     builder: (_) => BlocProvider(
@@ -40,16 +44,17 @@ Future<PickupRecord?> showTeacherPickupOtpSheet(BuildContext context, {PickupRos
         }
         return bloc;
       },
-      child: const TeacherPickupOtpSheet(),
+      child: TeacherPickupOtpSheet(onReconcile: onReconcile),
     ),
   );
 }
 
 /// Giao diện 2 bước: (1) Chọn học sinh & nhập người đón hộ → gửi OTP; (2) Nhập 6 số OTP để xác minh.
 class TeacherPickupOtpSheet extends StatefulWidget {
-  const TeacherPickupOtpSheet({super.key, this.now});
+  const TeacherPickupOtpSheet({super.key, this.now, this.onReconcile});
 
   final DateTime Function()? now;
+  final VoidCallback? onReconcile;
 
   @override
   State<TeacherPickupOtpSheet> createState() => _TeacherPickupOtpSheetState();
@@ -185,7 +190,10 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
                         verifying: verifying,
                         isExpired: state.isExpired,
                         unknownOutcome: state.unknownOutcome,
-                        onReconcile: () => Navigator.of(context).pop(true),
+                        onReconcile: () {
+                          widget.onReconcile?.call();
+                          Navigator.of(context).pop();
+                        },
                         now: widget.now,
                       )
                     else
@@ -319,7 +327,10 @@ class _TeacherPickupOtpSheetState extends State<TeacherPickupOtpSheet> {
             AppButton(
               label: l10n.attendanceReloadStatus,
               icon: Icons.refresh_rounded,
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: () {
+                widget.onReconcile?.call();
+                Navigator.of(context).pop();
+              },
             )
           else
             AppButton(

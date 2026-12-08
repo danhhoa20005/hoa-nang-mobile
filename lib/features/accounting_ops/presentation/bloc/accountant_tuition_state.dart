@@ -64,7 +64,8 @@ class AccountantTuitionState extends Equatable {
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
-  bool get isPeriodClosed => periodInfo?.isClosed ?? false;
+  /// SECURITY (`NEW-R22-02`): Fail-closed — chỉ mở thao tác ghi sổ khi kỳ kế toán xác nhận rõ `open`.
+  bool get isPeriodClosed => !(periodInfo?.isOpen ?? false);
   bool get hasActiveFilters => classroomFilter != null || statusFilter != null || searchQuery.trim().isNotEmpty;
   bool get hasMoreInvoices => invoicePage < invoiceTotalPages;
 

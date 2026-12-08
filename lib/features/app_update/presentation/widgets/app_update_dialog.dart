@@ -91,9 +91,11 @@ class AppUpdateDialog extends StatelessWidget {
     final notesText = release.releaseNotes.trim().isEmpty
         ? l10n.settingsUpdateNoReleaseNotes
         : release.releaseNotes.trim();
-    final canDirectInstall = bloc != null && (state?.supportsDirectInstall ?? false) && release.hasDirectApk;
+    final canDirectInstall = bloc != null && (state?.supportsDirectInstall ?? false) && release.hasVerifiedDirectApk;
     final installStatus = state?.installStatus ?? AppUpdateInstallStatus.idle;
-    final isDownloading = canDirectInstall && installStatus == AppUpdateInstallStatus.downloading;
+    final isBusy =
+        canDirectInstall &&
+        (installStatus == AppUpdateInstallStatus.downloading || installStatus == AppUpdateInstallStatus.verifying);
 
     return AlertDialog(
       icon: Icon(Icons.system_update_alt_rounded, color: scheme.primary, size: AppSizes.iconFeature),
@@ -166,7 +168,7 @@ class AppUpdateDialog extends StatelessWidget {
         context,
         bloc: bloc,
         canDirectInstall: canDirectInstall,
-        isDownloading: isDownloading,
+        isBusy: isBusy,
         installStatus: installStatus,
       ),
     );
@@ -203,6 +205,21 @@ class AppUpdateDialog extends StatelessWidget {
             ],
           ),
         );
+      case AppUpdateInstallStatus.verifying:
+        return Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              LinearProgressIndicator(minHeight: AppSpacing.xs, borderRadius: BorderRadius.circular(AppSpacing.xxs)),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                l10n.settingsUpdateVerifying,
+                style: theme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        );
       case AppUpdateInstallStatus.permissionRequired:
         return _buildStatusCallout(
           context,
@@ -216,6 +233,13 @@ class AppUpdateDialog extends StatelessWidget {
           message: l10n.settingsUpdateInstallerLaunched,
           tone: StatusTone.success,
           icon: Icons.install_mobile_rounded,
+        );
+      case AppUpdateInstallStatus.cancelled:
+        return _buildStatusCallout(
+          context,
+          message: l10n.settingsUpdateCancelled,
+          tone: StatusTone.info,
+          icon: Icons.info_outline_rounded,
         );
       case AppUpdateInstallStatus.failed:
         return _buildStatusCallout(
@@ -274,11 +298,11 @@ class AppUpdateDialog extends StatelessWidget {
     BuildContext context, {
     required AppUpdateBloc? bloc,
     required bool canDirectInstall,
-    required bool isDownloading,
+    required bool isBusy,
     required AppUpdateInstallStatus installStatus,
   }) {
     final l10n = context.l10n;
-    if (isDownloading && bloc != null) {
+    if (isBusy && bloc != null) {
       return [
         TextButton(
           style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
@@ -297,11 +321,19 @@ class AppUpdateDialog extends StatelessWidget {
       final primaryLabel = switch (installStatus) {
         AppUpdateInstallStatus.permissionRequired ||
         AppUpdateInstallStatus.installerLaunched => l10n.settingsUpdateInstallNowAction,
-        AppUpdateInstallStatus.failed => l10n.settingsUpdateRetryAction,
-        AppUpdateInstallStatus.idle || AppUpdateInstallStatus.downloading => l10n.settingsUpdateNowAction,
+        AppUpdateInstallStatus.failed || AppUpdateInstallStatus.cancelled => l10n.settingsUpdateRetryAction,
+        AppUpdateInstallStatus.idle ||
+        AppUpdateInstallStatus.downloading ||
+        AppUpdateInstallStatus.verifying => l10n.settingsUpdateNowAction,
       };
       return [
-        if (onRemindLater != null)
+        if (installStatus == AppUpdateInstallStatus.permissionRequired)
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
+            onPressed: () => bloc.add(const AppUpdateInstallCancelled()),
+            child: Text(l10n.settingsUpdateCancelDownload),
+          )
+        else if (onRemindLater != null)
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(AppSizes.minTouch, AppSizes.minTouch)),
             onPressed: onRemindLater,

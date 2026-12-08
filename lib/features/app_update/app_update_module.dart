@@ -7,8 +7,11 @@ import 'domain/repositories/app_update_repository.dart';
 import 'presentation/bloc/app_update_bloc.dart';
 
 void registerAppUpdateModule(GetIt sl) {
-  if (sl.isRegistered<AppConfig>() && !sl<AppConfig>().enableGitHubSelfUpdate) {
-    return;
+  if (sl.isRegistered<AppConfig>()) {
+    final config = sl<AppConfig>();
+    if (config.channel == AppDistributionChannel.store || !config.enableGitHubSelfUpdate) {
+      return;
+    }
   }
   sl
     ..registerLazySingleton<AppUpdateRepository>(

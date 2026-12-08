@@ -8,6 +8,7 @@ import '../localization/l10n.dart';
 import '../theme/app_tokens.dart';
 import 'app_button.dart';
 import 'lucian_state_motion.dart';
+import 'safe_diagnostics_sheet.dart';
 
 export 'app_feedback_states.dart';
 
@@ -64,22 +65,32 @@ class AppEmptyState extends StatelessWidget {
 /// Trạng thái lỗi từ [Failure], phân biệt quyền/module/mạng — không bao giờ
 /// hiển thị như "không có dữ liệu".
 class AppErrorState extends StatelessWidget {
-  const AppErrorState({super.key, required this.failure, this.onRetry, this.compact = false});
+  const AppErrorState({
+    super.key,
+    required this.failure,
+    this.onRetry,
+    this.compact = false,
+    this.showDiagnostics = false,
+    this.routePattern,
+  });
 
   final Failure failure;
   final VoidCallback? onRetry;
   final bool compact;
+  final bool showDiagnostics;
+  final String? routePattern;
 
   IconData get _icon => switch (failure) {
     NetworkFailure() || TimeoutFailure() => Icons.wifi_off_rounded,
     ForbiddenFailure() || UnauthorizedFailure() => Icons.lock_outline,
+    VersionIncompatibleFailure() => Icons.system_update_outlined,
     ModuleUnavailableFailure() || MaintenanceFailure() => Icons.construction_outlined,
     NotFoundFailure() => Icons.search_off_rounded,
     _ => Icons.error_outline,
   };
 
   bool get _retryable => switch (failure) {
-    ForbiddenFailure() || NotFoundFailure() || ModuleUnavailableFailure() => false,
+    ForbiddenFailure() || NotFoundFailure() || ModuleUnavailableFailure() || VersionIncompatibleFailure() => false,
     _ => true,
   };
 
@@ -135,6 +146,18 @@ class AppErrorState extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Text(message, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
               if (retry != null) ...[const SizedBox(height: AppSpacing.md), retry],
+              if (showDiagnostics || failure.requestId != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
+                  child: TextButton.icon(
+                    key: const ValueKey<String>('errorState.openDiagnostics'),
+                    onPressed: () => showSafeDiagnosticsSheet(context, failure: failure, rawRoute: routePattern),
+                    icon: const Icon(Icons.fact_check_outlined, size: AppSizes.iconSm),
+                    label: Text(l10n.diagnosticsButtonLabel),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

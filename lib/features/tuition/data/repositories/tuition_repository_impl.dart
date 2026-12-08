@@ -1,3 +1,4 @@
+import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -22,9 +23,13 @@ class TuitionRepositoryImpl implements TuitionRepository {
     }
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.tuitionByStudent(targetStudentId), cancellation: cancellation);
-      return requireDataList(
-        body,
-      ).map(TuitionMapper.invoiceFromJson).where((inv) => inv.studentId == targetStudentId).toList(growable: false);
+      final items = requireStrictDataList(body).map(TuitionMapper.invoiceFromJson).toList(growable: false);
+      for (final inv in items) {
+        if (inv.studentId != targetStudentId) {
+          throw const AppException(ForbiddenFailure(code: 'STUDENT_SCOPE_MISMATCH'));
+        }
+      }
+      return items;
     });
   }
 
@@ -36,10 +41,13 @@ class TuitionRepositoryImpl implements TuitionRepository {
     }
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.paymentsByInvoice(targetInvoiceId), cancellation: cancellation);
-      return requireDataList(body)
-          .map(TuitionMapper.paymentFromJson)
-          .where((p) => p.invoiceId.isEmpty || p.invoiceId == targetInvoiceId)
-          .toList(growable: false);
+      final items = requireStrictDataList(body).map(TuitionMapper.paymentFromJson).toList(growable: false);
+      for (final p in items) {
+        if (p.invoiceId != targetInvoiceId) {
+          throw const AppException(ForbiddenFailure(code: 'INVOICE_SCOPE_MISMATCH'));
+        }
+      }
+      return items;
     });
   }
 
@@ -51,10 +59,13 @@ class TuitionRepositoryImpl implements TuitionRepository {
     }
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.invoiceAdjustments(targetInvoiceId), cancellation: cancellation);
-      return requireDataList(body)
-          .map(TuitionMapper.adjustmentFromJson)
-          .where((a) => a.invoiceId.isEmpty || a.invoiceId == targetInvoiceId)
-          .toList(growable: false);
+      final items = requireStrictDataList(body).map(TuitionMapper.adjustmentFromJson).toList(growable: false);
+      for (final a in items) {
+        if (a.invoiceId.isNotEmpty && a.invoiceId != targetInvoiceId) {
+          throw const AppException(ForbiddenFailure(code: 'INVOICE_SCOPE_MISMATCH'));
+        }
+      }
+      return items;
     });
   }
 

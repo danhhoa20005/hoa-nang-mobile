@@ -3293,6 +3293,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonBackHome => 'Back to home';
 
   @override
+  String get bootstrapRecoveryTitle => 'Unable to finish startup';
+
+  @override
+  String get bootstrapRecoveryRecoverableBody =>
+      'The app encountered a temporary issue while loading local settings. Your data remains safe — please tap Retry.';
+
+  @override
+  String get bootstrapRecoveryConfigBody =>
+      'The build or environment configuration is invalid, so the app stopped safely. Please install an official update or contact school support.';
+
+  @override
+  String bootstrapRecoveryCodeLabel(String code) {
+    return 'Diagnostic code: $code';
+  }
+
+  @override
+  String get errorWidgetFallbackMessage => 'A UI component encountered a display issue.';
+
+  @override
+  String get errorVersionIncompatible =>
+      'This app version is no longer compatible with the school system. Please update to the latest version to continue.';
+
+  @override
+  String get diagnosticsButtonLabel => 'Support diagnostics';
+
+  @override
+  String get diagnosticsSheetTitle => 'Safe diagnostic summary';
+
+  @override
+  String get diagnosticsSheetSubtitle =>
+      'The summary below contains no passwords, session tokens, or student personal data. Please review it before copying for support.';
+
+  @override
+  String get diagnosticsCopyAction => 'Copy diagnostic summary';
+
+  @override
+  String get diagnosticsCopiedToast => 'Copied safe diagnostic summary';
+
+  @override
   String get dailyCareParentTitle => 'Care book';
 
   @override
@@ -14392,6 +14431,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpdateDownloadingIndeterminate => 'Downloading update package from official server...';
+
+  @override
+  String get settingsUpdateVerifying => 'Verifying update package integrity and signature...';
+
+  @override
+  String get settingsUpdateCancelled => 'Update download cancelled.';
 
   @override
   String get settingsUpdatePermissionRequired =>

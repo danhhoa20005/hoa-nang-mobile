@@ -152,10 +152,10 @@ extension _ChatThreadPollingHandlers on ChatThreadBloc {
     final repo = _chatRepository;
     if (repo == null || state.conversationId.isEmpty || state.archiving) return;
     final convId = state.conversationId;
-    final generation = _generation;
+    final scopeGen = _scopeGeneration;
     emit(state.copyWith(archiving: true, actionStatus: SubmitStatus.submitting, clearActionFailure: true));
     final result = await repo.setArchived(convId, archived: event.archived);
-    if (generation != _generation || convId != state.conversationId || emit.isDone) return;
+    if (scopeGen != _scopeGeneration || convId != state.conversationId || emit.isDone) return;
     result.fold(
       (failure) => emit(state.copyWith(archiving: false, actionStatus: SubmitStatus.failure, actionFailure: failure)),
       (_) {

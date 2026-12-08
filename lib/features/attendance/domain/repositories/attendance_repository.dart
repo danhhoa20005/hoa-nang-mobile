@@ -25,8 +25,14 @@ abstract interface class AttendanceRepository {
     required String classroomId,
     required String dateKey,
     required List<AttendanceChange> changes,
+    Cancellation? cancellation,
   });
 
   /// Cập nhật một bản ghi đã có.
-  Future<Result<AttendanceRecord>> update(String recordId, {required AttendanceStatus status, required String note});
+  Future<Result<AttendanceRecord>> update(
+    String recordId, {
+    required AttendanceStatus status,
+    required String note,
+    Cancellation? cancellation,
+  });
 }

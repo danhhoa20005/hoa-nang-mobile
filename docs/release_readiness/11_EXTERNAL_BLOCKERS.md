@@ -68,3 +68,15 @@ flowchart LR
 ```
 
 Chỉ sau khi **Chặng 5** khép lại với đầy đủ bằng chứng cho **7/7 Hard Gates**, Release Manager mới cập nhật `10_FINAL_SCORECARD.md` sang `SUBMISSION_READY` và tiến hành gửi xét duyệt lên App Store Connect và Google Play Console.
+
+---
+
+## 6. Bổ sung Đợt Gia cố Vận hành Sản xuất (`OPS-01..OPS-12` — `2026-12-08`)
+
+- **`EXT-OPS-01` (P0 — Xác nhận Thu hồi Tài khoản Kiểm thử & Xử lý Lịch sử Git):** Mobile đã xóa toàn bộ thông tin xác thực kiểm thử văn bản thuần khỏi `docs/handoff/INTERNAL_RELEASE_HANDOFF.md` và kích hoạt bộ quét ẩn danh `tools/scan_secrets.py`. **Owner môi trường `HOANANG-A` & Quản trị viên Repository** cần: (1) đổi mật khẩu + tăng `authVersion` trên các tài khoản kiểm thử từng lộ trong commit lịch sử `b661a45` / `ec1f37c`; (2) phê duyệt và thực thi phương án `git filter-repo` + bật GitHub Secret Scanning / Push Protection theo sổ tay [MOBILE_SECURITY_INCIDENT_AND_RELEASE_RUNBOOK.md](../operations/MOBILE_SECURITY_INCIDENT_AND_RELEASE_RUNBOOK.md).
+- **Hồ sơ Vận hành Liên kết (`docs/operations/`):**
+  1. [MOBILE_OPERATIONAL_HARDENING_REPORT.md](../operations/MOBILE_OPERATIONAL_HARDENING_REPORT.md)
+  2. [MOBILE_COMPATIBILITY_AND_MIGRATION_MATRIX.md](../operations/MOBILE_COMPATIBILITY_AND_MIGRATION_MATRIX.md)
+  3. [MOBILE_PERFORMANCE_BASELINE.md](../operations/MOBILE_PERFORMANCE_BASELINE.md)
+  4. [MOBILE_SECURITY_INCIDENT_AND_RELEASE_RUNBOOK.md](../operations/MOBILE_SECURITY_INCIDENT_AND_RELEASE_RUNBOOK.md)
+  5. [MOBILE_BACKEND_OPERATIONAL_HANDOFF.md](../operations/MOBILE_BACKEND_OPERATIONAL_HANDOFF.md)

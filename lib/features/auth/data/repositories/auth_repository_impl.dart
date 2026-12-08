@@ -2,6 +2,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
 import '../../../../core/result/guard.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/session/session_events.dart';
@@ -40,7 +41,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Result<AuthSession>> login(LoginCredentials credentials) {
     return guardResult(() async {
-      // SECURITY: xóa phiên cũ trước khi đăng nhập tài khoản khác.
+      // SECURITY: xóa phiên cũ trước khi đăng nhập tài khoản khác và chụp thế hệ ngay lúc khởi phát (`AUD-04`).
       await _resetLocal();
       final loginGen = _authGeneration;
       final json = await _remote.login(
@@ -62,18 +63,26 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const AppException(CancelledFailure());
       }
       await _tokens.writeToken(token);
+      // SECURITY (AUD-04): Kiểm tra lại thế hệ SAU KHI writeToken hoàn tất để một lệnh logout/đổi phiên
+      // diễn ra giữa lúc ghi Keychain/Keystore luôn chặn phiên cũ hoàn tất.
+      if (_authGeneration != loginGen) {
+        throw const AppException(CancelledFailure());
+      }
       if (session.tenant.code.isNotEmpty) {
         // NOTE (HN-R04): Mã trường gần nhất chỉ là tiện ích UX; lỗi lưu SharedPreferences
         // không bao giờ được làm hỏng phiên đăng nhập đã xác thực.
         try {
-          await _prefs.setLastSchoolCode(session.tenant.code);
+          if (_authGeneration == loginGen) {
+            await _prefs.setLastSchoolCode(session.tenant.code);
+          }
         } on Object {
           // Bỏ qua có chủ đích.
         }
       }
-      if (_authGeneration == loginGen) {
-        _events.resetExpiry();
+      if (_authGeneration != loginGen) {
+        throw const AppException(CancelledFailure());
       }
+      _events.resetExpiry();
       return session;
     });
   }
@@ -101,8 +110,14 @@ class AuthRepositoryImpl implements AuthRepository {
     }
     // SECURITY: xóa token khi server báo 401 hết hạn/thu hồi HOẶC 403 khóa trường/
     // thu hồi phiên toàn trường; lỗi mạng tạm thời thì giữ token để thử lại.
-    if (result.failureOrNull?.isSessionInvalidated ?? false) await _resetLocal();
-    if (result.isSuccess) _events.resetExpiry();
+    if (result.failureOrNull?.isSessionInvalidated ?? false) {
+      if (_authGeneration == startGen) {
+        await _resetLocal();
+      }
+    }
+    if (result.isSuccess && _authGeneration == startGen) {
+      _events.resetExpiry();
+    }
     return result;
   }
 
@@ -118,19 +133,28 @@ class AuthRepositoryImpl implements AuthRepository {
     final logoutGen = ++_authGeneration;
     _client.cancelAll();
     _events.clearSessionCaches();
+    final logoutCancel = Cancellation();
     var remoteStatus = RemoteRevocationStatus.failed;
     Failure? remoteFailure;
     try {
       await _remote
-          .logout(allDevices: allDevices)
-          .timeout(_logoutTimeout, onTimeout: () => throw const AppException(TimeoutFailure(isMutation: true)));
+          .logout(allDevices: allDevices, cancellation: logoutCancel)
+          .timeout(
+            _logoutTimeout,
+            onTimeout: () {
+              logoutCancel.cancel();
+              throw const AppException(TimeoutFailure(isMutation: true));
+            },
+          );
       remoteStatus = RemoteRevocationStatus.confirmed;
     } on AppException catch (e) {
+      logoutCancel.cancel();
       remoteFailure = e.failure;
-      remoteStatus = e.failure is NetworkFailure || e.failure is TimeoutFailure
+      remoteStatus = e.failure is NetworkFailure || e.failure is TimeoutFailure || e.failure is CancelledFailure
           ? RemoteRevocationStatus.unconfirmed
           : RemoteRevocationStatus.failed;
     } on Object {
+      logoutCancel.cancel();
       remoteFailure = const UnknownFailure();
       remoteStatus = RemoteRevocationStatus.failed;
     }
@@ -156,8 +180,8 @@ class AuthRepositoryImpl implements AuthRepository {
       await _tokens.clear();
       return true;
     } on Object {
-      // SECURITY (HN-R04): SecureTokenStorage đã hủy cache RAM đồng bộ và khóa
-      // fail-closed; báo false để tầng UI cảnh báo nếu xóa trên đĩa thất bại.
+      // SECURITY (AUD-04 / HN-R04): SecureTokenStorage đã hủy cache RAM đồng bộ và thử ghi
+      // cờ 'revoked'; trả về false để tầng UI cảnh báo trung thực khi lưu trữ thiết bị gặp sự cố.
       return false;
     }
   }

@@ -3,16 +3,23 @@ import 'package:flutter/foundation.dart';
 /// Môi trường build của ứng dụng.
 enum AppEnvironment { development, staging, production }
 
+/// Kênh phân phối gói cài đặt (`AUD-01`):
+/// - [store]: Google Play / Apple App Store (mặc định ở bản release/production; khóa cứng tự cập nhật ngoài Store).
+/// - [internal]: Bản phân phối thử nghiệm nội bộ ngoài Store (chỉ mở tự cập nhật khi truyền tường minh).
+/// - [dev]: Bản phát triển cục bộ không phải release.
+enum AppDistributionChannel { store, internal, dev }
+
 /// Cấu hình runtime đọc từ `--dart-define`.
 ///
 /// SECURITY: Không hard-code IP LAN hay secret trong mã nguồn. Base URL được
 /// truyền lúc build: `--dart-define=API_BASE_URL=... --dart-define=APP_ENV=dev`.
-/// Bản release (`kReleaseMode`) luôn ép môi trường tối thiểu `production` và
-/// bắt buộc HTTPS, kể cả khi quên truyền `APP_ENV`.
+/// Bản release (`kReleaseMode`) luôn ép môi trường tối thiểu `production`,
+/// mặc định kênh `store` và bắt buộc HTTPS, kể cả khi quên truyền `APP_ENV`.
 class AppConfig {
   const AppConfig({
     required this.environment,
     required this.apiBaseUrl,
+    this.channel = AppDistributionChannel.store,
     this.privacyPolicyUrl,
     this.termsUrl,
     this.supportUrl,
@@ -25,6 +32,7 @@ class AppConfig {
 
   factory AppConfig.fromEnvironment() {
     const rawEnv = String.fromEnvironment('APP_ENV');
+    const rawChannel = String.fromEnvironment('APP_CHANNEL');
     const url = String.fromEnvironment('API_BASE_URL');
     const privacyUrl = String.fromEnvironment('PRIVACY_POLICY_URL');
     const termsUrl = String.fromEnvironment('TERMS_URL');
@@ -37,6 +45,7 @@ class AppConfig {
     final env = rawEnv.isEmpty ? (kReleaseMode ? 'prod' : 'dev') : rawEnv;
     return AppConfig.parse(
       env: env,
+      channel: rawChannel,
       baseUrl: url,
       isReleaseMode: kReleaseMode,
       privacyPolicyUrl: privacyUrl,
@@ -54,6 +63,7 @@ class AppConfig {
   factory AppConfig.parse({
     required String env,
     required String baseUrl,
+    String? channel,
     bool isReleaseMode = false,
     String? privacyPolicyUrl,
     String? termsUrl,
@@ -85,24 +95,54 @@ class AppConfig {
     if ((isReleaseMode || environment != AppEnvironment.development) && uri.scheme != 'https') {
       throw const AppConfigException('Release/Staging/Production requires HTTPS');
     }
-    // HN-REL-09: Bản phát hành Store (production / kReleaseMode) mặc định TẮT kiểm tra tự cập nhật
-    // qua api.github.com trừ khi chủ động bật cho kênh phát hành nội bộ ngoài Store.
-    final resolvedSelfUpdate = switch ((enableGitHubSelfUpdate ?? '').trim().toLowerCase()) {
+
+    final isProdLike = isReleaseMode || environment == AppEnvironment.production;
+    final normalizedChannel = (channel ?? '').trim().toLowerCase();
+    final resolvedChannel = switch (normalizedChannel) {
+      '' =>
+        isProdLike
+            ? AppDistributionChannel.store
+            : (environment == AppEnvironment.staging ? AppDistributionChannel.internal : AppDistributionChannel.dev),
+      'store' => AppDistributionChannel.store,
+      'internal' => AppDistributionChannel.internal,
+      'dev' || 'development' =>
+        (!isReleaseMode && environment == AppEnvironment.development)
+            ? AppDistributionChannel.dev
+            : throw const AppConfigException('APP_CHANNEL=dev is forbidden in release/staging/production builds'),
+      _ => throw AppConfigException('Invalid APP_CHANNEL: $normalizedChannel'),
+    };
+
+    final rawSelfUpdate = (enableGitHubSelfUpdate ?? '').trim().toLowerCase();
+    final bool? explicitSelfUpdate = switch (rawSelfUpdate) {
+      '' => null,
       'true' || '1' || 'yes' => true,
       'false' || '0' || 'no' => false,
-      _ => !isReleaseMode && environment != AppEnvironment.production,
+      _ => throw AppConfigException('Invalid ENABLE_GITHUB_SELF_UPDATE: $enableGitHubSelfUpdate'),
     };
+
+    // SECURITY (AUD-01 / HN-REL-09): Kênh Store tuyệt đối cấm bật tự cập nhật ngoài Store (fail-closed).
+    if (resolvedChannel == AppDistributionChannel.store && explicitSelfUpdate == true) {
+      throw const AppConfigException(
+        'SECURITY (AUD-01): ENABLE_GITHUB_SELF_UPDATE cannot be enabled when APP_CHANNEL=store',
+      );
+    }
+    final resolvedSelfUpdate = switch (resolvedChannel) {
+      AppDistributionChannel.store => false,
+      AppDistributionChannel.internal => explicitSelfUpdate ?? false,
+      AppDistributionChannel.dev => explicitSelfUpdate ?? (!isReleaseMode && environment == AppEnvironment.development),
+    };
+
     // MF-16: FCM mặc định TẮT ở mọi bản build; ở production / kReleaseMode luôn khóa cứng
     // trừ khi cả FCM_ENABLED=true và FCM_PROD_APPROVED=true được phê duyệt sau M3/M4.
     final requestedFcm = _parseBoolFlag(fcmEnabled);
     final prodApproved = _parseBoolFlag(fcmProdApproved);
-    final isProdLike = isReleaseMode || environment == AppEnvironment.production;
     final resolvedFcmEnabled = requestedFcm && (!isProdLike || prodApproved);
     // §6.1 / §11: Cờ hỗ trợ lấy FID kiểm thử M2 cô lập — chỉ cho phép ở bản dev không phải release.
     final resolvedFcmDevTest =
         !isReleaseMode && environment == AppEnvironment.development && resolvedFcmEnabled && _parseBoolFlag(fcmDevTest);
     return AppConfig(
       environment: environment,
+      channel: resolvedChannel,
       apiBaseUrl: trimmed,
       privacyPolicyUrl: _parseOptionalHttps(privacyPolicyUrl),
       termsUrl: _parseOptionalHttps(termsUrl),
@@ -130,6 +170,7 @@ class AppConfig {
   }
 
   final AppEnvironment environment;
+  final AppDistributionChannel channel;
   final String apiBaseUrl;
 
   /// URL HTTPS công khai cho Chính sách quyền riêng tư (chỉ hiển thị khi đã cấu hình chính thức).
@@ -157,6 +198,7 @@ class AppConfig {
   final bool fcmDevTest;
 
   bool get isProduction => environment == AppEnvironment.production;
+  bool get isStoreChannel => channel == AppDistributionChannel.store;
 
   Uri get apiUri => Uri.parse(apiBaseUrl);
 }

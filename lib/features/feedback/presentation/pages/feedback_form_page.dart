@@ -27,14 +27,16 @@ class FeedbackFormPage extends StatelessWidget {
       create: (_) => sl<FeedbackFormBloc>(),
       child: Scaffold(
         appBar: AppBar(title: Text(context.l10n.feedbackNewTitle)),
-        body: ChildScope(builder: (context, child) => _FeedbackForm(child: child)),
+        body: ChildScope(
+          builder: (context, child) => _FeedbackForm(key: ValueKey(child.id), child: child),
+        ),
       ),
     );
   }
 }
 
 class _FeedbackForm extends StatefulWidget {
-  const _FeedbackForm({required this.child});
+  const _FeedbackForm({super.key, required this.child});
 
   final StudentSummary child;
 
@@ -101,7 +103,7 @@ class _FeedbackFormState extends State<_FeedbackForm> {
             state.status == SubmitStatus.failure &&
             (state.failure is TimeoutFailure || state.failure is NetworkFailure);
         return PopScope(
-          canPop: !_dirty || state.status == SubmitStatus.success || isUnknownWrite,
+          canPop: !_dirty || state.status == SubmitStatus.success,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && !state.isSubmitting) _confirmDiscard();
           },

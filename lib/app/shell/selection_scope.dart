@@ -29,7 +29,11 @@ class ChildScope extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<ChildSelectorBloc, ChildSelectorState>(
       listenWhen: (a, b) =>
-          (a.selectedId != b.selectedId || a.selected?.classroomId != b.selected?.classroomId) && b.selected != null,
+          (a.selectedId != b.selectedId ||
+              a.selected?.classroomId != b.selected?.classroomId ||
+              a.selected?.className != b.selected?.className ||
+              a.selected?.status != b.selected?.status) &&
+          b.selected != null,
       listener: (context, state) => onChanged?.call(state.selected!),
       buildWhen: (a, b) =>
           a.status != b.status || a.selectedId != b.selectedId || a.children != b.children || a.failure != b.failure,
@@ -67,7 +71,8 @@ class ClassScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ClassSelectorBloc, ClassSelectorState>(
-      listenWhen: (a, b) => a.selectedId != b.selectedId && b.selected != null,
+      listenWhen: (a, b) =>
+          (a.selectedId != b.selectedId || a.selected?.schoolYear != b.selected?.schoolYear) && b.selected != null,
       listener: (context, state) => onChanged?.call(state.selected!),
       buildWhen: (a, b) =>
           a.status != b.status ||

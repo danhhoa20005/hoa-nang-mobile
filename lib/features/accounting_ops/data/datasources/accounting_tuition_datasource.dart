@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -70,13 +72,34 @@ class AccountingTuitionDatasource {
   }
 
   Future<List<InvoicePaymentRecord>> getInvoicePayments(String invoiceId, {Cancellation? cancellation}) async {
-    final body = await _client.get(ApiEndpoints.paymentsByInvoice(invoiceId), cancellation: cancellation);
-    return requireDataList(body).map(TuitionOpsMapper.paymentFromJson).toList(growable: false);
+    final targetId = invoiceId.trim();
+    if (targetId.isEmpty) {
+      throw const AppException(ValidationFailure(code: 'EMPTY_INVOICE_ID'));
+    }
+    final body = await _client.get(ApiEndpoints.paymentsByInvoice(targetId), cancellation: cancellation);
+    final items = requireDataList(body).map(TuitionOpsMapper.paymentFromJson).toList(growable: false);
+    for (final p in items) {
+      if (p.id.trim().isEmpty || p.invoiceId.trim().isEmpty) {
+        throw const AppException(MalformedResponseFailure(message: 'Missing payment identifier or invoiceId'));
+      }
+      if (p.invoiceId != targetId) {
+        throw const AppException(ForbiddenFailure(code: 'INVOICE_SCOPE_MISMATCH'));
+      }
+    }
+    return items;
   }
 
   Future<InvoiceReceiptDetail> getPaymentReceipt(String paymentId, {Cancellation? cancellation}) async {
-    final body = await _client.get(ApiEndpoints.receipt(paymentId), cancellation: cancellation);
-    return TuitionOpsMapper.receiptFromJson(requireDataMap(body));
+    final targetPaymentId = paymentId.trim();
+    if (targetPaymentId.isEmpty) {
+      throw const AppException(ValidationFailure(code: 'EMPTY_PAYMENT_ID'));
+    }
+    final body = await _client.get(ApiEndpoints.receipt(targetPaymentId), cancellation: cancellation);
+    final receipt = TuitionOpsMapper.receiptFromJson(requireDataMap(body));
+    if (receipt.receiptNumber.trim().isEmpty || receipt.invoiceId.trim().isEmpty) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing receiptNumber or invoiceId'));
+    }
+    return receipt;
   }
 
   Map<String, Object?> _bulkBody(BulkTuitionInput input) => {

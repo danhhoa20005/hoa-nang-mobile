@@ -96,7 +96,13 @@ void main() {
     });
 
     test('createBulk chấp nhận 200 với data rỗng khi học sinh đã có bản ghi', () async {
-      when(() => client.post(ApiEndpoints.attendanceBulk, body: any(named: 'body'))).thenAnswer(
+      when(
+        () => client.post(
+          ApiEndpoints.attendanceBulk,
+          body: any(named: 'body'),
+          cancellation: any(named: 'cancellation'),
+        ),
+      ).thenAnswer(
         (_) async => {'message': 'Các học sinh này đã có bản ghi điểm danh trong ngày', 'data': <Object?>[]},
       );
 
@@ -111,7 +117,11 @@ void main() {
 
     test('update chuyển AppException thành Result.failure đúng loại', () async {
       when(
-        () => client.put(ApiEndpoints.attendance('a1'), body: any(named: 'body')),
+        () => client.put(
+          ApiEndpoints.attendance('a1'),
+          body: any(named: 'body'),
+          cancellation: any(named: 'cancellation'),
+        ),
       ).thenThrow(const AppException(TimeoutFailure(isMutation: true)));
 
       final result = await repo.update('a1', status: AttendanceStatus.late, note: 'Muộn');

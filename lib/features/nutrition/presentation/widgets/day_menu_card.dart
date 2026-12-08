@@ -24,6 +24,11 @@ class DayMenuCard extends StatelessWidget {
     final dayLabel = NutritionDayHelpers.dayLabel(context, day.dayOfWeek);
     final dateText = day.date == null ? '' : Formatters.date(day.date, locale);
 
+    final stackBadges =
+        (isToday || day.totalCalories > 0) &&
+        (MediaQuery.sizeOf(context).width < AppBreakpoints.compactMax ||
+            MediaQuery.textScalerOf(context).scale(1.0) >= 1.35);
+
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: AppRadius.card,
@@ -50,21 +55,23 @@ class DayMenuCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (isToday)
-                  AppStatusChip(
-                    label: l10n.rdNutrTodayBadge,
-                    tone: StatusTone.primary,
-                    icon: Icons.today_rounded,
-                    dense: true,
-                  ),
-                if (day.totalCalories > 0) ...[
-                  if (isToday) const SizedBox(width: AppSpacing.xs),
-                  AppStatusChip(
-                    label: l10n.nutritionCalories(day.totalCalories),
-                    tone: StatusTone.info,
-                    icon: Icons.local_fire_department_outlined,
-                    dense: true,
-                  ),
+                if (!stackBadges) ...[
+                  if (isToday)
+                    AppStatusChip(
+                      label: l10n.rdNutrTodayBadge,
+                      tone: StatusTone.primary,
+                      icon: Icons.today_rounded,
+                      dense: true,
+                    ),
+                  if (day.totalCalories > 0) ...[
+                    if (isToday) const SizedBox(width: AppSpacing.xs),
+                    AppStatusChip(
+                      label: l10n.nutritionCalories(day.totalCalories),
+                      tone: StatusTone.info,
+                      icon: Icons.local_fire_department_outlined,
+                      dense: true,
+                    ),
+                  ],
                 ],
                 if (onTap != null) ...[
                   const SizedBox(width: AppSpacing.xxs),
@@ -72,6 +79,29 @@ class DayMenuCard extends StatelessWidget {
                 ],
               ],
             ),
+            if (stackBadges) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xxs,
+                children: [
+                  if (isToday)
+                    AppStatusChip(
+                      label: l10n.rdNutrTodayBadge,
+                      tone: StatusTone.primary,
+                      icon: Icons.today_rounded,
+                      dense: true,
+                    ),
+                  if (day.totalCalories > 0)
+                    AppStatusChip(
+                      label: l10n.nutritionCalories(day.totalCalories),
+                      tone: StatusTone.info,
+                      icon: Icons.local_fire_department_outlined,
+                      dense: true,
+                    ),
+                ],
+              ),
+            ],
             const Divider(height: AppSpacing.md),
             if (!day.hasAnyMeal)
               Text(

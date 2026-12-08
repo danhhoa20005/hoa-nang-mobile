@@ -90,7 +90,14 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   Future<void> _openOtpForStudent(PickupRosterItem item) async {
-    if (await showTeacherPickupOtpSheet(context, preselected: item) != null && mounted) {
+    final verified = await showTeacherPickupOtpSheet(
+      context,
+      preselected: item,
+      onReconcile: () {
+        if (mounted) context.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed());
+      },
+    );
+    if (verified != null && mounted) {
       context.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed());
       _snack(context, context.l10n.pickupsOtpVerifiedSuccess);
     }
@@ -133,7 +140,13 @@ class _TeacherPickupViewState extends State<TeacherPickupView> {
   }
 
   Future<void> _openOtpVerification() async {
-    if (await showTeacherPickupOtpSheet(context) != null && mounted) {
+    final verified = await showTeacherPickupOtpSheet(
+      context,
+      onReconcile: () {
+        if (mounted) context.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed());
+      },
+    );
+    if (verified != null && mounted) {
       context.read<TeacherPickupBloc>().add(const TeacherPickupRefreshed());
       _snack(context, context.l10n.pickupsOtpVerifiedSuccess);
     }

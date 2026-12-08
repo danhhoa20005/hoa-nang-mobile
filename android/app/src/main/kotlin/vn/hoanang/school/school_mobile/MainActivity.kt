@@ -7,10 +7,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.Signature
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.app.ActivityCompat
@@ -18,15 +21,19 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.FileInputStream
+import java.security.MessageDigest
 
 /// MainActivity bật edge-to-edge (HN-004), bật/tắt `FLAG_SECURE` theo trạng thái phiên (HN-R11),
-/// hỗ trợ cài đặt gói cập nhật `.apk` nội bộ qua `FileProvider` và quản lý kênh thông báo hệ thống.
+/// hỗ trợ cài đặt gói cập nhật `.apk` nội bộ đã xác thực SHA-256 + chữ ký gói (`AUD-01`, `AUD-02`, `AUD-12`)
+/// và quản lý kênh thông báo hệ thống.
 class MainActivity : FlutterActivity() {
   private val privacyChannel = "vn.hoanang.school/privacy_shield"
   private val notificationsChannelName = "vn.hoanang.school/system_notifications"
@@ -35,7 +42,18 @@ class MainActivity : FlutterActivity() {
   private var notificationsChannel: MethodChannel? = null
   private var pendingPermissionResult: MethodChannel.Result? = null
   private var pendingInitialRoute: String? = null
-  private var pendingInstallApkPath: String? = null
+  private var pendingInstallRequest: PendingInstallRequest? = null
+
+  private data class PendingInstallRequest(
+    val canonicalPath: String,
+    val expectedSha256: String,
+    val requestedAtElapsedRealtime: Long,
+  )
+
+  private class ApkVerificationException(
+    val code: String,
+    override val message: String,
+  ) : Exception(message)
 
   companion object {
     private const val REQ_POST_NOTIFICATIONS = 90431
@@ -46,6 +64,9 @@ class MainActivity : FlutterActivity() {
     private const val CHANNEL_SCHOOL = "hn_general_v1"
     private const val LEGACY_CHANNEL_CHAT = "hn_chat_messages"
     private const val LEGACY_CHANNEL_SCHOOL = "hn_school_alerts"
+    private const val MAX_APK_BYTES = 180L * 1024L * 1024L
+    private const val PENDING_INSTALL_TTL_MS = 15L * 60L * 1000L
+    private val SHA256_REGEX = Regex("^[0-9a-f]{64}$")
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,12 +84,22 @@ class MainActivity : FlutterActivity() {
 
   override fun onResume() {
     super.onResume()
-    val pendingPath = pendingInstallApkPath ?: return
+    if (!BuildConfig.SELF_UPDATE_INSTALLER_ENABLED) {
+      pendingInstallRequest = null
+      return
+    }
+    val req = pendingInstallRequest ?: return
+    val elapsed = SystemClock.elapsedRealtime() - req.requestedAtElapsedRealtime
+    if (elapsed < 0L || elapsed > PENDING_INSTALL_TTL_MS) {
+      pendingInstallRequest = null
+      return
+    }
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()) {
-      pendingInstallApkPath = null
-      val apkFile = File(pendingPath)
-      if (apkFile.exists()) {
-        runCatching { launchPackageInstaller(apkFile) }
+      pendingInstallRequest = null
+      val apkFile = File(req.canonicalPath)
+      runCatching {
+        verifyApkFileForInstall(apkFile, req.expectedSha256)
+        launchPackageInstaller(apkFile)
       }
     }
   }
@@ -97,51 +128,248 @@ class MainActivity : FlutterActivity() {
         ch.setMethodCallHandler { call, result -> handleNotificationCall(call, result) }
       }
 
-    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appInstallerChannelName)
-      .setMethodCallHandler { call, result -> handleAppInstallerCall(call, result) }
+    if (BuildConfig.SELF_UPDATE_INSTALLER_ENABLED) {
+      MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appInstallerChannelName)
+        .setMethodCallHandler { call, result -> handleAppInstallerCall(call, result) }
+    }
   }
 
   private fun handleAppInstallerCall(call: MethodCall, result: MethodChannel.Result) {
+    if (!BuildConfig.SELF_UPDATE_INSTALLER_ENABLED) {
+      result.notImplemented()
+      return
+    }
     when (call.method) {
       "getUpdateCacheDir" -> {
-        val dir = File(cacheDir, "app_updates").apply { mkdirs() }
+        val dir = File(cacheDir, "app_updates")
+        if (!dir.exists() && !dir.mkdirs()) {
+          result.error("CACHE_DIR_CREATE_FAILED", "Could not create app_updates cache directory", null)
+          return
+        }
         result.success(dir.absolutePath)
+      }
+      "getSupportedAbis" -> {
+        result.success(Build.SUPPORTED_ABIS?.toList() ?: emptyList<String>())
+      }
+      "cancelPendingInstall" -> {
+        pendingInstallRequest = null
+        result.success(null)
       }
       "installApk" -> {
         val rawPath = call.argument<String>("filePath")?.trim()
+        val rawSha256 = call.argument<String>("expectedSha256")?.trim()?.lowercase()
         if (rawPath.isNullOrEmpty() || !rawPath.lowercase().endsWith(".apk")) {
           result.error("INVALID_APK_PATH", "Invalid APK file path", null)
           return
         }
-        val updateDir = File(cacheDir, "app_updates").apply { mkdirs() }
         val apkFile = File(rawPath)
-        val canonicalDir = runCatching { updateDir.canonicalFile.path }.getOrNull()
-        val canonicalApk = runCatching { apkFile.canonicalFile.path }.getOrNull()
-        if (canonicalDir == null ||
-          canonicalApk == null ||
-          !canonicalApk.startsWith("$canonicalDir${File.separator}") ||
-          !apkFile.exists()
-        ) {
-          result.error("UNTRUSTED_APK_PATH", "APK must reside inside app_updates cache", null)
-          return
-        }
+        val verifiedCanonicalPath =
+          try {
+            verifyApkFileForInstall(apkFile, rawSha256)
+          } catch (verErr: ApkVerificationException) {
+            pendingInstallRequest = null
+            result.error(verErr.code, verErr.message, null)
+            return
+          } catch (err: Exception) {
+            pendingInstallRequest = null
+            result.error("APK_VERIFICATION_FAILED", err.message ?: "Failed to verify APK archive", null)
+            return
+          }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-          pendingInstallApkPath = apkFile.absolutePath
           val settingsIntent =
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")).apply {
               addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
           runCatching { startActivity(settingsIntent) }
-          result.success("permission_required")
+            .onSuccess {
+              pendingInstallRequest =
+                PendingInstallRequest(
+                  canonicalPath = verifiedCanonicalPath,
+                  expectedSha256 = rawSha256!!,
+                  requestedAtElapsedRealtime = SystemClock.elapsedRealtime(),
+                )
+              result.success("permission_required")
+            }
+            .onFailure { err ->
+              pendingInstallRequest = null
+              result.error("SETTINGS_LAUNCH_FAILED", err.message ?: "Unable to open Unknown Sources settings", null)
+            }
           return
         }
-        pendingInstallApkPath = null
-        runCatching { launchPackageInstaller(apkFile) }
+        pendingInstallRequest = null
+        runCatching { launchPackageInstaller(File(verifiedCanonicalPath)) }
           .onSuccess { result.success("launched") }
           .onFailure { err -> result.error("INSTALL_LAUNCH_FAILED", err.message, null) }
       }
       else -> result.notImplemented()
     }
+  }
+
+  private fun verifyApkFileForInstall(apkFile: File, expectedSha256: String?): String {
+    if (expectedSha256.isNullOrEmpty() || !SHA256_REGEX.matches(expectedSha256)) {
+      throw ApkVerificationException("MISSING_APK_DIGEST", "Valid 64-hex SHA-256 digest is required")
+    }
+    val updateDir = File(cacheDir, "app_updates").apply { mkdirs() }
+    val canonicalDir = runCatching { updateDir.canonicalFile.path }.getOrNull()
+    val canonicalApk = runCatching { apkFile.canonicalFile.path }.getOrNull()
+    if (canonicalDir == null ||
+      canonicalApk == null ||
+      !canonicalApk.startsWith("$canonicalDir${File.separator}") ||
+      !apkFile.isFile
+    ) {
+      throw ApkVerificationException("UNTRUSTED_APK_PATH", "APK must reside inside app_updates cache")
+    }
+    val length = apkFile.length()
+    if (length <= 0L || length > MAX_APK_BYTES) {
+      runCatching { apkFile.delete() }
+      throw ApkVerificationException("APK_SIZE_INVALID", "APK file size is out of bounds")
+    }
+    val actualSha256 = computeFileSha256Hex(File(canonicalApk))
+    if (actualSha256 != expectedSha256) {
+      runCatching { apkFile.delete() }
+      throw ApkVerificationException("APK_SHA256_MISMATCH", "APK SHA-256 digest mismatch")
+    }
+
+    val archiveInfo =
+      getArchivePackageInfo(canonicalApk)
+        ?: run {
+          runCatching { apkFile.delete() }
+          throw ApkVerificationException("INVALID_APK_ARCHIVE", "Failed to parse Android package archive")
+        }
+
+    if (archiveInfo.packageName != packageName) {
+      runCatching { apkFile.delete() }
+      throw ApkVerificationException("APK_PACKAGE_MISMATCH", "Archive packageName does not match installed app")
+    }
+
+    val installedInfo = getInstalledSelfPackageInfo()
+    val installedVersionCode = PackageInfoCompat.getLongVersionCode(installedInfo)
+    val candidateVersionCode = PackageInfoCompat.getLongVersionCode(archiveInfo)
+    if (candidateVersionCode <= installedVersionCode) {
+      runCatching { apkFile.delete() }
+      throw ApkVerificationException(
+        "APK_VERSION_DOWNGRADE",
+        "Candidate versionCode ($candidateVersionCode) must exceed installed versionCode ($installedVersionCode)",
+      )
+    }
+
+    val candidateMinSdk =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        archiveInfo.applicationInfo?.minSdkVersion ?: 1
+      } else {
+        1
+      }
+    if (candidateMinSdk > Build.VERSION.SDK_INT) {
+      runCatching { apkFile.delete() }
+      throw ApkVerificationException(
+        "APK_MIN_SDK_INCOMPATIBLE",
+        "Candidate minSdkVersion ($candidateMinSdk) exceeds device SDK (${Build.VERSION.SDK_INT})",
+      )
+    }
+
+    val archiveSigners = extractSignerCertificates(archiveInfo)
+    if (archiveSigners.isEmpty()) {
+      runCatching { apkFile.delete() }
+      throw ApkVerificationException("APK_UNSIGNED_OR_UNREADABLE", "Archive contains no verified signing certificates")
+    }
+    val installedSignerDigests =
+      extractSignerCertificates(installedInfo).map { sha256Hex(it.toByteArray()) }.toSet()
+    val matchesInstalledOrLineage =
+      archiveSigners.any { sig ->
+        val rawCert = sig.toByteArray()
+        val certDigest = sha256Hex(rawCert)
+        if (installedSignerDigests.contains(certDigest)) {
+          true
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+          packageManager.hasSigningCertificate(packageName, rawCert, PackageManager.CERT_INPUT_RAW_X509)
+        } else {
+          false
+        }
+      }
+    if (!matchesInstalledOrLineage) {
+      runCatching { apkFile.delete() }
+      throw ApkVerificationException("APK_SIGNATURE_MISMATCH", "Archive signing certificate does not match installed app")
+    }
+    return canonicalApk
+  }
+
+  private fun getArchivePackageInfo(apkPath: String): PackageInfo? {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      packageManager.getPackageArchiveInfo(
+        apkPath,
+        PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
+      )
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      @Suppress("DEPRECATION")
+      packageManager.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNING_CERTIFICATES)
+    } else {
+      @Suppress("DEPRECATION")
+      packageManager.getPackageArchiveInfo(apkPath, PackageManager.GET_SIGNATURES)
+    }
+  }
+
+  private fun getInstalledSelfPackageInfo(): PackageInfo {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      packageManager.getPackageInfo(
+        packageName,
+        PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
+      )
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      @Suppress("DEPRECATION")
+      packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+    } else {
+      @Suppress("DEPRECATION")
+      packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+    }
+  }
+
+  private fun extractSignerCertificates(info: PackageInfo): List<Signature> {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      val signingInfo = info.signingInfo
+      if (signingInfo != null) {
+        val certs =
+          if (signingInfo.hasMultipleSigners()) {
+            signingInfo.apkContentsSigners
+          } else {
+            signingInfo.signingCertificateHistory
+          }
+        if (!certs.isNullOrEmpty()) {
+          return certs.toList()
+        }
+      }
+    }
+    @Suppress("DEPRECATION")
+    return info.signatures?.toList() ?: emptyList()
+  }
+
+  private fun computeFileSha256Hex(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(8192)
+    FileInputStream(file).use { input ->
+      while (true) {
+        val read = input.read(buffer)
+        if (read <= 0) break
+        digest.update(buffer, 0, read)
+      }
+    }
+    return bytesToLowerHex(digest.digest())
+  }
+
+  private fun sha256Hex(bytes: ByteArray): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    return bytesToLowerHex(digest.digest(bytes))
+  }
+
+  private fun bytesToLowerHex(bytes: ByteArray): String {
+    val hexChars = "0123456789abcdef"
+    val sb = StringBuilder(bytes.size * 2)
+    for (b in bytes) {
+      val v = b.toInt() and 0xff
+      sb.append(hexChars[v ushr 4])
+      sb.append(hexChars[v and 0x0f])
+    }
+    return sb.toString()
   }
 
   private fun launchPackageInstaller(apkFile: File) {

@@ -22,14 +22,17 @@ abstract class AppUpdateRepository {
   /// `true` trên thiết bị Android khi kênh tự cập nhật nội bộ được bật.
   bool get supportsDirectInstall => false;
 
-  /// Tải tệp `.apk` của [release] về thư mục đệm riêng của ứng dụng kèm kiểm tra chữ ký ZIP/kích thước.
+  /// Tải tệp `.apk` của [release] về thư mục đệm riêng của ứng dụng kèm kiểm tra chữ ký ZIP, kích thước và SHA-256.
   Future<Result<String>> downloadReleaseApk(
     AppReleaseInfo release, {
     ApkDownloadProgressCallback? onProgress,
     Cancellation? cancellation,
   }) async => const Result.failure(ModuleUnavailableFailure());
 
-  /// Mở trình cài đặt gói hệ thống của Android cho tệp [filePath] đã tải xong.
-  Future<Result<ApkInstallOutcome>> launchApkInstaller(String filePath) async =>
+  /// Mở trình cài đặt gói hệ thống của Android cho tệp [filePath] đã tải xong (kèm xác thực [expectedSha256] ở tầng native).
+  Future<Result<ApkInstallOutcome>> launchApkInstaller(String filePath, {String? expectedSha256}) async =>
       const Result.failure(ModuleUnavailableFailure());
+
+  /// Xóa yêu cầu cài đặt đang chờ quyền (`pendingInstallRequest`) ở tầng native khi người dùng hủy hoặc đăng xuất.
+  Future<void> cancelPendingInstall() async {}
 }

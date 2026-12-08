@@ -59,6 +59,16 @@ final class UnreadChatSynced extends UnreadBadgesEvent {
   List<Object?> get props => [unreadCount, clearedConversationId];
 }
 
+/// Tạm dừng hoặc khôi phục bộ hẹn giờ đồng bộ nền khi ứng dụng rời/vào foreground (`AUD-10b`).
+final class UnreadBadgesLifecycleChanged extends UnreadBadgesEvent {
+  const UnreadBadgesLifecycleChanged({required this.paused});
+
+  final bool paused;
+
+  @override
+  List<Object?> get props => [paused];
+}
+
 /// Sự kiện nội bộ kích hoạt bởi bộ hẹn giờ đồng bộ định kỳ.
 final class _UnreadBadgesPollTicked extends UnreadBadgesEvent {
   const _UnreadBadgesPollTicked();

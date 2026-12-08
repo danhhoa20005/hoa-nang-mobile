@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
+import '../../../../core/result/cancellation.dart';
 
 /// Nguồn dữ liệu xác thực từ API `/auth/*`.
 class AuthRemoteDataSource {
@@ -31,7 +32,7 @@ class AuthRemoteDataSource {
 
   /// Gọi `POST /auth/logout`; khi [allDevices] = true backend tăng `authVersion`
   /// để thu hồi toàn bộ thiết bị đang đăng nhập (khớp `schoolAuthController.js:406-442`).
-  Future<void> logout({bool allDevices = false}) async {
-    await _client.post(ApiEndpoints.logout, body: allDevices ? const {'all': true} : null);
+  Future<void> logout({bool allDevices = false, Cancellation? cancellation}) async {
+    await _client.post(ApiEndpoints.logout, body: allDevices ? const {'all': true} : null, cancellation: cancellation);
   }
 }

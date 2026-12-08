@@ -31,6 +31,7 @@ class AttendanceRecord extends Equatable {
     required this.studentId,
     required this.dateKey,
     required this.rawStatus,
+    this.classroomId = '',
     this.studentName = '',
     this.checkInTime,
     this.checkOutTime,
@@ -41,6 +42,7 @@ class AttendanceRecord extends Equatable {
 
   final String id;
   final String studentId;
+  final String classroomId;
   final String studentName;
 
   /// Ngày nghiệp vụ `YYYY-MM-DD` (attendanceDateKey).
@@ -58,6 +60,7 @@ class AttendanceRecord extends Equatable {
   List<Object?> get props => [
     id,
     studentId,
+    classroomId,
     studentName,
     dateKey,
     rawStatus,
@@ -118,7 +121,7 @@ class AttendanceChange extends Equatable {
   List<Object?> get props => [studentId, recordId, status, note];
 }
 
-/// Kết quả lưu của từng dòng.
+/// Kết quả lưu của từng dòng (`AUD-07`).
 enum RowSaveStatus {
   saved,
   failed,
@@ -126,8 +129,11 @@ enum RowSaveStatus {
   /// Server bỏ qua vì học sinh đã có bản ghi (người khác vừa điểm danh).
   alreadyExists,
 
-  /// Timeout của thao tác ghi: chưa rõ server đã ghi hay chưa ⇒ phải tải lại.
+  /// Request đã được gửi đi nhưng gặp Timeout/Mất mạng/Hủy giữa chừng ⇒ chưa rõ server đã ghi hay chưa ⇒ phải tải lại.
   unknown,
+
+  /// Chưa gửi HTTP request cho dòng này (do phiên đăng nhập kết thúc, đổi phạm vi hoặc dừng vòng lặp sau lỗi mạng trước đó).
+  notAttempted,
 }
 
 class RowSaveResult extends Equatable {
@@ -149,9 +155,11 @@ class AttendanceSaveOutcome extends Equatable {
 
   final List<RowSaveResult> rows;
 
-  bool get allSucceeded => rows.every((r) => r.isOk);
+  bool get allSucceeded => rows.isNotEmpty && rows.every((r) => r.isOk);
   bool get hasUnknown => rows.any((r) => r.status == RowSaveStatus.unknown);
+  bool get hasNotAttempted => rows.any((r) => r.status == RowSaveStatus.notAttempted);
   int get savedCount => rows.where((r) => r.isOk).length;
+  int get notAttemptedCount => rows.where((r) => r.status == RowSaveStatus.notAttempted).length;
   int get failedCount => rows.length - savedCount;
 
   @override

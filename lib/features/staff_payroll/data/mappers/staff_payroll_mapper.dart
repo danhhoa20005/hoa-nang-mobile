@@ -108,10 +108,15 @@ abstract final class StaffPayrollMapper {
   }
 
   static double _toDouble(Object? raw, double fallback) {
-    if (raw is num) return raw.isFinite ? raw.toDouble() : fallback;
+    if (raw == null) return fallback;
+    if (raw is num) {
+      return raw.isFinite && raw >= 0 ? raw.toDouble() : fallback;
+    }
     if (raw is String) {
-      final parsed = double.tryParse(raw.trim());
-      return parsed != null && parsed.isFinite ? parsed : fallback;
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return fallback;
+      final parsed = double.tryParse(trimmed);
+      return parsed != null && parsed.isFinite && parsed >= 0 ? parsed : fallback;
     }
     return fallback;
   }

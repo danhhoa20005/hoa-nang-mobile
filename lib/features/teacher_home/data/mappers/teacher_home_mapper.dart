@@ -224,10 +224,13 @@ abstract final class TeacherHomeMapper {
           ),
         )
         .toList(growable: false);
+    final blockedAllergens = body.strList('blockedAllergens');
+    final rawCount = body.integer('count') ?? 0;
+    final minEffective = alerts.isNotEmpty ? alerts.length : (blockedAllergens.isNotEmpty ? 1 : 0);
     return DietaryAlertsOverview(
       classroomName: body.strOr('classroomName'),
-      count: body.integer('count') ?? alerts.length,
-      blockedAllergens: body.strList('blockedAllergens'),
+      count: rawCount >= minEffective ? rawCount : minEffective,
+      blockedAllergens: blockedAllergens,
       alerts: alerts,
     );
   }

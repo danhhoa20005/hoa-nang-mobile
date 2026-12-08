@@ -263,10 +263,10 @@ class _OnboardingArtworkSlide extends StatelessWidget {
         if (isDark) ExcludeSemantics(child: ColoredBox(color: AppPalette.darkBackground.withValues(alpha: 0.18))),
         SafeArea(
           bottom: false,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(AppSpacing.md, headerTopPad, AppSpacing.md, 0),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(AppSpacing.md, headerTopPad, AppSpacing.md, 136),
+            child: Align(
+              alignment: Alignment.topCenter,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

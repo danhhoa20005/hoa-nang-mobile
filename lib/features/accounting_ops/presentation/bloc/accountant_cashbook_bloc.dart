@@ -95,7 +95,6 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
         clearFailure: true,
         clearPartialFailure: true,
         clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
       ),
     );
     await _load(state.month, emit);
@@ -156,6 +155,7 @@ class AccountantCashbookBloc extends Bloc<AccountantCashbookEvent, AccountantCas
         loadingMoreAudit: false,
         lastUpdated: DateTime.now(),
         clearFailure: true,
+        clearWriteRecoveryFailure: true,
         partialFailure: partial,
         clearPartialFailure: partial == null,
       ),

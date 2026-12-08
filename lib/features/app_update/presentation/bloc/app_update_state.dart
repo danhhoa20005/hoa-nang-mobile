@@ -2,7 +2,7 @@ part of 'app_update_bloc.dart';
 
 enum AppUpdateManualStatus { idle, upToDate, updateAvailable, failed }
 
-enum AppUpdateInstallStatus { idle, downloading, permissionRequired, installerLaunched, failed }
+enum AppUpdateInstallStatus { idle, downloading, verifying, permissionRequired, installerLaunched, cancelled, failed }
 
 final class AppUpdateState extends Equatable {
   const AppUpdateState({
@@ -38,6 +38,8 @@ final class AppUpdateState extends Equatable {
   final Failure? installFailure;
 
   bool get isDownloading => installStatus == AppUpdateInstallStatus.downloading;
+  bool get isVerifying => installStatus == AppUpdateInstallStatus.verifying;
+  bool get isBusyInstalling => isDownloading || isVerifying;
 
   double? get downloadProgress {
     if (downloadTotalBytes <= 0) return null;

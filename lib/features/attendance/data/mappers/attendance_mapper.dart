@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/attendance_entities.dart';
 
@@ -5,12 +7,21 @@ import '../../domain/entities/attendance_entities.dart';
 /// `/attendance/class/:id`, `POST /attendance/bulk`, `PUT /attendance/:id`.
 abstract final class AttendanceMapper {
   static AttendanceRecord record(JsonMap json) {
+    final id = json.id('_id')?.trim() ?? '';
+    final studentId = json.id('studentId')?.trim() ?? '';
+    final dateKey = (json.str('attendanceDateKey') ?? _dateKeyFromIso(json.str('attendDate'))).trim();
+    if (id.isEmpty || studentId.isEmpty || dateKey.isEmpty) {
+      throw const AppException(
+        MalformedResponseFailure(message: 'Missing mandatory attendance record identifiers (_id, studentId, dateKey)'),
+      );
+    }
     final student = json.obj('studentId');
     return AttendanceRecord(
-      id: json.id('_id') ?? '',
-      studentId: json.id('studentId') ?? '',
+      id: id,
+      studentId: studentId,
+      classroomId: json.id('classroomId')?.trim() ?? '',
       studentName: json.str('studentName') ?? student?.str('fullName') ?? '',
-      dateKey: json.str('attendanceDateKey') ?? _dateKeyFromIso(json.str('attendDate')),
+      dateKey: dateKey,
       rawStatus: json.strOr('status'),
       checkInTime: json.dateTime('checkInTime'),
       checkOutTime: json.dateTime('checkOutTime'),

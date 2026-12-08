@@ -116,6 +116,16 @@ jobs:
           print('OK: .agents/ rules, skills and AGENTS.md structure valid.')
           PY
 
+      - name: Run OPS-01 secret scanner, OPS-05 version provenance & OPS-08 supply-chain checks
+        working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        run: |
+          python3 tools/scan_secrets.py --self-test
+          python3 tools/scan_secrets.py
+          python3 tools/verify_version_provenance.py --self-test
+          python3 tools/verify_version_provenance.py
+          python3 tools/verify_supply_chain.py --self-test
+          python3 tools/verify_supply_chain.py
+
       - name: Check bash syntax of hooks and gate scripts
         run: |
           if [ -f .githooks/pre-commit ]; then

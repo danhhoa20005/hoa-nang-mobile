@@ -1,0 +1,10 @@
+# Domain Requirements Checklist: Security, Multi-Tenant Isolation & Operational Reliability
+
+- [x] **CHK-OPS-01 (`OPS-01` Secret Safety)**: Does the secret remediation requirement prohibit printing raw secrets, testing discovered logins, rewriting Git history without admin approval, or marking external credential rotation complete without owner confirmation?
+- [x] **CHK-OPS-02 (`OPS-02` Fail-Closed vs Recoverable Boot)**: Are mandatory configuration errors (`AppConfigException`) strictly separated from recoverable local storage/DI faults so invalid configs never fall back to production or retry infinitely?
+- [x] **CHK-OPS-03 (`OPS-03` Zero Silent Data Loss)**: Does list/number/money/pagination parsing reject corrupt array items and overflow numbers instead of silently dropping medical/allergy/financial records?
+- [x] **CHK-OPS-04 (`OPS-04` Crash-Safe Migration)**: Is `storage.schemaVersion` committed only after verified writes, preserving valid user preferences without global `clear()` or storing tokens/PII?
+- [x] **CHK-OPS-05 (`OPS-05` & `OPS-08` Provenance & Supply Chain)**: Are `pubspec.yaml`, `AppBuildInfo`, native configs, CI tags, GitHub Action SHAs, and Gradle wrapper SHA-256 sums verified by automated scripts with positive/negative self-tests?
+- [x] **CHK-OPS-06 (`OPS-06` & `OPS-07` Multi-Tenant & Timezone Integrity)**: Are `/auth/me` user/tenant mismatches fail-closed, `SchoolTime` formatting idempotent across UTC/local devices, and `ClassScope`/`ChildScope`/`TenantModules` reactive to mid-session school-year, status, and module revocations?
+- [x] **CHK-OPS-07 (`OPS-09` & `OPS-10` Size & Endurance Honesty)**: Are dynamically loaded assets/Vietnamese fonts/ABIs protected from unsafe deletion, and are VM endurance tests (`>= 50x` transitions) clearly separated from physical-device benchmarks (`DEVICE_ONLY`)?
+- [x] **CHK-OPS-08 (`OPS-11` & `OPS-12` Safe Diagnostics & Runbooks)**: Does diagnostic copy require explicit user preview with ObjectId/UUID/token/PII scrubbing, `0` fake support URLs, and disabled-by-default third-party telemetry?

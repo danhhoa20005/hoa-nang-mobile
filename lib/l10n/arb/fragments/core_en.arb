@@ -199,5 +199,23 @@
   "privacyShowSensitive": "Show sensitive details",
   "privacyHideSensitive": "Hide sensitive details",
   "commonNotFoundRoute": "Requested screen not found",
-  "commonBackHome": "Back to home"
+  "commonBackHome": "Back to home",
+  "bootstrapRecoveryTitle": "Unable to finish startup",
+  "bootstrapRecoveryRecoverableBody": "The app encountered a temporary issue while loading local settings. Your data remains safe — please tap Retry.",
+  "bootstrapRecoveryConfigBody": "The build or environment configuration is invalid, so the app stopped safely. Please install an official update or contact school support.",
+  "bootstrapRecoveryCodeLabel": "Diagnostic code: {code}",
+  "@bootstrapRecoveryCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorWidgetFallbackMessage": "A UI component encountered a display issue.",
+  "errorVersionIncompatible": "This app version is no longer compatible with the school system. Please update to the latest version to continue.",
+  "diagnosticsButtonLabel": "Support diagnostics",
+  "diagnosticsSheetTitle": "Safe diagnostic summary",
+  "diagnosticsSheetSubtitle": "The summary below contains no passwords, session tokens, or student personal data. Please review it before copying for support.",
+  "diagnosticsCopyAction": "Copy diagnostic summary",
+  "diagnosticsCopiedToast": "Copied safe diagnostic summary"
 }

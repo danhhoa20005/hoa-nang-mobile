@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/principal_module_drilldown_entities.dart';
@@ -5,9 +7,23 @@ import '../../domain/entities/principal_module_drilldown_entities.dart';
 /// Mapper thuần cho các báo cáo drill-down Tài chính, Bếp/Kho, Báo cáo lưu trữ & Chỉ đạo đã gửi (`PR10`, `PR11`, `PR13`, `PR15`).
 abstract final class PrincipalModuleDrilldownMapper {
   static double _doubleOf(Object? raw) {
-    if (raw is num) return raw.isFinite ? raw.toDouble() : 0;
-    final parsed = double.tryParse(raw?.toString().trim() ?? '');
-    return parsed != null && parsed.isFinite ? parsed : 0;
+    if (raw == null) return 0;
+    if (raw is num) {
+      if (!raw.isFinite || raw < 0) {
+        throw const AppException(MalformedResponseFailure(message: 'Invalid non-negative inventory quantity'));
+      }
+      return raw.toDouble();
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return 0;
+      final parsed = double.tryParse(trimmed);
+      if (parsed == null || !parsed.isFinite || parsed < 0) {
+        throw const AppException(MalformedResponseFailure(message: 'Invalid non-negative inventory quantity'));
+      }
+      return parsed;
+    }
+    throw const AppException(MalformedResponseFailure(message: 'Invalid non-negative inventory quantity'));
   }
 
   static FinanceDebtsReport financeDebtsFromBody(Object? body) {

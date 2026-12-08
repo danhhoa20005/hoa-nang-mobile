@@ -84,13 +84,15 @@ abstract final class Formatters {
   static String time(DateTime? value, [String? locale]) {
     if (value == null) return '—';
     final loc = locale ?? AppLocale.languageCode;
-    return _cachedTime(loc).format(SchoolTime.toSchool(value));
+    final d = value.isUtc ? SchoolTime.toSchool(value) : value;
+    return _cachedTime(loc).format(d);
   }
 
   static String dateTime(DateTime? value, [String? locale]) {
     if (value == null) return '—';
     final loc = locale ?? AppLocale.languageCode;
-    return _cachedDateTime(loc).format(SchoolTime.toSchool(value));
+    final d = value.isUtc ? SchoolTime.toSchool(value) : value;
+    return _cachedDateTime(loc).format(d);
   }
 
   static String weekdayDate(DateTime value, [String? locale]) {

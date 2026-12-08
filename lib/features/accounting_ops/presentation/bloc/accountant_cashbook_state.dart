@@ -48,7 +48,8 @@ class AccountantCashbookState extends Equatable {
   final String? feedbackMessage;
   final DateTime? lastUpdated;
 
-  bool get isPeriodClosed => periodInfo?.isClosed ?? false;
+  /// SECURITY (`NEW-R22-02`): Fail-closed — chỉ mở thao tác ghi sổ khi kỳ kế toán xác nhận rõ `open`.
+  bool get isPeriodClosed => !(periodInfo?.isOpen ?? false);
   bool get hasMoreEntries => cashbookPage < cashbookTotalPages;
   bool get hasMoreAudit => auditPage < auditTotalPages;
 

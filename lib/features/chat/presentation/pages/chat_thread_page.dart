@@ -628,7 +628,7 @@ class _ThreadBody extends StatelessWidget {
             showSentConfirmed: chronoIndex == latestConfirmedMineIndex,
             onLongPress: canCopy ? () => onLongPress(item, canEditOrDelete) : null,
             onCheckDelivery: item.delivery == DeliveryState.unknown ? onCheckDelivery : null,
-            onRetry: item.isFailedOrUnknown ? () => onRetrySend(item.key) : null,
+            onRetry: item.delivery == DeliveryState.failed ? () => onRetrySend(item.key) : null,
             onDiscard: item.isFailedOrUnknown ? () => onDiscardFailed(item.key) : null,
           );
           if (!showDateChip && !showUnreadDivider) return messageWidget;

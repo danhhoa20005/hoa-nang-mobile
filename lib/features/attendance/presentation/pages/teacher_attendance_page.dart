@@ -175,7 +175,7 @@ class TeacherAttendanceView extends StatelessWidget {
                         onFilterChanged: (f) => bloc.add(TeacherAttendanceFilterChanged(f)),
                       ),
                     ),
-                    if (state.isDirty)
+                    if (state.isDirty && !(state.lastOutcome?.hasUnknown ?? false))
                       LucianUnsavedBar(
                         visible: true,
                         label: l10n.attendanceUnsavedCount(state.dirtyCount),
@@ -330,7 +330,9 @@ class _TeacherAttendanceSaveBar extends StatelessWidget {
               label: label,
               icon: Icons.save_outlined,
               phase: phase,
-              onPressed: state.isDirty ? () => _confirmAndSubmit(context) : null,
+              onPressed: (state.isDirty && !(state.lastOutcome?.hasUnknown ?? false))
+                  ? () => _confirmAndSubmit(context)
+                  : null,
             ),
           ),
         );
@@ -369,7 +371,7 @@ final class _VisibleStudentIds extends Equatable {
 Future<void> _confirmAndSubmit(BuildContext context) async {
   final bloc = context.read<TeacherAttendanceBloc>();
   final state = bloc.state;
-  if (!state.isDirty || state.isSubmitting) return;
+  if (!state.isDirty || state.isSubmitting || (state.lastOutcome?.hasUnknown ?? false)) return;
   // CRITICAL: Luôn đối chiếu trên toàn bộ `state.rows`, không bao giờ cắt theo `visibleRows`.
   final confirmed = await showAttendanceReviewSheet(
     context,

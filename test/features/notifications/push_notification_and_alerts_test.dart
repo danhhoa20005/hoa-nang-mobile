@@ -350,7 +350,7 @@ void main() {
           channel: SystemNotificationChannel.school,
           title: 'Xác nhận đón bé Minh Anh',
           body: 'Đã có mã xác nhận đón bé — chạm để mở an toàn trong ứng dụng.',
-          route: AppPaths.parentPickup,
+          route: NotificationsPaths.parent,
           tag: 'notif:n-own-otp',
         ),
       ).called(1);

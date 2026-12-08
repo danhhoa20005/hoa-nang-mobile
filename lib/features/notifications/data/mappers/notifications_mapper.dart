@@ -14,6 +14,11 @@ abstract final class NotificationsMapper {
     'pickupRecordId',
     'otpChallengeId',
     'timesheetId',
+    'invoiceId',
+    'paymentId',
+    'taskId',
+    'conversationId',
+    'tab',
     'studentId',
     'classroomId',
   ];

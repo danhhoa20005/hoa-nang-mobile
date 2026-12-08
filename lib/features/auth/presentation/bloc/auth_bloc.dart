@@ -134,10 +134,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final epoch = _epoch;
     final result = await _repository.restoreSession();
     if (emit.isDone || epoch != _epoch || state.status != AuthStatus.authenticated) return;
-    result.fold(
-      (failure) {
+    await result.fold<Future<void>>(
+      (failure) async {
         if (failure.isSessionInvalidated) {
           _epoch++;
+          await _repository.clearLocalSession();
+          if (emit.isDone) return;
           emit(
             AuthState(
               status: AuthStatus.unauthenticated,
@@ -148,7 +150,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           );
         }
       },
-      (session) {
+      (session) async {
         if (session == null) {
           _epoch++;
           emit(
@@ -158,9 +160,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               lastSchoolCode: state.lastSchoolCode,
             ),
           );
-        } else if (session.user.id == current.user.id &&
-            session.tenant.id == current.tenant.id &&
-            (session != state.session || state.maintenanceFailure != null)) {
+          return;
+        }
+        if (session.user.id != current.user.id || session.tenant.id != current.tenant.id) {
+          // SECURITY (OPS-07 / OPS-NEW-014a): Fail-closed ngay lập tức nếu /auth/me lệch user hoặc tenant.
+          _epoch++;
+          await _repository.clearLocalSession();
+          if (emit.isDone) return;
+          emit(
+            AuthState(
+              status: AuthStatus.unauthenticated,
+              signedOutReason: SignedOutReason.sessionExpired,
+              sessionExpiredFailure: const ForbiddenFailure(code: 'TENANT_MISMATCH'),
+              lastSchoolCode: state.lastSchoolCode,
+            ),
+          );
+          return;
+        }
+        if (session != state.session || state.maintenanceFailure != null) {
           emit(state.copyWith(session: session, clearMaintenanceFailure: true));
         }
       },

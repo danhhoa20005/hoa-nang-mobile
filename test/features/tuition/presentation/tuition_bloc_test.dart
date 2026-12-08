@@ -48,6 +48,7 @@ const _payment = TuitionPayment(
 
 const _receipt = TuitionReceipt(
   receiptNumber: 'PT-202611-0001',
+  invoiceId: 'inv-1',
   amount: 2000000,
   method: 'bank_transfer',
   studentName: 'Bé Gia Hân',

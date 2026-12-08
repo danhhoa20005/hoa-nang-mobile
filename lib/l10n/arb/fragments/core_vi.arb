@@ -199,5 +199,23 @@
   "privacyShowSensitive": "Hiện thông tin nhạy cảm",
   "privacyHideSensitive": "Ẩn thông tin nhạy cảm",
   "commonNotFoundRoute": "Không tìm thấy màn hình yêu cầu",
-  "commonBackHome": "Về trang chủ"
+  "commonBackHome": "Về trang chủ",
+  "bootstrapRecoveryTitle": "Không thể hoàn tất khởi động",
+  "bootstrapRecoveryRecoverableBody": "Ứng dụng gặp sự cố tạm thời khi tải bộ nhớ thiết lập trên thiết bị. Dữ liệu của bạn vẫn an toàn — vui lòng bấm Thử lại.",
+  "bootstrapRecoveryConfigBody": "Cấu hình phiên bản hoặc môi trường không hợp lệ nên ứng dụng đã dừng an toàn. Vui lòng cập nhật bản chính thức hoặc liên hệ bộ phận kỹ thuật nhà trường.",
+  "bootstrapRecoveryCodeLabel": "Mã chẩn đoán: {code}",
+  "@bootstrapRecoveryCodeLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorWidgetFallbackMessage": "Thành phần giao diện tạm thời gặp lỗi hiển thị.",
+  "errorVersionIncompatible": "Phiên bản ứng dụng hiện tại không còn tương thích với hệ thống nhà trường. Vui lòng cập nhật phiên bản mới nhất để tiếp tục.",
+  "diagnosticsButtonLabel": "Mã chẩn đoán hỗ trợ",
+  "diagnosticsSheetTitle": "Thông tin chẩn đoán an toàn",
+  "diagnosticsSheetSubtitle": "Nội dung dưới đây đã loại bỏ hoàn toàn mật khẩu, mã phiên và thông tin cá nhân của học sinh. Bạn có thể kiểm tra trước khi sao chép gửi bộ phận hỗ trợ.",
+  "diagnosticsCopyAction": "Sao chép mã chẩn đoán",
+  "diagnosticsCopiedToast": "Đã sao chép thông tin chẩn đoán an toàn"
 }

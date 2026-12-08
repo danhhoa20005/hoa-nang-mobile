@@ -74,6 +74,10 @@ extension _NutritionServingHandlers on NutritionBloc {
       },
       (records) {
         final serving = records.where((r) => r.classroomId == classroomId).firstOrNull;
+        final isUnknownWrite =
+            !isDateSwitch &&
+            state.submitStatus == SubmitStatus.failure &&
+            (state.submitFailure is TimeoutFailure || state.submitFailure is NetworkFailure);
         emit(
           state.copyWith(
             servingStatus: serving == null ? LoadStatus.empty : LoadStatus.success,
@@ -85,6 +89,8 @@ extension _NutritionServingHandlers on NutritionBloc {
             clearDailySummaryFailure: dailyFailure == null,
             clearServingFailure: true,
             servingDateKey: dateKey,
+            submitStatus: isUnknownWrite ? SubmitStatus.idle : null,
+            clearSubmitFailure: isUnknownWrite,
           ),
         );
       },

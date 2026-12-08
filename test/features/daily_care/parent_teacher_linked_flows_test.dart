@@ -570,6 +570,7 @@ class _ServerPortal extends Fake
     required String classroomId,
     required String dateKey,
     required List<AttendanceChange> changes,
+    Cancellation? cancellation,
   }) async {
     server.bumpCall('attendance.createBulk');
     final cf = server.guardClassAccess(actor, classroomId);
@@ -600,6 +601,7 @@ class _ServerPortal extends Fake
     String recordId, {
     required AttendanceStatus status,
     required String note,
+    Cancellation? cancellation,
   }) async {
     server.bumpCall('attendance.update');
     final tf = server.guardTenant(actor);

@@ -137,8 +137,9 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
   }
 
   Future<void> _onRefreshed(ApprovalsRefreshed e, Emitter<PrincipalApprovalsState> emit) async {
+    final prevRecovery = state.writeRecoveryFailure;
     emit(_loadingState(status: LoadStatus.refreshing));
-    await _loadActive(emit);
+    await _loadActive(emit, restoreRecoveryOnFailure: prevRecovery);
   }
 
   Future<void> _onMonthChanged(ApprovalsMonthChanged e, Emitter<PrincipalApprovalsState> emit) async {
@@ -182,12 +183,12 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
       (principalSeg != null && state.principalSegment != principalSeg) ||
       (vpSeg != null && state.vpSegment != vpSeg);
 
-  Future<void> _loadActive(Emitter<PrincipalApprovalsState> emit) async {
+  Future<void> _loadActive(Emitter<PrincipalApprovalsState> emit, {Failure? restoreRecoveryOnFailure}) async {
     _loadCancel?.cancel();
     final c = _loadCancel = Cancellation();
     final gen = ++_loadGen;
     if (state.isVicePrincipal) {
-      await _loadVp(emit, c: c, gen: gen);
+      await _loadVp(emit, c: c, gen: gen, restoreRecoveryOnFailure: restoreRecoveryOnFailure);
       return;
     }
     switch (state.principalSegment) {
@@ -216,6 +217,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             refunds: r2.valueOrNull ?? state.refunds,
             accountingPeriod: r3.valueOrNull ?? state.accountingPeriod,
           ),
+          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
         );
       case PrincipalApprovalSegment.hr:
         final (r0, r1) = await (
@@ -230,6 +232,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             staffLeaves: r0.valueOrNull ?? state.staffLeaves,
             timekeepingCorrections: r1.valueOrNull ?? state.timekeepingCorrections,
           ),
+          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
         );
       case PrincipalApprovalSegment.kitchen:
         final (r0, r1, r2) = await (
@@ -246,16 +249,27 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             kitchenRequests: r1.valueOrNull ?? state.kitchenRequests,
             procurementRequests: r2.valueOrNull ?? state.procurementRequests,
           ),
+          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
         );
     }
   }
 
-  Future<void> _loadVp(Emitter<PrincipalApprovalsState> emit, {required Cancellation c, required int gen}) async {
+  Future<void> _loadVp(
+    Emitter<PrincipalApprovalsState> emit, {
+    required Cancellation c,
+    required int gen,
+    Failure? restoreRecoveryOnFailure,
+  }) async {
     switch (state.vpSegment) {
       case VicePrincipalApprovalSegment.menus:
         final r = await _repo.getPendingMenus(cancellation: c);
         if (emit.isDone || _isStale(c, gen, isVp: true, vpSeg: VicePrincipalApprovalSegment.menus)) return;
-        _emitBatch(emit, [r], () => state.copyWith(menus: r.valueOrNull ?? state.menus));
+        _emitBatch(
+          emit,
+          [r],
+          () => state.copyWith(menus: r.valueOrNull ?? state.menus),
+          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
+        );
       case VicePrincipalApprovalSegment.leaves:
         final (r0, r1) = await (
           _repo.getStaffLeaveRequests(cancellation: c),
@@ -269,6 +283,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             staffLeaves: r0.valueOrNull ?? state.staffLeaves,
             studentLeaves: r1.valueOrNull ?? state.studentLeaves,
           ),
+          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
         );
       case VicePrincipalApprovalSegment.parents:
         final (r0, r1) = await (
@@ -283,6 +298,7 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
             parentFeedbacks: r0.valueOrNull ?? state.parentFeedbacks,
             profileChanges: r1.valueOrNull ?? state.profileChanges,
           ),
+          restoreRecoveryOnFailure: restoreRecoveryOnFailure,
         );
     }
   }
@@ -290,13 +306,21 @@ class PrincipalApprovalsBloc extends Bloc<PrincipalApprovalsEvent, PrincipalAppr
   void _emitBatch(
     Emitter<PrincipalApprovalsState> emit,
     List<Result<Object?>> results,
-    PrincipalApprovalsState Function() onSuccess,
-  ) {
+    PrincipalApprovalsState Function() onSuccess, {
+    Failure? restoreRecoveryOnFailure,
+  }) {
     if (emit.isDone) return;
     final failures = results.map((r) => r.failureOrNull).whereType<Failure>().toList(growable: false);
     if (failures.any((f) => f is CancelledFailure)) return;
     if (results.every((r) => !r.isSuccess)) {
-      emit(state.copyWith(status: LoadStatus.failure, failure: failures.firstOrNull, clearPartialFailure: true));
+      emit(
+        state.copyWith(
+          status: LoadStatus.failure,
+          failure: failures.firstOrNull,
+          writeRecoveryFailure: restoreRecoveryOnFailure,
+          clearPartialFailure: true,
+        ),
+      );
       return;
     }
     final partial = failures.firstOrNull;

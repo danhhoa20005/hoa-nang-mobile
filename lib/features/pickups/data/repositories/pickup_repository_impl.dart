@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -23,13 +25,26 @@ class PickupRepositoryImpl implements PickupRepository {
     String? pickupDate,
     Cancellation? cancellation,
   }) {
+    final targetStudentId = studentId.trim();
+    if (targetStudentId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.pickups,
-        query: {'studentId': studentId, if (pickupDate != null && pickupDate.isNotEmpty) 'pickupDate': pickupDate},
+        query: {
+          'studentId': targetStudentId,
+          if (pickupDate != null && pickupDate.isNotEmpty) 'pickupDate': pickupDate,
+        },
         cancellation: cancellation,
       );
-      return requireDataList(body).map(PickupMapper.record).toList(growable: false);
+      final items = requireStrictDataList(body).map(PickupMapper.record).toList(growable: false);
+      for (final item in items) {
+        if (item.studentId.isNotEmpty && item.studentId != targetStudentId) {
+          throw const AppException(ForbiddenFailure());
+        }
+      }
+      return items;
     });
   }
 
@@ -55,13 +70,17 @@ class PickupRepositoryImpl implements PickupRepository {
     required String pickupDate,
     Cancellation? cancellation,
   }) {
+    final targetClassId = classroomId.trim();
+    if (targetClassId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
     return guardResult(() async {
       final body = await _client.get(
-        ApiEndpoints.pickupRoster(classroomId),
+        ApiEndpoints.pickupRoster(targetClassId),
         query: {'pickupDate': pickupDate},
         cancellation: cancellation,
       );
-      return PickupMapper.classRoster(requireDataMap(body), fallbackClassroomId: classroomId);
+      return PickupMapper.classRoster(requireDataMap(body), fallbackClassroomId: targetClassId);
     });
   }
 

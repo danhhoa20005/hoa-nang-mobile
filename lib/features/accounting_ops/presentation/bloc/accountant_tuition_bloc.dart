@@ -134,7 +134,6 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         clearFailure: true,
         clearPartialFailure: true,
         clearSubmitFailure: true,
-        clearWriteRecoveryFailure: true,
       ),
     );
     await _loadAll(emit, month: state.month);
@@ -248,6 +247,7 @@ class AccountantTuitionBloc extends Bloc<AccountantTuitionEvent, AccountantTuiti
         refundRequests: refundRes.valueOrNull ?? state.refundRequests,
         lastUpdated: DateTime.now(),
         clearFailure: true,
+        clearWriteRecoveryFailure: true,
         partialFailure: partial,
         clearPartialFailure: partial == null,
       ),

@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_copy_button.dart';
+import '../../../../core/widgets/safe_diagnostics_sheet.dart';
 import '../../../app_update/domain/entities/app_release_info.dart';
 import '../../../app_update/presentation/bloc/app_update_bloc.dart';
 import '../../../app_update/presentation/widgets/app_update_dialog.dart';
@@ -103,61 +104,64 @@ class _AccountPageState extends State<AccountPage> {
             title: l10n.navMenu,
             searchOpen: _searchOpen,
             searchController: _searchController,
-            onToggleSearch: _toggleSearch,
+            onToggleSearch: isSigningOut ? () {} : _toggleSearch,
             onQueryChanged: _onQueryChanged,
-            onOpenQuickMenu: session == null ? null : () => _openQuickMenu(context, session),
+            onOpenQuickMenu: (session == null || isSigningOut) ? null : () => _openQuickMenu(context, session),
           ),
           Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
-                child: ListView(
-                  controller: _scrollController,
-                  padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, AppSpacing.xl),
-                  children: [
-                    if (session != null && normalizedQuery.isEmpty) ...[
-                      AccountProfileCard(session: session, onTap: () => context.push(AppPaths.personalProfile)),
-                      const SizedBox(height: AppSpacing.xs),
-                    ],
-                    if (quickItems.isNotEmpty && normalizedQuery.isEmpty) ...[
-                      AppSectionHeader(title: l10n.settingsMenuYourShortcuts, topPadding: AppSpacing.sm),
-                      FacebookQuickShortcutRail(items: quickItems),
-                    ],
-                    FacebookAllShortcutsView(
-                      role: role,
-                      query: _query,
-                      initialVisibleCount: 8,
-                      showAll: _showAllShortcuts,
-                      onToggleShowAll: () => setState(() => _showAllShortcuts = !_showAllShortcuts),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    FacebookExpandableSection(
-                      icon: Icons.tune_rounded,
-                      title: l10n.settingsSectionPreferences,
-                      expanded: _prefsExpanded,
-                      onToggle: () => setState(() => _prefsExpanded = !_prefsExpanded),
-                      child: BlocBuilder<SettingsBloc, SettingsState>(
-                        builder: (_, settings) => AccountPreferencesCard(settings: settings),
+            child: IgnorePointer(
+              ignoring: isSigningOut,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
+                  child: ListView(
+                    controller: _scrollController,
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, AppSpacing.xl),
+                    children: [
+                      if (session != null && normalizedQuery.isEmpty) ...[
+                        AccountProfileCard(session: session, onTap: () => context.push(AppPaths.personalProfile)),
+                        const SizedBox(height: AppSpacing.xs),
+                      ],
+                      if (quickItems.isNotEmpty && normalizedQuery.isEmpty) ...[
+                        AppSectionHeader(title: l10n.settingsMenuYourShortcuts, topPadding: AppSpacing.sm),
+                        FacebookQuickShortcutRail(items: quickItems),
+                      ],
+                      FacebookAllShortcutsView(
+                        role: role,
+                        query: _query,
+                        initialVisibleCount: 8,
+                        showAll: _showAllShortcuts,
+                        onToggleShowAll: () => setState(() => _showAllShortcuts = !_showAllShortcuts),
                       ),
-                    ),
-                    FacebookExpandableSection(
-                      icon: Icons.shield_outlined,
-                      title: l10n.settingsSectionSecuritySupport,
-                      expanded: _securityExpanded,
-                      onToggle: () => setState(() => _securityExpanded = !_securityExpanded),
-                      child: HnGroupedCard(children: _securityRows(context, role, session)),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    AppButton(
-                      label: l10n.authLogout,
-                      icon: Icons.logout_rounded,
-                      variant: AppButtonVariant.danger,
-                      loading: isSigningOut,
-                      onPressed: isSigningOut ? null : () => _confirmLogout(context),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    _buildFooter(context, l10n.settingsAppVersion(AccountPage.appVersion)),
-                  ],
+                      const SizedBox(height: AppSpacing.md),
+                      FacebookExpandableSection(
+                        icon: Icons.tune_rounded,
+                        title: l10n.settingsSectionPreferences,
+                        expanded: _prefsExpanded,
+                        onToggle: () => setState(() => _prefsExpanded = !_prefsExpanded),
+                        child: BlocBuilder<SettingsBloc, SettingsState>(
+                          builder: (_, settings) => AccountPreferencesCard(settings: settings),
+                        ),
+                      ),
+                      FacebookExpandableSection(
+                        icon: Icons.shield_outlined,
+                        title: l10n.settingsSectionSecuritySupport,
+                        expanded: _securityExpanded,
+                        onToggle: () => setState(() => _securityExpanded = !_securityExpanded),
+                        child: HnGroupedCard(children: _securityRows(context, role, session)),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      AppButton(
+                        label: l10n.authLogout,
+                        icon: Icons.logout_rounded,
+                        variant: AppButtonVariant.danger,
+                        loading: isSigningOut,
+                        onPressed: isSigningOut ? null : () => _confirmLogout(context),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      _buildFooter(context, l10n.settingsAppVersion(AccountPage.appVersion)),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -277,6 +281,17 @@ class _AccountPageState extends State<AccountPage> {
         _K.moduleMessages,
         l.settingsSupport,
         () => _showSupportDialog(c, session?.tenant),
+      ),
+      HnGroupedRow(
+        key: const ValueKey<String>('account.openDiagnostics'),
+        icon: Icons.fact_check_outlined,
+        title: l.diagnosticsButtonLabel,
+        showChevron: true,
+        onTap: () => showSafeDiagnosticsSheet(
+          c,
+          rawRoute: '/${role.name}/account',
+          channelOverride: sl.isRegistered<AppConfig>() ? sl<AppConfig>().channel.name : 'store',
+        ),
       ),
       if (!sl.isRegistered<AppConfig>() || sl<AppConfig>().enableGitHubSelfUpdate)
         _act(Icons.system_update_alt_rounded, null, l.settingsCheckForUpdates, () => _handleCheckForUpdates(c)),

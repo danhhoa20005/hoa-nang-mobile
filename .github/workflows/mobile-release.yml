@@ -73,12 +73,24 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Pre-release static & unit gate (TZ=UTC)
+      - name: Pre-release static, secret, version provenance & unit gate (TZ=UTC)
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
+          python3 tools/scan_secrets.py --self-test
+          python3 tools/scan_secrets.py
+          python3 tools/verify_version_provenance.py --self-test
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            python3 tools/verify_version_provenance.py --git-tag "$REF_NAME" --git-sha "$GITHUB_SHA" --channel store
+          else
+            python3 tools/verify_version_provenance.py --git-sha "$GITHUB_SHA" --channel store
+          fi
           flutter pub get --enforce-lockfile
           flutter analyze --fatal-infos --fatal-warnings
-          bash tools/check_file_length.sh
+          dart run tools/check_architecture.dart
+          dart run tools/check_quality_metrics.dart
           TZ=UTC flutter test --exclude-tags=golden -r compact
 
       - name: Decode production keystore into runner temp dir
@@ -92,6 +104,10 @@ jobs:
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         env:
           API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
+          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ vars.TERMS_URL }}
+          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
           KEYSTORE_PATH: ${{ runner.temp }}/release-keystore.jks
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -99,9 +115,22 @@ jobs:
         run: |
           flutter build appbundle --release \
             --dart-define=APP_ENV=prod \
-            --dart-define=API_BASE_URL="$API_URL"
+            --dart-define=APP_CHANNEL=store \
+            --dart-define=APP_GIT_SHA="$GITHUB_SHA" \
+            --dart-define=ENABLE_GITHUB_SELF_UPDATE=false \
+            --dart-define=API_BASE_URL="$API_URL" \
+            --dart-define=PRIVACY_POLICY_URL="$PRIVACY_URL" \
+            --dart-define=TERMS_URL="$TERMS_URL" \
+            --dart-define=SUPPORT_URL="$SUPPORT_URL" \
+            --dart-define=ACCOUNT_DELETION_URL="$ACCOUNT_DELETION_URL"
           python3 tools/check_16kb_elf.py build/app/outputs/bundle/release/app-release.aab
+          python3 tools/verify_distribution_channel.py --aab build/app/outputs/bundle/release/app-release.aab
           sha256sum build/app/outputs/bundle/release/app-release.aab > build/app/outputs/bundle/release/app-release.aab.sha256
+          python3 tools/verify_version_provenance.py \
+            --git-sha "$GITHUB_SHA" \
+            --channel store \
+            --artifact build/app/outputs/bundle/release/app-release.aab \
+            --emit-manifest build/app/outputs/bundle/release/release-provenance.json
 
       - name: Cleanup runner temp keystore
         if: always()
@@ -114,4 +143,5 @@ jobs:
           path: |
             ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/app-release.aab
             ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/app-release.aab.sha256
+            ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/release-provenance.json
           retention-days: 30

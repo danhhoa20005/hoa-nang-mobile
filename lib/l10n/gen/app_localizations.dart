@@ -5942,6 +5942,72 @@ abstract class AppLocalizations {
   /// **'Về trang chủ'**
   String get commonBackHome;
 
+  /// No description provided for @bootstrapRecoveryTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không thể hoàn tất khởi động'**
+  String get bootstrapRecoveryTitle;
+
+  /// No description provided for @bootstrapRecoveryRecoverableBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ứng dụng gặp sự cố tạm thời khi tải bộ nhớ thiết lập trên thiết bị. Dữ liệu của bạn vẫn an toàn — vui lòng bấm Thử lại.'**
+  String get bootstrapRecoveryRecoverableBody;
+
+  /// No description provided for @bootstrapRecoveryConfigBody.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cấu hình phiên bản hoặc môi trường không hợp lệ nên ứng dụng đã dừng an toàn. Vui lòng cập nhật bản chính thức hoặc liên hệ bộ phận kỹ thuật nhà trường.'**
+  String get bootstrapRecoveryConfigBody;
+
+  /// No description provided for @bootstrapRecoveryCodeLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã chẩn đoán: {code}'**
+  String bootstrapRecoveryCodeLabel(String code);
+
+  /// No description provided for @errorWidgetFallbackMessage.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thành phần giao diện tạm thời gặp lỗi hiển thị.'**
+  String get errorWidgetFallbackMessage;
+
+  /// No description provided for @errorVersionIncompatible.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phiên bản ứng dụng hiện tại không còn tương thích với hệ thống nhà trường. Vui lòng cập nhật phiên bản mới nhất để tiếp tục.'**
+  String get errorVersionIncompatible;
+
+  /// No description provided for @diagnosticsButtonLabel.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mã chẩn đoán hỗ trợ'**
+  String get diagnosticsButtonLabel;
+
+  /// No description provided for @diagnosticsSheetTitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin chẩn đoán an toàn'**
+  String get diagnosticsSheetTitle;
+
+  /// No description provided for @diagnosticsSheetSubtitle.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nội dung dưới đây đã loại bỏ hoàn toàn mật khẩu, mã phiên và thông tin cá nhân của học sinh. Bạn có thể kiểm tra trước khi sao chép gửi bộ phận hỗ trợ.'**
+  String get diagnosticsSheetSubtitle;
+
+  /// No description provided for @diagnosticsCopyAction.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sao chép mã chẩn đoán'**
+  String get diagnosticsCopyAction;
+
+  /// No description provided for @diagnosticsCopiedToast.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sao chép thông tin chẩn đoán an toàn'**
+  String get diagnosticsCopiedToast;
+
   /// No description provided for @dailyCareParentTitle.
   ///
   /// In vi, this message translates to:
@@ -25345,6 +25411,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang tải gói cập nhật từ máy chủ chính thức...'**
   String get settingsUpdateDownloadingIndeterminate;
+
+  /// No description provided for @settingsUpdateVerifying.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang xác minh chữ ký và toàn vẹn gói cập nhật...'**
+  String get settingsUpdateVerifying;
+
+  /// No description provided for @settingsUpdateCancelled.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã hủy tải bản cập nhật.'**
+  String get settingsUpdateCancelled;
 
   /// No description provided for @settingsUpdatePermissionRequired.
   ///

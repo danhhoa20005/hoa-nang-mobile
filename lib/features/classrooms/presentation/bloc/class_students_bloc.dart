@@ -82,13 +82,14 @@ class ClassStudentsBloc extends Bloc<ClassStudentsEvent, ClassStudentsState> {
         break;
     }
 
-    final (classroomId, search, resetScope, fetchExtra) = switch (event) {
+    final (rawClassroomId, search, resetScope, fetchExtra) = switch (event) {
       ClassStudentsScopeChanged(:final classroomId) => (classroomId, '', true, true),
       ClassStudentsSearchChanged(:final query) => (state.classroomId, query.trim(), false, false),
       ClassStudentsRefreshed() => (state.classroomId, state.search, false, true),
       ClassStudentsScopeCleared() => (null, '', true, false),
     };
-    if (classroomId == null) return;
+    final classroomId = rawClassroomId?.trim();
+    if (classroomId == null || classroomId.isEmpty) return;
 
     final isRefresh = event is ClassStudentsRefreshed && state.status.hasContent;
     emit(

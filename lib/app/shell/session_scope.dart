@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -65,10 +66,11 @@ void refreshUnreadBadges(BuildContext context, {String? clearedConversationId}) 
 ///   tạo mới hoàn toàn BLoC rỗng và đóng BLoC cũ sau frame hiện tại → không bao
 ///   giờ rò dữ liệu trẻ/lớp/số chưa đọc giữa hai tài khoản.
 class SessionScope extends StatefulWidget {
-  const SessionScope({super.key, required this.child, this.resumeListenable});
+  const SessionScope({super.key, required this.child, this.resumeListenable, this.pausedListenable});
 
   final Widget child;
   final Listenable? resumeListenable;
+  final ValueListenable<bool>? pausedListenable;
 
   @override
   State<SessionScope> createState() => _SessionScopeState();
@@ -94,6 +96,7 @@ class _SessionScopeState extends State<SessionScope> {
     _bindChildScopeListener(session);
     _startFor(session);
     widget.resumeListenable?.addListener(_onAppResumed);
+    widget.pausedListenable?.addListener(_onPausedChanged);
   }
 
   @override
@@ -103,11 +106,22 @@ class _SessionScopeState extends State<SessionScope> {
       oldWidget.resumeListenable?.removeListener(_onAppResumed);
       widget.resumeListenable?.addListener(_onAppResumed);
     }
+    if (oldWidget.pausedListenable != widget.pausedListenable) {
+      oldWidget.pausedListenable?.removeListener(_onPausedChanged);
+      widget.pausedListenable?.addListener(_onPausedChanged);
+    }
+  }
+
+  void _onPausedChanged() {
+    if (!mounted) return;
+    final paused = widget.pausedListenable?.value ?? false;
+    _unreadBloc?.add(UnreadBadgesLifecycleChanged(paused: paused));
   }
 
   AuthSession? _currentSession(AuthState state) => state.status == AuthStatus.authenticated ? state.session : null;
 
-  String? _keyFor(AuthSession? s) => s == null ? null : '${s.tenant.id}:${s.user.id}:${s.user.role.name}';
+  String? _keyFor(AuthSession? s) =>
+      s == null ? null : '${s.tenant.id}:${s.user.id}:${s.user.role.name}:${s.user.position}';
 
   String? _modulesKeyFor(AuthSession? s) {
     if (s == null) return null;
@@ -118,7 +132,7 @@ class _SessionScopeState extends State<SessionScope> {
   void _bindChildScopeListener(AuthSession? session) {
     unawaited(_childSub?.cancel());
     _childSub = null;
-    if (session == null || session.user.role != UserRole.parent || _unreadBloc == null) return;
+    if (session == null || session.user.role != UserRole.parent) return;
     _childSub = _childBloc.stream.listen((childState) {
       if (!mounted) return;
       final currentSession = _currentSession(context.read<AuthBloc>().state);
@@ -126,7 +140,7 @@ class _SessionScopeState extends State<SessionScope> {
       final loaded = childState.status == LoadStatus.success || childState.status == LoadStatus.empty;
       if (!loaded) return;
       final ids = childState.children.map((c) => c.id).where((id) => id.isNotEmpty).toSet();
-      _syncUnreadSessionContext(currentSession, allowedStudentIds: ids);
+      _syncUnreadSessionContext(currentSession, allowedStudentIds: ids, childScopeVerified: true);
     });
   }
 
@@ -138,7 +152,11 @@ class _SessionScopeState extends State<SessionScope> {
     }
   }
 
-  void _syncUnreadSessionContext(AuthSession? session, {Set<String>? allowedStudentIds}) {
+  void _syncUnreadSessionContext(
+    AuthSession? session, {
+    Set<String>? allowedStudentIds,
+    required bool childScopeVerified,
+  }) {
     if (session == null) return;
     final enabledSet = session.tenant.enabledModules.toSet();
     _unreadBloc?.add(
@@ -160,19 +178,25 @@ class _SessionScopeState extends State<SessionScope> {
           enabledModules: enabledSet,
           moduleGateConfigured: session.tenant.moduleGateConfigured,
           allowedStudentIds: allowedStudentIds,
+          childScopeVerified: childScopeVerified,
         ),
       ),
     );
   }
 
   void _refreshBadgesFor(AuthSession? session) {
-    final unread = _unreadBloc;
-    if (unread == null || session == null) return;
+    if (session == null) return;
+    final isParent = session.user.role == UserRole.parent;
     final childLoaded = _childBloc.state.status == LoadStatus.success || _childBloc.state.status == LoadStatus.empty;
-    final allowedIds = session.user.role == UserRole.parent && childLoaded
+    final allowedIds = isParent && childLoaded
         ? _childBloc.state.children.map((c) => c.id).where((id) => id.isNotEmpty).toSet()
         : null;
-    _syncUnreadSessionContext(session, allowedStudentIds: allowedIds);
+    _syncUnreadSessionContext(session, allowedStudentIds: allowedIds, childScopeVerified: !isParent || childLoaded);
+    final unread = _unreadBloc;
+    if (unread == null) return;
+    final paused = widget.pausedListenable?.value ?? false;
+    unread.add(UnreadBadgesLifecycleChanged(paused: paused));
+    if (paused) return;
     final notifEnabled = session.tenant.isModuleEnabled(TenantModules.notifications);
     final chatEnabled = session.user.role.canUseChat && session.tenant.isModuleEnabled(TenantModules.chat);
     unread.add(UnreadBadgesRefreshed(notificationsEnabled: notifEnabled, chatEnabled: chatEnabled));
@@ -229,6 +253,7 @@ class _SessionScopeState extends State<SessionScope> {
   @override
   void dispose() {
     widget.resumeListenable?.removeListener(_onAppResumed);
+    widget.pausedListenable?.removeListener(_onPausedChanged);
     unawaited(_childSub?.cancel());
     unawaited(_childBloc.close());
     unawaited(_classBloc.close());

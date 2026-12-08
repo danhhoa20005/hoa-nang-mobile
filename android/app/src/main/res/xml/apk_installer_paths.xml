@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- SECURITY: Chỉ chia sẻ thư mục đệm cập nhật nội bộ cacheDir/app_updates cho trình cài đặt hệ thống Android. -->
-<paths>
-    <cache-path name="app_updates" path="app_updates/" />
-</paths>

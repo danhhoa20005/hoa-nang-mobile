@@ -33,12 +33,20 @@ class TuitionDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final childState = _readChildSelectorState(context);
     final candidateInitial = initialInvoice;
+    final verifiedChildIds =
+        (childState != null && (childState.status == LoadStatus.success || childState.status == LoadStatus.refreshing))
+        ? childState.children.map((c) => c.id).where((id) => id.trim().isNotEmpty).toList(growable: false)
+        : const <String>[];
     final hasValidChildLink =
         childState == null ||
-        ((childState.status == LoadStatus.success || childState.status == LoadStatus.refreshing) &&
+        (verifiedChildIds.isNotEmpty &&
             candidateInitial != null &&
-            childState.children.any((c) => c.id == candidateInitial.studentId));
-    final verifiedInitial = (candidateInitial != null && candidateInitial.id == invoiceId && hasValidChildLink)
+            verifiedChildIds.contains(candidateInitial.studentId));
+    final verifiedInitial =
+        (candidateInitial != null &&
+            candidateInitial.id == invoiceId &&
+            candidateInitial.studentId.trim().isNotEmpty &&
+            hasValidChildLink)
         ? candidateInitial
         : null;
     final studentId = verifiedInitial?.studentId ?? childState?.selectedId;
@@ -46,8 +54,16 @@ class TuitionDetailPage extends StatelessWidget {
       lazy: false,
       create: (_) {
         final bloc = sl<TuitionDetailBloc>();
-        if (verifiedInitial != null || (studentId != null && studentId.isNotEmpty)) {
-          bloc.add(TuitionDetailStarted(invoiceId: invoiceId, initialInvoice: verifiedInitial, studentId: studentId));
+        if (verifiedInitial != null || (studentId != null && studentId.isNotEmpty) || verifiedChildIds.isNotEmpty) {
+          bloc.add(
+            TuitionDetailStarted(
+              invoiceId: invoiceId,
+              initialInvoice: verifiedInitial,
+              studentId: studentId,
+              candidateStudentIds: verifiedChildIds,
+              revalidateInitial: childState != null,
+            ),
+          );
         }
         return bloc;
       },
@@ -93,9 +109,16 @@ class _TuitionDetailView extends StatelessWidget {
       body: !hasChildSelector && hasVerifiedInitial
           ? content
           : ChildScope(
-              onChanged: (child) => context.read<TuitionDetailBloc>().add(
-                TuitionDetailStarted(invoiceId: invoiceId, studentId: child.id),
-              ),
+              onChanged: (child) {
+                final bloc = context.read<TuitionDetailBloc>();
+                if (bloc.state.studentId == child.id && bloc.state.invoice != null) return;
+                final childSelector = TuitionDetailPage._readChildSelectorState(context);
+                final allowedIds =
+                    childSelector?.children.map((c) => c.id).toList(growable: false) ?? <String>[child.id];
+                bloc.add(
+                  TuitionDetailStarted(invoiceId: invoiceId, studentId: child.id, candidateStudentIds: allowedIds),
+                );
+              },
               builder: (_, _) => content,
             ),
     );

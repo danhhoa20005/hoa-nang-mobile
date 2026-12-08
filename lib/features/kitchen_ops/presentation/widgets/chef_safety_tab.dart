@@ -21,9 +21,10 @@ import 'chef_safety_step_sheet.dart';
 
 /// Nhánh 1 của Tab 3: Kiểm thực 3 bước (**Lucian #014**), cảnh báo khóa 24h (**Lucian #072**) & Sổ lưu mẫu.
 class ChefSafetyTab extends StatelessWidget {
-  const ChefSafetyTab({super.key, required this.state, this.now});
+  const ChefSafetyTab({super.key, required this.state, this.isKitchenHelper = false, this.now});
 
   final ChefSafetyInventoryState state;
+  final bool isKitchenHelper;
   final DateTime? now;
 
   @override
@@ -120,6 +121,7 @@ class ChefSafetyTab extends StatelessWidget {
               allergyConflicts: safetyDay?.allergyConflictsFor(slot) ?? 0,
               isToday: isToday,
               busy: busy,
+              readOnly: isKitchenHelper,
               onTapStep: (step) => showChefSafetyStepSheet(
                 context,
                 bloc: bloc,
@@ -132,8 +134,8 @@ class ChefSafetyTab extends StatelessWidget {
           ],
           AppSectionHeader(
             title: l10n.kitchSampleLogHeader(state.foodSamples.length),
-            actionLabel: isToday ? l10n.kitchAddSampleAction : null,
-            onAction: isToday && !busy
+            actionLabel: isToday && !isKitchenHelper ? l10n.kitchAddSampleAction : null,
+            onAction: isToday && !busy && !isKitchenHelper
                 ? () => showCreateFoodSampleSheet(context, bloc: bloc, safetyDay: safetyDay, now: clockNow)
                 : null,
           ),
@@ -150,6 +152,7 @@ class ChefSafetyTab extends StatelessWidget {
                 sample: sample,
                 now: clockNow,
                 busy: busy,
+                readOnly: isKitchenHelper,
                 onDispose: () => showDisposeFoodSampleSheet(context, bloc: bloc, sample: sample, now: clockNow),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -168,6 +171,7 @@ class _MealInspectionCard extends StatelessWidget {
     required this.allergyConflicts,
     required this.isToday,
     required this.busy,
+    this.readOnly = false,
     required this.onTapStep,
   });
 
@@ -177,6 +181,7 @@ class _MealInspectionCard extends StatelessWidget {
   final int allergyConflicts;
   final bool isToday;
   final bool busy;
+  final bool readOnly;
   final ValueChanged<int> onTapStep;
 
   @override
@@ -187,7 +192,8 @@ class _MealInspectionCard extends StatelessWidget {
     final s2Done = inspection?.step2?.passed ?? false;
     final s3Done = inspection?.step3?.passed ?? false;
 
-    bool canEdit(int step) => !busy && isToday && (inspection == null ? step == 1 : inspection!.canEditStep(step));
+    bool canEdit(int step) =>
+        !readOnly && !busy && isToday && (inspection == null ? step == 1 : inspection!.canEditStep(step));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -240,11 +246,18 @@ class _MealInspectionCard extends StatelessWidget {
 }
 
 class _FoodSampleCard extends StatelessWidget {
-  const _FoodSampleCard({required this.sample, required this.now, required this.busy, required this.onDispose});
+  const _FoodSampleCard({
+    required this.sample,
+    required this.now,
+    required this.busy,
+    this.readOnly = false,
+    required this.onDispose,
+  });
 
   final KitchenFoodSample sample;
   final DateTime now;
   final bool busy;
+  final bool readOnly;
   final VoidCallback onDispose;
 
   @override
@@ -295,7 +308,7 @@ class _FoodSampleCard extends StatelessWidget {
                 ),
             ],
           ),
-          if (sample.isActiveForAction) ...[
+          if (sample.isActiveForAction && !readOnly) ...[
             const SizedBox(height: AppSpacing.sm),
             AppButton(
               label: canDisposeNormal ? l10n.kitchSampleDisposeBtnReady : l10n.kitchSampleDisposeBtnLocked,

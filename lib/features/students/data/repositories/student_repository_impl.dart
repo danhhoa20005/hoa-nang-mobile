@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -22,7 +24,7 @@ class StudentRepositoryImpl implements StudentRepository {
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.students, query: {'limit': 50}, cancellation: cancellation);
       final origin = _client.baseOrigin;
-      return requireDataList(
+      return requireStrictDataList(
         body,
       ).map((json) => StudentMapper.summary(json, baseOrigin: origin)).toList(growable: false);
     });
@@ -36,16 +38,26 @@ class StudentRepositoryImpl implements StudentRepository {
     int limit = 50,
     Cancellation? cancellation,
   }) {
+    final targetClassId = classroomId.trim();
+    if (targetClassId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'CLASSROOM_REQUIRED')));
+    }
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.students,
-        query: {'classroomId': classroomId, 'search': search, 'page': page, 'limit': limit},
+        query: {'classroomId': targetClassId, 'search': search, 'page': page, 'limit': limit},
         cancellation: cancellation,
       );
       final origin = _client.baseOrigin;
-      final items = requireDataList(
+      final items = requireStrictDataList(
         body,
       ).map((json) => StudentMapper.summary(json, baseOrigin: origin)).toList(growable: false);
+      for (final item in items) {
+        final itemClassId = item.classroomId;
+        if (itemClassId != null && itemClassId.isNotEmpty && itemClassId != targetClassId) {
+          throw const AppException(ForbiddenFailure());
+        }
+      }
       final info = PageInfo.fromJson(requireMap(body).obj('pagination'), fallbackCount: items.length);
       return StudentPage(items: items, page: info.page, hasMore: info.hasMore, total: info.total);
     });
@@ -53,9 +65,17 @@ class StudentRepositoryImpl implements StudentRepository {
 
   @override
   Future<Result<StudentDetail>> getStudentDetail(String studentId, {Cancellation? cancellation}) {
+    final targetId = studentId.trim();
+    if (targetId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.student(studentId), cancellation: cancellation);
-      return StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
+      final body = await _client.get(ApiEndpoints.student(targetId), cancellation: cancellation);
+      final detail = StudentMapper.detail(requireDataMap(body), baseOrigin: _client.baseOrigin);
+      if (detail.summary.id.isNotEmpty && detail.summary.id != targetId) {
+        throw const AppException(ForbiddenFailure());
+      }
+      return detail;
     });
   }
 
@@ -64,8 +84,12 @@ class StudentRepositoryImpl implements StudentRepository {
     String studentId, {
     Cancellation? cancellation,
   }) {
+    final targetId = studentId.trim();
+    if (targetId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure()));
+    }
     return guardResult(() async {
-      final body = await _client.get(ApiEndpoints.studentTransferHistory(studentId), cancellation: cancellation);
+      final body = await _client.get(ApiEndpoints.studentTransferHistory(targetId), cancellation: cancellation);
       return requireDataList(body).map(StudentMapper.transferRecord).toList(growable: false);
     });
   }

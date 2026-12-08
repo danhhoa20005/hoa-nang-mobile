@@ -56,6 +56,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
     on<UnreadSessionContextUpdated>(_onContextUpdated, transformer: sequential());
     on<UnreadNotificationsSynced>(_onNotificationsSynced, transformer: sequential());
     on<UnreadChatSynced>(_onChatSynced, transformer: sequential());
+    on<UnreadBadgesLifecycleChanged>(_onLifecycleChanged, transformer: sequential());
   }
 
   final NotificationsRepository _notificationsRepository;
@@ -70,6 +71,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
   int _consecutiveErrors = 0;
   bool _notificationsEnabled = false;
   bool _chatEnabled = false;
+  bool _isPaused = false;
   int _notifSyncGen = 0;
   int _chatSyncGen = 0;
 
@@ -113,8 +115,21 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
     return _fetchAndSync(emit);
   }
 
-  Future<void> _onPollTicked(_UnreadBadgesPollTicked event, Emitter<UnreadBadgesState> emit) {
-    return _fetchAndSync(emit);
+  Future<void> _onPollTicked(_UnreadBadgesPollTicked event, Emitter<UnreadBadgesState> emit) async {
+    if (_isPaused) return;
+    await _fetchAndSync(emit);
+  }
+
+  void _onLifecycleChanged(UnreadBadgesLifecycleChanged event, Emitter<UnreadBadgesState> emit) {
+    if (_isPaused == event.paused) return;
+    _isPaused = event.paused;
+    if (_isPaused) {
+      _pollTimer?.cancel();
+      _pollTimer = null;
+      _cancellation?.cancel();
+      return;
+    }
+    _scheduleNextPoll();
   }
 
   void _onContextUpdated(UnreadSessionContextUpdated event, Emitter<UnreadBadgesState> emit) {
@@ -327,13 +342,16 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
         isModuleEnabled: (key) => !_moduleGateConfigured || _enabledModules.contains(key),
       );
       final fallbackRoute = NotificationsPaths.forRole(_role);
+      final pickupRecordId = (item.metadata['pickupRecordId']?.toString() ?? '').trim();
+      final requiresInboxDetail = hasOtpChallenge && pickupRecordId.isEmpty;
+      final targetRoute = requiresInboxDetail ? fallbackRoute : (resolvedTarget?.path ?? fallbackRoute);
       final tag = 'notif:${item.id}';
       await service.show(
         id: tag.hashCode,
         channel: SystemNotificationChannel.school,
         title: title,
         body: body,
-        route: resolvedTarget?.path ?? fallbackRoute,
+        route: targetRoute,
         tag: tag,
       );
     }
@@ -342,7 +360,7 @@ class UnreadBadgesBloc extends Bloc<UnreadBadgesEvent, UnreadBadgesState> {
   void _scheduleNextPoll() {
     _pollTimer?.cancel();
     _pollTimer = null;
-    if (_pollInterval <= Duration.zero || isClosed || (!_notificationsEnabled && !_chatEnabled)) return;
+    if (_isPaused || _pollInterval <= Duration.zero || isClosed || (!_notificationsEnabled && !_chatEnabled)) return;
     final factor = 1 << _consecutiveErrors.clamp(0, 3);
     final delayMs = (_pollInterval.inMilliseconds * factor).clamp(
       _pollInterval.inMilliseconds,

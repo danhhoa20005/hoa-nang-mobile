@@ -364,45 +364,78 @@ void main() {
   );
 
   group('ISS-UAT-004 (PHX-10 / SEC-06): Cô lập học phí theo studentId và không tăng lastUpdated khi tải lỗi một phần', () {
-    test('TuitionRepositoryImpl.getStudentInvoices loại bỏ hóa đơn khác studentId hoặc thiếu studentId', () async {
-      final client = _MockApiClient();
-      final repo = TuitionRepositoryImpl(client);
+    test(
+      'TuitionRepositoryImpl.getStudentInvoices từ chối fail-closed hóa đơn khác studentId hoặc thiếu studentId (AUD-03)',
+      () async {
+        final client = _MockApiClient();
+        final repo = TuitionRepositoryImpl(client);
 
-      when(
-        () => client.get(ApiEndpoints.tuitionByStudent('stu-a01'), cancellation: any(named: 'cancellation')),
-      ).thenAnswer(
-        (_) async => {
-          'data': [
-            {
-              '_id': 'inv-stranger',
-              'studentId': 'stu-a02',
-              'period': '2026-12',
-              'totalAmount': 5000000,
-              'paidAmount': 0,
-              'status': 'unpaid',
-            },
-            {
-              '_id': 'inv-missing-sid',
-              'period': '2026-12',
-              'totalAmount': 3000000,
-              'paidAmount': 0,
-              'status': 'unpaid',
-            },
-            {
-              '_id': 'inv-own',
-              'studentId': 'stu-a01',
-              'period': '2026-12',
-              'totalAmount': 4200000,
-              'paidAmount': 1200000,
-              'status': 'partial',
-            },
-          ],
-        },
-      );
+        // 1. Có bản ghi khác studentId -> ForbiddenFailure (không lọc âm thầm theo AUD-03).
+        when(
+          () => client.get(ApiEndpoints.tuitionByStudent('stu-a01'), cancellation: any(named: 'cancellation')),
+        ).thenAnswer(
+          (_) async => {
+            'data': [
+              {
+                '_id': 'inv-stranger',
+                'studentId': 'stu-a02',
+                'period': '2026-12',
+                'totalAmount': 5000000,
+                'paidAmount': 0,
+                'status': 'unpaid',
+              },
+              {
+                '_id': 'inv-own',
+                'studentId': 'stu-a01',
+                'period': '2026-12',
+                'totalAmount': 4200000,
+                'paidAmount': 1200000,
+                'status': 'partial',
+              },
+            ],
+          },
+        );
+        expect((await repo.getStudentInvoices('stu-a01')).failureOrNull, isA<ForbiddenFailure>());
 
-      final res = (await repo.getStudentInvoices('stu-a01')).valueOrNull!;
-      expect(res.map((e) => e.id), ['inv-own']);
-    });
+        // 2. Có bản ghi thiếu studentId bắt buộc -> MalformedResponseFailure (fail-closed theo AUD-03).
+        when(
+          () => client.get(ApiEndpoints.tuitionByStudent('stu-a01'), cancellation: any(named: 'cancellation')),
+        ).thenAnswer(
+          (_) async => {
+            'data': [
+              {
+                '_id': 'inv-missing-sid',
+                'period': '2026-12',
+                'totalAmount': 3000000,
+                'paidAmount': 0,
+                'status': 'unpaid',
+              },
+            ],
+          },
+        );
+        expect((await repo.getStudentInvoices('stu-a01')).failureOrNull, isA<MalformedResponseFailure>());
+
+        // 3. Toàn bộ bản ghi hợp lệ đúng studentId -> trả về bình thường.
+        when(
+          () => client.get(ApiEndpoints.tuitionByStudent('stu-a01'), cancellation: any(named: 'cancellation')),
+        ).thenAnswer(
+          (_) async => {
+            'data': [
+              {
+                '_id': 'inv-own',
+                'studentId': 'stu-a01',
+                'period': '2026-12',
+                'totalAmount': 4200000,
+                'paidAmount': 1200000,
+                'status': 'partial',
+              },
+            ],
+          },
+        );
+        final res = (await repo.getStudentInvoices('stu-a01')).valueOrNull!;
+        expect(res.map((e) => e.id), ['inv-own']);
+      },
+    );
 
     test('TuitionDetailBloc không tăng lastUpdated khi payments lỗi và từ chối initialInvoice khác studentId', () async {
       final repo = _MockTuitionRepo();

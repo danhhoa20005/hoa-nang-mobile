@@ -60,8 +60,14 @@ class StudentHealthBloc extends Bloc<StudentHealthEvent, StudentHealthState> {
     return _fetch(event.studentId, isRefresh: true, emit: emit);
   }
 
-  Future<void> _fetch(String studentId, {required bool isRefresh, required Emitter<StudentHealthState> emit}) async {
+  Future<void> _fetch(String rawStudentId, {required bool isRefresh, required Emitter<StudentHealthState> emit}) async {
     _activeCancellation?.cancel();
+    final studentId = rawStudentId.trim();
+    if (studentId.isEmpty) {
+      _generation++;
+      emit(const StudentHealthState(status: LoadStatus.failure, failure: ValidationFailure()));
+      return;
+    }
     final cancellation = Cancellation();
     _activeCancellation = cancellation;
     final generation = ++_generation;

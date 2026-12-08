@@ -107,10 +107,24 @@ abstract final class RoleNavRegistry {
     return fallback.isNotEmpty ? fallback : all.take(1).toList(growable: false);
   }
 
-  /// Tìm định nghĩa tab shell khớp [path] của [role]; trả `null` nếu là route độc lập ngoài shell.
-  static RoleNavDestination? destinationForPath(UserRole role, String path, {AuthUser? user}) {
+  /// Tìm định nghĩa tab shell khớp [path] của [role] (bỏ query/fragment);
+  /// trả `null` nếu là route độc lập ngoài shell hoặc khi [onlyVisible] bật mà tab đang bị ẩn.
+  static RoleNavDestination? destinationForPath(
+    UserRole role,
+    String path, {
+    AuthUser? user,
+    Tenant? tenant,
+    bool onlyVisible = false,
+  }) {
+    final trimmed = path.trim();
+    if (trimmed.isEmpty) return null;
+    final rawPath = Uri.tryParse(trimmed)?.path ?? trimmed;
+    final normalized = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.substring(0, rawPath.length - 1) : rawPath;
     for (final dest in destinationsFor(role, user: user)) {
-      if (dest.path == path) return dest;
+      if (dest.path == normalized) {
+        if (onlyVisible && !dest.isVisible(user: user, tenant: tenant)) return null;
+        return dest;
+      }
     }
     return null;
   }

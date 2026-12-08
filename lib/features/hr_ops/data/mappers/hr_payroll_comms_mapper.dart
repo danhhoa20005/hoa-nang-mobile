@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/app_locale.dart';
 import '../../../../core/network/api_response.dart';
@@ -156,8 +158,22 @@ abstract final class HrPayrollCommsMapper {
   );
 
   static double _doubleOr(Object? raw) {
-    if (raw is num) return raw.isFinite && raw >= 0 ? raw.toDouble() : 0;
-    final parsed = double.tryParse('${raw ?? ''}'.trim());
-    return parsed != null && parsed.isFinite && parsed >= 0 ? parsed : 0;
+    if (raw == null) return 0;
+    if (raw is num) {
+      if (!raw.isFinite || raw < 0) {
+        throw const AppException(MalformedResponseFailure(message: 'Invalid non-negative workday value'));
+      }
+      return raw.toDouble();
+    }
+    if (raw is String) {
+      final trimmed = raw.trim();
+      if (trimmed.isEmpty) return 0;
+      final parsed = double.tryParse(trimmed);
+      if (parsed == null || !parsed.isFinite || parsed < 0) {
+        throw const AppException(MalformedResponseFailure(message: 'Invalid non-negative workday value'));
+      }
+      return parsed;
+    }
+    throw const AppException(MalformedResponseFailure(message: 'Invalid non-negative workday value'));
   }
 }

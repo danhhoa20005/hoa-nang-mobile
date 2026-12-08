@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../errors/failure.dart';
+import '../logging/redacted_logger.dart';
 
 /// Kênh sự kiện phiên đăng nhập toàn ứng dụng.
 ///
@@ -62,10 +63,15 @@ class SessionEvents {
   /// Đăng ký callback xóa cache bộ nhớ theo phiên (repository có cache).
   void registerCacheClearer(void Function() clear) => _clearCallbacks.add(clear);
 
-  /// SECURITY: xóa mọi cache dữ liệu nhạy cảm trong bộ nhớ khi đổi phiên.
+  /// SECURITY (`AUD-04`): Xóa mọi cache dữ liệu nhạy cảm trong bộ nhớ khi đổi phiên;
+  /// cô lập lỗi từng callback để một callback ném ngoại lệ không làm gián đoạn việc xóa các bộ đệm còn lại.
   void clearSessionCaches() {
-    for (final clear in _clearCallbacks) {
-      clear();
+    for (final clear in List<void Function()>.of(_clearCallbacks)) {
+      try {
+        clear();
+      } on Object catch (e, st) {
+        RedactedLogger.log('Session cache clearer threw an error', name: 'session_events', error: e, stackTrace: st);
+      }
     }
   }
 

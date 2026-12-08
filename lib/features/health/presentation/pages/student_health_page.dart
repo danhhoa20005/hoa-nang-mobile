@@ -204,9 +204,11 @@ class _HealthBody extends StatelessWidget {
                   children: [
                     Icon(Icons.calendar_today_outlined, size: 14, color: theme.colorScheme.onSurfaceVariant),
                     const SizedBox(width: AppSpacing.xxs),
-                    Text(
-                      l10n.healthLatestMeasuredDate(latestMeasuredLabel),
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    Expanded(
+                      child: Text(
+                        l10n.healthLatestMeasuredDate(latestMeasuredLabel),
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                      ),
                     ),
                   ],
                 ),

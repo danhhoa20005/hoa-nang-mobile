@@ -190,7 +190,8 @@ class _AccountantTuitionViewState extends State<AccountantTuitionView> {
                             periodInfo: state.periodInfo,
                             onChanged: (m) => bloc.add(AccountantTuitionMonthChanged(m)),
                           ),
-                          if (state.isPeriodClosed) PeriodClosedBanner(monthLabel: state.month.displayLabel),
+                          if (state.periodInfo?.isClosed ?? false)
+                            PeriodClosedBanner(monthLabel: state.month.displayLabel),
                           if (state.partialFailure != null) ...[
                             const SizedBox(height: AppSpacing.sm),
                             AppNoticeBanner(
