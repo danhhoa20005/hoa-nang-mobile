@@ -79,7 +79,7 @@ class ConversationTile extends StatelessWidget {
                     ),
                     if (formattedTime != null) ...[
                       const SizedBox(height: 2),
-                      Text(formattedTime, maxLines: 1, overflow: TextOverflow.ellipsis, style: timeStyle),
+                      AppReadableText(formattedTime, style: timeStyle),
                     ],
                   ] else
                     Row(
@@ -94,10 +94,7 @@ class ConversationTile extends StatelessWidget {
                         ),
                         if (formattedTime != null) ...[
                           const SizedBox(width: AppSpacing.xs),
-                          Flexible(
-                            flex: 0,
-                            child: Text(formattedTime, maxLines: 1, overflow: TextOverflow.ellipsis, style: timeStyle),
-                          ),
+                          Flexible(flex: 0, child: AppReadableText(formattedTime, style: timeStyle)),
                         ],
                       ],
                     ),
