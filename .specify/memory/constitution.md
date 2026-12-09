@@ -1,4 +1,4 @@
-# Hoa Nắng School Mobile Constitution
+# Kindexa Mobile Constitution
 
 ## Core Principles
 

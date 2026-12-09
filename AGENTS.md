@@ -1,4 +1,4 @@
-# AGENTS.md — School Mobile (Flutter `3.44.4` / Dart `3.12.2`)
+# AGENTS.md — Kindexa Mobile (Flutter `3.44.4` / Dart `3.12.2`)
 
 Quy tắc vận hành **BẮT BUỘC** cho mọi Developer và AI Coding Agent làm việc trong `mobile/`. Kế thừa thứ tự ưu tiên từ [AGENTS.md](../AGENTS.md) ở gốc repo và giữ ngữ cảnh gọn nhẹ — chỉ đọc sổ tay chuyên sâu hoặc kích hoạt skill trong `.agents/skills/` khi tác vụ thực sự cần.
 

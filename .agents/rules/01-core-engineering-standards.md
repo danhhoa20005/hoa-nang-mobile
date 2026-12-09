@@ -5,7 +5,7 @@ description: "Bộ quy tắc kỹ thuật cốt lõi luôn bật: thứ tự ưu
 
 # Quy tắc Kỹ thuật Cốt lõi (Always-On)
 
-> **Phạm vi:** Mọi tác vụ lập trình, sửa lỗi, review và tái cấu trúc trong toàn bộ dự án. Giữ ngắn gọn để bảo vệ ngân sách ngữ cảnh; chỉ mở các rule/skill chuyên sâu khi tác vụ chạm tới phạm vi tương ứng. *(Lưu ý bố cục: các đường dẫn `mobile/...` trong monorepo ánh xạ tương đương 1:1 về thư mục gốc `./...` trong repo độc lập `hoa-nang-mobile`.)*
+> **Phạm vi:** Mọi tác vụ lập trình, sửa lỗi, review và tái cấu trúc trong toàn bộ dự án. Giữ ngắn gọn để bảo vệ ngân sách ngữ cảnh; chỉ mở các rule/skill chuyên sâu khi tác vụ chạm tới phạm vi tương ứng. *(Lưu ý bố cục: các đường dẫn `mobile/...` trong monorepo ánh xạ tương đương 1:1 về thư mục gốc `./...` trong repo độc lập `kindexa`.)*
 
 ## 1. Thứ tự ưu tiên bất biến
 
