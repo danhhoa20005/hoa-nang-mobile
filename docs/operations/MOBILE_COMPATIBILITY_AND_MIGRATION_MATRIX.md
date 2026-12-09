@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — MA TRẬN TƯƠNG THÍCH MOBILE ↔ BACKEND & DI TRÚ LƯU TRỮ (`OPS-03`, `OPS-04`, `OPS-06`)
+# KINDEXA MOBILE — MA TRẬN TƯƠNG THÍCH MOBILE ↔ BACKEND & DI TRÚ LƯU TRỮ (`OPS-03`, `OPS-04`, `OPS-06`)
 
 - **Phiên bản Mobile hiện hành:** `0.2.4+6` (`schemaVersion = 2`)
 - **Các phiên bản nâng cấp đã kiểm toán:** `v0.2.1` → `v0.2.2` → `v0.2.3` → `v0.2.4` → `v0.2.4+6`
@@ -53,7 +53,7 @@
 
 ## 3. Ma trận Tương thích Hợp đồng Mobile ↔ Backend (`OPS-03` & `OPS-06`)
 
-| Tình huống từ Backend / Hạ tầng | Phản ứng của Hoa Nắng Mobile (`0.2.4+6`) | Tự động Retry? | Hiển thị Người dùng (VI / EN) |
+| Tình huống từ Backend / Hạ tầng | Phản ứng của Kindexa (`0.2.4+6`) | Tự động Retry? | Hiển thị Người dùng (VI / EN) |
 |---|---|---|---|
 | **HTTP 200** nhưng mảng dữ liệu trẻ em/dị ứng/đón trả/học phí chứa phần tử không phải JSON object (`null`, chuỗi rác, số) | `requireStrictDataList` / `strictObjList` / `StudentMapper._allergyItems` ném `MalformedResponseFailure` — **không âm thầm bỏ bản ghi**. | Không | Thông báo dữ liệu phản hồi không hợp lệ, không bao giờ hiển thị "0 dị ứng" hay "0 hóa đơn" giả. |
 | **HTTP 200** số tiền có phần thập phân lẻ (`15000.75`), âm trái phép, `NaN`, `Infinity` hoặc `> 10^15` VND | `_parseStrictMoney` / `requireNonNegativeMoney` ném `MalformedResponseFailure`. | Không | Báo lỗi dữ liệu không hợp lệ, không làm tròn sai số tiền. |

@@ -1,4 +1,4 @@
-# Design System — Hoa Nắng School (tên làm việc)
+# Design System — Kindexa (tên làm việc)
 
 Material 3, một design system dùng chung, hai theme theo vai trò. Prototype tham chiếu: `school_mobile_prototype.html` (dữ liệu giả, chỉ visual spec — không dùng WebView).
 

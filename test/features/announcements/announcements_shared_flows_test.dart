@@ -157,7 +157,7 @@ void main() {
           status: AuthStatus.authenticated,
           session: AuthSession(
             user: AuthUser(id: 'u1', username: 'p1', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
-            tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+            tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
           ),
         ),
       );
@@ -365,7 +365,7 @@ void main() {
               tenant: Tenant(
                 id: 't1',
                 code: 'HN',
-                name: 'Hoa Nắng',
+                name: 'Kindexa',
                 status: 'active',
                 moduleGateConfigured: true,
                 enabledModules: [TenantModules.notifications],

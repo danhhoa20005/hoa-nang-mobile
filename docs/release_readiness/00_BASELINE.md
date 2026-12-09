@@ -1,9 +1,9 @@
-# 00 — BASELINE & HIỆN TRẠNG KỸ THUẬT (HOA NẮNG MOBILE)
+# 00 — BASELINE & HIỆN TRẠNG KỸ THUẬT (KINDEXA MOBILE)
 
 **Ngày lập:** `2026-12-07`  
-**Phạm vi:** Ứng dụng di động Flutter Android/iOS **Hoa Nắng School** (`school_mobile`)  
+**Phạm vi:** Ứng dụng di động Flutter Android/iOS **Kindexa** (`school_mobile`)  
 **Phiên bản `pubspec.yaml`:** `0.2.0+2`  
-**Application ID / Bundle ID:** Android `vn.hoanang.school.school_mobile` | iOS `$(PRODUCT_BUNDLE_IDENTIFIER)` (khóa chính thức trước lần publish đầu trên App Store Connect)  
+**Application ID / Bundle ID:** Android `vn.kindexa.app` | iOS `$(PRODUCT_BUNDLE_IDENTIFIER)` (khóa chính thức trước lần publish đầu trên App Store Connect)  
 **Trạng thái phát hành hiện tại:** **`NO-GO PRODUCTION`** *(toàn bộ cổng kiểm định mã nguồn Mobile & bộ test `1,242/1,242` đã XANH 100% cục bộ; chờ push xác minh lại CI trên commit mới nhất và gỡ `13` cổng phụ thuộc bên ngoài `BLOCKED_EXTERNAL`)*
 
 ---
@@ -12,13 +12,13 @@
 
 Dự án tồn tại dưới hai bố cục Git cần đồng bộ chặt chẽ để tránh gãy CI/hook:
 
-| Hạng mục | Monorepo phát triển (`school-management-mobile`) | Standalone Mirror (`hoa-nang-mobile`) |
+| Hạng mục | Monorepo phát triển (`school-management-mobile`) | Standalone Mirror (`kindexa`) |
 |---|---|---|
 | **Nhánh hiện hành** | `feat/green-sunshine-rebuild-v3` | `main` |
 | **Baseline gốc (04/12)** | `4a8d02d8361b67f6c7fee3ed2cc6facfdc4f1329` | `e704df6b408260b2c7fafae631e9fb57a31e50ad` |
 | **Vị trí mã nguồn Flutter** | Thư mục con `mobile/` (song song `backend/`, `frontend/`, `.github/`, `.githooks/`) | Gốc repository (`lib/`, `test/`, `android/`, `ios/`) |
 | **Commit đã push gần nhất** | `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2` UI/UX & Release Audit) | `12c098c26b1bc560fdc0296401283c5d9eda237e` |
-| **Live Green CI Runs gần nhất** | — | Commit `12c098c`: Engineering Quality Gates [`47743008026`](https://github.com/danhhoa20005/hoa-nang-mobile/actions/runs/47743008026) (`success`) & Production Hardening / Asset Pipeline CI [`47743008160`](https://github.com/danhhoa20005/hoa-nang-mobile/actions/runs/47743008160) (`success`, 6/6 jobs xanh) |
+| **Live Green CI Runs gần nhất** | — | Commit `12c098c`: Engineering Quality Gates [`47743008026`](https://github.com/danhhoa20005/kindexa/actions/runs/47743008026) (`success`) & Production Hardening / Asset Pipeline CI [`47743008160`](https://github.com/danhhoa20005/kindexa/actions/runs/47743008160) (`success`, 6/6 jobs xanh) |
 
 > [!IMPORTANT]
 > Mọi số liệu cũ trong tài liệu lịch sử `docs/production_hardening/09_FINAL_SCORECARD.md` (94,5/100 hay coverage 75,44% ngày 01/12) **không được coi là hiện hành**. Toàn bộ bảng dưới đây chỉ dùng kết quả đo trực tiếp từ baseline `4a8d02d` / `e704df6` và kết quả thực chạy sau Wave 1 ngày `2026-12-04`.

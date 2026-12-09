@@ -3,7 +3,7 @@ name: Mobile Signed Release Build (Manual / Tag Only)
 # Release workflow tách biệt khỏi PR CI (HN-R12).
 # Chạy thủ công qua workflow_dispatch hoặc tag v*.*.*, yêu cầu môi trường được bảo vệ
 # với keystore production thật — TUYỆT ĐỐI không dùng allowDebugReleaseSigning.
-# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`hoa-nang-mobile`).
+# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`kindexa`).
 
 on:
   workflow_dispatch:
@@ -73,19 +73,44 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Pre-release static, secret, version provenance & unit gate (TZ=UTC)
+      - name: Pre-release static, secret, version provenance, Store URLs & unit gate (TZ=UTC)
         working-directory: ${{ steps.layout.outputs.mobile_dir }}
         env:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
+          API_URL: ${{ github.event.inputs.api_base_url || vars.PROD_API_BASE_URL }}
+          PRIVACY_URL: ${{ vars.PRIVACY_POLICY_URL }}
+          TERMS_URL: ${{ vars.TERMS_URL }}
+          SUPPORT_URL: ${{ vars.SUPPORT_URL }}
+          ACCOUNT_DELETION_URL: ${{ vars.ACCOUNT_DELETION_URL }}
         run: |
           python3 tools/scan_secrets.py --self-test
           python3 tools/scan_secrets.py
+          python3 tools/verify_supply_chain.py --self-test
+          python3 tools/verify_supply_chain.py
+          python3 tools/verify_distribution_channel.py
           python3 tools/verify_version_provenance.py --self-test
           if [[ "$REF_TYPE" == "tag" ]]; then
-            python3 tools/verify_version_provenance.py --git-tag "$REF_NAME" --git-sha "$GITHUB_SHA" --channel store
+            python3 tools/verify_version_provenance.py \
+              --git-tag "$REF_NAME" \
+              --git-sha "$GITHUB_SHA" \
+              --channel store \
+              --require-store-urls \
+              --api-url "$API_URL" \
+              --privacy-url "$PRIVACY_URL" \
+              --terms-url "$TERMS_URL" \
+              --support-url "$SUPPORT_URL" \
+              --account-deletion-url "$ACCOUNT_DELETION_URL"
           else
-            python3 tools/verify_version_provenance.py --git-sha "$GITHUB_SHA" --channel store
+            python3 tools/verify_version_provenance.py \
+              --git-sha "$GITHUB_SHA" \
+              --channel store \
+              --require-store-urls \
+              --api-url "$API_URL" \
+              --privacy-url "$PRIVACY_URL" \
+              --terms-url "$TERMS_URL" \
+              --support-url "$SUPPORT_URL" \
+              --account-deletion-url "$ACCOUNT_DELETION_URL"
           fi
           flutter pub get --enforce-lockfile
           flutter analyze --fatal-infos --fatal-warnings
@@ -139,7 +164,7 @@ jobs:
       - name: Upload signed AAB & SHA-256 provenance
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: hoa-nang-android-aab-${{ github.sha }}
+          name: kindexa-android-aab-${{ github.sha }}
           path: |
             ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/app-release.aab
             ${{ steps.layout.outputs.mobile_prefix }}build/app/outputs/bundle/release/app-release.aab.sha256

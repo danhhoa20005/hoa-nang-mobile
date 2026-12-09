@@ -41,8 +41,10 @@ echo "=== [4/5] Structural Quality Metrics Ratchet & LOC Advisory ==="
 dart run tools/check_quality_metrics.dart
 
 if [[ "$MODE" == "--full" ]]; then
-  echo "=== [5/5] Full Flutter Test Suite ==="
-  flutter test -r compact
+  echo "=== [5/5] Full Flutter Test Suite (TZ=UTC + Multi-Timezone Contract) ==="
+  TZ=UTC flutter test -r compact
+  TZ=Asia/Ho_Chi_Minh flutter test test/core/formatting/formatters_timezone_test.dart -r compact
+  TZ=America/Los_Angeles flutter test test/core/formatting/formatters_timezone_test.dart -r compact
 else
   echo "=== [5/5] Fast mode complete (run --full before PR/handover to execute flutter test) ==="
 fi

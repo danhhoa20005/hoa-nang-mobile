@@ -1,9 +1,9 @@
 # 00 — Baseline & Reconciled Environment Snapshot
 
 - **Ngày chốt baseline:** 01/12/2026
-- **Repository làm việc:** `/Users/MAC/Developer/school-management-mobile` (`mobile/` đồng bộ với `danhhoa20005/hoa-nang-mobile`)
+- **Repository làm việc:** `/Users/MAC/Developer/school-management-mobile` (`mobile/` đồng bộ với `danhhoa20005/kindexa`)
 - **Nhánh backend chuẩn (chỉ đọc, không sửa):** `Khoa` (`74ca36e`)
-- **Commit baseline trước Hardening:** `32b5a0a` (`feature/khoa-mobile-complete`, bao gồm bản đồng bộ `aa8fbdc` trên `danhhoa20005/hoa-nang-mobile` + thiết kế Sunny Garden)
+- **Commit baseline trước Hardening:** `32b5a0a` (`feature/khoa-mobile-complete`, bao gồm bản đồng bộ `aa8fbdc` trên `danhhoa20005/kindexa` + thiết kế Sunny Garden)
 - **Nhánh triển khai Production Hardening:** `fix/production-hardening-v1` (tách từ `32b5a0a`, không sửa `main` hoặc `Khoa`)
 
 ## 1. Công cụ & Môi trường thực tế đã xác minh

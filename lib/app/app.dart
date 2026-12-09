@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -369,8 +370,7 @@ class _SchoolAppState extends State<SchoolApp> {
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(roleTheme, Brightness.light),
-      darkTheme: AppTheme.build(roleTheme, Brightness.dark),
-      themeMode: settings.themeMode,
+      themeMode: ThemeMode.light,
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -380,6 +380,14 @@ class _SchoolAppState extends State<SchoolApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: _router,
+      onNavigationNotification: (notification) {
+        final lifecycle = WidgetsBinding.instance.lifecycleState;
+        if (lifecycle != null && lifecycle != AppLifecycleState.detached) {
+          final canHandle = isAuthenticated || notification.canHandlePop || _router.canPop();
+          unawaited(SystemNavigator.setFrameworkHandlesBack(canHandle));
+        }
+        return true;
+      },
       // NOTE: BLoC ngữ cảnh (con/lớp đang chọn) gắn theo phiên, nằm trên
       // Navigator để cả màn trong shell và màn toàn màn hình dùng chung;
       // AppOfflineBanner đặt toàn cục để cả ~130 route (gồm màn push) đều hiển thị khi mất mạng.

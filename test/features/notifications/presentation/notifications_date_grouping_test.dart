@@ -31,7 +31,7 @@ void main() {
         status: AuthStatus.authenticated,
         session: AuthSession(
           user: AuthUser(id: 'u1', username: 'ph1', role: UserRole.parent, rawRole: 'parent', fullName: 'Phụ huynh'),
-          tenant: Tenant(id: 't1', code: 'HN01', name: 'Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'HN01', name: 'Kindexa', status: 'active'),
         ),
       ),
     );

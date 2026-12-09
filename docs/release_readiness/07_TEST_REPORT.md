@@ -1,8 +1,8 @@
 # 07. BÁO CÁO KIỂM THỬ & ĐỘ PHỦ MÃ NGUỒN (TEST & COVERAGE REPORT)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Dự án:** Kindexa — Mobile App (`school_mobile` `0.2.0+2`)  
 **Ngày kiểm định:** `2026-12-07`  
-**Baseline Commit:** Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2`) · Standalone `hoa-nang-mobile` (`main`) `12c098c26b1bc560fdc0296401283c5d9eda237e`  
+**Baseline Commit:** Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2`) · Standalone `kindexa` (`main`) `12c098c26b1bc560fdc0296401283c5d9eda237e`  
 **Tổng kết bộ test tự động cục bộ:** **`1,264` PASS / `0` FAIL / `0` SKIP** (thoát mã `0`)
 
 ---

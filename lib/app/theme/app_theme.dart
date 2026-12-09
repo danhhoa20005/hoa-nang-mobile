@@ -6,11 +6,11 @@ import '../../core/widgets/lucian_push_transition.dart';
 import 'app_colors.dart';
 import 'app_tokens.dart';
 
-/// Ngữ cảnh vai trò người dùng. Hệ thống **Duolingo × Hoa Nắng v7.0** giữ thống nhất bảng màu
+/// Ngữ cảnh vai trò người dùng. Hệ thống **Duolingo × Kindexa v7.0** giữ thống nhất bảng màu
 /// Snow/Night tương phản cao và tạo sắc thái nhận diện dịu giữa Phụ huynh và Nhân sự nhà trường.
 enum RoleTheme { neutral, parent, teacher }
 
-/// Xây dựng [ThemeData] Material 3 chuẩn **Duolingo × Hoa Nắng v7.0** (`design-system/tokens.json`).
+/// Xây dựng [ThemeData] Material 3 chuẩn **Duolingo × Kindexa v7.0** (`design-system/tokens.json`).
 ///
 /// Nền Snow (`#FFFFFF`) / Polar (`#F7F7F7`) tách lớp bằng viền Swan (`#E5E5E5`) dày `2dp`,
 /// nút tactile xanh Feather Green (`#357D00` Light / `#58CC02` Dark) đạt chuẩn WCAG 2.2 AA/AAA,

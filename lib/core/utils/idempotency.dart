@@ -20,3 +20,29 @@ String generateIdempotencyKey() {
   }
   return buf.toString();
 }
+
+/// Quản lý khóa `Idempotency-Key` theo phiên biểu mẫu tiền tệ / chuyển lớp (`BIZ-03`):
+/// - Giữ nguyên cùng một khóa khi người dùng thử lại cùng một payload (chống ghi đúp khi mạng chập chờn).
+/// - Tự động xoay sang UUID v4 mới nếu người dùng sửa số tiền/phương thức/tham chiếu/lớp sau một lần gửi lỗi,
+///   tránh backend trả kết quả hoặc lỗi `409` của payload cũ (trừ khi caller truyền `pinnedKey` cố định trong test).
+final class IdempotencyKeySlot {
+  IdempotencyKeySlot({String? pinnedKey, String Function()? generator})
+    : _pinnedKey = pinnedKey,
+      _generator = generator ?? generateIdempotencyKey,
+      _currentKey = pinnedKey ?? (generator ?? generateIdempotencyKey)();
+
+  final String? _pinnedKey;
+  final String Function() _generator;
+  String _currentKey;
+  String? _lastSignature;
+
+  String get currentKey => _currentKey;
+
+  String resolveForPayload(String signature) {
+    if (_pinnedKey == null && _lastSignature != null && _lastSignature != signature) {
+      _currentKey = _generator();
+    }
+    _lastSignature = signature;
+    return _currentKey;
+  }
+}

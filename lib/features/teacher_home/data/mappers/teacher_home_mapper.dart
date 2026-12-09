@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/teacher_home_entities.dart';
@@ -214,7 +216,7 @@ abstract final class TeacherHomeMapper {
   /// `GET /nutrition/classrooms/:id/dietary-alerts` — `count`, `classroomName`,
   /// `blockedAllergens` và `data` đều nằm ở top-level.
   static DietaryAlertsOverview dietaryAlerts(JsonMap body) {
-    final alerts = requireDataList(body)
+    final alerts = requireStrictDataList(body)
         .map(
           (json) => StudentDietaryAlert(
             studentId: json.id('studentId') ?? json.id('_id') ?? '',
@@ -254,16 +256,21 @@ abstract final class TeacherHomeMapper {
   }
 
   static List<String> _parseAllergens(Object? raw) {
-    if (raw is! List<Object?>) return const [];
+    if (raw == null) return const [];
+    if (raw is! List<Object?>) {
+      throw const AppException(MalformedResponseFailure(message: 'Invalid teacher dietary alert allergies field'));
+    }
     return raw
         .map(
           (e) => switch (e) {
             final String s => s.trim(),
             final Map<String, Object?> m => [
-              m.str('allergen'),
+              m.str('allergen') ?? m.str('name'),
               m.str('note'),
             ].whereType<String>().where((s) => s.trim().isNotEmpty).join(' — '),
-            _ => '',
+            _ => throw const AppException(
+              MalformedResponseFailure(message: 'Corrupted teacher dietary alert allergy entry'),
+            ),
           },
         )
         .where((s) => s.isNotEmpty)

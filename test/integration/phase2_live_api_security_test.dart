@@ -63,7 +63,7 @@ void main() {
 
   tearDownAll(sl.reset);
 
-  Future<void> loginAs(String username, {String schoolCode = 'HOANANG-A'}) async {
+  Future<void> loginAs(String username, {String schoolCode = 'KINDEXA-A'}) async {
     final res = await sl<AuthRepository>().login(
       LoginCredentials(username: username, password: _pass, schoolCode: schoolCode),
     );
@@ -337,7 +337,7 @@ void main() {
     () async {
       final today = SchoolTime.todayKey();
 
-      // SEC-01 & SEC-04: Parent 2 (cùng trường HOANANG-A) thử đọc/ghi dữ liệu con của Parent 1 (Gia Hân).
+      // SEC-01 & SEC-04: Parent 2 (cùng trường KINDEXA-A) thử đọc/ghi dữ liệu con của Parent 1 (Gia Hân).
       await loginAs('parent2');
       expect((await sl<StudentRepository>().getStudentDetail(giaHanId)).failureOrNull, isA<ForbiddenFailure>());
       expect(
@@ -371,8 +371,8 @@ void main() {
       );
       await logoutNow();
 
-      // SEC-01 (Cross-Tenant): Parent B (HOANANG-B) thử truy cập học sinh của HOANANG-A.
-      await loginAs('parent_b', schoolCode: 'HOANANG-B');
+      // SEC-01 (Cross-Tenant): Parent B (KINDEXA-B) thử truy cập học sinh của KINDEXA-A.
+      await loginAs('parent_b', schoolCode: 'KINDEXA-B');
       final bDetail = (await sl<StudentRepository>().getStudentDetail(giaHanId)).failureOrNull;
       expect(bDetail, anyOf(isA<ForbiddenFailure>(), isA<NotFoundFailure>()));
       final bInvoices = (await sl<TuitionRepository>().getStudentInvoices(giaHanId)).failureOrNull;
@@ -434,9 +434,9 @@ void main() {
         UpdatePersonalProfileInput(
           fullName: profileBefore.fullName.isEmpty ? 'Cô Nguyễn Thị Mai' : profileBefore.fullName,
           phone: '0908887766',
-          email: 'gv.mai@hoanang.edu.vn',
+          email: 'gv.mai@kindexa.vn',
           ethnicity: 'Kinh',
-          address: 'Số 12 Đường Hoa Nắng',
+          address: 'Số 12 Đường Kindexa',
           bankAccount: profileBefore.employee != null
               ? const PersonalBankAccount(
                   bankName: 'VCB',

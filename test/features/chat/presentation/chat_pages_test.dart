@@ -22,7 +22,7 @@ class _MockChatThreadBloc extends MockBloc<ChatThreadEvent, ChatThreadState> imp
 
 const _session = AuthSession(
   user: AuthUser(id: 'u1', username: 'parent', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
-  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Hoa Nắng A', status: 'active'),
+  tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Kindexa A', status: 'active'),
 );
 
 void main() {

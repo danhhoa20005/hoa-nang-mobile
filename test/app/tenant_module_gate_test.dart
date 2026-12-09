@@ -74,7 +74,7 @@ void main() {
     when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.unknown));
     await tester.pumpWidget(_app(authBloc, const SplashPage()));
     await tester.pump();
-    expect(find.text('Hoa Nắng'), findsAtLeastNWidgets(1));
+    expect(find.text('Kindexa'), findsAtLeastNWidgets(1));
     expect(find.text('Đang kiểm tra phiên đăng nhập...'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });

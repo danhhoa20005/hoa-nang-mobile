@@ -54,7 +54,7 @@
   "chatArchivedSuccess": "Conversation archived.",
   "chatSafetyAction": "Safety & school escalation",
   "chatSafetyTitle": "School messaging safety",
-  "chatSafetyBody": "Hoa Nang messaging only connects verified parents with their child's homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.",
+  "chatSafetyBody": "Kindexa messaging only connects verified parents with their child's homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.",
   "rdChatFilterInbox": "Inbox",
   "rdChatFilterArchived": "Archived",
   "rdChatUnarchiveAction": "Unarchive",

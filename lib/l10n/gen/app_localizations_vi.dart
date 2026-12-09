@@ -2334,7 +2334,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get chatSafetyBody =>
-      'Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.';
+      'Hệ thống tin nhắn Kindexa chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.';
 
   @override
   String get rdChatFilterInbox => 'Hộp thư';
@@ -2685,7 +2685,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get appName => 'Hoa Nắng School';
+  String get appName => 'Kindexa';
 
   @override
   String get commonRetry => 'Thử lại';
@@ -2926,7 +2926,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authSchoolCode => 'Mã trường';
 
   @override
-  String get authSchoolCodeHint => 'Ví dụ: HOANANG-A';
+  String get authSchoolCodeHint => 'Ví dụ: KINDEXA-A';
 
   @override
   String get authSchoolCodeRequired => 'Tài khoản này tồn tại ở nhiều trường. Vui lòng nhập mã trường.';
@@ -3142,7 +3142,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get authBrandShort => 'Hoa Nắng';
+  String get authBrandShort => 'Kindexa';
 
   @override
   String get authBrandPillPreschool => 'Mầm Non';
@@ -9871,7 +9871,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get parentHomeExploreBannerLine1 => 'Cùng bé khám phá';
 
   @override
-  String get parentHomeExploreBannerLine2 => 'mỗi ngày tại Hoa Nắng';
+  String get parentHomeExploreBannerLine2 => 'mỗi ngày tại Kindexa';
 
   @override
   String get parentHomeUnverifiedBadge => 'Chưa xác minh';
@@ -13644,7 +13644,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsTextSizeLarge => 'To';
 
   @override
-  String get settingsTextSizePreview => 'Hoa Nắng đồng hành cùng bé mỗi ngày';
+  String get settingsTextSizePreview => 'Kindexa đồng hành cùng bé mỗi ngày';
 
   @override
   String get settingsHaptics => 'Rung phản hồi';
@@ -13734,8 +13734,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsTerms => 'Điều khoản sử dụng';
 
   @override
-  String get settingsTermsIntro =>
-      'Quy định sử dụng cổng thông tin Hoa Nắng School dành cho phụ huynh và nhân sự nhà trường.';
+  String get settingsTermsIntro => 'Quy định sử dụng cổng thông tin Kindexa dành cho phụ huynh và nhân sự nhà trường.';
 
   @override
   String get settingsTermsAccountsTitle => 'Tài khoản do nhà trường cấp';
@@ -13979,7 +13978,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get menuShortcutStudentLeaves => 'Đơn xin nghỉ học sinh';
 
   @override
-  String get brandKitTitle => 'Bộ nhận diện Hoa Nắng';
+  String get brandKitTitle => 'Bộ nhận diện Kindexa';
 
   @override
   String get brandKitTabLogo => 'Logo';
@@ -14093,7 +14092,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get brandKitGlassFullBody => 'Mầm Non 3D Toàn thân';
 
   @override
-  String get brandKitGlassBadge => 'Huy hiệu Hoa Nắng';
+  String get brandKitGlassBadge => 'Huy hiệu Kindexa';
 
   @override
   String get brandKitGlassAppIconTransparent => 'App Icon 3D Trong suốt';
@@ -14276,7 +14275,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get brandKitPatternSprout => 'Mầm lá';
 
   @override
-  String get brandKitPatternFlower => 'Hoa nắng';
+  String get brandKitPatternFlower => 'Hoa xuân';
 
   @override
   String get brandKitPatternCloud => 'Mây trời';
@@ -14340,7 +14339,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsUpdateAvailableMessage =>
-      'Đã có bản phát hành mới của Hoa Nắng School. Bạn có thể xem chi tiết thay đổi qua liên kết chính thức bên dưới.';
+      'Đã có bản phát hành mới của Kindexa. Bạn có thể xem chi tiết thay đổi qua liên kết chính thức bên dưới.';
 
   @override
   String settingsUpdateCurrentBadge(String version) {
@@ -14392,7 +14391,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsUpdatePermissionRequired =>
-      'Vui lòng bật quyền cho phép cài đặt cập nhật từ Hoa Nắng School trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.';
+      'Vui lòng bật quyền cho phép cài đặt cập nhật từ Kindexa trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.';
 
   @override
   String get settingsUpdateInstallerLaunched =>
@@ -14455,6 +14454,108 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsPushOpenOsBtn => 'Mở cài đặt thông báo của máy';
+
+  @override
+  String get menuSectionSchoolCoordination => 'Phối hợp nhà trường';
+
+  @override
+  String get menuSectionPrincipalLeadership => 'Điều hành & truyền thông trường';
+
+  @override
+  String get menuSectionPersonalHr => 'Chấm công & chế độ cá nhân';
+
+  @override
+  String get settingsSectionAccountSecurity => 'Tài khoản & bảo mật';
+
+  @override
+  String get settingsSectionSupportLegal => 'Hỗ trợ & pháp lý';
+
+  @override
+  String get menuSubParentAttendance => 'Ngày đi học & chuyên cần tháng';
+
+  @override
+  String get menuSubParentNutrition => 'Món ăn theo bữa & dinh dưỡng';
+
+  @override
+  String get menuSubParentLeave => 'Gửi đơn xin nghỉ cho giáo viên';
+
+  @override
+  String get menuSubParentClassNews => 'Hoạt động & dặn dò từ cô giáo';
+
+  @override
+  String get menuSubChildProfile => 'Thông tin học sinh & lịch sử lớp';
+
+  @override
+  String get menuSubChildHealth => 'Cân đo, thể chất & lưu ý dị ứng';
+
+  @override
+  String get menuSubProfileRequests => 'Đề nghị chỉnh sửa hồ sơ của bé';
+
+  @override
+  String get menuSubTuition => 'Khoản thu, biên lai & lịch sử đóng';
+
+  @override
+  String get menuSubNotifications => 'Tin tức chung & nhắc báo hệ thống';
+
+  @override
+  String get menuSubFeedback => 'Gửi góp ý tới Ban Giám hiệu';
+
+  @override
+  String get menuSubCareBook => 'Nhật ký ăn ngủ & sinh hoạt ngày';
+
+  @override
+  String get menuSubParentPickup => 'Người đón hộ & mã đón an toàn';
+
+  @override
+  String get menuSubMessages => 'Trao đổi trực tiếp trên ứng dụng';
+
+  @override
+  String get menuSubClassAttendance => 'Sĩ số, đến muộn & vắng mặt';
+
+  @override
+  String get menuSubTeacherPickups => 'Xác thực người đón & bàn giao';
+
+  @override
+  String get menuSubStudentLeaves => 'Theo dõi đơn phép phụ huynh gửi';
+
+  @override
+  String get menuSubTeacherClassNews => 'Đăng bản tin & hoạt động lớp';
+
+  @override
+  String get menuSubClassAllergies => 'Khẩu phần ngày & cảnh báo dị ứng';
+
+  @override
+  String get menuSubAssignedTasks => 'Việc được giao & báo cáo tiến độ';
+
+  @override
+  String get menuSubAssignDeptTasks => 'Phân công & giám sát các bộ phận';
+
+  @override
+  String get menuSubPrincipalClassNews => 'Theo dõi bảng tin các khối lớp';
+
+  @override
+  String get menuSubInternalNotices => 'Văn bản & bản tin nội bộ trường';
+
+  @override
+  String get menuSubTimekeeping => 'Vào/ra ca & giải trình bù công';
+
+  @override
+  String get menuSubSchedule => 'Ca trực & phân công trong tuần';
+
+  @override
+  String get menuSubTimesheets => 'Đối soát & xác nhận công tháng';
+
+  @override
+  String get menuSubStaffLeave => 'Tạo & theo dõi đơn nghỉ phép';
+
+  @override
+  String get menuSubPayroll => 'Chi tiết lương & phụ cấp tháng';
+
+  @override
+  String get menuSubTabDestination => 'Mở nhanh phân hệ chính';
+
+  @override
+  String get shellBackAgainToExit => 'Vuốt hoặc bấm Quay lại lần nữa để thoát ứng dụng';
 
   @override
   String get payrollTitle => 'Phiếu lương của tôi';

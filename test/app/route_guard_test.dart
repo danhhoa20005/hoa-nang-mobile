@@ -216,5 +216,87 @@ void main() {
       expect(resolveRedirect(hr, StaffPayrollPaths.payrollFor(UserRole.hr)), AppPaths.moduleUnavailable);
       expect(resolveRedirect(hr, StaffTimekeepingPaths.timekeepingFor(UserRole.hr)), AppPaths.moduleUnavailable);
     });
+
+    test('SEC-03-T01: chuẩn hóa query string và dấu / cuối cho route pháp lý, tài khoản và deep link push', () {
+      const signedOut = AuthState(status: AuthStatus.unauthenticated);
+      expect(resolveRedirect(signedOut, '/privacy?lang=en'), isNull);
+      expect(resolveRedirect(signedOut, '/terms/?from=login'), isNull);
+      expect(resolveRedirect(signedOut, '/login?reason=expired'), isNull);
+
+      final parent = _auth(UserRole.parent);
+      expect(resolveRedirect(parent, '/account/profile?from=push'), isNull);
+      expect(resolveRedirect(parent, '/account/profile/edit/'), isNull);
+      expect(resolveRedirect(parent, '/account/password?step=1'), isNull);
+
+      final nurse = _auth(UserRole.guard, position: 'nurse');
+      expect(resolveRedirect(nurse, '/guard/gate?tab=otp'), AppPaths.guardHome);
+      expect(resolveRedirect(nurse, '/guard/logs/'), AppPaths.guardHome);
+      expect(resolveRedirect(nurse, '/guard/safety?incident=1'), AppPaths.guardHome);
+    });
+
+    test('SEC-03-T02: ma trận route × role × position chặn chéo các đường dẫn con đặc thù giữa 7 vai trò', () {
+      // 1. Các vai trò không có Chat không bao giờ mở được /<role>/contacts hoặc /<role>/messages/:id
+      for (final role in [UserRole.principal, UserRole.chef, UserRole.accountant, UserRole.hr, UserRole.guard]) {
+        final state = _auth(role);
+        final prefix = AppPaths.prefixFor(role);
+        final home = AppPaths.homeFor(role);
+        expect(resolveRedirect(state, '$prefix/contacts'), home, reason: '${role.name} cấm mở contacts');
+        expect(resolveRedirect(state, '$prefix/messages/conv-1'), home, reason: '${role.name} cấm mở chat thread');
+      }
+
+      // 2. Phụ huynh bị chặn tuyệt đối khỏi mọi route nhân sự nội bộ dưới prefix /parent/*
+      final parent = _auth(UserRole.parent);
+      for (final staffSuffix in [
+        '/payroll',
+        '/my-payroll',
+        '/staff-leave',
+        '/staff-leave/new',
+        '/timekeeping',
+        '/schedule',
+        '/timesheets',
+        '/internal-notices',
+        '/tasks',
+        '/announcements/new',
+        '/students/stu-1',
+        '/care/history',
+      ]) {
+        expect(resolveRedirect(parent, '/parent$staffSuffix'), AppPaths.parentHome, reason: 'parent cấm $staffSuffix');
+      }
+
+      // 3. Nhân sự nội bộ bị chặn khỏi các route đặc quyền phụ huynh dưới prefix /<staff>/*
+      for (final role in AppPaths.staffRoles) {
+        final state = _auth(role);
+        final prefix = AppPaths.prefixFor(role);
+        final home = AppPaths.homeFor(role);
+        for (final parentOnlySuffix in [
+          '/feedback',
+          '/feedback/new',
+          '/profile-requests',
+          '/profile-requests/new',
+          '/health',
+          '/profile',
+          '/leave-requests/new',
+          '/pickups/new',
+        ]) {
+          if (role == UserRole.accountant && parentOnlySuffix == '/tuition') continue;
+          expect(
+            resolveRedirect(state, '$prefix$parentOnlySuffix'),
+            home,
+            reason: '${role.name} cấm $parentOnlySuffix',
+          );
+        }
+        if (role != UserRole.accountant) {
+          expect(resolveRedirect(state, '$prefix/tuition'), home, reason: '${role.name} cấm /tuition');
+          expect(resolveRedirect(state, '$prefix/tuition/inv-1'), home, reason: '${role.name} cấm /tuition/:id');
+        }
+      }
+
+      // 4. Hiệu trưởng & Phó Hiệu trưởng bị chặn /principal/staff-leave/new (canSubmitStaffLeave == false)
+      expect(resolveRedirect(_auth(UserRole.principal), '/principal/staff-leave/new'), AppPaths.principalHome);
+      expect(
+        resolveRedirect(_auth(UserRole.principal, position: 'vice_principal'), '/principal/staff-leave/new'),
+        AppPaths.principalHome,
+      );
+    });
   });
 }

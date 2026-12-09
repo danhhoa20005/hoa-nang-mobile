@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../app/shell/role_shell_scaffold.dart';
 import '../../../../app/shell/selection_scope.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -291,7 +292,13 @@ class _TeacherCareViewState extends State<TeacherCareView> {
     );
     if (!ok || !mounted) return;
     context.read<TeacherCareBloc>().add(const TeacherCareDraftDiscarded());
-    if (popAfter && Navigator.of(context).canPop()) Navigator.of(context).pop();
+    if (popAfter) {
+      if (Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      } else {
+        RoleShellScaffold.maybeNavigateBack(context);
+      }
+    }
   }
 
   @override

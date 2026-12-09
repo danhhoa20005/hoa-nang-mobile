@@ -29,7 +29,7 @@ import '../widgets/pickup_record_card.dart';
 import '../widgets/teacher_pickup_otp_sheet.dart';
 import '../widgets/teacher_roster_tile.dart';
 
-/// Màn bàn giao trả trẻ giáo viên (`/teacher/pickups`, T06) chuẩn bố cục quản lý Hoa Nắng:
+/// Màn bàn giao trả trẻ giáo viên (`/teacher/pickups`, T06) chuẩn bố cục quản lý Kindexa:
 /// [HnPageHeading] + [HnContextSelectorCard] + [LucianInlineAlert] (#072) + [HnStatStrip] (#098)
 /// + danh sách bàn giao an toàn + [LucianMorphActionButton] (#438).
 ///

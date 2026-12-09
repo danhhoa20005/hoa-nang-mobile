@@ -36,7 +36,7 @@ Jest: `backend/tests/*.test.js` và `tests/saas/**` (chatScope, parentStudentSco
 ## 5. Môi trường & kiểm chứng
 
 - LAN `http://192.168.1.150:5001`: health 200, OpenAPI 200 (64 path, thiếu nhiều route). Không có tài khoản test được cấp ⇒ chưa gọi endpoint xác thực trên LAN; không ghi dữ liệu lên server dùng chung.
-- Backend cục bộ cô lập: MongoDB riêng (`127.0.0.1:27091`, thư mục dữ liệu tạm), `SAAS_MODE=phase1e`, port 5055, dữ liệu **giả** từ `seedDemoFull.js` (2 tenant HOANANG-A/B, parent có 2 con ở 2 lớp, teacher/teacher2). Toàn bộ hợp đồng mobile được gọi thật trên môi trường này (xem `02_API_CONTRACT.md`).
+- Backend cục bộ cô lập: MongoDB riêng (`127.0.0.1:27091`, thư mục dữ liệu tạm), `SAAS_MODE=phase1e`, port 5055, dữ liệu **giả** từ `seedDemoFull.js` (2 tenant KINDEXA-A/B, parent có 2 con ở 2 lớp, teacher/teacher2). Toàn bộ hợp đồng mobile được gọi thật trên môi trường này (xem `02_API_CONTRACT.md`).
 
 ## 6. Phát hiện chính
 

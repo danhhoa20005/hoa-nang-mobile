@@ -139,7 +139,7 @@ void main() {
               rawRole: 'parent',
               fullName: 'Phụ Huynh Bé An',
             ),
-            tenant: Tenant(id: '65f1a2b3c4d5e6f7a8b9c0d2', code: 'HOANANG', name: 'Hoa Nắng', status: 'active'),
+            tenant: Tenant(id: '65f1a2b3c4d5e6f7a8b9c0d2', code: 'KINDEXA', name: 'Kindexa', status: 'active'),
           ),
         ),
       );

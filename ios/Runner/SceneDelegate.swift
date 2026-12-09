@@ -18,7 +18,7 @@ final class NativePrivacyShieldManager {
 
   func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
-      name: "vn.hoanang.school/privacy_shield",
+      name: "vn.kindexa.app/privacy_shield",
       binaryMessenger: messenger
     )
     channel.setMethodCallHandler { [weak self] call, result in
@@ -50,7 +50,7 @@ final class NativePrivacyShieldManager {
     blur.tag = Self.coverTag
 
     let title = UILabel()
-    title.text = "Hoa Nắng School"
+    title.text = "Kindexa"
     title.font = UIFont.preferredFont(forTextStyle: .headline)
     title.textColor = .label
     title.translatesAutoresizingMaskIntoConstraints = false

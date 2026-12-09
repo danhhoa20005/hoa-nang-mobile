@@ -190,7 +190,7 @@ abstract final class PureL10n {
   static String pAuthRoleUnsupported([String? locale]) => _isEn(locale) ? 'Unsupported' : 'Không hỗ trợ';
   static String pCoreAllergyPrefix(String allergens, [String? locale]) =>
       _isEn(locale) ? 'Allergy: ${allergens}' : 'Dị ứng: ${allergens}';
-  static String pCoreAppName([String? locale]) => _isEn(locale) ? 'Hoa Nang School' : 'Hoa Nắng School';
+  static String pCoreAppName([String? locale]) => _isEn(locale) ? 'Kindexa' : 'Kindexa';
   static String pCoreApprove([String? locale]) => _isEn(locale) ? 'Approve' : 'Phê duyệt';
   static String pCoreApproved([String? locale]) => _isEn(locale) ? 'Approved' : 'Đã phê duyệt';
   static String pCoreBannerClose([String? locale]) => _isEn(locale) ? 'Close banner' : 'Đóng dải tin';
@@ -1124,7 +1124,7 @@ abstract final class PureL10n {
       ? 'Pickup verification code ready — tap to view securely in the app.'
       : 'Đã có mã xác nhận đón bé — chạm để mở an toàn trong ứng dụng.';
   static String pPushSchoolDefaultTitle([String? locale]) =>
-      _isEn(locale) ? 'Update from Hoa Nang School' : 'Thông báo từ Hoa Nắng School';
+      _isEn(locale) ? 'Update from Kindexa' : 'Thông báo từ Kindexa';
   static String pTaskActionAccepted([String? locale]) => _isEn(locale) ? 'Accepted' : 'Tiếp nhận';
   static String pTaskActionAssigned([String? locale]) => _isEn(locale) ? 'Assigned' : 'Phân công';
   static String pTaskActionCompleted([String? locale]) => _isEn(locale) ? 'Completed' : 'Hoàn tất';

@@ -37,7 +37,7 @@ class _JourneyAdapter implements HttpClientAdapter {
       return _ok({
         'success': true,
         'token': 'e2e-token-$_role',
-        'tenant': {'_id': 't1', 'code': 'HOANANG-A', 'name': 'Hoa Nắng A', 'status': 'active'},
+        'tenant': {'_id': 't1', 'code': 'KINDEXA-A', 'name': 'Kindexa A', 'status': 'active'},
         'user': {
           '_id': _role == 'teacher' ? 'u-gv' : 'u-ph',
           'username': _role,

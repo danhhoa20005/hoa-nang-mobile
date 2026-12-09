@@ -23,5 +23,5 @@ abstract class GuardOpsBaseRepository {
   String nowIsoUtc() => _clock().toUtc().toIso8601String();
 
   /// Đọc mảng bản ghi từ envelope `data`, đóng an toàn bằng `MalformedResponseFailure` khi payload sai định dạng.
-  List<JsonMap> readList(Object? body) => requireDataList(body);
+  List<JsonMap> readList(Object? body) => requireStrictDataList(body);
 }

@@ -1,5 +1,5 @@
 {
-  "pCoreAppName": "Hoa Nang School",
+  "pCoreAppName": "Kindexa",
   "pCoreBrandPillPreschool": "Preschool",
   "pCoreUpdatedAt": "Updated at {time}",
   "@pCoreUpdatedAt": {"placeholders": {"time": {"type": "String"}}},
@@ -148,6 +148,6 @@
   "@pPushChatBodyWithStudent": {"placeholders": {"student": {"type": "String"}, "count": {"type": "int"}}},
   "pPushChatBodyGeneric": "You have {count} unread messages",
   "@pPushChatBodyGeneric": {"placeholders": {"count": {"type": "int"}}},
-  "pPushSchoolDefaultTitle": "Update from Hoa Nang School",
+  "pPushSchoolDefaultTitle": "Update from Kindexa",
   "pPushOtpMaskedNotice": "Pickup verification code ready — tap to view securely in the app."
 }

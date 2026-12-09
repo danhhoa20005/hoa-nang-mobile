@@ -1,10 +1,12 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/pickup_entities.dart';
 
 /// Mapper DTO cho các endpoint đón hộ OTP mới trên nhánh Khoa (`011f72c`).
 abstract final class PickupOtpMapper {
   static PickupStudentSearchPage searchPage(JsonMap body) {
-    final list = requireDataList(body);
+    final list = requireStrictDataList(body);
     final pagination = body.obj('pagination') ?? const <String, Object?>{};
     final items = list.map(_studentItem).where((e) => e.id.isNotEmpty).toList(growable: false);
     return PickupStudentSearchPage(
@@ -18,7 +20,7 @@ abstract final class PickupOtpMapper {
   static PickupStudentSearchItem _studentItem(JsonMap json) {
     final emergency = json.obj('emergencyContact') ?? const <String, Object?>{};
     final pickers = json
-        .objList('authorizedPickers')
+        .strictObjList('authorizedPickers')
         .map(
           (p) => PickupMaskedPicker(
             id: p.id('_id') ?? p.strOr('id'),
@@ -57,8 +59,12 @@ abstract final class PickupOtpMapper {
 
   static PickupOtpChallenge challenge(JsonMap body) {
     final data = requireDataMap(body);
+    final challengeId = data.strOr('challengeId').trim();
+    if (challengeId.isEmpty) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing pickup OTP challengeId'));
+    }
     return PickupOtpChallenge(
-      challengeId: data.strOr('challengeId'),
+      challengeId: challengeId,
       expiresAt: data.dateTime('expiresAt'),
       phoneLast4: data.strOr('phoneLast4'),
       message: body.strOr('message'),

@@ -48,7 +48,7 @@ class _CreateOperatingRequestForm extends StatefulWidget {
 }
 
 class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm> {
-  late final String _idempotencyKey;
+  late final IdempotencyKeySlot _idempotencySlot;
   String _category = 'utilities';
   final _payeeCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
@@ -58,8 +58,7 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
   @override
   void initState() {
     super.initState();
-    // SECURITY: Tạo và ghim DUY NHẤT 1 Idempotency-Key cho cả phiên modal; KHÔNG tạo mới khi retry.
-    _idempotencyKey = widget.pinnedIdempotencyKey ?? generateIdempotencyKey();
+    _idempotencySlot = IdempotencyKeySlot(pinnedKey: widget.pinnedIdempotencyKey);
   }
 
   @override
@@ -85,12 +84,14 @@ class _CreateOperatingRequestFormState extends State<_CreateOperatingRequestForm
       setState(() => _error = l10n.acctErrProposedAmountPositive);
       return;
     }
+    final payee = _payeeCtrl.text.trim();
+    final desc = _descCtrl.text.trim();
     final input = CreateOperatingRequestInput(
       category: _category,
-      payee: _payeeCtrl.text.trim(),
-      description: _descCtrl.text.trim(),
+      payee: payee,
+      description: desc,
       amount: amount,
-      idempotencyKey: _idempotencyKey,
+      idempotencyKey: _idempotencySlot.resolveForPayload('$_category|$payee|$desc|$amount'),
     );
     final bloc = widget.bloc;
     if (bloc != null) {

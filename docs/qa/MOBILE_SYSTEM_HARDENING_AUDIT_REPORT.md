@@ -1,9 +1,9 @@
-# BÁO CÁO MOBILE SYSTEM HARDENING, TỰ CẬP NHẬT APK TRONG ỨNG DỤNG & KIỂM TOÁN SÂU 28 PHÂN HỆ — HOA NẮNG MOBILE
+# BÁO CÁO MOBILE SYSTEM HARDENING, TỰ CẬP NHẬT APK TRONG ỨNG DỤNG & KIỂM TOÁN SÂU 28 PHÂN HỆ — KINDEXA MOBILE
 
 - **Ngày thực hiện:** `2026-12-07`
 - **Nhánh làm việc:** `feat/green-sunshine-rebuild-v3`
 - **Commit cơ sở (`HEAD`):** `f1bd28f1e3ef2d9a9c432079c519adfaf9cc3aa3`
-- **Phiên bản ứng dụng:** `0.2.2+4` (`vn.hoanang.school.school_mobile`)
+- **Phiên bản ứng dụng:** `0.2.2+4` (`vn.kindexa.app`)
 - **Phạm vi mã nguồn:** `mobile/` (`966` tệp `lib/`, `221` tệp `test/`, `28/28` phân hệ) — **`0` chỉnh sửa trên `backend/`**
 - **Kiến trúc bất biến:** Clean Architecture (`presentation -> domain <- data`), Full `Bloc<Event, State>` (`0` `Cubit`), Design System Green & Sunshine (`AppSpacing`/`AppSizes`/`AppRadius`/`AppDurations`).
 
@@ -61,12 +61,12 @@
 
 1. **Cách ly tuyệt đối thông tin xác thực:** `AppUpdateRepositoryImpl` khởi tạo `Dio` độc lập không gắn `AuthInterceptor`, tuyệt đối không bao giờ đính kèm JWT nhà trường tới `api.github.com` hay CDN tải gói cài đặt.
 2. **Xác thực chuỗi chuyển hướng HTTPS & Toàn vẹn tệp `.apk`:**
-   - URL gốc bắt buộc khớp `https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/<tag>/<file>.apk`.
+   - URL gốc bắt buộc khớp `https://github.com/danhhoa20005/kindexa/releases/download/<tag>/<file>.apk`.
    - Tự xử lý tối đa 4 bước redirect (`followRedirects: false`), chỉ chấp nhận `https` thuộc 4 host chính thức của GitHub (`github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `github-releases.githubusercontent.com`).
    - Ghi vào tệp tạm `.part` trong `cacheDir/app_updates/`, đối chiếu tổng số byte nhận được với `apkSizeBytes` / `Content-Length`, kiểm tra 4 byte chữ ký tệp nén `PK\x03\x04` (`0x50 0x4B 0x03 0x04`) trước khi đổi tên sang `.apk` và dọn sạch các gói cũ.
 3. **Ràng buộc đường dẫn Native (`Canonical Path Confinement`) & Tương thích kép (APK nội bộ vs Google Play AAB):**
-   - `MainActivity.kt` kiểm tra `apkFile.canonicalFile.path` bắt buộc nằm bên trong `File(cacheDir, "app_updates").canonicalFile.path` trước khi cấp URI tạm thời qua `FileProvider` (`vn.hoanang.school.school_mobile.fileprovider`).
-   - Trên Android 8.0+ (API 26+), nếu thiết bị chưa bật quyền *"Cài đặt ứng dụng không xác định"* cho Hoa Nắng, ứng dụng lưu `pendingInstallApkPath`, mở thẳng màn hình cài đặt quyền `ACTION_MANAGE_UNKNOWN_APP_SOURCES` của đúng gói ứng dụng và tự động kích hoạt trình cài đặt hệ thống ngay khi người dùng quay lại (`onResume()`).
+   - `MainActivity.kt` kiểm tra `apkFile.canonicalFile.path` bắt buộc nằm bên trong `File(cacheDir, "app_updates").canonicalFile.path` trước khi cấp URI tạm thời qua `FileProvider` (`vn.kindexa.app.fileprovider`).
+   - Trên Android 8.0+ (API 26+), nếu thiết bị chưa bật quyền *"Cài đặt ứng dụng không xác định"* cho Kindexa, ứng dụng lưu `pendingInstallApkPath`, mở thẳng màn hình cài đặt quyền `ACTION_MANAGE_UNKNOWN_APP_SOURCES` của đúng gói ứng dụng và tự động kích hoạt trình cài đặt hệ thống ngay khi người dùng quay lại (`onResume()`).
    - `android/app/build.gradle.kts` tự động phát hiện tác vụ `bundle*` (`flutter build appbundle` cho Google Play) hoặc `-PenableSelfUpdateInstaller=false` để **không** trộn `src/selfupdate/AndroidManifest.xml`, giữ bản AAB lên Store hoàn toàn sạch quyền `REQUEST_INSTALL_PACKAGES` (`A2-P0-03`).
 
 ---
@@ -75,7 +75,7 @@
 
 > **Trạng thái tuân thủ hiện tại:** Thu thập dữ liệu lỗi/phân tích trên môi trường Production đang được **TẮT CỨNG Ở CẢ TẦNG NATIVE VÀ DART** (`firebase_crashlytics_collection_enabled = false`, `firebase_analytics_collection_enabled = false` trong `android/app/src/main/AndroidManifest.xml:50-54`; `FirebaseCrashlyticsCollectionEnabled = false`, `FIREBASE_ANALYTICS_COLLECTION_ENABLED = false` trong `ios/Runner/Info.plist:32-35`; chưa thêm dependency gửi crash tự động ra bên thứ ba khi chưa có phê duyệt quyền riêng tư).
 
-### 4.1. Khung pháp lý & Chính sách nền tảng áp dụng cho Hoa Nắng Mobile
+### 4.1. Khung pháp lý & Chính sách nền tảng áp dụng cho Kindexa
 Ứng dụng mầm non xử lý đồng thời **dữ liệu cá nhân trẻ em**, **dữ liệu sức khỏe/dị ứng/nhiệt độ**, **mã OTP đón trả trẻ** và **dữ liệu học phí/lương nhân sự**:
 1. **Luật Bảo vệ dữ liệu cá nhân Việt Nam số `91/2025/QH15` & Nghị định `356/2025/NĐ-CP`:** Dữ liệu trẻ em, sức khỏe và tài chính thuộc nhóm dữ liệu cá nhân nhạy cảm; mọi luồng chuyển dữ liệu chẩn đoán ra máy chủ nước ngoài hoặc bên thứ ba phải có đánh giá tác động xử lý/chuyển dữ liệu xuyên biên giới, cơ chế đồng ý minh bạch của cha/mẹ hoặc người giám hộ và nguyên tắc tối thiểu hóa dữ liệu.
 2. **Apple App Store Review Guidelines (§1.3 Kids Category / §5.1.1-5.1.2 Privacy) & Google Play Families / Data Safety Policy:** Cấm gắn định danh quảng cáo, cấm gửi PII của trẻ em (họ tên, ngày sinh, mã học sinh, nội dung tin nhắn, OTP, ghi chú y tế) vào crash breadcrumbs, custom keys hoặc URL query trong báo cáo lỗi.
@@ -84,7 +84,7 @@
 
 | Tiêu chí | Phương án A: Firebase Crashlytics (`firebase_crashlytics`) | Phương án B: Sentry Flutter (`sentry_flutter`) | Phương án C: Endpoint Chẩn đoán Nội bộ (`POST /diagnostics/client-errors`) |
 |---|---|---|---|
-| **Hạ tầng sẵn có** | Tận dụng ngay project Firebase đang dùng cho FCM (`firebase_core` đã tích hợp). | Cần thuê SaaS Sentry hoặc tự vận hành cụm Sentry self-hosted (Docker/ClickHouse). | Đặt trực tiếp trên hạ tầng Backend Hoa Nắng tại Việt Nam, không chuyển dữ liệu qua bên thứ ba. |
+| **Hạ tầng sẵn có** | Tận dụng ngay project Firebase đang dùng cho FCM (`firebase_core` đã tích hợp). | Cần thuê SaaS Sentry hoặc tự vận hành cụm Sentry self-hosted (Docker/ClickHouse). | Đặt trực tiếp trên hạ tầng Backend Kindexa tại Việt Nam, không chuyển dữ liệu qua bên thứ ba. |
 | **Bắt lỗi Native (Kotlin/Swift/NDK/Impeller)** | Rất mạnh (hỗ trợ đầy đủ Java/Kotlin, Objective-C/Swift, ANR, OOM, symbolication dSYM/R8). | Rất mạnh (`sentry-native` + Cocoa + Android NDK + Flutter Dart frames). | Hạn chế ở lỗi native crash tức thời (chủ yếu bắt lỗi `FlutterError.onError` và `PlatformDispatcher.instance.onError`). |
 | **Kiểm soát lọc PII trước khi rời thiết bị (`beforeSend`)** | Không có hook `beforeSend` toàn cục cho gói crash native; phải kiểm soát chặt tại điểm gọi `recordError` thông qua `RedactedLogger.redact(...)` và tắt hoàn toàn custom user ID / auto breadcrumbs. | Có hook `options.beforeSend` và `beforeBreadcrumb` ngay trên thiết bị để xóa/ẩn mọi chuỗi khớp PII trước khi mã hóa gửi đi. | Toàn quyền kiểm soát schema JSON tối giản ngay tại client và máy chủ trường học. |
 | **Tuân thủ dữ liệu trong nước (`91/2025/QH15`)** | Dữ liệu lưu trên hạ tầng Google Cloud (cần hồ sơ thông báo chuyển dữ liệu cá nhân ra nước ngoài nếu có mã định danh thiết bị). | Bản Cloud lưu nước ngoài; bản Self-hosted đặt tại Việt Nam đạt chuẩn nội địa hóa nhưng tốn chi phí vận hành. | Đạt mức cao nhất về chủ quyền dữ liệu trong nước; dễ dàng tách biệt theo từng `tenant` trường học. |
@@ -121,7 +121,7 @@
    - `[5/5]` **Full Flutter Test Suite (`TZ=UTC`, bao gồm `14/14` Golden Tests `0.00%` diff):** **`1.290/1.290 PASS` (`0` `FAIL`, `0` `SKIP`)** — **`PASS`**
 4. **Kiểm chứng biên dịch Android Native & Hợp nhất Manifest (`task-14692` & manifest check):**
    - `./gradlew :app:compileDebugKotlin :app:processReleaseMainManifest -PallowDebugReleaseSigning=true`: **`BUILD SUCCESSFUL`**.
-   - Bản APK tự cập nhật chứa đầy đủ `android.permission.REQUEST_INSTALL_PACKAGES`, `vn.hoanang.school.school_mobile.fileprovider` và `firebase_crashlytics_collection_enabled=false`.
+   - Bản APK tự cập nhật chứa đầy đủ `android.permission.REQUEST_INSTALL_PACKAGES`, `vn.kindexa.app.fileprovider` và `firebase_crashlytics_collection_enabled=false`.
    - Bản Google Play Store (`-PenableSelfUpdateInstaller=false` / `bundleRelease`): **`0` `REQUEST_INSTALL_PACKAGES`** (`STORE_AAB_MANIFEST_CLEAN`).
 5. **Bảo toàn biên giới kho mã:**
    - `git status --short backend/` rỗng tuyệt đối (**`0` thay đổi trên Backend**).
@@ -137,7 +137,7 @@
 | `DEP-BE-03` | `tuition` (`GET /finance/payments/invoice/:id`, `/adjustments/:id`, `/receipt/:paymentId`) | Mobile đã lọc chéo `invoiceId == targetInvoiceId` và kiểm tra `expectedInvoiceId` trên `TuitionReceiptBloc`. | Backend cần bảo đảm mọi bản ghi trả về từ các endpoint tài chính luôn đính kèm trường `invoiceId` và `studentId` chuẩn hóa, đồng thời kiểm tra quyền sở hữu `parent -> student -> invoice -> payment` ở mọi endpoint chi tiết biên lai. |
 | `DEP-BE-04` | `leave_requests`, `kitchen_ops`, `hr_ops`, `guard_ops`, `profile_requests` | Mobile đã giữ khóa unknown-write (`TimeoutFailure`/`NetworkFailure`) và truyền/giữ `Idempotency-Key` trên các giao dịch thu tiền & phê duyệt trọng yếu. | Mở rộng middleware kiểm tra `Idempotency-Key` (TTL tối thiểu 24h theo cặp `tenantId + userId + endpoint + key`) cho toàn bộ lệnh ghi còn lại: tạo đơn xin nghỉ, xuất/nhập kho bếp, bàn giao cổng bảo vệ, tạo/duyệt phiếu lương và yêu cầu sửa hồ sơ. |
 | `DEP-BE-05` | `notifications` & `chat` (FCM Mobile-First M2/M3) | Mobile đã hoàn tất tầng client FCM (`PushNotificationBloc`, FID mode, kênh thông báo, điều hướng cold/warm start) và đang giữ trạng thái trung thực chờ xác nhận thiết bị thật + Backend. | Triển khai đầy đủ hợp đồng `PUT /push/devices/current`, `DELETE /push/devices/current`, Transactional Outbox gửi FCM v1 theo `fid` và thu hồi token theo phiên đăng xuất theo tài liệu bàn giao Backend M2. |
-| `DEP-BE-06` | `app_update` (Phát hành GitHub Releases) | Mobile tự động trích xuất tài nguyên `.apk` đính kèm trong `assets[]` của `releases/latest` để bật nút `"Cập nhật ngay"` một chạm (nếu bản release chưa đính kèm `.apk`, hộp thoại tự động lùi về chế độ hiển thị ghi chú & liên kết an toàn). | Khi xuất bản tag `v*.*.*` cho kênh phân phối nội bộ trên kho `danhhoa20005/hoa-nang-mobile`, quy trình phát hành cần biên dịch APK với `--dart-define=APP_CHANNEL=internal` và đính kèm tệp `.apk` chính thức cùng `SHA256SUMS.txt` (hoặc trường `digest` `sha256:...`) vào mục `Assets` của GitHub Release. |
+| `DEP-BE-06` | `app_update` (Phát hành GitHub Releases) | Mobile tự động trích xuất tài nguyên `.apk` đính kèm trong `assets[]` của `releases/latest` để bật nút `"Cập nhật ngay"` một chạm (nếu bản release chưa đính kèm `.apk`, hộp thoại tự động lùi về chế độ hiển thị ghi chú & liên kết an toàn). | Khi xuất bản tag `v*.*.*` cho kênh phân phối nội bộ trên kho `danhhoa20005/kindexa`, quy trình phát hành cần biên dịch APK với `--dart-define=APP_CHANNEL=internal` và đính kèm tệp `.apk` chính thức cùng `SHA256SUMS.txt` (hoặc trường `digest` `sha256:...`) vào mục `Assets` của GitHub Release. |
 
 ---
 
@@ -146,7 +146,7 @@
 > **Tài liệu chuẩn hóa kế nhiệm:** Toàn bộ kết quả đối chiếu mã nguồn, bằng chứng Red → Green → Regression cho `AUD-01..16`, danh mục lỗi mới `NEW-xxx`, ma trận `28/28` phân hệ (`R01..R28`) và `72/72` nhóm kịch bản kiểm thử (`A01-T01..A16-T03`) được ghi nhận đầy đủ tại `docs/qa/FINAL_MOBILE_DEEP_AUDIT_FIX_REPORT.md`. Phụ lục này đính chính các điểm lệch ký hiệu, trạng thái SHA và mức nghiêm ngặt hợp đồng của bản báo cáo ngày `2026-12-07` để tránh hiểu nhầm khi bàn giao vận hành:
 
 1. **Đối chiếu mốc `HEAD` & Phiên bản (`A16-T02`):**
-   - Dòng tiêu đề ở đầu báo cáo này ghi `HEAD: f1bd28f1e3ef2d9a9c432079c519adfaf9cc3aa3` (là mốc cơ sở *trước* khi commit đợt Hardening `v0.2.2+4`); commit thực tế chốt đợt Hardening `v0.2.2+4` là `5282fe4` trên monorepo (tương ứng `1a75b62568a7673d4e0079e67ec4ec41e7f3a120` trên kho độc lập `hoa-nang-mobile`), tiếp nối bởi `f6c8e4a` / `503a671c0019b9b3fea4ff6617a96028b4ee66ce` (`v0.2.3+5`) và `688d8591609866381b2c524e6d5ae0fea8189bfd` / `ec1f37c5afe4f0537c2947aa7c19bb6262bae9c3` (`v0.2.4+6`).
+   - Dòng tiêu đề ở đầu báo cáo này ghi `HEAD: f1bd28f1e3ef2d9a9c432079c519adfaf9cc3aa3` (là mốc cơ sở *trước* khi commit đợt Hardening `v0.2.2+4`); commit thực tế chốt đợt Hardening `v0.2.2+4` là `5282fe4` trên monorepo (tương ứng `1a75b62568a7673d4e0079e67ec4ec41e7f3a120` trên kho độc lập `kindexa`), tiếp nối bởi `f6c8e4a` / `503a671c0019b9b3fea4ff6617a96028b4ee66ce` (`v0.2.3+5`) và `688d8591609866381b2c524e6d5ae0fea8189bfd` / `ec1f37c5afe4f0537c2947aa7c19bb6262bae9c3` (`v0.2.4+6`).
 2. **Đối chiếu tên sự kiện & cơ chế tự cập nhật APK (`AUD-01`, `AUD-02`, `AUD-11`, `AUD-12`, `AUD-14`):**
    - Sự kiện hủy quá trình tải/cài đặt trong `AppUpdateBloc` được chuẩn hóa là `AppUpdateInstallCancelled` (đồng bộ hủy cả stream tải Dart lẫn `cancelPendingInstall` xóa `pendingInstallRequest` ở tầng Kotlin `MainActivity.kt` kèm TTL 15 phút).
    - Ranh giới kênh phân phối không còn dựa riêng vào suy đoán tên task `bundle*`: đã khóa cứng hai lớp qua `AppDistributionChannel` (`store` | `internal` | `dev`) ở cả Dart (`AppConfig`) lẫn Gradle (`build.gradle.kts` + `tools/verify_distribution_channel.py`), tách hẳn `src/selfupdate/` ra khỏi `src/main/AndroidManifest.xml`.

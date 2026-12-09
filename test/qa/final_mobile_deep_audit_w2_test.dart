@@ -413,7 +413,7 @@ void main() {
           (_) async => {
             'token': 'jwt-late',
             'user': {'_id': 'u1', 'username': 'gv01', 'role': 'teacher', 'fullName': 'Cô Lan'},
-            'tenant': {'_id': 't1', 'code': 'HN', 'name': 'Hoa Nắng', 'status': 'active'},
+            'tenant': {'_id': 't1', 'code': 'HN', 'name': 'Kindexa', 'status': 'active'},
           },
         );
 
@@ -518,7 +518,7 @@ void main() {
         var wallNow = DateTime.utc(2026, 12, 8, 9, 0, 0);
         final dio = Dio(
           BaseOptions(
-            baseUrl: 'https://api.hoanang.edu.vn/api/v1',
+            baseUrl: 'https://api.kindexa.vn/api/v1',
             connectTimeout: const Duration(seconds: 5),
             receiveTimeout: const Duration(seconds: 5),
           ),

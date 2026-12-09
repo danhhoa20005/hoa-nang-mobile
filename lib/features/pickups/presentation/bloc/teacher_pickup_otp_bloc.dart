@@ -207,7 +207,7 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
 
   Future<void> _onVerifyOtp(TeacherPickupOtpVerified event, Emitter<TeacherPickupOtpState> emit) async {
     final challenge = state.challenge;
-    if (challenge == null) return;
+    if (challenge == null || state.verifyStatus == SubmitStatus.success) return;
     // SAFETY (HN-R07): Chặn xác minh ngay phía client nếu OTP đã hết hiệu lực.
     final expiredNow =
         state.isExpired || (challenge.expiresAt != null && !_now().isBefore(challenge.expiresAt!.toLocal()));
@@ -231,6 +231,7 @@ class TeacherPickupOtpBloc extends Bloc<TeacherPickupOtpEvent, TeacherPickupOtpS
         state.copyWith(
           verifyStatus: SubmitStatus.failure,
           actionFailure: failure,
+          isExpired: failure is ConflictFailure || failure is RateLimitedFailure ? true : state.isExpired,
           unknownOutcome: failure is TimeoutFailure || failure is NetworkFailure,
         ),
       ),

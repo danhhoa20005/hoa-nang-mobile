@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 class NativePrivacyShield {
   NativePrivacyShield({MethodChannel? channel}) : _channel = channel ?? const MethodChannel(channelName);
 
-  static const String channelName = 'vn.hoanang.school/privacy_shield';
+  static const String channelName = 'vn.kindexa.app/privacy_shield';
 
   final MethodChannel _channel;
   bool? _lastValue;

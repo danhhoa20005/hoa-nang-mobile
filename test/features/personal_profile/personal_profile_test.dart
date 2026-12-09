@@ -31,7 +31,7 @@ const _sampleProfile = PersonalProfile(
   role: 'teacher',
   fullName: 'Cô Nguyễn Thị Mai',
   phone: '0901234567',
-  email: 'mai@hoanang.edu.vn',
+  email: 'mai@kindexa.vn',
   ethnicity: 'Kinh',
   idCard: '079095001234',
   taxCode: '8012345678',
@@ -62,7 +62,7 @@ void main() {
         'personal': {
           'fullName': 'Cô Nguyễn Thị Mai',
           'phone': '0901234567',
-          'email': 'mai@hoanang.edu.vn',
+          'email': 'mai@kindexa.vn',
           'idCard': '079095001234',
           'familyInfo': {'maritalStatus': 'married', 'spouseName': 'Anh Minh', 'emergencyContactRelation': 'spouse'},
         },
@@ -90,7 +90,7 @@ void main() {
 
     test('toUpdateBody KHÔNG gửi trường pháp lý HR (idCard/taxCode/socialInsuranceNumber)', () {
       final body = PersonalProfileMapper.toUpdateBody(
-        const UpdatePersonalProfileInput(fullName: 'Cô Mai', phone: '0901234567', email: 'mai@hoanang.edu.vn'),
+        const UpdatePersonalProfileInput(fullName: 'Cô Mai', phone: '0901234567', email: 'mai@kindexa.vn'),
       );
       expect(body.containsKey('idCard'), isFalse);
       expect(body.containsKey('taxCode'), isFalse);

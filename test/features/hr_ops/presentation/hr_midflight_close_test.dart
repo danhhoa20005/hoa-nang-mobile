@@ -47,7 +47,7 @@ const _emptyStaffing = StaffingOverview(
 const _emptyLeaveOverview = LeaveOverviewReport(year: 2026, date: '2026-12-03', missingTeacherTotal: 0);
 const _emptyPayroll = HrPayrollReport(totalEmployees: 0, totalNet: 0);
 const _emptyBiometric = BiometricOverview(
-  schoolName: 'Hoa Nắng',
+  schoolName: 'Kindexa',
   totalDevices: 0,
   totalSlotCapacity: 0,
   activeStaffCount: 0,

@@ -151,7 +151,7 @@ void main() {
         'toClassName': 'Lớp Chồi 1',
         'schoolYear': '2026-2027',
         'reason': 'Lên lớp đúng độ tuổi',
-        'transferredByName': 'HR Hoa Nắng',
+        'transferredByName': 'HR Kindexa',
       });
       expect(history.fromClassName, 'Lớp Mầm 1');
       expect(history.toClassName, 'Lớp Chồi 1');
@@ -185,7 +185,7 @@ void main() {
       expect(daily.lateCount, 1);
 
       final bio = HrAttendanceMapper.biometricOverviewFromJson({
-        'school': {'name': 'Mầm Non Hoa Nắng'},
+        'school': {'name': 'Mầm Non Kindexa'},
         'kpi': {
           'totalDevices': 2,
           'totalSlotCapacity': 1000,
@@ -314,7 +314,7 @@ void main() {
             'category': 'profile',
             'operation': 'change',
             'action': 'EMPLOYEE_UPDATED',
-            'actorName': 'HR Hoa Nắng',
+            'actorName': 'HR Kindexa',
             'actorRole': 'hr',
             'changes': ['baseSalary'],
           },

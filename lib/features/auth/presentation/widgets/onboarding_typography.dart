@@ -4,7 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 
 export 'onboarding_pill_button.dart';
 
-/// Hướng chùm tia sáng trang trí xung quanh tiêu đề nhãn dán Hoa Nắng.
+/// Hướng chùm tia sáng trang trí xung quanh tiêu đề nhãn dán Kindexa.
 enum StickerSparkleStyle {
   /// 3 tia nắng tỏa hướng lên trên (Splash & phía trên chữ "chơi").
   topThree,
@@ -139,7 +139,7 @@ class StickerMixedLine extends StatelessWidget {
   }
 }
 
-/// Đường gạch cong mềm màu cam nắng (có viền trắng nhãn dán) đặt dưới chữ `"Hoa Nắng"`.
+/// Đường gạch cong mềm màu cam nắng (có viền trắng nhãn dán) đặt dưới chữ `"Kindexa"`.
 class StickerSmileArc extends StatelessWidget {
   const StickerSmileArc({super.key, this.width = 118, this.height = 12});
 

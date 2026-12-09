@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/nutrition_entities.dart';
 
@@ -20,7 +22,7 @@ abstract final class NutritionMapper {
   static WeeklyMenu weeklyMenu(JsonMap json) {
     final days = json.objList('days').map(_dayMenu).toList(growable: false)
       ..sort((a, b) => (_dayOrder[a.dayOfWeek] ?? 99).compareTo(_dayOrder[b.dayOfWeek] ?? 99));
-    final warnings = json.objList('allergyWarnings').map(_menuAllergyWarning).toList(growable: false);
+    final warnings = json.strictObjList('allergyWarnings').map(_menuAllergyWarning).toList(growable: false);
     return WeeklyMenu(
       id: json.id('_id') ?? '',
       classroomId: json.id('classroomId'),
@@ -40,11 +42,14 @@ abstract final class NutritionMapper {
   }
 
   static ClassroomDietaryAlerts dietaryAlerts(JsonMap root) {
-    final alerts = requireDataList(root).map(_studentAlert).toList(growable: false);
+    final alerts = requireStrictDataList(root).map(_studentAlert).toList(growable: false);
+    final blockedAllergens = root.strList('blockedAllergens');
+    final rawCount = root.integer('count') ?? 0;
+    final minEffective = alerts.isNotEmpty ? alerts.length : (blockedAllergens.isNotEmpty ? 1 : 0);
     return ClassroomDietaryAlerts(
       classroomName: root.strOr('classroomName'),
-      count: root.intOr('count', alerts.length),
-      blockedAllergens: root.strList('blockedAllergens'),
+      count: rawCount >= minEffective ? rawCount : minEffective,
+      blockedAllergens: blockedAllergens,
       alerts: alerts,
     );
   }
@@ -203,8 +208,14 @@ abstract final class NutritionMapper {
   static StudentDietaryAlert _studentAlert(JsonMap json) {
     final rawAllergies = json['allergies'];
     final allergies = <StudentAllergyItem>[];
-    if (rawAllergies is List<Object?>) {
+    if (rawAllergies != null) {
+      if (rawAllergies is! List<Object?>) {
+        throw const AppException(MalformedResponseFailure(message: 'Invalid dietary alert allergies field type'));
+      }
       for (final entry in rawAllergies) {
+        if (entry is! String && entry is! Map<String, Object?>) {
+          throw const AppException(MalformedResponseFailure(message: 'Corrupted dietary alert allergy entry'));
+        }
         final parsed = _parseAllergyEntry(entry);
         if (parsed != null) allergies.add(parsed);
       }

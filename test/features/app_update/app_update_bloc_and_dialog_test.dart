@@ -105,14 +105,14 @@ const _release020 = AppReleaseInfo(
   tagName: 'v0.2.0',
   version: '0.2.0',
   releaseNotes: '- Bổ sung đối chiếu thực đơn theo lớp\n- Tối ưu hiệu năng chuyển tài khoản',
-  htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+  htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.0',
 );
 
 const _release030 = AppReleaseInfo(
   tagName: 'v0.3.0',
   version: '0.3.0',
   releaseNotes: '- Phiên bản mới 0.3.0',
-  htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.3.0',
+  htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.3.0',
 );
 
 const _parentSession = AuthSession(
@@ -123,7 +123,7 @@ const _parentSession = AuthSession(
     rawRole: 'parent',
     fullName: 'Chị Trần Thị Ngọc',
   ),
-  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Mầm non Hoa Nắng A', status: 'active'),
+  tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Mầm non Kindexa A', status: 'active'),
 );
 
 void main() {
@@ -141,7 +141,7 @@ void main() {
         tagName: 'v0.2.0',
         version: '0.2.0',
         releaseNotes: '',
-        htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+        htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.0',
       );
       expect(candidate.isNewerThan('0.1.0'), isTrue);
       expect(candidate.isNewerThan('v0.1.9+12'), isTrue);
@@ -158,32 +158,30 @@ void main() {
 
     test('chỉ chấp nhận URL HTTPS thuộc kho GitHub chính thức và từ chối HTTP/domain lạ/tệp APK', () {
       expect(
-        AppReleaseInfo.isValidOfficialReleaseUrl('https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0'),
+        AppReleaseInfo.isValidOfficialReleaseUrl('https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.0'),
         isTrue,
       );
       expect(
-        AppReleaseInfo.isValidOfficialReleaseUrl('http://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0'),
+        AppReleaseInfo.isValidOfficialReleaseUrl('http://github.com/danhhoa20005/kindexa/releases/tag/v0.2.0'),
+        isFalse,
+      );
+      expect(
+        AppReleaseInfo.isValidOfficialReleaseUrl('https://evil.example.com/danhhoa20005/kindexa/releases/tag/v0.2.0'),
+        isFalse,
+      );
+      expect(
+        AppReleaseInfo.isValidOfficialReleaseUrl('https://github.com/other-org/kindexa/releases/tag/v0.2.0'),
         isFalse,
       );
       expect(
         AppReleaseInfo.isValidOfficialReleaseUrl(
-          'https://evil.example.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+          'https://github.com/danhhoa20005/kindexa/../other/releases/tag/v0.2.0',
         ),
         isFalse,
       );
       expect(
-        AppReleaseInfo.isValidOfficialReleaseUrl('https://github.com/other-org/hoa-nang-mobile/releases/tag/v0.2.0'),
-        isFalse,
-      );
-      expect(
         AppReleaseInfo.isValidOfficialReleaseUrl(
-          'https://github.com/danhhoa20005/hoa-nang-mobile/../other/releases/tag/v0.2.0',
-        ),
-        isFalse,
-      );
-      expect(
-        AppReleaseInfo.isValidOfficialReleaseUrl(
-          'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.0/app-release.apk',
+          'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.0/app-release.apk',
         ),
         isFalse,
       );
@@ -215,7 +213,7 @@ void main() {
           data: {
             'tag_name': 'v0.2.0',
             'body': '  Cập nhật mới  ',
-            'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+            'html_url': 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.0',
             'published_at': '2026-12-05T10:00:00Z',
             'draft': false,
             'prerelease': false,
@@ -271,7 +269,7 @@ void main() {
           data: {
             'tag_name': 'v0.2.0',
             'body': 'Fake link',
-            'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.0/app.apk',
+            'html_url': 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.0/app.apk',
           },
         ),
       );
@@ -312,10 +310,8 @@ void main() {
           isAndroidOverride: true,
         );
 
-        const apkUrl =
-            'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.2/hoa-nang-mobile-v0.2.2.apk';
-        const cdnUrl =
-            'https://objects.githubusercontent.com/github-production-release-asset/hoa-nang-mobile-v0.2.2.apk';
+        const apkUrl = 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.2/kindexa-v0.2.2.apk';
+        const cdnUrl = 'https://objects.githubusercontent.com/github-production-release-asset/kindexa-v0.2.2.apk';
         final validZipPayload = Uint8List.fromList(<int>[0x50, 0x4B, 0x03, 0x04, 0x01, 0x02, 0x03, 0x04]);
         final validZipSha256 = Sha256Hasher.hexOfBytes(validZipPayload);
 
@@ -332,13 +328,13 @@ void main() {
             data: {
               'tag_name': 'v0.2.2',
               'body': 'Bản phát hành có đính kèm APK',
-              'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.2',
+              'html_url': 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.2',
               'draft': false,
               'prerelease': false,
               'assets': [
                 {'name': 'checksums.txt', 'browser_download_url': '$apkUrl.sha256', 'size': 64},
                 {
-                  'name': 'hoa-nang-mobile-v0.2.2.apk',
+                  'name': 'kindexa-v0.2.2.apk',
                   'browser_download_url': apkUrl,
                   'size': validZipPayload.length,
                   'digest': 'sha256:$validZipSha256',
@@ -411,9 +407,8 @@ void main() {
           tagName: 'v0.2.3',
           version: '0.2.3',
           releaseNotes: '',
-          htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.3',
-          apkDownloadUrl:
-              'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.3/hoa-nang-mobile-v0.2.3.apk',
+          htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.3',
+          apkDownloadUrl: 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.3/kindexa-v0.2.3.apk',
           apkSizeBytes: 128,
           apkSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
         );
@@ -513,7 +508,7 @@ void main() {
         tagName: 'v0.1.0',
         version: '0.1.0',
         releaseNotes: '',
-        htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.1.0',
+        htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.1.0',
       );
       bloc.add(const AppUpdateManualCheckRequested());
       await Future<void>.delayed(Duration.zero);
@@ -634,10 +629,9 @@ void main() {
         tagName: 'v0.2.2',
         version: '0.2.2',
         releaseNotes: 'Tự động tải và cài đặt bản mới',
-        htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.2',
-        apkDownloadUrl:
-            'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.2/hoa-nang-mobile-v0.2.2.apk',
-        apkFileName: 'hoa-nang-mobile-v0.2.2.apk',
+        htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.2',
+        apkDownloadUrl: 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.2/kindexa-v0.2.2.apk',
+        apkFileName: 'kindexa-v0.2.2.apk',
         apkSizeBytes: 100 * 1024 * 1024,
         apkSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
       );
@@ -650,7 +644,7 @@ void main() {
           onProgress?.call(50 * 1024 * 1024, 100 * 1024 * 1024);
           await finishDownload.future;
           onProgress?.call(100 * 1024 * 1024, 100 * 1024 * 1024);
-          return const Result.success('/cache/app_updates/hoa-nang-mobile-v0.2.2.apk');
+          return const Result.success('/cache/app_updates/kindexa-v0.2.2.apk');
         },
         onLaunchInstaller: (path) async {
           launchedPath = path;
@@ -695,7 +689,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(repo.downloadCalls, 1);
       expect(repo.installCalls, 1);
-      expect(launchedPath, '/cache/app_updates/hoa-nang-mobile-v0.2.2.apk');
+      expect(launchedPath, '/cache/app_updates/kindexa-v0.2.2.apk');
       expect(bloc.state.installStatus, AppUpdateInstallStatus.installerLaunched);
     });
   });

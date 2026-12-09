@@ -173,7 +173,7 @@ void main() {
             tenant: Tenant(
               id: 'tn1',
               code: 'HN',
-              name: 'Hoa Nắng',
+              name: 'Kindexa',
               status: 'active',
               enabledModules: ['students', 'classrooms', 'attendance', 'nutrition'],
               moduleGateConfigured: true,
@@ -217,7 +217,7 @@ void main() {
             tenant: Tenant(
               id: 'tn1',
               code: 'HN',
-              name: 'Hoa Nắng',
+              name: 'Kindexa',
               status: 'active',
               enabledModules: ['students', 'classrooms', 'nutrition'],
               moduleGateConfigured: true,
@@ -267,7 +267,7 @@ void main() {
           tenant: Tenant(
             id: 'tn1',
             code: 'HN',
-            name: 'Hoa Nắng',
+            name: 'Kindexa',
             status: 'active',
             enabledModules: ['attendance', 'classrooms'],
             moduleGateConfigured: true,

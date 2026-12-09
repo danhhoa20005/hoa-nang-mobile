@@ -1,8 +1,8 @@
-# Hoa Nắng Mobile — Sổ Đăng Ký Vấn Đề Kiểm Định Nâng Cao V2 (`ISSUE_REGISTRY.md`)
+# Kindexa — Sổ Đăng Ký Vấn Đề Kiểm Định Nâng Cao V2 (`ISSUE_REGISTRY.md`)
 
-- **Phạm vi:** Hoa Nắng Mobile (`mobile/` — Flutter `3.44.4` / Dart `3.12.2`, Android/iOS). Không sửa backend/web.
-- **Baseline tham chiếu tài liệu V2:** `e704df6b` (`hoa-nang-mobile` `main`).
-- **Baseline thực tế lúc bắt đầu đợt kiểm định:** `ebb53b0` (monorepo `feat/green-sunshine-rebuild-v3`) / `2be3ec4` (`hoa-nang-mobile` `main`).
+- **Phạm vi:** Kindexa (`mobile/` — Flutter `3.44.4` / Dart `3.12.2`, Android/iOS). Không sửa backend/web.
+- **Baseline tham chiếu tài liệu V2:** `e704df6b` (`kindexa` `main`).
+- **Baseline thực tế lúc bắt đầu đợt kiểm định:** `ebb53b0` (monorepo `feat/green-sunshine-rebuild-v3`) / `2be3ec4` (`kindexa` `main`).
 - **Các commit thực thi đợt V2:**
   - Batch 1 (`CODE-01` quy chuẩn & cổng chất lượng): `2a78df2`
   - Batch 3A (Core, Home, Routing, `F-01..F-22` & `CODE-02` UseCase): `8f6dc41`

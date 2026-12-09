@@ -179,7 +179,7 @@ void main() {
           status: AuthStatus.authenticated,
           session: AuthSession(
             user: AuthUser(id: 'u1', username: 'p1', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
-            tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+            tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
           ),
         ),
       );
@@ -234,7 +234,7 @@ void main() {
           status: AuthStatus.authenticated,
           session: AuthSession(
             user: AuthUser(id: 't1', username: 't1', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Mai'),
-            tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+            tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
           ),
         ),
       );

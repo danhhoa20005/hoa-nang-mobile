@@ -1,4 +1,4 @@
-# SCREEN MATRIX — 69 Màn Hình Chuẩn Hoa Nắng Mobile (Manifesto §14)
+# SCREEN MATRIX — 69 Màn Hình Chuẩn Kindexa (Manifesto §14)
 
 - **Ngày đối chiếu:** 01/12/2026
 - **Baseline trước triển khai Manifesto:** `8368f7a` (nhánh `feature/khoa-mobile-complete`, đồng bộ backend `Khoa` `74ca36e`)

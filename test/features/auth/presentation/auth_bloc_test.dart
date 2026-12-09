@@ -14,7 +14,7 @@ import 'package:school_mobile/features/auth/presentation/bloc/auth_bloc.dart';
 
 class _MockRepo extends Mock implements AuthRepository {}
 
-const _tenant = Tenant(id: 't1', code: 'HOANANG-A', name: 'Trường A', status: 'active');
+const _tenant = Tenant(id: 't1', code: 'KINDEXA-A', name: 'Trường A', status: 'active');
 const _parent = AuthSession(
   user: AuthUser(id: 'u1', username: 'ph', role: UserRole.parent, rawRole: 'parent', fullName: 'Phụ huynh Giả'),
   tenant: _tenant,
@@ -61,7 +61,7 @@ void main() {
       setUp: () => when(() => repo.restoreSession()).thenAnswer((_) async => const Result.success(_parent)),
       build: build,
       act: (b) => b.add(const AuthStarted()),
-      expect: () => [const AuthState(status: AuthStatus.authenticated, session: _parent, lastSchoolCode: 'HOANANG-A')],
+      expect: () => [const AuthState(status: AuthStatus.authenticated, session: _parent, lastSchoolCode: 'KINDEXA-A')],
     );
 
     blocTest<AuthBloc, AuthState>(
@@ -161,11 +161,11 @@ void main() {
       'mã trường được chuẩn hóa chữ hoa và trim',
       setUp: () => when(() => repo.login(any())).thenAnswer((_) async => const Result.success(_parent)),
       build: build,
-      act: (b) => b.add(const AuthLoginRequested(username: ' ph ', password: 'secret12', schoolCode: ' hoanang-a ')),
+      act: (b) => b.add(const AuthLoginRequested(username: ' ph ', password: 'secret12', schoolCode: ' kindexa-a ')),
       verify: (_) {
         final captured = verify(() => repo.login(captureAny())).captured.single as LoginCredentials;
         expect(captured.username, 'ph');
-        expect(captured.schoolCode, 'HOANANG-A');
+        expect(captured.schoolCode, 'KINDEXA-A');
       },
     );
   });
@@ -209,7 +209,7 @@ void main() {
             user: _parent.user,
             tenant: const Tenant(
               id: 't1',
-              code: 'HOANANG-A',
+              code: 'KINDEXA-A',
               name: 'Trường A',
               status: 'active',
               enabledModules: ['students'],

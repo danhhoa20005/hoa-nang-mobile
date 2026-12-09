@@ -69,10 +69,6 @@ class SecureTokenStorage implements TokenStorage {
   Future<String?> _readSessionStateMarker() async {
     try {
       return await _storage.read(key: _sessionStateKey);
-    } on TypeError {
-      // Cho phép mock test chỉ stub khóa 'auth.jwt' hoạt động bình thường;
-      // FlutterSecureStorage thực tế luôn trả Future và ném PlatformException khi lỗi.
-      return null;
     } on Object catch (error) {
       _throwStorageFailure(error, 'STORAGE_READ_FAILED');
     }
@@ -81,10 +77,21 @@ class SecureTokenStorage implements TokenStorage {
   Future<void> _writeSessionStateMarker(String marker, {required String fallbackCode}) async {
     try {
       await _storage.write(key: _sessionStateKey, value: marker);
-    } on TypeError {
-      return;
     } on Object catch (error) {
       _throwStorageFailure(error, fallbackCode);
+    }
+  }
+
+  Future<void> _bestEffortRollbackDisk() async {
+    try {
+      await _storage.write(key: _sessionStateKey, value: _stateRevoked);
+    } on Object {
+      // Best-effort revoke marker.
+    }
+    try {
+      await _storage.delete(key: _tokenKey);
+    } on Object {
+      // Best-effort token cleanup.
     }
   }
 
@@ -133,6 +140,10 @@ class SecureTokenStorage implements TokenStorage {
   @override
   Future<void> writeToken(String token) {
     final writeGen = ++_generation;
+    // SECURITY (SEC-02): Hủy ngay cache RAM của phiên trước để nếu lệnh ghi mới gặp lỗi đĩa,
+    // readToken() tuyệt đối không trả lại JWT cũ còn nằm trong bộ nhớ.
+    _cached = null;
+    _loaded = false;
     return _serialize(() async {
       // SECURITY (HN-R04): Nếu clear() hoặc writeToken() mới hơn đã xảy ra trước
       // khi đến lượt chạy, bỏ qua lệnh ghi cũ để không hồi sinh phiên cũ.
@@ -140,12 +151,12 @@ class SecureTokenStorage implements TokenStorage {
       try {
         await _storage.write(key: _tokenKey, value: token);
       } on Object catch (error) {
-        try {
-          await _storage.delete(key: _tokenKey);
-        } on Object {
-          // Best-effort rollback.
-        }
+        await _bestEffortRollbackDisk();
         _throwStorageFailure(error, 'STORAGE_WRITE_FAILED');
+      }
+      if (writeGen != _generation) {
+        await _bestEffortRollbackDisk();
+        return;
       }
       try {
         await _writeSessionStateMarker(_stateActive, fallbackCode: 'STORAGE_WRITE_FAILED');
@@ -157,7 +168,10 @@ class SecureTokenStorage implements TokenStorage {
         }
         rethrow;
       }
-      if (writeGen != _generation) return;
+      if (writeGen != _generation) {
+        await _bestEffortRollbackDisk();
+        return;
+      }
       _cached = token;
       _loaded = true;
       _revokedInSession = false;

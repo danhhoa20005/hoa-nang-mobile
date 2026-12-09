@@ -6,7 +6,7 @@
 
 - **Nhánh hiện hành:** `feat/green-sunshine-rebuild-v3` (Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` + bản sửa `v0.2.0+2` / Standalone `main` `12c098c26b1bc560fdc0296401283c5d9eda237e`).
 - **Base path:** `/api/v1` (alias `/api` cũng được mount trong `assembleSaasApp.js`).
-- **Điểm gọi ngoài SaaS duy nhất (tắt mặc định trên Store build — `HN-REL-09`):** `GET https://api.github.com/repos/danhhoa20005/hoa-nang-mobile/releases/latest` chỉ hoạt động khi truyền tường minh `--dart-define=ENABLE_GITHUB_SELF_UPDATE=true` cho kênh nội bộ; trên Store build (`production` / `kReleaseMode` mặc định `false`), `AppUpdateBloc` không được đăng ký và không gửi bất kỳ request nào tới `api.github.com`.
+- **Điểm gọi ngoài SaaS duy nhất (tắt mặc định trên Store build — `HN-REL-09`):** `GET https://api.github.com/repos/danhhoa20005/kindexa/releases/latest` chỉ hoạt động khi truyền tường minh `--dart-define=ENABLE_GITHUB_SELF_UPDATE=true` cho kênh nội bộ; trên Store build (`production` / `kReleaseMode` mặc định `false`), `AppUpdateBloc` không được đăng ký và không gửi bất kỳ request nào tới `api.github.com`.
 
 ## Trạng thái kiểm chứng
 

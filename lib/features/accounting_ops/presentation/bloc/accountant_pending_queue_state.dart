@@ -22,7 +22,8 @@ final class AccountantPendingQueueState extends Equatable {
   final Failure? failure;
   final DateTime? lastUpdated;
 
-  bool get isPeriodClosed => periodInfo?.isClosed ?? false;
+  /// SECURITY (`BIZ-03`): Fail-closed — chỉ mở thao tác ghi sổ khi kỳ kế toán xác nhận rõ `open`.
+  bool get isPeriodClosed => !(periodInfo?.isOpen ?? false);
   bool get hasPartialFailures => failedSources.isNotEmpty;
 
   AccountantPendingQueueState copyWith({

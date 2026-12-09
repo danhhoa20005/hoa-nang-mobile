@@ -1,4 +1,4 @@
-# ASSET QA REPORT & SCORECARD — Hoa Nắng School AI SVG Pipeline
+# ASSET QA REPORT & SCORECARD — Kindexa AI SVG Pipeline
 
 - **Ngày nghiệm thu:** 30/11/2026
 - **Nhánh:** `feature/khoa-mobile-complete`
@@ -35,7 +35,7 @@
 
 | Hạng mục | Trọng số | Điểm đạt | Ghi chú & lý do trừ điểm trung thực |
 |---|---:|---:|---|
-| 1. Art direction, tính nhất quán, dễ nhận biết | 20 | **19,5** | Hệ 14 icon 48×48 (`feature_*` + `care_*`) phẳng đồng bộ nét + màu; 6 minh họa VTracer + 3 banner cùng bảng màu Hoa Nắng; trừ `0,5` vì logo pháp lý chính thức của trường chờ trường phê duyệt (`mascot_sun` là hình trang trí đề xuất). |
+| 1. Art direction, tính nhất quán, dễ nhận biết | 20 | **19,5** | Hệ 14 icon 48×48 (`feature_*` + `care_*`) phẳng đồng bộ nét + màu; 6 minh họa VTracer + 3 banner cùng bảng màu Kindexa; trừ `0,5` vì logo pháp lý chính thức của trường chờ trường phê duyệt (`mascot_sun` là hình trang trí đề xuất). |
 | 2. SVG thật, geometry, chất lượng vector | 20 | **19,5** | 21/21 SVG hình học thật (`41,5 KiB` tổng), `0` raster giả `<image>`, kiểm định mắt trên Resvg Light/Dark (`contact_sheet_qa.png`) + iPhone 17 Retina. |
 | 3. Automation, provider routing, cache & repeatability | 15 | **14,5** | CLI đủ 10 lệnh, mặc định `--dry-run`, deterministic `jobId`/`cacheKey` (`[CACHE HIT]`), `--resume` checkpoint, chống ghi đè `approved`, lockfile Python (`uv`) + Node (`npm`), `27/27` pytest; trừ `0,5` vì chưa gọi live endpoint trả phí Gemini/Recraft ngoài do chưa cấp `GEMINI_API_KEY` / `RECRAFT_API_TOKEN`. |
 | 4. Flutter integration, responsive, l10n & accessibility | 15 | **15,0** | `flutter_svg 2.5.1`, `AppSvg`, generated `AppAssets` (100% dùng thật, 0 unused), ARB `915/915` đồng bộ, test ma trận A10–A12 (`360×640..430×932`, DPR `1..4`, Light/Dark, `vi/en`, `1x..2x`, touch ≥ 48dp) đạt 100%. |
@@ -50,4 +50,4 @@
 
 1. **`BLOCKED_PROVIDER` (External Paid Keys):** Biến môi trường `GEMINI_API_KEY` và `RECRAFT_API_TOKEN` chưa được cấp trên máy phát triển, nên adapter `gemini_image.py` và `recraft_vector.py` được kiểm thử bằng `--dry-run` và unit test bảo vệ ngân sách/khóa, không phát sinh chi phí ngoài (`$0.00`). Mọi concept ảnh AI trong bản bàn giao được sinh thực bằng công cụ tích hợp `image-generator` và trace cục bộ bằng `VTracer 0.6.15`.
 2. **Đo `--profile` AOT trên thiết bị vật lý:** Chưa có thiết bị Android/iOS vật lý cắm kèm máy host; số liệu hiệu năng được đo thực trên iPhone 17 Simulator (Debug JIT) và đã ghi rõ điều kiện đo.
-3. **Nhãn hiệu chính thức của trường:** Khi Trường Mầm non Hoa Nắng cung cấp file master logo pháp lý chính thức, chỉ cần thay `design_sources/masters/mascot_sun.*` và chạy lại `cli.py vectorize --force → optimize --force → promote --approved --force → registry --write`.
+3. **Nhãn hiệu chính thức của trường:** Khi Trường Mầm non Kindexa cung cấp file master logo pháp lý chính thức, chỉ cần thay `design_sources/masters/mascot_sun.*` và chạy lại `cli.py vectorize --force → optimize --force → promote --approved --force → registry --write`.

@@ -153,7 +153,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 HnQuickTileItem(
                   label: l10n.hrOpsTileSchoolAttendance,
                   icon: Icons.access_time_filled_rounded,
-                  imageAsset: HoaNangKitAssets.moduleAttendance,
+                  imageAsset: HoaNangKitAssets.moduleTimekeeping,
                   tintContainer: iBg,
                   tintForeground: iFg,
                   onTap: () => context.go(AppPaths.hrAttendance),
@@ -162,7 +162,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 HnQuickTileItem(
                   label: l10n.hrOpsTilePayrollComms,
                   icon: Icons.payments_rounded,
-                  imageAsset: HoaNangKitAssets.moduleFees,
+                  imageAsset: HoaNangKitAssets.modulePayroll,
                   tintContainer: wBg,
                   tintForeground: wFg,
                   onTap: () => context.go(AppPaths.hrPayroll),
@@ -171,7 +171,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                 HnQuickTileItem(
                   label: l10n.hrOpsTileMyAttendance,
                   icon: Icons.fingerprint_rounded,
-                  imageAsset: HoaNangKitAssets.moduleGrowth,
+                  imageAsset: HoaNangKitAssets.moduleTimekeeping,
                   tintContainer: pBg,
                   tintForeground: pFg,
                   onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.hr)),
@@ -208,6 +208,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                   title: l10n.hrOpsBoardTasks,
                   subtitle: l10n.hrOpsBoardTasksSubtitle,
                   icon: Icons.assignment_turned_in_outlined,
+                  imageAsset: HoaNangKitAssets.moduleTasks,
                   tintContainer: pBg,
                   tintForeground: pFg,
                   showChevron: true,
@@ -218,6 +219,7 @@ class HrHomeAnalyticsSection extends StatelessWidget {
                   title: l10n.hrOpsSystemNotifsTitle,
                   subtitle: l10n.hrOpsSystemNotifsSubtitle,
                   icon: Icons.notifications_active_outlined,
+                  imageAsset: HoaNangKitAssets.moduleNotifications,
                   tintContainer: iBg,
                   tintForeground: iFg,
                   showChevron: true,

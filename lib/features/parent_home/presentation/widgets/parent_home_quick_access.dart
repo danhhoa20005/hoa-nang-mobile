@@ -86,7 +86,7 @@ class ParentHomeQuickAccess extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.parentHomeQuickSchoolFeedback,
           icon: Icons.rate_review_rounded,
-          imageAsset: HoaNangKitAssets.moduleMessages,
+          imageAsset: HoaNangKitAssets.moduleFeedback,
           tintContainer: act.meal.container,
           tintForeground: act.meal.foreground,
           onTap: () => onNavigate(FeedbackPaths.parentList),

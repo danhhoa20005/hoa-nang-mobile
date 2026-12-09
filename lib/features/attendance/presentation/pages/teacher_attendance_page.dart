@@ -20,7 +20,7 @@ import '../widgets/teacher_attendance_note_sheet.dart';
 import '../widgets/teacher_attendance_overview.dart';
 import '../widgets/teacher_attendance_row_card.dart';
 
-/// `/teacher/attendance` (T03) — điểm danh lớp theo ngày chuẩn bố cục quản lý Hoa Nắng:
+/// `/teacher/attendance` (T03) — điểm danh lớp theo ngày chuẩn bố cục quản lý Kindexa:
 /// [TeacherAttendanceOverview] + [AppUnknownWriteState] + [LucianUnsavedBar] (#250)
 /// + thẻ điểm danh sắc nét + [AttendanceReviewSheet] + [LucianMorphActionButton] (#438).
 class TeacherAttendancePage extends StatelessWidget {

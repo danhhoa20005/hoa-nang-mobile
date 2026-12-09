@@ -138,7 +138,7 @@ void main() {
     late _MockPrefs prefs;
     setUp(() {
       prefs = _MockPrefs();
-      when(() => prefs.themeMode).thenReturn('light');
+      when(() => prefs.themeMode).thenReturn('dark');
       when(() => prefs.localeCode).thenReturn('vi');
       when(() => prefs.textScale).thenReturn('medium');
       when(() => prefs.hapticsEnabled).thenReturn(true);
@@ -149,30 +149,30 @@ void main() {
     });
 
     blocTest<SettingsBloc, SettingsState>(
-      'đổi theme, ngôn ngữ, cỡ chữ, rung phản hồi và lưu vào PreferencesStorage',
+      'luôn khóa mặc định ThemeMode.light kể cả khi prefs lưu dark, đồng thời cập nhật ngôn ngữ, cỡ chữ và rung phản hồi',
       build: () => SettingsBloc(prefs),
+      verify: (b) {
+        expect(b.state.themeMode, ThemeMode.light);
+        verify(() => prefs.setThemeMode('light')).called(1);
+        verify(() => prefs.setLocaleCode('en')).called(1);
+        verify(() => prefs.setTextScale('large')).called(1);
+        verify(() => prefs.setHapticsEnabled(false)).called(1);
+      },
       act: (b) => b
         ..add(const SettingsThemeModeChanged(ThemeMode.dark))
         ..add(const SettingsLocaleChanged('en'))
         ..add(const SettingsTextScaleChanged(AppTextScale.large))
         ..add(const SettingsHapticsToggled(false)),
       expect: () => [
-        const SettingsState(themeMode: ThemeMode.dark),
-        const SettingsState(themeMode: ThemeMode.dark, locale: Locale('en')),
-        const SettingsState(themeMode: ThemeMode.dark, locale: Locale('en'), textScale: AppTextScale.large),
+        const SettingsState(themeMode: ThemeMode.light, locale: Locale('en')),
+        const SettingsState(themeMode: ThemeMode.light, locale: Locale('en'), textScale: AppTextScale.large),
         const SettingsState(
-          themeMode: ThemeMode.dark,
+          themeMode: ThemeMode.light,
           locale: Locale('en'),
           textScale: AppTextScale.large,
           hapticsEnabled: false,
         ),
       ],
-      verify: (_) {
-        verify(() => prefs.setThemeMode('dark')).called(1);
-        verify(() => prefs.setLocaleCode('en')).called(1);
-        verify(() => prefs.setTextScale('large')).called(1);
-        verify(() => prefs.setHapticsEnabled(false)).called(1);
-      },
     );
   });
 
@@ -191,7 +191,7 @@ void main() {
             rawRole: 'teacher',
             fullName: 'Cô Nguyễn Thị Mai',
           ),
-          tenant: Tenant(id: 'tn1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 'tn1', code: 'HN', name: 'Kindexa', status: 'active'),
         ),
       ),
     );
@@ -212,12 +212,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Công việc lớp học'), findsWidgets);
-    expect(find.text('Chăm sóc & bữa ăn'), findsWidgets);
-    expect(find.text('Công việc & hồ sơ cá nhân'), findsWidgets);
-    expect(find.text('Tài khoản'), findsWidgets);
+    expect(find.text('Công việc lớp học'), findsOneWidget);
+    expect(find.text('Chăm sóc & bữa ăn'), findsOneWidget);
+    expect(find.text('Phối hợp nhà trường'), findsOneWidget);
+    expect(find.text('Chấm công & chế độ cá nhân'), findsOneWidget);
+    expect(find.text('Tài khoản'), findsNothing);
     expect(find.text('Lịch sử chăm sóc'), findsOneWidget);
     expect(find.text('Chấm công giáo viên'), findsOneWidget);
-    expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
+    expect(find.text('Sĩ số, đến muộn & vắng mặt'), findsOneWidget);
   });
 }

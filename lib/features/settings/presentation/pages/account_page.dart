@@ -13,7 +13,6 @@ import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/config/app_build_info.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/hn_quick_tile_grid.dart';
 import '../../../../core/widgets/lucian_copy_button.dart';
@@ -29,15 +28,15 @@ import '../widgets/account_preferences_card.dart';
 import '../widgets/account_profile_card.dart';
 import '../widgets/facebook_menu_all_shortcuts.dart';
 import '../widgets/facebook_menu_cards.dart';
-import '../widgets/facebook_menu_catalog.dart';
 import '../widgets/facebook_menu_header.dart';
 
 typedef _K = HoaNangKitAssets;
 
-/// Tab Tài khoản/Menu dùng chung cho cả 7 vai trò theo bố cục **Facebook Menu**:
-/// thanh đầu trang (`Menu` + Cài đặt nhanh + Tìm kiếm tức thời) → thẻ hồ sơ người dùng →
-/// dải ngang "Lối tắt của bạn" → lưới thẻ 2 cột đồng đều chiều cao ("Tất cả lối tắt" + Xem thêm) →
-/// các nhóm Cài đặt hiển thị & Bảo mật/Hỗ trợ đóng mở mượt → nút Đăng xuất.
+/// Tab Menu / Tài khoản dùng chung cho cả 7 vai trò theo kiến trúc phân việc gọn gàng, không trùng lặp:
+/// 1. Thanh đầu trang (`Menu` + Tìm kiếm tức thời)
+/// 2. Thẻ hồ sơ cá nhân & cơ sở đang hoạt động (chạm để mở Hồ sơ cá nhân)
+/// 3. Các nhóm công việc chuyên môn tách bạch theo đúng chức danh (0 lặp lại thanh tab đáy & 0 trộn mục Tài khoản)
+/// 4. Khối Cài đặt ứng dụng → Tài khoản & bảo mật → Hỗ trợ & pháp lý → Đăng xuất.
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
 
@@ -52,9 +51,9 @@ class _AccountPageState extends State<AccountPage> {
   final ScrollController _scrollController = ScrollController();
   bool _searchOpen = false;
   String _query = '';
-  bool _showAllShortcuts = true;
   bool _prefsExpanded = true;
-  bool _securityExpanded = true;
+  bool _accountSecurityExpanded = true;
+  bool _supportLegalExpanded = true;
 
   @override
   void dispose() {
@@ -93,7 +92,6 @@ class _AccountPageState extends State<AccountPage> {
     final role = session?.user.role ?? UserRole.unsupported;
     final gutter = AppSpacing.screenGutter(MediaQuery.sizeOf(context).width);
 
-    final quickItems = FacebookQuickRailCatalog.forRole(context, role, user: session?.user);
     final normalizedQuery = _query.trim().toLowerCase();
     final updateBloc = _maybeAppUpdateBloc(context);
 
@@ -106,7 +104,7 @@ class _AccountPageState extends State<AccountPage> {
             searchController: _searchController,
             onToggleSearch: isSigningOut ? () {} : _toggleSearch,
             onQueryChanged: _onQueryChanged,
-            onOpenQuickMenu: (session == null || isSigningOut) ? null : () => _openQuickMenu(context, session),
+            onOpenQuickMenu: null,
           ),
           Expanded(
             child: IgnorePointer(
@@ -116,26 +114,15 @@ class _AccountPageState extends State<AccountPage> {
                   constraints: const BoxConstraints(maxWidth: AppSizes.maxContentWidth),
                   child: ListView(
                     controller: _scrollController,
-                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.xs + 2, gutter, AppSpacing.xl),
+                    padding: EdgeInsets.fromLTRB(gutter, AppSpacing.sm, gutter, AppSpacing.xl),
                     children: [
-                      if (session != null && normalizedQuery.isEmpty) ...[
+                      if (session != null && normalizedQuery.isEmpty)
                         AccountProfileCard(session: session, onTap: () => context.push(AppPaths.personalProfile)),
-                        const SizedBox(height: AppSpacing.xs),
-                      ],
-                      if (quickItems.isNotEmpty && normalizedQuery.isEmpty) ...[
-                        AppSectionHeader(title: l10n.settingsMenuYourShortcuts, topPadding: AppSpacing.sm),
-                        FacebookQuickShortcutRail(items: quickItems),
-                      ],
-                      FacebookAllShortcutsView(
-                        role: role,
-                        query: _query,
-                        initialVisibleCount: 8,
-                        showAll: _showAllShortcuts,
-                        onToggleShowAll: () => setState(() => _showAllShortcuts = !_showAllShortcuts),
-                      ),
+                      FacebookAllShortcutsView(role: role, user: session?.user, tenant: session?.tenant, query: _query),
                       const SizedBox(height: AppSpacing.md),
                       FacebookExpandableSection(
                         icon: Icons.tune_rounded,
+                        imageAsset: _K.moduleSettings,
                         title: l10n.settingsSectionPreferences,
                         expanded: _prefsExpanded,
                         onToggle: () => setState(() => _prefsExpanded = !_prefsExpanded),
@@ -144,11 +131,20 @@ class _AccountPageState extends State<AccountPage> {
                         ),
                       ),
                       FacebookExpandableSection(
-                        icon: Icons.shield_outlined,
-                        title: l10n.settingsSectionSecuritySupport,
-                        expanded: _securityExpanded,
-                        onToggle: () => setState(() => _securityExpanded = !_securityExpanded),
-                        child: HnGroupedCard(children: _securityRows(context, role, session)),
+                        icon: Icons.lock_outline_rounded,
+                        imageAsset: _K.modulePrivacyLegal,
+                        title: l10n.settingsSectionAccountSecurity,
+                        expanded: _accountSecurityExpanded,
+                        onToggle: () => setState(() => _accountSecurityExpanded = !_accountSecurityExpanded),
+                        child: HnGroupedCard(children: _accountSecurityRows(context)),
+                      ),
+                      FacebookExpandableSection(
+                        icon: Icons.help_outline_rounded,
+                        imageAsset: _K.moduleSupport,
+                        title: l10n.settingsSectionSupportLegal,
+                        expanded: _supportLegalExpanded,
+                        onToggle: () => setState(() => _supportLegalExpanded = !_supportLegalExpanded),
+                        child: HnGroupedCard(children: _supportLegalRows(context, role, session)),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       AppButton(
@@ -170,12 +166,22 @@ class _AccountPageState extends State<AccountPage> {
       ),
     );
 
-    if (updateBloc == null) return scaffold;
+    final backAwareScaffold = PopScope(
+      canPop: !_searchOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _searchOpen) {
+          _toggleSearch();
+        }
+      },
+      child: scaffold,
+    );
+
+    if (updateBloc == null) return backAwareScaffold;
     return BlocListener<AppUpdateBloc, AppUpdateState>(
       bloc: updateBloc,
       listenWhen: (a, b) => a.manualCheckResultTick != b.manualCheckResultTick,
       listener: (ctx, updateState) => _onManualUpdateResult(ctx, updateBloc, updateState),
-      child: scaffold,
+      child: backAwareScaffold,
     );
   }
 
@@ -234,57 +240,42 @@ class _AccountPageState extends State<AccountPage> {
   HnGroupedRow _act(IconData i, String? a, String t, VoidCallback onTap) =>
       HnGroupedRow(icon: i, imageAsset: a, title: t, showChevron: true, onTap: onTap);
 
-  void _openQuickMenu(BuildContext context, AuthSession session) {
-    final l = context.l10n;
-    showLucianAccountMenu(
-      context,
-      name: session.user.displayName,
-      subtitle: session.tenant.name,
-      items: [
-        LucianAccountMenuItem(
-          label: l.settingsPersonalProfile,
-          icon: Icons.account_circle_outlined,
-          onTap: () => context.push(AppPaths.personalProfile),
-        ),
-        LucianAccountMenuItem(
-          label: l.passwordTitle,
-          icon: Icons.key_outlined,
-          onTap: () => context.push(AppPaths.changePassword),
-        ),
-        LucianAccountMenuItem(
-          label: l.settingsSupport,
-          icon: Icons.support_agent_outlined,
-          onTap: () => _showSupportDialog(context, session.tenant),
-        ),
-        LucianAccountMenuItem(
-          label: l.authLogout,
-          icon: Icons.logout_rounded,
-          destructive: true,
-          dividerBefore: true,
-          onTap: () => _confirmLogout(context),
-        ),
-      ],
-    );
-  }
-
-  List<Widget> _securityRows(BuildContext c, UserRole role, AuthSession? session) {
+  List<Widget> _accountSecurityRows(BuildContext c) {
     final l = c.l10n;
     HnGroupedRow nav(IconData i, String a, String t, String p) => _act(i, a, t, () => c.push(p));
     return [
       nav(Icons.account_circle_outlined, _K.moduleProfile, l.settingsPersonalProfile, AppPaths.personalProfile),
       nav(Icons.key_outlined, _K.moduleSettings, l.passwordTitle, AppPaths.changePassword),
-      _act(Icons.devices_other_outlined, null, l.authLogoutAllDevices, () => _confirmLogout(c, allDevices: true)),
-      nav(Icons.privacy_tip_outlined, _K.mascotSearching, l.settingsPrivacy, SettingsPaths.privacyFor(role)),
-      nav(Icons.gavel_outlined, _K.stickerBook, l.settingsTerms, SettingsPaths.termsFor(role)),
+      _act(
+        Icons.devices_other_outlined,
+        _K.moduleDevicesLogout,
+        l.authLogoutAllDevices,
+        () => _confirmLogout(c, allDevices: true),
+      ),
+    ];
+  }
+
+  List<Widget> _supportLegalRows(BuildContext c, UserRole role, AuthSession? session) {
+    final l = c.l10n;
+    HnGroupedRow nav(IconData i, String a, String t, String p) => _act(i, a, t, () => c.push(p));
+    return [
       _act(
         Icons.support_agent_outlined,
-        _K.moduleMessages,
+        _K.moduleSupport,
         l.settingsSupport,
         () => _showSupportDialog(c, session?.tenant),
       ),
+      if (!sl.isRegistered<AppConfig>() || sl<AppConfig>().enableGitHubSelfUpdate)
+        _act(
+          Icons.system_update_alt_rounded,
+          _K.moduleAppUpdate,
+          l.settingsCheckForUpdates,
+          () => _handleCheckForUpdates(c),
+        ),
       HnGroupedRow(
         key: const ValueKey<String>('account.openDiagnostics'),
         icon: Icons.fact_check_outlined,
+        imageAsset: _K.moduleDiagnostics,
         title: l.diagnosticsButtonLabel,
         showChevron: true,
         onTap: () => showSafeDiagnosticsSheet(
@@ -293,8 +284,8 @@ class _AccountPageState extends State<AccountPage> {
           channelOverride: sl.isRegistered<AppConfig>() ? sl<AppConfig>().channel.name : 'store',
         ),
       ),
-      if (!sl.isRegistered<AppConfig>() || sl<AppConfig>().enableGitHubSelfUpdate)
-        _act(Icons.system_update_alt_rounded, null, l.settingsCheckForUpdates, () => _handleCheckForUpdates(c)),
+      nav(Icons.privacy_tip_outlined, _K.modulePrivacyLegal, l.settingsPrivacy, SettingsPaths.privacyFor(role)),
+      nav(Icons.gavel_outlined, _K.stickerBook, l.settingsTerms, SettingsPaths.termsFor(role)),
     ];
   }
 

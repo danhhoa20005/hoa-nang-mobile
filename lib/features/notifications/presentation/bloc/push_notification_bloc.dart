@@ -178,19 +178,20 @@ class PushNotificationBloc extends Bloc<PushNotificationEvent, PushNotificationS
       if (!_authResolved || (_session != null && _session!.isAuthenticated)) {
         resolvedRoute = _sanitizeLocalPushRoute(localInitialRoute);
       }
-      if (remoteInitial != null) {
-        final parsed = PushPayloadParser.parse(remoteInitial.data, now: _clock());
-        final envelope = parsed.envelope;
-        if (parsed.isValid && envelope != null && _deduplicator.tryMarkSeen(tapGeneration, 'tap:${envelope.eventId}')) {
-          if (!_authResolved || (_session != null && _needsDeferredParentChildScope(envelope, _session!))) {
-            _deferredTapEnvelope = envelope;
-            _deferredTapGeneration = tapGeneration;
-          } else if (_session != null && _session!.isAuthenticated) {
-            resolvedRoute = await _resolveAuthorizedTapPath(envelope, _session!, tapGeneration);
-            if (emit.isDone) return;
-            if (resolvedRoute != null) nextRefreshTick++;
-          }
-        }
+      final envelope = _parseUnseenInitialEnvelope(
+        raw: remoteInitial,
+        deduplicator: _deduplicator,
+        generation: tapGeneration,
+        now: _clock(),
+      );
+      if (envelope != null &&
+          (!_authResolved || (_session != null && _needsDeferredParentChildScope(envelope, _session!)))) {
+        _deferredTapEnvelope = envelope;
+        _deferredTapGeneration = tapGeneration;
+      } else if (envelope != null && _session != null && _session!.isAuthenticated) {
+        resolvedRoute = await _resolveAuthorizedTapPath(envelope, _session!, tapGeneration);
+        if (emit.isDone) return;
+        if (resolvedRoute != null) nextRefreshTick++;
       }
     }
 
@@ -805,6 +806,20 @@ bool _isPushSessionEligibleForSdk({
 
 bool _needsDeferredParentChildScope(PushPayloadEnvelope envelope, PushSessionContext session) =>
     requiresVerifiedParentChildScope(envelope, session) && !session.isChildScopeVerified;
+
+PushPayloadEnvelope? _parseUnseenInitialEnvelope({
+  required RawPushMessage? raw,
+  required PushEventDeduplicator deduplicator,
+  required int generation,
+  required DateTime now,
+}) {
+  if (raw == null) return null;
+  final parsed = PushPayloadParser.parse(raw.data, now: now);
+  final envelope = parsed.envelope;
+  if (!parsed.isValid || envelope == null) return null;
+  if (!deduplicator.tryMarkSeen(generation, 'tap:${envelope.eventId}')) return null;
+  return envelope;
+}
 
 bool _isEnvelopeStillUnexpired(PushPayloadEnvelope envelope, DateTime Function() clock) {
   final exp = envelope.expiresAt;

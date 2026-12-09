@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/shell/session_scope.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -135,6 +136,7 @@ class PickupOverviewSection extends StatelessWidget {
           children: [
             HnGroupedRow(
               icon: Icons.verified_outlined,
+              imageAsset: HoaNangKitAssets.modulePickup,
               tintContainer: semantic.successContainer,
               tintForeground: semantic.success,
               title: l10n.teacherHomePickupDeparted,
@@ -152,6 +154,7 @@ class PickupOverviewSection extends StatelessWidget {
             ),
             HnGroupedRow(
               icon: Icons.hourglass_top_rounded,
+              imageAsset: HoaNangKitAssets.moduleTimekeeping,
               tintContainer: semantic.warningContainer,
               tintForeground: semantic.warning,
               title: l10n.teacherHomePickupWaiting,

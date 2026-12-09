@@ -76,7 +76,7 @@ def build_contact_sheet(
     draw.rectangle([0, 0, sheet_w, header_h], fill=(21, 40, 75))
     draw.text(
         (pad, 18),
-        f"HOA NANG SCHOOL - ASSET QA CONTACT SHEET ({len(entries)} assets | Light + Dark | 48px + 96px)",
+        f"KINDEXA - ASSET QA CONTACT SHEET ({len(entries)} assets | Light + Dark | 48px + 96px)",
         fill=(255, 255, 255),
         font=font,
     )

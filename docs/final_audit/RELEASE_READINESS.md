@@ -26,7 +26,7 @@ flutter build apk --release --split-per-abi \
 ```
 
 ### iOS (App Store / TestFlight)
-Mở `mobile/ios/Runner.xcworkspace` trên Xcode để gắn Development Team + Provisioning Profile cho Bundle ID `vn.hoanang.school.schoolMobile`, sau đó chạy:
+Mở `mobile/ios/Runner.xcworkspace` trên Xcode để gắn Development Team + Provisioning Profile cho Bundle ID `vn.kindexa.app`, sau đó chạy:
 
 ```bash
 cd mobile

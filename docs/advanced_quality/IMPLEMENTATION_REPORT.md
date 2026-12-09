@@ -1,4 +1,4 @@
-# Hoa Nắng Mobile — Báo Cáo Triển Khai & Tái Cấu Trúc (`IMPLEMENTATION_REPORT.md`)
+# Kindexa — Báo Cáo Triển Khai & Tái Cấu Trúc (`IMPLEMENTATION_REPORT.md`)
 
 - **Nhánh thực thi:** `feat/green-sunshine-rebuild-v3` (giữ nguyên toàn bộ lịch sử commit cục bộ, không tự push thẳng `main` theo mục 1 & 10 tài liệu V2).
 - **Nguyên tắc tuân thủ:** Không tạo lại project, không thay kiến trúc Clean Architecture / Full BLoC / GetIt / GoRouter / Dio / `Result<T>` / Design System Green & Sunshine; không sửa backend/web; ưu tiên sửa nguyên nhân gốc và tái sử dụng thành phần hiện có.
@@ -9,7 +9,7 @@
 
 | Batch | Commit SHA | Số file chạm | Mục tiêu duy nhất |
 |---|---|---:|---|
-| **Baseline V2** | `ebb53b0` (`2be3ec4` trên `hoa-nang-mobile`) | — | Mốc đầu vào đã gồm hoàn thiện Production Hardening, 22 icon Banana và 5.072 khóa đa ngôn ngữ VI/EN. |
+| **Baseline V2** | `ebb53b0` (`2be3ec4` trên `kindexa`) | — | Mốc đầu vào đã gồm hoàn thiện Production Hardening, 22 icon Banana và 5.072 khóa đa ngôn ngữ VI/EN. |
 | **Batch 1 — `CODE-01`** | `2a78df2` | 19 | Chuyển giới hạn cứng `350` dòng/file & `40` dòng/hàm logic sang tín hiệu **advisory**; migrate `quality_baseline.json` (v1 → v2); bỏ chạy lặp `check_architecture.dart` trong CI; cập nhật `AGENTS.md`, rules, skills, docs, `.githooks/pre-commit` và bổ sung 6 ca test fixture trong `quality_gates_test.dart`. |
 | **Batch 3A — Core & Classic (`F-01..F-22`)** | `8f6dc41` | 118 *(2 file xóa, 2 file test mới)* | Sửa toàn bộ lỗi gốc P0/P1/P2 ở `core/`, `app/`, `F-01..F-22` (concurrency/race Home & Attendance/Care/Chat/StaffTasks, `SchoolTime` & ISO UTC, `requireMoney`/fail-closed mappers, `route_guard` `hrInternalAnyOf`, `awaitBlocIdle`, `FormGuardScope`, timer nền, A11y) và dọn pass-through `CODE-02`. |
 | **Batch 3B — 5 Phân hệ Ops (`F-23..F-27` + `guard_shell`)** | `9e2119f` | 132 *(1 file xóa, 1 base mới, 2 file test mới)* | Sửa toàn bộ lỗi gốc P0/P1 an toàn trẻ em, tài chính, dinh dưỡng, phân quyền HR và cổng bảo vệ (`principal_ops`, `accounting_ops`, `kitchen_ops`, `hr_ops`, `guard_ops`, `guard_shell.dart`) kèm dọn pass-through `HrDrilldownRemote` và chuẩn hóa mixin `HrOpsRepositoryImpl` / `PrincipalOpsRepositoryImpl`. |

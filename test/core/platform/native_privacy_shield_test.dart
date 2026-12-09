@@ -117,9 +117,9 @@ void main() {
             rawRole: 'parent',
             fullName: 'Phụ huynh Mẫu',
             phone: '0901234987',
-            email: 'phuhuynh@hoanang.edu.vn',
+            email: 'phuhuynh@kindexa.vn',
           ),
-          tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Hoa Nắng A', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Kindexa A', status: 'active'),
         );
 
         await tester.pumpWidget(
@@ -134,11 +134,11 @@ void main() {
 
         // Plaintext tuyệt đối không xuất hiện trong widget hoặc semantics label khi đang che.
         expect(find.textContaining('0901234987'), findsNothing);
-        expect(find.textContaining('phuhuynh@hoanang.edu.vn'), findsNothing);
+        expect(find.textContaining('phuhuynh@kindexa.vn'), findsNothing);
         expect(find.bySemanticsLabel(RegExp('0901234987')), findsNothing);
-        expect(find.bySemanticsLabel(RegExp('phuhuynh@hoanang.edu.vn')), findsNothing);
+        expect(find.bySemanticsLabel(RegExp('phuhuynh@kindexa.vn')), findsNothing);
         expect(find.textContaining('090****987'), findsOneWidget);
-        expect(find.textContaining('ph***@hoanang.edu.vn'), findsOneWidget);
+        expect(find.textContaining('ph***@kindexa.vn'), findsOneWidget);
 
         // Mở xem → hiện plaintext; rời foreground (resumed → inactive → hidden → paused) → tự che lại ngay.
         await tester.tap(find.byTooltip('Hiện thông tin nhạy cảm'));

@@ -118,7 +118,7 @@ gradle.taskGraph.whenReady {
 }
 
 android {
-    namespace = "vn.hoanang.school.school_mobile"
+    namespace = "vn.kindexa.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -132,7 +132,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "vn.hoanang.school.school_mobile"
+        applicationId = "vn.kindexa.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

@@ -99,7 +99,7 @@ class _AlwaysOnline implements NetworkInfo {
   Stream<bool> get onStatusChanged => Stream.value(true);
 }
 
-const _tenant = Tenant(id: 'tn-hn', code: 'HOANANG-A', name: 'Trường Mầm non Hoa Nắng', status: 'active');
+const _tenant = Tenant(id: 'tn-hn', code: 'KINDEXA-A', name: 'Trường Mầm non Kindexa', status: 'active');
 
 const _parentA = AuthSession(
   user: AuthUser(id: 'u-pa', username: '0912000001', role: UserRole.parent, rawRole: 'parent', fullName: 'Phụ huynh A'),
@@ -335,7 +335,7 @@ void main() {
   );
 
   test('A2-P0-03 (HN-REL-09): bản build Production Store mặc định tắt tự cập nhật GitHub ngoài Store', () async {
-    final prodConfig = AppConfig.parse(env: 'prod', baseUrl: 'https://api.hoanang.edu.vn/api/v1', isReleaseMode: true);
+    final prodConfig = AppConfig.parse(env: 'prod', baseUrl: 'https://api.kindexa.vn/api/v1', isReleaseMode: true);
     expect(prodConfig.enableGitHubSelfUpdate, isFalse);
 
     SharedPreferences.setMockInitialValues(const {});
@@ -346,7 +346,7 @@ void main() {
     expect(
       () => AppConfig.parse(
         env: 'prod',
-        baseUrl: 'https://api.hoanang.edu.vn/api/v1',
+        baseUrl: 'https://api.kindexa.vn/api/v1',
         isReleaseMode: true,
         enableGitHubSelfUpdate: 'true',
       ),
@@ -356,7 +356,7 @@ void main() {
     final internalConfig = AppConfig.parse(
       env: 'prod',
       channel: 'internal',
-      baseUrl: 'https://api.hoanang.edu.vn/api/v1',
+      baseUrl: 'https://api.kindexa.vn/api/v1',
       isReleaseMode: true,
       enableGitHubSelfUpdate: 'true',
     );

@@ -5,7 +5,7 @@
     android:height="288dp"
     android:viewportWidth="288"
     android:viewportHeight="288">
-    <!-- Logo Mam Non chinh thuc Hoa Nang School (Hoa_Nang_Logo_Kit), can giua trong vung tron an toan 160dp Android 12+ -->
+    <!-- Logo Mam Non chinh thuc Kindexa, can giua trong vung tron an toan 160dp Android 12+ -->
     <group
         android:translateX="75.8"
         android:translateY="76.9"

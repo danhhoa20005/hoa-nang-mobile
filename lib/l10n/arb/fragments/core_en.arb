@@ -1,5 +1,5 @@
 {
-  "appName": "Hoa Nang School",
+  "appName": "Kindexa",
   "commonRetry": "Retry",
   "commonCancel": "Cancel",
   "commonConfirm": "Confirm",
@@ -82,7 +82,7 @@
   "authUsername": "Username",
   "authPassword": "Password",
   "authSchoolCode": "School code",
-  "authSchoolCodeHint": "e.g. HOANANG-A",
+  "authSchoolCodeHint": "e.g. KINDEXA-A",
   "authSchoolCodeRequired": "This account exists in several schools. Please enter the school code.",
   "authShowPassword": "Show password",
   "authHidePassword": "Hide password",
@@ -156,7 +156,7 @@
   "navTabBadgeSemantic": "{label}, {count} unread",
   "@navTabBadgeSemantic": {"placeholders": {"label": {"type": "String"}, "count": {"type": "String"}}},
 
-  "authBrandShort": "Hoa Nang",
+  "authBrandShort": "Kindexa",
   "authBrandPillPreschool": "Preschool",
   "authSplashWelcomePrefix": "Welcome to",
   "authSplashTagline": "Where little learners start\na joyful journey.",

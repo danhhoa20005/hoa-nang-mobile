@@ -184,9 +184,26 @@ class GuardGatePickupBloc extends Bloc<GuardGatePickupEvent, GuardGatePickupStat
     String dateKey, {
     bool preserveOnError = true,
   }) async {
-    if (classroomId.isEmpty) return;
     final gen = ++_rosterGen;
     final cancellation = _resetRosterCancel();
+    if (classroomId.isEmpty) {
+      final pickupsRes = await _repo.getScheduledPickups(pickupDate: dateKey, cancellation: cancellation);
+      if (emit.isDone || cancellation.isCancelled || gen != _rosterGen || state.selectedClassroomId.isNotEmpty) {
+        return;
+      }
+      if (pickupsRes.failureOrNull is CancelledFailure) return;
+      final pickupsFailure = pickupsRes.failureOrNull;
+      emit(
+        state.copyWith(
+          scheduledPickups: pickupsRes.valueOrNull ?? (preserveOnError ? state.scheduledPickups : const []),
+          rosterLoading: false,
+          rosterFailure: pickupsFailure,
+          clearRosterFailure: pickupsFailure == null,
+          lastUpdated: _clock(),
+        ),
+      );
+      return;
+    }
     final (rosterRes, pickupsRes) = await (
       _repo.getPickupRoster(classroomId: classroomId, pickupDate: dateKey, cancellation: cancellation),
       _repo.getScheduledPickups(pickupDate: dateKey, classroomId: classroomId, cancellation: cancellation),

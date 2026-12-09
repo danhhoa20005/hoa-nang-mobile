@@ -235,21 +235,6 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     final today = SchoolTime.toSchool(_clock());
     final todayKey = SchoolTime.dateKey(today);
 
-    void finishRetry(ParentHomeState updated, {required bool succeeded, required DateTime stampedAt}) {
-      final remainingFailure = _firstEnabledFailure(updated);
-      final allHealthy = succeeded && _hasAnyEnabledSection() && remainingFailure == null;
-      emit(
-        updated.copyWith(
-          lastUpdated: allHealthy ? stampedAt : state.lastUpdated,
-          refreshFailure: state.refreshFailure != null ? remainingFailure : null,
-          clearRefreshFailure: allHealthy || remainingFailure == null,
-        ),
-      );
-    }
-
-    bool isStale() =>
-        _isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId);
-
     switch (section) {
       case ParentHomeSection.attendance:
         final previous = state.attendance;
@@ -259,12 +244,20 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           todayKey: todayKey,
           cancellation: cancellation,
         );
-        if (isStale()) return;
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
+          return;
+        }
         final stampedAt = _clock();
         final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
-        finishRetry(
-          state.copyWith(attendance: resolved),
-          succeeded: res.isSuccess,
+        _emitParentHomeRetryResult(
+          emit: emit,
+          current: state,
+          updated: state.copyWith(attendance: resolved),
+          remainingFailure: _firstEnabledFailure(state.copyWith(attendance: resolved)),
+          allHealthy:
+              res.isSuccess &&
+              _hasAnyEnabledSection() &&
+              _firstEnabledFailure(state.copyWith(attendance: resolved)) == null,
           stampedAt: stampedAt,
         );
 
@@ -276,12 +269,19 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           todayKey: todayKey,
           cancellation: cancellation,
         );
-        if (isStale()) return;
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
+          return;
+        }
         final stampedAt = _clock();
         final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
-        finishRetry(
-          state.copyWith(personalCare: resolved),
-          succeeded: res.isSuccess,
+        final updated = state.copyWith(personalCare: resolved);
+        final rem = _firstEnabledFailure(updated);
+        _emitParentHomeRetryResult(
+          emit: emit,
+          current: state,
+          updated: updated,
+          remainingFailure: rem,
+          allHealthy: res.isSuccess && _hasAnyEnabledSection() && rem == null,
           stampedAt: stampedAt,
         );
 
@@ -294,12 +294,19 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           todayKey: todayKey,
           cancellation: cancellation,
         );
-        if (isStale()) return;
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
+          return;
+        }
         final stampedAt = _clock();
         final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
-        finishRetry(
-          state.copyWith(classCare: resolved),
-          succeeded: res.isSuccess,
+        final updated = state.copyWith(classCare: resolved);
+        final rem = _firstEnabledFailure(updated);
+        _emitParentHomeRetryResult(
+          emit: emit,
+          current: state,
+          updated: updated,
+          remainingFailure: rem,
+          allHealthy: res.isSuccess && _hasAnyEnabledSection() && rem == null,
           stampedAt: stampedAt,
         );
 
@@ -311,12 +318,19 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           todayKey: todayKey,
           cancellation: cancellation,
         );
-        if (isStale()) return;
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
+          return;
+        }
         final stampedAt = _clock();
         final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
-        finishRetry(
-          state.copyWith(todayPickup: resolved),
-          succeeded: res.isSuccess,
+        final updated = state.copyWith(todayPickup: resolved);
+        final rem = _firstEnabledFailure(updated);
+        _emitParentHomeRetryResult(
+          emit: emit,
+          current: state,
+          updated: updated,
+          remainingFailure: rem,
+          allHealthy: res.isSuccess && _hasAnyEnabledSection() && rem == null,
           stampedAt: stampedAt,
         );
 
@@ -341,7 +355,9 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
             cancellation: cancellation,
           ),
         ).wait;
-        if (isStale()) return;
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
+          return;
+        }
         final stampedAt = _clock();
         final nextPersonal = canPersonal
             ? _resolveNullable(
@@ -357,9 +373,15 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
           keepContent: prevClass.status.hasContent,
           stampedAt: stampedAt,
         );
-        finishRetry(
-          state.copyWith(personalCare: nextPersonal, classCare: nextClass),
-          succeeded: classRes.isSuccess && (!canPersonal || personalRes.isSuccess),
+        final updated = state.copyWith(personalCare: nextPersonal, classCare: nextClass);
+        final rem = _firstEnabledFailure(updated);
+        final ok = classRes.isSuccess && (!canPersonal || personalRes.isSuccess);
+        _emitParentHomeRetryResult(
+          emit: emit,
+          current: state,
+          updated: updated,
+          remainingFailure: rem,
+          allHealthy: ok && _hasAnyEnabledSection() && rem == null,
           stampedAt: stampedAt,
         );
 
@@ -367,12 +389,19 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         final previous = state.menu;
         emit(state.copyWith(menu: previous.toLoadingOrRefreshing(previous.status.hasContent)));
         final res = await _repository.getTodayMenu(classroomId: classroomId, today: today, cancellation: cancellation);
-        if (isStale()) return;
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
+          return;
+        }
         final stampedAt = _clock();
         final resolved = _resolveNullable(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
-        finishRetry(
-          state.copyWith(menu: resolved),
-          succeeded: res.isSuccess,
+        final updated = state.copyWith(menu: resolved);
+        final rem = _firstEnabledFailure(updated);
+        _emitParentHomeRetryResult(
+          emit: emit,
+          current: state,
+          updated: updated,
+          remainingFailure: rem,
+          allHealthy: res.isSuccess && _hasAnyEnabledSection() && rem == null,
           stampedAt: stampedAt,
         );
 
@@ -380,12 +409,19 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         final previous = state.tuition;
         emit(state.copyWith(tuition: previous.toLoadingOrRefreshing(previous.status.hasContent)));
         final res = await _repository.getTuitionDue(studentId: studentId, cancellation: cancellation);
-        if (isStale()) return;
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
+          return;
+        }
         final stampedAt = _clock();
         final resolved = _resolveTuition(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
-        finishRetry(
-          state.copyWith(tuition: resolved),
-          succeeded: res.isSuccess,
+        final updated = state.copyWith(tuition: resolved);
+        final rem = _firstEnabledFailure(updated);
+        _emitParentHomeRetryResult(
+          emit: emit,
+          current: state,
+          updated: updated,
+          remainingFailure: rem,
+          allHealthy: res.isSuccess && _hasAnyEnabledSection() && rem == null,
           stampedAt: stampedAt,
         );
 
@@ -393,12 +429,19 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
         final previous = state.announcements;
         emit(state.copyWith(announcements: previous.toLoadingOrRefreshing(previous.status.hasContent)));
         final res = await _repository.getRecentAnnouncements(classroomId: classroomId, cancellation: cancellation);
-        if (isStale()) return;
+        if (_isRetryStale(section: section, c: cancellation, gen: gen, loadGen: loadGen, emit: emit, id: studentId)) {
+          return;
+        }
         final stampedAt = _clock();
         final resolved = _resolveList(res, previous, keepContent: previous.status.hasContent, stampedAt: stampedAt);
-        finishRetry(
-          state.copyWith(announcements: resolved),
-          succeeded: res.isSuccess,
+        final updated = state.copyWith(announcements: resolved);
+        final rem = _firstEnabledFailure(updated);
+        _emitParentHomeRetryResult(
+          emit: emit,
+          current: state,
+          updated: updated,
+          remainingFailure: rem,
+          allHealthy: res.isSuccess && _hasAnyEnabledSection() && rem == null,
           stampedAt: stampedAt,
         );
     }
@@ -532,4 +575,21 @@ class ParentHomeBloc extends Bloc<ParentHomeEvent, ParentHomeState> {
     _cancelAllSections();
     return super.close();
   }
+}
+
+void _emitParentHomeRetryResult({
+  required Emitter<ParentHomeState> emit,
+  required ParentHomeState current,
+  required ParentHomeState updated,
+  required Failure? remainingFailure,
+  required bool allHealthy,
+  required DateTime stampedAt,
+}) {
+  emit(
+    updated.copyWith(
+      lastUpdated: allHealthy ? stampedAt : current.lastUpdated,
+      refreshFailure: current.refreshFailure != null ? remainingFailure : null,
+      clearRefreshFailure: allHealthy || remainingFailure == null,
+    ),
+  );
 }

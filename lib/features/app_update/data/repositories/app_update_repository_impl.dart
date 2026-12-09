@@ -45,9 +45,8 @@ class AppUpdateRepositoryImpl extends AppUpdateRepository {
        _currentVersion = AppReleaseInfo.normalizeVersion(currentVersion);
 
   static const String defaultAppVersion = AppBuildInfo.appVersion;
-  static const String installerChannelName = 'vn.hoanang.school/app_installer';
-  static const String latestReleaseEndpoint =
-      'https://api.github.com/repos/danhhoa20005/hoa-nang-mobile/releases/latest';
+  static const String installerChannelName = 'vn.kindexa.app/app_installer';
+  static const String latestReleaseEndpoint = 'https://api.github.com/repos/danhhoa20005/kindexa/releases/latest';
   static const Duration _metadataTimeout = Duration(seconds: 8);
   static const Duration _apkReceiveTimeout = Duration(minutes: 4);
   static const int _maxRedirectHops = 4;
@@ -173,7 +172,7 @@ class AppUpdateRepositoryImpl extends AppUpdateRepository {
     try {
       final dir = await _resolveUpdateCacheDirectory();
       final safeVersion = AppReleaseInfo.normalizeVersion(release.version).replaceAll(RegExp(r'[^0-9A-Za-z._-]'), '_');
-      final targetFile = File('${dir.path}/hoa-nang-mobile-v$safeVersion.apk');
+      final targetFile = File('${dir.path}/kindexa-v$safeVersion.apk');
       if (await _isUsableCachedApk(targetFile, expectedBytes: sizeBytes, expectedSha256: expectedSha256)) {
         onProgress?.call(sizeBytes, sizeBytes);
         return Result.success(targetFile.path);
@@ -643,7 +642,7 @@ bool _isOfficialChecksumAsset({
       uri.fragment.isNotEmpty ||
       uri.pathSegments.length != 6 ||
       uri.pathSegments[0] != 'danhhoa20005' ||
-      uri.pathSegments[1] != 'hoa-nang-mobile' ||
+      uri.pathSegments[1] != 'kindexa' ||
       uri.pathSegments[2] != 'releases' ||
       uri.pathSegments[3] != 'download' ||
       Uri.decodeComponent(uri.pathSegments[4]).trim() != tagName) {

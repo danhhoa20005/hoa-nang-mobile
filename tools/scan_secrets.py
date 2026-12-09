@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OPS-01 Redacted Secret & Credential Scanner for Hoa Nang Mobile.
+"""OPS-01 Redacted Secret & Credential Scanner for Kindexa.
 
 Scans git-tracked (and non-ignored working-tree) files across mobile/, .github/,
 .githooks/, .agents/, and root governance files, or staged changes (--staged).
@@ -339,7 +339,7 @@ def run_self_test() -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Redacted secret scanner for Hoa Nang Mobile.")
+    parser = argparse.ArgumentParser(description="Redacted secret scanner for Kindexa.")
     parser.add_argument("--staged", action="store_true", help="Scan only git staged files.")
     parser.add_argument("--self-test", action="store_true", help="Run synthetic positive/negative self-tests.")
     args = parser.parse_args()

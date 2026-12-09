@@ -61,11 +61,11 @@ void main() {
 
   tearDownAll(sl.reset);
 
-  test('Luồng đầy đủ Phụ huynh (HOANANG-A) giải mã đúng toàn bộ repository', () async {
+  test('Luồng đầy đủ Phụ huynh (KINDEXA-A) giải mã đúng toàn bộ repository', () async {
     final auth = sl<AuthRepository>();
     const pass = String.fromEnvironment('TEST_PASS', defaultValue: '123456');
     final loginRes = await auth.login(
-      const LoginCredentials(username: 'parent', password: pass, schoolCode: 'HOANANG-A'),
+      const LoginCredentials(username: 'parent', password: pass, schoolCode: 'KINDEXA-A'),
     );
     expect(loginRes.isSuccess, isTrue, reason: '${loginRes.failureOrNull}');
     expect(loginRes.valueOrNull!.user.role, UserRole.parent);
@@ -146,11 +146,11 @@ void main() {
     expect(await tokens.readToken(), isNull);
   });
 
-  test('Luồng đầy đủ Giáo viên (HOANANG-A) & cách ly chéo tenant (HOANANG-B)', () async {
+  test('Luồng đầy đủ Giáo viên (KINDEXA-A) & cách ly chéo tenant (KINDEXA-B)', () async {
     final auth = sl<AuthRepository>();
     const pass = String.fromEnvironment('TEST_PASS', defaultValue: '123456');
     final loginRes = await auth.login(
-      const LoginCredentials(username: 'teacher', password: pass, schoolCode: 'HOANANG-A'),
+      const LoginCredentials(username: 'teacher', password: pass, schoolCode: 'KINDEXA-A'),
     );
     expect(loginRes.isSuccess, isTrue, reason: '${loginRes.failureOrNull}');
     expect(loginRes.valueOrNull!.user.role, UserRole.teacher);
@@ -189,7 +189,7 @@ void main() {
 
     // SECURITY: Tenant B không thể đọc học sinh/điểm danh của Tenant A.
     final bLogin = await auth.login(
-      const LoginCredentials(username: 'teacher_b', password: pass, schoolCode: 'HOANANG-B'),
+      const LoginCredentials(username: 'teacher_b', password: pass, schoolCode: 'KINDEXA-B'),
     );
     expect(bLogin.isSuccess, isTrue);
     expect((await sl<StudentRepository>().getStudentDetail(studentIdA)).failureOrNull, isA<NotFoundFailure>());

@@ -26,8 +26,10 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final PreferencesStorage _prefs;
 
   Future<void> _onTheme(SettingsThemeModeChanged event, Emitter<SettingsState> emit) async {
-    emit(state.copyWith(themeMode: event.mode));
-    await _persist(() => _prefs.setThemeMode(event.mode.name), 'themeMode');
+    if (state.themeMode != ThemeMode.light) {
+      emit(state.copyWith(themeMode: ThemeMode.light));
+    }
+    await _persist(() => _prefs.setThemeMode(ThemeMode.light.name), 'themeMode');
   }
 
   Future<void> _onLocale(SettingsLocaleChanged event, Emitter<SettingsState> emit) async {

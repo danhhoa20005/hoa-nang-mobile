@@ -13,8 +13,12 @@ import '../theme/app_tokens.dart';
 abstract final class RedactedLogger {
   static final RegExp _jwtPattern = RegExp(r'eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}');
   static final RegExp _bearerPattern = RegExp(r'Bearer\s+[A-Za-z0-9._~+/-]+=*', caseSensitive: false);
+  static final RegExp _bhytPattern = RegExp(r'(?<![A-Za-z0-9])[A-Z]{2}\d{13}(?![A-Za-z0-9])');
+  static final RegExp _privateIpv4Pattern = RegExp(
+    r'(?<!\d)(?:127(?:\.\d{1,3}){3}|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?!\d)',
+  );
   static final RegExp _secretFieldPattern = RegExp(
-    r'((?:password|currentPassword|newPassword|token|fcmToken|apnsToken|devicePushToken|fid|installationId|registrationId|private_key|privateKey|authorization|otp|pickupCode|pickupQrPayload|cookie|secret)\s*["=: ]+\s*)("[^"]*"|[^\s,&}]+)',
+    r'((?:password|currentPassword|newPassword|token|fcmToken|apnsToken|devicePushToken|fid|installationId|registrationId|private_key|privateKey|authorization|otp|pickupCode|pickupQrPayload|cookie|secret|healthInsuranceCode|idCard|taxCode|socialInsuranceNumber|bankAccountNumber|accountNumber)\s*["=: ]+\s*)("[^"]*"|[^\s,&}]+)',
     caseSensitive: false,
   );
   static final RegExp _otpPhrasePattern = RegExp(
@@ -43,6 +47,13 @@ abstract final class RedactedLogger {
     'email',
     'idcard',
     'cccd',
+    'bhyt',
+    'healthinsurancecode',
+    'taxcode',
+    'tax_code',
+    'socialinsurancenumber',
+    'bankaccountnumber',
+    'account_number',
     'studentid',
     'student_id',
   };
@@ -52,11 +63,13 @@ abstract final class RedactedLogger {
     if (input.isEmpty) return input;
     var out = input.replaceAll(_bearerPattern, 'Bearer [REDACTED_JWT]');
     out = out.replaceAll(_jwtPattern, '[REDACTED_JWT]');
+    out = out.replaceAll(_bhytPattern, '[REDACTED_BHYT]');
     out = out.replaceAllMapped(_secretFieldPattern, (m) => '${m.group(1)}[REDACTED]');
     out = out.replaceAllMapped(_otpPhrasePattern, (m) => '${m.group(1)}[REDACTED_OTP]');
     out = out.replaceAll(_emailPattern, '[REDACTED_EMAIL]');
     out = out.replaceAll(_uuidPattern, '[REDACTED_UUID]');
     out = out.replaceAll(_objectIdPattern, '[REDACTED_OID]');
+    out = out.replaceAll(_privateIpv4Pattern, '[REDACTED_IP]');
     out = out.replaceAll(_vnPhonePattern, '[REDACTED_PHONE]');
     out = out.replaceAll(_cccdPattern, '[REDACTED_ID]');
     return out;
@@ -64,6 +77,7 @@ abstract final class RedactedLogger {
 
   /// Loại bỏ giá trị nhạy cảm và định danh trong đường dẫn/query của [uri] trước khi ghi log.
   static String redactUri(Uri uri) {
+    final cleanHost = _privateIpv4Pattern.hasMatch(uri.host) ? 'redacted-lan-host' : uri.host;
     final cleanSegments = uri.pathSegments
         .map((seg) {
           if (_objectIdPattern.hasMatch(seg) || _uuidPattern.hasMatch(seg)) return ':id';
@@ -74,7 +88,9 @@ abstract final class RedactedLogger {
     uri.queryParameters.forEach((key, value) {
       cleanQuery[key] = _sensitiveQueryKeys.contains(key.toLowerCase()) ? '[REDACTED]' : redact(value);
     });
-    return uri.replace(pathSegments: cleanSegments, queryParameters: cleanQuery.isEmpty ? null : cleanQuery).toString();
+    return uri
+        .replace(host: cleanHost, pathSegments: cleanSegments, queryParameters: cleanQuery.isEmpty ? null : cleanQuery)
+        .toString();
   }
 
   /// Hook chẩn đoán chỉ dùng trong test để xác minh dữ liệu đã được che PII/secrets trước khi ghi log.

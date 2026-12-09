@@ -111,7 +111,7 @@ void main() {
                 pickupDate: '2026-12-03',
                 authorizationMethod: 'otp',
                 status: 'scheduled',
-                picker: GuardPickupPicker(fullName: 'Cô Lan', photoUrl: 'https://cdn.hoanang.edu.vn/lan.jpg'),
+                picker: GuardPickupPicker(fullName: 'Cô Lan', photoUrl: 'https://cdn.kindexa.vn/lan.jpg'),
               ),
               GuardPickupRecord(
                 id: 'p-norm',

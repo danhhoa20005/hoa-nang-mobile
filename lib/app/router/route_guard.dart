@@ -16,15 +16,22 @@ const _rolePrefixes = <String>[
   AppPaths.guardPrefix,
 ];
 
+String _normalizeLocationPath(String location) {
+  final trimmed = location.trim();
+  if (trimmed.isEmpty) return '';
+  final rawPath = Uri.tryParse(trimmed)?.path ?? trimmed;
+  if (rawPath.isEmpty) return '';
+  return rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.substring(0, rawPath.length - 1) : rawPath;
+}
+
 /// Trả về danh sách khóa `TenantModules` (quy tắc `anyOf`) bắt buộc phải bật cho [path],
 /// hoặc `null` nếu đường dẫn không phụ thuộc phân hệ cụ thể.
 ///
 /// Khớp 100% với cấu hình module trong `RoleNavRegistry` và Facebook Menu để chặn deep link /
 /// push thẳng vào màn hình thuộc phân hệ đang tắt (tránh gọi API 403 thừa).
 List<String>? requiredModulesForPath(String path) {
-  final rawPath = (Uri.tryParse(path)?.path ?? path).trim().toLowerCase();
-  if (rawPath.isEmpty) return null;
-  final clean = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.substring(0, rawPath.length - 1) : rawPath;
+  final clean = _normalizeLocationPath(path).toLowerCase();
+  if (clean.isEmpty) return null;
 
   if (clean.startsWith('/account/') || clean == AppPaths.privacy || clean == AppPaths.terms) return null;
   if (clean == AppPaths.hrAttendance) return RoleNavRegistry.hrAttendanceModules;
@@ -71,18 +78,60 @@ String _stripRolePrefix(String clean) {
 
 bool _matches(String path, String segment) => path == segment || path.startsWith('$segment/');
 
+bool _isRoleAllowedForSubpath(UserRole role, AuthUser? user, String suffix) {
+  if (_matches(suffix, '/chat') || _matches(suffix, '/contacts') || _matches(suffix, '/messages')) {
+    return role.canUseChat;
+  }
+  if (_matches(suffix, '/staff-leave/new')) {
+    return role.canSubmitStaffLeave;
+  }
+  if (_matches(suffix, '/payroll') ||
+      _matches(suffix, '/my-payroll') ||
+      _matches(suffix, '/staff-leave') ||
+      _matches(suffix, '/timekeeping') ||
+      _matches(suffix, '/schedule') ||
+      _matches(suffix, '/timesheets') ||
+      _matches(suffix, '/internal-notices') ||
+      _matches(suffix, '/tasks')) {
+    return role.isInternalStaff;
+  }
+  if (_matches(suffix, '/announcements/new')) {
+    return role == UserRole.teacher || role == UserRole.principal;
+  }
+  if (_matches(suffix, '/students') || _matches(suffix, '/care/history')) {
+    return role == UserRole.teacher;
+  }
+  if (_matches(suffix, '/tuition')) {
+    return role == UserRole.parent || role == UserRole.accountant;
+  }
+  if (_matches(suffix, '/feedback') ||
+      _matches(suffix, '/profile-requests') ||
+      _matches(suffix, '/health') ||
+      _matches(suffix, '/profile') ||
+      _matches(suffix, '/leave-requests/new') ||
+      _matches(suffix, '/pickups/new')) {
+    return role == UserRole.parent;
+  }
+  if ((user?.isNonSecuritySupportStaff ?? false) &&
+      (_matches(suffix, '/gate') || _matches(suffix, '/logs') || _matches(suffix, '/safety'))) {
+    return false;
+  }
+  return true;
+}
+
 /// Quyết định chuyển hướng dựa trên phiên — hàm thuần để kiểm thử.
 ///
-/// SECURITY: Chặn điều hướng trái vai trò (kể cả deep link), cho phép `/privacy` & `/terms`
+/// SECURITY: Chặn điều hướng trái vai trò (kể cả deep link có query string), cho phép `/privacy` & `/terms`
 /// ở cả trạng thái trước và sau đăng nhập (HN-007/HN-008), chuyển hướng tab shell đang ẩn về
 /// tab khả dụng đầu tiên (cuối cùng là `/<role>/account` Menu — HN-019) và chặn route độc lập
 /// thuộc phân hệ tắt sang `/module-unavailable`. Đây chỉ là lớp UI; backend vẫn kiểm quyền từng request.
 String? resolveRedirect(AuthState auth, String location, {bool needsOnboarding = false, bool debugMode = kDebugMode}) {
-  final atSplash = location == AppPaths.splash;
-  final atLogin = location == AppPaths.login;
-  final atOnboarding = location == AppPaths.onboarding;
-  final atPublicLegal = location == AppPaths.privacy || location == AppPaths.terms;
-  final atBrandKit = debugMode && location == AppPaths.brandKit;
+  final cleanPath = _normalizeLocationPath(location);
+  final atSplash = cleanPath == AppPaths.splash;
+  final atLogin = cleanPath == AppPaths.login;
+  final atOnboarding = cleanPath == AppPaths.onboarding;
+  final atPublicLegal = cleanPath == AppPaths.privacy || cleanPath == AppPaths.terms;
+  final atBrandKit = debugMode && cleanPath == AppPaths.brandKit;
 
   switch (auth.status) {
     case AuthStatus.unknown:
@@ -96,32 +145,38 @@ String? resolveRedirect(AuthState auth, String location, {bool needsOnboarding =
     case AuthStatus.authenticated:
       final role = auth.role ?? UserRole.unsupported;
       if (role == UserRole.unsupported) {
-        return (location == AppPaths.unsupportedRole || atPublicLegal) ? null : AppPaths.unsupportedRole;
+        return (cleanPath == AppPaths.unsupportedRole || atPublicLegal) ? null : AppPaths.unsupportedRole;
       }
       final user = auth.session?.user;
       final tenant = auth.session?.tenant;
       final firstVisible = RoleNavRegistry.firstVisiblePath(role: role, user: user, tenant: tenant);
-      if (atSplash || atLogin || location == AppPaths.unsupportedRole) return firstVisible;
+      if (atSplash || atLogin || cleanPath == AppPaths.unsupportedRole) return firstVisible;
       if (atOnboarding ||
           atBrandKit ||
           atPublicLegal ||
-          location == AppPaths.changePassword ||
-          location == AppPaths.personalProfile ||
-          location == AppPaths.personalProfileEdit ||
-          location == AppPaths.moduleUnavailable) {
+          cleanPath == AppPaths.changePassword ||
+          cleanPath == AppPaths.personalProfile ||
+          cleanPath == AppPaths.personalProfileEdit ||
+          cleanPath == AppPaths.moduleUnavailable) {
         return null;
       }
       final ownPrefix = AppPaths.prefixFor(role);
-      final isOwn = location == ownPrefix || location.startsWith('$ownPrefix/');
+      final isOwn = cleanPath == ownPrefix || cleanPath.startsWith('$ownPrefix/');
       if (!isOwn) return firstVisible;
 
       // HN-019: Tab shell ẩn theo `enabledModules` hoặc chức danh phụ → chuyển về tab hiển thị đầu tiên.
-      final shellDest = RoleNavRegistry.destinationForPath(role, location, user: user);
+      final shellDest = RoleNavRegistry.destinationForPath(role, cleanPath, user: user);
       if (shellDest != null) {
         return shellDest.isVisible(user: user, tenant: tenant) ? null : firstVisible;
       }
 
-      final requiredModules = requiredModulesForPath(location);
+      // SEC-03: Chặn chéo các đường dẫn con đặc thù không thuộc quyền vai trò/chức danh hiện tại.
+      final suffix = _stripRolePrefix(cleanPath.toLowerCase());
+      if (!_isRoleAllowedForSubpath(role, user, suffix)) {
+        return firstVisible;
+      }
+
+      final requiredModules = requiredModulesForPath(cleanPath);
       if (requiredModules != null && tenant != null && !tenant.isAnyModuleEnabled(requiredModules)) {
         return AppPaths.moduleUnavailable;
       }

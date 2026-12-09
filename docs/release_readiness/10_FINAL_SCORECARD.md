@@ -1,6 +1,6 @@
 # 10. BẢNG CHẤM ĐIỂM & QUYẾT ĐỊNH PHÁT HÀNH CUỐI CÙNG (FINAL SCORECARD)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Dự án:** Kindexa — Mobile App (`school_mobile` `0.2.0+2`)  
 **Ngày kiểm định:** `2026-12-07`  
 **Quyết định chính thức:** **`NO_GO`** *(cho nộp App Store / Google Play Production)* · **`MOBILE_VERIFIED / STAGING_READY`** *(mã nguồn Mobile `v0.2.0+2` kèm tích hợp FCM `M1` + `M2-Readiness` đạt `1,264/1,264` PASS cục bộ; chờ push xác nhận lại CI trên commit cuối và gỡ `13` cổng P0 `BLOCKED_EXTERNAL`)*
 
@@ -40,8 +40,8 @@ COVERAGE:
   critical_auth_network_storage_pickup: "1,674 / 2,117 (79.07% vs internal target >=90%, gap -10.93%)"
 
 CI_URLS:
-  mobile_quality_gates_latest_pushed: "https://github.com/danhhoa20005/hoa-nang-mobile/actions/runs/47743008026 (SUCCESS on 12c098c; re-run required after pushing working tree)"
-  mobile_asset_pipeline_ci_latest_pushed: "https://github.com/danhhoa20005/hoa-nang-mobile/actions/runs/47743008160 (SUCCESS on 12c098c — 6/6 jobs PASS; re-run required after pushing working tree)"
+  mobile_quality_gates_latest_pushed: "https://github.com/danhhoa20005/kindexa/actions/runs/47743008026 (SUCCESS on 12c098c; re-run required after pushing working tree)"
+  mobile_asset_pipeline_ci_latest_pushed: "https://github.com/danhhoa20005/kindexa/actions/runs/47743008160 (SUCCESS on 12c098c — 6/6 jobs PASS; re-run required after pushing working tree)"
 
 ARTIFACTS_SHA256:
   android_signed_release_aab: "NOT_BUILT / BLOCKED_EXTERNAL (HN-004, HN-015 — fail-closed verified exit 1)"
@@ -76,7 +76,7 @@ REMAINING_BLOCKERS:
 | **HG-4 / RG-03 & RG-04 & RG-06 (7 Roles E2E, A11y, Security & Perf)** | **`BLOCKED_EXTERNAL`** | **Mobile đạt:** `239/239` endpoint đối soát backend; `RoleNavRegistry`/`SessionScope`/`RedactedLogger`/`PrivacyMask`/`Idempotency-Key` PASS; `320×568 @ 200%`, `LucianSlideConfirm` chạm đơn 2 bước, `ReducedMotion` & `CustomSemanticsAction` PASS.<br>**Chặn ngoài:** Public demo staging tenant (`HN-013`), E2E máy thật Android/iOS, TalkBack/VoiceOver vật lý & profile-mode benchmark (`HN-010`, `HN-016`, `HN-033`). |
 | **HG-5 / RG-07 (Privacy, Legal, UGC, Health & Data Safety)** | **`BLOCKED_EXTERNAL`** | **Mobile đạt:** `02_POLICY_MATRIX.md` (`S01..S27`), `03_DATA_INVENTORY.md`, `PrivacyPage`/`TermsPage` pre+post-login, miễn trừ y tế, không nút UGC giả.<br>**Chặn ngoài:** URL HTTPS công khai, duyệt Legal/DPO theo Luật `91/2025/QH15` & NĐ `356/2025/NĐ-CP`, API UGC moderation hoặc quyết định tắt Chat, khai báo Console (`HN-007`, `HN-008`, `HN-009`, `HN-014`, `HN-017`). |
 | **HG-6 / RG-08 (Store Listing, Demo Access & Beta Tracks)** | **`BLOCKED_EXTERNAL`** | **Mobile đạt:** `09_STORE_SUBMISSION_PACK.md` hoàn chỉnh.<br>**Chặn ngoài:** Tài khoản Organization Apple/Play, screenshot thật từ tenant demo giả, xác nhận mạng ngoài & chạy track beta (`HN-013`, `HN-018`). |
-| **HG-7 (Ownership, Key Rotation, Monitoring & Rollback)** | **`BLOCKED_EXTERNAL`** | Chờ Pháp nhân/DevOps xác nhận quyền sở hữu thương hiệu "Hoa Nắng School", backup/rotation khóa ký, monitoring & diễn tập incident (`HN-015`, `HN-017`). |
+| **HG-7 (Ownership, Key Rotation, Monitoring & Rollback)** | **`BLOCKED_EXTERNAL`** | Chờ Pháp nhân/DevOps xác nhận quyền sở hữu thương hiệu "Kindexa", backup/rotation khóa ký, monitoring & diễn tập incident (`HN-015`, `HN-017`). |
 
 ---
 

@@ -279,7 +279,7 @@ void main() {
         picker: GuardPickupPicker(
           pickerId: 'p1',
           fullName: 'Anh Tuấn',
-          photoUrl: 'https://cdn.hoanang.edu.vn/tuan.jpg',
+          photoUrl: 'https://cdn.kindexa.vn/tuan.jpg',
           vehiclePlate: '51G-99999',
         ),
       );

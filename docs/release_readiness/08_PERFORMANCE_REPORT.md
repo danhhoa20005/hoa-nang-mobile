@@ -1,8 +1,8 @@
 # 08. BÁO CÁO HIỆU NĂNG, KÍCH THƯỚC BUILD & TÀI NGUYÊN (PERFORMANCE REPORT)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Dự án:** Kindexa — Mobile App (`school_mobile` `0.2.0+2`)  
 **Ngày kiểm định:** `2026-12-07`  
-**Baseline Commit:** Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2`) · Standalone `hoa-nang-mobile` (`main`) `12c098c26b1bc560fdc0296401283c5d9eda237e`  
+**Baseline Commit:** Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2`) · Standalone `kindexa` (`main`) `12c098c26b1bc560fdc0296401283c5d9eda237e`  
 **Toolchain:** Flutter `3.44.4` (stable), Dart `3.12.2`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24` / `ndk=28.2.13676358`, AGP `9.0.1`, Gradle `9.1.0`, Xcode `26.6` / iOS SDK `26.5`
 
 > [!IMPORTANT]
@@ -63,8 +63,8 @@ Kết quả chạy `python3 tools/check_16kb_elf.py` trên các bản build:
 | `assets/kit/` | `83` | `3.3 MB` | Bộ ảnh minh họa / mascot / logo PNG đa mật độ (chiếm tỷ trọng lớn nhất — ứng viên tối ưu nén WebP/lossless P2 sau release nếu cần giảm thêm kích thước tải store). |
 | `assets/backgrounds/` | `10` | `684 KB` | Ảnh nền sáng/tối nhẹ. |
 | `assets/fonts/` | `6` | `628 KB` | 5 font Nunito + `OFL.txt`. |
-| `assets/branding/` | `30` | `544 KB` | Logo & biểu trưng Hoa Nắng. |
-| `assets/mascot/` | `29` | `116 KB` | Vector/hình linh vật Hoa Nắng. |
+| `assets/branding/` | `30` | `544 KB` | Logo & biểu trưng Kindexa. |
+| `assets/mascot/` | `29` | `116 KB` | Vector/hình linh vật Kindexa. |
 | `assets/graphics/` | `22` | `88 KB` | Đồ họa phụ trợ. |
 | `assets/icons/` | `14` | `56 KB` | Biểu tượng chăm sóc & tính năng. |
 | `assets/illustrations/` | `10` | `40 KB` | Minh họa màn rỗng / quyền riêng tư. |

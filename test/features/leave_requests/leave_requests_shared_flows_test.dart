@@ -289,7 +289,7 @@ void main() {
               rawRole: 'parent',
               fullName: 'Chị Ngọc',
             ),
-            tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+            tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
           ),
         ),
       );

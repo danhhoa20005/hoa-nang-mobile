@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/di/injector.dart';
 import '../../../../app/router/app_paths.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -51,6 +52,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
       HnQuickTileItem(
         label: l10n.prinTileAlerts,
         icon: Icons.notifications_active_outlined,
+        imageAsset: HoaNangKitAssets.moduleAllergyAlert,
         tintContainer: dBg,
         tintForeground: dFg,
         onTap: () => _openLiveAlerts(context),
@@ -58,6 +60,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
       HnQuickTileItem(
         label: l10n.prinTileAttendance,
         icon: Icons.fact_check_outlined,
+        imageAsset: HoaNangKitAssets.moduleAttendance,
         tintContainer: sBg,
         tintForeground: sFg,
         onTap: () => showPrincipalAttendanceDrilldownSheet(context),
@@ -65,6 +68,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
       HnQuickTileItem(
         label: l10n.prinTabHr,
         icon: Icons.badge_outlined,
+        imageAsset: HoaNangKitAssets.moduleProfile,
         tintContainer: iBg,
         tintForeground: iFg,
         onTap: () => showPrincipalHrDrilldownSheet(context),
@@ -73,6 +77,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.prinTabFinance,
           icon: Icons.account_balance_wallet_outlined,
+          imageAsset: HoaNangKitAssets.moduleFees,
           tintContainer: pBg,
           tintForeground: pFg,
           onTap: () => showPrincipalFinanceDrilldownSheet(context, isVicePrincipal: false),
@@ -80,6 +85,7 @@ class OpsModuleDrilldownStrip extends StatelessWidget {
       HnQuickTileItem(
         label: l10n.prinTileKitchenStock,
         icon: Icons.restaurant_menu_rounded,
+        imageAsset: HoaNangKitAssets.moduleMeal,
         tintContainer: wBg,
         tintForeground: wFg,
         onTap: () => showPrincipalKitchenDrilldownSheet(context),

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Design tokens dùng chung chuẩn **Duolingo × Hoa Nắng v7.1** (`design-system/tokens.json`).
+/// Design tokens dùng chung chuẩn **Duolingo × Kindexa v7.1** (`design-system/tokens.json`).
 /// Lưới cơ sở 4dp; mọi kích thước là logical minimum thích ứng font scaling & bàn phím.
 abstract final class AppSpacing {
   /// 4dp — Tiêu đề và mô tả ngắn.

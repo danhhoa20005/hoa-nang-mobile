@@ -10,7 +10,7 @@ import '../formatting/formatters.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_tokens.dart';
 
-/// Thẻ nổi đáy cứng chuẩn **Duolingo × Hoa Nắng v7.0**:
+/// Thẻ nổi đáy cứng chuẩn **Duolingo × Kindexa v7.0**:
 /// bề mặt sạch bo góc `16dp`, viền dày `2dp` (`#E5E5E5` / `#37464F`) kết hợp đáy cứng `0-blur`
 /// (`3dp` cho thẻ bấm được, `2dp` cho thẻ nhóm) thay thế hoàn toàn bóng mờ đục và nhún mượt khi chạm.
 class AppCard extends StatelessWidget {

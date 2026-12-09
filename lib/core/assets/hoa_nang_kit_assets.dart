@@ -1,6 +1,6 @@
 import 'app_assets.dart';
 
-/// Danh mục tập trung toàn bộ **83 tệp PNG** và ảnh nền raster trích xuất từ `Hoa_Nang_App_Asset_Kit (1).zip`.
+/// Danh mục tập trung toàn bộ **106 tệp PNG** và ảnh nền raster trích xuất từ `Hoa_Nang_App_Asset_Kit` + bộ 45 icon Duotone 2D.
 ///
 /// NOTE: Thuần hằng số đường dẫn (không import Flutter) để bảo toàn Clean Architecture và
 /// dùng chung cho mọi màn hình, bộ sưu tập nhận diện và kiểm thử nạp tài nguyên.
@@ -69,21 +69,44 @@ abstract final class HoaNangKitAssets {
   static const String logoMonoGreen2d = 'assets/kit/mascot/logo_monochrome_green.png';
   static const String logoMonoNavy2d = 'assets/kit/mascot/logo_monochrome_navy.png';
 
-  // ── 04. Icon Module & Sticker Đồ họa PNG (22 PNG) ─────────────────────────────────────
+  // ── 04. Bộ 45 Icon Module & Sticker Đồ họa 2D Phẳng PNG (37 Module + 8 Sticker) ────────
+  static const String moduleAllergyAlert = 'assets/kit/graphics/module_allergy_alert.png';
+  static const String moduleAnalytics = 'assets/kit/graphics/module_analytics.png';
+  static const String moduleAnnouncements = 'assets/kit/graphics/module_announcements.png';
+  static const String moduleAppUpdate = 'assets/kit/graphics/module_app_update.png';
   static const String moduleAttendance = 'assets/kit/graphics/module_attendance.png';
   static const String moduleCalendar = 'assets/kit/graphics/module_calendar.png';
+  static const String moduleCareHistory = 'assets/kit/graphics/module_care_history.png';
+  static const String moduleDevicesLogout = 'assets/kit/graphics/module_devices_logout.png';
+  static const String moduleDiagnostics = 'assets/kit/graphics/module_diagnostics.png';
+  static const String moduleFeedback = 'assets/kit/graphics/module_feedback.png';
   static const String moduleFees = 'assets/kit/graphics/module_fees.png';
   static const String moduleGallery = 'assets/kit/graphics/module_gallery.png';
+  static const String moduleGateSecurity = 'assets/kit/graphics/module_gate_security.png';
   static const String moduleGrowth = 'assets/kit/graphics/module_growth.png';
+  static const String moduleHaptics = 'assets/kit/graphics/module_haptics.png';
   static const String moduleHealth = 'assets/kit/graphics/module_health.png';
   static const String moduleHome = 'assets/kit/graphics/module_home.png';
+  static const String moduleInternalNews = 'assets/kit/graphics/module_internal_news.png';
+  static const String moduleLanguage = 'assets/kit/graphics/module_language.png';
   static const String moduleLearning = 'assets/kit/graphics/module_learning.png';
+  static const String moduleLeave = 'assets/kit/graphics/module_leave.png';
   static const String moduleMeal = 'assets/kit/graphics/module_meal.png';
   static const String moduleMessages = 'assets/kit/graphics/module_messages.png';
   static const String moduleNotifications = 'assets/kit/graphics/module_notifications.png';
+  static const String modulePayroll = 'assets/kit/graphics/module_payroll.png';
+  static const String modulePickup = 'assets/kit/graphics/module_pickup.png';
+  static const String modulePrivacyLegal = 'assets/kit/graphics/module_privacy_legal.png';
   static const String moduleProfile = 'assets/kit/graphics/module_profile.png';
+  static const String moduleProfileEdit = 'assets/kit/graphics/module_profile_edit.png';
   static const String moduleSchool = 'assets/kit/graphics/module_school.png';
   static const String moduleSettings = 'assets/kit/graphics/module_settings.png';
+  static const String moduleStaffLeave = 'assets/kit/graphics/module_staff_leave.png';
+  static const String moduleSupport = 'assets/kit/graphics/module_support.png';
+  static const String moduleTasks = 'assets/kit/graphics/module_tasks.png';
+  static const String moduleTextSize = 'assets/kit/graphics/module_text_size.png';
+  static const String moduleTimekeeping = 'assets/kit/graphics/module_timekeeping.png';
+  static const String moduleTimesheets = 'assets/kit/graphics/module_timesheets.png';
   static const String stickerBook = 'assets/kit/graphics/book.png';
   static const String stickerCloud = 'assets/kit/graphics/cloud.png';
   static const String stickerFlower = 'assets/kit/graphics/flower.png';
@@ -104,22 +127,22 @@ abstract final class HoaNangKitAssets {
   static const String bgLightSoft = 'assets/backgrounds/light_soft_1080x2400.webp';
   static const String bgDarkSoft = 'assets/backgrounds/dark_soft_1080x2400.webp';
 
-  /// Ánh xạ 1:1 từ 25 đường dẫn SVG kế thừa trong [AppAssets] sang bản PNG chính thức của file zip.
+  /// Ánh xạ 1:1 từ 25 đường dẫn SVG kế thừa trong [AppAssets] sang bộ PNG 2D chính thức.
   static const Map<String, String> svgToPng = <String, String>{
     AppAssets.avatarPlaceholder: logoRoundLight,
     AppAssets.careActivity: moduleLearning,
     AppAssets.careHealth: moduleHealth,
     AppAssets.careMeal: moduleMeal,
     AppAssets.careSleep: expSleep,
-    AppAssets.featureAnnouncements: moduleNotifications,
+    AppAssets.featureAnnouncements: moduleAnnouncements,
     AppAssets.featureAttendance: moduleAttendance,
-    AppAssets.featureDailyCare: stickerBook,
-    AppAssets.featureFeedback: moduleMessages,
+    AppAssets.featureDailyCare: moduleCareHistory,
+    AppAssets.featureFeedback: moduleFeedback,
     AppAssets.featureHealth: moduleHealth,
-    AppAssets.featureLeave: moduleCalendar,
+    AppAssets.featureLeave: moduleLeave,
     AppAssets.featureNutrition: moduleMeal,
-    AppAssets.featurePickup: moduleSchool,
-    AppAssets.featureStaffTimekeeping: moduleGrowth,
+    AppAssets.featurePickup: modulePickup,
+    AppAssets.featureStaffTimekeeping: moduleTimekeeping,
     AppAssets.featureTuition: moduleFees,
     AppAssets.illustrationEmptyCare: mascotReading,
     AppAssets.illustrationEmptyChat: stateEmpty,
@@ -127,7 +150,7 @@ abstract final class HoaNangKitAssets {
     AppAssets.illustrationOffline: stateOffline,
     AppAssets.illustrationSchool: moduleSchool,
     AppAssets.mascotCalendar: mascotCelebrate,
-    AppAssets.mascotPrivacy: mascotSearching,
+    AppAssets.mascotPrivacy: modulePrivacyLegal,
     AppAssets.mascotSleep: expSleep,
     AppAssets.mascotSun: mascotFullBody,
     AppAssets.mascotWave: mascotWave,
@@ -136,7 +159,7 @@ abstract final class HoaNangKitAssets {
   /// Trả về đường dẫn PNG tương ứng cho [asset] (hoặc giữ nguyên nếu đã là PNG/WebP).
   static String resolvePng(String asset) => svgToPng[asset] ?? asset;
 
-  /// Danh sách toàn bộ 83 tệp PNG từ file zip dùng cho màn thư viện và test kiểm tra nạp gói.
+  /// Danh sách toàn bộ 106 tệp PNG (gồm trọn bộ 45 icon & sticker 2D đồng bộ) dùng cho kiểm thử nạp gói.
   static const List<String> allPngAssets = <String>[
     // 19 Logos
     appIconFullBleed,
@@ -199,21 +222,44 @@ abstract final class HoaNangKitAssets {
     logoSquare,
     logoMonoGreen2d,
     logoMonoNavy2d,
-    // 22 Graphic Elements & Module Icons
+    // 45 Unified 2D Module Icons & Stickers
+    moduleAllergyAlert,
+    moduleAnalytics,
+    moduleAnnouncements,
+    moduleAppUpdate,
     moduleAttendance,
     moduleCalendar,
+    moduleCareHistory,
+    moduleDevicesLogout,
+    moduleDiagnostics,
+    moduleFeedback,
     moduleFees,
     moduleGallery,
+    moduleGateSecurity,
     moduleGrowth,
+    moduleHaptics,
     moduleHealth,
     moduleHome,
+    moduleInternalNews,
+    moduleLanguage,
     moduleLearning,
+    moduleLeave,
     moduleMeal,
     moduleMessages,
     moduleNotifications,
+    modulePayroll,
+    modulePickup,
+    modulePrivacyLegal,
     moduleProfile,
+    moduleProfileEdit,
     moduleSchool,
     moduleSettings,
+    moduleStaffLeave,
+    moduleSupport,
+    moduleTasks,
+    moduleTextSize,
+    moduleTimekeeping,
+    moduleTimesheets,
     stickerBook,
     stickerCloud,
     stickerFlower,

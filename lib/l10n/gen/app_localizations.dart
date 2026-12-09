@@ -4157,7 +4157,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatSafetyBody.
   ///
   /// In vi, this message translates to:
-  /// **'Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.'**
+  /// **'Hệ thống tin nhắn Kindexa chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.'**
   String get chatSafetyBody;
 
   /// No description provided for @rdChatFilterInbox.
@@ -4811,7 +4811,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In vi, this message translates to:
-  /// **'Hoa Nắng School'**
+  /// **'Kindexa'**
   String get appName;
 
   /// No description provided for @commonRetry.
@@ -5285,7 +5285,7 @@ abstract class AppLocalizations {
   /// No description provided for @authSchoolCodeHint.
   ///
   /// In vi, this message translates to:
-  /// **'Ví dụ: HOANANG-A'**
+  /// **'Ví dụ: KINDEXA-A'**
   String get authSchoolCodeHint;
 
   /// No description provided for @authSchoolCodeRequired.
@@ -5699,7 +5699,7 @@ abstract class AppLocalizations {
   /// No description provided for @authBrandShort.
   ///
   /// In vi, this message translates to:
-  /// **'Hoa Nắng'**
+  /// **'Kindexa'**
   String get authBrandShort;
 
   /// No description provided for @authBrandPillPreschool.
@@ -17429,7 +17429,7 @@ abstract class AppLocalizations {
   /// No description provided for @parentHomeExploreBannerLine2.
   ///
   /// In vi, this message translates to:
-  /// **'mỗi ngày tại Hoa Nắng'**
+  /// **'mỗi ngày tại Kindexa'**
   String get parentHomeExploreBannerLine2;
 
   /// No description provided for @parentHomeUnverifiedBadge.
@@ -23993,7 +23993,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTextSizePreview.
   ///
   /// In vi, this message translates to:
-  /// **'Hoa Nắng đồng hành cùng bé mỗi ngày'**
+  /// **'Kindexa đồng hành cùng bé mỗi ngày'**
   String get settingsTextSizePreview;
 
   /// No description provided for @settingsHaptics.
@@ -24149,7 +24149,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTermsIntro.
   ///
   /// In vi, this message translates to:
-  /// **'Quy định sử dụng cổng thông tin Hoa Nắng School dành cho phụ huynh và nhân sự nhà trường.'**
+  /// **'Quy định sử dụng cổng thông tin Kindexa dành cho phụ huynh và nhân sự nhà trường.'**
   String get settingsTermsIntro;
 
   /// No description provided for @settingsTermsAccountsTitle.
@@ -24617,7 +24617,7 @@ abstract class AppLocalizations {
   /// No description provided for @brandKitTitle.
   ///
   /// In vi, this message translates to:
-  /// **'Bộ nhận diện Hoa Nắng'**
+  /// **'Bộ nhận diện Kindexa'**
   String get brandKitTitle;
 
   /// No description provided for @brandKitTabLogo.
@@ -24845,7 +24845,7 @@ abstract class AppLocalizations {
   /// No description provided for @brandKitGlassBadge.
   ///
   /// In vi, this message translates to:
-  /// **'Huy hiệu Hoa Nắng'**
+  /// **'Huy hiệu Kindexa'**
   String get brandKitGlassBadge;
 
   /// No description provided for @brandKitGlassAppIconTransparent.
@@ -25211,7 +25211,7 @@ abstract class AppLocalizations {
   /// No description provided for @brandKitPatternFlower.
   ///
   /// In vi, this message translates to:
-  /// **'Hoa nắng'**
+  /// **'Hoa xuân'**
   String get brandKitPatternFlower;
 
   /// No description provided for @brandKitPatternCloud.
@@ -25337,7 +25337,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdateAvailableMessage.
   ///
   /// In vi, this message translates to:
-  /// **'Đã có bản phát hành mới của Hoa Nắng School. Bạn có thể xem chi tiết thay đổi qua liên kết chính thức bên dưới.'**
+  /// **'Đã có bản phát hành mới của Kindexa. Bạn có thể xem chi tiết thay đổi qua liên kết chính thức bên dưới.'**
   String get settingsUpdateAvailableMessage;
 
   /// No description provided for @settingsUpdateCurrentBadge.
@@ -25427,7 +25427,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdatePermissionRequired.
   ///
   /// In vi, this message translates to:
-  /// **'Vui lòng bật quyền cho phép cài đặt cập nhật từ Hoa Nắng School trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.'**
+  /// **'Vui lòng bật quyền cho phép cài đặt cập nhật từ Kindexa trong màn hình Cài đặt vừa mở. Trình cài đặt sẽ tự động tiếp tục khi bạn quay lại.'**
   String get settingsUpdatePermissionRequired;
 
   /// No description provided for @settingsUpdateInstallerLaunched.
@@ -25543,6 +25543,210 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Mở cài đặt thông báo của máy'**
   String get settingsPushOpenOsBtn;
+
+  /// No description provided for @menuSectionSchoolCoordination.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phối hợp nhà trường'**
+  String get menuSectionSchoolCoordination;
+
+  /// No description provided for @menuSectionPrincipalLeadership.
+  ///
+  /// In vi, this message translates to:
+  /// **'Điều hành & truyền thông trường'**
+  String get menuSectionPrincipalLeadership;
+
+  /// No description provided for @menuSectionPersonalHr.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chấm công & chế độ cá nhân'**
+  String get menuSectionPersonalHr;
+
+  /// No description provided for @settingsSectionAccountSecurity.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tài khoản & bảo mật'**
+  String get settingsSectionAccountSecurity;
+
+  /// No description provided for @settingsSectionSupportLegal.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỗ trợ & pháp lý'**
+  String get settingsSectionSupportLegal;
+
+  /// No description provided for @menuSubParentAttendance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày đi học & chuyên cần tháng'**
+  String get menuSubParentAttendance;
+
+  /// No description provided for @menuSubParentNutrition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Món ăn theo bữa & dinh dưỡng'**
+  String get menuSubParentNutrition;
+
+  /// No description provided for @menuSubParentLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi đơn xin nghỉ cho giáo viên'**
+  String get menuSubParentLeave;
+
+  /// No description provided for @menuSubParentClassNews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động & dặn dò từ cô giáo'**
+  String get menuSubParentClassNews;
+
+  /// No description provided for @menuSubChildProfile.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin học sinh & lịch sử lớp'**
+  String get menuSubChildProfile;
+
+  /// No description provided for @menuSubChildHealth.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cân đo, thể chất & lưu ý dị ứng'**
+  String get menuSubChildHealth;
+
+  /// No description provided for @menuSubProfileRequests.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đề nghị chỉnh sửa hồ sơ của bé'**
+  String get menuSubProfileRequests;
+
+  /// No description provided for @menuSubTuition.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khoản thu, biên lai & lịch sử đóng'**
+  String get menuSubTuition;
+
+  /// No description provided for @menuSubNotifications.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tin tức chung & nhắc báo hệ thống'**
+  String get menuSubNotifications;
+
+  /// No description provided for @menuSubFeedback.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gửi góp ý tới Ban Giám hiệu'**
+  String get menuSubFeedback;
+
+  /// No description provided for @menuSubCareBook.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhật ký ăn ngủ & sinh hoạt ngày'**
+  String get menuSubCareBook;
+
+  /// No description provided for @menuSubParentPickup.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người đón hộ & mã đón an toàn'**
+  String get menuSubParentPickup;
+
+  /// No description provided for @menuSubMessages.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trao đổi trực tiếp trên ứng dụng'**
+  String get menuSubMessages;
+
+  /// No description provided for @menuSubClassAttendance.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sĩ số, đến muộn & vắng mặt'**
+  String get menuSubClassAttendance;
+
+  /// No description provided for @menuSubTeacherPickups.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xác thực người đón & bàn giao'**
+  String get menuSubTeacherPickups;
+
+  /// No description provided for @menuSubStudentLeaves.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo dõi đơn phép phụ huynh gửi'**
+  String get menuSubStudentLeaves;
+
+  /// No description provided for @menuSubTeacherClassNews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đăng bản tin & hoạt động lớp'**
+  String get menuSubTeacherClassNews;
+
+  /// No description provided for @menuSubClassAllergies.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khẩu phần ngày & cảnh báo dị ứng'**
+  String get menuSubClassAllergies;
+
+  /// No description provided for @menuSubAssignedTasks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Việc được giao & báo cáo tiến độ'**
+  String get menuSubAssignedTasks;
+
+  /// No description provided for @menuSubAssignDeptTasks.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phân công & giám sát các bộ phận'**
+  String get menuSubAssignDeptTasks;
+
+  /// No description provided for @menuSubPrincipalClassNews.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo dõi bảng tin các khối lớp'**
+  String get menuSubPrincipalClassNews;
+
+  /// No description provided for @menuSubInternalNotices.
+  ///
+  /// In vi, this message translates to:
+  /// **'Văn bản & bản tin nội bộ trường'**
+  String get menuSubInternalNotices;
+
+  /// No description provided for @menuSubTimekeeping.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vào/ra ca & giải trình bù công'**
+  String get menuSubTimekeeping;
+
+  /// No description provided for @menuSubSchedule.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ca trực & phân công trong tuần'**
+  String get menuSubSchedule;
+
+  /// No description provided for @menuSubTimesheets.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đối soát & xác nhận công tháng'**
+  String get menuSubTimesheets;
+
+  /// No description provided for @menuSubStaffLeave.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tạo & theo dõi đơn nghỉ phép'**
+  String get menuSubStaffLeave;
+
+  /// No description provided for @menuSubPayroll.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chi tiết lương & phụ cấp tháng'**
+  String get menuSubPayroll;
+
+  /// No description provided for @menuSubTabDestination.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mở nhanh phân hệ chính'**
+  String get menuSubTabDestination;
+
+  /// No description provided for @shellBackAgainToExit.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vuốt hoặc bấm Quay lại lần nữa để thoát ứng dụng'**
+  String get shellBackAgainToExit;
 
   /// No description provided for @payrollTitle.
   ///

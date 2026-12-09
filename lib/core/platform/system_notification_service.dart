@@ -97,7 +97,7 @@ class MethodChannelSystemNotificationService implements SystemNotificationServic
     _attachNativeCallbackIfReady();
   }
 
-  static const String channelName = 'vn.hoanang.school/system_notifications';
+  static const String channelName = 'vn.kindexa.app/system_notifications';
 
   final MethodChannel _channel;
   final StreamController<String> _tapController = StreamController<String>.broadcast();

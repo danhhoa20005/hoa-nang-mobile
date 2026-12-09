@@ -23,7 +23,7 @@ const _pickupRecord = GuardPickupRecord(
   picker: GuardPickupPicker(
     pickerId: 'p1',
     fullName: 'Anh Tuấn',
-    photoUrl: 'https://cdn.hoanang.edu.vn/p1.jpg',
+    photoUrl: 'https://cdn.kindexa.vn/p1.jpg',
     vehiclePlate: '51G-99999',
   ),
 );

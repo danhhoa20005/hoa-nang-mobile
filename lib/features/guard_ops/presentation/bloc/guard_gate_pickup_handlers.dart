@@ -22,7 +22,23 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     return null;
   }
 
+  bool _rejectWhenOutcomeUnknown(Emitter<GuardGatePickupState> emit, String actionLabel) {
+    if (!state.unknownOutcome) return false;
+    emit(
+      state.copyWith(
+        submitStatus: SubmitStatus.failure,
+        submitFailure: ConflictFailure(
+          code: 'UNKNOWN_WRITE_OUTCOME_RECONCILE_REQUIRED',
+          message: state.unknownOutcomeMessage ?? PureL10n.pGuardUnknownOutcomeMsg(actionLabel),
+        ),
+      ),
+    );
+    emit(state.copyWith(submitStatus: SubmitStatus.idle));
+    return true;
+  }
+
   Future<void> _handlePickupConfirmed(GuardGatePickupConfirmed event, Emitter<GuardGatePickupState> emit) async {
+    if (_rejectWhenOutcomeUnknown(emit, PureL10n.pGuardActionConfirmHandover())) return;
     final validationError = _validateVerification(
       identityVerified: event.identityVerified,
       requiresPhoto: event.requiresPhoto,
@@ -49,23 +65,32 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       ),
     );
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionConfirmHandover()), (confirmed) async {
-      emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.success,
-          feedbackMessage: PureL10n.pGuardFeedbackPickupConfirmed(confirmed.studentName, confirmed.picker.fullName),
-          clearQrResult: true,
-          clearVerifiedOtpPickup: true,
-          clearUnknownOutcome: true,
-        ),
-      );
-      await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
-      if (emit.isDone) return;
-      emit(state.copyWith(submitStatus: SubmitStatus.idle));
-    });
+    await res.fold(
+      (f) async {
+        _emitWriteFailure(emit, f, PureL10n.pGuardActionConfirmHandover());
+        if (f is ConflictFailure && !emit.isDone) {
+          await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
+        }
+      },
+      (confirmed) async {
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.success,
+            feedbackMessage: PureL10n.pGuardFeedbackPickupConfirmed(confirmed.studentName, confirmed.picker.fullName),
+            clearQrResult: true,
+            clearVerifiedOtpPickup: true,
+            clearUnknownOutcome: true,
+          ),
+        );
+        await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
+        if (emit.isDone) return;
+        emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      },
+    );
   }
 
   Future<void> _handleDirectHandover(GuardGateDirectHandoverSubmitted event, Emitter<GuardGatePickupState> emit) async {
+    if (_rejectWhenOutcomeUnknown(emit, PureL10n.pGuardActionDirectHandover(event.studentName))) return;
     final validationError = _validateVerification(
       identityVerified: event.identityVerified,
       requiresPhoto: event.requiresPhoto,
@@ -99,20 +124,26 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       ),
     );
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionDirectHandover(event.studentName)), (
-      record,
-    ) async {
-      emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.success,
-          feedbackMessage: PureL10n.pGuardFeedbackDirectHandover(event.studentName, record.picker.fullName),
-          clearUnknownOutcome: true,
-        ),
-      );
-      await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
-      if (emit.isDone) return;
-      emit(state.copyWith(submitStatus: SubmitStatus.idle));
-    });
+    await res.fold(
+      (f) async {
+        _emitWriteFailure(emit, f, PureL10n.pGuardActionDirectHandover(event.studentName));
+        if (f is ConflictFailure && !emit.isDone) {
+          await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
+        }
+      },
+      (record) async {
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.success,
+            feedbackMessage: PureL10n.pGuardFeedbackDirectHandover(event.studentName, record.picker.fullName),
+            clearUnknownOutcome: true,
+          ),
+        );
+        await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
+        if (emit.isDone) return;
+        emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      },
+    );
   }
 
   Future<void> _handleUndoHandover(GuardGateUndoHandoverSubmitted event, Emitter<GuardGatePickupState> emit) async {
@@ -130,18 +161,26 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.undoHandover(pickupId: event.pickupId, reason: event.reason);
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionUndoHandover()), (reverted) async {
-      emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.success,
-          feedbackMessage: PureL10n.pGuardFeedbackHandoverReverted(reverted.studentName),
-          clearUnknownOutcome: true,
-        ),
-      );
-      await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
-      if (emit.isDone) return;
-      emit(state.copyWith(submitStatus: SubmitStatus.idle));
-    });
+    await res.fold(
+      (f) async {
+        _emitWriteFailure(emit, f, PureL10n.pGuardActionUndoHandover());
+        if (f is ConflictFailure && !emit.isDone) {
+          await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
+        }
+      },
+      (reverted) async {
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.success,
+            feedbackMessage: PureL10n.pGuardFeedbackHandoverReverted(reverted.studentName),
+            clearUnknownOutcome: true,
+          ),
+        );
+        await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
+        if (emit.isDone) return;
+        emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      },
+    );
   }
 
   Future<void> _handleQrResolved(GuardGateQrResolved event, Emitter<GuardGatePickupState> emit) async {
@@ -209,6 +248,7 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
   }
 
   Future<void> _handleOtpVerified(GuardGateOtpVerified event, Emitter<GuardGatePickupState> emit) async {
+    if (_rejectWhenOutcomeUnknown(emit, PureL10n.pGuardActionVerifyOtp())) return;
     final otp = event.otp.trim();
     if (!RegExp(r'^\d{6}$').hasMatch(otp)) {
       emit(
@@ -220,23 +260,45 @@ extension _GuardGateActionHandlers on GuardGatePickupBloc {
       emit(state.copyWith(submitStatus: SubmitStatus.idle));
       return;
     }
+    final activeChallenge = state.otpChallenge;
+    final challengeMismatch = activeChallenge == null || activeChallenge.challengeId != event.challengeId;
+    final challengeExpired = activeChallenge?.expiresAt != null && !_clock().isBefore(activeChallenge!.expiresAt!);
+    if (challengeMismatch || challengeExpired) {
+      emit(
+        state.copyWith(
+          submitStatus: SubmitStatus.failure,
+          submitFailure: const ValidationFailure(code: 'PICKUP_OTP_EXPIRED'),
+          clearOtpChallenge: challengeExpired,
+        ),
+      );
+      emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      return;
+    }
     final dateKey = _effectiveDateKey();
     emit(state.copyWith(submitStatus: SubmitStatus.submitting, clearSubmitFailure: true, clearFeedback: true));
     final res = await _repo.verifyPickupOtp(challengeId: event.challengeId, otp: otp);
     if (emit.isDone) return;
-    await res.fold((f) async => _emitWriteFailure(emit, f, PureL10n.pGuardActionVerifyOtp()), (record) async {
-      emit(
-        state.copyWith(
-          submitStatus: SubmitStatus.success,
-          verifiedOtpPickup: record,
-          clearOtpChallenge: true,
-          clearUnknownOutcome: true,
-          feedbackMessage: PureL10n.pGuardFeedbackOtpVerified(record.studentName),
-        ),
-      );
-      await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
-      if (emit.isDone) return;
-      emit(state.copyWith(submitStatus: SubmitStatus.idle));
-    });
+    await res.fold(
+      (f) async {
+        _emitWriteFailure(emit, f, PureL10n.pGuardActionVerifyOtp());
+        if ((f is ConflictFailure || f is RateLimitedFailure) && !emit.isDone) {
+          emit(state.copyWith(clearOtpChallenge: true));
+        }
+      },
+      (record) async {
+        emit(
+          state.copyWith(
+            submitStatus: SubmitStatus.success,
+            verifiedOtpPickup: record,
+            clearOtpChallenge: true,
+            clearUnknownOutcome: true,
+            feedbackMessage: PureL10n.pGuardFeedbackOtpVerified(record.studentName),
+          ),
+        );
+        await _reloadRosterAndPickups(emit, state.selectedClassroomId, dateKey);
+        if (emit.isDone) return;
+        emit(state.copyWith(submitStatus: SubmitStatus.idle));
+      },
+    );
   }
 }

@@ -85,7 +85,7 @@ class _FakeOfflineNetworkInfo implements NetworkInfo {
   Stream<bool> get onStatusChanged => Stream<bool>.value(false);
 }
 
-const _testTenant = Tenant(id: 'tn1', code: 'HN01', name: 'Mầm non Hoa Nắng', status: 'active');
+const _testTenant = Tenant(id: 'tn1', code: 'HN01', name: 'Mầm non Kindexa', status: 'active');
 
 double _srgbChannel(double c) => c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
 

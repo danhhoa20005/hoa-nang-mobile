@@ -1,4 +1,4 @@
-# Design System Changelog — Hoa Nắng Green & Sunshine
+# Design System Changelog — Kindexa Green & Sunshine
 
 ## 7.1.0 — 2026-12-07 (UI/UX Release Audit & Motion Token Parity Sync)
 
@@ -16,9 +16,9 @@
   - Sửa đường dẫn tài liệu lỗi `HOA_NANG_UI_UX_MANIFESTO.md` → `HOA_NANG_UI_UX_MASTER_SPEC.md` trong `mobile/AGENTS.md` và `CHANGELOG.md`.
   - Bổ sung cổng kiểm định tự động chống trôi token (`ui_micro_standard_verification_test.dart`): đối chiếu 1:1 `tokens.json` ↔ Dart, đo tương phản WCAG composited, kiểm tra Flutter accessibility guidelines và ma trận stress `320dp + 200%` VI/EN Light/Dark.
 
-## 1.0.0 — 2026-12-01 (Sunny Garden / Vườn Hoa Nắng Adoption)
+## 1.0.0 — 2026-12-01 (Sunny Garden / Vườn Kindexa Adoption)
 
-- **Chuyển đổi nhận diện sang Sunny Garden / Vườn Hoa Nắng** theo [HOA_NANG_UI_UX_MASTER_SPEC.md](./HOA_NANG_UI_UX_MASTER_SPEC.md):
+- **Chuyển đổi nhận diện sang Sunny Garden / Vườn Kindexa** theo [HOA_NANG_UI_UX_MASTER_SPEC.md](./HOA_NANG_UI_UX_MASTER_SPEC.md):
   - Bảng màu semantic Light (`#FFFAF2` nền kem ấm, `#FFFFFF` bề mặt, `#28382F` chữ chính 11.91:1, `#B54D28` cam đất CTA 5.18:1, `#32654A` xanh lá vai trò giáo viên 6.78:1) và Dark (`#202A23` nền tối vườn đêm, `#303D34` bề mặt, `#FFF8EB` chữ chính 14.03:1, `#F7B66F` CTA 8.64:1, `#B2DCAC` xanh lá 9.69:1).
   - Bổ sung `ActivityColors` (`ThemeExtension`) với đủ 6 nhóm hoạt động mầm non (`meal`, `sleep`, `care`, `learning`, `attendance`, `emotion`) cho cả Light và Dark mode.
   - Chuẩn hóa đủ 5 cặp trạng thái semantic trong `SemanticColors` (`success`, `info`, `warning`, `danger`, `neutral`) đạt chuẩn WCAG 2.2 AA (`39/39` cặp kiểm chứng tự động qua `sunny_garden_tokens_test.dart`).

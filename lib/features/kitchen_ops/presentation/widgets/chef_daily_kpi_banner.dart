@@ -15,7 +15,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
 import '../bloc/chef_daily_bloc.dart';
 
-/// Khối tổng quan suất ăn ngày dùng bộ thẻ quản lý Hoa Nắng (`HnStatusHeroCard`, `HnStatStrip`)
+/// Khối tổng quan suất ăn ngày dùng bộ thẻ quản lý Kindexa (`HnStatusHeroCard`, `HnStatStrip`)
 /// kết hợp **Lucian #098** cuộn số, **Lucian #472** tiến độ chia suất và **Lucian #072** cảnh báo điểm danh/dị ứng.
 class ChefDailyKpiBanner extends StatelessWidget {
   const ChefDailyKpiBanner({

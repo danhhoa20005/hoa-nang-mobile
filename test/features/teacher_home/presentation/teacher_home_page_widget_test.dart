@@ -32,8 +32,8 @@ AuthState _buildAuth({List<String>? enabledModules}) => AuthState(
     user: const AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan'),
     tenant: Tenant(
       id: 'tn1',
-      code: 'HOANANG-A',
-      name: 'Hoa Nắng',
+      code: 'KINDEXA-A',
+      name: 'Kindexa',
       status: 'active',
       enabledModules: enabledModules ?? const [],
       moduleGateConfigured: enabledModules != null,

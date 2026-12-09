@@ -120,7 +120,7 @@ abstract final class PrincipalApprovalMapper {
     status: json.strOr('status', 'pending_approval'),
     createdById: json.id('createdBy') ?? '',
     createdByName: json.strOr('createdByName'),
-    allergyWarningCount: json.objList('allergyWarnings').length,
+    allergyWarningCount: json.strictObjList('allergyWarnings').length,
     startDate: json.dateTime('startDate'),
     endDate: json.dateTime('endDate'),
   );

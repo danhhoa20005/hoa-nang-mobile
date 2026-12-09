@@ -38,7 +38,7 @@ class _MockNotifRepo extends Mock implements NotificationsRepository {}
 
 class _MockChatRepo extends Mock implements ChatRepository {}
 
-const _tenant = Tenant(id: 'tn-hn', code: 'HOANANG-A', name: 'Hoa Nắng Cơ Sở A', status: 'active');
+const _tenant = Tenant(id: 'tn-hn', code: 'KINDEXA-A', name: 'Kindexa Cơ Sở A', status: 'active');
 
 const _parent1Session = AuthSession(
   user: AuthUser(
@@ -180,7 +180,7 @@ void main() {
         status: AuthStatus.authenticated,
         session: AuthSession(
           user: _parent1Session.user,
-          tenant: const Tenant(id: 'tn-other', code: 'HOANANG-B', name: 'Hoa Nắng Cơ Sở B', status: 'active'),
+          tenant: const Tenant(id: 'tn-other', code: 'KINDEXA-B', name: 'Kindexa Cơ Sở B', status: 'active'),
         ),
       );
       expect(didAuthSessionIdentityChange(authA, authASame), isFalse);

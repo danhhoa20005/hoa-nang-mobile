@@ -1,11 +1,11 @@
-# BÁO CÁO KIỂM TOÁN SÂU CUỐI CÙNG & TRIỂN KHAI KHẮC PHỤC TOÀN DIỆN — HOA NẮNG MOBILE (`FINAL MOBILE DEEP AUDIT & CORRECTIVE IMPLEMENTATION`)
+# BÁO CÁO KIỂM TOÁN SÂU CUỐI CÙNG & TRIỂN KHAI KHẮC PHỤC TOÀN DIỆN — KINDEXA MOBILE (`FINAL MOBILE DEEP AUDIT & CORRECTIVE IMPLEMENTATION`)
 
 - **Ngày hoàn tất kiểm toán & sửa chữa:** `2026-12-08`
 - **Nhánh làm việc:** `feat/green-sunshine-rebuild-v3`
 - **Thư mục dự án:** `/Users/MAC/Developer/school-management-mobile/mobile`
 - **Mốc `HEAD` hiện tại (Monorepo / Standalone mirror):**
   - Monorepo `HEAD`: `688d8591609866381b2c524e6d5ae0fea8189bfd`
-  - Standalone `hoa-nang-mobile` tương ứng: `ec1f37c5afe4f0537c2947aa7c19bb6262bae9c3`
+  - Standalone `kindexa` tương ứng: `ec1f37c5afe4f0537c2947aa7c19bb6262bae9c3`
 - **Đối chiếu trôi mã nguồn (`HEAD_DRIFT`) từ mốc kiểm toán gốc:**
   - Mốc kiểm toán gốc `v0.2.2+4`: monorepo `5282fe4` / standalone `1a75b62568a7673d4e0079e67ec4ec41e7f3a120`
   - Mốc quan sát trung gian `v0.2.3+5`: monorepo `f6c8e4a` / standalone `503a671c0019b9b3fea4ff6617a96028b4ee66ce`
@@ -164,7 +164,7 @@
 | `A12-T02` | `AUD-12` | `N`, `U` | `FX-RESUME-REVERIFY` | `MainActivity.kt` (`onResume` -> `verifyApkArchive` + TTL 15 phút) | Khi quay lại app sau khi mở Cài đặt nguồn không xác định, nếu tệp `.apk` đã quá 15 phút, bị xóa hoặc lệch SHA-256/chữ ký thì hủy cài đặt an toàn. | `MainActivity.onResume` kiểm tra TTL `15 * 60 * 1000L` và gọi lại `verifyApkArchive` trước khi phát `ACTION_VIEW`. | `PASS` | `MainActivity.kt`, `task-16147` |
 | `A12-T03` | `AUD-12` | `B`, `W` | `FX-PERM-FLOW-UI` | `app_update_bloc_and_dialog_test.dart` + `w1_test.dart` | Khi native trả `'permission_required'`, dialog hiển thị hướng dẫn bật quyền rõ ràng và cho phép bấm tiếp tục hoặc hủy sạch. | Hiển thị đúng callout `settingsUpdatePermissionRequired` và đồng bộ trạng thái BLoC/Dialog. | `PASS` | `task-16133` |
 | `A12-T04` | `AUD-12` | `U`, `N` | `FX-PATH-CONFINEMENT` | `MainActivity.kt` (`canonicalFile.path.startsWith(allowedRootPath)`) + `w1_test` | Đường dẫn ngoài `cacheDir/app_updates/` hoặc đường dẫn rỗng bị từ chối tuyệt đối trước khi cấp URI `FileProvider`. | Chặn cứng bằng kiểm tra `canonicalPath` với dấu phân cách thư mục chuẩn. | `PASS` | `MainActivity.kt`, `task-16147` |
-| `A12-T05` | `AUD-12` | `D` | `FX-UNKNOWN-SRC-REAL` | Thử nghiệm thực tế luồng mở `ACTION_MANAGE_UNKNOWN_APP_SOURCES` → gạt công tắc OS → nhấn Back về Hoa Nắng trên máy Android 8–16 thật. | Tự động mở hộp thoại cài đặt hệ thống đúng 1 lần khi hợp lệ, và không mở nếu người dùng đã bấm Hủy trước đó. | Cần thiết bị Android vật lý với APK Internal ký thật (`0` physical devices). | `DEVICE_ONLY` | Owner: **QA (`EXT-09`)** |
+| `A12-T05` | `AUD-12` | `D` | `FX-UNKNOWN-SRC-REAL` | Thử nghiệm thực tế luồng mở `ACTION_MANAGE_UNKNOWN_APP_SOURCES` → gạt công tắc OS → nhấn Back về Kindexa trên máy Android 8–16 thật. | Tự động mở hộp thoại cài đặt hệ thống đúng 1 lần khi hợp lệ, và không mở nếu người dùng đã bấm Hủy trước đó. | Cần thiết bị Android vật lý với APK Internal ký thật (`0` physical devices). | `DEVICE_ONLY` | Owner: **QA (`EXT-09`)** |
 | `A13-T01` | `AUD-13` | `W`, `G` | `FX-320DP-200PCT` | `final_mobile_deep_audit_w4_test.dart` (`A13-T01`) + `chat_pages_test.dart` + `14/14` Goldens | Màn `320x568 @ 200%` Light/Dark VI/EN không overflow, không cắt nhãn ngày `conversation_tile` (`v0.2.3/v0.2.4`), `0` `TextOverflow.ellipsis` toàn `lib/`. | `0` lỗi overflow, `0` `TextOverflow.ellipsis` trong `967` tệp `lib/`, `14/14` Golden tests khớp `0.00%` diff. | `PASS` | `task-16133` |
 | `A13-T02` | `AUD-13` | `U`, `W` | `FX-NONLINEAR-SCALER` | `final_mobile_deep_audit_w4_test.dart` (`A13-T02`) + `app_readable_text_and_scale_test.dart` | `AppTextScale.clampToMinimum` giữ nguyên tỷ lệ phi tuyến (`14pt -> 28pt`, `28pt -> 42pt`), không kẹp trần `3.0x` xuống `2.6x`, và không thu nhỏ chữ trợ năng OS khi app chọn `small`. | Đạt chính xác `28.0` và `42.0`, giữ nguyên `3.0x -> 42.0`, sàn tối thiểu `0.88x` luôn được bảo đảm. | `PASS` | `task-16133` (`w4_test.dart`) |
 | `A13-T03` | `AUD-13` | `W` | `FX-LONG-WORDS-MONEY` | `app_readable_text_and_scale_test.dart` + `accounting_ops_audit_regression_test.dart` | Tên dài, từ đơn dài không khoảng trắng, số tiền VNĐ và cảnh báo y tế tự xuống dòng ở dấu cách hoặc cuộn an toàn, đọc đủ 100% nội dung. | Không gãy giữa từ, số tiền và cảnh báo dị ứng/sức khỏe hiển thị trọn vẹn. | `PASS` | `task-16133` |

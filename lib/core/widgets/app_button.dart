@@ -6,7 +6,7 @@ import 'hn_tactile_button.dart';
 
 enum AppButtonVariant { primary, tonal, outlined, text, danger }
 
-/// Nút bấm chuẩn của Hoa Nắng Green & Sunshine v3.0.0.
+/// Nút bấm chuẩn của Kindexa Green & Sunshine v3.0.0.
 ///
 /// Các biến thể chính (`primary`, `tonal`, `outlined`, `danger`) dùng cơ chế nút tactile
 /// đáy cứng 4dp (`HnTactileButton`); biến thể `text` dùng `TextButton` chuẩn với vùng chạm ≥ 48dp.

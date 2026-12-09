@@ -72,7 +72,7 @@ class TeacherQuickActionsSection extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.teacherHomeQuickLeaveRequests,
           icon: Icons.event_busy_rounded,
-          imageAsset: HoaNangKitAssets.moduleCalendar,
+          imageAsset: HoaNangKitAssets.moduleLeave,
           tintContainer: act.sleep.container,
           tintForeground: act.sleep.foreground,
           onTap: () => pushFromTeacherHome(context, TeacherHomePaths.leaveRequests),

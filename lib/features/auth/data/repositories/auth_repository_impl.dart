@@ -63,9 +63,10 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const AppException(CancelledFailure());
       }
       await _tokens.writeToken(token);
-      // SECURITY (AUD-04): Kiểm tra lại thế hệ SAU KHI writeToken hoàn tất để một lệnh logout/đổi phiên
-      // diễn ra giữa lúc ghi Keychain/Keystore luôn chặn phiên cũ hoàn tất.
+      // SECURITY (AUD-04 / SEC-02): Kiểm tra lại thế hệ SAU KHI writeToken hoàn tất; nếu một lệnh
+      // logout/clearLocalSession vừa chạy đua giữa lúc ghi đĩa thì xóa ngay JWT vừa ghi.
       if (_authGeneration != loginGen) {
+        await _resetLocal();
         throw const AppException(CancelledFailure());
       }
       if (session.tenant.code.isNotEmpty) {

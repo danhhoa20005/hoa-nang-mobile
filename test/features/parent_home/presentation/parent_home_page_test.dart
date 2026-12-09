@@ -30,7 +30,7 @@ class _MockParentHomeBloc extends MockBloc<ParentHomeEvent, ParentHomeState> imp
 
 const _session = AuthSession(
   user: AuthUser(id: 'u1', username: 'parent', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
-  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Mầm non Hoa Nắng A', status: 'active'),
+  tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Mầm non Kindexa A', status: 'active'),
 );
 
 const _child = StudentSummary(id: 'stu-1', fullName: 'Bé Gia Hân', className: 'Lớp Mầm 1', classroomId: 'cls-1');
@@ -127,7 +127,7 @@ void main() {
 
       // Header gọn: Bé • Lớp • Trường/Cơ sở.
       expect(find.text('Bé Gia Hân'), findsOneWidget);
-      expect(find.textContaining('Lớp Mầm 1 • Mầm non Hoa Nắng A'), findsOneWidget);
+      expect(find.textContaining('Lớp Mầm 1 • Mầm non Kindexa A'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
       expect(find.byKey(const ValueKey('parent_hero_pill_pickup')), findsOneWidget);
       expect(find.byKey(const ValueKey('parent_hero_pill_leave')), findsOneWidget);
@@ -360,7 +360,7 @@ void main() {
         ),
         announcements: const HomeSectionState(
           status: LoadStatus.success,
-          data: [HomeAnnouncementItem(id: 'a1', title: 'Hội chợ xuân Hoa Nắng', content: 'Thứ Sáu tuần này')],
+          data: [HomeAnnouncementItem(id: 'a1', title: 'Hội chợ xuân Kindexa', content: 'Thứ Sáu tuần này')],
         ),
       ),
     );
@@ -447,8 +447,8 @@ void main() {
           user: AuthUser(id: 'u1', username: 'parent', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
           tenant: Tenant(
             id: 't1',
-            code: 'HOANANG-A',
-            name: 'Mầm non Hoa Nắng A',
+            code: 'KINDEXA-A',
+            name: 'Mầm non Kindexa A',
             status: 'active',
             moduleGateConfigured: true,
             enabledModules: [TenantModules.pickups],

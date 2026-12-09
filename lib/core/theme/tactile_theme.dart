@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// ThemeExtension chuẩn **Duolingo × Hoa Nắng v7.0**:
+/// ThemeExtension chuẩn **Duolingo × Kindexa v7.0**:
 /// cung cấp bảng màu nút nổi 3D đáy cứng, thanh tiến độ Feather/Mask Green, viền Swan/Slate và màu liên kết Macaw.
 @immutable
 class TactileTheme extends ThemeExtension<TactileTheme> {

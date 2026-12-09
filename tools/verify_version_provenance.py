@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OPS-05 Single-Source Version & Artifact Provenance Verifier for Hoa Nang Mobile.
+"""OPS-05 Single-Source Version & Artifact Provenance Verifier for Kindexa.
 
 Verifies parity across:
 1. mobile/pubspec.yaml (`version: <semver>+<build>`)
@@ -14,11 +14,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import ipaddress
 import json
 import pathlib
 import re
 import subprocess
 import sys
+import urllib.parse
 
 PUBSPEC_VERSION_RE = re.compile(r"^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\+([1-9][0-9]*)\s*$", re.MULTILINE)
 DART_APP_VERSION_RE = re.compile(
@@ -84,6 +86,54 @@ def validate_parity(
     return pub_ver, pub_build
 
 
+FORBIDDEN_HOST_SUFFIXES = (".invalid", ".local", ".internal", ".test", ".localhost", ".example")
+FORBIDDEN_EXACT_HOSTS = {"localhost", "example.com", "www.example.com", "example.org", "example.net"}
+
+
+def validate_public_https_url(label: str, raw_url: str | None) -> str:
+    cleaned = (raw_url or "").strip()
+    if not cleaned:
+        raise ValueError(f"Missing required Store production URL '{label}' (empty or unset)")
+    parsed = urllib.parse.urlsplit(cleaned)
+    if parsed.scheme != "https":
+        raise ValueError(f"Store URL '{label}' must use https:// (got '{cleaned}')")
+    host = (parsed.hostname or "").strip().lower()
+    if not host or "." not in host:
+        raise ValueError(f"Store URL '{label}' must use a public FQDN host (got '{cleaned}')")
+    if host in FORBIDDEN_EXACT_HOSTS or any(host.endswith(sfx) for sfx in FORBIDDEN_HOST_SUFFIXES):
+        raise ValueError(f"Store URL '{label}' uses placeholder/reserved host '{host}'")
+    try:
+        ipaddress.ip_address(host)
+        raise ValueError(f"Store URL '{label}' must use a public domain name, not raw IP '{host}'")
+    except ValueError as exc:
+        if "not raw IP" in str(exc):
+            raise
+    return cleaned
+
+
+def validate_store_urls(
+    *,
+    api_url: str | None,
+    privacy_url: str | None,
+    terms_url: str | None,
+    support_url: str | None,
+    account_deletion_url: str | None,
+    account_deletion_applicable: bool = True,
+) -> dict[str, str | None]:
+    checked: dict[str, str | None] = {
+        "apiBaseUrl": validate_public_https_url("API_BASE_URL", api_url),
+        "privacyPolicyUrl": validate_public_https_url("PRIVACY_POLICY_URL", privacy_url),
+        "termsUrl": validate_public_https_url("TERMS_URL", terms_url),
+        "supportUrl": validate_public_https_url("SUPPORT_URL", support_url),
+        "accountDeletionUrl": (
+            validate_public_https_url("ACCOUNT_DELETION_URL", account_deletion_url)
+            if account_deletion_applicable
+            else (validate_public_https_url("ACCOUNT_DELETION_URL", account_deletion_url) if (account_deletion_url or "").strip() else None)
+        ),
+    }
+    return checked
+
+
 def sha256_file(path: pathlib.Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -147,6 +197,34 @@ def run_self_test() -> int:
             pass
 
     print("PASS [verify_version_provenance --self-test]: 1/1 valid & 6/6 mismatch fixtures verified.")
+    good_urls = {
+        "api_url": "https://api.kindexa.vn/api/v1",
+        "privacy_url": "https://kindexa.vn/privacy",
+        "terms_url": "https://kindexa.vn/terms",
+        "support_url": "https://kindexa.vn/support",
+        "account_deletion_url": "https://kindexa.vn/data-rights",
+        "account_deletion_applicable": True,
+    }
+    validate_store_urls(**good_urls)
+    bad_url_cases = [
+        ("empty_privacy", {"privacy_url": ""}),
+        ("http_terms", {"terms_url": "http://kindexa.vn/terms"}),
+        ("localhost_api", {"api_url": "https://localhost:5000/api/v1"}),
+        ("private_ip_api", {"api_url": "https://192.168.1.10/api/v1"}),
+        ("staging_invalid", {"support_url": "https://staging.invalid/support"}),
+        ("example_domain", {"privacy_url": "https://example.com/privacy"}),
+        ("missing_deletion", {"account_deletion_url": "   "}),
+    ]
+    for label, url_override in bad_url_cases:
+        candidate = dict(good_urls)
+        candidate.update(url_override)
+        try:
+            validate_store_urls(**candidate)
+            print(f"SELF-TEST FAIL: expected ValueError for Store URL fixture {label}", file=sys.stderr)
+            return 1
+        except ValueError:
+            pass
+    print("PASS [verify_version_provenance --self-test]: Store URL gate 1/1 valid & 7/7 invalid fixtures verified.")
     return 0
 
 
@@ -158,6 +236,18 @@ def main() -> int:
     parser.add_argument("--channel", default="store", choices=("store", "internal", "dev"))
     parser.add_argument("--artifact", action="append", default=[], help="Artifact file(s) to hash into manifest.")
     parser.add_argument("--emit-manifest", default=None, help="Output path for non-secret JSON provenance manifest.")
+    parser.add_argument("--require-store-urls", action="store_true", help="Fail closed if Store legal/support URLs are missing or non-public HTTPS.")
+    parser.add_argument("--api-url", default=None, help="Production API_BASE_URL to validate when --require-store-urls is set.")
+    parser.add_argument("--privacy-url", default=None, help="Public HTTPS PRIVACY_POLICY_URL.")
+    parser.add_argument("--terms-url", default=None, help="Public HTTPS TERMS_URL.")
+    parser.add_argument("--support-url", default=None, help="Public HTTPS SUPPORT_URL.")
+    parser.add_argument("--account-deletion-url", default=None, help="Public HTTPS ACCOUNT_DELETION_URL.")
+    parser.add_argument(
+        "--account-deletion-applicable",
+        default="true",
+        choices=("true", "false"),
+        help="Whether ACCOUNT_DELETION_URL is mandatory (defaults to true for authenticated accounts).",
+    )
     parser.add_argument("--self-test", action="store_true", help="Run built-in positive/negative self-tests.")
     args = parser.parse_args()
 
@@ -179,6 +269,16 @@ def main() -> int:
             git_tag=args.git_tag,
         )
         git_sha = resolve_git_sha(mobile_root, args.git_sha)
+        checked_urls = None
+        if args.require_store_urls:
+            checked_urls = validate_store_urls(
+                api_url=args.api_url,
+                privacy_url=args.privacy_url,
+                terms_url=args.terms_url,
+                support_url=args.support_url,
+                account_deletion_url=args.account_deletion_url,
+                account_deletion_applicable=(args.account_deletion_applicable == "true"),
+            )
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"FAIL [verify_version_provenance]: {exc}", file=sys.stderr)
         return 1
@@ -199,13 +299,14 @@ def main() -> int:
 
     if args.emit_manifest:
         manifest = {
-            "applicationId": "vn.hoanang.school.school_mobile",
+            "applicationId": "vn.kindexa.app",
             "appVersion": ver,
             "buildNumber": build,
             "fullVersion": f"{ver}+{build}",
             "channel": args.channel,
             "gitSha": git_sha,
             "gitTag": args.git_tag or None,
+            "storeUrlsValidated": bool(checked_urls),
             "artifacts": artifacts_meta,
         }
         out_path = pathlib.Path(args.emit_manifest)

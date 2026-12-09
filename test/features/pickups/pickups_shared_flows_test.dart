@@ -338,7 +338,7 @@ void main() {
               tenant: Tenant(
                 id: 't1',
                 code: 'HN',
-                name: 'Hoa Nắng',
+                name: 'Kindexa',
                 status: 'active',
                 moduleGateConfigured: true,
                 // Tắt cả feedback và pickups -> ẩn lối vào /parent/profile-requests/new.
@@ -449,7 +449,7 @@ void main() {
                 fullName: 'Chị Ngọc',
                 linkedStudentIds: ['s1', 's2'],
               ),
-              tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+              tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
             ),
           ),
         );

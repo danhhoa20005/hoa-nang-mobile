@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — UI/UX MICRO DESIGN QA & VERIFICATION REPORT
+# KINDEXA MOBILE — UI/UX MICRO DESIGN QA & VERIFICATION REPORT
 
 - **Nhánh:** `feat/green-sunshine-rebuild-v3`
 - **Baseline commit (`BASELINE_COMMIT`):** `c5d305beeb52e29f35d51d9f75ab5d47ec40be9f`

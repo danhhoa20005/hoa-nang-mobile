@@ -29,6 +29,6 @@
 
 ## 3. Lưu Ý Phê Duyệt Thương Hiệu & Bên Thứ Ba
 
-- **Logo chính thức của trường:** `mascot_sun.svg` là hình trang trí đề xuất theo hướng Sunny Garden, **chưa** thay thế logo pháp lý chính thức cho đến khi Trường Mầm non Hoa Nắng phê duyệt.
+- **Logo chính thức của trường:** `mascot_sun.svg` là hình trang trí đề xuất theo hướng Sunny Garden, **chưa** thay thế logo pháp lý chính thức cho đến khi Trường Mầm non Kindexa phê duyệt.
 - **Material Icons:** Apache License 2.0 (tích hợp sẵn Flutter SDK). Không sử dụng SF Symbols hoặc asset không rõ bản quyền.
 - **Không đóng gói nguồn thô:** `design_sources/`, `tools/`, `docs/` không xuất hiện trong `pubspec.yaml` (được kiểm tra tự động bởi `cli.py registry --check`).

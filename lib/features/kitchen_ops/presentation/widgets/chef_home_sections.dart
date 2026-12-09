@@ -77,7 +77,7 @@ class ChefHomeChecklistSection extends StatelessWidget {
   }
 }
 
-/// Lưới tác vụ nhà bếp 3 cột chuẩn Hoa Nắng.
+/// Lưới tác vụ nhà bếp 3 cột chuẩn Kindexa.
 class ChefQuickActionsGrid extends StatelessWidget {
   const ChefQuickActionsGrid({super.key, this.onOpenAllergyDirectory});
 
@@ -97,6 +97,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.kitchQuickAllergyDirectory,
           icon: Icons.no_meals_rounded,
+          imageAsset: HoaNangKitAssets.moduleAllergyAlert,
           tintContainer: dBg,
           tintForeground: dFg,
           onTap: onOpenAllergyDirectory!,
@@ -105,7 +106,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.kitchQuickMenus,
           icon: Icons.calendar_view_week_rounded,
-          imageAsset: HoaNangKitAssets.moduleCalendar,
+          imageAsset: HoaNangKitAssets.moduleMeal,
           tintContainer: wBg,
           tintForeground: wFg,
           onTap: () => context.go(AppPaths.chefMenus),
@@ -123,7 +124,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.kitchQuickTasks,
           icon: Icons.assignment_turned_in_rounded,
-          imageAsset: HoaNangKitAssets.moduleLearning,
+          imageAsset: HoaNangKitAssets.moduleTasks,
           tintContainer: iBg,
           tintForeground: iFg,
           onTap: () => context.go(AppPaths.chefTasks),
@@ -132,7 +133,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.kitchQuickTimekeeping,
           icon: Icons.fingerprint_rounded,
-          imageAsset: HoaNangKitAssets.moduleAttendance,
+          imageAsset: HoaNangKitAssets.moduleTimekeeping,
           tintContainer: pBg,
           tintForeground: pFg,
           onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.chef)),
@@ -141,7 +142,7 @@ class ChefQuickActionsGrid extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.kitchQuickSchedule,
           icon: Icons.calendar_month_rounded,
-          imageAsset: HoaNangKitAssets.moduleSchool,
+          imageAsset: HoaNangKitAssets.moduleCalendar,
           tintContainer: iBg,
           tintForeground: iFg,
           onTap: () => context.push(StaffTimekeepingPaths.scheduleFor(UserRole.chef)),
@@ -257,6 +258,7 @@ class ChefHomeShortcutsCard extends StatelessWidget {
           title: l10n.kitchShortcutSafetyTitle,
           subtitle: l10n.kitchShortcutSafetySub,
           icon: Icons.fact_check_outlined,
+          imageAsset: HoaNangKitAssets.moduleHealth,
           tintContainer: sBg,
           tintForeground: sFg,
           showChevron: true,
@@ -267,6 +269,7 @@ class ChefHomeShortcutsCard extends StatelessWidget {
           title: l10n.kitchShortcutNotifTitle,
           subtitle: l10n.kitchShortcutNotifSub,
           icon: Icons.notifications_active_outlined,
+          imageAsset: HoaNangKitAssets.moduleNotifications,
           tintContainer: pBg,
           tintForeground: pFg,
           showChevron: true,

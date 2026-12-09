@@ -9,10 +9,9 @@ final class SettingsState extends Equatable {
   });
 
   factory SettingsState.fromPrefs(PreferencesStorage prefs) {
-    final mode = ThemeMode.values.where((m) => m.name == prefs.themeMode).firstOrNull ?? ThemeMode.light;
     final code = prefs.localeCode;
     return SettingsState(
-      themeMode: mode,
+      themeMode: ThemeMode.light,
       locale: Locale(code == 'en' ? 'en' : 'vi'),
       textScale: AppTextScale.fromStorage(prefs.textScale),
       hapticsEnabled: prefs.hapticsEnabled,

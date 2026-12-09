@@ -24,7 +24,7 @@ class _MockStudentRepo extends Mock implements StudentRepository {}
 class _MockProfileRepo extends Mock implements ProfileRequestRepository {}
 
 const _child = StudentSummary(id: 's1', fullName: 'Bé An', className: 'Mầm 1');
-const _detail = StudentDetail(summary: _child, address: 'Số 10 Hoa Nắng');
+const _detail = StudentDetail(summary: _child, address: 'Số 10 Kindexa');
 
 void main() {
   testWidgets(

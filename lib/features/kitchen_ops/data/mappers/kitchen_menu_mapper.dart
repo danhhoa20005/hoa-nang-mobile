@@ -13,10 +13,10 @@ abstract final class KitchenMenuMapper {
     'saturday': 6,
   };
 
-  static List<KitchenWeeklyMenu> menus(Object? body) => requireDataList(body).map(menu).toList(growable: false);
+  static List<KitchenWeeklyMenu> menus(Object? body) => requireStrictDataList(body).map(menu).toList(growable: false);
 
   static KitchenWeeklyMenu menu(JsonMap json) {
-    final days = json.objList('days').map(_day).toList(growable: false)
+    final days = json.strictObjList('days').map(_day).toList(growable: false)
       ..sort((a, b) => (_dayOrder[a.dayOfWeek] ?? 99).compareTo(_dayOrder[b.dayOfWeek] ?? 99));
     return KitchenWeeklyMenu(
       id: json.id('_id') ?? '',
@@ -30,7 +30,7 @@ abstract final class KitchenMenuMapper {
       medicalNotes: json.strOr('medicalNotes'),
       allergensExcluded: json.strList('allergensExcluded'),
       days: days,
-      allergyWarnings: json.objList('allergyWarnings').map(allergyWarning).toList(growable: false),
+      allergyWarnings: json.strictObjList('allergyWarnings').map(allergyWarning).toList(growable: false),
       status: json.strOr('status', 'draft'),
       createdByName: json.strOr('createdByName'),
       approvedByName: json.strOr('approvedByName'),
@@ -40,7 +40,7 @@ abstract final class KitchenMenuMapper {
 
   static List<KitchenMenuAllergyWarning> checkAllergiesResponse(Object? body) {
     final root = requireMap(body);
-    return root.objList('warnings').map(allergyWarning).toList(growable: false);
+    return root.strictObjList('warnings').map(allergyWarning).toList(growable: false);
   }
 
   static KitchenMenuAllergyWarning allergyWarning(JsonMap json) => KitchenMenuAllergyWarning(

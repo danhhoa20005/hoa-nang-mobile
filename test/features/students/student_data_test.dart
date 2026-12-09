@@ -28,7 +28,6 @@ void main() {
           'Đậu phộng',
           {'allergen': 'Tôm', 'severity': 'severe', 'note': 'Nổi mẩn'},
           {'allergen': 'Sữa bò', 'severity': 'mild', 'note': ''},
-          123,
         ],
         'disease': {
           'name': 'Hen nhẹ',

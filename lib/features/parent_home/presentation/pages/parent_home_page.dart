@@ -21,7 +21,7 @@ import '../widgets/parent_home_hero.dart';
 import '../widgets/parent_home_info_sections.dart';
 import '../widgets/parent_home_today_ribbon.dart';
 
-/// Tab `/parent/home` (`P-01`..`P-03` — Management Layout Hoa Nắng):
+/// Tab `/parent/home` (`P-01`..`P-03` — Management Layout Kindexa):
 /// thanh đầu trang gọn -> thẻ ngữ cảnh bé + cơ sở -> hero trạng thái đến trường / đã đón về ->
 /// lưu ý riêng & lưới chăm sóc cá nhân 2×2 + báo cáo lớp chung -> học phí đến hạn (nếu có) ->
 /// thông báo lớp -> truy cập nhanh chọn lọc (6 mục) -> thực đơn hôm nay -> học phí thường.

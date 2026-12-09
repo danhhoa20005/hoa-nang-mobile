@@ -111,7 +111,7 @@ class _KpiTile extends StatelessWidget {
   }
 }
 
-/// Thanh chọn tháng báo cáo / kỳ phê duyệt (`YYYY-MM`) theo chuẩn thẻ ngữ cảnh Hoa Nắng.
+/// Thanh chọn tháng báo cáo / kỳ phê duyệt (`YYYY-MM`) theo chuẩn thẻ ngữ cảnh Kindexa.
 class PrincipalMonthSelector extends StatelessWidget {
   const PrincipalMonthSelector({super.key, required this.month, required this.onChanged});
 

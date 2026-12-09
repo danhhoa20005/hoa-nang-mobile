@@ -1,4 +1,4 @@
-# FINAL UI/UX REPORT — Hoa Nắng Sunny Garden (`v1.0.0`)
+# FINAL UI/UX REPORT — Kindexa Sunny Garden (`v1.0.0`)
 
 - **Ngày báo cáo:** 01/12/2026
 - **Nhánh:** `feature/khoa-mobile-complete`

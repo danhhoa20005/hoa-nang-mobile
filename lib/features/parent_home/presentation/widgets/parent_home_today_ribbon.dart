@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_assets.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -406,6 +407,7 @@ class _SharedClassCareSubCard extends StatelessWidget {
         HnGroupedRow(
           title: l10n.ptUpClassCareSharedTitle,
           subtitle: sharedSubtitle,
+          imageAsset: HoaNangKitAssets.moduleSchool,
           icon: Icons.groups_rounded,
           tintContainer: act.learning.container,
           tintForeground: act.learning.foreground,

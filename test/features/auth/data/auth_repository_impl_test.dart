@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:school_mobile/core/errors/app_exception.dart';
@@ -61,8 +63,8 @@ void main() {
         'token': 'jwt-123',
         'tenant': {
           '_id': 't1',
-          'code': 'HOANANG-A',
-          'name': 'Hoa Nắng A',
+          'code': 'KINDEXA-A',
+          'name': 'Kindexa A',
           'status': 'active',
           'enabledModules': ['students', 'attendance'],
           'moduleGateConfigured': true,
@@ -77,7 +79,7 @@ void main() {
     );
 
     final result = await repo.login(
-      const LoginCredentials(username: 'parent', password: 'secret', schoolCode: 'HOANANG-A'),
+      const LoginCredentials(username: 'parent', password: 'secret', schoolCode: 'KINDEXA-A'),
     );
     expect(result.isSuccess, isTrue);
     final session = result.valueOrNull!;
@@ -85,7 +87,7 @@ void main() {
     expect(session.tenant.isModuleEnabled('students'), isTrue);
     expect(session.tenant.isModuleEnabled('finance'), isFalse);
     expect(await tokens.readToken(), 'jwt-123');
-    verify(() => prefs.setLastSchoolCode('HOANANG-A')).called(1);
+    verify(() => prefs.setLastSchoolCode('KINDEXA-A')).called(1);
   });
 
   test('login thiếu token trả MalformedResponseFailure', () async {
@@ -217,7 +219,7 @@ void main() {
       (_) async => {
         'success': true,
         'token': 'jwt-ok',
-        'tenant': {'_id': 't1', 'code': 'HOANANG-A', 'name': 'Hoa Nắng A', 'status': 'active'},
+        'tenant': {'_id': 't1', 'code': 'KINDEXA-A', 'name': 'Kindexa A', 'status': 'active'},
         'user': {'_id': 'u1', 'username': 'parent', 'role': 'parent'},
       },
     );
@@ -279,4 +281,62 @@ void main() {
     expect(suspended.failureOrNull, const ForbiddenFailure(code: 'TENANT_SUSPENDED'));
     expect(await tokens.readToken(), isNull);
   });
+
+  test('SEC-02-T05: clearLocalSession chạy đua ngay lúc writeToken của login hoàn tất phải xóa sạch JWT', () async {
+    final writeStarted = Completer<void>();
+    final allowWriteFinish = Completer<void>();
+    final gatedStorage = _GatedWriteTokenStorage(
+      onWriteStarted: writeStarted.complete,
+      writeGate: allowWriteFinish.future,
+    );
+    final racingRepo = AuthRepositoryImpl(
+      remote: AuthRemoteDataSource(client),
+      tokenStorage: gatedStorage,
+      preferences: prefs,
+      apiClient: client,
+      sessionEvents: events,
+    );
+    when(() => client.post('/auth/login', body: any(named: 'body'), skipAuth: true)).thenAnswer(
+      (_) async => {
+        'success': true,
+        'token': 'jwt-racing-login',
+        'tenant': {'_id': 't1', 'code': 'KINDEXA-A', 'name': 'Kindexa A', 'status': 'active'},
+        'user': {'_id': 'u1', 'username': 'parent', 'role': 'parent'},
+      },
+    );
+
+    final loginFuture = racingRepo.login(const LoginCredentials(username: 'parent', password: 'secret'));
+    await writeStarted.future;
+
+    // Thu hồi phiên cục bộ xảy ra đúng lúc writeToken đã bắt đầu nhưng chưa trả về.
+    await racingRepo.clearLocalSession();
+    allowWriteFinish.complete();
+
+    final loginRes = await loginFuture;
+    expect(loginRes.failureOrNull, isA<CancelledFailure>());
+    expect(await gatedStorage.readToken(), isNull);
+  });
+}
+
+class _GatedWriteTokenStorage implements TokenStorage {
+  _GatedWriteTokenStorage({required this.onWriteStarted, required this.writeGate});
+
+  final void Function() onWriteStarted;
+  final Future<void> writeGate;
+  String? _token;
+
+  @override
+  Future<String?> readToken() async => _token;
+
+  @override
+  Future<void> writeToken(String token) async {
+    onWriteStarted();
+    await writeGate;
+    _token = token;
+  }
+
+  @override
+  Future<void> clear() async {
+    _token = null;
+  }
 }

@@ -128,7 +128,7 @@ class SafeDiagnosticSummary {
   /// Văn bản thuần an toàn để hiển thị xem trước và sao chép gửi bộ phận hỗ trợ.
   String formatReport() {
     final raw = [
-      'Hoa Nang Mobile Diagnostic Summary',
+      'Kindexa Mobile Diagnostic Summary',
       'version: $appVersion ($gitShaShort)',
       'channel: $channel',
       'platform: $platform',

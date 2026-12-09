@@ -1,4 +1,4 @@
-// Cấu hình SVGO khóa phiên bản cho Hoa Nắng School.
+// Cấu hình SVGO khóa phiên bản cho Kindexa.
 // SECURITY/GEOMETRY: Tuyệt đối giữ nguyên viewBox và cấu trúc hình học;
 // không bật removeViewBox hoặc thay đổi fill-rule gây vỡ icon trong Flutter.
 export default {

@@ -66,7 +66,7 @@ class _TransferStudentSheet extends StatefulWidget {
 }
 
 class _TransferStudentSheetState extends State<_TransferStudentSheet> {
-  late final String _idempotencyKey;
+  late final IdempotencyKeySlot _idempotencySlot;
   late String _toClassroomId = widget.classrooms.first.id;
   final _reasonCtrl = TextEditingController();
   String? _error;
@@ -75,8 +75,7 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
   @override
   void initState() {
     super.initState();
-    // SECURITY: Tạo và ghim DUY NHẤT 1 Idempotency-Key cho cả phiên modal chuyển lớp; KHÔNG tạo mới khi retry.
-    _idempotencyKey = widget.pinnedIdempotencyKey ?? generateIdempotencyKey();
+    _idempotencySlot = IdempotencyKeySlot(pinnedKey: widget.pinnedIdempotencyKey);
   }
 
   @override
@@ -100,7 +99,7 @@ class _TransferStudentSheetState extends State<_TransferStudentSheet> {
         studentId: widget.student.id,
         toClassroomId: _toClassroomId,
         reason: reason,
-        idempotencyKey: _idempotencyKey,
+        idempotencyKey: _idempotencySlot.resolveForPayload('${widget.student.id}|$_toClassroomId|$reason'),
       ),
     );
   }

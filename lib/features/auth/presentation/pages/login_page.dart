@@ -15,9 +15,9 @@ import '../widgets/brand_mark.dart';
 import '../widgets/login_form.dart';
 import '../widgets/login_legal_footer.dart';
 
-/// Màn đăng nhập Hoa Nắng School chuẩn **Hoa Nắng Mầm Non v6.0** (`Hoa_Nang_App_Asset_Kit`):
+/// Màn đăng nhập Kindexa chuẩn **Kindexa Mầm Non v6.0** (`Hoa_Nang_App_Asset_Kit`):
 /// nền đồng cỏ minh họa dịu (`light_soft` / `dark_soft`), logo 3D vòng tròn hoàn chỉnh tương tác,
-/// lockup `Hoa Nắng School` + 3 tia nắng + pill `Mầm Non` và thẻ đăng nhập trắng đặt cân đối
+/// lockup `Kindexa` + 3 tia nắng + pill `Mầm Non` và thẻ đăng nhập trắng đặt cân đối
 /// ngay khoảng trời thoáng phía trên đồi xanh (giữ nguyên kỷ luật không tự đăng ký / không OAuth giả).
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});

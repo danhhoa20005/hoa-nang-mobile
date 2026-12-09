@@ -2,7 +2,7 @@ name: Mobile Production Hardening & Asset Pipeline CI
 
 # CI không sử dụng bất kỳ secret/API key tạo ảnh trả phí hay khóa ký production nào.
 # Mọi toolchain, runner OS và GitHub Action đều được pin rõ phiên bản/SHA (HN-R01, HN-R12, HN-034).
-# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`hoa-nang-mobile`).
+# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`kindexa`).
 
 on:
   push:

@@ -15,9 +15,9 @@ import '../bloc/auth_bloc.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/onboarding_typography.dart';
 
-/// Màn khởi động (S01) chuẩn ảnh 1 (`Chào mừng đến Hoa Nắng`):
+/// Màn khởi động (S01) chuẩn ảnh 1 (`Chào mừng đến Kindexa`):
 /// sử dụng ảnh gốc chính thức (`splash_welcome.webp`) với lá xanh non, icon Mầm Non tỏa sáng
-/// ở chính giữa và đồi cỏ xanh dưới chân; phủ chữ nhãn dán **"Chào mừng đến Hoa Nắng"**
+/// ở chính giữa và đồi cỏ xanh dưới chân; phủ chữ nhãn dán **"Chào mừng đến Kindexa"**
 /// phía trên icon, giữ nền sạch thoáng (không hiển thị khung chữ kiểm tra đăng nhập làm rối UI/UX).
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -89,7 +89,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
     final size = MediaQuery.sizeOf(context);
     final safeTop = MediaQuery.paddingOf(context).top;
     final compact = size.width < AppBreakpoints.compactMax;
-    // Đặt khối tiêu đề "Chào mừng đến Hoa Nắng" cân đối trong khoảng sáng giữa tán lá và icon Mầm Non.
+    // Đặt khối tiêu đề "Chào mừng đến Kindexa" cân đối trong khoảng sáng giữa tán lá và icon Mầm Non.
     final headerTopGap = (size.height * 0.135 - safeTop * 0.55).clamp(48.0, 114.0);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(

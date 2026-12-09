@@ -29,7 +29,7 @@ class HnQuickTileItem {
   final String? badge;
 }
 
-/// Lưới tiện ích nhanh chuẩn Facebook + Hoa Nắng (3 cột hoặc 2 cột đồng đều chiều cao qua [HnCardGrid]):
+/// Lưới tiện ích nhanh chuẩn Facebook + Kindexa (3 cột hoặc 2 cột đồng đều chiều cao qua [HnCardGrid]):
 /// thẻ trắng bo tròn 16dp nổi bóng mềm, ô icon pastel 42×42 ở trên, nhãn gọn ở dưới;
 /// tự chuyển 2 cột ở màn hẹp/chữ 200% mà không bao giờ lệch đáy giữa các thẻ cùng hàng.
 class HnQuickTileGrid extends StatelessWidget {

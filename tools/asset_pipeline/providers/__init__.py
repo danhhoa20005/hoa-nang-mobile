@@ -1,1 +1,1 @@
-"""Provider adapters for Hoa Nắng School asset pipeline."""
+"""Provider adapters for Kindexa asset pipeline."""

@@ -26,7 +26,7 @@ void main() {
         status: AuthStatus.authenticated,
         session: AuthSession(
           user: AuthUser(id: 'u1', username: 'bep1', role: UserRole.chef, rawRole: 'chef', fullName: 'Cô Bếp'),
-          tenant: Tenant(id: 't1', code: 'HN01', name: 'Mầm non Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'HN01', name: 'Mầm non Kindexa', status: 'active'),
         ),
       ),
     );
@@ -56,6 +56,6 @@ void main() {
 
     expect(find.text('Đầu bếp / Dinh dưỡng'), findsOneWidget);
     expect(find.text('Phụ huynh'), findsNothing);
-    expect(find.text('Mầm non Hoa Nắng'), findsOneWidget);
+    expect(find.text('Mầm non Kindexa'), findsOneWidget);
   });
 }

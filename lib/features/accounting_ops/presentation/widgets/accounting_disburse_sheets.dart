@@ -149,7 +149,7 @@ class _DisburseModalShell<T> extends StatefulWidget {
 }
 
 class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
-  late final String _idempotencyKey;
+  late final IdempotencyKeySlot _idempotencySlot;
   late final _amountCtrl = TextEditingController(text: '${widget.maxAmount}');
   final _dateCtrl = TextEditingController(text: SchoolTime.todayKey());
   final _docCtrl = TextEditingController();
@@ -162,8 +162,7 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
   @override
   void initState() {
     super.initState();
-    // SECURITY: Tạo và ghim DUY NHẤT 1 Idempotency-Key cho cả phiên modal; KHÔNG tạo mới khi retry.
-    _idempotencyKey = widget.pinnedIdempotencyKey ?? generateIdempotencyKey();
+    _idempotencySlot = IdempotencyKeySlot(pinnedKey: widget.pinnedIdempotencyKey);
     _amountCtrl.addListener(_onChanged);
     _dateCtrl.addListener(_onChanged);
     _docCtrl.addListener(_onChanged);
@@ -219,14 +218,19 @@ class _DisburseModalShellState<T> extends State<_DisburseModalShell<T>> {
     if (_method == 'bank_transfer' && _refCtrl.text.trim().isEmpty) {
       return _failValidation(l10n.acctErrBankTransferRefRequired);
     }
+    final paidAt = _dateCtrl.text.trim();
+    final doc = _docCtrl.text.trim();
+    final ref = _method == 'cash' ? '' : _refCtrl.text.trim();
+    final note = _noteCtrl.text.trim();
+    final key = _idempotencySlot.resolveForPayload('$amount|$paidAt|$_method|$doc|$ref|$note');
     final input = widget.buildInput(
       amount: amount,
-      paidAt: _dateCtrl.text.trim(),
+      paidAt: paidAt,
       method: _method,
-      doc: _docCtrl.text.trim(),
-      ref: _method == 'cash' ? '' : _refCtrl.text.trim(),
-      note: _noteCtrl.text.trim(),
-      key: _idempotencyKey,
+      doc: doc,
+      ref: ref,
+      note: note,
+      key: key,
     );
     final bloc = widget.bloc;
     if (bloc != null) {

@@ -23,7 +23,7 @@ import UserNotifications
 /// Quản lý quyền và thông báo đẩy hệ thống trên iOS (`UNUserNotificationCenter`).
 final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterDelegate {
   static let shared = NativeSystemNotificationManager()
-  private static let privateCategoryId = "HN_SCHOOL_PRIVATE"
+  private static let privateCategoryId = "KINDEXA_PRIVATE"
   private var channel: FlutterMethodChannel?
   private var pendingInitialRoute: String?
 
@@ -36,7 +36,7 @@ final class NativeSystemNotificationManager: NSObject, UNUserNotificationCenterD
     )
     UNUserNotificationCenter.current().setNotificationCategories([privateCategory])
     let methodChannel = FlutterMethodChannel(
-      name: "vn.hoanang.school/system_notifications",
+      name: "vn.kindexa.app/system_notifications",
       binaryMessenger: messenger
     )
     channel = methodChannel

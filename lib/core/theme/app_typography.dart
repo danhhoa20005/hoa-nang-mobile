@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Thang kiểu chữ ngữ nghĩa chuẩn **Hoa Nắng Micro Design Standard v1.0** (`design-system/tokens.json` v7.1.0).
+/// Thang kiểu chữ ngữ nghĩa chuẩn **Kindexa Micro Design Standard v1.0** (`design-system/tokens.json` v7.1.0).
 ///
 /// Nguồn sự thật duy nhất cho toàn bộ 16 semantic text style và ánh xạ tường minh toàn bộ 15 slot
 /// của Flutter [TextTheme] (tránh kế thừa ngầm định của Material 2021).
@@ -29,7 +29,7 @@ class AppTypography extends ThemeExtension<AppTypography> {
 
   static const String fontFamily = 'Nunito';
 
-  /// Cỡ chữ tối thiểu cho nội dung đọc thông thường của Hoa Nắng (`12sp`).
+  /// Cỡ chữ tối thiểu cho nội dung đọc thông thường của Kindexa (`12sp`).
   static const double minRoutineTextSize = 12;
 
   /// Cỡ chữ tối thiểu cho nội dung thân bài nghiệp vụ dài (`16sp`).

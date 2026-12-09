@@ -23,7 +23,7 @@ class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {
 
 class _MockSettingsBloc extends MockBloc<SettingsEvent, SettingsState> implements SettingsBloc {}
 
-const _tenant = Tenant(id: 't1', code: 'HOANANG-A', name: 'Mầm non Hoa Nắng A', status: 'active');
+const _tenant = Tenant(id: 't1', code: 'KINDEXA-A', name: 'Mầm non Kindexa A', status: 'active');
 const _parentSession = AuthSession(
   user: AuthUser(
     id: 'p1',
@@ -44,6 +44,7 @@ const _teacherSession = AuthSession(
     rawRole: 'teacher',
     fullName: 'Cô Nguyễn Thị Mai',
     phone: '0907654321',
+    email: 'nguyenthimai.giaovien@hoanang-school.edu.vn',
   ),
   tenant: _tenant,
 );
@@ -80,7 +81,7 @@ void main() {
   }
 
   testWidgets(
-    'P-12: AccountPage phụ huynh bỏ lối tắt trùng tab đáy, hiện đủ 5 nhóm chuẩn P-12, hỗ trợ và xác nhận đăng xuất',
+    'P-12: AccountPage phụ huynh phân 4 nhóm việc rõ ràng (0 lặp Lối tắt của bạn / 0 lặp thẻ Tài khoản), hỗ trợ và xác nhận đăng xuất',
     (tester) async {
       when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _parentSession));
 
@@ -89,7 +90,7 @@ void main() {
 
       expect(find.text('Chị Trần Thị Ngọc'), findsOneWidget);
       expect(find.text('parent'), findsOneWidget);
-      // SECURITY (Khoa 0d45b0d): SĐT và email mặc định che, bấm nút mắt để hiện.
+      // SECURITY (Khoa 0d45b0d): SĐT và email mặc định che trên dải tinh gọn, bấm nút mắt để hiện.
       expect(find.text('090****567'), findsOneWidget);
       expect(find.text('ng***@example.com'), findsOneWidget);
       expect(find.text('0901234567'), findsNothing);
@@ -97,51 +98,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('0901234567'), findsOneWidget);
       expect(find.text('ngoc@example.com'), findsOneWidget);
-      expect(find.text('Mầm non Hoa Nắng A (HOANANG-A)'), findsOneWidget);
+      expect(find.text('Mầm non Kindexa A (KINDEXA-A)'), findsOneWidget);
 
-      // P-12: Dải "Lối tắt của bạn" KHÔNG lặp lại Sổ bé / Đón trẻ (đã có ở bottom tab).
-      final quickRail = find.byType(FacebookQuickShortcutRail);
-      expect(find.descendant(of: quickRail, matching: find.text('Sổ bé')), findsNothing);
-      expect(find.descendant(of: quickRail, matching: find.text('Đón trẻ')), findsNothing);
-      expect(find.descendant(of: quickRail, matching: find.text('Điểm danh')), findsOneWidget);
-      expect(find.descendant(of: quickRail, matching: find.text('Thực đơn')), findsOneWidget);
-      expect(find.descendant(of: quickRail, matching: find.text('Học phí')), findsOneWidget);
+      // Không còn dải "Lối tắt của bạn" hay tiêu đề kép "Tất cả lối tắt" gây rối mắt.
+      expect(find.byType(FacebookQuickShortcutRail), findsNothing);
+      expect(find.text('Lối tắt của bạn'), findsNothing);
+      expect(find.text('Tất cả lối tắt'), findsNothing);
 
-      // P-12: Đủ 5 nhóm không rỗng theo thứ tự chuẩn.
-      expect(find.text('Thông tin của bé'), findsWidgets);
+      // 4 nhóm công việc phụ huynh rõ ràng, kèm mô tả tác vụ ngắn gọn (không lặp lại tên nhóm).
+      expect(find.text('Sinh hoạt và học tập'), findsOneWidget);
+      expect(find.text('Điểm danh tháng'), findsOneWidget);
+      expect(find.text('Ngày đi học & chuyên cần tháng'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.text('Thông tin của bé'), 200);
+      expect(find.text('Thông tin của bé'), findsOneWidget);
       expect(find.text('Hồ sơ bé'), findsOneWidget);
       expect(find.text('Yêu cầu cập nhật hồ sơ'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Sinh hoạt và học tập').first, 200);
-      expect(find.text('Sinh hoạt và học tập'), findsWidgets);
+      await tester.scrollUntilVisible(find.text('Tài chính'), 200);
+      expect(find.text('Tài chính'), findsOneWidget);
+      expect(find.text('Học phí'), findsOneWidget);
+      expect(find.text('Khoản thu, biên lai & lịch sử đóng'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Tài chính').first, 200);
-      expect(find.text('Tài chính'), findsWidgets);
-
-      await tester.scrollUntilVisible(find.text('Trao đổi và hỗ trợ').first, 200);
-      expect(find.text('Trao đổi và hỗ trợ'), findsWidgets);
+      await tester.scrollUntilVisible(find.text('Trao đổi và hỗ trợ'), 200);
+      expect(find.text('Trao đổi và hỗ trợ'), findsOneWidget);
       expect(find.text('Góp ý nhà trường'), findsOneWidget);
       expect(find.text('Thông báo'), findsOneWidget);
-
-      await tester.scrollUntilVisible(find.text('Tài khoản').first, 200);
-      expect(find.text('Tài khoản'), findsWidgets);
 
       // Không hiện mục của giáo viên.
       expect(find.text('Chấm công giáo viên'), findsNothing);
       expect(find.text('Phiếu lương'), findsNothing);
 
-      // Đổi giao diện & ngôn ngữ qua bottom sheet.
-      await tester.scrollUntilVisible(find.text('Giao diện'), 200);
-      await tester.ensureVisible(find.text('Giao diện'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Giao diện'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Tối'));
-      await tester.pumpAndSettle();
-      verify(() => settingsBloc.add(const SettingsThemeModeChanged(ThemeMode.dark))).called(1);
-
+      // Tùy chọn Giao diện tối đã ẩn hoàn toàn; đổi ngôn ngữ qua bottom sheet hoạt động bình thường.
+      await tester.scrollUntilVisible(find.text('Ngôn ngữ'), 200);
       await tester.ensureVisible(find.text('Ngôn ngữ'));
       await tester.pumpAndSettle();
+      expect(find.text('Giao diện'), findsNothing);
+      expect(find.text('Tối'), findsNothing);
       await tester.tap(find.text('Ngôn ngữ'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('English'));
@@ -155,13 +148,21 @@ void main() {
       await tester.tap(find.text('Rung phản hồi'));
       verify(() => settingsBloc.add(const SettingsHapticsToggled(false))).called(1);
 
-      // Mở hộp thoại hỗ trợ.
+      // Khối Tài khoản & bảo mật và Hỗ trợ & pháp lý tách bạch, mỗi mục chỉ xuất hiện đúng 1 lần trên toàn trang!
+      await tester.scrollUntilVisible(find.text('Tài khoản & bảo mật'), 200);
+      expect(find.text('Tài khoản & bảo mật'), findsOneWidget);
+      expect(find.text('Hồ sơ cá nhân'), findsOneWidget);
+      expect(find.text('Đổi mật khẩu'), findsOneWidget);
+
       await tester.scrollUntilVisible(find.text('Hỗ trợ & liên hệ nhà trường'), 200);
       await tester.ensureVisible(find.text('Hỗ trợ & liên hệ nhà trường'));
       await tester.pumpAndSettle();
+      expect(find.text('Hỗ trợ & pháp lý'), findsOneWidget);
+      expect(find.text('Quyền riêng tư'), findsOneWidget);
+      expect(find.text('Điều khoản sử dụng'), findsOneWidget);
       await tester.tap(find.text('Hỗ trợ & liên hệ nhà trường'));
       await tester.pumpAndSettle();
-      expect(find.text('Đơn vị: Mầm non Hoa Nắng A (HOANANG-A)'), findsOneWidget);
+      expect(find.text('Đơn vị: Mầm non Kindexa A (KINDEXA-A)'), findsOneWidget);
       await tester.tap(find.text('Đóng'));
       await tester.pumpAndSettle();
 
@@ -184,7 +185,7 @@ void main() {
   );
 
   testWidgets(
-    'T-12: AccountPage giáo viên hiển thị mặc định 4 nhóm với Công việc lớp học lên đầu và nhãn nhân sự rõ ràng',
+    'T-12: AccountPage giáo viên chia chuẩn 4 nhóm công việc (Lớp học -> Chăm sóc -> Phối hợp trường -> Chấm công cá nhân)',
     (tester) async {
       when(
         () => authBloc.state,
@@ -194,33 +195,37 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Cô Nguyễn Thị Mai'), findsOneWidget);
-      // T-12: Nhóm Công việc lớp học luôn xuất hiện TRÊN đầu, không bị chôn dưới 9 thẻ HR!
-      expect(find.text('Công việc lớp học'), findsWidgets);
+      // 1. Công việc lớp học luôn nằm ngay đầu trang trên màn hình đầu tiên.
+      expect(find.text('Công việc lớp học'), findsOneWidget);
       expect(find.text('Điểm danh lớp'), findsOneWidget);
-      expect(find.text('Đơn xin nghỉ học sinh'), findsOneWidget);
       expect(find.text('Đón trả trẻ'), findsOneWidget);
+      expect(find.text('Đơn xin nghỉ học sinh'), findsOneWidget);
       expect(find.text('Thông báo lớp'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Chăm sóc & bữa ăn').first, 200);
+      // 2. Chăm sóc & bữa ăn.
+      await tester.scrollUntilVisible(find.text('Chăm sóc & bữa ăn'), 200);
       expect(find.text('Thực đơn & Dị ứng lớp'), findsOneWidget);
       expect(find.text('Lịch sử chăm sóc'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Chấm công giáo viên'), 200);
-      expect(find.text('Công việc & hồ sơ cá nhân'), findsWidgets);
+      // 3. Phối hợp nhà trường (tách riêng khỏi chấm công cá nhân).
+      await tester.scrollUntilVisible(find.text('Phối hợp nhà trường'), 200);
+      expect(find.text('Nhiệm vụ Ban Giám hiệu'), findsOneWidget);
+      expect(find.text('Thông báo nội bộ'), findsOneWidget);
+      expect(find.text('Thông báo'), findsOneWidget);
+
+      // 4. Chấm công & chế độ cá nhân.
+      await tester.scrollUntilVisible(find.text('Chấm công & chế độ cá nhân'), 200);
       expect(find.text('Chấm công giáo viên'), findsOneWidget);
       expect(find.text('Lịch làm việc'), findsOneWidget);
       expect(find.text('Bảng công cần xác nhận'), findsOneWidget);
-
-      await tester.scrollUntilVisible(find.text('Thông báo nội bộ'), 200);
       expect(find.text('Xin nghỉ cá nhân'), findsOneWidget);
       expect(find.text('Phiếu lương'), findsOneWidget);
-      expect(find.text('Thông báo nội bộ'), findsOneWidget);
       expect(find.text('Học phí'), findsNothing);
     },
   );
 
   testWidgets(
-    'PT-02 & T-12: Menu hỗ trợ Thu gọn/Xem thêm giữ nhóm lớp trên cùng, tìm kiếm cả đích đến thanh tab và Dark 320dp/200%',
+    'PT-02 & T-12: Tìm kiếm trên Menu tìm được cả tab thanh đáy & mục bảo mật, đóng mở accordion và 0 tràn ở 320dp/200%',
     (tester) async {
       when(
         () => authBloc.state,
@@ -230,33 +235,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Menu'), findsOneWidget);
-      expect(find.text('Lối tắt của bạn'), findsOneWidget);
-      expect(find.text('Tất cả lối tắt'), findsOneWidget);
-      expect(find.text('Giới thiệu Hoa Nắng School'), findsNothing);
-      expect(find.text('Bộ nhận diện Hoa Nắng'), findsNothing);
+      expect(find.text('Giới thiệu Kindexa'), findsNothing);
+      expect(find.text('Bộ nhận diện Kindexa'), findsNothing);
 
-      // Mặc định mở rộng 4 nhóm -> có nút Thu gọn; bấm Thu gọn giữ 8 mục đầu (Công việc lớp vẫn ở trên cùng) + Xem thêm (10).
-      final collapseFinder = find.text('Thu gọn');
-      await tester.scrollUntilVisible(collapseFinder, 250);
-      await tester.ensureVisible(collapseFinder);
-      await tester.pumpAndSettle();
-      await tester.tap(collapseFinder);
-      await tester.pumpAndSettle();
-
-      tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Xem thêm (10)'), 200);
-      await tester.ensureVisible(find.text('Xem thêm (10)'));
-      await tester.pumpAndSettle();
-      expect(find.text('Xem thêm (10)'), findsOneWidget);
-      expect(find.text('Phiếu lương'), findsNothing);
-      await tester.tap(find.text('Xem thêm (10)'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Thu gọn'), 250);
-      expect(find.text('Thu gọn'), findsOneWidget);
-
-      // Tìm kiếm trên thanh đầu trang Menu bao gồm cả đích đến của thanh tab (Lớp học, Chăm sóc, Tin nhắn).
-      await tester.scrollUntilVisible(find.text('Menu'), -400);
+      // Tìm kiếm trên thanh đầu trang Menu bao gồm cả đích đến thanh tab (Lớp học, Chăm sóc, Tin nhắn) & mục bảo mật.
       await tester.tap(find.byTooltip('Tìm trong Menu'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'tin nhắn');
@@ -267,24 +249,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Lớp học'), findsOneWidget);
 
+      await tester.enterText(find.byType(TextField), 'mật khẩu');
+      await tester.pumpAndSettle();
+      expect(find.text('Đổi mật khẩu'), findsWidgets);
+
       await tester.tap(find.byTooltip('Đóng tìm kiếm'));
       await tester.pumpAndSettle();
-      expect(find.text('Lối tắt của bạn'), findsOneWidget);
+      expect(find.text('Công việc lớp học'), findsOneWidget);
 
-      // Đóng & mở lại nhóm cài đặt dạng accordion kiểu Facebook.
+      // Đóng & mở lại nhóm cài đặt dạng accordion (mục Giao diện tối luôn ẩn).
       final prefsFinder = find.text('Cài đặt ứng dụng');
       await tester.scrollUntilVisible(prefsFinder, 250);
       await tester.ensureVisible(prefsFinder);
       await tester.pumpAndSettle();
-      expect(find.text('Giao diện'), findsOneWidget);
-      await tester.tap(prefsFinder);
-      await tester.pumpAndSettle();
       expect(find.text('Giao diện'), findsNothing);
+      expect(find.text('Cỡ chữ'), findsOneWidget);
       await tester.tap(prefsFinder);
       await tester.pumpAndSettle();
-      expect(find.text('Giao diện'), findsOneWidget);
+      expect(find.text('Cỡ chữ'), findsNothing);
+      await tester.tap(prefsFinder);
+      await tester.pumpAndSettle();
+      expect(find.text('Cỡ chữ'), findsOneWidget);
 
-      // Dark Mode + 320dp + phóng chữ 200% không tràn khung.
+      // 320dp + phóng chữ 200% + bấm mở mắt hiện email dài không tràn khung.
       tester.view.physicalSize = const Size(320, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -292,12 +279,15 @@ void main() {
       await tester.pumpWidget(
         wrap(
           const AccountPage(),
-          theme: AppTheme.build(RoleTheme.teacher, Brightness.dark),
+          theme: AppTheme.build(RoleTheme.teacher, Brightness.light),
           textScale: 2.0,
           size: const Size(320, 800),
         ),
       );
       await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text('nguyenthimai.giaovien@hoanang-school.edu.vn'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -310,7 +300,7 @@ void main() {
       tenant: Tenant(
         id: 't1',
         code: 'HN',
-        name: 'Hoa Nắng',
+        name: 'Kindexa',
         status: 'active',
         moduleGateConfigured: true,
         enabledModules: [TenantModules.dailyCare, TenantModules.notifications],
@@ -342,16 +332,16 @@ void main() {
   });
 
   testWidgets(
-    'AccountPage hiển thị đúng Lối tắt của bạn cho 5 vai trò vận hành (Hiệu trưởng, Bếp, Kế toán, HR, Bảo vệ)',
+    'AccountPage phân nhóm công việc chuẩn và tìm được phân hệ chính cho cả 5 vai trò vận hành (Hiệu trưởng, Bếp, Kế toán, HR, Bảo vệ)',
     (tester) async {
-      final cases = <(UserRole, String, String, String)>[
-        (UserRole.principal, 'principal', 'Phê duyệt', 'Giao việc các bộ phận'),
-        (UserRole.chef, 'chef', 'Bếp hôm nay', 'Kho & ATTP'),
-        (UserRole.accountant, 'accountant', 'Sổ quỹ', 'Chi & Lương'),
-        (UserRole.hr, 'hr', 'Phân công', 'Lương & Tin'),
-        (UserRole.guard, 'guard', 'Trực cổng', 'Sự cố & Ca'),
+      final cases = <(UserRole, String, String, String, String)>[
+        (UserRole.principal, 'principal', 'Điều hành & truyền thông trường', 'Giao việc các bộ phận', 'Phê duyệt'),
+        (UserRole.chef, 'chef', 'Phối hợp nhà trường', 'Thông báo nội bộ', 'Thực đơn'),
+        (UserRole.accountant, 'accountant', 'Phối hợp nhà trường', 'Nhiệm vụ Ban Giám hiệu', 'Sổ quỹ'),
+        (UserRole.hr, 'hr', 'Phối hợp nhà trường', 'Nhiệm vụ Ban Giám hiệu', 'Phân công'),
+        (UserRole.guard, 'guard', 'Phối hợp nhà trường', 'Nhiệm vụ Ban Giám hiệu', 'Trực cổng'),
       ];
-      for (final (role, rawRole, quickA, expectedB) in cases) {
+      for (final (role, rawRole, expectedSection, expectedItem, expectedTabSearch) in cases) {
         when(() => authBloc.state).thenReturn(
           AuthState(
             status: AuthStatus.authenticated,
@@ -371,8 +361,21 @@ void main() {
           wrap(AccountPage(key: ValueKey(rawRole)), theme: AppTheme.build(RoleTheme.teacher, Brightness.light)),
         );
         await tester.pumpAndSettle();
-        expect(find.text(quickA), findsOneWidget);
-        expect(find.text(expectedB), findsOneWidget);
+        expect(find.text(expectedSection), findsOneWidget);
+        expect(find.text(expectedItem), findsOneWidget);
+        expect(find.text('Chấm công & chế độ cá nhân'), findsOneWidget);
+        if (role == UserRole.chef) {
+          // Bếp đã có tab Nhiệm vụ cố định dưới thanh đáy nên không lặp lại trên Menu.
+          expect(find.text('Nhiệm vụ Ban Giám hiệu'), findsNothing);
+        }
+
+        await tester.tap(find.byTooltip('Tìm trong Menu'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), expectedTabSearch.toLowerCase());
+        await tester.pumpAndSettle();
+        expect(find.text(expectedTabSearch), findsOneWidget);
+        await tester.tap(find.byTooltip('Đóng tìm kiếm'));
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }
     },
@@ -391,7 +394,7 @@ void main() {
   });
 
   testWidgets(
-    'CA-03, CA-05 & CA-02: Teacher catalog đồng nhất 18 mục 4 nhóm, OS 200% TextScaler composition, Search constraints & fallback Kiểm tra cập nhật',
+    'CA-03, CA-05 & CA-02: Teacher catalog đồng nhất 14 đầu việc 4 nhóm (0 trộn Tài khoản), OS 200% TextScaler composition, Search constraints & fallback Kiểm tra cập nhật',
     (tester) async {
       when(
         () => authBloc.state,
@@ -418,7 +421,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(flatTitles.length, 18);
+      expect(flatTitles.length, 14);
       expect(flatTitles, sectionTitles);
       expect(flatTitles.first, 'Điểm danh lớp');
 
@@ -471,24 +474,30 @@ void main() {
     },
   );
 
-  testWidgets('AccountPreferencesCard dùng đồng nhất nút gạt xanh LucianStretchySwitch cho Giao diện (0 DayNight)', (
-    tester,
-  ) async {
-    when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _parentSession));
+  testWidgets(
+    'AccountPreferencesCard ẩn hoàn toàn tùy chọn Giao diện tối, mặc định Sáng và dùng LucianStretchySwitch cho Rung phản hồi',
+    (tester) async {
+      when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: _parentSession));
 
-    await tester.pumpWidget(wrap(const AccountPage()));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(wrap(const AccountPage()));
+      await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('Giao diện'), 200);
-    await tester.ensureVisible(find.text('Giao diện'));
-    await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Rung phản hồi'), 200);
+      await tester.ensureVisible(find.text('Rung phản hồi'));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(LucianDayNightToggle), findsNothing);
-    final switches = find.byType(LucianStretchySwitch);
-    expect(switches, findsWidgets);
+      expect(find.text('Giao diện'), findsNothing);
+      expect(find.text('Tối'), findsNothing);
+      expect(find.text('Theo hệ thống'), findsNothing);
+      expect(find.byType(LucianDayNightToggle), findsNothing);
+      expect(Theme.of(tester.element(find.byType(AccountPage))).brightness, Brightness.light);
 
-    await tester.tap(switches.first);
-    await tester.pump(const Duration(seconds: 5));
-    verify(() => settingsBloc.add(const SettingsThemeModeChanged(ThemeMode.dark))).called(1);
-  });
+      final switches = find.byType(LucianStretchySwitch);
+      expect(switches, findsOneWidget);
+
+      await tester.tap(switches);
+      await tester.pump(const Duration(seconds: 5));
+      verify(() => settingsBloc.add(const SettingsHapticsToggled(false))).called(1);
+    },
+  );
 }

@@ -8,7 +8,7 @@ import '../../domain/entities/tuition_ops_entities.dart';
 /// SECURITY (HN-014): Mọi trường tiền tệ dùng `requireMoney`/`optionalMoney` để không âm thầm quy về 0.
 abstract final class TuitionOpsMapper {
   static List<FeeItemLine> _additionalItems(JsonMap json) => json
-      .objList('additionalItems')
+      .strictObjList('additionalItems')
       .map((item) => FeeItemLine(name: item.strOr('name'), amount: item.requireNonNegativeMoney('amount')))
       .toList(growable: false);
 
@@ -66,7 +66,7 @@ abstract final class TuitionOpsMapper {
   );
 
   static InvoicePageData invoicePageFromJson(JsonMap root) {
-    final items = root.objList('data').map(invoiceFromJson).toList(growable: false);
+    final items = requireStrictDataList(root).map(invoiceFromJson).toList(growable: false);
     final pageInfo = PageInfo.fromJson(root.obj('pagination'), fallbackCount: items.length);
     return InvoicePageData(
       items: items,
@@ -79,8 +79,7 @@ abstract final class TuitionOpsMapper {
 
   static DebtReportData debtReportFromJson(JsonMap root) {
     final summary = root.obj('summary');
-    final items = root
-        .objList('data')
+    final items = requireStrictDataList(root)
         .map((m) {
           final invoice = invoiceFromJson(m);
           return DebtInvoiceItem(

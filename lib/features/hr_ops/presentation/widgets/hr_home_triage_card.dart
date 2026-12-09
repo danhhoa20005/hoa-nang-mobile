@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -88,6 +89,7 @@ class HrTodayTriageCard extends StatelessWidget {
               title: l10n.hrOpsTriageClassStaffing,
               subtitle: _shortageSubtitle(snap, l10n),
               icon: Icons.school_rounded,
+              imageAsset: HoaNangKitAssets.moduleSchool,
               tintContainer: (snap?.totalShortageAlerts ?? 0) > 0 ? dBg : sBg,
               tintForeground: (snap?.totalShortageAlerts ?? 0) > 0 ? dFg : sFg,
               trailing: snap != null && snap.staffingLoaded
@@ -121,6 +123,7 @@ class HrTodayTriageCard extends StatelessWidget {
               title: l10n.hrOpsTriageAttendanceLeave,
               subtitle: _pendingSubtitle(snap, l10n),
               icon: Icons.access_time_filled_rounded,
+              imageAsset: HoaNangKitAssets.moduleTimekeeping,
               tintContainer: iBg,
               tintForeground: iFg,
               trailing: snap != null && (snap.leaveLoaded || snap.correctionsLoaded)
@@ -141,6 +144,7 @@ class HrTodayTriageCard extends StatelessWidget {
               title: l10n.hrOpsTriagePayrollExceptionsTitle(snap.payrollMonth.displayLabel),
               subtitle: _payrollSubtitle(snap, l10n),
               icon: Icons.payments_outlined,
+              imageAsset: HoaNangKitAssets.modulePayroll,
               tintContainer: snap.payrollExceptionCount > 0 ? wBg : sBg,
               tintForeground: snap.payrollExceptionCount > 0 ? wFg : sFg,
               trailing: snap.payrollLoaded
@@ -172,6 +176,7 @@ class HrTodayTriageCard extends StatelessWidget {
               title: l10n.hrOpsTriageSchedule7Days,
               subtitle: _scheduleSubtitle(snap, l10n),
               icon: Icons.calendar_month_rounded,
+              imageAsset: HoaNangKitAssets.moduleCalendar,
               tintContainer: iBg,
               tintForeground: iFg,
               showChevron: true,

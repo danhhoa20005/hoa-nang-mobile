@@ -4,7 +4,7 @@ import '../assets/app_kit_image.dart';
 import '../assets/app_svg.dart';
 import '../theme/app_colors.dart';
 
-/// Khung bọc icon PNG màu chuẩn **UI/UX Pro Max — Hoa Nắng School**:
+/// Khung bọc icon PNG màu chuẩn **UI/UX Pro Max — Kindexa**:
 /// đồng nhất bo góc, viền, đổ bóng 3D nhẹ ở Light Mode và dùng nền sáng dịu ánh trăng
 /// (`>= 8:1` tương phản) ở Dark Mode để các nét mực tối trong icon minh họa (như dao/nĩa của
 /// `moduleMeal`, gáy sách `stickerBook`, lịch `moduleCalendar`) không bao giờ bị chìm nền.
@@ -58,13 +58,13 @@ class HnIconPod extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // Ở Dark Mode dùng nền kem-bạc ánh trăng pha tông dịu giúp mọi chi tiết nét tối của icon PNG nổi rõ.
+    // Nền sứ xanh sage cực dịu (Porcelain Sage) giảm bão hòa màu nền, tôn nét icon 2D Duotone tinh tế & chuyên nghiệp.
     final bgColor = isDark
-        ? Color.alphaBlend(tintContainer.withValues(alpha: 0.24), const Color(0xFFEAF2EC))
-        : (elevated ? Colors.white : tintContainer);
+        ? Color.alphaBlend(tintContainer.withValues(alpha: 0.16), const Color(0xFFEBF2ED))
+        : (elevated ? Colors.white : Color.alphaBlend(tintContainer.withValues(alpha: 0.20), const Color(0xFFF4F8F5)));
     final borderColor = isDark
-        ? tintForeground.withValues(alpha: 0.42)
-        : tintForeground.withValues(alpha: elevated ? 0.30 : 0.22);
+        ? Color.alphaBlend(tintForeground.withValues(alpha: 0.24), const Color(0xFFC9D8CE))
+        : Color.alphaBlend(tintForeground.withValues(alpha: elevated ? 0.18 : 0.12), const Color(0xFFE1EBE4));
 
     return ExcludeSemantics(
       child: Container(
@@ -74,8 +74,10 @@ class HnIconPod extends StatelessWidget {
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(borderRadius),
-          border: Border.all(color: borderColor, width: 1.5),
-          boxShadow: elevated ? [BoxShadow(color: borderColor, offset: const Offset(0, 2))] : null,
+          border: Border.all(color: borderColor, width: 1.0),
+          boxShadow: elevated
+              ? const [BoxShadow(color: Color(0x121D3B2F), blurRadius: 4, offset: Offset(0, 1.5))]
+              : null,
         ),
         child: asset.endsWith('.svg')
             ? AppSvg(asset: asset, size: iconSize, fallbackIcon: fallbackIcon)

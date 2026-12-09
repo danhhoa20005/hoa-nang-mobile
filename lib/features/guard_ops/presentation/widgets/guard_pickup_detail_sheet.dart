@@ -4,11 +4,13 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/privacy_mask.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../../core/widgets/app_states.dart';
 import '../../../../core/widgets/app_status_chip.dart';
+import '../../../../core/widgets/privacy_mask_widgets.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 import '../bloc/guard_gate_pickup_bloc.dart';
 import 'guard_confirm_pickup_sheet.dart';
@@ -42,7 +44,7 @@ Future<void> showGuardPickupDetailSheet(
   );
 }
 
-class _GuardPickupDetailBody extends StatelessWidget {
+class _GuardPickupDetailBody extends StatefulWidget {
   const _GuardPickupDetailBody({
     required this.hostContext,
     required this.bloc,
@@ -57,12 +59,20 @@ class _GuardPickupDetailBody extends StatelessWidget {
   final GuardPickupRecord? scheduledRecord;
   final bool busy;
 
-  String get _studentName => item?.fullName ?? scheduledRecord?.studentName ?? '';
-  String get _studentCode => item?.studentCode ?? '';
-  String get _className => (item?.className.isNotEmpty ?? false) ? item!.className : (scheduledRecord?.className ?? '');
-  bool get _isDeparted => (item?.departed ?? false) || (scheduledRecord?.isConfirmed ?? false);
-  bool get _isAbsent => (item?.isAbsent ?? false) || (scheduledRecord?.isStudentAbsent ?? false);
-  bool get _hasScheduled => scheduledRecord != null && scheduledRecord!.isScheduled && !_isDeparted;
+  @override
+  State<_GuardPickupDetailBody> createState() => _GuardPickupDetailBodyState();
+}
+
+class _GuardPickupDetailBodyState extends State<_GuardPickupDetailBody> {
+  bool _phoneRevealed = false;
+
+  String get _studentName => widget.item?.fullName ?? widget.scheduledRecord?.studentName ?? '';
+  String get _studentCode => widget.item?.studentCode ?? '';
+  String get _className =>
+      (widget.item?.className.isNotEmpty ?? false) ? widget.item!.className : (widget.scheduledRecord?.className ?? '');
+  bool get _isDeparted => (widget.item?.departed ?? false) || (widget.scheduledRecord?.isConfirmed ?? false);
+  bool get _isAbsent => (widget.item?.isAbsent ?? false) || (widget.scheduledRecord?.isStudentAbsent ?? false);
+  bool get _hasScheduled => widget.scheduledRecord != null && widget.scheduledRecord!.isScheduled && !_isDeparted;
 
   (String, StatusTone, IconData) _statusMeta(BuildContext context) {
     final l10n = context.l10n;
@@ -77,8 +87,14 @@ class _GuardPickupDetailBody extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final (statusLabel, statusTone, statusIcon) = _statusMeta(context);
+    final item = widget.item;
+    final busy = widget.busy;
+    final hostContext = widget.hostContext;
+    final bloc = widget.bloc;
     final pickerOptions = item?.pickerOptions ?? const <GuardPickerOption>[];
-    final scheduled = scheduledRecord;
+    final scheduled = widget.scheduledRecord;
+    final hasAnyPhone =
+        (scheduled?.picker.phone.isNotEmpty ?? false) || pickerOptions.any((opt) => opt.phone.isNotEmpty);
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -97,7 +113,21 @@ class _GuardPickupDetailBody extends StatelessWidget {
               [if (_studentCode.isNotEmpty) _studentCode, if (_className.isNotEmpty) _className].join(' · '),
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
-            trailing: AppStatusChip(label: statusLabel, tone: statusTone, icon: statusIcon),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (hasAnyPhone)
+                  PrivacyRevealButton(
+                    revealed: _phoneRevealed,
+                    onToggle: () => setState(() => _phoneRevealed = !_phoneRevealed),
+                    onAutoHide: () => setState(() => _phoneRevealed = false),
+                    showLabel: l10n.privacyShowSensitive,
+                    hideLabel: l10n.privacyHideSensitive,
+                    compact: true,
+                  ),
+                AppStatusChip(label: statusLabel, tone: statusTone, icon: statusIcon),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           AppNoticeBanner(
@@ -108,7 +138,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
           ),
           if (scheduled != null) ...[
             AppSectionHeader(title: l10n.guardScheduledPickupSection, topPadding: AppSpacing.md),
-            _ScheduledPickupDetailCard(record: scheduled),
+            _ScheduledPickupDetailCard(record: scheduled, phoneRevealed: _phoneRevealed),
           ],
           if (pickerOptions.isNotEmpty) ...[
             AppSectionHeader(
@@ -116,7 +146,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
               topPadding: AppSpacing.md,
             ),
             for (final opt in pickerOptions) ...[
-              _RegisteredPickerOptionCard(option: opt),
+              _RegisteredPickerOptionCard(option: opt, phoneRevealed: _phoneRevealed),
               const SizedBox(height: AppSpacing.xs),
             ],
           ] else if (scheduled == null) ...[
@@ -128,9 +158,9 @@ class _GuardPickupDetailBody extends StatelessWidget {
             AppCard(
               child: Text(
                 l10n.guardHandedOverToLine(
-                  item!.departedPickerName.isEmpty ? l10n.guardParentFallback : item!.departedPickerName,
-                  item!.departedAt == null ? '' : l10n.guardAtTimeSuffix(Formatters.time(item!.departedAt)),
-                  item!.departedConfirmedBy.isEmpty ? '' : l10n.guardConfirmedBySuffix(item!.departedConfirmedBy),
+                  item.departedPickerName.isEmpty ? l10n.guardParentFallback : item.departedPickerName,
+                  item.departedAt == null ? '' : l10n.guardAtTimeSuffix(Formatters.time(item.departedAt)),
+                  item.departedConfirmedBy.isEmpty ? '' : l10n.guardConfirmedBySuffix(item.departedConfirmedBy),
                 ),
                 style: theme.textTheme.bodyMedium,
               ),
@@ -138,7 +168,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
           ],
           if (!_isDeparted) ...[
             const SizedBox(height: AppSpacing.md),
-            if (_hasScheduled) ...[
+            if (scheduled != null) ...[
               AppButton(
                 label: l10n.guardProceedVerifyHandoverBtn,
                 icon: Icons.verified_user_rounded,
@@ -151,7 +181,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
                         showGuardConfirmPickupSheet(
                           hostContext,
                           bloc: bloc,
-                          record: scheduled!,
+                          record: scheduled,
                           isStudentAbsent: _isAbsent,
                         );
                       },
@@ -168,7 +198,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
                       : () {
                           Navigator.of(context).pop();
                           if (!hostContext.mounted) return;
-                          showGuardDirectHandoverSheet(hostContext, bloc: bloc, item: item!);
+                          showGuardDirectHandoverSheet(hostContext, bloc: bloc, item: item);
                         },
                 ),
               ],
@@ -182,7 +212,7 @@ class _GuardPickupDetailBody extends StatelessWidget {
                     : () {
                         Navigator.of(context).pop();
                         if (!hostContext.mounted) return;
-                        showGuardDirectHandoverSheet(hostContext, bloc: bloc, item: item!);
+                        showGuardDirectHandoverSheet(hostContext, bloc: bloc, item: item);
                       },
               ),
           ],
@@ -193,9 +223,10 @@ class _GuardPickupDetailBody extends StatelessWidget {
 }
 
 class _ScheduledPickupDetailCard extends StatelessWidget {
-  const _ScheduledPickupDetailCard({required this.record});
+  const _ScheduledPickupDetailCard({required this.record, required this.phoneRevealed});
 
   final GuardPickupRecord record;
+  final bool phoneRevealed;
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +259,11 @@ class _ScheduledPickupDetailCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           if (record.expectedPickupTime.isNotEmpty)
             Text(l10n.guardExpectedPickupTimeLine(record.expectedPickupTime), style: theme.textTheme.bodySmall),
-          if (picker.phone.isNotEmpty) Text(l10n.guardPhoneFullPrefix(picker.phone), style: theme.textTheme.bodySmall),
+          if (picker.phone.isNotEmpty)
+            Text(
+              l10n.guardPhoneFullPrefix(PrivacyMask.phone(picker.phone, revealed: phoneRevealed)),
+              style: theme.textTheme.bodySmall,
+            ),
           if (picker.identityCardLast4.isNotEmpty)
             Text(l10n.guardIdLast4ParensPrefix(picker.identityCardLast4), style: theme.textTheme.bodySmall),
           if (picker.vehiclePlate.isNotEmpty || picker.vehicleType.isNotEmpty)
@@ -251,9 +286,10 @@ class _ScheduledPickupDetailCard extends StatelessWidget {
 }
 
 class _RegisteredPickerOptionCard extends StatelessWidget {
-  const _RegisteredPickerOptionCard({required this.option});
+  const _RegisteredPickerOptionCard({required this.option, required this.phoneRevealed});
 
   final GuardPickerOption option;
+  final bool phoneRevealed;
 
   @override
   Widget build(BuildContext context) {
@@ -283,7 +319,11 @@ class _RegisteredPickerOptionCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xxs),
-          if (option.phone.isNotEmpty) Text(l10n.guardPhonePrefix(option.phone), style: theme.textTheme.bodySmall),
+          if (option.phone.isNotEmpty)
+            Text(
+              l10n.guardPhonePrefix(PrivacyMask.phone(option.phone, revealed: phoneRevealed)),
+              style: theme.textTheme.bodySmall,
+            ),
           if (option.vehicleType.isNotEmpty || option.vehiclePlate.isNotEmpty)
             Text(l10n.guardVehicleInfoLine(vehicleInfo), style: theme.textTheme.bodySmall),
           if (option.requiresPhotoComparison) ...[

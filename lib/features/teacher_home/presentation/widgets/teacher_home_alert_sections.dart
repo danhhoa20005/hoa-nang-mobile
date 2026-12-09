@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
@@ -119,6 +120,7 @@ class DietaryAlertsSection extends StatelessWidget {
             children: [
               HnGroupedRow(
                 icon: Icons.restaurant_outlined,
+                imageAsset: HoaNangKitAssets.moduleMeal,
                 tintContainer: semantic.successContainer,
                 tintForeground: semantic.success,
                 title: l10n.teacherHomeNoDietaryAlerts,

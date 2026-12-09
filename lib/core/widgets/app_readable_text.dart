@@ -5,7 +5,7 @@ import 'package:flutter/rendering.dart';
 
 import '../theme/app_text_scale.dart';
 
-/// Văn bản dễ đọc chuẩn Hoa Nắng:
+/// Văn bản dễ đọc chuẩn Kindexa:
 /// - **Không cắt dấu ba chấm (`...`)**: luôn hiển thị trọn vẹn nội dung.
 /// - **Không bao giờ thu nhỏ dưới cỡ chữ Nhỏ nhất (`AppTextScale.small = 0.88`)**:
 ///   mọi bước co chữ để vừa 1 dòng hoặc vừa từ đơn đều dừng ở ngưỡng cỡ chữ Nhỏ nhất trong 3 cỡ.

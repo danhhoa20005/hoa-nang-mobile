@@ -1,7 +1,7 @@
-# HOA NẮNG MOBILE — MA TRẬN MÀN HÌNH & TRẠNG THÁI 116 ĐẦU VIỆC (PHỤ HUYNH & GIÁO VIÊN)
+# KINDEXA MOBILE — MA TRẬN MÀN HÌNH & TRẠNG THÁI 116 ĐẦU VIỆC (PHỤ HUYNH & GIÁO VIÊN)
 
 - **Phạm vi:** Ứng dụng Phụ huynh & Giáo viên — Lộ trình `06/12/2026 – 20/02/2027` (`116` đầu việc chính, `464` việc nhỏ).
-- **Nguồn màn hình:** `github.com/danhhoa20005/hoa-nang-mobile` (`main`).
+- **Nguồn màn hình:** `github.com/danhhoa20005/kindexa` (`main`).
 - **Kiến trúc:** Clean Architecture + 100% Full BLoC (`bloc_concurrency`, không Cubit), phân quyền server-authoritative + `TenantModules`.
 
 ---

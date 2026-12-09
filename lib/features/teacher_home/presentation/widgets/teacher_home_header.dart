@@ -26,7 +26,7 @@ import 'teacher_home_sections.dart';
 export 'teacher_home_quick_actions.dart';
 
 /// Thanh đầu trang ghim cố định của Giáo viên (`50dp` chuẩn Facebook × Duolingo):
-/// logo Hoa Nắng bên trái, chuông thông báo và menu tài khoản gọn bên phải.
+/// logo Kindexa bên trái, chuông thông báo và menu tài khoản gọn bên phải.
 class TeacherHomeTopBar extends StatelessWidget {
   const TeacherHomeTopBar({super.key, required this.unreadCount});
 

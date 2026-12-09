@@ -1,11 +1,11 @@
-# 05 — MA TRẬN HỢP ĐỒNG API ĐẦY ĐỦ (`239` ENDPOINTS ĐÃ ĐỐI SOÁT)
+# 05 — MA TRẬN HỢP ĐỒNG API ĐẦY ĐỦ (`248` ENDPOINTS ĐÃ ĐỐI SOÁT)
 
-**Ngày cập nhật:** `2026-12-07` (`v0.2.0+2`)  
-**Cơ sở kiểm toán:** Đối soát trực tiếp toàn bộ điểm gọi của Hoa Nắng Mobile với SaaS backend router thực tế (`backend/src/saas/assembleSaasApp.js` và `backend/src/saas/routes/school*.js`).  
+**Ngày cập nhật:** `2026-12-08` (`v0.2.5+7`)  
+**Cơ sở kiểm toán:** Đối soát trực tiếp toàn bộ điểm gọi của Kindexa (`lib/features/**/data/**` & `lib/core/network/api_endpoints.dart`) với SaaS backend router thực tế (`backend/src/saas/assembleSaasApp.js` và `backend/src/saas/routes/school*.js`).  
 **Tổng hợp:**
-- **Baseline R3 Audit:** `234` cặp `(HTTP method, path)` duy nhất trên `303` điểm gọi → **`234/234` khớp tuyến SaaS `/api/v1/*`**.
-- **Bổ sung Wave 1 & `v0.2.0+2`:** `+5` endpoint SaaS thật đã có sẵn trên backend (`GET /chat/unread`, `PATCH /chat/conversations/:id/archive`, `PATCH /chat/conversations/:id/messages/:messageId`, `DELETE /chat/conversations/:id/messages/:messageId`, `POST /students/:id/growth-records` & `POST /students/:id/vaccinations`) → **Tổng cộng `239/239` endpoint SaaS đang hoạt động khớp 100% backend**. *(Ngoài ra `app_update` có 1 điểm gọi ngoài `GET https://api.github.com/repos/danhhoa20005/hoa-nang-mobile/releases/latest` đã bị khóa cứng `ENABLE_GITHUB_SELF_UPDATE=false` trên Store build theo `HN-REL-09`, chỉ bật khi truyền cờ nội bộ và đặt `followRedirects: false`).*
-- **Sửa lỗi phía Mobile (`HN-027` & `HN-012`):** Đã sửa & kiểm thử **`5/5` vấn đề phía Mobile** (`HN-027-M1`, `M2`, `M3`, `M7`, `M8`) và ghim `Idempotency-Key` theo phiên modal trên cả widget sheet lẫn trang gọi thực tế (`AccountantTuitionPage`, `AccountantExpensesPayrollPage`, `Principal` & `HR` `transferStudent`).
+- **Baseline R3 Audit:** `234` cặp `(HTTP method, path)` duy nhất → **`234/234` khớp tuyến SaaS `/api/v1/*`**.
+- **Bổ sung Wave 1 → `v0.2.5+7` (`G2 / NET-01`):** `+13` endpoint SaaS thật đã có trên backend (`GET /chat/unread`, `PATCH /chat/conversations/:id/archive`, `POST /students`, `PUT /students/:id`, `POST /students/:id/growth-records`, `DELETE /students/:id/growth-records/:recordId`, `POST /students/:id/vaccinations`, `DELETE /students/:id/vaccinations/:vaxId`, `GET /timekeeping/adjustments`, `POST /timekeeping/adjustments`, `PATCH /timekeeping/adjustments/:id`, `POST /timekeeping/adjustments/:id/submit`, `POST /timekeeping/adjustments/:id/cancel`) + `1` endpoint chờ backend và đã khóa cờ `ParentCancelLeaveFeature.enabled=false` (`PATCH /attendance/leave-requests/:id/cancel` — `GAP-BE-01`) → **Tổng cộng `248/248` cặp `(HTTP method, path)` trong repository đã được đối soát 100%** (`247` tuyến SaaS hoạt động + `1` tuyến khóa feature-flag an toàn). *(Ngoài ra `app_update` có 1 điểm gọi ngoài `GET https://api.github.com/repos/danhhoa20005/kindexa/releases/latest` đã bị khóa cứng `ENABLE_GITHUB_SELF_UPDATE=false` trên Store build theo `HN-REL-09`, chỉ bật khi truyền cờ nội bộ và đặt `followRedirects: false`).*
+- **Sửa lỗi phía Mobile (`HN-027`, `HN-012` & `G2 / BIZ-01..05`):** Đã sửa & kiểm thử **`5/5` vấn đề phía Mobile** (`HN-027-M1`, `M2`, `M3`, `M7`, `M8`), bổ sung `identityVerified: true` cho `PickupMapper.confirmBody`, chuẩn hóa fail-closed strict list/allergy/money trên toàn bộ mapper trọng yếu, và chuẩn hóa `IdempotencyKeySlot` xoay khóa tự động khi sửa payload sau lỗi trên tất cả 5 nhóm sheet giao dịch tiền tệ/chuyển lớp (`tuition_payment_sheets.dart`, `accounting_disburse_sheets.dart`, `operating_expense_sheets.dart`, `tuition_refund_sheets.dart`, `hr_student_transfer_sheets.dart`) cũng như Principal `transferStudent`.
 - **Tồn đọng phía Backend (được ghi rõ, không sửa backend ngoài phạm vi):** `HN-027-M4`, `HN-027-M5`, `HN-027-M6`, `HN-009` (Chat UGC moderation/report/block), `HN-028` (Refresh token, Backend Device Binding `PUT /push/devices/current` & `DELETE /push/devices/:bindingId`, Server FCM Event Outbox, WebSocket/SSE, Upload ảnh — Mobile đã hoàn tất toàn bộ tầng client FCM FID & seam tại `M1` mà **không** thêm route giả vào `ApiEndpoints`; chi tiết bàn giao tại [`docs/handoff/CHAT_PUSH_BACKEND_CONTRACT.md`](../handoff/CHAT_PUSH_BACKEND_CONTRACT.md)).
 
 **Chú giải trạng thái:**
@@ -45,13 +45,19 @@
 
 ---
 
-## B. Students & Classrooms (`/students`, `/classrooms` — `11` endpoints)
+## B. Students & Classrooms (`/students`, `/classrooms` — `17` endpoints)
 *Module Gate: `students` (`/students*`), `classrooms` (`/classrooms*`).*
 
 | Method | Path | Mobile Caller (`file:line`) | Backend Route & Handler (`file:line`) | Role Guard | Query / Body / Response / Pagination Notes | Status |
 |---|---|---|---|---|---|---|
-| `GET` | `/students` | `student_repository_impl.dart:23,38`, `hr_staffing_remote.dart:109`, `principal_modules_remote_source.dart:65` | `schoolStudentRoutes.js:93` → `studentController.getAllStudents` | any-auth (scoped) | Query: `classroomId, status, schoolYear, search, page, limit` (max 100). Resp: `{data[], pagination:{page,limit,total,totalPages}}`. | `OK` |
-| `GET` | `/students/:id` | `student_repository_impl.dart:51` | `schoolStudentRoutes.js:108` → `studentController.getStudentById` | any-auth (scoped) | Resp: `{data: serializedStudent}` (ẩn `identityCard` người đón với phụ huynh). | `OK` |
+| `GET` | `/students` | `student_repository_impl.dart:25,46`, `hr_staffing_remote.dart:109`, `principal_modules_remote_source.dart:65` | `schoolStudentRoutes.js:93` → `studentController.getAllStudents` | any-auth (scoped) | Query: `classroomId, status, schoolYear, search, page, limit` (max 100). Resp: `{data[], pagination:{page,limit,total,totalPages}}`. | `OK` |
+| `POST` | `/students` | `student_repository_impl.dart:100` | `schoolStudentRoutes.js:96` → `studentController.createStudent` | `admin, principal, teacher, hr` | Body: `CreateStudentInput.toJson()`. Resp: `{data: serializedStudent}`. | `OK` |
+| `GET` | `/students/:id` | `student_repository_impl.dart:73` | `schoolStudentRoutes.js:108` → `studentController.getStudentById` | any-auth (scoped) | Resp: `{data: serializedStudent}` (ẩn `identityCard` người đón với phụ huynh; kiểm tra `detail.summary.id == targetId`). | `OK` |
+| `PUT` | `/students/:id` | `student_repository_impl.dart:108` | `schoolStudentRoutes.js:109` → `studentController.updateStudent` | `admin, principal, teacher, hr` | Body: `UpdateStudentTeacherInput.toJson()` (chỉ trường được phép theo vai trò). | `OK` |
+| `POST` | `/students/:id/growth-records` | `student_repository_impl.dart:116` | `schoolStudentRoutes.js:114` → `studentController.upsertGrowthRecord` | `admin, principal, teacher` | Body: `{recordedAt, height, weight, note?}`. Resp: `{data: serializedStudent}`. | `OK` |
+| `DELETE` | `/students/:id/growth-records/:recordId` | `student_repository_impl.dart:124` | `schoolStudentRoutes.js:115` → `studentController.deleteGrowthRecord` | `admin, principal, teacher` | Xóa bản ghi chiều cao/cân nặng theo `recordId`. Resp: `{data: serializedStudent}`. | `OK` |
+| `POST` | `/students/:id/vaccinations` | `student_repository_impl.dart:132` | `schoolStudentRoutes.js:116` → `studentController.addVaccination` | `admin, principal, teacher` | Body: `{vaccineName, doseNumber?, vaccinatedAt, facility?, note?}`. Resp: `{data: serializedStudent}`. | `OK` |
+| `DELETE` | `/students/:id/vaccinations/:vaxId` | `student_repository_impl.dart:140` | `schoolStudentRoutes.js:117` → `studentController.deleteVaccination` | `admin, principal, teacher` | Xóa mũi tiêm chủng theo `vaxId`. Resp: `{data: serializedStudent}`. | `OK` |
 | `PATCH` | `/students/:id/status` | `principal_modules_remote_source.dart:74` | `schoolStudentRoutes.js:110` → `studentController.changeStudentStatus` | `admin, principal` | Body: `{status, reason, effectiveDate?}`. | `OK` |
 | `POST` | `/students/:id/transfer` | `hr_staffing_remote.dart:130`, `principal_modules_remote_source.dart:86` | `schoolStudentRoutes.js:98` → `studentController.transferStudentClassroom` | `admin, hr, principal` (inline) | **Bắt buộc `Idempotency-Key` (16–128 ký tự)** — Wave 1 đã ghim khóa theo phiên modal ở cả HR (`hr_student_transfer_tab.dart:177`) & Principal (`ops_student_sheets.dart:151`). Body: `{toClassroomId, reason, effectiveDate?}`. | `OK` *(Pinned `HN-012`)* |
 | `GET` | `/students/:id/daily-reports` | `daily_care_repository_impl.dart:43` | `schoolStudentRoutes.js:94` → `studentController.getDailyReports` | `admin, principal, teacher, parent` | Resp: `{data[]}` (60 báo cáo gần nhất). | `OK` |
@@ -64,17 +70,18 @@
 
 ---
 
-## C. Attendance, Leave & Class Communication (`/attendance`, `/class-communication` — `12` endpoints)
+## C. Attendance, Leave & Class Communication (`/attendance`, `/class-communication` — `13` endpoints)
 *Module Gate: `attendance`; `daily_care` (`/care-reports`); `anyOf(daily_care, chat, notifications)` (`/announcements`).*
 
 | Method | Path | Mobile Caller (`file:line`) | Backend Route & Handler (`file:line`) | Role Guard | Query / Body / Response Notes | Status |
 |---|---|---|---|---|---|---|
 | `GET` | `/attendance/student/:studentId` | `attendance_repository_impl.dart:28`, `parent_home_repository_impl.dart:32` | `schoolAttendanceRoutes.js:97` → `getAttendanceByStudent` | `parent, teacher, admin, principal` | Query: `month?, year?, startDate?, endDate?`. Resp: `{data[]}`. | `OK` |
-| `GET` | `/attendance/class/:classroomId` | `attendance_repository_impl.dart:44` | `schoolAttendanceRoutes.js:100` → `getAttendanceByClass` | `teacher, admin, principal` | Query: `date` (`YYYY-MM-DD`). Resp: `{data[]}`. | `OK` |
+| `GET` | `/attendance/class/:classroomId` | `attendance_repository_impl.dart:44`, `leave_request_repository_impl.dart:56` | `schoolAttendanceRoutes.js:100` → `getAttendanceByClass` | `teacher, admin, principal` | Query: `date` (`YYYY-MM-DD`). Resp: `{data[]}`. | `OK` |
 | `POST` | `/attendance/bulk` | `attendance_repository_impl.dart:60` | `schoolAttendanceRoutes.js:79` → `createBulkAttendance` | `teacher, admin` | Body: `{classroomId, attendDate, records:[{studentId, status, note?}]}`. | `OK` |
 | `PUT` | `/attendance/:id` | `attendance_repository_impl.dart:72` | `schoolAttendanceRoutes.js:103` → `updateAttendance` | `admin, teacher` | Body: `{status, note?}`. | `OK` |
-| `GET` | `/attendance/leave-requests` | `leave_request_repository_impl.dart:19`, `teacher_home_repository_impl.dart:56`, `principal_modules_remote_source.dart:94` | `schoolAttendanceRoutes.js:88` → `getLeaveRequests` | `parent, teacher, admin, principal` | Query: `studentId?, classroomId?, status?`. Resp: `{data[]}`. | `OK` |
-| `POST` | `/attendance/leave-requests` | `leave_request_repository_impl.dart:27` | `schoolAttendanceRoutes.js:85` → `createLeaveRequest` | `parent` | Body: `{studentId, fromDate, toDate, reason}`. | `OK` |
+| `GET` | `/attendance/leave-requests` | `leave_request_repository_impl.dart:20`, `teacher_home_repository_impl.dart:56`, `principal_modules_remote_source.dart:94` | `schoolAttendanceRoutes.js:88` → `getLeaveRequests` | `parent, teacher, admin, principal` | Query: `studentId?, classroomId?, status?`. Resp: `{data[]}`. | `OK` |
+| `POST` | `/attendance/leave-requests` | `leave_request_repository_impl.dart:28` | `schoolAttendanceRoutes.js:85` → `createLeaveRequest` | `parent` | Body: `{studentId, fromDate, toDate, reason}`. | `OK` |
+| `PATCH` | `/attendance/leave-requests/:id/cancel` | `leave_request_repository_impl.dart:40` | *(Chưa mở trên `schoolAttendanceRoutes.js` — `GAP-BE-01`)* | `parent` | **Khóa an toàn phía UI (`ParentCancelLeaveFeature.enabled = false` mặc định qua `--dart-define=ENABLE_PARENT_CANCEL_LEAVE`):** UI ẩn nút hủy đơn khi cờ tắt để không bao giờ phát sinh `404` trên sản phẩm thật. | **`FEATURE-GATED` (`GAP-BE-01`)** |
 | `PATCH` | `/attendance/leave-requests/:id/review` | `principal_modules_remote_source.dart:101` | `schoolAttendanceRoutes.js:91` → `reviewLeaveRequest` | `admin, principal` | Body: `{status: approved\|rejected, reviewNote?}`. | `OK` |
 | `GET` | `/attendance/reports/absence` | `principal_modules_remote_source.dart:205` | `schoolAttendanceRoutes.js:94` → `getAbsenceReport` | `teacher, admin, principal` | Query: `startDate?, endDate?, classroomId?`. | `OK` |
 | `GET` | `/class-communication/care-reports` | `daily_care_repository_impl.dart:24`, `parent_home_repository_impl.dart:51` | `schoolClassroomCommunicationRoutes.js:28` → `listClassCareReports` | `admin, principal, teacher, parent` | Query: `classroomId?, studentId?, date?`. | `OK` |
@@ -252,17 +259,22 @@
 
 ---
 
-## I. Timekeeping & Biometrics (`/timekeeping` — `13` endpoints)
+## I. Timekeeping & Biometrics (`/timekeeping` — `18` endpoints)
 *Module Gate: `timekeeping`.*
 
 | Method | Path | Mobile Caller (`file:line`) | Backend Route & Handler (`file:line`) | Role Guard | Query / Body / Response Notes | Status |
 |---|---|---|---|---|---|---|
 | `GET` | `/timekeeping/me` | `staff_timekeeping_repository_impl.dart:20` | `schoolTimekeepingRoutes.js:81` → `getMyTimekeeping` | 7 vai trò nhân sự | Resp: `{data:{records[], corrections[]}}` (31 bản ghi gần nhất). | `OK` |
-| `GET` | `/timekeeping/daily` | `hr_attendance_remote.dart:16`, `principal_drilldown_repository_impl.dart:58` | `schoolTimekeepingRoutes.js:82` → `getDailyTimekeeping` | `admin, principal, hr` | Query: `date` (`YYYY-MM-DD`). Resp: `{data:{date, rows[]}}`. | `OK` |
+| `GET` | `/timekeeping/daily` | `hr_attendance_remote.dart:14`, `principal_drilldown_repository_impl.dart:58` | `schoolTimekeepingRoutes.js:82` → `getDailyTimekeeping` | `admin, principal, hr` | Query: `date` (`YYYY-MM-DD`). Resp: `{data:{date, rows[]}}`. | `OK` |
 | `POST` | `/timekeeping/corrections` | `staff_timekeeping_repository_impl.dart:29` | `schoolTimekeepingRoutes.js:93` → `createCorrectionRequest` | `admin, principal, teacher, accountant, chef, hr` *(không có guard)* | Mobile kiểm tra qua `canSubmitTimekeepingCorrection` (`auth_entities.dart:41`). | `OK` |
-| `GET` | `/timekeeping/corrections/pending` | `hr_attendance_remote.dart:21`, `principal_core_remote_source.dart:166` | `schoolTimekeepingRoutes.js:94` → `getPendingCorrectionRequests` | `admin, principal, hr` | Resp: `{data[]}`. | `OK` |
+| `GET` | `/timekeeping/corrections/pending` | `hr_attendance_remote.dart:20`, `principal_core_remote_source.dart:166` | `schoolTimekeepingRoutes.js:94` → `getPendingCorrectionRequests` | `admin, principal, hr` | Resp: `{data[]}`. | `OK` |
 | `PATCH` | `/timekeeping/corrections/:id/approve` | `principal_core_remote_source.dart:176` | `schoolTimekeepingRoutes.js:95` → `approveCorrectionRequest` | `admin, principal` | Body: `{version?, reviewNote?}`. | `OK` |
 | `PATCH` | `/timekeeping/corrections/:id/reject` | `principal_core_remote_source.dart:188` | `schoolTimekeepingRoutes.js:96` → `rejectCorrectionRequest` | `admin, principal` | Body: `{version?, reviewNote\|reason}`. | `OK` |
+| `GET` | `/timekeeping/adjustments` | `staff_timekeeping_repository_impl.dart:46` | `schoolTimekeepingRoutes.js:97` → `listAdjustments` | nhân sự nội bộ | Query: `limit`. Resp: `{data[]}` (quy trình điều chỉnh công có phiên bản `version`). | `OK` |
+| `POST` | `/timekeeping/adjustments` | `staff_timekeeping_repository_impl.dart:65` | `schoolTimekeepingRoutes.js:98` → `createAdjustmentDraft` | nhân sự nội bộ | Body: `{workDate, adjustmentType, requestedTime, requestedDayOffset, reason}`. | `OK` |
+| `PATCH` | `/timekeeping/adjustments/:id` | `staff_timekeeping_repository_impl.dart:92` | `schoolTimekeepingRoutes.js:99` → `updateAdjustment` | nhân sự nội bộ | Body: `{version, workDate?, adjustmentType?, requestedTime?, requestedDayOffset?, reason?}` (OCC). | `OK` |
+| `POST` | `/timekeeping/adjustments/:id/submit` | `staff_timekeeping_repository_impl.dart:115` | `schoolTimekeepingRoutes.js:100` → `submitAdjustment` | nhân sự nội bộ | Body: `{version}` (gửi duyệt bản nháp). | `OK` |
+| `POST` | `/timekeeping/adjustments/:id/cancel` | `staff_timekeeping_repository_impl.dart:132` | `schoolTimekeepingRoutes.js:101` → `cancelAdjustment` | nhân sự nội bộ | Body: `{version, cancelReason}` (thu hồi yêu cầu). | `OK` |
 | `GET` | `/timekeeping/live-events` | `hr_attendance_remote.dart:26`, `guard_logs_safety_ops_mixin.dart:52` | `schoolTimekeepingRoutes.js:103` → `deviceCtrl.getCampusRecentLiveEvents` | `admin, principal, teacher, guard, hr` | Query: `limit`. **RISK-M6 (Backend):** Yêu cầu `timekeeping`; Guard shell chỉ khóa theo `guard`/`pickups`. | **`RISK (Backend M6)`** |
 | `GET` | `/timekeeping/biometric-overview` | `hr_attendance_remote.dart:42` | `schoolTimekeepingRoutes.js:108` → `deviceCtrl.getBiometricOverview` | `admin, principal, hr` | Query: `limit`. | `OK` |
 | `GET` | `/timekeeping/devices` | `hr_attendance_remote.dart:47` | `schoolTimekeepingRoutes.js:113` → `deviceCtrl.listDevices` | `admin, principal, hr` | Resp: `{data[], webhookMeta}`. | `OK` |

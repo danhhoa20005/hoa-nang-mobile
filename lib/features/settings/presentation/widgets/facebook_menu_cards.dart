@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/assets/app_kit_image.dart';
 import '../../../../core/assets/app_svg.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -10,10 +11,80 @@ import '../../../../core/widgets/hn_card_grid.dart';
 import '../../../../core/widgets/hn_icon_pod.dart';
 import 'facebook_menu_catalog.dart';
 
-/// Lưới thẻ lối tắt 2 cột đồng đều chiều cao chuẩn **Facebook Menu** (xây trên [HnCardGrid]):
-/// - Mọi thẻ cùng hàng bằng phẳng tuyệt đối, tự thu gọn 1 cột ở màn hẹp/chữ 200%.
-/// - Khi danh sách vượt [initialVisibleCount] (mặc định 8) và không đang lọc tìm kiếm, hiển thị
-///   nút mở rộng kiểu Facebook "Xem thêm / Thu gọn" ngay bên dưới lưới thẻ.
+/// Tiêu đề nhóm công việc trên màn hình Menu: huy hiệu icon 2D theo mảng nghiệp vụ + tên nhóm + số lượng mục.
+class FacebookWorkSectionHeader extends StatelessWidget {
+  const FacebookWorkSectionHeader({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.accentColor,
+    required this.count,
+    this.imageAsset,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color accentColor;
+  final int count;
+  final String? imageAsset;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final badgeBg = isDark ? const Color(0xFFEBF2ED) : const Color(0xFFF3F7F4);
+    final badgeBorder = isDark ? const Color(0xFFC9D8CE) : const Color(0xFFDFECE3);
+    final pillBg = isDark ? const Color(0xFF24363E) : const Color(0xFFEFF5F1);
+    final pillFg = isDark ? const Color(0xFFD2E5D9) : const Color(0xFF284B3C);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs + 2),
+      child: Semantics(
+        header: true,
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: badgeBorder),
+                ),
+                child: imageAsset != null
+                    ? AppKitImage(asset: imageAsset!, size: 19, fallbackIcon: icon)
+                    : Icon(icon, size: 16, color: const Color(0xFF1D3B2F)),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs + 2),
+            Expanded(
+              child: AppReadableText(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.15),
+              ),
+            ),
+            ExcludeSemantics(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: 2),
+                decoration: BoxDecoration(color: pillBg, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                child: Text(
+                  '$count',
+                  style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, color: pillFg),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Lưới thẻ lối tắt công việc trên [HnCardGrid]:
+/// - Khi nhóm có 1 mục duy nhất (ví dụ `Tài chính -> Học phí`): tự dàn thẻ ngang toàn chiều rộng, không để khoảng trống nửa hàng.
+/// - Khi nhóm có từ 2 mục trở lên: dàn lưới 2 cột đồng đều chiều cao, tự thu gọn 1 cột ở màn hẹp/chữ 200%.
 class FacebookShortcutCardGrid extends StatelessWidget {
   const FacebookShortcutCardGrid({
     super.key,
@@ -37,15 +108,18 @@ class FacebookShortcutCardGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HnCardGrid(
-          columns: 2,
-          compactColumns: 1,
-          compactWidth: 290,
-          compactTextScale: 1.75,
-          spacing: 10,
-          runSpacing: 10,
-          children: [for (final item in visibleItems) _FacebookShortcutCard(item: item)],
-        ),
+        if (visibleItems.length == 1)
+          _FacebookShortcutHorizontalCard(item: visibleItems.first)
+        else
+          HnCardGrid(
+            columns: 2,
+            compactColumns: 1,
+            compactWidth: 290,
+            compactTextScale: 1.75,
+            spacing: 10,
+            runSpacing: 10,
+            children: [for (final item in visibleItems) _FacebookShortcutCard(item: item)],
+          ),
         if (hasOverflow) ...[
           const SizedBox(height: AppSpacing.xs),
           FacebookMoreButton(
@@ -117,6 +191,38 @@ class FacebookMoreButton extends StatelessWidget {
   }
 }
 
+Widget _buildShortcutPod(BuildContext context, FacebookMenuShortcut item) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  const podTintBg = Color(0xFFF3F7F4);
+  const podTintFg = Color(0xFF1D3B2F);
+
+  if (item.imageAsset != null) {
+    return HnIconPod(
+      asset: item.imageAsset!,
+      tintContainer: podTintBg,
+      tintForeground: podTintFg,
+      size: 40,
+      iconSize: 25,
+      borderRadius: 11,
+      elevated: false,
+      fallbackIcon: item.icon,
+    );
+  }
+  return ExcludeSemantics(
+    child: Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFFEBF2ED) : podTintBg,
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: const Color(0xFFDFECE3)),
+      ),
+      child: Icon(item.icon, size: 21, color: podTintFg),
+    ),
+  );
+}
+
 class _FacebookShortcutCard extends StatelessWidget {
   const _FacebookShortcutCard({required this.item});
 
@@ -127,20 +233,16 @@ class _FacebookShortcutCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final tactile = context.tactile;
-    final isDark = theme.brightness == Brightness.dark;
-    final tintBg = isDark
-        ? Color.alphaBlend(item.accentColor.withValues(alpha: 0.22), scheme.surfaceContainerHigh)
-        : Color.alphaBlend(item.accentColor.withValues(alpha: 0.12), Colors.white);
-    final tintFg = isDark ? Color.lerp(item.accentColor, Colors.white, 0.35)! : item.accentColor;
+    final sub = item.effectiveSubtitle;
 
     return Semantics(
       button: true,
-      label: '${item.title}, ${item.group}',
+      label: '${item.title}, $sub',
       child: AppPressScale(
         onTap: item.onTap,
         pressedScale: 0.97,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 96),
+          constraints: const BoxConstraints(minHeight: 92),
           decoration: BoxDecoration(
             color: scheme.surface,
             borderRadius: AppRadius.card,
@@ -157,47 +259,21 @@ class _FacebookShortcutCard extends StatelessWidget {
                 item.onTap();
               },
               child: Padding(
-                padding: const EdgeInsets.all(13),
+                padding: const EdgeInsets.all(AppSpacing.sm),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    if (item.imageAsset != null)
-                      HnIconPod(
-                        asset: item.imageAsset!,
-                        tintContainer: tintBg,
-                        tintForeground: tintFg,
-                        size: 38,
-                        iconSize: 24,
-                        borderRadius: 12,
-                        elevated: false,
-                        fallbackIcon: item.icon,
-                      )
-                    else
-                      ExcludeSemantics(
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(color: tintBg, borderRadius: BorderRadius.circular(12)),
-                          child: Icon(item.icon, size: 20, color: tintFg),
-                        ),
-                      ),
-                    const SizedBox(height: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AppReadableText(
-                          item.title,
-                          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.22),
-                        ),
-                        const SizedBox(height: 2),
-                        AppReadableText(
-                          item.group,
-                          style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ],
+                    _buildShortcutPod(context, item),
+                    const SizedBox(height: AppSpacing.xs),
+                    AppReadableText(
+                      item.title,
+                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.2),
+                    ),
+                    const SizedBox(height: 2),
+                    AppReadableText(
+                      sub,
+                      style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.25),
                     ),
                   ],
                 ),
@@ -210,7 +286,80 @@ class _FacebookShortcutCard extends StatelessWidget {
   }
 }
 
-/// Khối cài đặt / hỗ trợ đóng mở mượt kiểu Facebook Menu (dưới lưới lối tắt 2 cột).
+class _FacebookShortcutHorizontalCard extends StatelessWidget {
+  const _FacebookShortcutHorizontalCard({required this.item});
+
+  final FacebookMenuShortcut item;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final tactile = context.tactile;
+    final sub = item.effectiveSubtitle;
+
+    return Semantics(
+      button: true,
+      label: '${item.title}, $sub',
+      child: AppPressScale(
+        onTap: item.onTap,
+        pressedScale: 0.98,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 68),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            borderRadius: AppRadius.card,
+            border: Border.all(color: tactile.outlineSubtle, width: AppSizes.borderWidth),
+            boxShadow: [BoxShadow(color: tactile.secondaryDepth, offset: const Offset(0, 3))],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: AppRadius.card,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                AppHaptics.selection();
+                item.onTap();
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: AppSpacing.sm),
+                child: Row(
+                  children: [
+                    _buildShortcutPod(context, item),
+                    const SizedBox(width: AppSpacing.sm + 2),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppReadableText(
+                            item.title,
+                            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.2),
+                          ),
+                          const SizedBox(height: 2),
+                          AppReadableText(
+                            sub,
+                            style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant, height: 1.25),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    ExcludeSemantics(
+                      child: Icon(Icons.chevron_right_rounded, size: 22, color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Khối cài đặt / tài khoản / hỗ trợ đóng mở mượt bên dưới các nhóm công việc.
 class FacebookExpandableSection extends StatelessWidget {
   const FacebookExpandableSection({
     super.key,
@@ -219,6 +368,7 @@ class FacebookExpandableSection extends StatelessWidget {
     required this.expanded,
     required this.onToggle,
     required this.child,
+    this.imageAsset,
   });
 
   final IconData icon;
@@ -226,6 +376,7 @@ class FacebookExpandableSection extends StatelessWidget {
   final bool expanded;
   final VoidCallback onToggle;
   final Widget child;
+  final String? imageAsset;
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +405,11 @@ class FacebookExpandableSection extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xxs),
                 child: Row(
                   children: [
-                    ExcludeSemantics(child: Icon(icon, size: 22, color: scheme.onSurfaceVariant)),
+                    ExcludeSemantics(
+                      child: imageAsset != null
+                          ? AppKitImage(asset: imageAsset!, size: 24, fallbackIcon: icon)
+                          : Icon(icon, size: 22, color: scheme.onSurfaceVariant),
+                    ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: AppReadableText(

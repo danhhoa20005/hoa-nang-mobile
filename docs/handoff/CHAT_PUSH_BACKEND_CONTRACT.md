@@ -1,4 +1,4 @@
-# HOA NẮNG SCHOOL — TÀI LIỆU BÀN GIAO BACKEND: HỢP ĐỒNG API, PAYLOAD, FID, TRANSACTIONAL OUTBOX, REALTIME & KIỂM DUYỆT CHAT
+# KINDEXA — TÀI LIỆU BÀN GIAO BACKEND: HỢP ĐỒNG API, PAYLOAD, FID, TRANSACTIONAL OUTBOX, REALTIME & KIỂM DUYỆT CHAT
 
 **Phiên bản:** `1.1` | **Ngày xuất bản:** `07/12/2026`  
 **Đối tượng nhận bàn giao:** Backend Team, Infra/DevOps, Security/DPO, Product & QA Lead  
@@ -16,8 +16,8 @@
 
 | Hạng mục | Giá trị đã khóa trên Mobile | Yêu cầu bắt buộc phía Backend / Infra |
 |---|---|---|
-| Android `applicationId` | `vn.hoanang.school.school_mobile` | Khai báo chính xác trong dự án Firebase **Dev/Staging** và dự án Firebase **Production** (bắt buộc tách riêng 2 project độc lập) |
-| iOS `PRODUCT_BUNDLE_IDENTIFIER` | `vn.hoanang.school.schoolMobile` | Khác kiểu chữ với Android (`schoolMobile` vs `school_mobile`); đăng ký đúng trên Apple Developer Program (**Organization**) và Firebase iOS App |
+| Android `applicationId` | `vn.kindexa.app` | Khai báo chính xác trong dự án Firebase **Dev/Staging** và dự án Firebase **Production** (bắt buộc tách riêng 2 project độc lập) |
+| iOS `PRODUCT_BUNDLE_IDENTIFIER` | `vn.kindexa.app` | Khác kiểu chữ với Android (`schoolMobile` vs `school_mobile`); đăng ký đúng trên Apple Developer Program (**Organization**) và Firebase iOS App |
 | iOS Deployment Target & Signing | `iOS 15.0+` | Phải ký bằng Apple Developer Team chính thức có quyền `Push Notifications` (`aps-environment`) và tải **APNs Auth Key (`.p8`)** trực tiếp lên Firebase Console *(Lưu ý: Personal Team miễn phí `8PH76Z79P7` hiện tại trên máy dev không được Apple cấp `aps-environment` và `.p8`)* |
 | Chế độ định danh thiết bị (`MF-15`) | **`FID` (`registrationKind: "fid"`)** | Mobile chỉ dùng `FirebaseMessaging.instance.register()` / `onRegistered` / `unregister()`, bật `firebase_messaging_installation_id_enabled=true` & `FirebaseMessagingInstallationIdEnabled=true`, **0** lời gọi `getToken()` legacy |
 | Auto-Init & Analytics mặc định | **TẮT (`false`)** | `firebase_messaging_auto_init_enabled=false`, `firebase_analytics_collection_enabled=false`, `FirebaseMessagingAutoInitEnabled=false`; không thu thập `AD_ID` |
@@ -202,7 +202,7 @@ Payload gửi sang Google FCM / Apple APNs (`notification` lẫn `data`) **KHÔN
 {
   "message": {
     "notification": {
-      "title": "Hoa Nắng School",
+      "title": "Kindexa",
       "body": "Bạn có tin nhắn mới từ nhà trường. Mở ứng dụng để xem."
     },
     "data": {
@@ -233,7 +233,7 @@ Payload gửi sang Google FCM / Apple APNs (`notification` lẫn `data`) **KHÔN
       "payload": {
         "aps": {
           "alert": {
-            "title": "Hoa Nắng School",
+            "title": "Kindexa",
             "body": "Bạn có tin nhắn mới từ nhà trường. Mở ứng dụng để xem."
           },
           "sound": "default",
@@ -248,11 +248,11 @@ Payload gửi sang Google FCM / Apple APNs (`notification` lẫn `data`) **KHÔN
 
 **Bản địa hóa nội dung generic theo `PushDeviceBinding.locale`:**
 - Nhóm `chat.*`:
-  - `vi`: Tiêu đề `"Hoa Nắng School"` — Nội dung `"Bạn có tin nhắn mới. Mở ứng dụng để xem chi tiết."`
-  - `en`: Tiêu đề `"Hoa Nang School"` — Nội dung `"You have a new message. Open the app to view details."`
+  - `vi`: Tiêu đề `"Kindexa"` — Nội dung `"Bạn có tin nhắn mới. Mở ứng dụng để xem chi tiết."`
+  - `en`: Tiêu đề `"Kindexa"` — Nội dung `"You have a new message. Open the app to view details."`
 - Nhóm sự kiện trường học còn lại:
-  - `vi`: Tiêu đề `"Hoa Nắng School"` — Nội dung `"Bạn có cập nhật mới từ nhà trường. Mở ứng dụng để xem."`
-  - `en`: Tiêu đề `"Hoa Nang School"` — Nội dung `"You have a new school update. Open the app to view."`
+  - `vi`: Tiêu đề `"Kindexa"` — Nội dung `"Bạn có cập nhật mới từ nhà trường. Mở ứng dụng để xem."`
+  - `en`: Tiêu đề `"Kindexa"` — Nội dung `"You have a new school update. Open the app to view."`
 
 ### 4.3. Bảng Danh mục Sự kiện, Kênh, TTL & Đích Điều hướng An toàn
 
@@ -410,7 +410,7 @@ Mobile đã cài sẵn sự kiện `ChatThreadExternalInvalidated` (`MF-25`) tro
 
 ### 8.2. Danh mục 9 Đầu mục Backend/Infra Bàn giao Lại cho Mobile để Mở Mốc `M3`
 
-1. `projectId` Firebase riêng cho từng môi trường (`dev`, `staging`, `prod`) kèm file client `google-services.json` (`vn.hoanang.school.school_mobile`) và `GoogleService-Info.plist` (`vn.hoanang.school.schoolMobile`) chuyển qua kênh nội bộ bảo mật.
+1. `projectId` Firebase riêng cho từng môi trường (`dev`, `staging`, `prod`) kèm file client `google-services.json` (`vn.kindexa.app`) và `GoogleService-Info.plist` (`vn.kindexa.app`) chuyển qua kênh nội bộ bảo mật.
 2. Xác nhận đã gắn APNs Auth Key `.p8` của Apple Organization Team lên Firebase Console (không gửi file `.p8` cho Mobile và không đưa vào git).
 3. Đường dẫn Staging đã triển khai cho `pushCapability`, `PUT /api/v1/push/devices/current`, `DELETE /api/v1/push/devices/:bindingId` kèm mẫu request/response thực tế đã che bí mật.
 4. Xác nhận Outbox Worker gửi FCM HTTP v1 tương thích định danh **FID** (`registrationKind: "fid"`).

@@ -1,4 +1,4 @@
-# BASELINE REPORT — Hoa Nắng School Mobile (`feature/khoa-mobile-complete`)
+# BASELINE REPORT — Kindexa Mobile (`feature/khoa-mobile-complete`)
 
 - **Ngày lập:** 30/11/2026
 - **Repository:** `https://github.com/Loc5783/school-management-api.git` (bản clone cục bộ `/Users/MAC/Developer/school-management-mobile`)

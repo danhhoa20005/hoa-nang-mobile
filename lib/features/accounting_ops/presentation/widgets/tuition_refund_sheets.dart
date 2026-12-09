@@ -155,7 +155,7 @@ class _PayRefundForm extends StatefulWidget {
 }
 
 class _PayRefundFormState extends State<_PayRefundForm> {
-  late final String _idempotencyKey;
+  late final IdempotencyKeySlot _idempotencySlot;
   final _dateCtrl = TextEditingController(text: SchoolTime.todayKey());
   final _docCtrl = TextEditingController();
   final _refCtrl = TextEditingController();
@@ -172,8 +172,7 @@ class _PayRefundFormState extends State<_PayRefundForm> {
   @override
   void initState() {
     super.initState();
-    // SECURITY: Tạo và ghim DUY NHẤT 1 Idempotency-Key cho cả phiên modal; KHÔNG tạo mới khi retry.
-    _idempotencyKey = widget.pinnedIdempotencyKey ?? generateIdempotencyKey();
+    _idempotencySlot = IdempotencyKeySlot(pinnedKey: widget.pinnedIdempotencyKey);
     _dateCtrl.addListener(_refresh);
     _docCtrl.addListener(_refresh);
     _refCtrl.addListener(_refresh);
@@ -208,13 +207,16 @@ class _PayRefundFormState extends State<_PayRefundForm> {
     if (_method == 'bank_transfer' && _refCtrl.text.trim().isEmpty) {
       return _failValidation(l10n.acctErrBankTransferRefRequired);
     }
+    final paidDate = _dateCtrl.text.trim();
+    final doc = _docCtrl.text.trim();
+    final ref = _method == 'cash' ? '' : _refCtrl.text.trim();
     final input = PayRefundInput(
       refundId: widget.refund.id,
-      paidDate: _dateCtrl.text.trim(),
+      paidDate: paidDate,
       method: _method,
-      documentNumber: _docCtrl.text.trim(),
-      transactionRef: _method == 'cash' ? '' : _refCtrl.text.trim(),
-      idempotencyKey: _idempotencyKey,
+      documentNumber: doc,
+      transactionRef: ref,
+      idempotencyKey: _idempotencySlot.resolveForPayload('${widget.refund.id}|$paidDate|$_method|$doc|$ref'),
     );
     final bloc = widget.bloc;
     if (bloc != null) {

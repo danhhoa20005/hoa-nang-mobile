@@ -9,7 +9,7 @@ enum ApkInstallOutcome {
   permissionRequired,
 }
 
-/// Thông tin bản phát hành mới công khai từ kho chính thức của Hoa Nắng School.
+/// Thông tin bản phát hành mới công khai từ kho chính thức của Kindexa.
 class AppReleaseInfo extends Equatable {
   const AppReleaseInfo({
     required this.tagName,
@@ -23,9 +23,8 @@ class AppReleaseInfo extends Equatable {
     this.apkSha256,
   });
 
-  static const String officialRepoHttpsPrefix = 'https://github.com/danhhoa20005/hoa-nang-mobile/';
-  static const String officialDownloadHttpsPrefix =
-      'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/';
+  static const String officialRepoHttpsPrefix = 'https://github.com/danhhoa20005/kindexa/';
+  static const String officialDownloadHttpsPrefix = 'https://github.com/danhhoa20005/kindexa/releases/download/';
 
   /// Giới hạn trần kích thước gói `.apk` tải trực tiếp (`180 MiB`) để chống cạn bộ nhớ/ổ đĩa (`AUD-02`).
   static const int maxApkSizeBytes = 180 * 1024 * 1024;
@@ -90,9 +89,7 @@ class AppReleaseInfo extends Equatable {
     if (uri.userInfo.isNotEmpty || uri.pathSegments.contains('..') || uri.pathSegments.contains('.')) {
       return false;
     }
-    if (uri.pathSegments.length < 2 ||
-        uri.pathSegments[0] != 'danhhoa20005' ||
-        uri.pathSegments[1] != 'hoa-nang-mobile') {
+    if (uri.pathSegments.length < 2 || uri.pathSegments[0] != 'danhhoa20005' || uri.pathSegments[1] != 'kindexa') {
       return false;
     }
     final lowerPath = uri.path.toLowerCase();
@@ -115,7 +112,7 @@ class AppReleaseInfo extends Equatable {
     }
     if (uri.pathSegments.length != 6 ||
         uri.pathSegments[0] != 'danhhoa20005' ||
-        uri.pathSegments[1] != 'hoa-nang-mobile' ||
+        uri.pathSegments[1] != 'kindexa' ||
         uri.pathSegments[2] != 'releases' ||
         uri.pathSegments[3] != 'download') {
       return false;

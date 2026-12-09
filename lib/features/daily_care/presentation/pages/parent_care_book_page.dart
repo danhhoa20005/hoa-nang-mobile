@@ -7,6 +7,7 @@ import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/assets/app_assets.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/bloc/load_status.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -540,6 +541,7 @@ class _CareBookList extends StatelessWidget {
         HnGroupedRow(
           title: title,
           subtitle: subtitle,
+          imageAsset: isSharedClass ? HoaNangKitAssets.moduleSchool : HoaNangKitAssets.moduleProfile,
           icon: isSharedClass ? Icons.groups_rounded : Icons.child_care_rounded,
           tintContainer: isSharedClass ? act.learning.container : act.care.container,
           tintForeground: isSharedClass ? act.learning.foreground : act.care.foreground,

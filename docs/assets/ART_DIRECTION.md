@@ -1,4 +1,4 @@
-# Art Direction — Hoa Nắng School (`hoa-nang-flat-v1`)
+# Art Direction — Kindexa (`hoa-nang-flat-v1`)
 
 - **Phiên bản phong cách:** `hoa-nang-flat-v1`
 - **Ngày cập nhật:** 30/11/2026
@@ -23,7 +23,7 @@
 |---|---|---|
 | Parent Emerald | `#0E9476` | Chủ đạo phụ huynh, nút chính, trạng thái chọn |
 | Teacher Indigo | `#355FD0` | Chủ đạo giáo viên, điểm nhấn quản trị lớp |
-| Vàng Hoa Nắng | `#FFC857` / `#F5B841` | Mascot mặt trời, điểm nhấn nắng ấm |
+| Vàng Kindexa | `#FFC857` / `#F5B841` | Mascot mặt trời, điểm nhấn nắng ấm |
 | San hô / Hồng phấn | `#FF917C` / `#F2638B` | Mái trường, điểm nhấn thực đơn, trái tim |
 | Xanh bạc hà | `#22BE77` | Điểm danh, đồng cỏ, xác nhận an toàn |
 | Nền trời nhạt | `#F3F8FC` | Nền trang thoáng mắt (Dark: `#0F1622`) |
@@ -41,4 +41,4 @@
 | Minh họa / Empty state | `0 0 256 192` | `160–240 dp` | `≤ 60 KiB` | `≤ 200` shapes | SVG thuần (traced) |
 | Banner màu nước phức tạp | — | `360×200`, `360×168` | `≤ 180 KiB/biến thể` | — | WebP đa mật độ (`1x/2x/3x`) |
 
-> **Lưu ý thương hiệu:** Linh vật `mascot_sun.svg` hiện là hình trang trí đề xuất theo phong cách Hoa Nắng, chưa phải nhãn hiệu/logo pháp lý chính thức của nhà trường cho tới khi nhà trường phê duyệt bộ nhận diện pháp lý.
+> **Lưu ý thương hiệu:** Linh vật `mascot_sun.svg` hiện là hình trang trí đề xuất theo phong cách Kindexa, chưa phải nhãn hiệu/logo pháp lý chính thức của nhà trường cho tới khi nhà trường phê duyệt bộ nhận diện pháp lý.

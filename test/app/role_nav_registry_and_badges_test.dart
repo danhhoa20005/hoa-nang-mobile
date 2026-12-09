@@ -130,7 +130,9 @@ void main() {
       },
     );
 
-    testWidgets('FacebookQuickRailCatalog ẩn hoàn toàn lối tắt an ninh cổng với nhân viên hỗ trợ', (tester) async {
+    testWidgets('Menu ẩn hoàn toàn lối tắt an ninh cổng với nhân viên hỗ trợ cả khi hiển thị lẫn khi tìm kiếm', (
+      tester,
+    ) async {
       final authBloc = _MockAuthBloc();
       final settingsBloc = _MockSettingsBloc();
       when(() => settingsBloc.state).thenReturn(const SettingsState());
@@ -161,11 +163,22 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Không gian'), findsOneWidget);
+      expect(find.text('Phối hợp nhà trường'), findsOneWidget);
+      expect(find.text('Chấm công & chế độ cá nhân'), findsOneWidget);
       expect(find.text('Trực cổng'), findsNothing);
       expect(find.text('Đón trả'), findsNothing);
       expect(find.text('Khách & Hàng'), findsNothing);
       expect(find.text('Sự cố & Ca'), findsNothing);
+
+      await tester.tap(find.byTooltip('Tìm trong Menu'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'không gian');
+      await tester.pumpAndSettle();
+      expect(find.text('Không gian'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'trực cổng');
+      await tester.pumpAndSettle();
+      expect(find.text('Trực cổng'), findsNothing);
     });
 
     testWidgets('RoleShellScaffold tự động chuyển về nhánh hiển thị đầu khi nhánh hiện tại bị ẩn trực tiếp', (

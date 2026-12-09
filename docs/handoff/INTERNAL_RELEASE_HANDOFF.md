@@ -1,8 +1,8 @@
-# HỒ SƠ BÀN GIAO PHÁT HÀNH NỘI BỘ — HOA NẮNG MOBILE (`PHỤ HUYNH & GIÁO VIÊN`)
+# HỒ SƠ BÀN GIAO PHÁT HÀNH NỘI BỘ — KINDEXA MOBILE (`PHỤ HUYNH & GIÁO VIÊN`)
 
-- **Lộ trình tham chiếu:** *Lộ trình công việc Mobile — Hoa Nắng (`06/12/2026 – 20/02/2027`)* — **13 Phần, 116 đầu việc chính (`01–116`), 464 đầu việc con**.
-- **Kho mã nguồn phát hành:** `https://github.com/danhhoa20005/hoa-nang-mobile` (nhánh `main`).
-- **Môi trường tích hợp thực tế:** `https://chaosin3d.io.vn` · `API_BASE_URL=https://chaosin3d.io.vn/api/v1` · Mã trường: **`HOANANG-A`**.
+- **Lộ trình tham chiếu:** *Lộ trình công việc Mobile — Kindexa (`06/12/2026 – 20/02/2027`)* — **13 Phần, 116 đầu việc chính (`01–116`), 464 đầu việc con**.
+- **Kho mã nguồn phát hành:** `https://github.com/danhhoa20005/kindexa` (nhánh `main`).
+- **Môi trường tích hợp thực tế:** `https://chaosin3d.io.vn` · `API_BASE_URL=https://chaosin3d.io.vn/api/v1` · Mã trường: **`KINDEXA-A`**.
 - **Tài liệu đi kèm trong `docs/handoff/`:**
   1. [SCREEN_STATUS_MATRIX.md](./SCREEN_STATUS_MATRIX.md) — Ma trận phân định chức năng **Đã mở hoàn chỉnh** vs **Chỉ xem / Chờ mở route Backend** (`STT 01, 116.2`).
   2. [USER_GUIDE_PARENT_TEACHER.md](./USER_GUIDE_PARENT_TEACHER.md) — Hướng dẫn sử dụng ngắn gọn cho **Phụ huynh** & **Giáo viên** (`STT 116.3`).
@@ -34,7 +34,7 @@ TZ=UTC flutter test --tags=golden test/app/ -r compact
 
 ### 1.3. Đóng gói bản cài đặt nội bộ (Android APK / App Bundle / iOS IPA)
 ```bash
-# Bản APK Release thử nghiệm nội bộ kết nối môi trường HOANANG-A (kênh internal)
+# Bản APK Release thử nghiệm nội bộ kết nối môi trường KINDEXA-A (kênh internal)
 ORG_GRADLE_PROJECT_allowDebugReleaseSigning=true flutter build apk --release \
   --dart-define=APP_ENV=staging \
   --dart-define=APP_CHANNEL=internal \

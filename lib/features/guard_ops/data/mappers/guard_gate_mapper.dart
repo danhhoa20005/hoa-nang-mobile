@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../domain/entities/guard_gate_entities.dart';
 
@@ -36,7 +38,7 @@ abstract final class GuardGateMapper {
       emergencyContactName: emergency?.strOr('name') ?? '',
       emergencyContactRelation: emergency?.strOr('relationship') ?? '',
       emergencyPhoneLast4: emergency?.strOr('phoneLast4') ?? '',
-      authorizedPickers: json.objList('authorizedPickers').map(maskedPicker).toList(growable: false),
+      authorizedPickers: json.strictObjList('authorizedPickers').map(maskedPicker).toList(growable: false),
     );
   }
 
@@ -98,7 +100,7 @@ abstract final class GuardGateMapper {
     final pickupDate = json.strOr('pickupDate');
 
     final items = json
-        .objList('roster')
+        .strictObjList('roster')
         .map((row) {
           final studentId = row.id('studentId') ?? row.id('_id') ?? '';
           final attendanceStatus = row.strOr('attendanceStatus', 'unmarked');
@@ -116,7 +118,7 @@ abstract final class GuardGateMapper {
                   isStudentAbsent: rowAbsent,
                 );
 
-          final rawOptions = row.objList('pickerOptions');
+          final rawOptions = row.strictObjList('pickerOptions');
           final options = rawOptions
               .map((opt) {
                 final optPickerId = opt.strOr('pickerId');
@@ -194,8 +196,12 @@ abstract final class GuardGateMapper {
 
   static GuardPickupOtpChallenge otpChallenge(JsonMap envelope) {
     final data = envelope.obj('data') ?? envelope;
+    final challengeId = (data.id('challengeId') ?? data.id('_id') ?? '').trim();
+    if (challengeId.isEmpty) {
+      throw const AppException(MalformedResponseFailure(message: 'Missing pickup OTP challengeId'));
+    }
     return GuardPickupOtpChallenge(
-      challengeId: data.id('challengeId') ?? data.id('_id') ?? '',
+      challengeId: challengeId,
       expiresAt: data.dateTime('expiresAt'),
       phoneLast4: data.strOr('phoneLast4'),
       message: envelope.strOr('message'),

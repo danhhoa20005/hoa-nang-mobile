@@ -25,7 +25,7 @@ enum PushConfigStatus {
 /// Trục trạng thái đăng ký định danh cài đặt (FID) với SDK FCM (§7.1 / MF-15).
 enum PushSdkRegistrationStatus { idle, registering, registered, failure, unavailable }
 
-/// Trục trạng thái liên kết thiết bị với máy chủ nghiệp vụ Hoa Nắng (§7.1 / MF-18).
+/// Trục trạng thái liên kết thiết bị với máy chủ nghiệp vụ Kindexa (§7.1 / MF-18).
 enum PushBackendBindingStatus {
   /// Máy chủ chưa triển khai hợp đồng `/push/devices/*` (trạng thái thực tế ở mốc M1).
   unavailable,
@@ -326,7 +326,7 @@ class FcmPushMessagingAdapter implements PushMessagingAdapter {
   }
 }
 
-/// Hợp đồng liên kết thiết bị nhận push với Backend Hoa Nắng (`MF-18` / `§9.1`).
+/// Hợp đồng liên kết thiết bị nhận push với Backend Kindexa (`MF-18` / `§9.1`).
 ///
 /// NOTE: Ở mốc M1 (trước khi Backend bàn giao `/push/devices/*`), dùng [UnavailablePushDeviceBindingGateway]
 /// để tuyệt đối không gọi endpoint giả và không báo trạng thái `linked` sai sự thật (`MTEST-07`).

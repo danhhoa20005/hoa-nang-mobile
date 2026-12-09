@@ -1,59 +1,61 @@
-# Asset Inventory — Hoa Nắng School (24 Approved Assets)
+# Asset Inventory — Kindexa (`144` Bundled Assets · `v0.2.5+7`)
 
-Nguồn sự thật duy nhất: [asset_manifest.json](../../design_sources/asset_manifest.json) · Registry Dart sinh tự động: [app_assets.dart](../../lib/core/assets/app_assets.dart).
-
-- **Tổng tài nguyên đóng gói (24 asset / 100% đang được tham chiếu trong `lib/`, 0 unused, 0 duplicate):**
-  - `21` SVG vector thuần: **`42,529 B` (`41,5 KiB`)**
-  - `3` nhóm WebP đa mật độ (`10` biến thể): **`207,798 B` (`202,9 KiB`)**
-  - **Tổng dung lượng chưa nén:** **`250,327 B` (`244,5 KiB`)** (thấp hơn rất nhiều so với ngưỡng `≤ 500 KiB`).
-
----
-
-## 1. Bộ Icon Chức Năng, Chăm Sóc & Placeholder Vector Thuần (`15` SVG — tổng `6,4 KiB`)
-
-| ID | Đường dẫn đóng gói | ViewBox | Dung lượng | Shapes / Cmds | Nơi sử dụng |
-|---|---|---|---:|---:|---|
-| `feature_attendance` | `assets/icons/features/attendance.svg` | `0 0 48 48` | `501 B` | `6 / 8` | Parent Home, Teacher Home |
-| `feature_daily_care` | `assets/icons/features/daily_care.svg` | `0 0 48 48` | `428 B` | `4 / 3` | Parent Home, Teacher Home |
-| `feature_pickup` | `assets/icons/features/pickup.svg` | `0 0 48 48` | `731 B` | `9 / 12` | Parent Home, Teacher Home |
-| `feature_nutrition` | `assets/icons/features/nutrition.svg` | `0 0 48 48` | `448 B` | `6 / 9` | Parent Home, Teacher Home |
-| `feature_tuition` | `assets/icons/features/tuition.svg` | `0 0 48 48` | `557 B` | `7 / 11` | Parent Home |
-| `feature_health` | `assets/icons/features/health.svg` | `0 0 48 48` | `360 B` | `3 / 4` | Parent Home |
-| `feature_leave` | `assets/icons/features/leave.svg` | `0 0 48 48` | `484 B` | `6 / 2` | Parent Home |
-| `feature_feedback` | `assets/icons/features/feedback.svg` | `0 0 48 48` | `330 B` | `4 / 12` | Parent Home |
-| `feature_announcements` | `assets/icons/features/announcements.svg` | `0 0 48 48` | `377 B` | `5 / 9` | Teacher Home |
-| `feature_staff_timekeeping` | `assets/icons/features/staff_timekeeping.svg` | `0 0 48 48` | `443 B` | `5 / 4` | Teacher Home |
-| `care_meal` | `assets/icons/care/meal.svg` | `0 0 48 48` | `407 B` | `5 / 9` | `ParentTodayRibbonSection`, `CareContentCard` |
-| `care_sleep` | `assets/icons/care/sleep.svg` | `0 0 48 48` | `398 B` | `4 / 2` | `ParentTodayRibbonSection`, `CareContentCard` |
-| `care_activity` | `assets/icons/care/activity.svg` | `0 0 48 48` | `273 B` | `3 / 4` | `ParentTodayRibbonSection`, `CareContentCard` |
-| `care_health` | `assets/icons/care/health.svg` | `0 0 48 48` | `424 B` | `4 / 3` | `CareContentCard` (Sổ chăm sóc) |
-| `avatar_placeholder` | `assets/illustrations/avatar_placeholder.svg` | `0 0 64 64` | `263 B` | `3 / 6` | `AppAvatar` fallback khi trống tên |
+- **Ngày cập nhật:** `2026-12-08` (`v0.2.5+7`)
+- **Nguồn sự thật:**
+  - Pipeline SVG: [asset_manifest.json](../../design_sources/asset_manifest.json) → [app_assets.dart](../../lib/core/assets/app_assets.dart) (`25` SVG phẳng 2D đã duyệt).
+  - Bộ Kit PNG & Duotone 2D: [hoa_nang_kit_assets.dart](../../lib/core/assets/hoa_nang_kit_assets.dart) (`106` PNG) & [brand_mark.dart](../../lib/features/auth/presentation/widgets/brand_mark.dart) (`8` WebP nền/onboarding).
+- **Tổng tài nguyên đóng gói trong `pubspec.yaml` (`144` tệp — đã loại `85` tệp SVG/PNG legacy không tham chiếu khỏi gói cài đặt, tiết kiệm `546,924 B`):**
+  - `25` SVG vector thuần (`AppAssets.allApproved`): **`18,076 B` (`17.7 KiB`)**
+  - `106` PNG (`HoaNangKitAssets.allPngAssets`): **`4,208,483 B` (`4.01 MiB`)**
+  - `8` WebP nền & minh họa Splash/Onboarding: **`674,576 B` (`658.8 KiB`)**
+  - `5` phông chữ `Nunito` (`400/500/600/700/800`): **`627,596 B` (`612.9 KiB`)** (kèm `assets/fonts/OFL.txt` kiểm định chuỗi cung ứng)
+  - **Tổng dung lượng tài nguyên đóng gói chưa nén:** **`5,528,731 B` (`5.27 MiB`)**
 
 ---
 
-## 2. Mascot & Minh Họa Vector Từ Nano Banana → VTracer → SVGO (`6` SVG — tổng `35,3 KiB`)
+## 1. Bộ Vector SVG Phẳng 2D Thuần (`25` SVG — `18,076 B`)
 
-| ID | Đường dẫn đóng gói | ViewBox | Dung lượng | Shapes / Cmds | Nơi sử dụng |
-|---|---|---|---:|---:|---|
-| `mascot_sun` | `assets/branding/mascot_sun.svg` | `0 0 128 128` | `11,2 KiB` | `9 / 498` | `BrandMark`, `LoginPage`, `StorybookHeroBanner` |
-| `illustration_school` | `assets/illustrations/school.svg` | `0 0 256 192` | `4,8 KiB` | `10 / 229` | `ChildScope` / `ClassScope` empty state |
-| `illustration_empty_chat` | `assets/illustrations/empty_chat.svg` | `0 0 256 192` | `3,7 KiB` | `12 / 139` | `ConversationsPage` empty state |
-| `illustration_empty_care` | `assets/illustrations/empty_care.svg` | `0 0 256 192` | `3,7 KiB` | `10 / 190` | `ParentCareBookPage` empty state |
-| `illustration_offline` | `assets/illustrations/offline.svg` | `0 0 256 192` | `4,9 KiB` | `8 / 260` | `AppErrorState` (`NetworkFailure`/`TimeoutFailure`) |
-| `illustration_error` | `assets/illustrations/error.svg` | `0 0 256 192` | `7,0 KiB` | `17 / 284` | `AppErrorState` (các lỗi nghiệp vụ/server khác) |
+Được kiểm định tự động qua `tools/asset_pipeline/cli.py validate --all`, `cli.py registry --check --strict-unused` và `test/core/assets/app_assets_and_svg_test.dart` (`0` `<image>`, `0` `<script>`, `0` `<text>`, `0` gradient):
+
+| Nhóm | Số lượng | Đường dẫn | Nơi sử dụng |
+|---|---:|---|---|
+| Icon tính năng (`feature_*`) | `10` | `assets/icons/features/*.svg` | Lối tắt nghiệp vụ & ánh xạ fallback `AppSvg` |
+| Icon sổ chăm sóc (`care_*`) | `4` | `assets/icons/care/{meal,sleep,activity,health}.svg` | `ParentTodayRibbonSection`, `CareContentCard` |
+| Mascot biểu cảm SVG (`mascot_*`) | `5` | `assets/branding/mascot_sun.svg`, `assets/illustrations/mascot/{wave,happy,sleeping,curious}.svg` | `HnMascot`, `BrandMark`, trạng thái rỗng |
+| Minh họa trạng thái (`illustration_*`, `avatar_placeholder`) | `6` | `assets/illustrations/{avatar_placeholder,school,empty_chat,empty_care,offline,error}.svg` | `AppAvatar`, `AppErrorState`, `ConversationsPage`, `ParentCareBookPage` |
 
 ---
 
-## 3. Banner & Minh Họa Màu Nước Đa Mật Độ WebP (`3` nhóm / `10` biến thể — tổng `202,9 KiB`)
+## 2. Bộ Kit PNG Thương Hiệu & `45` Icon Duotone 2D (`106` PNG — `4,208,483 B`)
 
-Giữ định dạng WebP đa mật độ theo Mục 4.3 & Mục 11 (không ép minh họa màu nước giàu chuyển sắc sang SVG hàng nghìn path):
+Được kiểm chứng chữ ký PNG 8-byte và độ phủ ánh xạ `AppAssets -> HoaNangKitAssets.resolvePng` tại `test/core/assets/hoa_nang_kit_png_test.dart`:
 
-| ID | Logic size | Biến thể mật độ (không upscale) | Dung lượng biến thể | RGBA decode RAM (3x/4x) |
-|---|---|---|---|---|
-| `hero_school_scene` | `360×200` | `1.0x` (`7,4 KiB`), `2.0x` (`17,7 KiB`), `3.0x` (`32,5 KiB`) | `57,6 KiB` | `2,5 MiB` (3x) |
-| `explore_banner_bg` | `360×168` | `1.0x` (`13,9 KiB`), `2.0x` (`39,7 KiB`), `3.0x` (`73,1 KiB`) | `126,7 KiB` | `2,1 MiB` (3x) |
-| `child_day_mascot` | `64×64` | `1.0x` (`1,3 KiB`), `2.0x` (`3,3 KiB`), `3.0x` (`5,7 KiB`), `4.0x` (`8,4 KiB`) | `18,6 KiB` | `256 KiB` (4x) |
+| Nhóm | Số lượng | Đường dẫn | Dung lượng | Ghi chú kiểm toán |
+|---|---:|---|---:|---|
+| Logo & Brand Lockups (`512px`) | `19` | `assets/kit/logos/*.png` | `~612 KiB` | Light / Dark / Mono Green / Mono White / Mono Black |
+| Minh họa 3D Glass & Reference | `10` | `assets/kit/illustrations/*.png` | `~1.92 MiB` | `BrandMark`, `LoginPage`, `BrandKitPage` |
+| Mascot 2D biểu cảm & trạng thái (`256px`) | `29` | `assets/kit/mascot/*.png` | `~615 KiB` | Gồm `1` cặp alias có chủ đích (`searching.png` ≡ `state_no_results.png`) |
+| **Icon nghiệp vụ & sticker Duotone 2D (`192px`)** | **`45`** | `assets/kit/graphics/*.png` | **`1,023,404 B`** | **`45/45` mã băm SHA-256 phân biệt (`0` trùng lặp)**; bảng màu Emerald `#1B7A46` + Forest `#163A2C` + Warm Amber `#E5A93B` đồng bộ trên `HnIconPod` |
+| Họa tiết lặp seamless (`patterns`) | `3` | `assets/kit/patterns/{sprout,flower,cloud}_tile.png` | `~85 KiB` | Họa tiết nền thẻ thương hiệu & `BrandKitPage` |
 
-## 4. Icon Điều Hướng & Trạng Thái Giữ Nguyên
+---
 
-- Icon điều hướng (`NavigationBar` 5 tab Phụ huynh & 5 tab Giáo viên) và icon trạng thái (`StatusPresentation`) tiếp tục sử dụng **Material Icons** (Apache-2.0, đi kèm Flutter SDK) — không gọi AI sinh lại theo quy tắc Mục 2 & Mục 5.
+## 3. Ảnh Nền & Minh Họa Splash / Onboarding WebP (`8` WebP — `674,576 B`)
+
+| Tệp đóng gói | Dung lượng | Nơi sử dụng |
+|---|---:|---|
+| `assets/backgrounds/splash_welcome.webp` | `51,604 B` | `SplashPage`, `BrandKitPage` |
+| `assets/backgrounds/onboarding_school.webp` | `141,490 B` | `OnboardingPage` (Slide 1), `BrandKitPage` |
+| `assets/backgrounds/onboarding_play.webp` | `142,968 B` | `OnboardingPage` (Slide 2), `BrandKitPage` |
+| `assets/backgrounds/onboarding_love.webp` | `158,392 B` | `OnboardingPage` (Slide 3), `BrandKitPage` |
+| `assets/backgrounds/light_soft_1080x2400.webp` | `33,384 B` | `LoginPage` (Light), `golden_screens_test.dart` |
+| `assets/backgrounds/dark_soft_1080x2400.webp` | `41,628 B` | `LoginPage` (Dark), `golden_screens_test.dart` |
+| `assets/backgrounds/light_cartoon_1080x2400.webp` | `54,616 B` | `HoaNangBrandAssets`, `BrandKitPage` |
+| `assets/backgrounds/dark_cartoon_1080x2400.webp` | `50,494 B` | `HoaNangBrandAssets`, `BrandKitPage` |
+
+---
+
+## 4. Phông Chữ & Biểu Tượng Hệ Thống (`5` TTF — `627,596 B`)
+
+- **Phông chữ `Nunito` (`Regular 400`, `Medium 500`, `SemiBold 600`, `Bold 700`, `ExtraBold 800`):** đóng gói offline 100% trong `assets/fonts/` (không tải font qua mạng lúc runtime), kèm giấy phép gốc `assets/fonts/OFL.txt`.
+- **Icon điều hướng thanh đáy & trạng thái:** sử dụng **Material Icons** đi kèm Flutter SDK (Apache-2.0) với chế độ `flutter build ... --tree-shake-icons` mặc định trên bản release.

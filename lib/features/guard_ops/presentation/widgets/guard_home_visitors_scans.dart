@@ -34,7 +34,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.guardTileGatePickup,
           icon: Icons.qr_code_scanner_rounded,
-          imageAsset: HoaNangKitAssets.moduleAttendance,
+          imageAsset: HoaNangKitAssets.modulePickup,
           tintContainer: sBg,
           tintForeground: sFg,
           onTap: () => context.go(AppPaths.guardGate),
@@ -43,7 +43,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.guardTileVisitorsDeliveries,
           icon: Icons.badge_rounded,
-          imageAsset: HoaNangKitAssets.moduleSchool,
+          imageAsset: HoaNangKitAssets.moduleGateSecurity,
           tintContainer: iBg,
           tintForeground: iFg,
           onTap: () => context.go(AppPaths.guardLogs),
@@ -51,7 +51,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.guardTileSafetyShift,
           icon: Icons.report_problem_rounded,
-          imageAsset: HoaNangKitAssets.moduleHealth,
+          imageAsset: HoaNangKitAssets.moduleAllergyAlert,
           tintContainer: wBg,
           tintForeground: wFg,
           onTap: () => context.go(AppPaths.guardSafety),
@@ -61,7 +61,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.guardTileTimekeeping,
           icon: Icons.fingerprint_rounded,
-          imageAsset: HoaNangKitAssets.moduleGrowth,
+          imageAsset: HoaNangKitAssets.moduleTimekeeping,
           tintContainer: pBg,
           tintForeground: pFg,
           onTap: () => context.push(StaffTimekeepingPaths.timekeepingFor(UserRole.guard)),
@@ -99,6 +99,7 @@ class GuardQuickShortcutsStrip extends StatelessWidget {
                 title: l10n.guardBoardTasksTitle,
                 subtitle: l10n.guardBoardTasksSecuritySub,
                 icon: Icons.assignment_turned_in_outlined,
+                imageAsset: HoaNangKitAssets.moduleTasks,
                 tintContainer: pBg,
                 tintForeground: pFg,
                 showChevron: true,
@@ -230,6 +231,9 @@ class GuardLiveScanStrip extends StatelessWidget {
               if (evt.deviceName.isNotEmpty) evt.deviceName,
             ].join(' · '),
             icon: evt.subjectType == 'STUDENT' ? Icons.child_care_rounded : Icons.face_rounded,
+            imageAsset: evt.subjectType == 'STUDENT'
+                ? HoaNangKitAssets.moduleProfile
+                : HoaNangKitAssets.moduleGateSecurity,
             tintContainer: evt.subjectType == 'STUDENT' ? sBg : pBg,
             tintForeground: evt.subjectType == 'STUDENT' ? sFg : pFg,
             trailing: evt.occurredAt == null

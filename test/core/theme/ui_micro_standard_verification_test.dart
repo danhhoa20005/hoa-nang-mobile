@@ -592,7 +592,7 @@ void main() {
                   12,
                   '- Cải thiện co giãn 200% font, màn hình hẹp 320dp và luồng tự kiểm tra cập nhật.',
                 ).join('\n'),
-                htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.0',
+                htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.0',
               ),
               onRemindLater: () {},
             ),

@@ -1,6 +1,6 @@
 # 04 — Kiểm định UI/UX, Responsive & Khả năng tiếp cận (UI/UX & A11y Audit)
 
-## 1. Hệ thống thiết kế Sunny Garden ("Vườn Hoa Nắng")
+## 1. Hệ thống thiết kế Sunny Garden ("Vườn Kindexa")
 
 - **Typography:** Font **Nunito v32** tĩnh (SIL OFL 1.1, trọng số `400`–`800` kèm `OFL.txt`) đóng gói cục bộ trong `mobile/assets/fonts/`, hỗ trợ đầy đủ dấu tiếng Việt và ký hiệu `₫`.
 - **Token & Tương phản WCAG 2.2 AA:** `design-system/tokens.json`, `AppTheme`, `SemanticColors`, `ActivityColors` đã vượt qua `39/39` bài kiểm tra tỷ lệ tương phản WCAG 2.2 AA trong `sunny_garden_tokens_test.dart` cho cả Light & Dark mode và 3 vai trò (`parent`, `teacher`, `neutral`).

@@ -39,12 +39,12 @@ class _MockTeacherHomeBloc extends MockBloc<TeacherHomeEvent, TeacherHomeState> 
 
 const _parentSession = AuthSession(
   user: AuthUser(id: 'u1', username: 'parent', role: UserRole.parent, rawRole: 'parent', fullName: 'Ba mẹ Minh Anh'),
-  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Trường Mầm non Hoa Nắng - Cơ sở A', status: 'active'),
+  tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Trường Mầm non Kindexa - Cơ sở A', status: 'active'),
 );
 
 const _teacherSession = AuthSession(
   user: AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan Phương'),
-  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Trường Mầm non Hoa Nắng - Cơ sở A', status: 'active'),
+  tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Trường Mầm non Kindexa - Cơ sở A', status: 'active'),
 );
 
 const _child = StudentSummary(id: 'stu-1', fullName: 'Bé Minh Anh', className: 'Lớp Mầm 1', classroomId: 'c1');
@@ -165,7 +165,7 @@ void main() {
         ),
         announcements: const HomeSectionState(
           status: LoadStatus.success,
-          data: [HomeAnnouncementItem(id: 'a1', title: 'Hội chợ xuân Hoa Nắng', content: 'Thông báo')],
+          data: [HomeAnnouncementItem(id: 'a1', title: 'Hội chợ xuân Kindexa', content: 'Thông báo')],
         ),
         menu: const HomeSectionState(status: LoadStatus.empty),
         tuition: const HomeSectionState(status: LoadStatus.empty),

@@ -1,5 +1,5 @@
 name: school_mobile
-description: "Ứng dụng di động Hoa Nắng School cho Phụ huynh và Giáo viên."
+description: "Ứng dụng di động Kindexa cho Phụ huynh và Giáo viên."
 publish_to: 'none'
 version: 0.2.5+7
 
@@ -46,11 +46,15 @@ flutter:
     - assets/icons/features/
     - assets/illustrations/
     - assets/illustrations/mascot/
-    - assets/branding/
-    - assets/mascot/
-    - assets/graphics/
-    - assets/backgrounds/
-    - assets/patterns/
+    - assets/branding/mascot_sun.svg
+    - assets/backgrounds/light_cartoon_1080x2400.webp
+    - assets/backgrounds/dark_cartoon_1080x2400.webp
+    - assets/backgrounds/light_soft_1080x2400.webp
+    - assets/backgrounds/dark_soft_1080x2400.webp
+    - assets/backgrounds/splash_welcome.webp
+    - assets/backgrounds/onboarding_school.webp
+    - assets/backgrounds/onboarding_play.webp
+    - assets/backgrounds/onboarding_love.webp
     - assets/kit/logos/
     - assets/kit/illustrations/
     - assets/kit/mascot/

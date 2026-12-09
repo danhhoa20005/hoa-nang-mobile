@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — HỒ SƠ NGHIỆM THU SẴN SÀNG CHAT & PUSH NOTIFICATION (`M0` / `M1` / `M2`)
+# KINDEXA MOBILE — HỒ SƠ NGHIỆM THU SẴN SÀNG CHAT & PUSH NOTIFICATION (`M0` / `M1` / `M2`)
 
 **Phiên bản:** `1.1` | **Ngày nghiệm thu:** `07/12/2026`  
 **Tài liệu đối chiếu:** `HOA_NANG_MOBILE_FIRST_CHAT_FCM_INTEGRATION_SPEC.md` (`v1.0`) & `AGENTS.md`  
@@ -13,20 +13,20 @@ BASELINE_SHA: monorepo 492a50a6e8fee6a44d15f98351cc552d69f4609b | standalone hoa
 FINAL_SHA: working-tree on 492a50a6e8fee6a44d15f98351cc552d69f4609b (uncommitted awaiting user commit approval; 0 edits in backend/)
 SDK_VERSIONS: Flutter 3.44.4 | Dart 3.12.2 | firebase_core 5.2.0 | firebase_messaging 17.1.0 | Firebase iOS SDK (CoreOnly/Messaging) 12.19.3 | firebase-tools 15.17.0 | flutterfire_cli 1.5.0 | com.google.gms.google-services 4.4.4 (conditional) | Xcode 26.6 (iOS SDK 26.5, min iOS 15.0) | Android compileSdk=36, targetSdk=36, minSdk=24
 REGISTRATION_MODE: FID (FirebaseMessaging.instance.register / unregister / onRegistered — 0 legacy getToken calls; masked Dev clipboard channel FCM_DEV_TEST=true strictly locked to non-release APP_ENV=dev)
-FIREBASE_DEV_PROJECT: NOT_CONFIGURED (firebase CLI signed into vietxua.justudio@gmail.com with 0 Hoa Nang Dev projects; google-services.json, GoogleService-Info.plist & firebase_options.dart absent & gitignored; 0 secrets in repo)
+FIREBASE_DEV_PROJECT: NOT_CONFIGURED (firebase CLI signed into vietxua.justudio@gmail.com with 0 Kindexa Dev projects; google-services.json, GoogleService-Info.plist & firebase_options.dart absent & gitignored; 0 secrets in repo)
 MOBILE_PREPARED: PASS (M0 + M1 + M2-Readiness verified via 27/27 MTEST + M2-READY test suite, 5/5 Quality Gates 1,264/1,264 PASS, Android APK & iOS Simulator native builds)
-FCM_TRANSPORT_ANDROID: BLOCKED_EXTERNAL (honest status — physical Vivo V2419A [10AFBL1UU600CUN, Android 16 / API 36] attached, v0.2.0+2 installed, POST_NOTIFICATIONS granted & channels hn_general_v1/hn_chat_v1 verified live; awaiting approved Hoa Nang Firebase Dev google-services.json to receive real FCM HTTP v1 wave)
+FCM_TRANSPORT_ANDROID: BLOCKED_EXTERNAL (honest status — physical Vivo V2419A [10AFBL1UU600CUN, Android 16 / API 36] attached, v0.2.0+2 installed, POST_NOTIFICATIONS granted & channels hn_general_v1/hn_chat_v1 verified live; awaiting approved Kindexa Firebase Dev google-services.json to receive real FCM HTTP v1 wave)
 FCM_TRANSPORT_IOS: BLOCKED_EXTERNAL (honest status — wireless iPhone "Cháocutis1tg" iOS 18.6.2 detected, but local Xcode signing uses Free Personal Team 8PH76Z79P7 [LocalProvision=true, TimeToLive=7, 0 aps-environment] which Apple blocks from Push Notifications & APNs .p8, plus no approved GoogleService-Info.plist yet)
 BACKEND_DEVICE_BINDING: BLOCKED_EXTERNAL (awaiting Backend PUT /api/v1/push/devices/current & DELETE /api/v1/push/devices/:bindingId; Mobile locked safely via UnavailablePushDeviceBindingGateway)
 BACKEND_BUSINESS_PUSH: BLOCKED_EXTERNAL (awaiting Backend transactional outbox & FCM HTTP v1 FID sender)
 REALTIME: BLOCKED_EXTERNAL (Mobile seam ChatThreadExternalInvalidated ready; awaiting Backend POST /api/v1/realtime/ticket + WSS/SSE)
 MODERATION: BLOCKED_EXTERNAL (HN-009: Mobile shows honest ChatSafetyDialog + archive; awaiting Backend POST /api/v1/chat/reports & /chat/blocks or Store scope exclusion)
-CI_URLS: Latest pushed baseline 12c098c -> https://github.com/danhhoa20005/hoa-nang-mobile/actions/runs/47743008026 (Quality Gates SUCCESS) & https://github.com/danhhoa20005/hoa-nang-mobile/actions/runs/47743008160 (Asset/Hardening SUCCESS); re-run after authorized commit/push
+CI_URLS: Latest pushed baseline 12c098c -> https://github.com/danhhoa20005/kindexa/actions/runs/47743008026 (Quality Gates SUCCESS) & https://github.com/danhhoa20005/kindexa/actions/runs/47743008160 (Asset/Hardening SUCCESS); re-run after authorized commit/push
 TESTS_EXECUTED / PASS / FAIL / NOT_RUN: Automated MTEST + M2-READY + Regression = 1,264 EXECUTED / 1,264 PASS / 0 FAIL / 0 SKIP | FTEST-01..12 = 12 BLOCKED_EXTERNAL | BTEST-01..12 = 12 NOT_RUN (BLOCKED_EXTERNAL)
 DEVICE_EVIDENCE: macOS arm64 automated widget/golden/unit + Physical Android Vivo V2419A (10AFBL1UU600CUN, Android 16 / API 36, arm64-v8a release APK SHA-256 c32611f82622711d7cc6a407b35c96becfbb9906610ba22c85ef370676edeb82, 16KB ELF 4/4 PASS, cold start 345ms 0 errors, POST_NOTIFICATIONS granted=true [USER_SET], channels hn_general_v1 & hn_chat_v1 active) + iOS Simulator Runner.app (Xcode 26.6, Podfile.lock Firebase 12.19.3, PrivacyInfo.xcprivacy 4,406 B OK); physical iPhone Cháocutis1tg iOS 18.6.2 inspected (blocked by Personal Team 8PH76Z79P7 lacking aps-environment)
 BLOCKERS / OWNER / EXIT_CRITERIA:
-  - M2 Android: User/Infra -> sign into approved Hoa Nang Firebase Dev account, run flutterfire configure for vn.hoanang.school.school_mobile, connect physical Android 13+ via USB/Wi-Fi debugging, execute FTEST-01..04 & FTEST-09..12 with real FCM HTTP v1 push.
-  - M2 iOS: User/Infra -> switch Xcode signing from Personal Team 8PH76Z79P7 to Paid Apple Developer Program Team (enable Push Notifications capability -> Runner.entitlements aps-environment), upload APNs .p8 key to Firebase Dev Console, run flutterfire configure for vn.hoanang.school.schoolMobile, execute FTEST-05..12 on iPhone Cháocutis1tg.
+  - M2 Android: User/Infra -> sign into approved Kindexa Firebase Dev account, run flutterfire configure for vn.kindexa.app, connect physical Android 13+ via USB/Wi-Fi debugging, execute FTEST-01..04 & FTEST-09..12 with real FCM HTTP v1 push.
+  - M2 iOS: User/Infra -> switch Xcode signing from Personal Team 8PH76Z79P7 to Paid Apple Developer Program Team (enable Push Notifications capability -> Runner.entitlements aps-environment), upload APNs .p8 key to Firebase Dev Console, run flutterfire configure for vn.kindexa.app, execute FTEST-05..12 on iPhone Cháocutis1tg.
   - M3 Backend: Backend Team -> implement signed contract v1.1 in CHAT_PUSH_BACKEND_CONTRACT.md, deploy Staging tenant A/B, pass BTEST-01..12.
   - M4 Store Release: Product/Legal/DPO/Release Owner -> resolve HN-009 (UGC report/block or disable Chat), approve FID App Privacy/Data Safety & DPIA, sign release AAB/IPA (HN-004..018).
 RELEASE_DECISION: NO_GO (Production Store Submission until M2/M3/M4 hard gates clear)
@@ -38,12 +38,12 @@ RELEASE_DECISION: NO_GO (Production Store Submission until M2/M3/M4 hard gates c
 
 | Hạng mục kiểm tra | Trạng thái xác minh thực tế | Chi tiết kỹ thuật & Bằng chứng tệp nguồn |
 |---|---|---|
-| **Firebase CLI & Tài khoản hiện tại** | **Đã kiểm tra (`NOT_CONFIGURED`)** | `firebase --version` = `15.17.0`. Đang đăng nhập `vietxua.justudio@gmail.com` chỉ chứa 2 project khác (`hikvision-chamcong-2026`, `justudio-37712`), **`0` project Firebase Dev của Hoa Nắng**. Không tự tạo project cá nhân, không dùng project Production. |
+| **Firebase CLI & Tài khoản hiện tại** | **Đã kiểm tra (`NOT_CONFIGURED`)** | `firebase --version` = `15.17.0`. Đang đăng nhập `vietxua.justudio@gmail.com` chỉ chứa 2 project khác (`hikvision-chamcong-2026`, `justudio-37712`), **`0` project Firebase Dev của Kindexa**. Không tự tạo project cá nhân, không dùng project Production. |
 | **FlutterFire CLI** | **Sẵn sàng (`1.5.0`)** | Đã nâng cấp `~/.pub-cache/bin/flutterfire` từ `1.3.2` lên **`1.5.0`** (loại bỏ lỗi treo prompt cập nhật tương tác). |
 | **Tệp cấu hình Firebase & Chống lộ bí mật** | **An toàn (`gitignored`)** | Chưa có `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`, `lib/firebase_options.dart`. Đã khóa cứng trong `mobile/.gitignore` cùng `*.p8`, `*firebase-adminsdk*.json`, `*service-account*.json`, `*.jks`, `*.keystore`. |
 | **Gradle Google Services Plugin** | **Sẵn sàng (Có điều kiện)** | `android/settings.gradle.kts` khai báo `com.google.gms.google-services` `4.4.4` (`apply false`); `android/app/build.gradle.kts` tự kích hoạt `if (file("google-services.json").exists())` — giúp CI vẫn build xanh khi chưa có file, và nhận cấu hình ngay lập tức sau khi chạy `flutterfire configure`. |
-| **Android `applicationId`** | **`vn.hoanang.school.school_mobile`** | Khớp `android/app/build.gradle.kts` (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 24`, 16 KB page-size ELF `useLegacyPackaging = false`). |
-| **iOS `PRODUCT_BUNDLE_IDENTIFIER`** | **`vn.hoanang.school.schoolMobile`** | Khớp cả 3 cấu hình `Debug`/`Profile`/`Release` trong `ios/Runner.xcodeproj/project.pbxproj` (`IPHONEOS_DEPLOYMENT_TARGET = 15.0`). |
+| **Android `applicationId`** | **`vn.kindexa.app`** | Khớp `android/app/build.gradle.kts` (`compileSdk = 36`, `targetSdk = 36`, `minSdk = 24`, 16 KB page-size ELF `useLegacyPackaging = false`). |
+| **iOS `PRODUCT_BUNDLE_IDENTIFIER`** | **`vn.kindexa.app`** | Khớp cả 3 cấu hình `Debug`/`Profile`/`Release` trong `ios/Runner.xcodeproj/project.pbxproj` (`IPHONEOS_DEPLOYMENT_TARGET = 15.0`). |
 | **Chế độ định danh FID (`MF-15`)** | **Chuẩn 100% FID** | `FcmPushMessagingAdapter` (`lib/core/platform/fcm_push_messaging_adapter.dart`) chỉ dùng `register()` / `unregister()` / `onRegistered` / `onUnregistered`. Native bật `firebase_messaging_installation_id_enabled=true` & `FirebaseMessagingInstallationIdEnabled=true`, tắt auto-init & analytics (`false`), `0` quyền `AD_ID`. |
 | **Kênh lấy FID kiểm thử Dev (`FCM_DEV_TEST`)** | **Bảo mật & Fail-Closed** | Khi build với `--dart-define=APP_ENV=dev --dart-define=FCM_ENABLED=true --dart-define=FCM_DEV_TEST=true` (khóa cứng `false` ở staging/prod/release), mục Cài đặt thông báo hiện nút **Sao chép FID thử nghiệm (`••••xxxx`)** chép thẳng từ RAM vào Clipboard, không in ra console/log và tự xóa sạch khi đăng xuất. |
 | **Quyền thông báo (`POST_NOTIFICATIONS` / `UNUserNotificationCenter`)** | **Đạt chuẩn Opt-in** | Khai báo `android.permission.POST_NOTIFICATIONS` trong `AndroidManifest.xml`; không tự bung hộp thoại ở Splash/Login; chỉ xin quyền khi người dùng bấm trên `PushPermissionBanner` hoặc bật công tắc trong Cài đặt tài khoản; tự đồng bộ lại khi quay về từ Cài đặt máy. |
@@ -76,9 +76,9 @@ RELEASE_DECISION: NO_GO (Production Store Submission until M2/M3/M4 hard gates c
 ## 4. Hướng dẫn Từng bước Đăng nhập, Kết nối Firebase Dev bằng FlutterFire CLI & Mở khóa `FTEST-01..12`
 
 ### Bước 1 — Chuẩn bị Dự án Firebase **DEV** Tách biệt (Tuyệt đối không dùng Production)
-1. Trên [Firebase Console](https://console.firebase.google.com/), sử dụng dự án **Dev** riêng của Hoa Nắng (ví dụ `hoanang-school-dev`), **tắt Google Analytics** khi tạo project để giữ tối giản dữ liệu trẻ em.
+1. Trên [Firebase Console](https://console.firebase.google.com/), sử dụng dự án **Dev** riêng của Kindexa (ví dụ `hoanang-school-dev`), **tắt Google Analytics** khi tạo project để giữ tối giản dữ liệu trẻ em.
 2. *(Dành cho iOS)* Trong tài khoản **Paid Apple Developer Program (Organization)**:
-   - Tạo **APNs Auth Key (`.p8`)**, ghi lại `Key ID` và `Team ID`, sau đó tải trực tiếp lên **Firebase Console → Project Settings → Cloud Messaging → Apple app configuration** cho bundle `vn.hoanang.school.schoolMobile` *(không chép file `.p8` vào thư mục repo)*.
+   - Tạo **APNs Auth Key (`.p8`)**, ghi lại `Key ID` và `Team ID`, sau đó tải trực tiếp lên **Firebase Console → Project Settings → Cloud Messaging → Apple app configuration** cho bundle `vn.kindexa.app` *(không chép file `.p8` vào thư mục repo)*.
    - Mở `mobile/ios/Runner.xcworkspace` trên Xcode → chọn target **Runner** → **Signing & Capabilities** → đổi Team từ Personal Team sang Paid Team chính thức → bấm **+ Capability** → thêm **Push Notifications** (Xcode sẽ sinh `ios/Runner/Runner.entitlements` chứa `aps-environment = development`).
 
 ### Bước 2 — Đăng nhập Firebase CLI & Cấu hình bằng FlutterFire CLI (`1.5.0`)
@@ -88,7 +88,7 @@ Chạy trực tiếp tại máy hiện tại:
 export PATH="$PATH:$HOME/.pub-cache/bin"
 cd /Users/MAC/Developer/school-management-mobile/mobile
 
-# 1. Đăng xuất tài khoản cá nhân hiện tại (nếu dự án Hoa Nắng Dev nằm ở tài khoản công ty khác) và đăng nhập lại:
+# 1. Đăng xuất tài khoản cá nhân hiện tại (nếu dự án Kindexa Dev nằm ở tài khoản công ty khác) và đăng nhập lại:
 firebase logout
 firebase login --reauth
 firebase projects:list
@@ -97,8 +97,8 @@ firebase projects:list
 flutterfire configure \
   --project=<HOA_NANG_DEV_FIREBASE_PROJECT_ID> \
   --platforms=android,ios \
-  --android-package-name=vn.hoanang.school.school_mobile \
-  --ios-bundle-id=vn.hoanang.school.schoolMobile \
+  --android-package-name=vn.kindexa.app \
+  --ios-bundle-id=vn.kindexa.app \
   --yes
 ```
 
@@ -137,7 +137,7 @@ curl -sS -X POST \
     \"message\": {
       \"token\": \"${TARGET_FID}\",
       \"notification\": {
-        \"title\": \"Hoa Nắng School\",
+        \"title\": \"Kindexa\",
         \"body\": \"Bạn có cập nhật mới từ nhà trường. Mở ứng dụng để xem.\"
       },
       \"data\": {

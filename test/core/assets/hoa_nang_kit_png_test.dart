@@ -10,8 +10,8 @@ import 'package:school_mobile/l10n/gen/app_localizations.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Toàn bộ 83 tệp PNG trong HoaNangKitAssets tồn tại trong rootBundle và đúng chữ ký PNG', () async {
-    expect(HoaNangKitAssets.allPngAssets.length, 83);
+  test('Toàn bộ 106 tệp PNG trong HoaNangKitAssets tồn tại trong rootBundle và đúng chữ ký PNG', () async {
+    expect(HoaNangKitAssets.allPngAssets.length, 106);
     expect(HoaNangKitAssets.allPngAssets.toSet().length, HoaNangKitAssets.allPngAssets.length);
 
     for (final path in HoaNangKitAssets.allPngAssets) {
@@ -47,7 +47,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Bộ nhận diện Hoa Nắng'), findsOneWidget);
+      expect(find.text('Bộ nhận diện Kindexa'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
 

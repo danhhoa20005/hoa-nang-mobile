@@ -167,6 +167,7 @@ class MenuHomeSection extends StatelessWidget {
                 HnGroupedRow(
                   title: l10n.parentHomeMenuBreakfast,
                   subtitle: data.breakfast,
+                  imageAsset: HoaNangKitAssets.stickerSun,
                   icon: Icons.wb_sunny_outlined,
                   tintContainer: act.meal.container,
                   tintForeground: act.meal.foreground,
@@ -193,6 +194,7 @@ class MenuHomeSection extends StatelessWidget {
                 HnGroupedRow(
                   title: l10n.parentHomeMenuSnack,
                   subtitle: data.afternoonSnack,
+                  imageAsset: HoaNangKitAssets.stickerStar,
                   icon: Icons.bakery_dining_outlined,
                   tintContainer: act.learning.container,
                   tintForeground: act.learning.foreground,

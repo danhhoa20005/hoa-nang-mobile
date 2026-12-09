@@ -83,8 +83,8 @@ AuthSession _buildSession({required String tenantId, required String userId, Lis
       ),
       tenant: Tenant(
         id: tenantId,
-        code: 'HOANANG',
-        name: 'Mầm non Hoa Nắng',
+        code: 'KINDEXA',
+        name: 'Mầm non Kindexa',
         status: 'active',
         moduleGateConfigured: true,
         enabledModules: modules,

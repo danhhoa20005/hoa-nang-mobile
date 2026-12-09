@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — GÓI BÀN GIAO VẬN HÀNH & HỢP ĐỒNG KỸ THUẬT CHO BACKEND / INFRA (`OPS-03`, `OPS-06`, `OPS-07`, `OPS-11`)
+# KINDEXA MOBILE — GÓI BÀN GIAO VẬN HÀNH & HỢP ĐỒNG KỸ THUẬT CHO BACKEND / INFRA (`OPS-03`, `OPS-06`, `OPS-07`, `OPS-11`)
 
 - **Phạm vi cam kết:** Trong toàn bộ đợt gia cố `OPS-01..OPS-12`, phía Mobile giữ **`BACKEND_EDITS = 0`** và **`0` endpoint giả**. Tài liệu này tổng hợp đầy đủ các đầu việc, hợp đồng header/mã lỗi và danh sách kiểm thử staging cần đội Backend & DevOps phối hợp hoàn tất trước khi quyết định phát hành Production (`GO`).
 
@@ -6,7 +6,7 @@
 
 ## 1. Hành động Bảo mật Khẩn cấp (`OPS-01` — P0)
 
-1. **Thu hồi phiên & Đổi mật khẩu tài khoản kiểm thử môi trường `HOANANG-A` (`chaosin3d.io.vn`):**
+1. **Thu hồi phiên & Đổi mật khẩu tài khoản kiểm thử môi trường `KINDEXA-A` (`chaosin3d.io.vn`):**
    - Đổi mật khẩu toàn bộ bộ tài khoản nghiệm thu từng được bàn giao trong tài liệu cũ (commit `b661a45` / `ec1f37c5afe4f0537c2947aa7c19bb6262bae9c3`).
    - Tăng `authVersion` trên các tài khoản đó để hủy hiệu lực mọi JWT cũ.
    - Cấp phát mật khẩu mới qua trình quản lý bí mật nội bộ của tổ chức (QA lưu cục bộ vào `.local/HOA_NANG_TEST_ACCOUNTS.local.md`, tuyệt đối không đưa vào Git).

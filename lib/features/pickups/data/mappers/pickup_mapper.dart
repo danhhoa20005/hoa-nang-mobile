@@ -73,7 +73,7 @@ abstract final class PickupMapper {
       isPresentToday: json.boolOr('isPresentToday'),
       checkInTime: json.dateTime('checkInTime'),
       pickerOptions: json
-          .objList('pickerOptions')
+          .strictObjList('pickerOptions')
           .map(option)
           .where((o) => o.key.isNotEmpty || o.pickerId.isNotEmpty)
           .toList(growable: false),
@@ -93,7 +93,7 @@ abstract final class PickupMapper {
     final summaryJson = data.obj('summary') ?? const <String, Object?>{};
     final pickupDate = _dateKey(data.str('pickupDate')) ?? '';
     final items = data
-        .objList('roster')
+        .strictObjList('roster')
         .map((item) => rosterItem(item, pickupDate: pickupDate))
         .where((i) => i.studentId.isNotEmpty)
         .toList(growable: false);
@@ -120,6 +120,7 @@ abstract final class PickupMapper {
   };
 
   static JsonMap confirmBody(ConfirmPickupParams params) => {
+    'identityVerified': true,
     'confirmationNote': params.confirmationNote,
     'photoCompared': params.photoCompared,
     'vehicleCompared': params.vehicleCompared,

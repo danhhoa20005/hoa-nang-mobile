@@ -1,3 +1,4 @@
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -31,8 +32,12 @@ class LeaveRequestRepositoryImpl implements LeaveRequestRepository {
 
   @override
   Future<Result<void>> cancelLeaveRequest(String id) {
+    final cleanId = id.trim();
+    if (cleanId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'INVALID_LEAVE_ID')));
+    }
     return guardResult(() async {
-      await _client.patch(ApiEndpoints.leaveRequestCancel(id));
+      await _client.patch(ApiEndpoints.leaveRequestCancel(cleanId));
     });
   }
 
@@ -42,13 +47,17 @@ class LeaveRequestRepositoryImpl implements LeaveRequestRepository {
     required String dateKey,
     Cancellation? cancellation,
   }) {
+    final cleanClassroomId = classroomId.trim();
+    if (cleanClassroomId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'INVALID_CLASSROOM_ID')));
+    }
     return guardResult(() async {
       final body = await _client.get(
-        ApiEndpoints.attendanceByClass(classroomId),
+        ApiEndpoints.attendanceByClass(cleanClassroomId),
         query: {'date': dateKey},
         cancellation: cancellation,
       );
-      final rows = requireDataList(body);
+      final rows = requireStrictDataList(body);
       final statuses = <String, String>{};
       for (final row in rows) {
         final studentId = row.id('studentId') ?? '';

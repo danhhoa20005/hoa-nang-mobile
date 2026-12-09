@@ -1,22 +1,22 @@
-# HOA NẮNG MOBILE — GREEN & SUNSHINE DESIGN SYSTEM
+# KINDEXA MOBILE — GREEN & SUNSHINE DESIGN SYSTEM
 
 **Đặc tả nghiên cứu và triển khai UI/UX lấy cảm hứng từ Duolingo**  
 Phiên bản đề xuất: 3.0.0 · 01/12/2026  
 Đối tượng: Product Owner, UI/UX Designer, Illustrator, Motion Designer, Flutter Engineer, QA và coding agent.  
-Repository: https://github.com/danhhoa20005/hoa-nang-mobile
+Repository: https://github.com/danhhoa20005/kindexa
 
 > **Tuyên ngôn:** Nhìn vui như một sản phẩm giáo dục, thao tác nhanh như một công cụ chuyên nghiệp, đáng tin như một hệ thống chăm sóc trẻ. Mọi hình ảnh, chuyển động và lời nói đều phục vụ một nhiệm vụ thật.
 
 ## 0. Cách đọc, phạm vi và mức độ tin cậy
 
-Đây là đặc tả triển khai mới cho ứng dụng quản lý trường mầm non Hoa Nắng dành cho phụ huynh và giáo viên. Không biến app thành ứng dụng học ngoại ngữ. Không sao chép logo, cú Duo, nhân vật, font độc quyền, âm thanh, mã nguồn hoặc asset của Duolingo; học nguyên lý thiết kế và tạo bộ nhận diện nguyên bản. Không tuyên bố tương thích, được tài trợ hoặc liên kết với Duolingo.
+Đây là đặc tả triển khai mới cho ứng dụng quản lý trường mầm non Kindexa dành cho phụ huynh và giáo viên. Không biến app thành ứng dụng học ngoại ngữ. Không sao chép logo, cú Duo, nhân vật, font độc quyền, âm thanh, mã nguồn hoặc asset của Duolingo; học nguyên lý thiết kế và tạo bộ nhận diện nguyên bản. Không tuyên bố tương thích, được tài trợ hoặc liên kết với Duolingo.
 
-- **[R]** = nghiên cứu tài liệu công khai do Duolingo/nhà cung cấp công bố. **[O]** = phân tích quan sát hoặc nguồn thứ ba; không phải design tokens mobile chính thức. **[H]** = yêu cầu/đề xuất riêng cho Hoa Nắng. **[P]** = bằng chứng từ repository dự án. Mọi kích thước, tỷ lệ hình, thời lượng motion, ngân sách và KPI trong đặc tả này là [H] nếu không ghi khác.
+- **[R]** = nghiên cứu tài liệu công khai do Duolingo/nhà cung cấp công bố. **[O]** = phân tích quan sát hoặc nguồn thứ ba; không phải design tokens mobile chính thức. **[H]** = yêu cầu/đề xuất riêng cho Kindexa. **[P]** = bằng chứng từ repository dự án. Mọi kích thước, tỷ lệ hình, thời lượng motion, ngân sách và KPI trong đặc tả này là [H] nếu không ghi khác.
 - MUST: bắt buộc; SHOULD: nên làm, có thể đổi nếu giải trình bằng kiểm thử; MAY: tùy chọn. P0: blocker an toàn/đúng nghiệp vụ/khả năng thao tác; P1: cốt lõi trải nghiệm; P2: tinh chỉnh.
 - `VERIFIED` chỉ khi có bằng chứng chạy/test phù hợp. `IMPLEMENTED_NOT_VERIFIED`, `BLOCKED_EXTERNAL`, `NOT_APPLICABLE`, `TODO` phải ghi rõ nguyên nhân. Không suy từ ảnh mockup ra API hoặc chất lượng production.
 - Tài liệu này đề xuất thay đổi thẩm mỹ so với manifesto và tokens hiện tại, **không ghi đè hợp đồng API, bảo mật, l10n, phân quyền, kiến trúc, release gate**. Chủ dự án phê duyệt nhận diện trước rollout. Tệp `hoa_nang_green_sunshine_tokens.json` là bộ token đề xuất đi kèm, chưa phải schema drop-in của repo.
 - Phạm vi: design foundations, component, illustration/character, icon, animation, audio, copy, UX, accessibility, tài liệu Figma, Flutter, asset pipeline, 51 route và 1 modal theo inventory, testing và release.
-- Phương pháp: đọc nguồn chính thức, đối chiếu phân tích web, đọc file repository nhánh main. Không đo trực tiếp native Duolingo, không có bộ Figma nội bộ, không cài APK Hoa Nắng hoặc chạy test. Không nhận định đây là bản sao pixel-perfect hay thông số nội bộ.
+- Phương pháp: đọc nguồn chính thức, đối chiếu phân tích web, đọc file repository nhánh main. Không đo trực tiếp native Duolingo, không có bộ Figma nội bộ, không cài APK Kindexa hoặc chạy test. Không nhận định đây là bản sao pixel-perfect hay thông số nội bộ.
 
 ## 1. Nghiên cứu Duolingo: điều gì tạo nên bản sắc?
 
@@ -24,23 +24,23 @@ Repository: https://github.com/danhhoa20005/hoa-nang-mobile
 
 [R01] Duolingo mô tả quá trình chuyển từ hình cứng, màu dịu sang hình tròn, màu tươi và nền trắng vào giai đoạn thiết kế Duolingo KIDS và cải tiến sản phẩm năm 2018. Điều đáng học là một ngôn ngữ hình học có thể tái sử dụng cho icon, nhân vật và UI, giúp sản xuất nhanh và nhận biết tốt ở kích thước nhỏ. Hình minh họa cần mang thông tin, có điểm nhấn và nhịp điệu hình khối; phóng đại có chủ đích tạo cảm xúc. Hình đơn giản nhưng không đồng nghĩa thiếu cá tính.
 
-[R02] Khi xây dựng dàn nhân vật con người, Duolingo bắt đầu từ những đặc trưng hình dáng chung của mascot, rồi phân biệt từng người bằng silhouette, tỉ lệ, tính cách và trang phục. Hoa Nắng cần hệ thống tương tự nhưng dùng motif hoa, tia nắng, hạt mầm và đường cong riêng, không dùng lại cấu trúc nhận diện nhân vật Duolingo.
+[R02] Khi xây dựng dàn nhân vật con người, Duolingo bắt đầu từ những đặc trưng hình dáng chung của mascot, rồi phân biệt từng người bằng silhouette, tỉ lệ, tính cách và trang phục. Kindexa cần hệ thống tương tự nhưng dùng motif hoa, tia nắng, hạt mầm và đường cong riêng, không dùng lại cấu trúc nhận diện nhân vật Duolingo.
 
-[R03] Hướng dẫn typography công khai nêu Feather Bold dành cho headline ngắn (font độc quyền); DIN Next Rounded dành cho nội dung dài; Nunito là font thay thế miễn phí có tính tròn. Quy tắc headline Feather trong tài liệu thương hiệu không phải quy tắc áp đặt cho mọi label mobile. Hoa Nắng dùng Nunito và viết tiếng Việt đúng dấu.
+[R03] Hướng dẫn typography công khai nêu Feather Bold dành cho headline ngắn (font độc quyền); DIN Next Rounded dành cho nội dung dài; Nunito là font thay thế miễn phí có tính tròn. Quy tắc headline Feather trong tài liệu thương hiệu không phải quy tắc áp đặt cho mọi label mobile. Kindexa dùng Nunito và viết tiếng Việt đúng dấu.
 
 [R04] Bài viết cải tiến core tabs mô tả cách thống nhất cấp độ header, giảm kiểu chữ, bỏ khung dư thừa, thử prototype, overlay design và dogfooding đa ngôn ngữ/thiết bị. Không phải màn nào cũng cần card; phân nhóm bằng khoảng cách trước, viền khi cần.
 
-[R05] Thiết kế home theo lộ trình giúp người học biết bước tiếp theo. Áp dụng vào Hoa Nắng bằng trình tự công việc thực tế (đến trường → ăn → ngủ → hoạt động → ra về) chứ không dựng cây bài học, XP hoặc khóa trạng thái.
+[R05] Thiết kế home theo lộ trình giúp người học biết bước tiếp theo. Áp dụng vào Kindexa bằng trình tự công việc thực tế (đến trường → ăn → ngủ → hoạt động → ra về) chứ không dựng cây bài học, XP hoặc khóa trạng thái.
 
-[R06] Rive cho phép nhân vật chuyển trạng thái theo dữ liệu và phản ứng của người dùng. Tách pose/mouth/idle và events giúp animation phản hồi thật thay vì clip dài chạy cứng. Với Hoa Nắng không cần lip-sync nếu không có nhiệm vụ rõ ràng.
+[R06] Rive cho phép nhân vật chuyển trạng thái theo dữ liệu và phản ứng của người dùng. Tách pose/mouth/idle và events giúp animation phản hồi thật thay vì clip dài chạy cứng. Với Kindexa không cần lip-sync nếu không có nhiệm vụ rõ ràng.
 
-[R07–R09] Duolingo sử dụng nghiên cứu định tính, thử nghiệm có đối chứng, dữ liệu hành vi và cải tiến lặp. Hoa Nắng đo thời gian hoàn thành tác vụ, tỷ lệ lỗi và mức độ an tâm thay vì tối đa hóa thời gian mở app. [R10] Server-driven UI là cách họ tăng khả năng thử nghiệm; với dự án hiện tại chỉ học nguyên lý cấu hình an toàn, không triển khai SDUI phức tạp ngay.
+[R07–R09] Duolingo sử dụng nghiên cứu định tính, thử nghiệm có đối chứng, dữ liệu hành vi và cải tiến lặp. Kindexa đo thời gian hoàn thành tác vụ, tỷ lệ lỗi và mức độ an tâm thay vì tối đa hóa thời gian mở app. [R10] Server-driven UI là cách họ tăng khả năng thử nghiệm; với dự án hiện tại chỉ học nguyên lý cấu hình an toàn, không triển khai SDUI phức tạp ngay.
 
 [O01–O03] Các tài liệu phân tích công khai về giao diện web cung cấp ví dụ bảng màu, border, nút có đáy cứng. Chúng khác nhau về font/độ bo và không đại diện mọi phiên bản native. Dùng để đối chiếu, không tải font/asset từ CDN không rõ giấy phép, không nhúng mã nguồn của guide khi chưa kiểm tra license.
 
 ### 1.2. Bản đồ chuyển giao nguyên lý
 
-| Nguyên lý | Hoa Nắng làm | Không làm |
+| Nguyên lý | Kindexa làm | Không làm |
 |---|---|---|
 | Nhận diện nhất quán | Trắng + xanh lá + vàng nắng; silhouette tròn; bộ token duy nhất | Copy chữ Duolingo hoặc biểu tượng cú |
 | Tactile UI | Nút đáy 4dp, mặt nút hạ xuống khi nhấn, viền rõ | Đổ bóng mờ toàn trang, glassmorphism, hiệu ứng 3D clay |
@@ -51,7 +51,7 @@ Repository: https://github.com/danhhoa20005/hoa-nang-mobile
 | Động lực tích cực | Xác nhận đã hoàn tất, lời nhắc tùy chọn | Thông báo đổ lỗi, tạo áp lực phụ huynh |
 | Tinh chỉnh dựa trên test | Test prototype, overlay, usability | Thay API, fake số liệu hoặc bỏ role guard để đẹp |
 
-## 2. Baseline Hoa Nắng và các ràng buộc bất biến
+## 2. Baseline Kindexa và các ràng buộc bất biến
 
 [P01–P06] Kiểm tra các file `README.md`, `AGENTS.md`, `design-system/tokens.json`, `docs/SCREEN_INVENTORY.md`, `docs/02_API_CONTRACT.md`, `lib/core/theme/app_colors.dart`, `lib/core/theme/app_tokens.dart`, `lib/features/auth/presentation/pages/login_page.dart` và `pubspec.yaml` trên main.
 
@@ -68,9 +68,9 @@ Repository: https://github.com/danhhoa20005/hoa-nang-mobile
 
 ### 3.1. Hướng Green & Sunshine
 
-[H] Nền trắng là canvas chính; xanh lá sáng là dấu nhận diện/action; vàng là màu đặc trưng của mascot Hoa Nắng. Giữ vai trò bằng label và icon thay vì hai bộ màu UI rời nhau. Một màn thông thường chỉ một CTA chính xanh, icon minh họa dùng 1–3 màu bổ trợ. Tỷ lệ gợi ý 70–80% diện tích trung tính, 10–20% xanh, còn lại vàng/sky/pink tùy ngữ cảnh, không phải công thức cứng. Ảnh trẻ thật chỉ sử dụng nếu quyền và nguồn hợp lệ.
+[H] Nền trắng là canvas chính; xanh lá sáng là dấu nhận diện/action; vàng là màu đặc trưng của mascot Kindexa. Giữ vai trò bằng label và icon thay vì hai bộ màu UI rời nhau. Một màn thông thường chỉ một CTA chính xanh, icon minh họa dùng 1–3 màu bổ trợ. Tỷ lệ gợi ý 70–80% diện tích trung tính, 10–20% xanh, còn lại vàng/sky/pink tùy ngữ cảnh, không phải công thức cứng. Ảnh trẻ thật chỉ sử dụng nếu quyền và nguồn hợp lệ.
 
-| Palette tham chiếu [O] | HEX | Cách dùng ở Hoa Nắng |
+| Palette tham chiếu [O] | HEX | Cách dùng ở Kindexa |
 |---|---|---|
 | Green | #58CC02 | Brand, mặt nút xanh với chữ tối |
 | Light green | #89E219 | Highlight minh họa, progress highlight |
@@ -86,7 +86,7 @@ Repository: https://github.com/danhhoa20005/hoa-nang-mobile
 | Red | #FF4B4B | Cảnh báo minh họa; text lỗi dùng màu đậm |
 | Purple | #CE82FF | Ngủ nghỉ, hoạt động |
 
-Bảng màu tham khảo từ [O01–O03]; đối chiếu brand palette qua bản lưu/nguồn phân tích do trang gốc một số đường dẫn chuyển hướng. Màu sắc riêng của Hoa Nắng phải được kiểm tra tương phản theo cặp, không coi mọi màu thương hiệu tự nhiên đạt accessibility.
+Bảng màu tham khảo từ [O01–O03]; đối chiếu brand palette qua bản lưu/nguồn phân tích do trang gốc một số đường dẫn chuyển hướng. Màu sắc riêng của Kindexa phải được kiểm tra tương phản theo cặp, không coi mọi màu thương hiệu tự nhiên đạt accessibility.
 
 ### 3.2. Semantic tokens (bắt buộc dùng theo vai trò)
 
@@ -210,7 +210,7 @@ Mỗi input có label thật (persistent/floating), helper khi cần; placeholde
 
 Giữ 5 tab ParentShell và 5 tab TeacherShell theo route đã có. Parent: Trang chủ, Sổ bé, Đón trả, Tin nhắn, Tài khoản. Teacher: Hôm nay, Lớp, Chăm sóc, Tin nhắn, Cá nhân. Tab icons là một family; selected dùng nền xanh nhạt + icon xanh đậm + chữ, không dựa riêng vào màu. Badge chỉ khi unread thực, cap `99+` nếu cần; screen reader đọc số thật. Tác vụ sâu có back, không thay role. Deep link phải qua guard; reload tab không làm mất state bừa. Dùng route hiện có, không hardcode path bên ngoài AppPaths.
 
-## 7. Illustration Bible — ngôn ngữ hình khối Hoa Nắng
+## 7. Illustration Bible — ngôn ngữ hình khối Kindexa
 
 Đây là phần bắt buộc với designer, model tạo ảnh và agent. Tất cả minh họa tạo mới theo [H], lấy nguyên lý hình học từ [R01,R02], không tái tạo asset Duolingo.
 
@@ -282,7 +282,7 @@ Không gán giới tính/nghề nghiệp cố định qua màu hay tính cách; 
 | Character model sheet | 256 artboard mỗi pose | same scale, pivot, face, palette |
 | Hero welcome | 320×240 hoặc 4:3 vector | ≤3 subjects, nhiều khoảng trắng; chỉ một điểm nhấn |
 | Empty state | 128×128 | gần CTA nhưng không lấn text |
-| App icon | master 1024×1024 | biểu tượng Hoa Nắng riêng; theo safe zone adaptive icon iOS/Android; không text nhỏ |
+| App icon | master 1024×1024 | biểu tượng Kindexa riêng; theo safe zone adaptive icon iOS/Android; không text nhỏ |
 | Brand mark | vector | khoảng trống ≥1/4 icon, light/dark/mono; không chế lại từ Duolingo wordmark |
 
 Không mix outline mảnh, emoji, clay icon, ảnh render 3D trong cùng thư viện. Functional icon cần mô tả thật: meal (muỗng/bát), sleep (trăng/giường), care (tim), learning (sách/khối), attendance (calendar check), pickup (người + check), leave (calendar), finance (receipt), health (cross/medical kit), message (bubble), profile (person). Mỗi icon có trạng thái selected/unselected nếu cần; trạng thái phải giữ nghĩa khi nhìn grayscale.
@@ -292,7 +292,7 @@ Không mix outline mảnh, emoji, clay icon, ảnh render 3D trong cùng thư vi
 ### 8.1. Quy trình từ ý tưởng đến file Flutter
 
 1. Inventory asset hiện tại, route dùng, style, kích thước thật, quyền. Không xóa asset cũ trước khi verify tất cả reference. Chụp screenshot baseline. Đặt naming convention trước.
-2. Dựng moodboard từ nguồn công khai (chỉ xem nghiên cứu) và shape grammar Hoa Nắng. Dựng mascot model sheet master và duyệt một lần. Sau đó dùng sheet làm reference nội bộ cho các pose, không prompt từ đầu mỗi ảnh.
+2. Dựng moodboard từ nguồn công khai (chỉ xem nghiên cứu) và shape grammar Kindexa. Dựng mascot model sheet master và duyệt một lần. Sau đó dùng sheet làm reference nội bộ cho các pose, không prompt từ đầu mỗi ảnh.
 3. Sử dụng Banana/Gemini hoặc model ảnh phù hợp để tạo concept/pose sheet raster, nếu môi trường có quyền. Ghi model/version, prompt, seed nếu có, nguồn tham chiếu hợp lệ, thời điểm, license. Không yêu cầu model trích lại asset Duolingo. Không upload thông tin trẻ hoặc dữ liệu thật.
 4. Vẽ lại bằng Figma/Inkscape/Illustrator hoặc code SVG primitive. Auto trace chỉ là bản nháp: tối ưu path, sửa node, làm phẳng màu, giữ layer theo rig. SVG chuẩn phải là vector thực; không đổi đuôi PNG, không embed base64 raster cho icon vector, không script/external URL/filter nặng.
 5. Xuất từng asset độc lập, viewBox chuẩn, nền trong, không text UI trong ảnh, no crop. Preview light/dark, 1x/2x/3x, ở 24/48/96dp. Lint XML, validate svg renderer Flutter và compile vector_graphics khi thích hợp. Các mask/clip/filter chỉ dùng khi đã verify.
@@ -302,16 +302,16 @@ Không mix outline mảnh, emoji, clay icon, ảnh render 3D trong cùng thư vi
 ### 8.2. Prompt master (copy vào model chuyên ảnh)
 
 ```text
-Create an ORIGINAL flat 2D vector-style character for Hoa Nắng, a Vietnamese preschool family communication app. The character is a small smiling sunshine flower, NOT an owl and NOT any existing brand character. Use a round warm-yellow face, eight softly rounded sun rays and two simple green leaves, a compact silhouette, tiny expressive oval eyes, a simple curved mouth, clear large geometric shapes. Palette: #FFC800 #FFE16B #58CC02 #58A700 #203300, optional small orange accent. No outlines around the whole character, no gradients, no 3D clay, no texture, no glossy lighting, no detailed fingers, no realistic human features. Friendly, reassuring, professional, playful in moderation. Center on a 256x256 conceptual grid with safe clear margins. Flat opaque color fills, clean edges, transparent background if supported. No typography, no UI, no watermark, no existing brand logo. Keep silhouette legible at 48px. Output one isolated character; use the approved Hoa Nắng model sheet for exact proportions, face, ray count and colors. Result is a concept raster to be redrawn and validated as real vector before shipping.
+Create an ORIGINAL flat 2D vector-style character for Kindexa, a Vietnamese preschool family communication app. The character is a small smiling sunshine flower, NOT an owl and NOT any existing brand character. Use a round warm-yellow face, eight softly rounded sun rays and two simple green leaves, a compact silhouette, tiny expressive oval eyes, a simple curved mouth, clear large geometric shapes. Palette: #FFC800 #FFE16B #58CC02 #58A700 #203300, optional small orange accent. No outlines around the whole character, no gradients, no 3D clay, no texture, no glossy lighting, no detailed fingers, no realistic human features. Friendly, reassuring, professional, playful in moderation. Center on a 256x256 conceptual grid with safe clear margins. Flat opaque color fills, clean edges, transparent background if supported. No typography, no UI, no watermark, no existing brand logo. Keep silhouette legible at 48px. Output one isolated character; use the approved Kindexa model sheet for exact proportions, face, ray count and colors. Result is a concept raster to be redrawn and validated as real vector before shipping.
 ```
 
 Prompt sheet: thêm `Create a 4-view turnaround: front, three-quarter, side, back. Same scale, same proportions, same palette, evenly spaced artboards. Do not redesign the character between views. No text. No cropped parts.` Tách mỗi pose thành file nguồn riêng sau dựng vector; không chỉ cắt ảnh nếu yêu cầu vector thật.
 
-Prompt expression: `Using the approved Hoa Nắng mascot model sheet, create 6 separate facial expressions: neutral smile, curious, happy, blinking, focused, gentle concern. Preserve the exact outer silhouette, rays, eye positions and palette. Vary only eyelids, pupils, brows and mouth. Each expression centered and consistent scale.`
+Prompt expression: `Using the approved Kindexa mascot model sheet, create 6 separate facial expressions: neutral smile, curious, happy, blinking, focused, gentle concern. Preserve the exact outer silhouette, rays, eye positions and palette. Vary only eyelids, pupils, brows and mouth. Each expression centered and consistent scale.`
 
 Prompt icon: `Original set of twelve flat feature icons for a preschool management app: meal bowl, nap moon, book blocks, check-in calendar, pickup authorized adult, absence calendar, menu, health kit, receipt, chat bubble, school announcement, profile. Each in its own 64x64 grid, consistent optical weight, rounded geometric forms, 2–3 flat colors, readable at 24–48px. No text, no shadows, no 3D, no gradients, no background. Create original shapes, no copied icons.`
 
-Prompt scene: `Original minimal flat vector welcome spot for Hoa Nắng: sunshine mascot waves beside a simple leaf and a book, white/transparent background, lots of negative space, palette green/yellow, no full school landscape, no UI elements, no text, no realistic children. Use approved character sheet. Composition readable at 160dp.`
+Prompt scene: `Original minimal flat vector welcome spot for Kindexa: sunshine mascot waves beside a simple leaf and a book, white/transparent background, lots of negative space, palette green/yellow, no full school landscape, no UI elements, no text, no realistic children. Use approved character sheet. Composition readable at 160dp.`
 
 ### 8.3. Export, density và hiệu năng
 
@@ -343,7 +343,7 @@ Prompt scene: `Original minimal flat vector welcome spot for Hoa Nắng: sunshin
 
 ## 10. UX writing, thông báo và đạo đức thiết kế
 
-[R08,R12] Học cách nói ngắn, tích cực và điều chỉnh tone theo hoàn cảnh; Hoa Nắng không sử dụng guilt trip hoặc meme để ép phụ huynh tương tác. Người dùng là người lớn bận rộn; ngôn ngữ rõ việc, đúng nguồn dữ liệu.
+[R08,R12] Học cách nói ngắn, tích cực và điều chỉnh tone theo hoàn cảnh; Kindexa không sử dụng guilt trip hoặc meme để ép phụ huynh tương tác. Người dùng là người lớn bận rộn; ngôn ngữ rõ việc, đúng nguồn dữ liệu.
 
 | Không dùng | Dùng |
 |---|---|
@@ -365,7 +365,7 @@ Gamification: chỉ ứng dụng tiến độ công việc thật, checklist, fe
 
 ### 11.1. Auth — P0, sửa đầu tiên
 
-Login layout 390×844 tham chiếu: SafeArea → header nhỏ (brand mark + tên Hoa Nắng) → mascot 96–128 → headline 28 → supporting 16 → form. Lề 24, gap header/mascot 20–24, headline/body 8, body/form 24; username/password min54, gap12. Mã trường chỉ hiển thị khi contract yêu cầu hoặc đã có ngữ cảnh, giữ giá trị hợp lệ; không khóa chiều cao. CTA min54, margin top24. Helper “Tài khoản do nhà trường cấp. Liên hệ nhà trường nếu cần hỗ trợ.” nếu đúng quy trình. Không Google/Apple/OTP/register button giả. Không đặt checkbox chọn role. AuthBloc/route guard quyết định đích. Khi keyboard mở co hoặc ẩn mascot, scroll input đang focus. Giữ signed-out banner, school suspended, account locked, rate-limit, network, unsupported role; lỗi chung không rò account. Form không clear vô cớ khi thất bại; không persist mật khẩu.
+Login layout 390×844 tham chiếu: SafeArea → header nhỏ (brand mark + tên Kindexa) → mascot 96–128 → headline 28 → supporting 16 → form. Lề 24, gap header/mascot 20–24, headline/body 8, body/form 24; username/password min54, gap12. Mã trường chỉ hiển thị khi contract yêu cầu hoặc đã có ngữ cảnh, giữ giá trị hợp lệ; không khóa chiều cao. CTA min54, margin top24. Helper “Tài khoản do nhà trường cấp. Liên hệ nhà trường nếu cần hỗ trợ.” nếu đúng quy trình. Không Google/Apple/OTP/register button giả. Không đặt checkbox chọn role. AuthBloc/route guard quyết định đích. Khi keyboard mở co hoặc ẩn mascot, scroll input đang focus. Giữ signed-out banner, school suspended, account locked, rate-limit, network, unsupported role; lỗi chung không rò account. Form không clear vô cớ khi thất bại; không persist mật khẩu.
 
 Concept đăng ký: chỉ tồn tại trong Figma/QA preview, label rõ `CONCEPT / BLOCKED_API`; CTA không liên kết production. Nếu owner muốn triển khai, mở hạng mục backend riêng: xác định onboarding invite hoặc cấp tài khoản do trường, tenant binding, server-side role, consent, recovery, rate limit, chống enumeration, test cross-tenant. **Không tự bật `/auth/register` hay bỏ kiểm soát.** Luồng quên mật khẩu chỉ thêm nếu có contract hoặc quy trình liên hệ thật.
 
@@ -580,8 +580,8 @@ Sao chép đoạn sau, đặt tài liệu và token JSON vào thư mục làm vi
 
 ```text
 ROLE: Lead Product Designer + Senior Flutter Engineer + Illustration/Motion Lead + QA/Security Reviewer.
-PROJECT: https://github.com/danhhoa20005/hoa-nang-mobile
-OBJECTIVE: Migrate existing Hoa Nắng Mobile from Royal Indigo + 3D Clay to the approved Green & Sunshine flat-vector design language inspired by Duolingo's public principles. Preserve all business behavior, API contracts, role/tenant isolation, privacy, routes, Clean Architecture and full BLoC. Do not use Cubit. No proprietary Duolingo fonts, art, audio, logos or copied assets.
+PROJECT: https://github.com/danhhoa20005/kindexa
+OBJECTIVE: Migrate existing Kindexa from Royal Indigo + 3D Clay to the approved Green & Sunshine flat-vector design language inspired by Duolingo's public principles. Preserve all business behavior, API contracts, role/tenant isolation, privacy, routes, Clean Architecture and full BLoC. Do not use Cubit. No proprietary Duolingo fonts, art, audio, logos or copied assets.
 INPUTS: HOA_NANG_UI_UX_MASTER_SPEC.md and hoa_nang_green_sunshine_tokens.json. Read AGENTS.md, README, existing tokens, API contract, screen inventory, actual routes/theme/components/assets, tests. Confirm HEAD and baseline; never overwrite unrelated user changes. Treat project code and current API contract as source of truth for behavior; document conflicts with this spec.
 PLAN: Inventory routes, screens, assets and components. Build a task graph with P0/P1/P2, acceptance criteria, dependencies, owners and evidence. First migrate shared tokens and theme, then component gallery/tests, then original mascot/icon assets, then auth, parent and teacher flows, then motion and QA. Use separate branches/worktrees for parallel workers if available; lead controls shared files, merges after review. Do not create duplicate token systems or break core->app dependency direction.
 DESIGN: Use Nunito local assets; bright green #58CC02 with dark #203300 CTA text (or accessible darker green with white); white canvas, 2dp useful borders, hard 4dp tactile lip, rounded geometry, 4dp spacing grid. All screen sizes are logical minimums and must adapt to text scale and keyboard. Build original flat vector mascot and icons from model sheet; AI image tools can create concepts but redraw as validated SVG, not fake vector. Use Rive only after compatibility/size spike and provide static fallback; honor reduce motion.
@@ -623,11 +623,11 @@ Nguồn thứ ba, **không phải token native chính thức**:
 
 Nguồn repository dự án (nhánh main lúc đọc; agent phải xác minh HEAD mới):
 
-- P01 https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/README.md — architecture, feature list, lệnh test.
-- P02 https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/AGENTS.md — dependency direction, BLoC, security, API behavior.
-- P03 https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/design-system/tokens.json — v2.0.0, SHA blob `66e9311e9eec39a59bf7c5ec198f0f82cbf70dd8`; https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/lib/core/theme/app_colors.dart ; https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/lib/core/theme/app_tokens.dart.
-- P04 https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/docs/SCREEN_INVENTORY.md — SHA blob `0882e4c366dd48f749652a3b25da75b27049e739`.
-- P05 https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/docs/02_API_CONTRACT.md — SHA blob `01e12e67a8e6ce135e2ec56e64e701ba78c98055` (documented contract, không gọi API trong phiên nghiên cứu).
-- P06 https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/lib/features/auth/presentation/pages/login_page.dart ; https://github.com/danhhoa20005/hoa-nang-mobile/blob/main/pubspec.yaml — auth layout hiện tại, fonts, dependencies.
+- P01 https://github.com/danhhoa20005/kindexa/blob/main/README.md — architecture, feature list, lệnh test.
+- P02 https://github.com/danhhoa20005/kindexa/blob/main/AGENTS.md — dependency direction, BLoC, security, API behavior.
+- P03 https://github.com/danhhoa20005/kindexa/blob/main/design-system/tokens.json — v2.0.0, SHA blob `66e9311e9eec39a59bf7c5ec198f0f82cbf70dd8`; https://github.com/danhhoa20005/kindexa/blob/main/lib/core/theme/app_colors.dart ; https://github.com/danhhoa20005/kindexa/blob/main/lib/core/theme/app_tokens.dart.
+- P04 https://github.com/danhhoa20005/kindexa/blob/main/docs/SCREEN_INVENTORY.md — SHA blob `0882e4c366dd48f749652a3b25da75b27049e739`.
+- P05 https://github.com/danhhoa20005/kindexa/blob/main/docs/02_API_CONTRACT.md — SHA blob `01e12e67a8e6ce135e2ec56e64e701ba78c98055` (documented contract, không gọi API trong phiên nghiên cứu).
+- P06 https://github.com/danhhoa20005/kindexa/blob/main/lib/features/auth/presentation/pages/login_page.dart ; https://github.com/danhhoa20005/kindexa/blob/main/pubspec.yaml — auth layout hiện tại, fonts, dependencies.
 
 **Kết luận:** Green & Sunshine là một hệ thống thiết kế riêng, không phải một bộ ảnh mockup. Chất lượng cuối cùng phải được chứng minh bằng assets có nguồn hợp lệ, token nhất quán, widget có hành vi đúng, trải nghiệm thật của phụ huynh/giáo viên và các cổng kiểm thử an toàn.

@@ -78,8 +78,8 @@ final DateTime _kSchoolMorningUtc = DateTime.utc(2026, 12, 4, 0, 45); // 07:45 I
 
 const Tenant _kTenantA = Tenant(
   id: 'tn-a',
-  code: 'HOANANG-A',
-  name: 'Mầm non Hoa Nắng Cơ Sở A',
+  code: 'KINDEXA-A',
+  name: 'Mầm non Kindexa Cơ Sở A',
   status: 'active',
   moduleGateConfigured: true,
   enabledModules: [
@@ -98,8 +98,8 @@ const Tenant _kTenantA = Tenant(
 
 const Tenant _kTenantB = Tenant(
   id: 'tn-b',
-  code: 'HOANANG-B',
-  name: 'Mầm non Hoa Nắng Cơ Sở B',
+  code: 'KINDEXA-B',
+  name: 'Mầm non Kindexa Cơ Sở B',
   status: 'active',
   moduleGateConfigured: true,
   enabledModules: [
@@ -2499,7 +2499,7 @@ void main() {
     );
 
     testWidgets(
-      'E2E-10: Cách ly tuyệt đối Trường A (HOANANG-A) vs Trường B (HOANANG-B) qua SessionScope switch & 403 TENANT_MISMATCH / 404 -> 0 giữ lại dữ liệu chéo trường',
+      'E2E-10: Cách ly tuyệt đối Trường A (KINDEXA-A) vs Trường B (KINDEXA-B) qua SessionScope switch & 403 TENANT_MISMATCH / 404 -> 0 giữ lại dữ liệu chéo trường',
       (tester) async {
         await sl.reset();
         final server = _InMemorySchoolServer(clock: () => _kSchoolMorningUtc);
@@ -2537,7 +2537,7 @@ void main() {
         expect(crossTenantClassRes.failureOrNull, isA<ForbiddenFailure>());
         expect(crossTenantClassRes.failureOrNull?.code, 'TENANT_MISMATCH');
 
-        // 2. Kiểm chứng SessionScope hủy và tạo mới hoàn toàn BLoC khi chuyển HOANANG-A -> HOANANG-B (kể cả khi response cũ đến muộn).
+        // 2. Kiểm chứng SessionScope hủy và tạo mới hoàn toàn BLoC khi chuyển KINDEXA-A -> KINDEXA-B (kể cả khi response cũ đến muộn).
         var activeActor = _parentAActor;
         final dynamicPortal = _DelegatingPortal(() => server.portalFor(activeActor));
 
@@ -2611,7 +2611,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('HOANANG-A|Nguyễn Minh Anh|NO_CLASS|4'), findsOneWidget);
+        expect(find.text('KINDEXA-A|Nguyễn Minh Anh|NO_CLASS|4'), findsOneWidget);
 
         // Khởi tạo 1 request tải lại danh sách con của Tenant A bị treo trên đường truyền trước khi đổi sang Tenant B.
         final staleTenantACompleter = Completer<Result<List<StudentSummary>>>();
@@ -2629,7 +2629,7 @@ void main() {
           ..add(const ChildSelectorRefreshed());
         await tester.pump();
 
-        // Chuyển thẳng phiên sang Phụ huynh thuộc Trường B (HOANANG-B).
+        // Chuyển thẳng phiên sang Phụ huynh thuộc Trường B (KINDEXA-B).
         activeActor = _parentTenantBActor;
         const nextParentBAuth = AuthState(status: AuthStatus.authenticated, session: sessionTenantBParent);
         when(() => authBloc.state).thenReturn(nextParentBAuth);
@@ -2645,7 +2645,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('HOANANG-B|Phạm Khánh Ngân|NO_CLASS|1'), findsOneWidget);
+        expect(find.text('KINDEXA-B|Phạm Khánh Ngân|NO_CLASS|1'), findsOneWidget);
         expect(find.textContaining('Nguyễn Minh Anh'), findsNothing);
 
         // Chuyển tiếp sang Giáo viên Trường B -> xóa sạch danh sách con của Phụ huynh Trường B, chỉ nạp Lớp Chồi B1.
@@ -2655,7 +2655,7 @@ void main() {
         authStream.add(nextTeacherBAuth);
         await tester.pumpAndSettle();
 
-        expect(find.text('HOANANG-B|NO_CHILD|Lớp Chồi B1|0'), findsOneWidget);
+        expect(find.text('KINDEXA-B|NO_CHILD|Lớp Chồi B1|0'), findsOneWidget);
       },
     );
 
@@ -2699,8 +2699,8 @@ void main() {
             ),
             tenant: Tenant(
               id: 'tn-a',
-              code: 'HOANANG-A',
-              name: 'Mầm non Hoa Nắng Cơ Sở A',
+              code: 'KINDEXA-A',
+              name: 'Mầm non Kindexa Cơ Sở A',
               status: 'active',
               moduleGateConfigured: true,
               enabledModules: modules,

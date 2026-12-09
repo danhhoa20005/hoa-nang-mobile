@@ -50,14 +50,13 @@ const _allowedLibDiacriticPaths = <String, Set<String>>{
     "'Hrê'",
   },
   'core/formatting/formatters.dart': {"'bé'", "'cô'"},
-  'core/widgets/hn_management_layout.dart': {"'Hoa Nắng'"},
   'features/classrooms/presentation/widgets/student_detail_sections.dart': {"'nữ'"},
   'features/health/presentation/pages/student_profile_page.dart': {"'nữ'", "'khác'"},
   'features/pickups/presentation/bloc/teacher_pickup_bloc.dart': {"'vắng'", "'nghỉ có phép'", "'điểm danh'"},
   'features/students/data/mappers/student_mapper.dart': {"'nữ'", "'khác'"},
 };
 
-const _allowedEnArbDiacriticKeys = <String>{'parentHomeExploreBannerLine2', 'settingsLanguageVi'};
+const _allowedEnArbDiacriticKeys = <String>{'settingsLanguageVi'};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -225,7 +224,7 @@ void main() {
         for (final widget in tester.widgetList<Text>(find.byType(Text))) {
           final text = widget.data ?? widget.textSpan?.toPlainText() ?? '';
           if (text.isEmpty) continue;
-          final sanitized = text.replaceAll('Hoa Nắng', '');
+          final sanitized = text.replaceAll('Kindexa', '');
           if (_viDiacriticRe.hasMatch(sanitized) || _viAcronymRe.hasMatch(sanitized)) {
             leaked.add(text);
           }

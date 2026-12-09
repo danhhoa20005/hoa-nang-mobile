@@ -2362,7 +2362,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatSafetyBody =>
-      'Hoa Nang messaging only connects verified parents with their child\'s homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.';
+      'Kindexa messaging only connects verified parents with their child\'s homeroom teachers.\n\n• To hide a thread from your inbox, choose \"Archive conversation\".\n• For inappropriate content or urgent concerns, take a screenshot and escalate directly to the school office or Principal for official review.';
 
   @override
   String get rdChatFilterInbox => 'Inbox';
@@ -2714,7 +2714,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get appName => 'Hoa Nang School';
+  String get appName => 'Kindexa';
 
   @override
   String get commonRetry => 'Retry';
@@ -2955,7 +2955,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSchoolCode => 'School code';
 
   @override
-  String get authSchoolCodeHint => 'e.g. HOANANG-A';
+  String get authSchoolCodeHint => 'e.g. KINDEXA-A';
 
   @override
   String get authSchoolCodeRequired => 'This account exists in several schools. Please enter the school code.';
@@ -3170,7 +3170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get authBrandShort => 'Hoa Nang';
+  String get authBrandShort => 'Kindexa';
 
   @override
   String get authBrandPillPreschool => 'Preschool';
@@ -9914,7 +9914,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parentHomeExploreBannerLine1 => 'Explore every day';
 
   @override
-  String get parentHomeExploreBannerLine2 => 'together at Hoa Nắng';
+  String get parentHomeExploreBannerLine2 => 'together at Kindexa';
 
   @override
   String get parentHomeUnverifiedBadge => 'Unverified';
@@ -13692,7 +13692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTextSizeLarge => 'Large';
 
   @override
-  String get settingsTextSizePreview => 'Hoa Nang accompanies your child every day';
+  String get settingsTextSizePreview => 'Kindexa accompanies your child every day';
 
   @override
   String get settingsHaptics => 'Haptic feedback';
@@ -13782,7 +13782,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTerms => 'Terms of use';
 
   @override
-  String get settingsTermsIntro => 'Guidelines for using the Hoa Nang School portal for parents and school staff.';
+  String get settingsTermsIntro => 'Guidelines for using the Kindexa portal for parents and school staff.';
 
   @override
   String get settingsTermsAccountsTitle => 'School-provisioned accounts';
@@ -14026,7 +14026,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuShortcutStudentLeaves => 'Student leave requests';
 
   @override
-  String get brandKitTitle => 'Hoa Nang Brand Kit';
+  String get brandKitTitle => 'Kindexa Brand Kit';
 
   @override
   String get brandKitTabLogo => 'Logo';
@@ -14141,7 +14141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brandKitGlassFullBody => '3D Sprout Full Body';
 
   @override
-  String get brandKitGlassBadge => 'Hoa Nang Badge';
+  String get brandKitGlassBadge => 'Kindexa Badge';
 
   @override
   String get brandKitGlassAppIconTransparent => '3D App Icon Transparent';
@@ -14388,7 +14388,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpdateAvailableMessage =>
-      'A newer release of Hoa Nang School is available. You can review the release details via the official link below.';
+      'A newer release of Kindexa is available. You can review the release details via the official link below.';
 
   @override
   String settingsUpdateCurrentBadge(String version) {
@@ -14440,7 +14440,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpdatePermissionRequired =>
-      'Please allow installing updates from Hoa Nang School in the Settings screen that opened. Installation will resume automatically when you return.';
+      'Please allow installing updates from Kindexa in the Settings screen that opened. Installation will resume automatically when you return.';
 
   @override
   String get settingsUpdateInstallerLaunched =>
@@ -14503,6 +14503,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPushOpenOsBtn => 'Open device notification settings';
+
+  @override
+  String get menuSectionSchoolCoordination => 'School coordination';
+
+  @override
+  String get menuSectionPrincipalLeadership => 'Leadership & school comms';
+
+  @override
+  String get menuSectionPersonalHr => 'Timekeeping & personal HR';
+
+  @override
+  String get settingsSectionAccountSecurity => 'Account & security';
+
+  @override
+  String get settingsSectionSupportLegal => 'Support & legal';
+
+  @override
+  String get menuSubParentAttendance => 'Monthly attendance & absences';
+
+  @override
+  String get menuSubParentNutrition => 'Daily meals & weekly nutrition';
+
+  @override
+  String get menuSubParentLeave => 'Submit leave notice to teachers';
+
+  @override
+  String get menuSubParentClassNews => 'Classroom updates from teachers';
+
+  @override
+  String get menuSubChildProfile => 'Student details & class history';
+
+  @override
+  String get menuSubChildHealth => 'Growth metrics & allergy alerts';
+
+  @override
+  String get menuSubProfileRequests => 'Request student record updates';
+
+  @override
+  String get menuSubTuition => 'Invoices, receipts & payment history';
+
+  @override
+  String get menuSubNotifications => 'School alerts & system reminders';
+
+  @override
+  String get menuSubFeedback => 'Send feedback to school leadership';
+
+  @override
+  String get menuSubCareBook => 'Daily meals, naps & activity log';
+
+  @override
+  String get menuSubParentPickup => 'Authorized guardians & pickup OTP';
+
+  @override
+  String get menuSubMessages => 'Direct in-app messaging';
+
+  @override
+  String get menuSubClassAttendance => 'Roll call, late arrivals & absences';
+
+  @override
+  String get menuSubTeacherPickups => 'Verify guardians & child handover';
+
+  @override
+  String get menuSubStudentLeaves => 'Review parent-submitted leave notes';
+
+  @override
+  String get menuSubTeacherClassNews => 'Post class news & parent updates';
+
+  @override
+  String get menuSubClassAllergies => 'Meal servings & allergy warnings';
+
+  @override
+  String get menuSubAssignedTasks => 'Assigned tasks & progress updates';
+
+  @override
+  String get menuSubAssignDeptTasks => 'Assign & track department tasks';
+
+  @override
+  String get menuSubPrincipalClassNews => 'Monitor announcements across classes';
+
+  @override
+  String get menuSubInternalNotices => 'Internal memos & staff bulletins';
+
+  @override
+  String get menuSubTimekeeping => 'Clock in/out & attendance adjustments';
+
+  @override
+  String get menuSubSchedule => 'Weekly shifts & duty schedule';
+
+  @override
+  String get menuSubTimesheets => 'Review & confirm monthly timesheets';
+
+  @override
+  String get menuSubStaffLeave => 'Submit & track personal leave';
+
+  @override
+  String get menuSubPayroll => 'Monthly salary & allowance breakdown';
+
+  @override
+  String get menuSubTabDestination => 'Open main workspace tab';
+
+  @override
+  String get shellBackAgainToExit => 'Swipe or press back again to exit the app';
 
   @override
   String get payrollTitle => 'My Payslip';

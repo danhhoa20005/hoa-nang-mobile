@@ -1,4 +1,4 @@
-# Hoa Nắng Mobile — Báo Cáo Kiểm Chứng Thực Tế (`VERIFICATION_REPORT.md`)
+# Kindexa — Báo Cáo Kiểm Chứng Thực Tế (`VERIFICATION_REPORT.md`)
 
 - **Ngày đo:** `2026-12-04`
 - **Môi trường host:** macOS (`arm64`), Flutter `3.44.4` (stable), Dart `3.12.2`, Python `3.11` (`.venv` pinned), Android SDK / `adb`

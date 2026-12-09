@@ -42,7 +42,7 @@ void main() {
         expect(
           () => AuthMapper.session(
             userMap: userMap,
-            tenantMap: {'_id': 't-1', 'code': 'HN01', 'name': 'Hoa Nắng', 'status': status},
+            tenantMap: {'_id': 't-1', 'code': 'HN01', 'name': 'Kindexa', 'status': status},
           ),
           throwsA(
             isA<AppException>().having((e) => e.failure, 'failure', const ForbiddenFailure(code: 'TENANT_SUSPENDED')),
@@ -53,7 +53,7 @@ void main() {
 
       final activeSession = AuthMapper.session(
         userMap: userMap,
-        tenantMap: const {'_id': 't-1', 'code': 'HN01', 'name': 'Hoa Nắng', 'status': 'active'},
+        tenantMap: const {'_id': 't-1', 'code': 'HN01', 'name': 'Kindexa', 'status': 'active'},
       );
       expect(activeSession.tenant.status, 'active');
     });

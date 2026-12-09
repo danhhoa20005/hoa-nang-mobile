@@ -12,7 +12,7 @@ import '../../../auth/presentation/widgets/brand_mark.dart';
 
 export 'brand_kit_media_sections.dart';
 
-/// Mục tài nguyên PNG hiển thị trong thư viện nhận diện Hoa Nắng.
+/// Mục tài nguyên PNG hiển thị trong thư viện nhận diện Kindexa.
 class BrandKitEntry {
   const BrandKitEntry(this.label, this.asset, {this.darkBackdrop = false});
 

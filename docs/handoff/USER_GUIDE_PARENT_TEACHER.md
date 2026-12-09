@@ -1,4 +1,4 @@
-# HƯỚNG DẪN SỬ DỤNG ỨNG DỤNG HOA NẮNG MOBILE — PHỤ HUYNH & GIÁO VIÊN (MỤC `116.4`)
+# HƯỚNG DẪN SỬ DỤNG ỨNG DỤNG KINDEXA MOBILE — PHỤ HUYNH & GIÁO VIÊN (MỤC `116.4`)
 
 Tài liệu hướng dẫn thao tác nhanh cho người dùng cuối và đội kiểm thử nghiệm thu nội bộ trên hai không gian làm việc **Phụ huynh** và **Giáo viên**.
 
@@ -9,7 +9,7 @@ Tài liệu hướng dẫn thao tác nhanh cho người dùng cuối và đội 
 1. **Màn giới thiệu (Onboarding):** Ở lần mở đầu tiên, vuốt xem 3 trang giới thiệu hoặc nhấn **Bỏ qua** để vào thẳng màn Đăng nhập.
 2. **Đăng nhập:**
    - Nhập **Tài khoản** (SĐT đối với Phụ huynh hoặc tên đăng nhập nhân sự đối với Giáo viên) và **Mật khẩu**.
-   - Nếu hệ thống yêu cầu phân biệt cơ sở hoặc đã lưu sẵn từ phiên trước, ô **Mã trường** (ví dụ `HOANANG-A`) sẽ tự động hiển thị; cũng có thể bấm nút **Mã trường** để mở nhập thủ công.
+   - Nếu hệ thống yêu cầu phân biệt cơ sở hoặc đã lưu sẵn từ phiên trước, ô **Mã trường** (ví dụ `KINDEXA-A`) sẽ tự động hiển thị; cũng có thể bấm nút **Mã trường** để mở nhập thủ công.
    - Tài khoản do nhà trường cấp và liên kết sẵn dữ liệu; nếu quên mật khẩu, bấm **Quên mật khẩu** để xem hướng dẫn liên hệ văn phòng trường.
 3. **Đổi ngôn ngữ, Giao diện Sáng/Tối & Cỡ chữ:**
    - Mở tab **Menu** → thẻ **Tùy chọn hiển thị**: chọn giao diện **Sáng** (mặc định), **Tối** hoặc **Theo hệ thống**; chọn ngôn ngữ **Tiếng Việt / English**; chọn cỡ chữ **Nhỏ / Trung bình / To**.

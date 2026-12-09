@@ -1,4 +1,4 @@
-# Hoa Nắng Mobile — Báo Cáo Phụ Thuộc Backend / Web (`BACKEND_DEPENDENCIES.md`)
+# Kindexa — Báo Cáo Phụ Thuộc Backend / Web (`BACKEND_DEPENDENCIES.md`)
 
 > Tài liệu ghi nhận riêng toàn bộ khoảng trống hợp đồng thuộc phạm vi **Backend / Web**. Theo giới hạn phạm vi V2, nhóm mobile **không sửa mã backend/web**, không tự chế endpoint hay giả lập thành công; mọi điểm dưới đây đều đã có cơ chế **fail-closed an toàn** phía mobile.
 
@@ -21,5 +21,5 @@
 
 ## 2. Chủ sở hữu & Điều kiện gỡ chặn
 
-- **Owner xử lý hợp đồng:** Đội Backend Hoa Nắng School (`backend/`).
+- **Owner xử lý hợp đồng:** Đội Backend Kindexa (`backend/`).
 - **Quy trình phối hợp:** Sau khi backend triển khai và công bố changelog trên môi trường staging cô lập, mobile cập nhật mapper/header tối giản tương ứng (giữ backward-compatible) và chạy bộ contract fixture + fault injection test để chuyển trạng thái từ `BLOCKED_EXTERNAL` → `VERIFIED`.

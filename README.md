@@ -1,8 +1,8 @@
-# Hoa Nắng School — Mobile App (Flutter)
+# Kindexa — Mobile App (Flutter)
 
-Ứng dụng di động đa người thuê (multi-tenant) dành cho **Phụ huynh và Cán bộ, Giáo viên, Nhân viên nhà trường** được cấp tài khoản trên hệ thống quản lý trường mầm non Hoa Nắng (`/api/v1`), hỗ trợ đầy đủ **7 vai trò** (`parent`, `teacher`, `principal`, `accountant`, `chef`, `hr`, `guard` kèm phân loại nhân viên hỗ trợ).
+Ứng dụng di động đa người thuê (multi-tenant) dành cho **Phụ huynh và Cán bộ, Giáo viên, Nhân viên nhà trường** được cấp tài khoản trên hệ thống quản lý trường mầm non Kindexa (`/api/v1`), hỗ trợ đầy đủ **7 vai trò** (`parent`, `teacher`, `principal`, `accountant`, `chef`, `hr`, `guard` kèm phân loại nhân viên hỗ trợ).
 
-> Hỗ trợ đồng thời cả bố cục **monorepo** (`mobile/`) và **kho độc lập** (`hoa-nang-mobile`, gốc tại `.`). Nếu chạy từ monorepo, thực hiện `cd mobile` trước các lệnh bên dưới; nếu ở kho độc lập, chạy trực tiếp tại thư mục gốc.
+> Hỗ trợ đồng thời cả bố cục **monorepo** (`mobile/`) và **kho độc lập** (`kindexa`, gốc tại `.`). Nếu chạy từ monorepo, thực hiện `cd mobile` trước các lệnh bên dưới; nếu ở kho độc lập, chạy trực tiếp tại thư mục gốc.
 
 ---
 
@@ -20,7 +20,7 @@
 ## Cấu trúc thư mục
 
 ```text
-<mobile-root>/          # `mobile/` trong monorepo hoặc `.` trong kho độc lập hoa-nang-mobile
+<mobile-root>/          # `mobile/` trong monorepo hoặc `.` trong kho độc lập kindexa
 ├── lib/
 │   ├── main.dart / bootstrap.dart
 │   ├── app/            # config, di, navigation (RoleNavRegistry), router, 7 role shells, theme

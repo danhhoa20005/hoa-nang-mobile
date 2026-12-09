@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
@@ -16,13 +18,21 @@ class ProfileRequestRepositoryImpl implements ProfileRequestRepository {
 
   @override
   Future<Result<List<ProfileChangeRequest>>> getRequests({String? studentId, Cancellation? cancellation}) {
+    final targetId = studentId?.trim();
+    if (studentId != null && (targetId == null || targetId.isEmpty)) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'INVALID_STUDENT_ID')));
+    }
     return guardResult(() async {
       final body = await _client.get(
         ApiEndpoints.profileChangeRequests,
-        query: {if (studentId != null && studentId.isNotEmpty) 'studentId': studentId},
+        query: {if (targetId != null && targetId.isNotEmpty) 'studentId': targetId},
         cancellation: cancellation,
       );
-      return requireDataList(body).map(ProfileRequestMapper.fromJson).toList(growable: false);
+      final items = requireStrictDataList(body).map(ProfileRequestMapper.fromJson).toList(growable: false);
+      if (targetId != null && items.any((item) => item.studentId != targetId)) {
+        throw const AppException(ForbiddenFailure(code: 'STUDENT_SCOPE_MISMATCH'));
+      }
+      return items;
     });
   }
 
@@ -32,13 +42,21 @@ class ProfileRequestRepositoryImpl implements ProfileRequestRepository {
     required Map<String, Object?> changes,
     Cancellation? cancellation,
   }) {
+    final targetId = studentId.trim();
+    if (targetId.isEmpty) {
+      return Future.value(const Result.failure(ValidationFailure(code: 'INVALID_STUDENT_ID')));
+    }
     return guardResult(() async {
       final body = await _client.post(
         ApiEndpoints.profileChangeRequests,
-        body: {'studentId': studentId, 'changes': changes},
+        body: {'studentId': targetId, 'changes': changes},
         cancellation: cancellation,
       );
-      return ProfileRequestMapper.fromJson(requireDataMap(body));
+      final created = ProfileRequestMapper.fromJson(requireDataMap(body));
+      if (created.studentId.isNotEmpty && created.studentId != targetId) {
+        throw const AppException(ForbiddenFailure(code: 'STUDENT_SCOPE_MISMATCH'));
+      }
+      return created;
     });
   }
 }

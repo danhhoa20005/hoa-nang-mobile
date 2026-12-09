@@ -119,7 +119,7 @@ abstract final class PreferencesMigrator {
 
   /// Các tiền tố/khóa nhạy cảm TUYỆT ĐỐI không được tồn tại trong `SharedPreferences`.
   static final RegExp _forbiddenSensitiveKeyPattern = RegExp(
-    r'(?:^|\.)(?:jwt|token|access_token|refresh_token|password|passwd|otp|student|children|medical|allergy|payroll|tuition)(?:$|\.)',
+    r'(?:^|[._-])(?:jwt|token|access_token|refresh_token|password|passwd|secret|otp|student|children|medical|allergy|bhyt|cccd|payroll|tuition)(?:$|[._-])',
     caseSensitive: false,
   );
 

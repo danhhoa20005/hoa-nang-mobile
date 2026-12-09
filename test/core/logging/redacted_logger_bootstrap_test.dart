@@ -32,7 +32,7 @@ void main() {
       RedactedLogger.log(
         'Lỗi token Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1MSJ9.sig1234567890 phone=0901234567',
         name: 'auth',
-        error: Exception('email=ph@hoanang.edu.vn cccd=079095001234 password="MySecret!"'),
+        error: Exception('email=ph@kindexa.vn cccd=079095001234 password="MySecret!"'),
         stackTrace: trace,
       );
 
@@ -43,7 +43,7 @@ void main() {
       expect(entry.message, isNot(contains('0901234567')));
       expect(entry.message, contains('[REDACTED_JWT]'));
       expect(entry.message, contains('[REDACTED_PHONE]'));
-      expect(entry.error, isNot(contains('ph@hoanang.edu.vn')));
+      expect(entry.error, isNot(contains('ph@kindexa.vn')));
       expect(entry.error, isNot(contains('079095001234')));
       expect(entry.error, isNot(contains('MySecret!')));
       expect(entry.error, contains('[REDACTED_EMAIL]'));
@@ -65,12 +65,12 @@ void main() {
     });
 
     test('RedactedLogInterceptor che ObjectId lẫn PII/JWT qua RedactedLogger', () {
-      const rawPath = '/students/65f1a2b3c4d5e6f708192a3b/contact/0912345678/ph@hoanang.edu.vn';
+      const rawPath = '/students/65f1a2b3c4d5e6f708192a3b/contact/0912345678/ph@kindexa.vn';
       final cleaned = RedactedLogInterceptor.redactPath(rawPath);
       expect(cleaned, contains(':id'));
       expect(cleaned, isNot(contains('65f1a2b3c4d5e6f708192a3b')));
       expect(cleaned, isNot(contains('0912345678')));
-      expect(cleaned, isNot(contains('ph@hoanang.edu.vn')));
+      expect(cleaned, isNot(contains('ph@kindexa.vn')));
 
       final interceptor = RedactedLogInterceptor();
       final options = RequestOptions(path: rawPath, method: 'GET');
@@ -108,7 +108,7 @@ void main() {
       final stack = StackTrace.current;
 
       FlutterError.onError!(
-        FlutterErrorDetails(exception: StateError('Crash phone=0987654321 email=gv@hoanang.edu.vn'), stack: stack),
+        FlutterErrorDetails(exception: StateError('Crash phone=0987654321 email=gv@kindexa.vn'), stack: stack),
       );
       final handled = PlatformDispatcher.instance.onError!(
         ArgumentError('Bearer eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiZ3VhcmQifQ.xyz987654321'),
@@ -118,7 +118,7 @@ void main() {
       expect(handled, isTrue);
       expect(capturedLogs, hasLength(2));
       expect(capturedLogs[0].message, isNot(contains('0987654321')));
-      expect(capturedLogs[0].message, isNot(contains('gv@hoanang.edu.vn')));
+      expect(capturedLogs[0].message, isNot(contains('gv@kindexa.vn')));
       expect(capturedLogs[0].stackTrace, same(stack));
       expect(capturedLogs[1].error, isNot(contains('eyJhbGciOiJIUzI1NiJ9')));
       expect(capturedLogs[1].error, contains('[REDACTED_JWT]'));

@@ -292,7 +292,7 @@ void main() {
 
         const parentSession = AuthSession(
           user: AuthUser(id: 'u-p1', username: 'p1', role: UserRole.parent, rawRole: 'parent', fullName: 'Mẹ Bé A01'),
-          tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
         );
         when(
           () => authBloc.state,

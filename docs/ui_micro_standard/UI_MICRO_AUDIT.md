@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — UI/UX MICRO DESIGN AUDIT REPORT (A0–A6)
+# KINDEXA MOBILE — UI/UX MICRO DESIGN AUDIT REPORT (A0–A6)
 
 - **Chuẩn đối chiếu:** `design-system/HOA_NANG_UI_UX_MICRO_DESIGN_STANDARD.md` (v1.0) & `design-system/tokens.json` (v7.1.0)
 - **Nhánh:** `feat/green-sunshine-rebuild-v3`

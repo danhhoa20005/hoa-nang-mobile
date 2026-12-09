@@ -119,7 +119,7 @@ void main() {
                 ),
                 const SizedBox(height: 12),
                 LucianAnnouncementPill(
-                  title: 'Hội chợ xuân Hoa Nắng',
+                  title: 'Hội chợ xuân Kindexa',
                   actionLabel: 'Xem tất cả',
                   onTap: () => opened++,
                   dismissTooltip: 'Thu gọn',
@@ -139,17 +139,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(isDark, isTrue);
 
-    await tester.tap(find.text('Hội chợ xuân Hoa Nắng'));
+    await tester.tap(find.text('Hội chợ xuân Kindexa'));
     await tester.pumpAndSettle();
     expect(opened, 1);
 
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Hội chợ xuân Hoa Nắng'), findsNothing);
+    expect(find.text('Hội chợ xuân Kindexa'), findsNothing);
 
     await tester.tap(find.byIcon(Icons.auto_awesome_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Hội chợ xuân Hoa Nắng'), findsOneWidget);
+    expect(find.text('Hội chợ xuân Kindexa'), findsOneWidget);
 
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
@@ -191,7 +191,7 @@ void main() {
                     onPressed: () => showLucianAccountMenu(
                       context,
                       name: 'Cô Lan Phương',
-                      subtitle: 'Mầm non Hoa Nắng',
+                      subtitle: 'Mầm non Kindexa',
                       items: [
                         LucianAccountMenuItem(
                           label: 'Hồ sơ cá nhân',

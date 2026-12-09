@@ -5,7 +5,7 @@ Trạng thái cập nhật ngày 30/11/2026 trên nhánh `feature/flutter-mobile
 ## M0 — Research & Contract Verification
 - [x] Phân tích kiến trúc backend Express 5, MongoDB models, middlewares, `saasMode`, `studentAccessService`, `schoolDataAccessService`
 - [x] Phân tích frontend React hiện hữu (`frontend/src/api`, `pages`) & prototype `school_mobile_prototype.html`
-- [x] Khởi chạy backend cục bộ cô lập (`SAAS_MODE=phase1e`, MongoDB riêng, dữ liệu giả 2 tenant `HOANANG-A` / `HOANANG-B`) và kiểm chứng toàn bộ endpoint mobile
+- [x] Khởi chạy backend cục bộ cô lập (`SAAS_MODE=phase1e`, MongoDB riêng, dữ liệu giả 2 tenant `KINDEXA-A` / `KINDEXA-B`) và kiểm chứng toàn bộ endpoint mobile
 - [x] Phát hiện & sửa lỗi backend `PUT /class-communication/care-reports` (500 `ConflictingUpdateOperators`) trên nhánh riêng `fix/class-care-report-upsert` (`c53182e`)
 - [x] Lập `01_PROJECT_ANALYSIS.md`, `02_API_CONTRACT.md`, `03_ROLE_PERMISSION_MATRIX.md`, `04_IMPLEMENTATION_PLAN.md`
 - [ ] Gọi endpoint có xác thực lên server LAN `192.168.1.150:5001` — **BLOCKED** (chưa được cấp tài khoản test LAN; đã xác minh health/OpenAPI 200 và không ghi lên server dùng chung)

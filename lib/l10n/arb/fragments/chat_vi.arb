@@ -54,7 +54,7 @@
   "chatArchivedSuccess": "Đã lưu trữ cuộc trò chuyện.",
   "chatSafetyAction": "Hướng dẫn an toàn & phản ánh vi phạm",
   "chatSafetyTitle": "An toàn trao đổi trong nhà trường",
-  "chatSafetyBody": "Hệ thống tin nhắn Hoa Nắng chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.",
+  "chatSafetyBody": "Hệ thống tin nhắn Kindexa chỉ cho phép trao đổi giữa phụ huynh đã xác minh và giáo viên chủ nhiệm của bé.\n\n• Để ẩn cuộc trò chuyện khỏi hộp thư chính, chọn \"Lưu trữ cuộc trò chuyện\".\n• Nếu gặp nội dung không phù hợp hoặc cần hỗ trợ khẩn, vui lòng chụp màn hình và phản ánh trực tiếp tới Văn phòng nhà trường hoặc Ban Giám hiệu để được xử lý chính thức.",
   "rdChatFilterInbox": "Hộp thư",
   "rdChatFilterArchived": "Đã lưu trữ",
   "rdChatUnarchiveAction": "Bỏ lưu trữ",

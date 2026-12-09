@@ -1,6 +1,6 @@
 # BẢNG CHẤM ĐIỂM NGHIỆM THU CUỐI CÙNG (FINAL_SCORECARD)
 
-- **Dự án:** Hệ thống Quản lý Trường Mầm non Hoa Nắng — Mobile App (`HOANANG-A`)
+- **Dự án:** Hệ thống Quản lý Trường Mầm non Kindexa — Mobile App (`KINDEXA-A`)
 - **Nhánh giao nộp:** `feature/khoa-mobile-complete` (nền `origin/Khoa 74ca36e`)
 - **Ngày nghiệm thu:** 30/11/2026
 - **Trạng thái nghiệm thu:** **`VERIFIED — ĐẠT (96,0 / 100 điểm, vượt ngưỡng ≥ 90/100)`**

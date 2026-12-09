@@ -170,7 +170,7 @@ void main() {
         ..add(const SettingsHapticsToggled(false));
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      expect(bloc.state.themeMode, ThemeMode.dark);
+      expect(bloc.state.themeMode, ThemeMode.light);
       expect(bloc.state.locale, const Locale('en'));
       expect(bloc.state.hapticsEnabled, isFalse);
       await bloc.close();

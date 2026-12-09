@@ -9,12 +9,11 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_readable_text.dart';
 import '../../../../core/widgets/app_status_chip.dart';
 import '../../../../core/widgets/privacy_mask_widgets.dart';
-import '../../../../core/widgets/status_presentation.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 
-/// Thẻ hồ sơ & đơn vị chuẩn **Facebook Menu Profile Card**:
-/// đầu thẻ là avatar, họ tên, huy hiệu vai trò và nút hiện/che thông tin nhạy cảm;
-/// phía dưới là dải cơ sở có chấm xanh đang hoạt động cùng thông tin tài khoản gọn gàng.
+/// Thẻ hồ sơ & đơn vị tinh gọn ở đầu màn hình Menu:
+/// hiển thị avatar, họ tên, huy hiệu vai trò + tên đăng nhập, cơ sở đang hoạt động
+/// và dải liên hệ đã che bảo mật (có nút mắt bật/tắt), không chiếm dụng quá nhiều chiều dọc.
 class AccountProfileCard extends StatefulWidget {
   const AccountProfileCard({super.key, required this.session, this.onTap});
 
@@ -57,121 +56,166 @@ class _AccountProfileCardState extends State<AccountProfileCard> {
     final campusBg = sem.successContainer;
     final campusBorder = isDark
         ? AppPalette.featherGreen.withValues(alpha: 0.45)
-        : AppPalette.featherGreen.withValues(alpha: 0.55);
+        : AppPalette.featherGreen.withValues(alpha: 0.50);
 
     return AppCard(
       onTap: widget.onTap,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm + 2, AppSpacing.sm + 2, AppSpacing.sm + 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.sm, AppSpacing.sm),
-            child: Row(
-              children: [
-                AppAvatar(name: user.displayName, size: 48),
-                const SizedBox(width: AppSpacing.sm + 4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppReadableText(
-                        user.displayName,
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Wrap(
+          Row(
+            children: [
+              AppAvatar(name: user.displayName, size: 46),
+              const SizedBox(width: AppSpacing.sm + 2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppReadableText(
+                      user.displayName,
+                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 3),
+                    LayoutBuilder(
+                      builder: (context, chipBounds) => Wrap(
                         spacing: AppSpacing.xs,
                         runSpacing: AppSpacing.xxs,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           AppStatusChip(label: roleLabel, tone: StatusTone.primary, icon: roleIcon, dense: true),
-                          Text(
-                            l10n.settingsViewPersonalProfile,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                              fontWeight: FontWeight.w600,
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: chipBounds.maxWidth),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.alternate_email_rounded, size: 13, color: scheme.onSurfaceVariant),
+                                const SizedBox(width: 2),
+                                Flexible(
+                                  child: Text(
+                                    user.username,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+              if (hasSensitive)
+                PrivacyRevealButton(
+                  revealed: _revealed,
+                  onToggle: () => setState(() => _revealed = !_revealed),
+                  onAutoHide: () => setState(() => _revealed = false),
+                  showLabel: l10n.privacyShowSensitive,
+                  hideLabel: l10n.privacyHideSensitive,
+                  compact: true,
+                ),
+              ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 2, right: 2),
+                  child: Icon(Icons.chevron_right_rounded, size: 22, color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 7),
+            decoration: BoxDecoration(
+              color: campusBg,
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: campusBorder, width: 1.2),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(color: AppPalette.featherGreen, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: AppSpacing.xs + 2),
+                Expanded(
+                  child: AppReadableText(
+                    schoolValue,
+                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800, color: sem.success),
                   ),
                 ),
-                if (hasSensitive)
-                  PrivacyRevealButton(
-                    revealed: _revealed,
-                    onToggle: () => setState(() => _revealed = !_revealed),
-                    onAutoHide: () => setState(() => _revealed = false),
-                    showLabel: l10n.privacyShowSensitive,
-                    hideLabel: l10n.privacyHideSensitive,
-                    compact: true,
-                  )
-                else
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHigh,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: tactile.outlineSubtle),
-                    ),
-                    child: Icon(Icons.chevron_right_rounded, size: 20, color: scheme.onSurfaceVariant),
-                  ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
-            child: Container(
+          if (hasSensitive) ...[
+            const SizedBox(height: AppSpacing.xs + 2),
+            Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 6),
               decoration: BoxDecoration(
-                color: campusBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: campusBorder, width: 1.5),
+                color: scheme.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: tactile.outlineSubtle),
               ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(color: AppPalette.featherGreen, shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: AppReadableText(
-                      schoolValue,
-                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800, color: sem.success),
-                    ),
-                  ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, contactBounds) => Wrap(
+                  spacing: AppSpacing.md,
+                  runSpacing: AppSpacing.xxs,
+                  children: [
+                    if (user.phone.isNotEmpty)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: contactBounds.maxWidth),
+                        child: _CompactContactChip(
+                          icon: Icons.phone_outlined,
+                          value: PrivacyMask.phone(user.phone, revealed: _revealed),
+                        ),
+                      ),
+                    if (user.email.isNotEmpty)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: contactBounds.maxWidth),
+                        child: _CompactContactChip(
+                          icon: Icons.mail_outline_rounded,
+                          value: PrivacyMask.email(user.email, revealed: _revealed),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs + 2, AppSpacing.md, AppSpacing.sm),
-            child: Column(
-              children: [
-                InfoRow(icon: Icons.badge_outlined, label: l10n.settingsUsernameLabel, value: user.username),
-                if (user.phone.isNotEmpty)
-                  InfoRow(
-                    icon: Icons.phone_outlined,
-                    label: l10n.settingsPhoneLabel,
-                    value: PrivacyMask.phone(user.phone, revealed: _revealed),
-                  ),
-                if (user.email.isNotEmpty)
-                  InfoRow(
-                    icon: Icons.mail_outline_rounded,
-                    label: l10n.settingsEmailLabel,
-                    value: PrivacyMask.email(user.email, revealed: _revealed),
-                  ),
-              ],
-            ),
-          ),
+          ],
         ],
       ),
+    );
+  }
+}
+
+class _CompactContactChip extends StatelessWidget {
+  const _CompactContactChip({required this.icon, required this.value});
+
+  final IconData icon;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(child: Icon(icon, size: 14, color: scheme.onSurfaceVariant)),
+        const SizedBox(width: AppSpacing.xxs),
+        Flexible(
+          child: AppReadableText(
+            value,
+            style: theme.textTheme.labelSmall?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/localization/l10n.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/app_haptics.dart';
 import '../../core/widgets/lucian_notched_nav_bar.dart';
@@ -27,7 +31,7 @@ AuthSession? watchAuthSessionForShell(BuildContext context) {
   }
 }
 
-/// Khung shell chuẩn di động hiện đại (Facebook + Hoa Nắng):
+/// Khung shell chuẩn di động hiện đại (Facebook + Kindexa):
 /// - Thanh đáy thích ứng có chỉ báo trượt mượt ([LucianNotchedNavBar]) trên điện thoại.
 /// - `NavigationRail` bọc cuộn thích ứng trên màn hình rộng (≥ 840dp) và màn ngang 852×393 + 200% chữ.
 /// - Hỗ trợ [visibleBranchIndices] động theo `RoleNavRegistry` và tự chuyển về branch hợp lệ đầu tiên
@@ -42,23 +46,131 @@ class RoleShellScaffold extends StatefulWidget {
   /// Khi `null`, ánh xạ 1-1 theo thứ tự `0..destinations.length - 1`.
   final List<int>? visibleBranchIndices;
 
+  /// Điều hướng lùi về tab trước đó trong shell (nếu có); trả `true` khi đã chuyển tab.
+  static bool maybeNavigateBack(BuildContext context) {
+    final state = context.findAncestorStateOfType<_RoleShellScaffoldState>();
+    return state != null && state._navigateBackBranchOnly();
+  }
+
   @override
   State<RoleShellScaffold> createState() => _RoleShellScaffoldState();
 }
 
 class _RoleShellScaffoldState extends State<RoleShellScaffold> {
+  static const Duration _doubleBackExitWindow = Duration(seconds: 2);
+  static const Duration _accessibleDoubleBackExitWindow = Duration(seconds: 5);
+  static const int _maxBranchHistory = 8;
+
+  final List<int> _branchHistory = <int>[];
+  late int _lastBranchIndex;
+  bool _isPoppingBranchHistory = false;
+  DateTime? _lastRootBackAt;
   int? _pendingSyncBranch;
 
   @override
   void initState() {
     super.initState();
+    _lastBranchIndex = widget.shell.currentIndex;
     _syncCurrentBranchIfHidden();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(SystemNavigator.setFrameworkHandlesBack(true));
+    });
   }
 
   @override
   void didUpdateWidget(covariant RoleShellScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _recordBranchTransition(widget.shell.currentIndex);
     _syncCurrentBranchIfHidden();
+  }
+
+  int get _homeBranchIndex {
+    final indices = widget.visibleBranchIndices;
+    return (indices != null && indices.isNotEmpty) ? indices.first : 0;
+  }
+
+  bool _isBranchVisible(int branchIndex) {
+    final indices = widget.visibleBranchIndices;
+    if (indices == null || indices.isEmpty) {
+      return branchIndex >= 0 && branchIndex < widget.destinations.length;
+    }
+    return indices.contains(branchIndex);
+  }
+
+  void _recordBranchTransition(int nextBranch) {
+    if (nextBranch == _lastBranchIndex) return;
+    _lastRootBackAt = null;
+    final prevBranch = _lastBranchIndex;
+    _lastBranchIndex = nextBranch;
+    if (_isPoppingBranchHistory) {
+      _isPoppingBranchHistory = false;
+      return;
+    }
+    if (nextBranch == _homeBranchIndex) {
+      _branchHistory.clear();
+      return;
+    }
+    _branchHistory.remove(nextBranch);
+    if (_branchHistory.isEmpty || _branchHistory.last != prevBranch) {
+      _branchHistory.add(prevBranch);
+    }
+    if (_branchHistory.length > _maxBranchHistory) {
+      _branchHistory.removeAt(0);
+    }
+  }
+
+  int? _takePreviousVisibleBranch() {
+    final current = widget.shell.currentIndex;
+    while (_branchHistory.isNotEmpty) {
+      final candidate = _branchHistory.removeLast();
+      if (candidate != current && _isBranchVisible(candidate)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  bool _navigateBackBranchOnly() {
+    final previousBranch = _takePreviousVisibleBranch();
+    if (previousBranch != null) {
+      _lastRootBackAt = null;
+      _isPoppingBranchHistory = true;
+      widget.shell.goBranch(previousBranch);
+      return true;
+    }
+    final homeBranch = _homeBranchIndex;
+    if (widget.shell.currentIndex != homeBranch) {
+      _lastRootBackAt = null;
+      _isPoppingBranchHistory = true;
+      widget.shell.goBranch(homeBranch);
+      return true;
+    }
+    return false;
+  }
+
+  void _onShellPopInvoked(bool didPop, Object? _) {
+    if (didPop) return;
+    if (_navigateBackBranchOnly()) return;
+    final exitWindow = MediaQuery.accessibleNavigationOf(context)
+        ? _accessibleDoubleBackExitWindow
+        : _doubleBackExitWindow;
+    final now = DateTime.now();
+    if (_lastRootBackAt != null && now.difference(_lastRootBackAt!) <= exitWindow) {
+      _lastRootBackAt = null;
+      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+      unawaited(SystemNavigator.pop());
+      return;
+    }
+    _lastRootBackAt = now;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.shellBackAgainToExit),
+          behavior: SnackBarBehavior.floating,
+          duration: exitWindow,
+        ),
+      );
   }
 
   void _syncCurrentBranchIfHidden() {
@@ -119,13 +231,28 @@ class _RoleShellScaffoldState extends State<RoleShellScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    _recordBranchTransition(widget.shell.currentIndex);
     _syncCurrentBranchIfHidden();
     final wide = MediaQuery.sizeOf(context).width >= AppBreakpoints.expandedMin;
     final visible = _visibleDestinations;
     final selectedIndex = _selectedBarIndex(visible.length);
 
+    // Chặn NavigationNotification(canHandlePop: false) phát ra từ 5 Navigator nhánh trong IndexedStack
+    // để không ghi đè SystemNavigator.setFrameworkHandlesBack(true) trên Android 14–16 Predictive Back.
+    final guardedShell = NotificationListener<NavigationNotification>(
+      onNotification: (notification) {
+        if (!notification.canHandlePop) {
+          unawaited(SystemNavigator.setFrameworkHandlesBack(true));
+          return true;
+        }
+        return false;
+      },
+      child: widget.shell,
+    );
+
+    final Widget scaffold;
     if (wide) {
-      return Scaffold(
+      scaffold = Scaffold(
         body: Row(
           children: [
             SafeArea(
@@ -157,21 +284,29 @@ class _RoleShellScaffoldState extends State<RoleShellScaffold> {
               ),
             ),
             const VerticalDivider(width: 1, thickness: 1),
-            Expanded(child: widget.shell),
+            Expanded(child: guardedShell),
+          ],
+        ),
+      );
+    } else {
+      scaffold = Scaffold(
+        body: guardedShell,
+        bottomNavigationBar: LucianNotchedNavBar(
+          selectedIndex: selectedIndex,
+          onSelected: (index) => _onSelect(index, haptic: false),
+          items: [
+            for (final d in visible)
+              LucianNotchedNavItem(
+                label: d.label,
+                icon: d.icon,
+                selectedIcon: d.selectedIcon,
+                badgeCount: d.badgeCount,
+              ),
           ],
         ),
       );
     }
-    return Scaffold(
-      body: widget.shell,
-      bottomNavigationBar: LucianNotchedNavBar(
-        selectedIndex: selectedIndex,
-        onSelected: (index) => _onSelect(index, haptic: false),
-        items: [
-          for (final d in visible)
-            LucianNotchedNavItem(label: d.label, icon: d.icon, selectedIcon: d.selectedIcon, badgeCount: d.badgeCount),
-        ],
-      ),
-    );
+
+    return PopScope(canPop: false, onPopInvokedWithResult: _onShellPopInvoked, child: scaffold);
   }
 }

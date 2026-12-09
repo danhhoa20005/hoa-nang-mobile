@@ -36,8 +36,8 @@ void main() {
       expect(PrivacyMask.phone('0901234113', revealed: true), '0901234113');
       expect(PrivacyMask.phone('1234', revealed: false), '****');
 
-      expect(PrivacyMask.email('domai@hoanang.edu.vn', revealed: false), 'do***@hoanang.edu.vn');
-      expect(PrivacyMask.email('domai@hoanang.edu.vn', revealed: true), 'domai@hoanang.edu.vn');
+      expect(PrivacyMask.email('domai@kindexa.vn', revealed: false), 'do***@kindexa.vn');
+      expect(PrivacyMask.email('domai@kindexa.vn', revealed: true), 'domai@kindexa.vn');
 
       expect(PrivacyMask.code('079095001234', revealed: false), '********1234');
       expect(PrivacyMask.code('079095001234', revealed: true), '079095001234');
@@ -83,8 +83,8 @@ void main() {
             user: AuthUser(id: 'u1', username: 'p', role: UserRole.parent, rawRole: 'parent', fullName: 'PH'),
             tenant: Tenant(
               id: 't1',
-              code: 'HOANANG-A',
-              name: 'Hoa Nắng',
+              code: 'KINDEXA-A',
+              name: 'Kindexa',
               status: 'active',
               enabledModules: [TenantModules.pickups],
               moduleGateConfigured: true,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OPS-08 Supply Chain Security & CI/CD Governance Verifier for Hoa Nang Mobile.
+"""OPS-08 Supply Chain Security & CI/CD Governance Verifier for Kindexa.
 
 Enforces:
 - SC-001: Every `uses:` action in `.github/workflows/mobile-*.yml` is pinned to a 40-hex commit SHA.

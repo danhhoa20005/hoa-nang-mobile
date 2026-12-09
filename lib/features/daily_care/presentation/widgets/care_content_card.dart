@@ -34,7 +34,7 @@ String careFailureMessage(AppLocalizations l10n, Failure failure) {
   CareField.health => (Icons.favorite_outline, l10n.dailyCareHealth),
 };
 
-/// Đường dẫn SVG đồng bộ họ icon chăm sóc Hoa Nắng cho từng mục Sổ chăm sóc.
+/// Đường dẫn SVG đồng bộ họ icon chăm sóc Kindexa cho từng mục Sổ chăm sóc.
 String careFieldSvgAsset(CareField field) => switch (field) {
   CareField.activities => AppAssets.careActivity,
   CareField.meals => AppAssets.careMeal,

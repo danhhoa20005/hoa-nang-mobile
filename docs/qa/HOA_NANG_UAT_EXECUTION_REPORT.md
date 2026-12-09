@@ -1,7 +1,7 @@
-# HOA NẮNG MOBILE — BÁO CÁO KẾT QUẢ KIỂM THỬ HỒI QUY, UAT VÀ NGHIỆM THU (`v1.0`)
+# KINDEXA MOBILE — BÁO CÁO KẾT QUẢ KIỂM THỬ HỒI QUY, UAT VÀ NGHIỆM THU (`v1.0`)
 
 **Tài liệu tham chiếu gốc:** `HOA_NANG_MOBILE_TEST_PLAN_AND_UAT.md` (`v1.0` — `07/12/2026`), `HOA_NANG_PARENT_TEACHER_AGENT_UPGRADE_SPEC.md` (`32` hạng mục), `AGENTS.md`, `mobile/AGENTS.md`, `.specify/memory/constitution.md` (`v2.0.0`).  
-**Repository:** [danhhoa20005/hoa-nang-mobile](https://github.com/danhhoa20005/hoa-nang-mobile)  
+**Repository:** [danhhoa20005/kindexa](https://github.com/danhhoa20005/kindexa)  
 **Phiên bản ứng dụng kiểm định:** `0.2.0+2` (`AppBuildInfo.appVersion = 0.2.0`)
 
 ---
@@ -144,7 +144,7 @@ Test case / requirement ID: QG-02, QG-05 / PT-02, PT-08
 Mức độ / ưu tiên: P1
 SHA / build / environment / fixture: 9f98950 / Standalone repo & Local --coverage
 Bước tái hiện (đánh số):
-  1. Kiểm tra toàn bộ đường dẫn tương đối `../../mobile/` và `../../../mobile/` trong `.agents/rules/*.md` và `.agents/skills/*/SKILL.md` trên cây thư mục standalone `hoa-nang-mobile`.
+  1. Kiểm tra toàn bộ đường dẫn tương đối `../../mobile/` và `../../../mobile/` trong `.agents/rules/*.md` và `.agents/skills/*/SKILL.md` trên cây thư mục standalone `kindexa`.
   2. Chạy `TZ=UTC flutter test --exclude-tags=golden --coverage` khi VM bật thu thập coverage làm chậm timer thực.
 Expected: 0 liên kết đứt ở cả bố cục monorepo lẫn standalone; 0 bài test phụ thuộc độ trễ đồng hồ thực (`Future.delayed(55ms)`).
 Actual (trước khi sửa): 2 file rules và 5 file SKILL.md chứa liên kết `../mobile/...` trỏ ra ngoài gốc repo độc lập; `chat_thread_bloc_test.dart:260` chờ cứng `55ms` cho timer `30ms` nên báo `Actual: <1> Expected: >=2` khi chạy kèm `--coverage`.
@@ -176,7 +176,7 @@ Người review / trạng thái: Antigravity V7 Audit & Chủ dự án cấp quy
 
 | Case ID | Biến thể / Tầng | Actual result | Trạng thái | Bằng chứng / File / Issue |
 |---|---|---|---|---|
-| **QG-01** | Preflight, SHA, root & tài liệu / `C` | Xác định đúng gốc `mobile/` (monorepo) và `./` (standalone `hoa-nang-mobile`), bảo toàn working tree, đối chiếu đủ `AGENTS.md`, `constitution.md`, `02_API_CONTRACT.md`, `002-parent-teacher-agent-upgrade`. | `PASS` | Preflight log `task-11867`, `task-11879` |
+| **QG-01** | Preflight, SHA, root & tài liệu / `C` | Xác định đúng gốc `mobile/` (monorepo) và `./` (standalone `kindexa`), bảo toàn working tree, đối chiếu đủ `AGENTS.md`, `constitution.md`, `02_API_CONTRACT.md`, `002-parent-teacher-agent-upgrade`. | `PASS` | Preflight log `task-11867`, `task-11879` |
 | **QG-02** | Frontmatter & đường dẫn 4 rules + 16 skills / `C` | Đã phát hiện và sửa 7 liên kết `../mobile/` đứt ở standalone (`ISS-UAT-005`); script Python + step CI `Validate .agents/` xác nhận `4` rules + `16` skills hợp lệ `100%`. | `PASS` | `.agents/rules/*`, `.agents/skills/*`, `ISS-UAT-005` |
 | **QG-03** | Lockfile, L10n ARB sync (`4.538` khóa), format, strict analyze / `C` | `flutter pub get --enforce-lockfile`, `merge_arb.dart`, `gen-l10n`, `dart format --set-exit-if-changed`, `flutter analyze --fatal-infos --fatal-warnings` đều `exit 0`, `0` diff, `0` cảnh báo. | `PASS` | `task-12086`, CI job `standards-and-static-gates` |
 | **QG-04** | Clean Architecture, Zero-Cubit, Cycle & Metrics Ratchet / `C` | Quét `958` file `lib/` (`82` `*_bloc.dart`, `0` `Cubit`) + `215` file `test/`: `0` vi phạm kiến trúc/bảo mật, `0` file/feature cycle, ratchet giữ vững và cải thiện `13` chỉ số legacy. | `PASS` | `tools/check_architecture.dart`, `tools/check_quality_metrics.dart` |

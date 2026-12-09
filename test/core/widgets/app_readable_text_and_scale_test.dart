@@ -17,7 +17,30 @@ import 'package:school_mobile/core/widgets/hn_segmented_tabs.dart';
 import 'package:school_mobile/core/widgets/lucian_notched_nav_bar.dart';
 import 'package:school_mobile/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:school_mobile/features/settings/presentation/widgets/account_preferences_card.dart';
+import 'package:school_mobile/features/settings/presentation/widgets/facebook_menu_catalog.dart';
 import 'package:school_mobile/l10n/gen/app_localizations.dart';
+
+final class _NonlinearTestTextScaler extends TextScaler {
+  const _NonlinearTestTextScaler();
+
+  @override
+  double get textScaleFactor => 2.0;
+
+  @override
+  double scale(double fontSize) {
+    // Mô phỏng đường cong phi tuyến Android 14+ / iOS: chữ nhỏ phóng 2.0x, chữ tiêu đề lớn phóng 1.45x.
+    if (fontSize <= 14.0) return fontSize * 2.0;
+    if (fontSize >= 28.0) return fontSize * 1.45;
+    final t = (fontSize - 14.0) / 14.0;
+    return fontSize * (2.0 - 0.55 * t);
+  }
+
+  @override
+  bool operator ==(Object other) => other is _NonlinearTestTextScaler;
+
+  @override
+  int get hashCode => (runtimeType).hashCode;
+}
 
 class _MockPrefs extends Mock implements PreferencesStorage {}
 
@@ -382,5 +405,52 @@ void main() {
         );
       },
     );
+
+    testWidgets('A11Y-01 & UX-04: bảo toàn đường cong TextScaler phi tuyến và tìm kiếm Menu không dấu tiếng Việt', (
+      tester,
+    ) async {
+      const nonlinear = _NonlinearTestTextScaler();
+      final clamped = AppTextScale.clampToMinimum(nonlinear, extraFactor: AppTextScale.large.factor);
+      expect(clamped.scale(14.0), closeTo(28.0, 1e-4));
+      expect(clamped.scale(28.0), closeTo(40.6, 1e-4));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(RoleTheme.parent, Brightness.light),
+          home: const MediaQuery(
+            data: MediaQueryData(size: Size(320, 640), textScaler: nonlinear),
+            child: Scaffold(
+              body: SizedBox(
+                width: 280,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppReadableText('Sổ theo dõi chăm sóc & thực đơn tuần', style: TextStyle(fontSize: 14)),
+                    AppReadableText('Trường Mầm Non Kindexa', style: TextStyle(fontSize: 28)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      final shortcut = FacebookMenuShortcut(
+        title: 'Điểm danh & Chuyên cần',
+        subtitle: 'Theo dõi đến lớp và đơn xin nghỉ',
+        group: 'Học tập & Đón trả',
+        icon: Icons.fact_check_rounded,
+        accentColor: Colors.green,
+        keywords: 'đi học vắng mặt',
+        onTap: () {},
+      );
+      expect(shortcut.matchesQuery('chuyen can'), isTrue);
+      expect(shortcut.matchesQuery('diem danh'), isTrue);
+      expect(shortcut.matchesQuery('don xin nghi'), isTrue);
+      expect(shortcut.matchesQuery('vang mat'), isTrue);
+      expect(shortcut.matchesQuery('khong ton tai'), isFalse);
+    });
   });
 }

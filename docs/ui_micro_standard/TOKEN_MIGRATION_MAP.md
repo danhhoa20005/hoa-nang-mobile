@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — TOKEN MIGRATION MAP (`7.0.0` → `7.1.0`) & DECISION LOG
+# KINDEXA MOBILE — TOKEN MIGRATION MAP (`7.0.0` → `7.1.0`) & DECISION LOG
 
 - **Nguồn chuẩn JSON:** `mobile/design-system/tokens.json` (`7.0.0` → `7.1.0`, mở rộng cộng thêm — 100% tương thích ngược)
 - **Nguồn chuẩn Dart:**

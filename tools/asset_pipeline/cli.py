@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hoa Nắng School — Reproducible Build-Time AI SVG & Multi-Density Asset Pipeline CLI.
+"""Kindexa — Reproducible Build-Time AI SVG & Multi-Density Asset Pipeline CLI.
 
 Commands:
   inventory   List manifest assets, statuses, providers, and disk integrity.
@@ -523,7 +523,7 @@ def _parse_ids(raw: str | None) -> list[str] | None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="Hoa Nang School Asset Pipeline CLI")
+    p = argparse.ArgumentParser(description="Kindexa Asset Pipeline CLI")
     p.add_argument("--mobile-root", type=Path, default=None, help="Path to mobile/ root")
     p.add_argument("--manifest", type=Path, default=None, help="Path to asset_manifest.json")
     sub = p.add_subparsers(dest="command", required=True)

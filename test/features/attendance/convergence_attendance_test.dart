@@ -250,7 +250,7 @@ void main() {
         tenant: Tenant(
           id: 't1',
           code: 'HN',
-          name: 'Hoa Nắng',
+          name: 'Kindexa',
           status: 'active',
           moduleGateConfigured: true,
           enabledModules: [TenantModules.attendance, if (dailyCareEnabled) TenantModules.dailyCare],
@@ -347,7 +347,7 @@ void main() {
           tenant: Tenant(
             id: 't1',
             code: 'HN',
-            name: 'Hoa Nắng',
+            name: 'Kindexa',
             status: 'active',
             moduleGateConfigured: true,
             enabledModules: [TenantModules.attendance],

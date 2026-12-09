@@ -1,3 +1,5 @@
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 import '../../domain/entities/kitchen_daily_entities.dart';
@@ -133,12 +135,15 @@ abstract final class KitchenDailyMapper {
 
   static ClassroomAllergySummary dietaryAlerts(String classroomId, Object? body) {
     final root = requireMap(body);
-    final alerts = root.objList('data').map(_studentDietaryAlert).toList(growable: false);
+    final alerts = requireStrictDataList(root).map(_studentDietaryAlert).toList(growable: false);
+    final blockedAllergens = root.strList('blockedAllergens');
+    final rawCount = root.integer('count') ?? 0;
+    final minEffective = alerts.isNotEmpty ? alerts.length : (blockedAllergens.isNotEmpty ? 1 : 0);
     return ClassroomAllergySummary(
       classroomId: classroomId,
       classroomName: root.strOr('classroomName'),
-      count: root.intOr('count', alerts.length),
-      blockedAllergens: root.strList('blockedAllergens'),
+      count: rawCount >= minEffective ? rawCount : minEffective,
+      blockedAllergens: blockedAllergens,
       alerts: alerts,
     );
   }
@@ -146,18 +151,38 @@ abstract final class KitchenDailyMapper {
   static KitchenDietaryAlert _studentDietaryAlert(JsonMap json) => KitchenDietaryAlert(
     studentId: json.id('studentId') ?? json.id('_id') ?? '',
     studentName: json.strOr('studentName'),
-    allergies: json
-        .objList('allergies')
-        .map(
-          (a) => KitchenAllergyItem(
-            allergen: a.strOr('allergen'),
-            severity: a.strOr('severity', 'moderate'),
-            note: a.strOr('note'),
-          ),
-        )
-        .where((a) => a.allergen.isNotEmpty)
-        .toList(growable: false),
+    allergies: _parseKitchenAllergies(json['allergies']),
     medicalReviewRequired: json.boolOr('medicalReviewRequired'),
     medicalNote: json.strOr('medicalNote'),
   );
+
+  static List<KitchenAllergyItem> _parseKitchenAllergies(Object? raw) {
+    if (raw == null) return const [];
+    if (raw is! List<Object?>) {
+      throw const AppException(MalformedResponseFailure(message: 'Invalid kitchen allergies field type'));
+    }
+    final items = <KitchenAllergyItem>[];
+    for (final entry in raw) {
+      if (entry is String) {
+        final allergen = entry.trim();
+        if (allergen.isNotEmpty) {
+          items.add(KitchenAllergyItem(allergen: allergen, severity: 'moderate', note: ''));
+        }
+      } else if (entry is Map<String, Object?>) {
+        final allergen = (entry.str('allergen') ?? entry.str('name') ?? '').trim();
+        final note = entry.strOr('note').trim();
+        if (allergen.isEmpty && note.isEmpty) continue;
+        items.add(
+          KitchenAllergyItem(
+            allergen: allergen.isEmpty ? note : allergen,
+            severity: entry.strOr('severity', 'moderate'),
+            note: allergen.isEmpty ? '' : note,
+          ),
+        );
+      } else {
+        throw const AppException(MalformedResponseFailure(message: 'Corrupted kitchen allergy entry'));
+      }
+    }
+    return List<KitchenAllergyItem>.unmodifiable(items);
+  }
 }

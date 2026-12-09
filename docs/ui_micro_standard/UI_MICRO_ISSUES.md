@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — UI/UX MICRO ISSUE REGISTRY (`MIC-001` → `MIC-016`)
+# KINDEXA MOBILE — UI/UX MICRO ISSUE REGISTRY (`MIC-001` → `MIC-016`)
 
 - **Baseline commit:** `c5d305beeb52e29f35d51d9f75ab5d47ec40be9f`
 - **Nhánh:** `feat/green-sunshine-rebuild-v3`

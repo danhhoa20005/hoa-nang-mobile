@@ -13,7 +13,7 @@
 | 3 | **Session Revocation** | Xử lý cả `401` (`SESSION_REVOKED`, `AUTH_VERSION_MISMATCH`, `USER_INACTIVE`) lẫn `403` (`TENANT_SUSPENDED`, `TENANT_AUTH_REVOKED`, `TENANT_MISMATCH`, `INVALID_TOKEN_PURPOSE`). Hỗ trợ `POST /auth/logout { all: true }` thu hồi mọi thiết bị. Kiểm tra lại `/auth/me` khi quay lại từ nền (throttle 30s). | **PASS** |
 | 4 | **Role-based Navigation** | Vai trò chỉ đọc từ server (`/auth/login`, `/auth/me`), không chọn trên UI. `resolveRedirect` chặn tuyệt đối Parent mở `/teacher/*` và Teacher mở `/parent/*`; vai trò không hỗ trợ (`admin`, `principal`, `superadmin`...) chuyển `UnsupportedRolePage`. | **PASS** |
 | 5 | **Backend Authorization** | Kiểm chứng thực tế: Teacher bị `403` khi duyệt đơn nghỉ học sinh (`PATCH /attendance/leave-requests/:id/review`) và khi gọi `/hr/payroll`; Parent không có quyền `PUT /students/:id` hay xác nhận bàn giao. | **PASS** |
-| 6 | **Cross-tenant Data Leakage** | Kiểm chứng live `SEC-01`: Phụ huynh `HOANANG-B` thử đọc hồ sơ & học phí học sinh `HOANANG-A` bị chặn `403/404`. | **PASS** |
+| 6 | **Cross-tenant Data Leakage** | Kiểm chứng live `SEC-01`: Phụ huynh `KINDEXA-B` thử đọc hồ sơ & học phí học sinh `KINDEXA-A` bị chặn `403/404`. | **PASS** |
 | 7 | **Cross-classroom Data Leakage** | Kiểm chứng live `SEC-02`: Giáo viên lớp Mầm 1 + Lá 1 thử đọc điểm danh, danh sách đón trẻ, chi tiết học sinh lớp Chồi 1 đều bị chặn `403`; `GET /pickups/students-search` chỉ trả học sinh lớp được phân công. | **PASS** |
 | 8 | **Cross-student Data Leakage** | Kiểm chứng live `SEC-01`: Phụ huynh 2 cùng trường & cùng lớp Mầm 1 thử đọc chi tiết, điểm danh, sổ bé, học phí, tạo lịch đón, gửi đơn nghỉ cho con Phụ huynh 1 đều bị `403`; không lộ lưu ý riêng trong sổ chăm sóc lớp. | **PASS** |
 | 9 | **IDOR / BOLA** | Mọi ID thực thể gửi lên đều bị backend đối chiếu `tenantId` + phạm vi con/lớp; không tin tưởng ID từ UI. | **PASS** |
@@ -32,6 +32,6 @@
 
 ## 2. Quy tắc bảo vệ dữ liệu trẻ em trong kiểm thử
 
-- Toàn bộ fixture unit test, live test (`HOANANG-A` / `HOANANG-B`), ảnh chụp màn hình E2E và tài liệu chỉ sử dụng **dữ liệu giả lập 100%** (tuyệt đối không dùng dữ liệu thật của trẻ em ngoài đời).
+- Toàn bộ fixture unit test, live test (`KINDEXA-A` / `KINDEXA-B`), ảnh chụp màn hình E2E và tài liệu chỉ sử dụng **dữ liệu giả lập 100%** (tuyệt đối không dùng dữ liệu thật của trẻ em ngoài đời).
 - Kiểm thử giao diện Phụ huynh và Giáo viên dùng đúng tài khoản `parent` / `parent2` / `teacher` / `teacher2` trên môi trường cô lập (không dùng `admin` thay thế cho UI Parent/Teacher; `admin` chỉ dùng để mô phỏng bước duyệt đơn nghỉ phía nhà trường trên web trong bài test vòng tròn `PAR-02`).
 - Không gọi bất kỳ webhook production nào để phát sinh điểm danh thử nghiệm.

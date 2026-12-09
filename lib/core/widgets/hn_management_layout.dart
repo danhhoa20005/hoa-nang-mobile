@@ -83,7 +83,7 @@ class HnTopBarIconButton extends StatelessWidget {
 class HnManagementTopBar extends StatelessWidget {
   const HnManagementTopBar({
     super.key,
-    this.title = 'Hoa Nắng',
+    this.title = 'Kindexa',
     this.showBrandLogo = true,
     this.leading,
     this.actions = const [],

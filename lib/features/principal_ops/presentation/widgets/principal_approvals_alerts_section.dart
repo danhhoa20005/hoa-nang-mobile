@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/formatting/formatters.dart';
 import '../../../../core/localization/l10n.dart';
@@ -137,6 +138,21 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
     );
   }
 
+  static String _assetForApprovalKey(String key) {
+    final k = key.toLowerCase();
+    if (k.contains('payroll')) return HoaNangKitAssets.modulePayroll;
+    if (k.contains('expense') || k.contains('refund') || k.contains('tuition') || k.contains('finance')) {
+      return HoaNangKitAssets.moduleFees;
+    }
+    if (k.contains('leave')) return HoaNangKitAssets.moduleStaffLeave;
+    if (k.contains('profile')) return HoaNangKitAssets.moduleProfileEdit;
+    if (k.contains('feedback')) return HoaNangKitAssets.moduleFeedback;
+    if (k.contains('menu') || k.contains('kitchen') || k.contains('meal') || k.contains('procurement')) {
+      return HoaNangKitAssets.moduleMeal;
+    }
+    return HoaNangKitAssets.moduleAttendance;
+  }
+
   List<Widget> _buildQueueRows(BuildContext context, List<ApprovalCounterItem> counters) {
     final l10n = context.l10n;
     final (wBg, wFg) = AppStatusChip.toneColors(context, StatusTone.warning);
@@ -148,6 +164,7 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
             title: item.label,
             subtitle: item.amount != null && !isVicePrincipal ? Formatters.money(item.amount) : null,
             icon: Icons.approval_rounded,
+            imageAsset: _assetForApprovalKey(item.key),
             tintContainer: item.count > 0 ? wBg : iBg,
             tintForeground: item.count > 0 ? wFg : iFg,
             trailing: AppStatusChip(
@@ -161,21 +178,32 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
       ];
     }
     if (workCounts == null) return const [];
-    final items = <(String, int, IconData)>[
+    final items = <(String, int, IconData, String)>[
       if (!isVicePrincipal) ...[
-        (l10n.prinQueuePayroll, workCounts!.payroll, Icons.payments_outlined),
-        (l10n.prinQueueOperatingExpenses, workCounts!.operatingExpenses, Icons.receipt_long_outlined),
-        (l10n.prinQueueRefunds, workCounts!.refunds, Icons.currency_exchange_rounded),
+        (l10n.prinQueuePayroll, workCounts!.payroll, Icons.payments_outlined, HoaNangKitAssets.modulePayroll),
+        (
+          l10n.prinQueueOperatingExpenses,
+          workCounts!.operatingExpenses,
+          Icons.receipt_long_outlined,
+          HoaNangKitAssets.moduleFees,
+        ),
+        (l10n.prinQueueRefunds, workCounts!.refunds, Icons.currency_exchange_rounded, HoaNangKitAssets.moduleFees),
       ],
-      (l10n.prinQueueStaffLeaves, workCounts!.leave, Icons.event_busy_outlined),
-      (l10n.prinQueueProfileChanges, workCounts!.profileChanges, Icons.manage_accounts_outlined),
-      (l10n.prinQueueParentFeedback, workCounts!.parentFeedback, Icons.forum_outlined),
+      (l10n.prinQueueStaffLeaves, workCounts!.leave, Icons.event_busy_outlined, HoaNangKitAssets.moduleStaffLeave),
+      (
+        l10n.prinQueueProfileChanges,
+        workCounts!.profileChanges,
+        Icons.manage_accounts_outlined,
+        HoaNangKitAssets.moduleProfileEdit,
+      ),
+      (l10n.prinQueueParentFeedback, workCounts!.parentFeedback, Icons.forum_outlined, HoaNangKitAssets.moduleFeedback),
     ];
     return [
-      for (final (label, count, icon) in items)
+      for (final (label, count, icon, asset) in items)
         HnGroupedRow(
           title: label,
           icon: icon,
+          imageAsset: asset,
           tintContainer: count > 0 ? wBg : iBg,
           tintForeground: count > 0 ? wFg : iFg,
           trailing: AppStatusChip(
@@ -200,6 +228,7 @@ class PrincipalApprovalsAndAlertsSection extends StatelessWidget {
           HnGroupedRow(
             title: '${item.typeLabel}: ${item.title}',
             icon: Icons.schedule_rounded,
+            imageAsset: HoaNangKitAssets.moduleAllergyAlert,
             tintContainer: dBg,
             tintForeground: dFg,
             trailing: AppStatusChip(

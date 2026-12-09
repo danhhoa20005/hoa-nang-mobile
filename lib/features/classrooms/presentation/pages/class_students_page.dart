@@ -27,7 +27,7 @@ import '../widgets/class_students_list.dart';
 import '../widgets/class_switcher.dart';
 import '../widgets/teacher_student_form_sheet.dart';
 
-/// Tab `/teacher/class` (T02) — danh sách học sinh lớp chuẩn bố cục quản lý Hoa Nắng:
+/// Tab `/teacher/class` (T02) — danh sách học sinh lớp chuẩn bố cục quản lý Kindexa:
 /// [HnPageHeading], [HnContextSelectorCard], [HnStatStrip] (#098), [LucianInlineAlert] (#072) và [HnGroupedCard].
 class ClassStudentsPage extends StatelessWidget {
   const ClassStudentsPage({super.key});

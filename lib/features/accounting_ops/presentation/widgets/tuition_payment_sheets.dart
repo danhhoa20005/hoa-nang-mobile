@@ -128,8 +128,7 @@ class _RecordPaymentForm extends StatefulWidget {
 }
 
 class _RecordPaymentFormState extends State<_RecordPaymentForm> {
-  late String _idempotencyKey;
-  String? _lastSubmittedSignature;
+  late final IdempotencyKeySlot _idempotencySlot;
   late final _amountCtrl = TextEditingController(text: '${widget.invoice.remainingAmount}');
   final _txnRefCtrl = TextEditingController();
   final _noteCtrl = TextEditingController();
@@ -146,8 +145,7 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
   @override
   void initState() {
     super.initState();
-    // SECURITY: Tạo và ghim DUY NHẤT 1 Idempotency-Key cho cả phiên modal; KHÔNG tạo mới khi retry.
-    _idempotencyKey = widget.pinnedIdempotencyKey ?? generateIdempotencyKey();
+    _idempotencySlot = IdempotencyKeySlot(pinnedKey: widget.pinnedIdempotencyKey);
     _amountCtrl.addListener(_refreshValidity);
     _txnRefCtrl.addListener(_refreshValidity);
   }
@@ -182,20 +180,14 @@ class _RecordPaymentFormState extends State<_RecordPaymentForm> {
     }
     final cleanRef = _method == 'cash' ? '' : _txnRefCtrl.text.trim();
     final cleanNote = _noteCtrl.text.trim();
-    final signature = '${widget.invoice.id}|$amount|$_method|$cleanRef|$cleanNote';
-    if (widget.pinnedIdempotencyKey == null &&
-        _lastSubmittedSignature != null &&
-        _lastSubmittedSignature != signature) {
-      _idempotencyKey = generateIdempotencyKey();
-    }
-    _lastSubmittedSignature = signature;
+    final key = _idempotencySlot.resolveForPayload('${widget.invoice.id}|$amount|$_method|$cleanRef|$cleanNote');
     final input = RecordPaymentInput(
       invoiceId: widget.invoice.id,
       amount: amount,
       method: _method,
       txnRef: cleanRef,
       note: cleanNote,
-      idempotencyKey: _idempotencyKey,
+      idempotencyKey: key,
     );
     final bloc = widget.bloc;
     if (bloc != null) {

@@ -173,7 +173,7 @@ void main() {
     await waitForFinder(find.text('Tên đăng nhập'));
     await snap('01_login_light');
 
-    // === 1. PHỤ HUYNH (HOANANG-A, 2 con thật trên backend) ===
+    // === 1. PHỤ HUYNH (KINDEXA-A, 2 con thật trên backend) ===
     trace.clear();
     await login('parent');
     await waitForFinder(find.textContaining('Gia Hân'));
@@ -190,7 +190,7 @@ void main() {
     expect(find.textContaining('Gia Hân'), findsWidgets);
     report['parentHomeRequests'] = trace.counts();
     await snap('02_parent_home_light');
-    // Cuộn xuống chụp phần Thông báo + Thực đơn + Học phí + Banner Hoa Nắng cuối trang.
+    // Cuộn xuống chụp phần Thông báo + Thực đơn + Học phí + Banner Kindexa cuối trang.
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -480));
     await settleSafe();
     await snap('02b_parent_home_bottom_light');
@@ -233,7 +233,7 @@ void main() {
 
     await logoutFromAccountTab('Tài khoản');
 
-    // === 2. GIÁO VIÊN (HOANANG-A, 2 lớp thật trên backend: Lớp Lá 1 + Lớp Mầm 1) ===
+    // === 2. GIÁO VIÊN (KINDEXA-A, 2 lớp thật trên backend: Lớp Lá 1 + Lớp Mầm 1) ===
     trace.clear();
     await login('teacher');
     await waitForFinder(find.textContaining('Lớp '));

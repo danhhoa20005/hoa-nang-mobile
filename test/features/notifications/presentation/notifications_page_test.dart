@@ -17,7 +17,7 @@ class _MockNotificationsBloc extends MockBloc<NotificationsEvent, NotificationsS
 
 const _session = AuthSession(
   user: AuthUser(id: 'u1', username: 'parent', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
-  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Hoa Nắng A', status: 'active'),
+  tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Kindexa A', status: 'active'),
 );
 
 void main() {
@@ -74,8 +74,8 @@ void main() {
       user: AuthUser(id: 'u1', username: 'parent', role: UserRole.parent, rawRole: 'parent', fullName: 'Chị Ngọc'),
       tenant: Tenant(
         id: 't1',
-        code: 'HOANANG-A',
-        name: 'Hoa Nắng A',
+        code: 'KINDEXA-A',
+        name: 'Kindexa A',
         status: 'active',
         enabledModules: ['notifications'],
         moduleGateConfigured: true,

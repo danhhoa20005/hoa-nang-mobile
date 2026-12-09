@@ -119,7 +119,7 @@ void main() {
       () async {
         final storeRelease = AppConfig.parse(
           env: 'prod',
-          baseUrl: 'https://api.hoanang.edu.vn/api/v1',
+          baseUrl: 'https://api.kindexa.vn/api/v1',
           isReleaseMode: true,
         );
         expect(storeRelease.channel, AppDistributionChannel.store);
@@ -137,7 +137,7 @@ void main() {
         final internalRelease = AppConfig.parse(
           env: 'prod',
           channel: 'internal',
-          baseUrl: 'https://api.hoanang.edu.vn/api/v1',
+          baseUrl: 'https://api.kindexa.vn/api/v1',
           isReleaseMode: true,
           enableGitHubSelfUpdate: 'true',
         );
@@ -157,7 +157,7 @@ void main() {
       expect(
         () => AppConfig.parse(
           env: 'prod',
-          baseUrl: 'https://api.hoanang.edu.vn/api/v1',
+          baseUrl: 'https://api.kindexa.vn/api/v1',
           isReleaseMode: true,
           enableGitHubSelfUpdate: 'true',
         ),
@@ -173,12 +173,8 @@ void main() {
         throwsA(isA<AppConfigException>()),
       );
       expect(
-        () => AppConfig.parse(
-          env: 'prod',
-          channel: 'dev',
-          baseUrl: 'https://api.hoanang.edu.vn/api/v1',
-          isReleaseMode: true,
-        ),
+        () =>
+            AppConfig.parse(env: 'prod', channel: 'dev', baseUrl: 'https://api.kindexa.vn/api/v1', isReleaseMode: true),
         throwsA(isA<AppConfigException>()),
       );
     });
@@ -244,14 +240,14 @@ void main() {
             data: {
               'tag_name': 'v0.2.5',
               'body': 'No digest asset',
-              'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.5',
+              'html_url': 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.5',
               'draft': false,
               'prerelease': false,
               'assets': [
                 {
-                  'name': 'hoa-nang-mobile-v0.2.5.apk',
+                  'name': 'kindexa-v0.2.5.apk',
                   'browser_download_url':
-                      'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/hoa-nang-mobile-v0.2.5.apk',
+                      'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/kindexa-v0.2.5.apk',
                   'size': 1024,
                 },
               ],
@@ -276,21 +272,21 @@ void main() {
             data: {
               'tag_name': 'v0.2.5',
               'body': 'Two ambiguous APKs',
-              'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.5',
+              'html_url': 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.5',
               'draft': false,
               'prerelease': false,
               'assets': [
                 {
                   'name': 'hoa-nang-a.apk',
                   'browser_download_url':
-                      'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/hoa-nang-a.apk',
+                      'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/hoa-nang-a.apk',
                   'size': 1024,
                   'digest': 'sha256:$validHash',
                 },
                 {
                   'name': 'hoa-nang-b.apk',
                   'browser_download_url':
-                      'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/hoa-nang-b.apk',
+                      'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/hoa-nang-b.apk',
                   'size': 1024,
                   'digest': 'sha256:$validHash',
                 },
@@ -302,11 +298,11 @@ void main() {
         expect(ambiguousRes.valueOrNull!.hasDirectApk, isFalse);
 
         // 3. Split-ABI APKs + SHA256SUMS.txt selects exact arm64-v8a APK and resolves SHA-256!
-        const sumsUrl = 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/SHA256SUMS.txt';
+        const sumsUrl = 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/SHA256SUMS.txt';
         const arm64Url =
-            'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/hoa-nang-v0.2.5-arm64-v8a.apk';
+            'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/hoa-nang-v0.2.5-arm64-v8a.apk';
         const v7aUrl =
-            'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/hoa-nang-v0.2.5-armeabi-v7a.apk';
+            'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/hoa-nang-v0.2.5-armeabi-v7a.apk';
         final sumsBody = utf8.encode(
           '$validHash  hoa-nang-v0.2.5-arm64-v8a.apk\n'
           'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  hoa-nang-v0.2.5-armeabi-v7a.apk\n',
@@ -337,7 +333,7 @@ void main() {
             data: {
               'tag_name': 'v0.2.5',
               'body': 'Split ABI with SHA256SUMS.txt',
-              'html_url': 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.5',
+              'html_url': 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.5',
               'draft': false,
               'prerelease': false,
               'assets': [
@@ -373,22 +369,21 @@ void main() {
         final goodApkBytes = Uint8List.fromList(<int>[0x50, 0x4B, 0x03, 0x04, 10, 20, 30, 40]);
         final goodSha = Sha256Hasher.hexOfBytes(goodApkBytes);
         final tamperedBytes = Uint8List.fromList(<int>[0x50, 0x4B, 0x03, 0x04, 10, 20, 30, 99]);
-        const url =
-            'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/hoa-nang-mobile-v0.2.5.apk';
+        const url = 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/kindexa-v0.2.5.apk';
 
         final release = AppReleaseInfo(
           tagName: 'v0.2.5',
           version: '0.2.5',
           releaseNotes: '',
-          htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.5',
+          htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.5',
           apkDownloadUrl: url,
-          apkFileName: 'hoa-nang-mobile-v0.2.5.apk',
+          apkFileName: 'kindexa-v0.2.5.apk',
           apkSizeBytes: goodApkBytes.length,
           apkSha256: goodSha,
         );
 
         // 1. Tampered pre-existing cached file with identical length & PK\x03\x04 header is rejected and purged!
-        final cachedFile = File('${tempDir.path}/hoa-nang-mobile-v0.2.5.apk');
+        final cachedFile = File('${tempDir.path}/kindexa-v0.2.5.apk');
         await cachedFile.writeAsBytes(tamperedBytes, flush: true);
 
         // Server serves tampered stream -> must fail with APK_SHA256_MISMATCH and leave 0 files behind!
@@ -419,10 +414,9 @@ void main() {
           tagName: 'v0.2.6',
           version: '0.2.6',
           releaseNotes: '',
-          htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.6',
-          apkDownloadUrl:
-              'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.6/hoa-nang-mobile-v0.2.6.apk',
-          apkFileName: 'hoa-nang-mobile-v0.2.6.apk',
+          htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.6',
+          apkDownloadUrl: 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.6/kindexa-v0.2.6.apk',
+          apkFileName: 'kindexa-v0.2.6.apk',
           apkSizeBytes: AppReleaseInfo.maxApkSizeBytes + 1,
           apkSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
         );
@@ -465,10 +459,9 @@ void main() {
           tagName: 'v0.2.5',
           version: '0.2.5',
           releaseNotes: '',
-          htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.5',
-          apkDownloadUrl:
-              'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/hoa-nang-mobile-v0.2.5.apk',
-          apkFileName: 'hoa-nang-mobile-v0.2.5.apk',
+          htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.5',
+          apkDownloadUrl: 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/kindexa-v0.2.5.apk',
+          apkFileName: 'kindexa-v0.2.5.apk',
           apkSizeBytes: 8,
           apkSha256: validSha,
         );
@@ -514,7 +507,7 @@ void main() {
               await firstCleanupGate.future;
               return const Result.failure(CancelledFailure());
             }
-            return const Result.success('/cache/app_updates/hoa-nang-mobile-v0.2.5.apk');
+            return const Result.success('/cache/app_updates/kindexa-v0.2.5.apk');
           },
           onLaunch: (_) async => const Result.success(ApkInstallOutcome.permissionRequired),
         );
@@ -524,10 +517,9 @@ void main() {
           tagName: 'v0.2.5',
           version: '0.2.5',
           releaseNotes: '',
-          htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.2.5',
-          apkDownloadUrl:
-              'https://github.com/danhhoa20005/hoa-nang-mobile/releases/download/v0.2.5/hoa-nang-mobile-v0.2.5.apk',
-          apkFileName: 'hoa-nang-mobile-v0.2.5.apk',
+          htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.2.5',
+          apkDownloadUrl: 'https://github.com/danhhoa20005/kindexa/releases/download/v0.2.5/kindexa-v0.2.5.apk',
+          apkFileName: 'kindexa-v0.2.5.apk',
           apkSizeBytes: 1024,
           apkSha256: validSha,
         );

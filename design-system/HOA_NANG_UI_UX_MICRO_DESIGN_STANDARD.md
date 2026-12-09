@@ -1,9 +1,9 @@
-# HOA NẮNG MOBILE — UI/UX MICRO DESIGN STANDARD
+# KINDEXA MOBILE — UI/UX MICRO DESIGN STANDARD
 ## Quy chuẩn typography, line-height, spacing, component, interaction và accessibility
 
 **Phiên bản:** 1.0 — đề xuất bổ sung cho Design System Green & Sunshine v7.0.0  
 **Ngày nghiên cứu:** 04/12/2026  
-**Repository:** https://github.com/danhhoa20005/hoa-nang-mobile  
+**Repository:** https://github.com/danhhoa20005/kindexa  
 **Baseline đối chiếu:** `2be3ec4e086ad765d31c57b9155df7690503c859`  
 **Đối tượng:** Product Owner, Designer, Flutter Engineer, QA, AI Coding Agent  
 **Phạm vi:** Toàn bộ Mobile Android/iOS/iPadOS, 7 workspace hiện có, các subtype nhân sự, đa trường, VI/EN, Light/Dark Mode.
@@ -15,8 +15,8 @@
 ## 0. Cách sử dụng tài liệu
 
 - **MUST**: điều kiện bắt buộc của quy chuẩn đề xuất sau khi được duyệt; **SHOULD**: mặc định, có thể ngoại lệ với lý do và bằng chứng; **MAY**: tùy ngữ cảnh.
-- **[R]**: nguyên tắc/thông số từ nguồn công khai; **[P]**: đã đối chiếu mã nguồn tại baseline; **[H]**: quyết định thiết kế đề xuất cho Hoa Nắng, không phải thông số nội bộ của ứng dụng khác.
-- Tất cả kích thước trong các bảng Hoa Nắng là **[H]** nếu không ghi khác. `size/line-height` là kích thước font và chiều cao dòng mục tiêu ở text scaling mặc định; kích thước component là logical minimum, không phải chiều cao cố định.
+- **[R]**: nguyên tắc/thông số từ nguồn công khai; **[P]**: đã đối chiếu mã nguồn tại baseline; **[H]**: quyết định thiết kế đề xuất cho Kindexa, không phải thông số nội bộ của ứng dụng khác.
+- Tất cả kích thước trong các bảng Kindexa là **[H]** nếu không ghi khác. `size/line-height` là kích thước font và chiều cao dòng mục tiêu ở text scaling mặc định; kích thước component là logical minimum, không phải chiều cao cố định.
 - Tài liệu này bổ sung `design-system/HOA_NANG_UI_UX_MASTER_SPEC.md`, `design-system/tokens.json` và `AGENTS.md`; không tự động thay thế schema token hiện có. File JSON đi kèm là phần mở rộng đề xuất, chưa được merge.
 - Không sửa nghiệp vụ, hợp đồng API, phân quyền, tenant isolation, chức năng đang hoạt động, branding hoặc các quality gate khi chỉ thực hiện nhiệm vụ UI/UX. Không thêm endpoint hoặc trạng thái thành công giả.
 - Không sao chép font, ảnh, logo, mascot, âm thanh hoặc asset độc quyền của Duolingo/ứng dụng khác.
@@ -24,7 +24,7 @@
 
 ## 1. Nghiên cứu design system lớn và cách chuyển giao
 
-| Hệ thống | Thông số hoặc nguyên lý được công bố [R] | Chuyển hóa vào Hoa Nắng [H] |
+| Hệ thống | Thông số hoặc nguyên lý được công bố [R] | Chuyển hóa vào Kindexa [H] |
 |---|---|---|
 | Google Material 3 [1] | Body large 16/24, body medium 14/20, body small 12/16; phân nhóm display, headline, title, body, label | Type scale theo ngữ nghĩa; body 16/24, supporting 14/20; không tự tạo font size từng màn |
 | Apple HIG [2][3] | iOS Body mặc định 17/22, Title 1 28/34, Headline 17/22 semibold; nút hit region khuyến nghị 44×44pt | 16/24 mặc định, 17/25 nội dung nhấn; tăng chữ theo hệ thống; mục tiêu vùng chạm 48×48 logical |
@@ -34,7 +34,7 @@
 | WCAG 2.2 [8] | AA: tương phản chữ thường 4.5:1, chữ lớn đủ tiêu chuẩn 3:1; resize 200%; target web 24 CSS px với ngoại lệ | Mục tiêu nội bộ chặt hơn cho Mobile: chữ nghiệp vụ ≥4.5:1, hit target 48dp, 200% không mất chức năng |
 | Flutter [9][10][11] | Guideline API; scaling phi tuyến TextScaler; khuyến nghị hit target Android/iOS 48dp/44pt | Kiểm thử tự động + máy thật, không vô hiệu hóa font scaling |
 | Android adaptive [12][13] | Breakpoint width 600/840dp; target 48dp; khuyến nghị khoảng cách đủ giữa control | Giữ breakpoint repo, thêm compact nhỏ 360dp; layout theo viewport, không theo tên điện thoại |
-| Phong cách Duolingo | Nguồn cảm hứng đã ghi trong master spec của repo; không có số đo native được xác minh trong nghiên cứu này | Giữ góc bo, màu sắc và phản hồi tactile nguyên bản Hoa Nắng; không dùng như chuẩn accessibility |
+| Phong cách Duolingo | Nguồn cảm hứng đã ghi trong master spec của repo; không có số đo native được xác minh trong nghiên cứu này | Giữ góc bo, màu sắc và phản hồi tactile nguyên bản Kindexa; không dùng như chuẩn accessibility |
 
 **Kết luận:** Hệ thống trưởng thành sử dụng ngữ nghĩa và token chung; không có một bộ font size cố định phù hợp mọi platform. Số đo web px, Android sp/dp và iOS pt không phải pixel vật lý giống nhau. Quy chuẩn dưới đây là lựa chọn cross-platform cho Flutter.
 
@@ -59,7 +59,7 @@
 | UI-M13 | Hai tầng `lib/core/theme` và `lib/app/theme` tồn tại; cần audit import/forwarding | Core sở hữu primitive/semantic tokens; App theme ánh xạ. Không tạo nguồn token thứ hai |
 | UI-M14 | `design-system` hiện chứa master spec phiên bản đề xuất cũ và tokens v7.0.0 | Đồng bộ spec, changelog, token version; không sao chép những quy tắc lỗi thời vào file mới |
 
-Link baseline: [tokens](https://github.com/danhhoa20005/hoa-nang-mobile/blob/2be3ec4/design-system/tokens.json), [AppSpacing](https://github.com/danhhoa20005/hoa-nang-mobile/blob/2be3ec4/lib/core/theme/app_tokens.dart), [AppTheme](https://github.com/danhhoa20005/hoa-nang-mobile/blob/2be3ec4/lib/app/theme/app_theme.dart), [master spec](https://github.com/danhhoa20005/hoa-nang-mobile/blob/2be3ec4/design-system/HOA_NANG_UI_UX_MASTER_SPEC.md).
+Link baseline: [tokens](https://github.com/danhhoa20005/kindexa/blob/2be3ec4/design-system/tokens.json), [AppSpacing](https://github.com/danhhoa20005/kindexa/blob/2be3ec4/lib/core/theme/app_tokens.dart), [AppTheme](https://github.com/danhhoa20005/kindexa/blob/2be3ec4/lib/app/theme/app_theme.dart), [master spec](https://github.com/danhhoa20005/kindexa/blob/2be3ec4/design-system/HOA_NANG_UI_UX_MASTER_SPEC.md).
 
 ## 3. Hệ thống đơn vị đo và nguyên lý thiết kế
 
@@ -109,7 +109,7 @@ Các quyết định ưu tiên: an toàn và khả năng tiếp cận → đúng
 
 Tracking mặc định theo bảng; chỉ chỉnh optical tracking khi được phê duyệt và test font; `body`, `rowTitle`, `formLabel`, `supporting`, `caption`, `tab`, `smallLabel`: 0. Button: 0.20 mặc định. Không tăng tracking để bù font nhỏ. Ratio làm tròn để đọc; trong code tính từ cặp size/lineHeight chính xác.
 
-**Giới hạn:** 12sp là mức thấp nhất thông thường cho text đọc được của Hoa Nắng, không áp dụng cho legal/điều khoản dài, lỗi, cảnh báo, số tiền, tên trẻ, label input và action. Không thêm style 10/11 chỉ vì không đủ chỗ; sửa layout. Caption 12 chỉ cho metadata phụ, phải tương phản đủ. Body nghiệp vụ dài tối thiểu 16; bảng có thể dùng 14 cho dữ liệu phụ với khả năng phóng to. Không coi 12 là yêu cầu phổ quát của Apple/Google.
+**Giới hạn:** 12sp là mức thấp nhất thông thường cho text đọc được của Kindexa, không áp dụng cho legal/điều khoản dài, lỗi, cảnh báo, số tiền, tên trẻ, label input và action. Không thêm style 10/11 chỉ vì không đủ chỗ; sửa layout. Caption 12 chỉ cho metadata phụ, phải tương phản đủ. Body nghiệp vụ dài tối thiểu 16; bảng có thể dùng 14 cho dữ liệu phụ với khả năng phóng to. Không coi 12 là yêu cầu phổ quát của Apple/Google.
 
 ### 4.3. Ánh xạ Flutter
 
@@ -323,7 +323,7 @@ Không nhân đôi 7 bản asset không cần thiết. Android density ldpi/mdpi
 
 ## 9. Motion, micro-interactions, haptic và feedback
 
-Giữ các duration token đã có; quy tắc dưới là chính sách Hoa Nắng, không phải duration nội bộ Duolingo.
+Giữ các duration token đã có; quy tắc dưới là chính sách Kindexa, không phải duration nội bộ Duolingo.
 
 | Interaction | Duration | Hành vi |
 |---|---:|---|
@@ -366,7 +366,7 @@ Giữ các duration token đã có; quy tắc dưới là chính sách Hoa Nắn
 
 ### 11.1. Quy tắc bắt buộc
 
-| Hạng mục | Mục tiêu Hoa Nắng |
+| Hạng mục | Mục tiêu Kindexa |
 |---|---|
 | Text scale | Test 100%, 130%, 150%, 200% và cỡ lớn native; không mất nội dung/chức năng |
 | Vùng chạm | ≥48×48 logical cho action thông thường, kể cả icon/chip |
@@ -424,7 +424,7 @@ IconButton(
 
 Không copy các số ở ví dụ vào mọi page; triển khai tại theme/component shared.
 
-## 12. Quy chuẩn UI theo nhóm nghiệp vụ Hoa Nắng
+## 12. Quy chuẩn UI theo nhóm nghiệp vụ Kindexa
 
 | Workspace | Mật độ | Typography và thông tin ưu tiên |
 |---|---|---|
@@ -642,7 +642,7 @@ Chấm từng nhóm theo tỷ lệ tiêu chí có bằng chứng: verified/total
 
 ## 19. Nguồn tham khảo công khai
 
-Đối chiếu ngày 04/12/2026. Số liệu nguồn khác nhau theo nền tảng; các bảng Hoa Nắng là quyết định riêng, không suy ra chính xác thiết kế nội bộ của app khác.
+Đối chiếu ngày 04/12/2026. Số liệu nguồn khác nhau theo nền tảng; các bảng Kindexa là quyết định riêng, không suy ra chính xác thiết kế nội bộ của app khác.
 
 1. Google — Material Design 3 in Compose, mục Typography: https://developer.android.com/develop/ui/compose/designsystems/material3
 2. Apple HIG — Typography: https://developer.apple.com/design/human-interface-guidelines/typography
@@ -658,9 +658,9 @@ Chấm từng nhóm theo tỷ lệ tiêu chí có bằng chứng: verified/total
 12. Android Developers — Window size classes: https://developer.android.com/develop/adaptive-apps/guides/use-window-size-classes
 13. Google Android Accessibility — Touch target size: https://support.google.com/accessibility/android/answer/7101858
 14. Apple — Layout: https://developer.apple.com/design/human-interface-guidelines/layout
-15. Repository Hoa Nắng — https://github.com/danhhoa20005/hoa-nang-mobile/tree/2be3ec4/design-system
-16. Repository Hoa Nắng — https://github.com/danhhoa20005/hoa-nang-mobile/blob/2be3ec4/lib/core/theme/app_tokens.dart
-17. Repository Hoa Nắng — https://github.com/danhhoa20005/hoa-nang-mobile/blob/2be3ec4/lib/app/theme/app_theme.dart
-18. Repository Hoa Nắng — https://github.com/danhhoa20005/hoa-nang-mobile/blob/2be3ec4/AGENTS.md
+15. Repository Kindexa — https://github.com/danhhoa20005/kindexa/tree/2be3ec4/design-system
+16. Repository Kindexa — https://github.com/danhhoa20005/kindexa/blob/2be3ec4/lib/core/theme/app_tokens.dart
+17. Repository Kindexa — https://github.com/danhhoa20005/kindexa/blob/2be3ec4/lib/app/theme/app_theme.dart
+18. Repository Kindexa — https://github.com/danhhoa20005/kindexa/blob/2be3ec4/AGENTS.md
 
 **Kết luận:** Đóng góp của chuẩn vi mô này là biến các quyết định nhỏ trong UI thành token, ngữ nghĩa, nguyên tắc reflow và kiểm thử có thể kiểm chứng. Không nhất thiết mọi màn đều giống nhau về mật độ; mọi màn phải nhất quán về hệ thống, khả năng đọc, thao tác, an toàn và chất lượng.

@@ -31,8 +31,8 @@ abstract final class PrincipalDrilldownMapper {
     createdByName: json.strOr('createdByName'),
     medicalNotes: json.strOr('medicalNotes'),
     allergensExcluded: json.strList('allergensExcluded'),
-    allergyWarnings: json.objList('allergyWarnings').map(menuWarningFromJson).toList(growable: false),
-    days: json.objList('days').map(_dayMealFromJson).toList(growable: false),
+    allergyWarnings: json.strictObjList('allergyWarnings').map(menuWarningFromJson).toList(growable: false),
+    days: json.strictObjList('days').map(_dayMealFromJson).toList(growable: false),
     startDate: json.dateTime('startDate'),
     endDate: json.dateTime('endDate'),
   );

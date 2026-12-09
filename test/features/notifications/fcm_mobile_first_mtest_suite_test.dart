@@ -848,7 +848,7 @@ void main() {
           tenant: Tenant(
             id: 'tenant-a',
             code: 'HN',
-            name: 'Hoa Nắng',
+            name: 'Kindexa',
             status: 'active',
             enabledModules: [TenantModules.attendance],
             moduleGateConfigured: true,
@@ -1132,10 +1132,10 @@ void main() {
       expect(manifest.contains('firebase_analytics_collection_enabled'), isTrue);
       expect(manifest.contains('firebase_messaging_installation_id_enabled'), isTrue);
       expect(manifest.contains('hn_general_v1'), isTrue);
-      expect(manifest.contains('@drawable/ic_stat_hoanang'), isTrue);
+      expect(manifest.contains('@drawable/ic_stat_kindexa'), isTrue);
 
       final gradle = File('android/app/build.gradle.kts').readAsStringSync();
-      expect(gradle.contains('applicationId = "vn.hoanang.school.school_mobile"'), isTrue);
+      expect(gradle.contains('applicationId = "vn.kindexa.app"'), isTrue);
       expect(gradle.contains('useLegacyPackaging = false'), isTrue);
       expect(gradle.contains('SECURITY (HN-005)'), isTrue);
 

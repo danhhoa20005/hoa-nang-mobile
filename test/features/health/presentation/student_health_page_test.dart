@@ -279,7 +279,7 @@ void main() {
               phone: '0909112233',
               email: 'thuha@example.com',
             ),
-            tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+            tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
           ),
         ),
       );
@@ -364,7 +364,7 @@ void main() {
             tenant: Tenant(
               id: 't1',
               code: 'HN',
-              name: 'Hoa Nắng',
+              name: 'Kindexa',
               status: 'active',
               moduleGateConfigured: true,
               enabledModules: [TenantModules.students, TenantModules.dailyCare],

@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — BÁO CÁO CƠ SỞ KÍCH THƯỚC GÓI CÀI ĐẶT & HIỆU NĂNG VẬN HÀNH (`OPS-09`, `OPS-10`)
+# KINDEXA MOBILE — BÁO CÁO CƠ SỞ KÍCH THƯỚC GÓI CÀI ĐẶT & HIỆU NĂNG VẬN HÀNH (`OPS-09`, `OPS-10`)
 
 - **Phiên bản đối chiếu:** `0.2.4+6` (Toolchain: Flutter `3.44.4`, Dart `3.12.2`, AGP `9.0.1`, Gradle `9.1.0` SHA-256 `b84e04fa...`, NDK `28.2.13676358`, Xcode `26.6` / iOS SDK `26.5`)
 - **Liên kết kế thừa:** Mở rộng [08_PERFORMANCE_REPORT.md](../release_readiness/08_PERFORMANCE_REPORT.md) mà không trộn số liệu Debug với Release và không dùng kết quả VM/Simulator để tuyên bố đạt benchmark thiết bị vật lý.
@@ -28,7 +28,7 @@ Gói APK cài đặt nội bộ đa kiến trúc (`app-release.apk` Universal �
 | `assets/backgrounds/` | `10` | `675,310 B` (`659.5 KiB`) | Khai báo thư mục trong `pubspec.yaml` & `HoaNangKitAssets` | Giữ nguyên (tránh gãy loader nền Sáng/Tối; 2 SVG tối giản chỉ nặng tổng `734 B`). |
 | `assets/fonts/` | `6` | `631,981 B` (`617.2 KiB`) | `5` trọng lượng `Nunito` (`Regular`, `Medium`, `SemiBold`, `Bold`, `ExtraBold`) + `OFL.txt` | **Bắt buộc giữ đủ 5 weight** để hiển thị dấu tiếng Việt đồng nhất trên cả Android & iOS. |
 | `assets/branding/` | `30` | `498,674 B` (`487.0 KiB`) | Logo, huy hiệu & biểu trưng trường | Giữ nguyên, đã nén chuẩn qua Asset Pipeline. |
-| `assets/mascot/` | `29` | `31,735 B` (`31.0 KiB`) | Vector/linh vật Hoa Nắng | Dung lượng rất nhỏ (`~1.1 KB`/tệp), `0` trùng lặp. |
+| `assets/mascot/` | `29` | `31,735 B` (`31.0 KiB`) | Vector/linh vật Kindexa | Dung lượng rất nhỏ (`~1.1 KB`/tệp), `0` trùng lặp. |
 | `assets/illustrations/` | `10` | `12,076 B` (`11.8 KiB`) | Minh họa trạng thái rỗng/lỗi/offline | Đã biên dịch kiểm chứng với `vector_graphics_compiler`. |
 | `assets/graphics/` | `22` | `8,757 B` (`8.6 KiB`) | Họa tiết phụ trợ vector | Rất nhẹ (`< 400 B`/tệp). |
 | `assets/icons/` | `14` | `5,314 B` (`5.2 KiB`) | Icon nghiệp vụ mầm non | Rất nhẹ (`< 400 B`/tệp). |

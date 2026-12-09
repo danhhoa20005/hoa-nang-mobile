@@ -8,7 +8,7 @@ import '../../../../core/utils/app_haptics.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../../l10n/gen/pure_l10n.dart';
 
-/// Các biến thể nhận diện chính thức từ bộ **Hoa Nắng App Asset Kit (Mầm Non — PNG)**.
+/// Các biến thể nhận diện chính thức từ bộ **Kindexa App Asset Kit (Mầm Non — PNG)**.
 enum BrandMarkVariant {
   /// Biểu tượng mầm cây 2 lá hiệu ứng thủy tinh mềm (PNG 512px).
   glass,
@@ -90,7 +90,7 @@ abstract final class HoaNangBrandAssets {
   static const String bgDarkSoft = HoaNangKitAssets.bgDarkSoft;
 }
 
-/// Biểu tượng thương hiệu chính thức Hoa Nắng School (Mầm Non hai lá xanh lá).
+/// Biểu tượng thương hiệu chính thức Kindexa (Mầm Non hai lá xanh lá).
 ///
 /// Hỗ trợ tùy chọn chạm nhún vui nhộn ([interactive]) và luôn tôn trọng Reduced Motion.
 class BrandMark extends StatefulWidget {
@@ -240,7 +240,7 @@ class _BrandMarkState extends State<BrandMark> with SingleTickerProviderStateMix
   }
 }
 
-/// Khóa chữ thương hiệu chuẩn 6 Master Boards: **"Hoa Nắng School"** (Navy `#21365A` + 3 tia nắng vàng)
+/// Khóa chữ thương hiệu chuẩn 6 Master Boards: **"Kindexa"** (Navy `#21365A` + 3 tia nắng vàng)
 /// kèm viên thuốc xanh lá nhạt **`Mầm Non`** (`#C8F28A` / `#1B5E2C`).
 class HoaNangLogoLockup extends StatelessWidget {
   const HoaNangLogoLockup({

@@ -144,7 +144,6 @@ abstract final class StudentMapper {
       throw const AppException(MalformedResponseFailure(message: 'Invalid allergies field type'));
     }
     final items = <StudentAllergyItem>[];
-    var invalidCount = 0;
     for (final entry in raw) {
       if (entry is String) {
         final allergen = entry.trim();
@@ -160,12 +159,9 @@ abstract final class StudentMapper {
             note: allergen.isEmpty ? '' : note,
           ),
         );
-      } else if (entry != null) {
-        invalidCount++;
+      } else {
+        throw const AppException(MalformedResponseFailure(message: 'Corrupted allergy entry in allergies list'));
       }
-    }
-    if (items.isEmpty && invalidCount > 0) {
-      throw const AppException(MalformedResponseFailure(message: 'Corrupted allergy entries would hide allergies'));
     }
     return List<StudentAllergyItem>.unmodifiable(items);
   }

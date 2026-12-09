@@ -176,7 +176,7 @@ class _BootstrapRecoveryHostState extends State<BootstrapRecoveryHost> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(RoleTheme.neutral, Brightness.light),
-      darkTheme: AppTheme.build(RoleTheme.neutral, Brightness.dark),
+      themeMode: ThemeMode.light,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

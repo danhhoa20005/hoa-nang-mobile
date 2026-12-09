@@ -1,8 +1,8 @@
-# Asset Provenance — Nguồn Gốc & Chuỗi Chuyển Đổi
+# Asset Provenance — Nguồn Gốc & Chuỗi Chuyển Đổi (`v0.2.5+7`)
 
-- **Ngày ghi nhận:** 30/11/2026
-- **Chi phí API trả phí bên ngoài đã phát sinh:** **`$0.00 USD`** (không gọi Gemini API trả phí hay Recraft API trả phí do `GEMINI_API_KEY` và `RECRAFT_API_TOKEN` không cấu hình; mặc định `cli.py generate` chạy `--dry-run`, ngân sách trả phí `$0`).
-- **Provenance tự động:** Mọi tài nguyên đã duyệt trong `mobile/design_sources/asset_manifest.json` đều lưu block `provenance` gồm `jobId`, `cacheKey` (SHA-256 của prompt + source + styleVersion + vectorizeOptions + toolVersions), `promptHash`, `sourceHash`, `referenceHashes`, `conversionSteps`, `toolVersions` và `promotedAt` (không chứa API key, token hay PII).
+- **Ngày cập nhật:** `2026-12-08` (`v0.2.5+7`)
+- **Chi phí API trả phí bên ngoài đã phát sinh:** **`$0.00 USD`** (`GEMINI_API_KEY` và `RECRAFT_API_TOKEN` không cấu hình trong repo; `tools/asset_pipeline/cli.py generate` mặc định `--dry-run`, `0` secret trong lịch sử hay manifest).
+- **Provenance tự động cho vector pipeline:** Toàn bộ `25` tài nguyên SVG trong [asset_manifest.json](../../design_sources/asset_manifest.json) lưu đầy đủ khối `provenance` (`jobId`, `cacheKey` SHA-256, `promptHash`, `sourceHash`, `conversionSteps`, `toolVersions`, `promotedAt`) và được kiểm chứng qua `tools/asset_pipeline/cli.py validate --all` & `cli.py registry --check --strict-unused`.
 
 ---
 
@@ -10,12 +10,11 @@
 
 | Thành phần | Phiên bản thực tế | Lockfile |
 |---|---|---|
-| Python | `3.11.15` (qua `uv`) | `mobile/tools/asset_pipeline/requirements.lock` |
+| Python | `3.11.x` (qua `.venv`) | `mobile/tools/asset_pipeline/requirements.lock` |
 | Pillow | `11.3.0` | `mobile/tools/asset_pipeline/requirements.lock` |
 | VTracer (VisionCortex) | `0.6.15` | `mobile/tools/asset_pipeline/requirements.lock` |
 | defusedxml | `0.7.1` | `mobile/tools/asset_pipeline/requirements.lock` |
 | pytest | `8.4.2` | `mobile/tools/asset_pipeline/requirements.lock` |
-| Node / npm | `v22.16.0` / `10.9.2` | `mobile/tools/asset_pipeline/package-lock.json` |
 | SVGO | `3.3.5` | `mobile/tools/asset_pipeline/package-lock.json` |
 | `@resvg/resvg-js` | `2.6.x` | `mobile/tools/asset_pipeline/package-lock.json` |
 | Flutter / Dart | `3.44.4` / `3.12.2` | `mobile/pubspec.lock` |
@@ -24,16 +23,18 @@
 
 ---
 
-## 2. Nguồn Gốc Từng Nhóm Tài Nguyên
+## 2. Nguồn Gốc Từng Nhóm Tài Nguyên Đóng Gói (`144` Tệp)
 
-1. **15 SVG hình học (`feature_*`, `care_*`, `avatar_placeholder`):**
-   - Sinh trực tiếp bằng mã hình học chuẩn trong `tools/asset_pipeline/providers/local_vector.py` (`model = hoa-nang-geometric-v1`).
-   - Chuỗi xử lý: `generate --execute → validate_svg (pre) → SVGO 3.3.5 → validate_svg (post) → vector_graphics_compiler 1.3.7 → promote (SHA-256 + provenance)`.
-2. **6 SVG minh họa & mascot (`mascot_sun`, `illustration_school`, `illustration_empty_chat`, `illustration_empty_care`, `illustration_offline`, `illustration_error`):**
-   - Concept gốc sinh bằng công cụ tạo ảnh tích hợp **Antigravity `image-generator`** (lưu master bất biến tại `mobile/design_sources/masters/*.png`, prompt phiên bản hóa tại `mobile/design_sources/briefs/*.txt`).
-   - Chuỗi xử lý: `image-generator concept → Pillow flood-fill alpha strip + optical padding → VTracer 0.6.15 (colormode=color, mode=spline, hierarchical=stacked) → viewBox normalization → validate_svg (pre) → SVGO 3.3.5 → validate_svg (post) → vector_graphics_compiler 1.3.7 → Resvg visual QA → promote (SHA-256 + provenance)`.
-   - Ghi nhận vòng QA M3: ở lần trace đầu tiên, `MEDIANCUT` đã làm phai màu mái san hô/mặt trời/sóng Wi-Fi trên 4 hình phẳng; đã cập nhật `preprocess.py` (chỉ quantize pixel mờ đục hoặc tắt quantize với ảnh phẳng 4–5 màu) và re-vectorize đạt đúng sắc độ gốc.
-3. **3 nhóm WebP đa mật độ (`hero_school_scene`, `explore_banner_bg`, `child_day_mascot`):**
-   - Master sinh bằng **Antigravity `image-generator`**, lưu tại `mobile/design_sources/masters/*.webp`.
-   - Chuỗi xử lý: `generate_density.py` (Lanczos downscale không upscale sang `1.0x`, `2.0x/`, `3.0x/`, `4.0x/`, WebP quality 90, kiểm soát ngưỡng byte/biến thể và ghi nhận RGBA decode memory).
-4. **Dữ liệu cá nhân & bảo mật:** Không gửi bất kỳ ảnh thật học sinh, tên thật, PII hay secret nào tới bất kỳ công cụ tạo ảnh nào.
+1. **`25` SVG phẳng 2D (`AppAssets.allApproved` — `18,076 B`):**
+   - `15` icon hình học thuần (`feature_*`, `care_*`, `avatar_placeholder`) sinh từ `tools/asset_pipeline/providers/local_vector.py` (`hoa-nang-geometric-v1`) → tối ưu qua `SVGO 3.3.5` → kiểm định `vector_graphics_compiler 1.3.7`.
+   - `10` mascot & minh họa trạng thái (`mascot_sun`, `mascot_{wave,happy,sleeping,curious}`, `illustration_{school,empty_chat,empty_care,offline,error}`) chuyển đổi từ master sáng tác nội bộ qua `Pillow → VTracer 0.6.15 → SVGO 3.3.5`.
+2. **`61` PNG thương hiệu, minh họa, mascot & pattern từ bộ `Hoa_Nang_App_Asset_Kit` (`assets/kit/{logos,illustrations,mascot,patterns}/*.png`):**
+   - Bộ nhận diện gốc của dự án Kindexa (`19` logo lockup `512px`, `10` minh họa 3D Glass, `29` mascot 2D `256px`, `3` pattern seamless), kiểm chứng header PNG 8-byte trong `test/core/assets/hoa_nang_kit_png_test.dart`.
+3. **`45` Icon Duotone 2D đồng bộ (`assets/kit/graphics/*.png` — `1,023,404 B`):**
+   - Thiết kế chuẩn Duotone 2D tinh tế (Emerald `#1B7A46`, Deep Forest `#163A2C`, Mint `#DDF3E4`, Warm Amber `#E5A93B`) bằng công cụ tạo ảnh tích hợp **Antigravity `image-generator`**, tách nền alpha sạch bằng `Pillow` về chuẩn `192×192` RGBA có vùng đệm quang học đồng nhất.
+   - Đã kiểm định `45/45` mã băm SHA-256 duy nhất (`0` ảnh trùng), hiển thị trên nền sứ `HnIconPod` với `cacheWidth` / `cacheHeight` theo DPR thiết bị để tối ưu bộ nhớ GPU/RAM.
+4. **`8` Ảnh nền & Splash/Onboarding WebP (`assets/backgrounds/*.webp` — `674,576 B`):**
+   - Nén chuẩn WebP từ bộ tranh gốc dự án Kindexa (`splash_welcome`, `onboarding_{school,play,love}`, `{light,dark}_{soft,cartoon}_1080x2400`).
+5. **Tinh gọn gói cài đặt (`G4 / ASSET-01`):**
+   - Đã gỡ các khai báo thư mục legacy dư thừa (`assets/mascot/`, `assets/graphics/`, `assets/patterns/`, các tệp nháp cũ trong `assets/branding/` & `assets/backgrounds/*.svg`) khỏi `pubspec.yaml`, loại bỏ `85` tệp không tham chiếu (`-546,924 B`) khỏi bundle biên dịch.
+6. **Bảo mật & Quyền riêng tư:** Tuyệt đối không sử dụng ảnh trẻ em thật, tên học sinh thật, PII hay nhãn hiệu bên thứ ba trong bất kỳ prompt hay tệp đồ họa nào.

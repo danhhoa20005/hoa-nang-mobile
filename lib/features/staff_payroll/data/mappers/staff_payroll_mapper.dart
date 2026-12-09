@@ -52,7 +52,7 @@ abstract final class StaffPayrollMapper {
 
   static MyStaffLeaveData myLeaveData(JsonMap data) {
     final empJson = data.obj('employee') ?? const <String, Object?>{};
-    final requests = data.objList('requests').map(leaveRequest).toList(growable: false);
+    final requests = data.strictObjList('requests').map(leaveRequest).toList(growable: false);
     return MyStaffLeaveData(employee: employee(empJson), requests: requests);
   }
 
@@ -74,10 +74,7 @@ abstract final class StaffPayrollMapper {
   static PayrollAllowances _allowances(Object? raw) {
     if (raw == null) return const PayrollAllowances();
     if (raw is num) {
-      if (!raw.isFinite || raw < 0) {
-        throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field allowances'));
-      }
-      return PayrollAllowances(other: raw.round());
+      return PayrollAllowances(other: <String, Object?>{'allowances': raw}.requireNonNegativeMoney('allowances'));
     }
     if (raw is Map<String, Object?>) {
       return PayrollAllowances(
@@ -92,10 +89,7 @@ abstract final class StaffPayrollMapper {
   static PayrollDeductions _deductions(Object? raw) {
     if (raw == null) return const PayrollDeductions();
     if (raw is num) {
-      if (!raw.isFinite || raw < 0) {
-        throw const AppException(MalformedResponseFailure(message: 'Invalid monetary value for field deductions'));
-      }
-      return PayrollDeductions(other: raw.round());
+      return PayrollDeductions(other: <String, Object?>{'deductions': raw}.requireNonNegativeMoney('deductions'));
     }
     if (raw is Map<String, Object?>) {
       return PayrollDeductions(

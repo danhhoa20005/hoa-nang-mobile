@@ -100,7 +100,7 @@ class PrincipalUrgentRollingBanner extends StatelessWidget {
   }
 }
 
-/// Lưới tác vụ điều hành nhanh 3 cột chuẩn Hoa Nắng ([HnQuickTileGrid]).
+/// Lưới tác vụ điều hành nhanh 3 cột chuẩn Kindexa ([HnQuickTileGrid]).
 class PrincipalQuickActionsRow extends StatelessWidget {
   const PrincipalQuickActionsRow({
     super.key,
@@ -139,7 +139,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.navApprovals,
           icon: Icons.fact_check_rounded,
-          imageAsset: HoaNangKitAssets.moduleFees,
+          imageAsset: HoaNangKitAssets.moduleAttendance,
           tintContainer: wBg,
           tintForeground: wFg,
           badge: pendingApprovalsCount > 0 ? '$pendingApprovalsCount' : null,
@@ -158,7 +158,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.navReports,
           icon: Icons.bar_chart_rounded,
-          imageAsset: HoaNangKitAssets.moduleGrowth,
+          imageAsset: HoaNangKitAssets.moduleAnalytics,
           tintContainer: iBg,
           tintForeground: iFg,
           onTap: onOpenReports!,
@@ -166,7 +166,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
       HnQuickTileItem(
         label: l10n.prinQuickAssignTasks,
         icon: Icons.assignment_ind_rounded,
-        imageAsset: HoaNangKitAssets.moduleCalendar,
+        imageAsset: HoaNangKitAssets.moduleTasks,
         tintContainer: pBg,
         tintForeground: pFg,
         onTap: onOpenTasks,
@@ -174,7 +174,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
       HnQuickTileItem(
         label: l10n.prinQuickClassNotices,
         icon: Icons.campaign_rounded,
-        imageAsset: HoaNangKitAssets.moduleMessages,
+        imageAsset: HoaNangKitAssets.moduleAnnouncements,
         tintContainer: iBg,
         tintForeground: iFg,
         onTap: onOpenClassAnnouncements,
@@ -183,7 +183,7 @@ class PrincipalQuickActionsRow extends StatelessWidget {
         HnQuickTileItem(
           label: l10n.prinQuickInternalDirective,
           icon: Icons.record_voice_over_rounded,
-          imageAsset: HoaNangKitAssets.moduleNotifications,
+          imageAsset: HoaNangKitAssets.moduleInternalNews,
           tintContainer: dBg,
           tintForeground: dFg,
           onTap: onSendDirective,

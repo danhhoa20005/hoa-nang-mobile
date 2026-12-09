@@ -121,17 +121,17 @@ void main() {
 
       const configured = AppConfig(
         environment: AppEnvironment.production,
-        apiBaseUrl: 'https://api.hoanang.edu.vn/api',
-        privacyPolicyUrl: 'https://hoanang.edu.vn/privacy',
-        termsUrl: 'https://hoanang.edu.vn/terms',
-        supportUrl: 'https://hoanang.edu.vn/support',
-        accountDeletionUrl: 'https://hoanang.edu.vn/account-deletion',
+        apiBaseUrl: 'https://api.kindexa.vn/api',
+        privacyPolicyUrl: 'https://kindexa.vn/privacy',
+        termsUrl: 'https://kindexa.vn/terms',
+        supportUrl: 'https://kindexa.vn/support',
+        accountDeletionUrl: 'https://kindexa.vn/account-deletion',
       );
       await tester.pumpWidget(_wrap(child: const PrivacyPage(configOverride: configured)));
       await tester.pumpAndSettle();
 
-      expect(find.text('https://hoanang.edu.vn/privacy'), findsOneWidget);
-      expect(find.text('https://hoanang.edu.vn/account-deletion'), findsOneWidget);
+      expect(find.text('https://kindexa.vn/privacy'), findsOneWidget);
+      expect(find.text('https://kindexa.vn/account-deletion'), findsOneWidget);
       expect(find.textContaining('chưa được cấu hình'), findsNothing);
     });
 

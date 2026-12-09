@@ -1,5 +1,5 @@
 {
-  "appName": "Hoa Nắng School",
+  "appName": "Kindexa",
   "commonRetry": "Thử lại",
   "commonCancel": "Hủy",
   "commonConfirm": "Xác nhận",
@@ -82,7 +82,7 @@
   "authUsername": "Tên đăng nhập",
   "authPassword": "Mật khẩu",
   "authSchoolCode": "Mã trường",
-  "authSchoolCodeHint": "Ví dụ: HOANANG-A",
+  "authSchoolCodeHint": "Ví dụ: KINDEXA-A",
   "authSchoolCodeRequired": "Tài khoản này tồn tại ở nhiều trường. Vui lòng nhập mã trường.",
   "authShowPassword": "Hiện mật khẩu",
   "authHidePassword": "Ẩn mật khẩu",
@@ -156,7 +156,7 @@
   "navTabBadgeSemantic": "{label}, {count} mới",
   "@navTabBadgeSemantic": {"placeholders": {"label": {"type": "String"}, "count": {"type": "String"}}},
 
-  "authBrandShort": "Hoa Nắng",
+  "authBrandShort": "Kindexa",
   "authBrandPillPreschool": "Mầm Non",
   "authSplashWelcomePrefix": "Chào mừng đến",
   "authSplashTagline": "Nơi bé bắt đầu hành trình\nhọc tập vui vẻ.",

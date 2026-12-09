@@ -31,7 +31,7 @@ class GuardSupportShortcut {
     GuardSupportShortcut(
       title: PureL10n.pGuardSupportShortcutTimekeepingTitle(),
       subtitle: PureL10n.pGuardSupportShortcutTimekeepingSub(),
-      asset: HoaNangKitAssets.moduleGrowth,
+      asset: HoaNangKitAssets.moduleTimekeeping,
       tone: StatusTone.primary,
       route: StaffTimekeepingPaths.timekeepingFor(UserRole.guard),
       requiredModule: TenantModules.timekeeping,
@@ -47,7 +47,7 @@ class GuardSupportShortcut {
     GuardSupportShortcut(
       title: PureL10n.pGuardSupportShortcutTimesheetTitle(),
       subtitle: PureL10n.pGuardSupportShortcutTimesheetSub(),
-      asset: HoaNangKitAssets.moduleAttendance,
+      asset: HoaNangKitAssets.moduleTimesheets,
       tone: StatusTone.info,
       route: StaffTimekeepingPaths.timesheetsFor(UserRole.guard),
       requiredAnyOf: TenantModules.hrInternalAnyOf,
@@ -55,7 +55,7 @@ class GuardSupportShortcut {
     GuardSupportShortcut(
       title: PureL10n.pGuardSupportShortcutPayrollTitle(),
       subtitle: PureL10n.pGuardSupportShortcutPayrollSub(),
-      asset: HoaNangKitAssets.moduleFees,
+      asset: HoaNangKitAssets.modulePayroll,
       tone: StatusTone.primary,
       route: StaffPayrollPaths.payrollFor(UserRole.guard),
       requiredModule: TenantModules.hr,
@@ -63,7 +63,7 @@ class GuardSupportShortcut {
     GuardSupportShortcut(
       title: PureL10n.pGuardSupportShortcutLeaveTitle(),
       subtitle: PureL10n.pGuardSupportShortcutLeaveSub(),
-      asset: HoaNangKitAssets.stickerBook,
+      asset: HoaNangKitAssets.moduleStaffLeave,
       tone: StatusTone.warning,
       route: StaffPayrollPaths.staffLeaveFor(UserRole.guard),
       requiredModule: TenantModules.hr,
@@ -71,7 +71,7 @@ class GuardSupportShortcut {
     GuardSupportShortcut(
       title: PureL10n.pGuardSupportShortcutInternalNoticeTitle(),
       subtitle: PureL10n.pGuardSupportShortcutInternalNoticeSub(),
-      asset: HoaNangKitAssets.moduleNotifications,
+      asset: HoaNangKitAssets.moduleInternalNews,
       tone: StatusTone.info,
       route: StaffTimekeepingPaths.internalNoticesFor(UserRole.guard),
       requiredAnyOf: TenantModules.hrInternalAnyOf,
@@ -79,7 +79,7 @@ class GuardSupportShortcut {
     GuardSupportShortcut(
       title: PureL10n.pGuardSupportShortcutTasksTitle(),
       subtitle: PureL10n.pGuardSupportShortcutTasksSub(),
-      asset: HoaNangKitAssets.moduleLearning,
+      asset: HoaNangKitAssets.moduleTasks,
       tone: StatusTone.success,
       route: StaffTasksPaths.forRole(UserRole.guard),
       requiredModule: TenantModules.reports,
@@ -87,7 +87,7 @@ class GuardSupportShortcut {
     GuardSupportShortcut(
       title: PureL10n.pGuardSupportShortcutNotifsTitle(),
       subtitle: PureL10n.pGuardSupportShortcutNotifsSub(),
-      asset: HoaNangKitAssets.moduleMessages,
+      asset: HoaNangKitAssets.moduleNotifications,
       tone: StatusTone.warning,
       route: NotificationsPaths.forRole(UserRole.guard),
       requiredModule: TenantModules.notifications,

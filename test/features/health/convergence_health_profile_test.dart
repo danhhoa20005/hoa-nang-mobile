@@ -56,7 +56,7 @@ void main() {
             fullName: 'Tài Khoản Đăng Nhập',
             phone: '0999999999',
           ),
-          tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
         ),
       ),
     );

@@ -213,10 +213,11 @@ void main() {
       expect(find.text('Khách'), findsNothing);
       expect(find.text('An ninh'), findsNothing);
 
-      // Chạm tab Menu (bar index 1 → branch 4) phải mở AccountPage không lỗi range.
+      // Chạm tab Menu (bar index 1 → branch 4) phải mở AccountPage phân nhóm công việc chuẩn, không lỗi range.
       await tester.tap(find.text('Menu'));
       await tester.pumpAndSettle();
-      expect(find.text('Tất cả lối tắt'), findsOneWidget);
+      expect(find.text('Phối hợp nhà trường'), findsOneWidget);
+      expect(find.text('Chấm công & chế độ cá nhân'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await pumpGuardShell('security');
@@ -355,7 +356,7 @@ void main() {
           GoRoute(
             path: AppPaths.moduleUnavailable,
             builder: (context, _) =>
-                ModuleUnavailableView(title: 'Hoa Nắng School', onBackHome: () => context.go(AppPaths.parentHome)),
+                ModuleUnavailableView(title: 'Kindexa', onBackHome: () => context.go(AppPaths.parentHome)),
           ),
         ],
       );

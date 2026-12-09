@@ -1,8 +1,8 @@
 # 06. BÁO CÁO BẢO MẬT (OWASP MASVS v2 & SUPPLY CHAIN)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Dự án:** Kindexa — Mobile App (`school_mobile` `0.2.0+2`)  
 **Ngày kiểm định:** `2026-12-07`  
-**Baseline Commit:** Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2`) · Standalone `hoa-nang-mobile` (`main`) `12c098c26b1bc560fdc0296401283c5d9eda237e`  
+**Baseline Commit:** Monorepo `492a50a6e8fee6a44d15f98351cc552d69f4609b` (+ working tree `v0.2.0+2`) · Standalone `kindexa` (`main`) `12c098c26b1bc560fdc0296401283c5d9eda237e`  
 **Toolchain:** Flutter `3.44.4` (stable), Dart `3.12.2`, Android `compileSdk=36` / `targetSdk=36` / `minSdk=24`, Xcode `26.6` / iOS SDK `26.5` (`IPHONEOS_DEPLOYMENT_TARGET=15.0`)  
 **Trạng thái tổng thể:** `MOBILE_CONTROLS_VERIFIED` · `STAGING_PENTEST_AND_DEVICE_CHECKS_BLOCKED_EXTERNAL`
 
@@ -70,7 +70,7 @@ Các nguyên tắc bất biến được duy trì ở mức kiến trúc:
 | Quyền Android tối thiểu (Least Privilege) & Chặn tự cập nhật ngoài Store (`HN-REL-09`) | Xác minh thực tế bằng `aapt2 dump badging` trên APK: chỉ gồm `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `VIBRATE` và `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Không có quyền Camera, Location, Contacts, SMS, Storage rộng, `REQUEST_INSTALL_PACKAGES` hay Biometrics. Cờ `ENABLE_GITHUB_SELF_UPDATE` mặc định `false` trên Store build (`production`/`kReleaseMode`) nên `AppUpdateBloc` không đăng ký và không gọi `api.github.com` (`followRedirects: false` khi bật kênh nội bộ). | **VERIFIED** (`aapt2` + `a2_p0_security_and_mutation_safety_test.dart`) |
 | Bảo vệ OTP & PII trên thông báo hệ điều hành | `UnreadBadgesBloc._processSchoolAlerts` lọc `RedactedLogger.redact` cho cả `title` và `message`, tự động thay thế mọi thông báo chứa OTP 6 số / `[REDACTED_OTP]` bằng chuỗi trung tính ngay cả khi thiếu `metadata.otpChallengeId`; Android đặt `NotificationCompat.VISIBILITY_PRIVATE`, iOS đăng ký `UNNotificationCategory` `HN_SCHOOL_PRIVATE` với `.hiddenPreviewsShowTitle`. | **VERIFIED** (`A2-P0-02`, `push_notification_and_alerts_test.dart`) |
 | Android 16 Edge-to-Edge & Predictive Back | `MainActivity.kt` bật `WindowCompat.setDecorFitsSystemWindows(window, false)`; `bootstrap.dart` đặt `SystemUiMode.edgeToEdge` với thanh trạng thái/điều hướng trong suốt; `values-v35/styles.xml` và `values-night-v35/styles.xml` bỏ thuộc tính bar color cũ; `AndroidManifest.xml` bật `android:enableOnBackInvokedCallback="true"`. | **VERIFIED** (`redacted_logger_bootstrap_test.dart` + Build APK) |
-| Lá chắn riêng tư Android (`FLAG_SECURE`) | `MainActivity.kt` (`vn.hoanang.school/privacy_shield`) bật/tắt `WindowManager.LayoutParams.FLAG_SECURE` đồng bộ theo trạng thái đăng nhập để ngăn ảnh thu nhỏ Recents và chụp màn hình. | **PARTIAL** (Code/build verified; cần test máy thật `HN-011`) |
+| Lá chắn riêng tư Android (`FLAG_SECURE`) | `MainActivity.kt` (`vn.kindexa.app/privacy_shield`) bật/tắt `WindowManager.LayoutParams.FLAG_SECURE` đồng bộ theo trạng thái đăng nhập để ngăn ảnh thu nhỏ Recents và chụp màn hình. | **PARTIAL** (Code/build verified; cần test máy thật `HN-011`) |
 | Lá chắn riêng tư iOS (App Switcher Blur Cover) | `AppDelegate.swift` đăng ký `NativePrivacyShieldManager`; `SceneDelegate.swift` chèn lớp phủ `UIVisualEffectView` lên `UIWindow` tại `sceneWillResignActive` và gỡ tại `sceneDidBecomeActive`. `swiftc -typecheck` (Swift 6.3.3) đạt `0` lỗi / `0` cảnh báo. | **PARTIAL** (Code/Swift typecheck/Simulator build verified; cần test iPhone/iPad thật `HN-011`; lưu ý iOS không cam kết chặn tuyệt đối screenshot phần cứng) |
 | Tránh nháy lớp che Flutter khi Autofill | `shouldObscureAppForLifecycle` (`lib/app/app.dart`) chỉ bật `_PrivacyShieldOverlay` ở trạng thái `AppLifecycleState.hidden` hoặc `paused` (không bật ở `inactive` tạm thời khi mở hộp thoại Autofill Android). | **VERIFIED** (Code + Unit test; xác minh cảm quan trên máy thật trong `HN-011`) |
 

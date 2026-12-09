@@ -5,7 +5,7 @@ import 'tactile_theme.dart';
 export 'activity_colors.dart';
 export 'tactile_theme.dart';
 
-/// Bảng màu chuẩn **Duolingo × Hoa Nắng v7.0** (đồng bộ 1:1 với `design-system/tokens.json`):
+/// Bảng màu chuẩn **Duolingo × Kindexa v7.0** (đồng bộ 1:1 với `design-system/tokens.json`):
 /// - Nền **Snow (`#FFFFFF`)** / **Polar (`#F7F7F7`)** tinh khiết, viền **Swan (`#E5E5E5`)** dày `2dp`
 ///   cùng đáy nổi tactile cứng không bóng mờ; Dark Mode dùng nền **Duolingo Night (`#131F24`)**
 ///   và thẻ **Slate (`#1B2A32`)** viền `#37464F`.
@@ -15,7 +15,7 @@ export 'tactile_theme.dart';
 ///   với chữ `#131F24` đạt `8.05:1` AAA), **Macaw Blue (`#1CB0F6` / `#0073B1`)**, **Bee Gold (`#FFC800`)**,
 ///   **Fox Orange (`#FF9600`)**, **Beetle Purple (`#CE82FF`)** và **Cardinal Red (`#FF4B4B` / `#CC2222`)**.
 abstract final class AppPalette {
-  // Primitives Duolingo × Hoa Nắng (1:1 với design-system/tokens.json v7.0.0)
+  // Primitives Duolingo × Kindexa (1:1 với design-system/tokens.json v7.0.0)
   static const sproutLime = Color(0xFF89E219);
   static const sproutGreen = Color(0xFF58CC02);
   static const sproutVivid = Color(0xFF58CC02);

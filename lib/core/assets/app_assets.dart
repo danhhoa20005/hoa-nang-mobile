@@ -2,7 +2,7 @@
 // Sinh tự động từ mobile/design_sources/asset_manifest.json bởi tools/asset_pipeline/registry.py.
 // Chỉ chứa các tài nguyên đã đạt QA (status=approved, licenseStatus=approved).
 
-/// Khai báo tập trung đường dẫn tài nguyên SVG và ảnh raster của Hoa Nắng School.
+/// Khai báo tập trung đường dẫn tài nguyên SVG và ảnh raster của Kindexa.
 abstract final class AppAssets {
   static const String avatarPlaceholder = 'assets/illustrations/avatar_placeholder.svg';
   static const String careActivity = 'assets/icons/care/activity.svg';

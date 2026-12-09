@@ -1,4 +1,4 @@
-# Hoa Nắng Mobile — Ma Trận Kiểm Kê & Bao Phủ 27 Feature (`FEATURE_COVERAGE_MATRIX.md`)
+# Kindexa — Ma Trận Kiểm Kê & Bao Phủ 27 Feature (`FEATURE_COVERAGE_MATRIX.md`)
 
 - **SHA kiểm kê thực tế:** `9e2119f` (nhánh `feat/green-sunshine-rebuild-v3`)
 - **Tổng quy mô mã nguồn thực đo (`mobile/lib/`):**

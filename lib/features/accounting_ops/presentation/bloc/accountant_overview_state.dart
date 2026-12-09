@@ -41,7 +41,8 @@ final class AccountantOverviewState extends Equatable {
   final Failure? payrollFailure;
   final DateTime? lastUpdated;
 
-  bool get isPeriodClosed => periodInfo?.isClosed ?? false;
+  /// SECURITY (`BIZ-03`): Fail-closed — chỉ mở thao tác ghi sổ khi kỳ kế toán xác nhận rõ `open`.
+  bool get isPeriodClosed => !(periodInfo?.isOpen ?? false);
 
   /// Có ít nhất 1 nguồn dữ liệu phụ bị lỗi tải.
   bool get hasPartialFailures =>

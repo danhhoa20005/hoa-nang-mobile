@@ -118,7 +118,7 @@ void main() {
             fullName: 'Cô Thảo',
             position: 'principal',
           ),
-          tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
         ),
       ),
     );
@@ -170,7 +170,7 @@ void main() {
             fullName: 'Cô Hương',
             position: 'vice_principal',
           ),
-          tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
         ),
       ),
     );
@@ -265,7 +265,7 @@ void main() {
             fullName: 'Cô Thảo',
             position: 'principal',
           ),
-          tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
         ),
       ),
     );

@@ -7,7 +7,7 @@ import '../theme/app_tokens.dart';
 import 'app_readable_text.dart';
 import 'hn_icon_pod.dart';
 
-/// Thẻ tiêu đề minh họa Hoa Nắng nhỏ gọn dùng cho các màn nghiệp vụ hằng ngày
+/// Thẻ tiêu đề minh họa Kindexa nhỏ gọn dùng cho các màn nghiệp vụ hằng ngày
 /// (Sổ bé, Đón trẻ, Thực đơn, Tin nhắn, Thông báo).
 ///
 /// Tự động ẩn linh vật ở bên phải khi màn hình quá hẹp (`< 340dp`) hoặc bật phóng chữ lớn

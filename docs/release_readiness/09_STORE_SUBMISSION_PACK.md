@@ -1,6 +1,6 @@
 # 09. HỒ SƠ ĐỆ TRÌNH STORE (STORE SUBMISSION PACK — DRAFT)
 
-**Dự án:** Hoa Nắng School — Mobile App (`school_mobile` `0.2.0+2`)  
+**Dự án:** Kindexa — Mobile App (`school_mobile` `0.2.0+2`)  
 **Ngày soạn thảo:** `2026-12-07`  
 **Trạng thái:** **`DRAFT — PENDING OWNER CONFIRMATION & EXTERNAL PREREQUISITES`**
 
@@ -16,9 +16,9 @@
 
 | Trường | Giá trị đề xuất | Giới hạn Store | Cần xác nhận |
 |---|---|---|---|
-| **App Name** | `Hoa Nắng School` | ≤ 30 ký tự (15 ký tự) | `[OWNER_CONFIRM]` quyền thương hiệu |
-| **Apple Bundle ID** | `vn.hoanang.school.schoolMobile` | Cố định trước publish đầu | `[OWNER_CONFIRM]` khớp Apple Org Team ID |
-| **Android Package ID** | `vn.hoanang.school.school_mobile` | Cố định trước publish đầu | `[OWNER_CONFIRM]` sở hữu tên miền `hoanang.vn` |
+| **App Name** | `Kindexa` | ≤ 30 ký tự (15 ký tự) | `[OWNER_CONFIRM]` quyền thương hiệu |
+| **Apple Bundle ID** | `vn.kindexa.app` | Cố định trước publish đầu | `[OWNER_CONFIRM]` khớp Apple Org Team ID |
+| **Android Package ID** | `vn.kindexa.app` | Cố định trước publish đầu | `[OWNER_CONFIRM]` sở hữu tên miền `hoanang.vn` |
 | **Category** | `Education` (Giáo dục) | Chính | `[OWNER_CONFIRM]` |
 | **Price & Business Model** | Miễn phí (`Free`), không có quảng cáo, không có In-App Purchase | — | `[OWNER_CONFIRM]` |
 | **Target Audience** | Người lớn (`18+` — Phụ huynh & Cán bộ nhân viên nhà trường); **KHÔNG** chọn Kids Category / Designed for Families | — | `[OWNER_CONFIRM]` (xem `02_POLICY_MATRIX.md`) |
@@ -35,7 +35,7 @@
   `Theo dõi sinh hoạt của bé và kết nối với nhà trường.`
 
 - **Mô tả đầy đủ (Draft — không quảng cáo tính năng chưa có, không đề cập thương hiệu bên thứ ba):**
-  > **Hoa Nắng School** là ứng dụng đồng hành dành riêng cho **phụ huynh và cán bộ, giáo viên, nhân viên được nhà trường cấp tài khoản** trên hệ thống quản lý trường mầm non Hoa Nắng. Ứng dụng được thiết kế cho người trưởng thành quản lý việc chăm sóc trẻ và điều hành công việc hằng ngày tại trường (không dành cho trẻ em tự đăng nhập sử dụng).
+  > **Kindexa** là ứng dụng đồng hành dành riêng cho **phụ huynh và cán bộ, giáo viên, nhân viên được nhà trường cấp tài khoản** trên hệ thống quản lý trường mầm non Kindexa. Ứng dụng được thiết kế cho người trưởng thành quản lý việc chăm sóc trẻ và điều hành công việc hằng ngày tại trường (không dành cho trẻ em tự đăng nhập sử dụng).
   >
   > **Dành cho Phụ huynh:**
   > - Theo dõi trạng thái điểm danh trong ngày có dấu thời gian xác nhận từ lớp học.
@@ -59,7 +59,7 @@
   `Follow your child's school day and stay connected with school staff.`
 
 - **Full Description (Draft):**
-  > **Hoa Nắng School** is a multi-tenant school-management companion app built exclusively for **adult parents/guardians and authorized preschool staff** whose accounts are provisioned by participating schools. Children are not intended to sign in or use this app directly.
+  > **Kindexa** is a multi-tenant school-management companion app built exclusively for **adult parents/guardians and authorized preschool staff** whose accounts are provisioned by participating schools. Children are not intended to sign in or use this app directly.
   >
   > **For Parents & Guardians:**
   > - View timestamped daily attendance updates recorded by classroom teachers.
@@ -107,7 +107,7 @@
 *(Chỉ điền thông tin thật sau khi xác nhận mọi mục `[OWNER_CONFIRM]`; nhập mật khẩu demo trực tiếp tại trường bảo mật của App Store Connect / Google Play Console, không commit vào Git.)*
 
 ```text
-Hoa Nang School is a multi-tenant school-management companion for adult parents/guardians and authorized school staff.
+Kindexa is a multi-tenant school-management companion for adult parents/guardians and authorized school staff.
 
 1. Audience & Accounts:
 - Accounts are provisioned exclusively by participating schools; there is no self-registration flow in the app [OWNER_CONFIRM].

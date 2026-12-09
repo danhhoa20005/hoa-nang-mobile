@@ -18,7 +18,7 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
   Future<Result<List<Classroom>>> getMyClassrooms({Cancellation? cancellation}) {
     return guardResult(() async {
       final body = await _client.get(ApiEndpoints.classrooms, cancellation: cancellation);
-      return requireDataList(body).map(mapClassroom).toList(growable: false);
+      return requireStrictDataList(body).map(mapClassroom).toList(growable: false);
     });
   }
 
@@ -50,7 +50,7 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
   }
 
   static Map<String, ClassroomStudentDietFlag> mapDietaryAlertMap(Object? body) {
-    final rows = requireDataList(body);
+    final rows = requireStrictDataList(body);
     final result = <String, ClassroomStudentDietFlag>{};
     for (final json in rows) {
       final studentId = (json.id('studentId') ?? json.id('_id') ?? '').trim();
@@ -64,7 +64,10 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
   }
 
   static List<String> _extractAllergens(Object? raw) {
-    if (raw is! List<Object?>) return const [];
+    if (raw == null) return const [];
+    if (raw is! List<Object?>) {
+      throw const AppException(MalformedResponseFailure(message: 'Expected list for classroom dietary allergies'));
+    }
     final seen = <String>{};
     final out = <String>[];
     for (final entry in raw) {
@@ -76,8 +79,10 @@ class ClassroomRepositoryImpl implements ClassroomRepository {
 
   static String _allergenLabel(Object? entry) {
     if (entry is String) return entry.trim();
-    if (entry is! Map<String, Object?>) return '';
-    return (entry.str('allergen') ?? entry.str('name') ?? entry.str('note') ?? '').trim();
+    if (entry is Map<String, Object?>) {
+      return (entry.str('allergen') ?? entry.str('name') ?? entry.str('note') ?? '').trim();
+    }
+    throw const AppException(MalformedResponseFailure(message: 'Corrupted allergy item in classroom dietary alerts'));
   }
 
   static bool _hasMedicalNote(JsonMap json) {

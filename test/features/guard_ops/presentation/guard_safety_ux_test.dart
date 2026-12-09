@@ -79,7 +79,7 @@ void main() {
       className: 'Mầm 1',
       pickupDate: '2026-12-03',
       status: 'scheduled',
-      picker: GuardPickupPicker(pickerId: 'p1', fullName: 'Anh Tuấn', photoUrl: 'https://cdn.hoanang.edu.vn/tuan.jpg'),
+      picker: GuardPickupPicker(pickerId: 'p1', fullName: 'Anh Tuấn', photoUrl: 'https://cdn.kindexa.vn/tuan.jpg'),
     );
     const rosterItem = GuardPickupRosterItem(
       studentId: 's1',
@@ -90,7 +90,7 @@ void main() {
           key: 'opt1',
           fullName: 'Chị Hương',
           relationship: 'Mẹ',
-          photoUrl: 'https://cdn.hoanang.edu.vn/huong.jpg',
+          photoUrl: 'https://cdn.kindexa.vn/huong.jpg',
         ),
       ],
     );
@@ -161,7 +161,7 @@ void main() {
         status: AuthStatus.authenticated,
         session: AuthSession(
           user: _nurseUser,
-          tenant: Tenant(id: 't1', code: 'HN', name: 'Hoa Nắng', status: 'active'),
+          tenant: Tenant(id: 't1', code: 'HN', name: 'Kindexa', status: 'active'),
         ),
       ),
     );
@@ -190,7 +190,7 @@ void main() {
           tenant: Tenant(
             id: 't1',
             code: 'HN',
-            name: 'Hoa Nắng',
+            name: 'Kindexa',
             status: 'active',
             moduleGateConfigured: true,
             enabledModules: [TenantModules.timekeeping],

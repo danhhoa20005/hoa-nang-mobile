@@ -289,7 +289,7 @@ void main() {
           if (options.path.endsWith('/auth/login')) {
             return _jsonBody(
               200,
-              '{"success":true,"token":"jwt-user-b","tenant":{"_id":"t1","code":"HOANANG-A","name":"Hoa Nắng","status":"active"},"user":{"_id":"u2","username":"userb","role":"teacher"}}',
+              '{"success":true,"token":"jwt-user-b","tenant":{"_id":"t1","code":"KINDEXA-A","name":"Kindexa","status":"active"},"user":{"_id":"u2","username":"userb","role":"teacher"}}',
             );
           }
           return _jsonBody(401, '{"code":"SESSION_REVOKED","message":"Thu hồi"}');
@@ -512,7 +512,7 @@ void main() {
           tagName: 'v0.3.0',
           version: '0.3.0',
           releaseNotes: 'Bản mới',
-          htmlUrl: 'https://github.com/danhhoa20005/hoa-nang-mobile/releases/tag/v0.3.0',
+          htmlUrl: 'https://github.com/danhhoa20005/kindexa/releases/tag/v0.3.0',
         );
         manualGate.complete(const Result.success(release));
         await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -626,7 +626,7 @@ void main() {
 
       const parentSession = AuthSession(
         user: AuthUser(id: 'p1', username: '0901112222', role: UserRole.parent, rawRole: 'parent', fullName: 'Mẹ Bé'),
-        tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Hoa Nắng', status: 'active'),
+        tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Kindexa', status: 'active'),
       );
       when(() => authBloc.state).thenReturn(const AuthState(status: AuthStatus.authenticated, session: parentSession));
       when(() => childBloc.state).thenReturn(const ChildSelectorState(status: LoadStatus.empty, children: []));
@@ -1074,7 +1074,7 @@ void main() {
         const ProfileRequestFormSubmitted(
           studentId: 'stu-1',
           input: ProfileChangeFormInput(
-            address: '123 Đường Hoa Nắng',
+            address: '123 Đường Kindexa',
             bloodType: 'O',
             allergiesRaw: 'Đậu phộng',
             diseaseNote: '',

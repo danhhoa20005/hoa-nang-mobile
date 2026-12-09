@@ -2,7 +2,7 @@
 
 **Ngày thực thi:** `2026-12-04`  
 **Môi trường Host:** macOS arm64 (Apple Silicon)  
-**Baseline Commit:** Monorepo `4a8d02d8361b67f6c7fee3ed2cc6facfdc4f1329` (`feat/green-sunshine-rebuild-v3`) · Standalone `hoa-nang-mobile` (`main`) `e704df6b408260b2c7fafae631e9fb57a31e50ad`  
+**Baseline Commit:** Monorepo `4a8d02d8361b67f6c7fee3ed2cc6facfdc4f1329` (`feat/green-sunshine-rebuild-v3`) · Standalone `kindexa` (`main`) `e704df6b408260b2c7fafae631e9fb57a31e50ad`  
 **Phạm vi:** Toàn bộ lệnh kiểm định tĩnh, kiến trúc, tài nguyên, kiểm thử tự động, LCOV và build native Android/iOS đã chạy thực tế sau Wave 1. *(Tuyệt đối không chứa secret hay URL production thật.)*
 
 ---
@@ -70,7 +70,7 @@ aapt2 dump badging build/app/outputs/flutter-apk/app-debug.apk
 # Verified permissions (strictly minimal):
 #   - android.permission.INTERNET
 #   - android.permission.ACCESS_NETWORK_STATE
-#   - vn.hoanang.school.school_mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+#   - vn.kindexa.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 
 python3 tools/check_16kb_elf.py build/app/outputs/flutter-apk/app-debug.apk
 # Result: 7/7 64-bit native libs PASS (p_align 0x10000 / 0x4000) | Exit: 0

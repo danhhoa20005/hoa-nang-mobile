@@ -39,12 +39,12 @@ const _parentSession = AuthSession(
     rawRole: 'parent',
     fullName: 'Phụ huynh Minh Anh',
   ),
-  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Trường Mầm non Hoa Nắng - Cơ sở A', status: 'active'),
+  tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Trường Mầm non Kindexa - Cơ sở A', status: 'active'),
 );
 
 const _teacherSession = AuthSession(
   user: AuthUser(id: 't1', username: 'teacher', role: UserRole.teacher, rawRole: 'teacher', fullName: 'Cô Lan Phương'),
-  tenant: Tenant(id: 't1', code: 'HOANANG-A', name: 'Trường Mầm non Hoa Nắng - Cơ sở A', status: 'active'),
+  tenant: Tenant(id: 't1', code: 'KINDEXA-A', name: 'Trường Mầm non Kindexa - Cơ sở A', status: 'active'),
 );
 
 const _child = StudentSummary(id: 'stu-1', fullName: 'Bé Nguyễn Minh Khoa', className: 'Lớp Lá 1', classroomId: 'c1');
@@ -88,7 +88,7 @@ void main() {
         ),
         announcements: const HomeSectionState(
           status: LoadStatus.success,
-          data: [HomeAnnouncementItem(id: 'a1', title: 'Hội chợ xuân Hoa Nắng', content: 'Thông báo')],
+          data: [HomeAnnouncementItem(id: 'a1', title: 'Hội chợ xuân Kindexa', content: 'Thông báo')],
         ),
         lastUpdated: DateTime.utc(2026, 11, 30, 4),
       ),

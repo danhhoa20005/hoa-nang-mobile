@@ -2,7 +2,7 @@
 
 Tài liệu ghi nhận kết quả nghiên cứu thực tế toàn bộ **12 repository upstream** (đọc trực tiếp tệp quy tắc, cấu hình lint, mã nguồn công cụ kiểm định, tài liệu kiến trúc và tệp `LICENSE`, không chỉ README) cho dự án **School Mobile (`Flutter 3.44.4` / `Dart 3.12.2`, Feature-first Clean Architecture, Full BLoC / 0 Cubit)**.
 
-> **Nguyên tắc pháp lý & an toàn:** Mọi quy tắc trong dự án được viết lại bằng lời văn tiếng Việt nguyên bản phù hợp ngữ cảnh Hoa Nắng School. Không sao chép nguyên xi repository ngoài và **tuyệt đối không tự động thực thi** bất kỳ script cài đặt bên ngoài nào (`install.sh`, `sync_*.sh`).
+> **Nguyên tắc pháp lý & an toàn:** Mọi quy tắc trong dự án được viết lại bằng lời văn tiếng Việt nguyên bản phù hợp ngữ cảnh Kindexa. Không sao chép nguyên xi repository ngoài và **tuyệt đối không tự động thực thi** bất kỳ script cài đặt bên ngoài nào (`install.sh`, `sync_*.sh`).
 
 ---
 

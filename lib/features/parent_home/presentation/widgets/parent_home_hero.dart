@@ -32,7 +32,7 @@ String greetingForHour(BuildContext context, int hour) {
 }
 
 /// Thanh đầu trang ghim cố định của Phụ huynh (`50dp` chuẩn Facebook × Duolingo):
-/// logo + tên trường Hoa Nắng bên trái, chuông thông báo và menu tài khoản gọn bên phải.
+/// logo + tên trường Kindexa bên trái, chuông thông báo và menu tài khoản gọn bên phải.
 class ParentHomeTopBar extends StatelessWidget {
   const ParentHomeTopBar({
     super.key,
@@ -112,7 +112,7 @@ class ParentHomeTopBar extends StatelessWidget {
   }
 }
 
-/// Đầu trang chủ phụ huynh chuẩn bố cục quản lý **Hoa Nắng (P-02)**:
+/// Đầu trang chủ phụ huynh chuẩn bố cục quản lý **Kindexa (P-02)**:
 /// thẻ ngữ cảnh bé gọn (`[Avatar] [Tên bé • Lớp • Trường]` + nút `[Đổi bé]` độc lập),
 /// thẻ trạng thái đến trường / bàn giao (`HnStatusHeroCard`) và 2 nút thao tác nhanh.
 class ParentHomeStoryHero extends StatelessWidget {

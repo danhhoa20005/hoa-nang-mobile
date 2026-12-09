@@ -196,7 +196,7 @@ AuthState _authedParentState({
     tenant: Tenant(
       id: tenantId,
       code: 'HN',
-      name: 'Hoa Nắng',
+      name: 'Kindexa',
       status: 'active',
       enabledModules: enabledModules,
       moduleGateConfigured: true,
@@ -487,7 +487,7 @@ void main() {
         const disabledCareTenant = Tenant(
           id: 't1',
           code: 'HN',
-          name: 'Hoa Nắng',
+          name: 'Kindexa',
           status: 'active',
           enabledModules: [TenantModules.attendance],
           moduleGateConfigured: true,

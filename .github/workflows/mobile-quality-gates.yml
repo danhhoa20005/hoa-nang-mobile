@@ -4,7 +4,7 @@ name: Mobile Engineering Quality Gates
 # kiểm tra chuẩn hóa .agents/, định dạng, phân tích tĩnh VGA 10.3.0 + strict modes,
 # Clean Architecture / Zero-Cubit / BLoC / Bảo mật, Baseline Ratchet, test + coverage,
 # golden tests trên macOS arm64 (0.00% pixel diff) và kích thước PR.
-# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`hoa-nang-mobile`).
+# Hỗ trợ đồng thời cả bố cục monorepo (`mobile/`) và repo độc lập (`kindexa`).
 
 on:
   push:

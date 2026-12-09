@@ -1,4 +1,4 @@
-# HOA NẮNG MOBILE — SỔ TAY ỨNG PHÓ SỰ CỐ AN NINH, QUẢN TRỊ CHUỖI CUNG ỨNG & PHỤC HỒI PHÁT HÀNH (`OPS-01`, `OPS-05`, `OPS-08`, `OPS-12`)
+# KINDEXA MOBILE — SỔ TAY ỨNG PHÓ SỰ CỐ AN NINH, QUẢN TRỊ CHUỖI CUNG ỨNG & PHỤC HỒI PHÁT HÀNH (`OPS-01`, `OPS-05`, `OPS-08`, `OPS-12`)
 
 ---
 
@@ -12,7 +12,7 @@
 ### 1.2. Hành động Bắt buộc Chờ Owner & Quản trị viên Kho mã Phê duyệt (`BLOCKED_EXTERNAL`)
 Do tệp `INTERNAL_RELEASE_HANDOFF.md` từng xuất hiện trong lịch sử Git (monorepo commit `b661a45` và standalone mirror `ec1f37c5afe4f0537c2947aa7c19bb6262bae9c3`), xóa ở `HEAD` mới chặn lộ diện hiện tại, **chưa xóa khỏi các commit cũ**:
 
-1. **Bước 1 — Thu hồi & Đổi mật khẩu ngay (Owner môi trường `HOANANG-A` / Backend Admin):**
+1. **Bước 1 — Thu hồi & Đổi mật khẩu ngay (Owner môi trường `KINDEXA-A` / Backend Admin):**
    - Đổi mật khẩu toàn bộ các tài khoản kiểm thử từng ghi trong bản bàn giao cũ trên môi trường `chaosin3d.io.vn`.
    - Tăng `authVersion` (`authVersion++`) trên các bản ghi `User` tương ứng để vô hiệu hóa tức thì mọi JWT đang lưu hành.
    - Ghi nhận thời điểm hoàn tất và xác nhận bằng văn bản để đóng trạng thái `BLOCKED_EXTERNAL` của `OPS-01`.
@@ -20,13 +20,13 @@ Do tệp `INTERNAL_RELEASE_HANDOFF.md` từng xuất hiện trong lịch sử Gi
    - Thông báo toàn bộ thành viên tạm dừng push và sao lưu nhánh làm việc.
    - Chạy `git filter-repo` trên bản clone mirror sạch để thay thế đoạn văn bản nhạy cảm trong lịch sử commit:
      ```bash
-     git clone --mirror https://github.com/danhhoa20005/hoa-nang-mobile.git hoa-nang-mobile.git
+     git clone --mirror https://github.com/danhhoa20005/kindexa.git hoa-nang-mobile.git
      cd hoa-nang-mobile.git
      git filter-repo --replace-text /path/to/admin-approved-replacements.txt
      ```
    - Yêu cầu GitHub Support / Admin thu dọn cached views/PR refs nếu cần và hướng dẫn toàn bộ thành viên clone mới (không merge nhánh cũ chứa lịch sử chưa lọc vào nhánh đã lọc).
 3. **Bước 3 — Bật bảo vệ cấp nền tảng GitHub (Repo Admin):**
-   - Trong `Settings -> Code security`: bật **Secret scanning** và **Push protection** cho repository `hoa-nang-mobile`.
+   - Trong `Settings -> Code security`: bật **Secret scanning** và **Push protection** cho repository `kindexa`.
 
 ---
 
@@ -39,7 +39,7 @@ Do tệp `INTERNAL_RELEASE_HANDOFF.md` từng xuất hiện trong lịch sử Gi
 - **Giấy phép & Ghi nhận bản quyền (License Attribution):**
   - Font chữ `Nunito`: **SIL Open Font License 1.1** (`assets/fonts/OFL.txt` đóng gói sẵn).
   - Flutter SDK, Material Icons, `dio`, `bloc`/`flutter_bloc`, `go_router`, `equatable`, `shared_preferences`, `flutter_secure_storage`, `firebase_core`/`firebase_messaging`: giấy phép thương mại tương thích (**BSD-3-Clause / MIT / Apache-2.0** — `0` gói GPL/AGPL copyleft lây nhiễm).
-- **Theo dõi Advisory (`GHSA-frr6-h895-5pxp`):** Đã ghi nhận trong quy tắc bảo mật dự án — không liên quan bề mặt tấn công hiện tại của Hoa Nắng Mobile, giữ theo dõi khi nâng cấp Flutter SDK định kỳ.
+- **Theo dõi Advisory (`GHSA-frr6-h895-5pxp`):** Đã ghi nhận trong quy tắc bảo mật dự án — không liên quan bề mặt tấn công hiện tại của Kindexa, giữ theo dõi khi nâng cấp Flutter SDK định kỳ.
 
 ### 2.2. Nguồn gốc Bản dựng (`Provenance`), Attestation & Ruleset Khuyến nghị cho Tổ chức
 - Mọi bản build AAB trên `.github/workflows/mobile-release.yml` chạy cổng `tools/verify_version_provenance.py`, kiểm tra khớp tuyệt đối `git tag vX.Y.Z` ↔ `pubspec.yaml` ↔ `AppBuildInfo` ↔ Android/iOS, kiểm tra `check_16kb_elf.py` & `verify_distribution_channel.py --aab`, và xuất kèm `app-release.aab.sha256` + `release-provenance.json` (không chứa bí mật).

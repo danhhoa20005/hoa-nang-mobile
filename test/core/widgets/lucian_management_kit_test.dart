@@ -34,7 +34,7 @@ Widget _host(
 }
 
 void main() {
-  testWidgets('Bộ bố cục quản lý Hoa Nắng + 10 thành phần Lucian UX/UI render sạch ở Light & Dark 320dp/200%', (
+  testWidgets('Bộ bố cục quản lý Kindexa + 10 thành phần Lucian UX/UI render sạch ở Light & Dark 320dp/200%', (
     tester,
   ) async {
     var toggled = 0;
@@ -44,7 +44,7 @@ void main() {
     Widget buildShowcase() => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const HnManagementTopBar(title: 'Hoa Nắng'),
+        const HnManagementTopBar(title: 'Kindexa'),
         const HnPageHeading(eyebrow: 'THỨ NĂM, 03 THÁNG 12', title: 'Chào cô Mai!', subtitle: 'Tổng quan công việc'),
         HnContextSelectorCard(
           leading: const Icon(Icons.groups_rounded),
@@ -293,7 +293,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         HnManagementTopBar(
-          title: 'Hoa Nắng',
+          title: 'Kindexa',
           actions: [HnTopBarIconButton(icon: Icons.tune_rounded, tooltip: 'Bộ lọc nhanh', onTap: () => tapped++)],
         ),
       ),

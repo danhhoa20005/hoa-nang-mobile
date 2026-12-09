@@ -1,4 +1,4 @@
-package vn.hoanang.school.school_mobile
+package vn.kindexa.app
 
 import android.Manifest
 import android.app.Notification
@@ -35,9 +35,9 @@ import java.security.MessageDigest
 /// hỗ trợ cài đặt gói cập nhật `.apk` nội bộ đã xác thực SHA-256 + chữ ký gói (`AUD-01`, `AUD-02`, `AUD-12`)
 /// và quản lý kênh thông báo hệ thống.
 class MainActivity : FlutterActivity() {
-  private val privacyChannel = "vn.hoanang.school/privacy_shield"
-  private val notificationsChannelName = "vn.hoanang.school/system_notifications"
-  private val appInstallerChannelName = "vn.hoanang.school/app_installer"
+  private val privacyChannel = "vn.kindexa.app/privacy_shield"
+  private val notificationsChannelName = "vn.kindexa.app/system_notifications"
+  private val appInstallerChannelName = "vn.kindexa.app/app_installer"
 
   private var notificationsChannel: MethodChannel? = null
   private var pendingPermissionResult: MethodChannel.Result? = null
@@ -564,7 +564,7 @@ class MainActivity : FlutterActivity() {
 
     val notification =
       NotificationCompat.Builder(this, channelId)
-        .setSmallIcon(R.drawable.ic_stat_hoanang)
+        .setSmallIcon(R.drawable.ic_stat_kindexa)
         .setContentTitle(title)
         .setContentText(body)
         .setStyle(NotificationCompat.BigTextStyle().bigText(body))

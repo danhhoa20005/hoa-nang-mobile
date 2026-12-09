@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/navigation/role_nav_registry.dart';
 import '../../../../app/router/app_paths.dart';
 import '../../../../app/shell/tenant_module_gate.dart';
+import '../../../../core/assets/hoa_nang_kit_assets.dart';
 import '../../../../core/localization/l10n.dart';
 import '../../../../core/session/tenant_modules.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/domain/entities/auth_entities.dart';
 
-/// Một lối tắt chuẩn Facebook Menu (dùng cho cả hàng ngang "Lối tắt của bạn" và lưới thẻ 2 cột).
+typedef _K = HoaNangKitAssets;
+
+/// Một lối tắt nghiệp vụ trên màn hình Menu (có tiêu đề, mô tả tác vụ ngắn gọn, nhóm công việc và từ khóa tìm kiếm).
 class FacebookMenuShortcut {
   const FacebookMenuShortcut({
     required this.title,
@@ -17,23 +20,54 @@ class FacebookMenuShortcut {
     required this.icon,
     required this.accentColor,
     required this.onTap,
+    this.subtitle,
     this.imageAsset,
     this.keywords = '',
   });
 
   final String title;
   final String group;
+  final String? subtitle;
   final IconData icon;
   final Color accentColor;
   final VoidCallback onTap;
   final String? imageAsset;
   final String keywords;
 
-  /// Kiểm tra khớp từ khóa tìm kiếm trực tiếp trên thanh tìm kiếm Menu.
-  bool matchesQuery(String normalizedQuery) {
-    if (normalizedQuery.isEmpty) return true;
-    return '$title $group $keywords'.toLowerCase().contains(normalizedQuery);
+  String get effectiveSubtitle {
+    final sub = subtitle?.trim();
+    return (sub != null && sub.isNotEmpty) ? sub : group;
   }
+
+  /// Kiểm tra khớp từ khóa tìm kiếm trực tiếp trên thanh tìm kiếm Menu (hỗ trợ cả tiếng Việt có dấu và không dấu).
+  bool matchesQuery(String normalizedQuery) {
+    final q = normalizedQuery.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    final haystack = '$title ${subtitle ?? ''} $group $keywords'.toLowerCase();
+    if (haystack.contains(q)) return true;
+    return foldVietnameseSearchText(haystack).contains(foldVietnameseSearchText(q));
+  }
+}
+
+/// Chuẩn hóa chuỗi tiếng Việt về dạng chữ thường không dấu để tìm kiếm Menu nhanh và chính xác.
+String foldVietnameseSearchText(String input) {
+  if (input.isEmpty) return '';
+  const groups = <(String, String)>[
+    ('\u00e0\u00e1\u1ea1\u1ea3\u00e3\u00e2\u1ea7\u1ea5\u1ead\u1ea9\u1eab\u0103\u1eb1\u1eaf\u1eb7\u1eb3\u1eb5', 'a'),
+    ('\u00e8\u00e9\u1eb9\u1ebb\u1ebd\u00ea\u1ec1\u1ebf\u1ec7\u1ec3\u1ec5', 'e'),
+    ('\u00ec\u00ed\u1ecb\u1ec9\u0129', 'i'),
+    ('\u00f2\u00f3\u1ecd\u1ecf\u00f5\u00f4\u1ed3\u1ed1\u1ed9\u1ed5\u1ed7\u01a1\u1edd\u1edb\u1ee3\u1edf\u1ee1', 'o'),
+    ('\u00f9\u00fa\u1ee5\u1ee7\u0169\u01b0\u1eeb\u1ee9\u1ef1\u1eed\u1eef', 'u'),
+    ('\u1ef3\u00fd\u1ef5\u1ef7\u1ef9', 'y'),
+    ('\u0111', 'd'),
+  ];
+  var out = input.toLowerCase();
+  for (final (chars, ascii) in groups) {
+    for (var i = 0; i < chars.length; i++) {
+      out = out.replaceAll(chars[i], ascii);
+    }
+  }
+  return out.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
 
 /// Dải lối tắt 1 chạm hàng ngang "Lối tắt của bạn" chuẩn Facebook Menu cho toàn bộ 7 vai trò.
@@ -41,12 +75,51 @@ class FacebookMenuShortcut {
 /// Đồng bộ tuyệt đối cổng phân hệ với [RoleNavRegistry] và ẩn hoàn toàn các lối tắt an ninh cổng
 /// đối với nhân viên hỗ trợ (`isNonSecuritySupportStaff`).
 abstract final class FacebookQuickRailCatalog {
+  static String _assetForPath(String path) {
+    if (path == AttendancePaths.parent || path == AttendancePaths.teacher || path == AppPaths.principalApprovals) {
+      return _K.moduleAttendance;
+    }
+    if (path == '/parent/menu' || path == '/teacher/menu' || path == AppPaths.chefHome || path == AppPaths.chefMenus) {
+      return _K.moduleMeal;
+    }
+    if (path == TuitionPaths.parentList || path == AppPaths.accountantTuition) return _K.moduleFees;
+    if (path == LeaveRequestsPaths.parentList) return _K.moduleLeave;
+    if (path == '/parent/health' || path == AppPaths.chefInventory) return _K.moduleHealth;
+    if (path == AppPaths.teacherClass || path == AppPaths.principalOperations || path == AppPaths.hrStaffing) {
+      return _K.moduleSchool;
+    }
+    if (path == AppPaths.teacherCare) return _K.moduleCareHistory;
+    if (path == AppPaths.principalReports || path == AppPaths.accountantCashbook) return _K.moduleAnalytics;
+    if (path == AppPaths.accountantExpenses || path == AppPaths.hrPayroll) return _K.modulePayroll;
+    if (path == AppPaths.chefTasks) return _K.moduleTasks;
+    if (path == AppPaths.hrHome) return _K.moduleProfile;
+    if (path == AppPaths.hrAttendance || path.contains('/timekeeping')) return _K.moduleTimekeeping;
+    if (path.contains('/schedule')) return _K.moduleCalendar;
+    if (path.contains('/notifications')) return _K.moduleNotifications;
+    if (path == AppPaths.guardGate) return _K.modulePickup;
+    if (path == AppPaths.guardSafety) return _K.moduleAllergyAlert;
+    if (path == AppPaths.guardHome || path == AppPaths.guardLogs) return _K.moduleGateSecurity;
+    return _K.moduleHome;
+  }
+
   static List<FacebookMenuShortcut> forRole(BuildContext c, UserRole role, {AuthUser? user}) {
     final l = c.l10n;
-    FacebookMenuShortcut goTab(String t, String g, IconData i, Color col, String path) =>
-        FacebookMenuShortcut(title: t, group: g, icon: i, accentColor: col, onTap: () => c.go(path));
-    FacebookMenuShortcut push(String t, String g, IconData i, Color col, String path) =>
-        FacebookMenuShortcut(title: t, group: g, icon: i, accentColor: col, onTap: () => c.push(path));
+    FacebookMenuShortcut goTab(String t, String g, IconData i, Color col, String path) => FacebookMenuShortcut(
+      title: t,
+      group: g,
+      icon: i,
+      imageAsset: _assetForPath(path),
+      accentColor: col,
+      onTap: () => c.go(path),
+    );
+    FacebookMenuShortcut push(String t, String g, IconData i, Color col, String path) => FacebookMenuShortcut(
+      title: t,
+      group: g,
+      icon: i,
+      imageAsset: _assetForPath(path),
+      accentColor: col,
+      onTap: () => c.push(path),
+    );
     bool has(String m) => isTenantModuleEnabled(c, m);
     bool hasAny(List<String> ms) => isAnyTenantModuleEnabled(c, ms);
 

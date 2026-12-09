@@ -12,7 +12,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../auth/presentation/widgets/brand_mark.dart';
 import '../widgets/brand_kit_sections.dart';
 
-/// Màn **Thư viện nhận diện & Tài nguyên Hoa Nắng** (`/brand-kit`):
+/// Màn **Thư viện nhận diện & Tài nguyên Kindexa** (`/brand-kit`):
 /// trình bày đầy đủ 100% tài nguyên PNG trích xuất từ `Hoa_Nang_App_Asset_Kit (1).zip`
 /// gồm Logo & App Icon (19 PNG), Minh họa 3D Glass (10 PNG), Linh vật 2D (29 PNG),
 /// Đồ họa & Module (22 PNG), Pattern lặp (3 PNG), Ảnh nền (8 ảnh) và Bảng màu.
@@ -107,20 +107,43 @@ class _BrandKitPageState extends State<BrandKitPage> {
   ];
 
   static List<BrandKitEntry> _moduleEntries(AppLocalizations l) => [
-    BrandKitEntry(l.brandKitModAttendance, HoaNangKitAssets.moduleAttendance),
-    BrandKitEntry(l.brandKitModCalendar, HoaNangKitAssets.moduleCalendar),
-    BrandKitEntry(l.brandKitModFees, HoaNangKitAssets.moduleFees),
-    BrandKitEntry(l.brandKitModGallery, HoaNangKitAssets.moduleGallery),
-    BrandKitEntry(l.brandKitModGrowth, HoaNangKitAssets.moduleGrowth),
-    BrandKitEntry(l.brandKitModHealth, HoaNangKitAssets.moduleHealth),
     BrandKitEntry(l.brandKitModHome, HoaNangKitAssets.moduleHome),
-    BrandKitEntry(l.brandKitModLearning, HoaNangKitAssets.moduleLearning),
-    BrandKitEntry(l.brandKitModMeal, HoaNangKitAssets.moduleMeal),
-    BrandKitEntry(l.brandKitModMessages, HoaNangKitAssets.moduleMessages),
-    BrandKitEntry(l.brandKitModNotifications, HoaNangKitAssets.moduleNotifications),
-    BrandKitEntry(l.brandKitModProfile, HoaNangKitAssets.moduleProfile),
     BrandKitEntry(l.brandKitModSchool, HoaNangKitAssets.moduleSchool),
+    BrandKitEntry(l.brandKitModAttendance, HoaNangKitAssets.moduleAttendance),
+    BrandKitEntry(l.navPickup, HoaNangKitAssets.modulePickup),
+    BrandKitEntry(l.rdMenuShortcutCareHistory, HoaNangKitAssets.moduleCareHistory),
+    BrandKitEntry(l.brandKitModMeal, HoaNangKitAssets.moduleMeal),
+    BrandKitEntry(l.kitchQuickAllergyDirectory, HoaNangKitAssets.moduleAllergyAlert),
+    BrandKitEntry(l.brandKitModHealth, HoaNangKitAssets.moduleHealth),
+    BrandKitEntry(l.brandKitModGrowth, HoaNangKitAssets.moduleGrowth),
+    BrandKitEntry(l.brandKitModLearning, HoaNangKitAssets.moduleLearning),
+    BrandKitEntry(l.brandKitModGallery, HoaNangKitAssets.moduleGallery),
+    BrandKitEntry(l.brandKitModProfile, HoaNangKitAssets.moduleProfile),
+    BrandKitEntry(l.settingsProfileRequests, HoaNangKitAssets.moduleProfileEdit),
+    BrandKitEntry(l.leaveRequestsTitle, HoaNangKitAssets.moduleLeave),
+    BrandKitEntry(l.brandKitModFees, HoaNangKitAssets.moduleFees),
+    BrandKitEntry(l.settingsPayroll, HoaNangKitAssets.modulePayroll),
+    BrandKitEntry(l.navReports, HoaNangKitAssets.moduleAnalytics),
+    BrandKitEntry(l.brandKitModMessages, HoaNangKitAssets.moduleMessages),
+    BrandKitEntry(l.settingsClassAnnouncements, HoaNangKitAssets.moduleAnnouncements),
+    BrandKitEntry(l.settingsInternalNotices, HoaNangKitAssets.moduleInternalNews),
+    BrandKitEntry(l.brandKitModNotifications, HoaNangKitAssets.moduleNotifications),
+    BrandKitEntry(l.settingsFeedback, HoaNangKitAssets.moduleFeedback),
+    BrandKitEntry(l.navTasks, HoaNangKitAssets.moduleTasks),
+    BrandKitEntry(l.settingsTimekeeping, HoaNangKitAssets.moduleTimekeeping),
+    BrandKitEntry(l.brandKitModCalendar, HoaNangKitAssets.moduleCalendar),
+    BrandKitEntry(l.settingsTimesheets, HoaNangKitAssets.moduleTimesheets),
+    BrandKitEntry(l.settingsStaffLeave, HoaNangKitAssets.moduleStaffLeave),
+    BrandKitEntry(l.navGateDuty, HoaNangKitAssets.moduleGateSecurity),
     BrandKitEntry(l.brandKitModSettings, HoaNangKitAssets.moduleSettings),
+    BrandKitEntry(l.settingsTextSize, HoaNangKitAssets.moduleTextSize),
+    BrandKitEntry(l.settingsLanguage, HoaNangKitAssets.moduleLanguage),
+    BrandKitEntry(l.settingsHaptics, HoaNangKitAssets.moduleHaptics),
+    BrandKitEntry(l.authLogoutAllDevices, HoaNangKitAssets.moduleDevicesLogout),
+    BrandKitEntry(l.settingsSupport, HoaNangKitAssets.moduleSupport),
+    BrandKitEntry(l.settingsCheckForUpdates, HoaNangKitAssets.moduleAppUpdate),
+    BrandKitEntry(l.diagnosticsButtonLabel, HoaNangKitAssets.moduleDiagnostics),
+    BrandKitEntry(l.settingsPrivacy, HoaNangKitAssets.modulePrivacyLegal),
   ];
 
   static List<BrandKitEntry> _stickerEntries(AppLocalizations l) => [
