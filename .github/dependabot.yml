@@ -1,11 +1,12 @@
 # Cập nhật phụ thuộc định kỳ cho GitHub Actions, Flutter/Dart (pub), Python (pip) và Node (npm) (HN-034).
+# Đặt open-pull-requests-limit: 0 để tắt tự động sinh nhánh dependabot/*, giữ kho GitHub gọn chỉ gồm 2 nhánh main và developer.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
       - "ci"
@@ -14,7 +15,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
       - "mobile"
@@ -23,7 +24,7 @@ updates:
     directory: "/tools/asset_pipeline"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
       - "asset-pipeline"
@@ -32,7 +33,7 @@ updates:
     directory: "/tools/asset_pipeline"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
       - "asset-pipeline"
